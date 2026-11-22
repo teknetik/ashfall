@@ -24,7 +24,7 @@ Written 22 November 2026. **Nothing here has been run in Unity.** The Editor pas
 5. Run Edit Mode, then build.
 6. Native: city loop, range primer (it runs `city_loop_check.py`), NPC life, conversation camera, the north avenue
    route, a lookbook of `cam_armoury_*` at 13:00 and 20:30, and an A/B at hill, avenue and gate against
-   `batch-sh-armour22`. The plan allows 1 ms at the avenue. The avenue already measured 56-59 fps on 22 November.
+   `batch-sh-armoury22` (armour22 was deleted on 22 Nov; run `phase1.sh` with `ARMOURY_BASE=sh-armoury22`). The plan allows 1 ms at the avenue. The avenue already measured 56-59 fps on 22 November.
 7. Add the rows to `AGENTS.md` and `unity/EDITING.md`.
 
 Rollback: `bash art/armour_crafting_20261122/repairs/unity/install.sh rollback`. It restores the files and prefab, then

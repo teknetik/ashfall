@@ -10,6 +10,7 @@ import showcase_qa as S
 from showcase_qa import qa, ok, cap
 
 CAMERAS = ['cam_armoury_' + n for n in ('bay', 'forge', 'bench', 'plates', 'torr', 'inside_out')]
+STREET = ('cam_audit_repairs_front', 'cam_rollout_repairs_door')      # the PLATE board from the avenue
 
 
 def prompt():
@@ -50,6 +51,10 @@ def body():
         S.time_set(hour)
         time.sleep(1.0)
         for c in CAMERAS:
+            qa.view(c)
+            time.sleep(.6)
+            cap('%s-%s' % (c, tag), layout=False)
+        for c in STREET:
             qa.view(c)
             time.sleep(.6)
             cap('%s-%s' % (c, tag), layout=False)

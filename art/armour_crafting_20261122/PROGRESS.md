@@ -64,3 +64,27 @@ Append only. Plan: PLAN.md.
 - 18:16 17:35 build kill was memory pressure (PSI 32%); 17:39 was Burn Zones' own build at 27 GB swap, killed by the
   watchdog. Both retried under tighter gates.
 - 18:28 phase 1: NPC life 27/27. Committed at Carl's request (armour paths only, on top of the vest session's ddd2a2e8 and 23b21732); A/B still running, polish pass still to do.
+- 18:37 phase 1: native armoury, city loop, range primer, conversation camera, NPC life and A/B ran clean (read the A/B numbers)
+- 18:38 phase 1 A/B vs armour22 PASS: worst p50 +0.27 ms (hill 20:30, spread 0.50), avenue -0.22 / +0.02, gate +0.16 / +0.19;
+  p99 at the avenue +0.4 / +1.0; lights at the bay 26, never over 30. Not measured inside the room.
+- 18:38 look item 6 withdrawn (AthenDebugBridge.Goto ignores landmark rotation). Polish pass: sheet-steel hood, cut vest
+  patterns, PLATE board, brighter pendants and room ambient, softer forge light. No light added.
+- 18:41 batch-sh-armour22 and the older builds were deleted at 18:37 by the Field Vest session at Carl's choice, after the
+  A/B finished. New A/B base: batch-sh-armoury22 (phase 1). Its deltas add to phase 1's (worst +0.27 ms) against the 1 ms.
+- 18:41 polish chain queued: ARMOURY_BUILD=sh-armoury22b ARMOURY_EV=repairs_polish ARMOURY_BASE=sh-armoury22 phase1.sh
+- 18:41 Field Vest session confirmed the deletions. INSTALL.md now names armoury22; phase1.sh refuses to start on a missing base; phase0/run.sh only names armour22 as its own output.
+- 18:43 phase 1: talk rule, label and QA references applied, compiles
+- 18:45 phase 1: installed in the scene, verify ok
+- 18:55 phase 1: editmode Failed(Child) total 687 passed 686 failed 1 skipped 0 (only the known bench failure allowed)
+- 19:01 phase 1: build killed (rc 137, attempt 1), waiting again
+- 19:09 phase 1: built Builds/batch-sh-armoury22b
+- 19:55 phase 1: native armoury, city loop, range primer, conversation camera, NPC life and A/B ran clean (read the A/B numbers)
+- 19:56 polish build armoury22b: all checks pass, A/B vs armoury22 worst +0.05 ms. Frame review found (present since
+  phase 1): a 4 mm slit round the front door lintel (copy fault in linings()) and sun through the wall joints (interior
+  renderers cast no shadows). Fix: lintel depth as Salvage, light_seal() in the void, pendant moved to the plate wall,
+  two street cameras in check_armoury_native. Build sh-armoury22c.
+- 20:55 phase 1: talk rule, label and QA references applied, compiles
+- 20:57 phase 1: installed in the scene, verify ok
+- 21:02 phase 1: editmode Failed(Child) total 687 passed 686 failed 1 skipped 0 (only the known bench failure allowed)
+- 21:14 phase 1: build killed (rc 137, attempt 1), waiting again
+- 21:24 committed at Carl's request: polish and leak fix as installed and verified at 20:57; armoury22c build and its checks still running (repairs_polish2 evidence uncommitted).

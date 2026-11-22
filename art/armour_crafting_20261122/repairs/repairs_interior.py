@@ -24,7 +24,7 @@ box, stone, drng, lerp = R.box, R.stone, R.drng, R.lerp
 R.BAY = (-3.05, 0.35, 3.99)
 R.DOOR_F = (1.45, 2.45, 3.57)
 R.DOOR_R = (-1.875, -0.925, 3.15)
-R.LAMPS = [('Pendant over the armour bench', (-0.6, 3.35, -5.3)), ('Pendant over the strap table', (2.5, 3.3, -2.0)),
+R.LAMPS = [('Pendant over the armour bench', (-0.6, 3.35, -5.3)), ('Pendant over the strap table', (2.3, 3.15, -3.4)),
            ('Pendant by the quench', (-1.9, 3.4, -3.0))]
 
 FORGE = dict(x0=-XI, x1=-2.55, z0=-2.2, z1=-1.3, top=BASE + 0.85)   # under the flue on the -X wall (z -1.75)
@@ -66,6 +66,8 @@ def build(s):
     plate_wall(s)
     tool_board(s)
     stock_rack(s)
+    plate_board(s)
+    light_seal(s)
     s.rec['interior'] = {
         'note': 'walk-in armoury (art/armour_crafting_20261122/repairs/repairs_interior.py); shop-local metres',
         'bounds': [[-XI, BASE, ZR], [XI, CEIL, ZF]],
@@ -88,13 +90,14 @@ def linings(s):
             stone(s, s.imas, (x0 + 0.003, a + 0.004, zi), (x1 - 0.003, b - 0.004, -0.345))
     m = s.imetal
     box(m, (bay[0] - 0.2, bay[2], ZF - 0.03), (bay[1] + 0.2, 4.29, -0.33), 'VH_PaintedSteel')
-    for (x0, x1, top), (za, zb) in ((R.DOOR_F, (ZF - 0.005, -0.385)), (R.DOOR_R, (-6.515, ZR + 0.005))):
+    for (x0, x1, top), (za, zb), lz in ((R.DOOR_F, (ZF - 0.005, -0.385), (ZF - 0.04, -0.38)),
+                                       (R.DOOR_R, (-6.515, ZR + 0.005), (-6.52, ZR + 0.04))):
         lo, hi = min(za, zb), max(za, zb)
         for (a, b) in ((x0 - 0.1, x0), (x1, x1 + 0.1)):
             ys = [c for c in R.COURSES if c < top] + [top]
             for (y0, y1) in zip(ys, ys[1:]):
                 stone(s, s.imas, (a + 0.003, y0 + 0.004, lo), (b - 0.003, y1 - 0.004, hi), bevel=0.008)
-        stone(s, s.imas, (x0 - 0.136, top + 0.004, lo), (x1 + 0.136, top + 0.416, hi), bevel=0.014)
+        stone(s, s.imas, (x0 - 0.136, top + 0.004, min(lz)), (x1 + 0.136, top + 0.416, max(lz)), bevel=0.014)
         stone(s, s.ifloor, (x0, BASE - 0.1, lo), (x1, BASE + 0.012, hi), 'VH_PodiumSlab', bevel=0.006, rough=True)
 
 
@@ -107,6 +110,22 @@ def underlay(s):
             a, b = sorted((x, x + (0.05 if x < 0 else -0.05)))
             c, d = sorted((z, z + (0.05 if z == ZR else -0.05)))
             stone(s, s.imas, (a, BASE, c), (b, CEIL, d), bevel=0.006)
+
+
+def light_seal(s):
+    """In the wall void, on the exterior metal so it casts shadows (the room's own renderers don't): no sun through the
+    block joints. The front is sealed round its two openings; the other walls only above their doors and windows."""
+    m = s.metal
+    X, top = R.HW - 0.08, CEIL + 0.075
+    za, zb = -0.356, -0.346
+    bay, door = R.BAY, R.DOOR_F
+    for a, b, low in ((-X, bay[0], BASE), (bay[0], bay[1], bay[2] + 0.002), (bay[1], door[0], BASE),
+                      (door[0], door[1], door[2] + 0.002), (door[1], X, BASE)):
+        box(m, (a, low, za), (b, top, zb), 'VH_Dark')
+    for x in (-XI - 0.078, XI + 0.068):
+        box(m, (x, 3.2, ZR - 0.085), (x + 0.01, top, za), 'VH_Dark')
+    box(m, (-X, 3.2, ZR - 0.085), (X, top, ZR - 0.075), 'VH_Dark')
+    box(m, (-X, CEIL + 0.045, ZR - 0.085), (X, top, zb), 'VH_Dark')
 
 
 def legs(m, c, inset=0.06, r=0.035):
@@ -139,7 +158,7 @@ def forge(s):
     yb, yt = top + 0.72, top + 1.28
     xb, xt = x0 + 0.74, x0 + 0.28
     m.hexa([(x0, yb, z0), (xb, yb, z0), (xb, yb, z1), (x0, yb, z1),
-            (x0, yt, zc - 0.16), (xt, yt, zc - 0.16), (xt, yt, zc + 0.16), (x0, yt, zc + 0.16)], 'VH_PaintedSteel')
+            (x0, yt, zc - 0.16), (xt, yt, zc - 0.16), (xt, yt, zc + 0.16), (x0, yt, zc + 0.16)], 'VH_Steel')
     for (a, b, c, d) in ((x0, xb + 0.015, z0 - 0.015, z0 + 0.01), (x0, xb + 0.015, z1 - 0.01, z1 + 0.015), (xb - 0.01, xb + 0.015, z0, z1)):
         box(m, (a, yb - 0.07, c), (b, yb + 0.01, d), 'VH_Steel')
     if s.lod == 0:
@@ -274,7 +293,7 @@ def plate_wall(s):
             return (xx, y + v * ca + u * sa, z + u * ca - v * sa)
         m.hexa([corner(x - 0.014, -w, -h), corner(x, -w, -h), corner(x, w, -h), corner(x - 0.014, w, -h),
                 corner(x - 0.014, -w * taper, h), corner(x, -w * taper, h), corner(x, w * taper, h), corner(x - 0.014, w * taper, h)],
-               ('WS_ContainerRust', 'VH_Steel', 'VH_PaintedSteel', 'WS_PaintOlive', 'VH_Steel')[k % 5])
+               ('WS_ContainerRust', 'VH_Steel', 'WS_PaintOchre', 'VH_Steel', 'WS_ClothBone')[k % 5])
         m.cyl((x, y + 0.26, z), (x - 0.01, y + h * 0.8, z), 0.005, 'VH_Dark', 4)        # the wire it hangs on
         back = k % 3 == 1
         hy, hz = y + rr.uniform(-0.06, 0.06), z + rr.uniform(-0.05, 0.05)
@@ -295,9 +314,8 @@ def tool_board(s):
     x0, x1, y0, y1, z = -0.4, 0.95, 1.65, 2.6, ZR + 0.035
     box(d, (x0, y0, ZR), (x1, y1, z), 'SS_Boards')
     box(m, (x0, y1, ZR), (x1, y1 + 0.03, z + 0.03), 'VH_Steel')
-    for x, mat, w in ((x0 + 0.25, 'WS_ClothBone', 0.16), (x0 + 0.63, 'WS_Hide', 0.13)):          # vest front and back
-        m.hexa([(x - w, y1 - 0.62, z), (x + w, y1 - 0.62, z), (x + w, y1 - 0.62, z + 0.008), (x - w, y1 - 0.62, z + 0.008),
-                (x - w * 0.6, y1 - 0.1, z), (x + w * 0.6, y1 - 0.1, z), (x + w * 0.6, y1 - 0.1, z + 0.008), (x - w * 0.6, y1 - 0.1, z + 0.008)], mat)
+    for x, mat, w in ((x0 + 0.25, 'WS_ClothOchre', 0.16), (x0 + 0.63, 'WS_Hide', 0.14)):         # vest front and back
+        pattern(m, x, y1 - 0.64, z, w, mat, s.lod == 0)
     if s.lod > 0:
         return
     for k in range(6):
@@ -311,6 +329,60 @@ def tool_board(s):
         else:
             m.cyl((x, y + 0.02, z + 0.03), (x, y - 0.28, z + 0.03), 0.014, 'WS_Hide', 8)
             box(m, (x - 0.06, y, z + 0.005), (x + 0.06, y + 0.05, z + 0.06), 'VH_Dark')
+
+
+def pattern(m, x, y, z, w, mat, detail):
+    """A flat vest pattern hung on the board: body, two straps round the neck, dark seam, chalked rivet marks."""
+    t = z + 0.008
+
+    def piece(a0, a1, b0, b1, ya, yb, material, za=z, zb=t):
+        m.hexa([(x + a0, y + ya, za), (x + a1, y + ya, za), (x + a1, y + ya, zb), (x + a0, y + ya, zb),
+                (x + b0, y + yb, za), (x + b1, y + yb, za), (x + b1, y + yb, zb), (x + b0, y + yb, zb)], material)
+    piece(-w * 0.9, w * 0.9, -w, w, 0.0, 0.24, mat)
+    piece(-w, w, -w * 0.72, w * 0.72, 0.24, 0.36, mat)
+    for sx in (-1, 1):
+        a = sorted((sx * w * 0.72, sx * w * 0.3))
+        b = sorted((sx * w * 0.66, sx * w * 0.36))
+        piece(a[0], a[1], b[0], b[1], 0.36, 0.55, mat)
+    m.cyl((x, y + 0.55, t), (x, y + 0.6, t), 0.006, 'VH_Dark', 5)                   # nail it hangs from
+    if not detail:
+        return
+    f = t + 0.002
+    edge = [(-0.78, 0.03), (0.78, 0.03), (0.86, 0.24), (0.6, 0.35), (-0.6, 0.35), (-0.86, 0.24)]
+    for (a, b), (c, d) in zip(edge, edge[1:] + edge[:1]):
+        m.cyl((x + a * w, y + b, f), (x + c * w, y + d, f), 0.0035, 'VH_Dark', 4)
+    for a in (-0.45, 0.45):
+        for b in (0.1, 0.18, 0.28):
+            m.sphere((x + a * w, y + b, f), 0.009, 'WS_ClothBone', 5)
+
+
+# strokes on a 0..1 grid, read left to right
+LETTERS = {'P': (((0, 0), (0, 1)), ((0, 1), (0.9, 0.97)), ((0.9, 0.97), (0.9, 0.5)), ((0.9, 0.5), (0, 0.46))),
+           'L': (((0, 1), (0.03, 0)), ((0.03, 0), (0.85, 0.03))),
+           'A': (((0, 0), (0.45, 1)), ((0.45, 1), (0.92, 0)), ((0.2, 0.36), (0.72, 0.38))),
+           'T': (((0, 0.97), (0.95, 1)), ((0.48, 0.98), (0.45, 0))),
+           'E': (((0, 0), (0, 1)), ((0, 1), (0.85, 0.98)), ((0, 0.52), (0.7, 0.5)), ((0, 0.02), (0.88, 0)))}
+
+
+def plate_board(s):
+    """PLATE, hand-painted on an offcut hung under the canopy's fascia (exterior metal, so it shows from the avenue)."""
+    m = s.metal
+    xc, y0, y1, z = -1.35, 3.64, 4.02, 1.45
+    box(m, (xc - 0.78, y0, z - 0.02), (xc + 0.78, y1, z), 'VH_Dark')
+    box(m, (xc - 0.74, y0 + 0.035, z), (xc + 0.74, y1 - 0.035, z + 0.006), 'WS_ContainerRust')
+    for x in (xc - 0.65, xc + 0.65):
+        m.cyl((x, y1, z - 0.01), (x, 4.2, z - 0.01), 0.011, 'VH_Steel', 6)
+    if s.lod > 0:
+        return
+    rr = drng('plate board')
+    cw, gap, ch = 0.19, 0.075, 0.22
+    left = xc + (5 * cw + 4 * gap) / 2          # seen from the avenue, reading runs towards -x
+    for k, letter in enumerate('PLATE'):
+        x = left - k * (cw + gap)
+        yb = y0 + 0.08 + rr.uniform(-0.012, 0.012)
+        for a, b in LETTERS[letter]:
+            p = [(x - a[0] * cw, yb + a[1] * ch, z + 0.012), (x - b[0] * cw, yb + b[1] * ch, z + 0.012)]
+            m.cyl(p[0], p[1], rr.uniform(0.015, 0.019), 'WS_ClothBone', 5)
 
 
 def stock_rack(s):

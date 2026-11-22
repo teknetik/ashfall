@@ -5,8 +5,8 @@ set -u
 H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); cd "$R"
 W=~/.local/state/ward-programme; S=$W/steady-hands-20261120; P=$H/../PROGRESS.md
 GUARD=$R/art/npc_rebuild_20261122/unity/guard.sh
-EV=$R/unity/evidence/armour_crafting/20261122/repairs; mkdir -p "$EV"
-NAME=sh-armoury22; EXE=$R/unity/AthenHill/Builds/batch-$NAME/AthenHill.x86_64
+EV=$R/unity/evidence/armour_crafting/20261122/${ARMOURY_EV:-repairs}; mkdir -p "$EV"
+NAME=${ARMOURY_BUILD:-sh-armoury22}; EXE=$R/unity/AthenHill/Builds/batch-$NAME/AthenHill.x86_64
 . "$S/lib2.sh"
 set +e
 note(){ echo "$(date +%H:%M:%S) $*"; echo "- $(date +%H:%M) phase 1: $*" >> "$P"; }
@@ -26,6 +26,7 @@ quiet(){        # Carl's game closed for two minutes
   return 1
 }
 
+[ -x "unity/AthenHill/Builds/batch-${ARMOURY_BASE:-sh-armour22}/AthenHill.x86_64" ] || { note "A/B base build is missing, not starting"; exit 89; }
 ok=0; end=$(( $(date +%s) + 10800 ))
 while [ "$(date +%s)" -lt "$end" ]; do
   if busy; then ok=0; else ok=$((ok+1)); fi
@@ -72,6 +73,6 @@ check tutorial unity/tools/check_checkpoint.py ATHEN_CHECKPOINT_EVIDENCE="$EV/tu
 check camera   unity/tools/check_showcase_camera.py ATHEN_OUT="$EV/camera"
 check npc_life unity/tools/check_showcase_npc_life.py ATHEN_OUT="$EV/npc_life"
 check ab       unity/tools/check_showcase_ab.py ATHEN_OUT="$EV/ab" AB_ROUNDS=3 \
-               ATHEN_BASE_EXE="$R/unity/AthenHill/Builds/batch-sh-armour22/AthenHill.x86_64"
+               ATHEN_BASE_EXE="$R/unity/AthenHill/Builds/batch-${ARMOURY_BASE:-sh-armour22}/AthenHill.x86_64"
 [ -z "$failed" ] || { note "native FAILED:$failed"; exit 50; }
 note "native armoury, city loop, range primer, conversation camera, NPC life and A/B ran clean (read the A/B numbers)"

@@ -474,9 +474,9 @@ namespace AthenHill.Editor
             {
                 bool bench = ((string)l["name"]).Contains("bench");
                 lights.Add(Lamp(lamps, (string)l["name"] + " light", V3(l["pos"]) + Vector3.down * .07f, warm,
-                    bench ? 2.6f : 2.1f, bench ? 5.5f : 6.5f, bench ? 120 : 140));
+                    bench ? 4.6f : 4.2f, bench ? 6.5f : 7.5f, bench ? 135 : 150));
             }
-            lights.Add(Lamp(lamps, "Forge light", V3(interior["forge_light"]), new Color(1f, .33f, .1f), .9f, 3.4f));
+            lights.Add(Lamp(lamps, "Forge light", V3(interior["forge_light"]), new Color(1f, .55f, .27f), .6f, 2.8f));
 
             var bmin = V3(interior["bounds"][0]);
             var bmax = V3(interior["bounds"][1]);
@@ -500,6 +500,7 @@ namespace AthenHill.Editor
             il.interiorRoots = new[] { torr };                      // room probe, light layer and portal test for Torr
             il.renderers = shell;
             il.lamps = lights.ToArray();
+            il.ambientScale = .42f; il.openingLight = .75f;      // the plate wall and the board must read at noon
 
             // inert until phase 2: inactive object and disabled components, so no prompt and no empty fabricator.
             // Not wired to CraftingSession.fabricator, FieldOrders guidance or Torr's workbench.
