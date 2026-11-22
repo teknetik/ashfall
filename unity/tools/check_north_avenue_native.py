@@ -19,8 +19,9 @@ sys.path.insert(0, str(TOOLS))
 from lookbook import launch, start_play, Run, summarize, ROOT  # noqa: E402
 
 ROUTES = {
-    'torr': [('avenue_west_stair', (12, 0, 0)), ('avenue_mid_south', (12.6, 0, -6.5)), ('torr_approach', (10.6, 0, -10.6))],
-    'linn': [('avenue_west_stair_2', (12, 0, 0)), ('hill_tree', (4, 1.5, 0)), ('linn_approach', (3.6, 1.5, 3.2))],
+    'torr': [('avenue_west_stair', (12, 0, 0)), ('avenue_mid_north', (12.6, 0, 4)), ('repairs_lane', (12.8, 0, 7.65)),
+             ('repairs_step', (15.2, .5, 7.65)), ('repairs_bay', (19.2, .5, 7.65)), ('torr_approach', (22.45, .5, 8.4))],
+    'linn': [('repairs_bay_out', (19.2, .5, 7.65)), ('repairs_off', (12.8, 0, 7.65)), ('avenue_west_stair_2', (12, 0, 0)), ('hill_tree', (4, 1.5, 0)), ('linn_approach', (3.6, 1.5, 3.2))],
     'mira': [('hill_southwest', (4, 1.5, 4)), ('south_stair_top', (0, 1.5, 4)), ('south_stair_bottom', (0, 0, 12)),
              ('general_clear_lane', (0, 0, 21)), ('general_front_lane', (8, 0, 21)), ('general_approach', (8, 0, 19)),
              ('general_porch', (8, .5, 16.8))],

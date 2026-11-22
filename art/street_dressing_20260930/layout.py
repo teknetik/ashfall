@@ -324,9 +324,9 @@ P(v, "oil_tin", west("crate_red", 90), 12.4, 20, on=c)
 P("Field Supply frontage: stock", "sack_tied_c", 16.25, -12.3, j(40), note="grain")
 P("Field Supply frontage: stock", "sack_tied_c", 16.3, -11.75, j(40), note="grain")
 v = "Repairs frontage: cart under repair"
-P(v, "handcart", 15.5, 7.2, 3)
-P(v, "toolbox", 15.25, 5.75, 25)
-P(v, "rim_b", 16.3, 6.4, -70, note="a wheel off the cart")
+P(v, "handcart", 15.58, 5.53, 0)
+P(v, "toolbox", 16.76, 5.4, 4)
+P(v, "rim_b", 17.2, 5.38, -86, note="a wheel off the cart")
 P("Thread + Hide frontage: sewing stool", "pot_clay_planted_grass", east("pot_clay_planted_grass", 0, 1.5), 14.6, j(40), scale=1.5)
 P("Basic General: stock by the east cheek", "stool_folding", 11.55, 12.9, -130, note="someone waits for Mira")
 v = "Hill stair feet: planted pots"

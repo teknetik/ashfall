@@ -13,7 +13,7 @@ import showcase_qa as S
 from showcase_qa import qa, ok, note, cap
 
 SAVE = S.kit_save(S.OUT / 'save', flags=[])
-VEX, MIRA, TORR, TAMSIN = (41.7, -1.5), (8.0, 15.8), (9.0, -12.0), (20.45, -11.7)
+VEX, MIRA, TORR, TAMSIN = (41.7, -1.5), (8.0, 15.8), (24.25, 8.4), (20.45, -11.7)
 
 
 def last():
@@ -190,7 +190,7 @@ def body():
         cap('bark-idle')
 
     # ---- 7. weapon reaction near Torr (press 2 inside the walls)
-    qa.goto('mission_slab'); time.sleep(1.0)
+    qa.goto('armoury_bench'); time.sleep(1.0)
     back_off(TORR, 4.0)
     # arriving next to Torr starts his greeting: let it and the 7 s gap pass before drawing (one bark at a time)
     S.wait_for(lambda: not S.barks().get('active') and S.barks().get('globalReadyIn', 1) == 0, 20)

@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get('ATHEN_FEEL_EVIDENCE', ROOT / 'evidence/character-feel/20260927/native-after')).resolve(); OUT.mkdir(parents=True, exist_ok=True)
 BUILD = Path(os.environ.get('ATHEN_FEEL_BUILD', ROOT / 'AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64'))
 GUARDS = {'Warden Ossa': (-69.4, -1.6, -3.3, 'checkpoint_ossa'), 'Warden Rell': (-61.6, -0.4, -1.3, 'checkpoint_rell')}
-COLONISTS = {'Torr': (9.0, 0.3, -12.0, 'mission_slab'), 'Mira': (8.0, .5, 15.8, 'basic_general'), 'Linn': (2.5, 1.5, 4.7, 'oa_hill'), 'Vex': (41.7, 0, -1.5, 'west_gate')}
+COLONISTS = {'Torr': (24.25, .5, 8.4, 'armoury_bench'), 'Mira': (8.0, .5, 15.8, 'basic_general'), 'Linn': (2.5, 1.5, 4.7, 'oa_hill'), 'Vex': (41.7, 0, -1.5, 'west_gate')}
 
 
 def monitor_source():

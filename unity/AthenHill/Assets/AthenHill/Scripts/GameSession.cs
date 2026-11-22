@@ -143,7 +143,8 @@ namespace AthenHill
    if(noticeTime>0){noticeTime-=Time.unscaledDeltaTime;if(noticeTime<=0){notice="";Changed?.Invoke();}}
    if(RadioLine.Tick(Time.unscaledDeltaTime,State==CityState.Play))Changed?.Invoke();
   }
-  public NpcAgent Nearest=>npcs.Where(n=>n&&Vector3.Distance(n.transform.position,player.transform.position)<=interactionRange).OrderBy(n=>Vector3.Distance(n.transform.position,player.transform.position)).FirstOrDefault();
+  public int TalkSightMask=>follow?follow.worldMask.value:~(1<<8);
+  public NpcAgent Nearest=>npcs.Where(n=>n&&Vector3.Distance(n.transform.position,player.transform.position)<=interactionRange&&n.CanBeTalkedTo(player.transform.position,player.transform,TalkSightMask)).OrderBy(n=>Vector3.Distance(n.transform.position,player.transform.position)).FirstOrDefault();
   bool NearLattice=>latticePoint&&Vector3.Distance(player.transform.position,latticePoint.position)<latticeRange;
   bool NearRing=>ringPoint&&Mathf.Abs(player.transform.position.x-ringPoint.position.x)<ringHalfSize.x&&Mathf.Abs(player.transform.position.z-ringPoint.position.z)<ringHalfSize.y;
   WorldInteractable NearWorld=>player?WorldInteractable.Nearest(player.transform.position):null;

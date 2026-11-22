@@ -5,132 +5,286 @@
  "units": "Unity metres local to the shop root (facade centre at paving level, +Z towards the avenue)",
  "lods": {
   "LOD0": {
-   "triangles": 66459,
+   "triangles": 123483,
    "objects": {
     "Repairs_Masonry_LOD0": 30282,
     "Repairs_Trim_LOD0": 21366,
     "Repairs_Porch_LOD0": 8991,
-    "Repairs_Metal_LOD0": 5600,
+    "Repairs_Metal_LOD0": 5232,
     "Repairs_Roof_LOD0": 36,
     "Repairs_Glass_LOD0": 28,
-    "Repairs_Sand_LOD0": 156
+    "Repairs_Sand_LOD0": 156,
+    "Repairs_InteriorMasonry_LOD0": 37076,
+    "Repairs_InteriorFloor_LOD0": 8274,
+    "Repairs_InteriorMetal_LOD0": 9362,
+    "Repairs_InteriorTimber_LOD0": 660,
+    "Repairs_InteriorDeck_LOD0": 460,
+    "Repairs_InteriorGlow_LOD0": 1560
    }
   },
   "LOD1": {
-   "triangles": 17248,
+   "triangles": 21700,
    "objects": {
     "Repairs_Masonry_LOD1": 4338,
     "Repairs_Trim_LOD1": 7270,
     "Repairs_Porch_LOD1": 1256,
-    "Repairs_Metal_LOD1": 4320,
+    "Repairs_Metal_LOD1": 3952,
     "Repairs_Roof_LOD1": 36,
-    "Repairs_Glass_LOD1": 28
+    "Repairs_Glass_LOD1": 28,
+    "Repairs_InteriorMasonry_LOD1": 1298,
+    "Repairs_InteriorFloor_LOD1": 44,
+    "Repairs_InteriorMetal_LOD1": 3132,
+    "Repairs_InteriorDeck_LOD1": 58,
+    "Repairs_InteriorGlow_LOD1": 288
    }
   }
  },
  "colliders": [
   {
-   "name": "COL_Body",
+   "name": "COL_WallSouth",
    "center": [
-    0,
-    3.965,
-    -3.6300000000000003
+    -3.635,
+    2.475,
+    -3.45
    ],
    "size": [
-    7.779999999999999,
-    6.93,
-    6.64
+    0.51,
+    3.95,
+    7.08
+   ]
+  },
+  {
+   "name": "COL_WallNorth",
+   "center": [
+    3.635,
+    2.475,
+    -3.45
+   ],
+   "size": [
+    0.51,
+    3.95,
+    7.08
+   ]
+  },
+  {
+   "name": "COL_WallRear",
+   "center": [
+    0.0,
+    2.475,
+    -6.735
+   ],
+   "size": [
+    6.76,
+    3.95,
+    0.51
    ]
   },
   {
    "name": "COL_FrontPier_0",
    "center": [
-    -3.4699999999999998,
-    3.965,
-    -0.15500000000000003
+    -3.215,
+    2.475,
+    -0.165
    ],
    "size": [
-    0.8399999999999999,
-    6.93,
-    0.49
+    0.33,
+    3.95,
+    0.51
    ]
   },
   {
    "name": "COL_FrontPier_1",
    "center": [
-    0.8999999999999999,
-    3.965,
-    -0.15500000000000003
+    0.9,
+    2.475,
+    -0.165
    ],
    "size": [
     1.1,
-    6.93,
-    0.49
+    3.95,
+    0.51
    ]
   },
   {
    "name": "COL_FrontPier_2",
    "center": [
-    3.17,
-    3.965,
-    -0.15500000000000003
+    2.915,
+    2.475,
+    -0.165
    ],
    "size": [
-    1.4399999999999995,
-    6.93,
-    0.49
+    0.93,
+    3.95,
+    0.51
    ]
   },
   {
    "name": "COL_OverDoor_-3.05",
    "center": [
-    -1.3499999999999999,
-    5.71,
-    -0.15500000000000003
+    -1.35,
+    4.22,
+    -0.165
    ],
    "size": [
     3.4,
-    3.4399999999999995,
-    0.49
+    0.46,
+    0.51
    ]
   },
   {
-   "name": "COL_Door_-3.05",
+   "name": "COL_ShutterBox",
    "center": [
-    -1.3499999999999999,
-    2.245,
-    -0.09999999999999999
+    -1.35,
+    3.77,
+    -0.18
    ],
    "size": [
     3.4,
-    3.49,
-    0.08
+    0.44,
+    0.26
    ]
   },
   {
    "name": "COL_OverDoor_1.45",
    "center": [
-    1.9500000000000002,
-    5.5,
-    -0.15500000000000003
+    1.95,
+    4.01,
+    -0.165
    ],
    "size": [
-    1.0000000000000002,
-    3.86,
-    0.49
+    1.0,
+    0.88,
+    0.51
    ]
   },
   {
    "name": "COL_Door_1.45",
    "center": [
-    1.9500000000000002,
+    1.95,
     2.035,
     -0.38
    ],
    "size": [
-    1.0000000000000002,
+    1.0,
     3.07,
     0.08
+   ]
+  },
+  {
+   "name": "COL_Upper",
+   "center": [
+    0.0,
+    5.94,
+    -3.45
+   ],
+   "size": [
+    7.78,
+    2.98,
+    7.08
+   ]
+  },
+  {
+   "name": "COL_Floor",
+   "center": [
+    0.0,
+    0.44,
+    -3.41
+   ],
+   "size": [
+    6.76,
+    0.12,
+    6.14
+   ]
+  },
+  {
+   "name": "COL_Forge",
+   "center": [
+    -2.965,
+    0.925,
+    -1.75
+   ],
+   "size": [
+    0.83,
+    0.85,
+    0.9
+   ]
+  },
+  {
+   "name": "COL_Quench",
+   "center": [
+    -3.04,
+    0.85,
+    -2.775
+   ],
+   "size": [
+    0.58,
+    0.7,
+    0.75
+   ]
+  },
+  {
+   "name": "COL_Roller",
+   "center": [
+    -3.0,
+    1.075,
+    -4.25
+   ],
+   "size": [
+    0.6,
+    1.15,
+    1.0
+   ]
+  },
+  {
+   "name": "COL_Bench",
+   "center": [
+    -0.6,
+    0.96,
+    -5.4
+   ],
+   "size": [
+    2.2,
+    0.92,
+    0.8
+   ]
+  },
+  {
+   "name": "COL_StrapTable",
+   "center": [
+    2.995,
+    0.95,
+    -2.0
+   ],
+   "size": [
+    0.69,
+    0.9,
+    1.6
+   ]
+  },
+  {
+   "name": "COL_Rack",
+   "center": [
+    -3.035,
+    1.1,
+    -5.775
+   ],
+   "size": [
+    0.57,
+    1.2,
+    1.15
+   ]
+  },
+  {
+   "name": "COL_Stand",
+   "center": [
+    1.5,
+    1.425,
+    -5.85
+   ],
+   "size": [
+    0.6,
+    1.85,
+    0.5
    ]
   }
  ],
@@ -291,6 +445,138 @@
   "y": 4.36,
   "proj": 1.55
  },
- "vertex_ao_rays": 793824,
+ "interior": {
+  "note": "walk-in armoury (art/armour_crafting_20261122/repairs/repairs_interior.py); shop-local metres",
+  "bounds": [
+   [
+    -3.38,
+    0.5,
+    -6.48
+   ],
+   [
+    3.38,
+    4.45,
+    -0.42
+   ]
+  ],
+  "bay": {
+   "x": [
+    -3.05,
+    0.35
+   ],
+   "top": 3.99,
+   "z": [
+    -0.42,
+    0.0
+   ]
+  },
+  "ceiling": 4.45,
+  "bench": {
+   "x0": -1.7,
+   "x1": 0.5,
+   "z0": -5.8,
+   "z1": -5.0,
+   "top": 1.42
+  },
+  "forge": {
+   "x0": -3.38,
+   "x1": -2.55,
+   "z0": -2.2,
+   "z1": -1.3,
+   "top": 1.35
+  },
+  "torr": [
+   -0.6,
+   0.5,
+   -6.15
+  ],
+  "use": [
+   -0.6,
+   0.5,
+   -4.35
+  ],
+  "pegs": [
+   {
+    "slot": "armour_head",
+    "pos": [
+     1.5,
+     2.2199999999999998,
+     -5.7299999999999995
+    ]
+   },
+   {
+    "slot": "armour_chest",
+    "pos": [
+     1.5,
+     1.82,
+     -5.7299999999999995
+    ]
+   },
+   {
+    "slot": "armour_arms",
+    "pos": [
+     1.16,
+     1.72,
+     -5.7299999999999995
+    ]
+   },
+   {
+    "slot": "armour_hands",
+    "pos": [
+     1.84,
+     1.5,
+     -5.7299999999999995
+    ]
+   },
+   {
+    "slot": "armour_legs",
+    "pos": [
+     1.5,
+     1.12,
+     -5.7299999999999995
+    ]
+   },
+   {
+    "slot": "armour_feet",
+    "pos": [
+     1.5,
+     0.66,
+     -5.7299999999999995
+    ]
+   }
+  ],
+  "lamps": [
+   {
+    "name": "Pendant over the armour bench",
+    "pos": [
+     -0.6,
+     3.35,
+     -5.3
+    ]
+   },
+   {
+    "name": "Pendant over the strap table",
+    "pos": [
+     2.5,
+     3.3,
+     -2.0
+    ]
+   },
+   {
+    "name": "Pendant by the quench",
+    "pos": [
+     -1.9,
+     3.4,
+     -3.0
+    ]
+   }
+  ],
+  "forge_light": [
+   -2.8,
+   1.7000000000000002,
+   -1.75
+  ]
+ },
+ "vertex_ao_rays": 1369248,
  "top": 7.43
 }

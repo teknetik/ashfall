@@ -57,7 +57,7 @@ async def main():
             assert state['session']['state'] == 'Play', (state['session']['state'], state['session']['focused'])
             for landmark, actor, first in (
                 ('basic_general', 'npc_mira', 'greeting'),
-                ('mission_slab', 'npc_torr', 'greeting'),
+                ('armoury_bench', 'npc_torr', 'greeting'),
                 ('west_gate', 'npc_vex', 'greeting'),
                 ('oa_hill', 'npc_linn', 'greeting')):
                 await client.command({'action': 'goto', 'landmark': landmark})

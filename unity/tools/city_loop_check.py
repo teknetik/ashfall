@@ -35,7 +35,7 @@ async def main():
    s=await snap();assert s['session']['state']==state,s['session'];checks.append(s);(O/"city-loop.json").write_text(json.dumps({"complete":False,"checks":checks},indent=2));return s
   if (await snap())['session']['state']=='Paused':await tap('Escape')
   await expect('Play')
-  for landmark,npc in [('west_gate','npc_vex'),('mission_slab','npc_torr'),('oa_hill','npc_linn')]:
+  for landmark,npc in [('west_gate','npc_vex'),('armoury_bench','npc_torr'),('oa_hill','npc_linn')]:
    await goto(landmark);await tap('e');s=await expect('Dialogue');assert npc in s['session']['spoken']
    before=s['player']['position'];await tap('w',.4);s=await snap();assert math.dist(before,s['player']['position'])<.04,'Modal movement leak'
    await click('choice0');await expect('Dialogue')

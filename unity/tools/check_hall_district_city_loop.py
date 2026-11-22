@@ -30,8 +30,10 @@ def snap():
 
 
 ROUTES = {
-    'torr': [('avenue_west_stair', (12, 0, 0)), ('avenue_mid_south', (12.6, 0, -6.5)), ('torr_approach', (10.6, 0, -10.6))],
-    'field_supply_porch': [('field_supply_step', (13.1, 0, -9.0)), ('field_supply_porch', (15.2, .5, -9.0)),
+    'torr': [('avenue_west_stair', (12, 0, 0)), ('avenue_mid_north', (12.6, 0, 4)), ('repairs_lane', (12.8, 0, 7.65)),
+             ('repairs_step', (15.2, .5, 7.65)), ('repairs_bay', (19.2, .5, 7.65)), ('torr_approach', (22.45, .5, 8.4))],
+    'field_supply_porch': [('repairs_bay_out', (19.2, .5, 7.65)), ('repairs_off', (12.8, 0, 7.65)), ('avenue_cross', (12.6, 0, 0)),
+                           ('field_supply_step', (13.1, 0, -9.0)), ('field_supply_porch', (15.2, .5, -9.0)),
                            ('field_supply_door_recess', (17.9, .5, -11.2)), ('field_supply_back_out', (13.0, 0, -11.2))],
     'linn': [('avenue_west_stair_2', (12, 0, 0)), ('hill_tree', (4, 1.5, 0)), ('linn_approach', (3.6, 1.5, 3.2))],
     'mira': [('hill_southwest', (4, 1.5, 4)), ('south_stair_top', (0, 1.5, 4)), ('south_stair_bottom', (0, 0, 12)),

@@ -16,7 +16,7 @@ from showcase_qa import qa, ok, note, cap
 SAVE = S.kit_save(S.OUT / 'save', flags=['home_asked', 'home_leased'])
 NPCS = [  # name, landmark, npc x/z, approach offset
     ('Mira', 'basic_general', (8.0, 15.8)),
-    ('Torr', 'mission_slab', (9.0, -12.0)),
+    ('Torr', 'armoury_bench', (24.25, 8.4)),
     ('Vex', 'west_gate', (41.7, -1.5)),
     ('Linn', 'oa_hill', (2.5, 4.7)),
     ('Brann', 'salvage_counter', (-15.8, 15.45)),

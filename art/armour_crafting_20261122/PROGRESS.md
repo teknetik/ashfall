@@ -41,3 +41,26 @@ Append only. Plan: PLAN.md.
   Next: Editor install pass (model, colliders, interior lights, WS_Ember material, station marker, move Torr, move the
   handcart group), update the Torr QA routes, then build, city loop and A/B at the avenue.
 - 16:57 committed at Carl's request (armour paths only; other sessions' files left uncommitted, nothing pushed).
+- 17:09 phase 1: installer reviewed; wall-talk fixed as an opt-in on Torr only (repairs/apply.py); all compiles in a sandbox. repairs/phase1.sh queued.
+- 17:17 Field Vest session FINAL (17:17), supersedes the 15:50 hashes: vest 0d4802fd, carrier 35937023 (strap re-fit, 18,000
+  tris, was 8,990; that session reports Carl approved it). Phases 3 and 4 start from these files; rebuild the carrier
+  with art/field_vest_fix_20261122/carrier/build.sh, never fit_all.sh carrier. Its files stay out of armour commits.
+  Phase 1's A/B base (armour22) predates both, so a build-to-build delta includes about +9k tris of worn carrier.
+- 17:17 phase 1: talk rule, label and QA references applied, compiles
+- 17:19 phase 1: installed in the scene, verify ok
+- 17:27 phase 1: editmode Failed(Child) total 687 passed 686 failed 1 skipped 0 (only the known bench failure allowed)
+- 17:35 phase 1: build killed (rc 137, attempt 1), waiting again
+- 17:46 phase 1: built Builds/batch-sh-armoury22
+- 18:16 Field Vest session finished; hashes re-checked here (0d4802fd, 35937023). batch-sh-armoury22 carries both fixes.
+- 18:16 phase 1 native so far: armoury 5/5, city loop, range primer, conversation camera 99/99. NPC life and A/B queued
+  behind the Burn Zones checkout (ao2-burnzones, same shared lock; its CPU jobs may add A/B noise, so read the spreads).
+  Look review of the game frames (repairs/armoury/armoury/sheet.jpg), to fix in a polish pass after the A/B:
+    1. room too dark: plate wall, strap table and tool board do not read at 13:00 or 20:30; lift the pendants
+    2. forge light too red and wide on the stone
+    3. hood picks up a ribbed shutter-like material (VH_PaintedSteel): use plain dark steel
+    4. cloth patterns read as blank sheets
+    5. nothing outside says armoury: the hand-painted PLATE board
+    6. QA landmarks armoury and armoury_bench face out of the shop: turn them
+- 18:16 17:35 build kill was memory pressure (PSI 32%); 17:39 was Burn Zones' own build at 27 GB swap, killed by the
+  watchdog. Both retried under tighter gates.
+- 18:28 phase 1: NPC life 27/27. Committed at Carl's request (armour paths only, on top of the vest session's ddd2a2e8 and 23b21732); A/B still running, polish pass still to do.

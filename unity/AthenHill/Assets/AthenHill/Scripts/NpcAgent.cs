@@ -9,6 +9,24 @@ namespace AthenHill
   public bool countsForCityVisit=true;
   [Tooltip("Workbench this colonist keeps: a dialogue choice with action \"fabricator\" opens it (Brann at Salvage).")]
  public CraftingStationMarker workbench;
+ [Tooltip("E only reaches this colonist with a clear line between the heads (Torr, whose back is to the yard wall at Repairs). Off: talk range alone.")]
+ public bool talkNeedsSight;
+ static readonly RaycastHit[] sight=new RaycastHit[16];
+ /// The player standing at feet may open this colonist's dialogue (range is checked by the caller).
+ public bool CanBeTalkedTo(Vector3 feet,Transform player,int mask)
+ {
+  if(!talkNeedsSight)return true;
+  var from=feet+Vector3.up*1.6f;var d=transform.position+Vector3.up*1.55f-from;float length=d.magnitude;
+  if(length<.05f)return true;
+  int n=Physics.RaycastNonAlloc(from,d/length,sight,length,mask,QueryTriggerInteraction.Ignore);
+  for(int i=0;i<n;i++)
+  {
+   var t=sight[i].collider.transform;
+   if(player&&t.IsChildOf(player)||t.IsChildOf(transform))continue;
+   return false;
+  }
+  return true;
+ }
  public bool talking;
  /// Set by BarkDirector while a bark plays: the talk clip runs, and ActorLookAt holds eye contact for it.
  [System.NonSerialized]public bool barking;
