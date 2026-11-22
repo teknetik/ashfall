@@ -52,19 +52,27 @@ Brann's old 11,358-triangle model.
 On the final `Builds/batch-sh-npc22` (22 Nov 13:01), evidence `unity/evidence/npc_rebuild/20261122/final`:
 
 - Pass verify ok (11 of 11); arms verify PASS; Edit Mode 674/675 (the known `APartHeldInPlaceWillNotCome...` bench test).
-- Native: armour and Linn check 10/10, conversation camera 99/99, city loop, range primer fought without armour, Linn
+- Native: armour and Linn check 10/10, conversation camera 99/99, city loop, range primer (see below), Linn
   voice 25/25, NPC life 27/27, home and journal, walkers 7/7.
+- Correction, 22 Nov afternoon: this record said the primer was "fought without armour". `check_checkpoint.py` ran
+  without armour but only shoots the three plates and stops at First Contact (0 kills; lowest recorded health 89.2).
+  No fight without armour has been tested on this build.
 - Frame time against `batch-sh-playtest22b` (three alternating runs): 0.6 to 2.8 ms faster p50 at hill, avenue and gate
-  at 13:00 and 20:30. The builds differ by other sessions' work too, so this shows no cost; it is not a gain from this
-  pass. Hill and avenue sit at 58-60 fps.
+  at 13:00 and 20:30. The builds differ by other sessions' work too, so this pass's own cost is not isolated; no slowdown was
+  seen, and it is not a gain from this pass. Hill and avenue sit at 58-60 fps.
 - Not run on this build: rifle quest, Berms expansion, next-level enemies, gunner separation, Field Supply, the bench job.
 
 ## Open
 
 - Nobody has listened to the new takes. Transcripts match except "Tir" (heard "Tia") and "Karaveen".
+- Design changes this pass chose, none requested or yet accepted by Carl: Brann's supplied model replaced by an older,
+  heavier smith (grey beard, leather bib); Linn's long coat and plait became a waistcoat and bun; Tamsin's braid a
+  knot and a plainer open vest; Rell lost the head band and scarf.
 - Mira's long apron came across from the old sheet. Ossa's plate is cleaner and shinier than the October kit.
-- The player's Field Vest (armour re-fit of 20 Nov) shows a torn dark dent in the middle of the back and loose strap
-  shreds in every conversation frame once it is worn. Not part of this pass; not fixed.
+- The Warden plate carrier shows a dark dent in the back and torn strap ends in the conversation frames (`kit_save`
+  wears it; this record first named the Field Vest in error). The dent and a similar shading fault on the vest are
+  with `art/field_vest_fix_20261122` (normals). The carrier's straps need a re-fit:
+  Carl approved it on 22 Nov ("Yes, re-fit straps"); installed 17:17 and seen in game on `batch-sh-armoury22` (record there); not yet judged by Carl.
 - Commit 48c4d1c8 ("@push@", 22 Nov 11:06, on origin) holds a mid-session state of this pass: before Brann's and Rell's
   shoulder-weight fix and Brann's and Torr's arm stance. The fixes are uncommitted.
 - Without armour the early melee droids hit about 30 % harder. Separately, a concurrent session's Berms progression
