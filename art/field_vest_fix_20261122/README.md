@@ -70,7 +70,7 @@ share grows slightly in idle and the weapon holds: whole pouches and straps now 
   arms in walk, run and weapon poses; soft sheen and a faint crease on the upper back; flat texture as before.
 - Vest (normals only, by scope): small chips at the lower right plate corner, frayed hem, faceted shoulder pad.
 - Not looked at: the inventory preview, the other armour pieces worn together with these two.
-- Frame cost of the extra 9,010 skinned triangles (only while the carrier is worn) was not measured by this task.
+- Frame cost of the extra 9,010 skinned triangles (only while the carrier is worn) was not isolated (see the A/B below).
 - `armour/blender/check_armour.py` fails the carrier on "triangles <= shipped" by design.
 
 ## Rebuild, install, rollback
@@ -99,4 +99,6 @@ installed GLBs, the scripts, the records and, per native run, `report.json` and 
 ## Regression checks on the same build (run by the armour crafting session)
 
 Edit Mode 686/687 with both pieces installed (the known bench failure), city loop PASS, range tutorial rc 0, conversation
-camera 99/99 (its save wears the carrier). NPC life 27/27. Their frame-time A/B had not finished when this was written.
+camera 99/99 (its save wears the carrier). NPC life 27/27. Their frame-time A/B against `batch-sh-armour22` (three runs each, a save that wears the carrier) moved p50 by
+-0.22 to +0.27 ms at hill, avenue and gate. That build pair also differs by the Repairs armoury, so it bounds the carrier's
+cost together with that pass and does not isolate it.
