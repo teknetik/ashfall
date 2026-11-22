@@ -446,8 +446,16 @@ namespace AthenHill
             var target = bench.Part(small); if (!target) return false;
             var part = bench.Part(a.part);
             var take = !string.IsNullOrEmpty(a.tool) && a.tool != "*" ? (ToolFits(a.tool, HeldTool) ? null : bench.Tool(a.tool)) : part && part.IsTool && part != HeldTool ? part : null;
-            if (take) { at = take.GrabPoint; label = "TAKE THE " + take.label.ToUpperInvariant(); return true; }
+            if (take)
+            {
+                at = take.GrabPoint; label = "TAKE THE " + take.label.ToUpperInvariant();
+                // in its pocket only the end away from the tip shows
+                if (take.parentId == "tools.roll" && take.OnParent) at += (take.GrabPoint - take.TipPoint) * .5f;
+                return true;
+            }
             at = ActPointFor(next.Value, HeldTool, HeldPart);
+            var struck = a.mode == "strike" ? bench.Marker(a.target + "/strike") : null;
+            if (struck) at = struck.transform.position;
             label = part && part == HeldTool ? "HOUSING PIN  ·  click to set the punch" : a.mode == "strike" ? "STRIKE HERE" : target.label.ToUpperInvariant();
             return true;
         }

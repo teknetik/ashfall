@@ -128,6 +128,33 @@ namespace AthenHill.Tests
             finally { BenchTutor.Enabled = was; Object.DestroyImmediate(host); }
         }
 
+        [Test] public void StrikeHereIsOnThePunchesHead()
+        {
+            Reach("s1.pin:taps"); bot.FreeHands();
+            Assert.That(bot.Take("tool:mallet"), Is.True, bot.Error); bot.Wait(Dt);
+            Assert.That(session.SmallTarget(out var at, out _), Is.True);
+            Assert.That(Vector3.Distance(at, bench.Marker("tools.punch/strike").transform.position), Is.LessThan(.001f));
+        }
+
+        [Test] public void NothingIsLeftUnderTheScreen()
+        {
+            Reach("s0.salvage:servo");
+            var sheet = bench.Part("materials.sheet_a");
+            sheet.transform.position = bench.surface.TransformPoint(new Vector3(.3f, .08f, -.2f));
+            bench.Support.Rest(sheet);
+            Assert.That(bench.surface.InverseTransformPoint(sheet.transform.position).z, Is.GreaterThan(-.115f));
+            Assert.That(bench.surface.InverseTransformPoint(bench.Part("materials.vial").GrabPoint).z, Is.GreaterThan(0f), "the vial starts at the back, under the screen");
+        }
+
+        [Test] public void PuttingDownTakesNoNoticeableTime()
+        {
+            Reach("s0.salvage:servo");
+            var sheet = bench.Part("materials.sheet_a"); var clock = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 10; i++) { bench.Support.Rest(sheet); bench.Support.Uncover(); }
+            TestContext.WriteLine($"rest + uncover: {clock.Elapsed.TotalMilliseconds / 10:0.0} ms");
+            Assert.That(clock.Elapsed.TotalMilliseconds / 10, Is.LessThan(150));
+        }
+
         [Test] public void OneClickOnThePinStandsThePunchOnIt()
         {
             Reach("s1.pin:punch"); bot.FreeHands();

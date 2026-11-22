@@ -8,7 +8,7 @@ namespace AthenHill
     /// something or on another part, it slides to the nearest clear spot beside it.
     public sealed class AssemblySupport
     {
-        const float Cell = .005f, Margin = .004f, Level = .007f, SurfaceHeight = .04f, SearchRadius = .4f, BackLimit = -.14f, FrontLimit = .585f;
+        const float Cell = .005f, Margin = .004f, Level = .007f, SurfaceHeight = .04f, SearchRadius = .4f, BackLimit = -.115f, FrontLimit = .585f;
 
         sealed class HeightMap
         {
@@ -165,9 +165,13 @@ namespace AthenHill
         {
             Box(part, out var min, out var max);
             var foot = Rect.MinMaxRect(min.x - Margin, min.z - Margin, max.x + Margin, max.z + Margin);
-            var area = Rect.MinMaxRect(foot.xMin - SearchRadius, foot.yMin - SearchRadius, foot.xMax + SearchRadius, foot.yMax + SearchRadius);
-            var map = Others(area, new List<AssemblyPart> { part }); float floor = Floor;
+            var itself = new List<AssemblyPart> { part };
+            var map = Others(foot, itself); float floor = Floor;
             float height = map.Window(foot, floor, out bool clear); var shift = Vector2.zero;
+            // the screen's overhang along the back is not a bench part: nothing is left under it
+            clear &= min.z >= BackLimit;
+            // the whole neighbourhood is only mapped when it has to move
+            if (!clear) map = Others(Rect.MinMaxRect(foot.xMin - SearchRadius, foot.yMin - SearchRadius, foot.xMax + SearchRadius, foot.yMax + SearchRadius), itself);
             for (float r = .01f; r <= SearchRadius && !clear; r += .01f)
             {
                 int spots = Mathf.Max(8, Mathf.CeilToInt(2 * Mathf.PI * r / .02f));

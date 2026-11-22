@@ -21,7 +21,7 @@ CHECK = '--check' in sys.argv
 changed = []
 PUNCH = 'Click the punch in the tool roll, then click the ringed pin at the back of the bare grip frame'
 SHOT = 'the housing pin, close'
-AT = {'sheet_a': [0.385, -0.0079, -0.055], 'sheet_b': [0.25, -0.0079, -0.058], 'vial': [0.33, 0.0057, -0.125]}
+AT = {'sheet_a': [0.385, -0.0079, -0.055], 'sheet_b': [0.25, -0.0079, -0.058], 'vial': [0.385, 0.0136, 0.15]}
 
 
 def write(path, old, new):

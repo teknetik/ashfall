@@ -277,11 +277,13 @@ namespace AthenHill.Editor
         static readonly Dictionary<string, string[]> BenchBindings = new Dictionary<string, string[]>
         {
             { "Pointer", new[] { "<Mouse>/position" } }, { "Delta", new[] { "<Mouse>/delta" } },
-            { "Navigate", new[] { "<Keyboard>/w", "<Keyboard>/s", "<Keyboard>/a", "<Keyboard>/d", "<Keyboard>/upArrow", "<Keyboard>/downArrow", "<Keyboard>/leftArrow", "<Keyboard>/rightArrow" } },
+            { "Navigate", new[] { "<Keyboard>/w", "<Keyboard>/s", "<Keyboard>/upArrow", "<Keyboard>/downArrow", "<Keyboard>/leftArrow", "<Keyboard>/rightArrow" } },
             { "Next", new[] { "<Keyboard>/tab" } }, { "Primary", new[] { "<Mouse>/leftButton" } }, { "PrimaryKey", new[] { "<Keyboard>/space", "<Keyboard>/enter", "<Keyboard>/numpadEnter" } },
-            { "Scroll", new[] { "<Mouse>/scroll/y" } }, { "Rotate", new[] { "<Keyboard>/q", "<Keyboard>/e" } }, { "Flip", new[] { "<Mouse>/middleButton", "<Keyboard>/r" } },
+            { "Scroll", new[] { "<Mouse>/scroll/y" } }, { "Rotate", new[] { "<Keyboard>/q" } }, { "Flip", new[] { "<Mouse>/middleButton", "<Keyboard>/r" } },
             { "PutBack", new[] { "<Keyboard>/x" } }, { "Look", new[] { "<Mouse>/rightButton" } }, { "LookKey", new[] { "<Keyboard>/leftShift" } },
             { "Zoom", new[] { "<Keyboard>/c", "<Keyboard>/z" } }, { "Hint", new[] { "<Keyboard>/h" } }, { "Abandon", new[] { "<Keyboard>/backspace" } },
+            // 22 Nov 2026 (art/bench_playtest_20261122): A and E / D side-step, V turns the vise, G / Home resets the view
+            { "Shimmy", new[] { "<Keyboard>/a", "<Keyboard>/e", "<Keyboard>/d" } }, { "Swivel", new[] { "<Keyboard>/v" } }, { "ResetView", new[] { "<Keyboard>/g", "<Keyboard>/home" } },
         };
 
         static void VerifyInput(List<string> problems, JObject report)

@@ -80,6 +80,17 @@ def bit():
     ok(mode() != was, 'A: R changes it', [was, mode()])
     if mode() != 'cross':
         B.key_tap('r'); time.sleep(.6)
+    # the spare bit itself, clicked with an empty hand
+    B.key_tap('x'); time.sleep(.5)
+    qa.cmd('dev.assembly.shot', shot='roll'); time.sleep(1.2)
+    a = B.settled()
+    spare = part(a, 'tools.bit_slot')
+    B.click(B.px(spare['at'], a)); time.sleep(.6)
+    ok((B.held() or {}).get('tool') == 'tools.screwdriver' and mode() == 'slot', 'A: clicking the spare bit in the roll fits it', B.held())
+    cap('a4-spare-bit', layout=False)
+    qa.cmd('dev.assembly.shot', shot='auto'); time.sleep(1)
+    if mode() != 'cross':
+        B.key_tap('r'); time.sleep(.6)
     a = B.settled()
     act = B.action(a, a['next'])
     ok(B.turn(act), "A: the servo's first screw comes out", (a.get('actionLine'), mode()))
@@ -147,7 +158,7 @@ def scrap():
     qa.cmd('dev.assembly.shot', shot='wide'); time.sleep(1.2)
     cap('b1-open-roll', layout=False)
     put_down('roll', 'tools.punch', -120, 'the roll')
-    put_down('roll', 'tools.punch', 40, 'the pockets')
+    put_down('roll', 'tools.strippers', 40, 'the pockets')
     put_down('work', (960, 470), 0, 'the work mat')
 
 
@@ -170,7 +181,8 @@ def tray_and_pin():
     e = element('assembly-target-label')
     ok(e and 'PUNCH' in (e.get('text') or ''), 'B: the punch is ringed in the roll', e and e.get('text'))
     a = B.settled(); act = B.action(a, 's1.pin:punch')
-    B.click(B.px(act['partAt'], a))
+    ring = element('assembly-target')
+    B.click(panel_px(ring) if ring else B.px(act['partAt'], a))   # where the ring is, as a player would
     time.sleep(1.6)
     a = B.settled()
     ok((B.held() or {}).get('tool') == 'tools.punch', 'B: the punch is in the hand', B.held())
@@ -181,7 +193,8 @@ def tray_and_pin():
     ok(e and 'PIN' in (e.get('text') or ''), 'B: the pin is ringed', e and e.get('text'))
     cap('b4-ringed-pin', layout=False)
     act = B.action(a, 's1.pin:punch')
-    B.click(B.px(act['at'], a))
+    ring = element('assembly-target')
+    B.click(panel_px(ring) if ring else B.px(act['at'], a))
     time.sleep(.9)
     ok(B.done('s1.pin:punch'), 'B: one click on the pin stands the punch on it', B.held())
     time.sleep(1.2)
@@ -190,12 +203,23 @@ def tray_and_pin():
     if act and B.take_tool(act):
         time.sleep(1.4)
         cap('b6-strike-here', layout=False)
+        ring = element('assembly-target')
+        if ring:
+            p = panel_px(ring)
+            B.move(p); time.sleep(.2); qa.button(1, True); time.sleep(.45)
+            striking = (B.asm().get('verb') or {}).get('id')
+            qa.button(1, False); time.sleep(.6)
+            ok(striking == 's1.pin:taps', 'B: a press on the STRIKE ring works the mallet', striking)
     act = reach('s1.pin:pull')
     if act:
         B.free_hand(act)
         if B.take_tool(act):
             time.sleep(1.4)
             cap('b7-pull-pin', layout=False)
+            ring = element('assembly-target')
+            if ring:
+                B.click(panel_px(ring)); time.sleep(.5)
+                ok((B.held() or {}).get('part') == 'pistol.housing_pin', 'B: a click on the pin ring takes the pin', B.held())
             ok(B.seat(B.action(B.settled(), 's1.pin:pull') or act), 'B: the pin is pulled with the pliers')
 
 
