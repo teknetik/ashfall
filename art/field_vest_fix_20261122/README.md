@@ -89,7 +89,14 @@ share grows slightly in idle and the weapon holds: whole pouches and straps now 
 Images, the `out/` and `rollback/` GLBs and the run logs are git-ignored by the repository's rules. The commit holds the
 installed GLBs, the scripts, the records and, per native run, `report.json` and `snapshot.json` (the worn-item proof).
 
+## Clean-up (22 Nov evening, at Carl's request)
+
+- Native frames are JPGs (quality 90) under their old names; `report.json` still lists them as `.png`. Run logs, configs
+  and QA saves were removed (`capture_torso_native.py` writes the saves again).
+- `batch-sh-clutter22b`, the build of the before captures, was deleted with the other superseded builds: the before
+  frames cannot be taken again without building from `d3bcd3ba`.
+
 ## Regression checks on the same build (run by the armour crafting session)
 
 Edit Mode 686/687 with both pieces installed (the known bench failure), city loop PASS, range tutorial rc 0, conversation
-camera 99/99 (its save wears the carrier). Their NPC life check and frame-time A/B had not finished when this was written.
+camera 99/99 (its save wears the carrier). NPC life 27/27. Their frame-time A/B had not finished when this was written.
