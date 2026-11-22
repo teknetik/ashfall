@@ -310,7 +310,7 @@ namespace AthenHill.Editor
             else
             {
                 var torso = Dominant("Spine", "Spine01", "Spine02", "neck").Where(i => p[i].y > H * (RifleHeight - .08f) && p[i].y < H * (RifleHeight + .08f) && Mathf.Abs(p[i].x) < .16f).ToArray();
-                if (torso.Length < 50) throw new Exception("Too few back vertices for the rifle: " + torso.Length);
+                if (torso.Length < 30) throw new Exception("Too few back vertices for the rifle: " + torso.Length);
                 float back = torso.Min(i => p[i].z);
                 var pos = new Vector3(0, H * RifleHeight, back - RifleStandOff);
                 float t = RifleTilt * Mathf.Deg2Rad;

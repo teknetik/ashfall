@@ -1816,3 +1816,16 @@ Rules that are easy to break:
   outfit is a retexture of `build/tex/hero_base.png` or a new generation, not a new mesh layer.
 - **Previous body.** `art/hero_base_20261120/unity/install.sh rollback` restores the 21 replaced files from
   `rollback/assets/` and re-runs the installers; then `unity/apply.py --revert`.
+
+## NPC rebuild, starting loadout and Linn's dialogue (22 November 2026)
+
+| Change | Edit | Then |
+| --- | --- | --- |
+| Starting equipment | `Resources/CharacterCatalog.asset` > `initialEquipment` (no `armour_*` entries) | Edit Mode tests; `art/npc_rebuild_20261122/data/no_starting_armour.py` re-applies it |
+| Linn's words | `art/npc_rebuild_20261122/dialogue/linn.py` (at most three choices a node) | `linn.py`, `art/linn_voice_20261120/linn_voice.py --generate`, `linn.py --bind` |
+| A colonist's or walker's body | `art/npc_rebuild_20261122` pipeline (README) | `unity/guard.sh unity/install.sh build\|walkers`, then `arms` (saves the scene), then `verify` |
+| A broad colonist's arm stance | `art/character_arms_20261120/characters.json` > `characters` (Brann, Torr) | `install.sh arms` |
+
+The October importers of those characters (`WardNpcInstall`, `WardWalkerInstall`, `ImportSalvageDealer`,
+`NextLevelEnemiesInstall` brann, `FieldSupplyShopPass` tamsin) would copy the old models back: do not run their import
+or prefab steps.

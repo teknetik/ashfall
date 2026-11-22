@@ -33,6 +33,24 @@ sep = n.nodes.new('ShaderNodeSeparateColor'); n.links.new(tex('orm.png', True).o
 n.links.new(sep.outputs[1], p.inputs['Roughness']); n.links.new(sep.outputs[2], p.inputs['Metallic'])
 ch.data.materials.clear(); ch.data.materials.append(m)
 
+# Meshy's auto-rig hung shoulder-pad bones off the FOREARM on Brann and Rell (86-bone rigs): bending the elbow dragged
+# the shoulder and sleeve out like a wing. A stray bone under a forearm that sits nearer the shoulder joint gives its
+# skin back to the upper arm (and, at the joint, the collarbone), as the other rigs weight it.
+def fold(src, targets):
+    i = ch.vertex_groups[src].index
+    to = [(ch.vertex_groups.get(t) or ch.vertex_groups.new(name=t), share) for t, share in targets]
+    for v in ch.data.vertices:
+        w = next((x.weight for x in v.groups if x.group == i), 0)
+        if w > 0:
+            for g, share in to: g.add([v.index], w * share, 'ADD')
+    ch.vertex_groups.remove(ch.vertex_groups[src])
+for side in ('Left', 'Right'):
+    fore, up = arm.data.bones[side + 'ForeArm'], arm.data.bones[side + 'Arm']
+    for b in fore.children_recursive:
+        if b.name.startswith('Bone_') and b.name in ch.vertex_groups and (b.head_local - up.head_local).length < (b.head_local - fore.head_local).length:
+            fold(b.name, [(side + 'Arm', .6), (side + 'Shoulder', .4)] if b.parent == fore else [(side + 'Arm', 1.)])
+            print('FOLD', b.name, 'to', side)
+
 names = {g.index: g.name for g in ch.vertex_groups}
 def guard(name):
     if name in ('Head', 'head_end', 'headfront') or name.startswith('Bone_0'): return 1.

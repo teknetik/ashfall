@@ -1,0 +1,160 @@
+{
+ "name": "capture_npc_rebuild_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-sh-npc22/AthenHill.x86_64",
+ "exeMtime": "Thu Nov 19 14:08:38 2026",
+ "started": "2026-11-22 11:11:31",
+ "checks": [
+  {
+   "check": "new game: no armour model is drawn on the colonist",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "new game: no armour in the pack",
+   "passed": true,
+   "detail": {
+    "field_vest": 0,
+    "field_boots": 0,
+    "field_helmet": 0,
+    "field_armguards": 0,
+    "field_gloves": 0,
+    "field_leggings": 0,
+    "warden_plate_carrier": 0
+   }
+  },
+  {
+   "check": "Linn opens on her greeting",
+   "passed": true,
+   "detail": {
+    "prompt": "",
+    "npc": "Linn",
+    "node": "greeting",
+    "choices": [
+     "What's under the tree?",
+     "Another time, Linn."
+    ],
+    "station": null,
+    "shop": null,
+    "flags": []
+   }
+  },
+  {
+   "check": "first choice leads into the lore",
+   "passed": true,
+   "detail": "hill"
+  },
+  {
+   "check": "on to the Fall",
+   "passed": true,
+   "detail": "fall"
+  },
+  {
+   "check": "she greets a returning player differently",
+   "passed": true,
+   "detail": "again"
+  },
+  {
+   "check": "Mira stocks Field Boots",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Field Boots bought from the starting credits",
+   "passed": true,
+   "detail": {
+    "before": 25,
+    "after": 5
+   }
+  },
+  {
+   "check": "new game: no runtime exceptions",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/new/new-game-follow.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/new/new-game-armour-page.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/new/linn-greeting.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/new/linn-hill.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/new/linn-fall.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/new/mira-sells-boots.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_linn_face-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_linn_body-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_ossa_face-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_ossa_body-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_mira_face-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_mira_body-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_torr_face-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_torr_body-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_vex_face-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_vex_body-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_rell_face-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_rell_body-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_ossa_holster-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_rell_back-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_linn-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_brann-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_ossa-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_ossa_2-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_mira-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_torr-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_vex-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_rell-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_rell_2-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_tamsin-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_linn-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_brann-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_ossa-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_ossa_2-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_mira-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_torr-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_vex-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_rell-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_rell_2-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_tamsin-1300.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_linn_face-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_linn_body-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_ossa_face-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_ossa_body-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_mira_face-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_mira_body-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_torr_face-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_torr_body-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_vex_face-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_vex_body-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_rell_face-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_rell_body-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_ossa_holster-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_npcs_rell_back-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_linn-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_brann-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_ossa-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_ossa_2-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_mira-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_torr-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_vex-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_rell-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_rell_2-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_tamsin-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_linn-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_brann-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_ossa-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_ossa_2-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_mira-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_torr-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_vex-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_rell-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_rell_2-2030.png",
+  "/home/teknetik/code/ao2/unity/evidence/npc_rebuild/20261122/review/portraits/cam_arms_talk_tamsin-2030.png"
+ ],
+ "notes": [],
+ "passed": true,
+ "summary": "10/10 passed",
+ "finished": "2026-11-22 11:13:46"
+}
