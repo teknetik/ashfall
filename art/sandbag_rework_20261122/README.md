@@ -3,7 +3,8 @@
 Carl: use the SimReady assets as clutter/props after a Blender pass ("very clean"), and "the concrete barrier can
 replace [the sandbags], the sandbags we have either need a rework or removing they look awful".
 
-**State: audit, weathered candidates and Blender review only. Nothing imported, installed, built or natively tested.**
+**State: installed and natively tested (22 Nov 14:13 build); results and limits in `../simready_props_20261122/README.md`.
+The sections below are the audit that led to it. Not yet accepted by Carl.**
 
 ## SimReady assets
 - No `art/simready_assets*` was found on 22 Nov (searched art, all branches' `art/`, home, /backup/ssd, /backup/media;
@@ -65,3 +66,8 @@ native batch: lookbook, expansion, gunner separation, range tutorial, next-level
   - the blast wall (hollow under the cap: sand fill),
   - the revetment (check the earth reaches the wall top).
 - Colliders that include bags: bastion BackRow/Return, COL_Sandbags in the towers, COL_GuardSandbags in Aquifer 3.
+
+## Installed
+- All 44 modules off, plus the three "Sand sack" weights on the range. Bags emptied on mesh copies in the baked pieces.
+- Plinths under both guns, a barrier in the north bastion gap, sand fill in the blast wall, concrete ballast and kerbs.
+- Colliders refitted; each curve is now two barrier boxes. Grain sacks, rope and cloth are untouched.

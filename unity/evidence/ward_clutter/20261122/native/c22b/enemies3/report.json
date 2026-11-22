@@ -1,0 +1,1140 @@
+{
+ "passed": false,
+ "checks": [
+  {
+   "check": "fixture: rifle and the basic armour set equipped",
+   "detail": {
+    "primary": "field_rifle",
+    "secondary": "scrap_pistol",
+    "armour_chest": "warden_plate_carrier",
+    "armour_head": "field_helmet",
+    "armour_arms": "field_armguards",
+    "armour_hands": "field_gloves",
+    "armour_legs": "field_leggings",
+    "armour_feet": "field_boots",
+    "storage": "field_backpack"
+   }
+  },
+  {
+   "check": "post_relay: field rifle drawn with 8",
+   "detail": "weapon_field_rifle"
+  },
+  {
+   "check": "post_relay: encounter activated by proximity (2 droids)",
+   "detail": [
+    [
+     "Post Sentinel",
+     "Idle",
+     [
+      -445.4,
+      4.0,
+      11.9
+     ]
+    ],
+    [
+     "Post Sentinel",
+     "Firing",
+     [
+      -420.6,
+      4.0,
+      26.2
+     ]
+    ]
+   ]
+  },
+  {
+   "check": "post_relay: the pack engages the player",
+   "detail": [
+    "Idle",
+    "Firing"
+   ]
+  },
+  {
+   "check": "post_relay: Post sentinels fire bolts",
+   "detail": 2
+  },
+  {
+   "check": "post_relay: all droids killed with the rifle",
+   "detail": {
+    "kills": 2,
+    "expected": 2,
+    "shots": 168,
+    "seconds": 192.4,
+    "downs": 1
+   }
+  },
+  {
+   "check": "post_relay: kills dropped salvage",
+   "detail": {
+    "lootEvents": 1,
+    "lastLoot": "Dropped: Cracked Optic Lens \u00d71, Micro Capacitor \u00d71, Copper Filament \u00d71, Nanite Residue \u00d72, Capacitor Filament \u00d71"
+   }
+  },
+  {
+   "check": "post_relay: a salvage cache collected with real E",
+   "detail": {
+    "prompt": "E \u00b7 Collect salvage (5)",
+    "got": {
+     "nanite_residue": 2,
+     "copper_filament": 1,
+     "micro_capacitor": 1,
+     "optic_lens_cracked": 1,
+     "capacitor_filament": 1
+    },
+    "lastLoot": "Collected: Cracked Optic Lens \u00d71, Micro Capacitor \u00d71, Copper Filament \u00d71, Nanite Residue \u00d72, Capacitor Filament \u00d71"
+   }
+  },
+  {
+   "check": "post_relay: loot crate 'Dead-letter strongbox' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Force the dead-letter strongbox",
+    "got": {
+     "medkit": 1,
+     "micro_capacitor": 2,
+     "lattice_shard": 2,
+     "reaper_blade": 1,
+     "sentinel_optic": 1
+    },
+    "lastLoot": "Collected: Reaper Blade \u00d71, Sentinel Optic \u00d71, Quantum Lattice Shard \u00d72, Medkit \u00d71, Micro Capacitor \u00d72 \u00b7 pack full, left in the cache: Intact Actuator \u00d72, Nano-Suture Cartridge \u00d72"
+   }
+  },
+  {
+   "check": "post_relay: loot crate 'Courier cache' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Search the courier cache",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d76, Nanite Residue \u00d73, Micro Capacitor \u00d72, Medkit \u00d71, Optic Visor Lens \u00d71, Nano-Suture Cartridge \u00d71, Capacitor Filament \u00d71"
+   }
+  },
+  {
+   "check": "reaper_den: field rifle drawn with 8",
+   "detail": "weapon_field_rifle"
+  },
+  {
+   "check": "reaper_den: encounter activated by proximity (3 droids)",
+   "detail": [
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -249.3,
+      0.2,
+      146.2
+     ]
+    ],
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -230.3,
+      0.1,
+      136.2
+     ]
+    ],
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -234.4,
+      0.2,
+      148.8
+     ]
+    ]
+   ]
+  },
+  {
+   "check": "reaper_den: the pack engages the player",
+   "detail": [
+    "Chase",
+    "Chase",
+    "Chase"
+   ]
+  },
+  {
+   "check": "reaper_den: melee droids wind up a strike",
+   "detail": [
+    "Scrap Reaper:Chase",
+    "Scrap Reaper:Windup"
+   ]
+  },
+  {
+   "check": "reaper_den: all droids killed with the rifle",
+   "detail": {
+    "kills": 3,
+    "expected": 3,
+    "shots": 53,
+    "seconds": 32.6,
+    "downs": 0
+   }
+  },
+  {
+   "check": "reaper_den: kills dropped salvage",
+   "detail": {
+    "lootEvents": 7,
+    "lastLoot": "Dropped: Reaper Blade \u00d71, Damaged Servo \u00d71, Scrap Alloy \u00d74, Nanite Residue \u00d72, Copper Filament \u00d71, Intact Actuator \u00d71, Quantum Lattice Shard \u00d71, Reinforced Sole Plate \u00d71, Quantum Resonator Shard \u00d71"
+   }
+  },
+  {
+   "check": "reaper_den: a salvage cache collected with real E",
+   "detail": {
+    "prompt": "E \u00b7 Collect salvage (9)",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Reaper Blade \u00d71, Damaged Servo \u00d71, Scrap Alloy \u00d74, Nanite Residue \u00d72, Copper Filament \u00d71, Intact Actuator \u00d71, Quantum Lattice Shard \u00d71, Reinforced Sole Plate \u00d71, Quantum Resonator Shard \u00d71"
+   }
+  },
+  {
+   "check": "reaper_den: loot crate 'Stripped cargo strongbox' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Force the cargo strongbox",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Sentinel Optic \u00d71, Quantum Lattice Shard \u00d73, Intact Actuator \u00d71, Medkit \u00d72, Micro Capacitor \u00d73, Quantum Resonator Shard \u00d71"
+   }
+  },
+  {
+   "check": "reaper_den: loot crate 'Reaper cache' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Search the stripped crate",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d76, Nanite Residue \u00d74, Micro Capacitor \u00d71, Quantum Lattice Shard \u00d71, Wound Copper Coil \u00d71"
+   }
+  },
+  {
+   "check": "ironclad_camp: field rifle drawn with 8",
+   "detail": "weapon_field_rifle"
+  },
+  {
+   "check": "ironclad_camp: encounter activated by proximity (2 droids)",
+   "detail": [
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -492.4,
+      5.0,
+      -112.2
+     ]
+    ],
+    [
+     "Post Sentinel",
+     "Windup",
+     [
+      -503.8,
+      5.5,
+      -105.6
+     ]
+    ]
+   ]
+  },
+  {
+   "check": "ironclad_camp: the pack engages the player",
+   "detail": [
+    "Chase",
+    "Windup"
+   ]
+  },
+  {
+   "check": "ironclad_camp: melee droids wind up a strike",
+   "detail": [
+    "Post Sentinel:Chase",
+    "Post Sentinel:Firing",
+    "Post Sentinel:Recover",
+    "Post Sentinel:Windup",
+    "Scrap Reaper:Chase",
+    "Scrap Reaper:Windup"
+   ]
+  },
+  {
+   "check": "ironclad_camp: Post sentinels fire bolts",
+   "detail": 6
+  },
+  {
+   "check": "ironclad_camp: all droids killed with the rifle",
+   "detail": {
+    "kills": 2,
+    "expected": 2,
+    "shots": 56,
+    "seconds": 32.8,
+    "downs": 0
+   }
+  },
+  {
+   "check": "ironclad_camp: kills dropped salvage",
+   "detail": {
+    "lootEvents": 10,
+    "lastLoot": "Dropped: Scrap Alloy \u00d73, Nanite Residue \u00d74, Copper Filament \u00d72, Shock-Absorbing Tread Strut \u00d71, Hardened Slug Core \u00d71"
+   }
+  },
+  {
+   "check": "ironclad_camp: loot crate 'Caravan strongbox' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Force the caravan strongbox",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Reaper Blade \u00d71, Quantum Lattice Shard \u00d72, Intact Actuator \u00d72, Charge Cell Core \u00d71, Medkit \u00d71, Micro Capacitor \u00d72, Nano-Suture Cartridge \u00d71"
+   }
+  },
+  {
+   "check": "ironclad_camp: loot crate 'Camp arms crate' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Search the arms crate",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d74, Nanite Residue \u00d75, Micro Capacitor \u00d71, Intact Actuator \u00d71, Quantum Lattice Shard \u00d71, Medkit \u00d71, Optic Visor Lens \u00d71, Biogel Ampoule \u00d72, Nano-Suture Cartridge \u00d71, Hardened Slug Core \u00d72, Capacitor Filament \u00d72"
+   }
+  },
+  {
+   "check": "southern_cache: field rifle drawn with 8",
+   "detail": "weapon_field_rifle"
+  },
+  {
+   "check": "southern_cache: encounter activated by proximity (3 droids)",
+   "detail": [
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -247.7,
+      -0.0,
+      -151.5
+     ]
+    ],
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -241.2,
+      -0.2,
+      -149.6
+     ]
+    ],
+    [
+     "Post Sentinel",
+     "Chase",
+     [
+      -259.5,
+      0.3,
+      -164.7
+     ]
+    ]
+   ]
+  },
+  {
+   "check": "southern_cache: the pack engages the player",
+   "detail": [
+    "Chase",
+    "Chase",
+    "Chase"
+   ]
+  },
+  {
+   "check": "southern_cache: melee droids wind up a strike",
+   "detail": [
+    "Post Sentinel:Chase",
+    "Post Sentinel:Firing",
+    "Post Sentinel:Windup",
+    "Scrap Reaper:Chase",
+    "Scrap Reaper:Windup"
+   ]
+  },
+  {
+   "check": "southern_cache: Post sentinels fire bolts",
+   "detail": 2
+  },
+  {
+   "check": "southern_cache: all droids killed with the rifle",
+   "detail": {
+    "kills": 3,
+    "expected": 3,
+    "shots": 68,
+    "seconds": 40.0,
+    "downs": 0
+   }
+  },
+  {
+   "check": "southern_cache: kills dropped salvage",
+   "detail": {
+    "lootEvents": 16,
+    "lastLoot": "Dropped: Sentinel Optic \u00d71, Cracked Optic Lens \u00d71, Micro Capacitor \u00d72, Copper Filament \u00d72, Nanite Residue \u00d72, Armoured Shell Casing \u00d71, Optic Visor Lens \u00d71, Capacitor Filament \u00d72"
+   }
+  },
+  {
+   "check": "southern_cache: a salvage cache collected with real E",
+   "detail": {
+    "prompt": "E \u00b7 Collect salvage (8)",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Sentinel Optic \u00d71, Cracked Optic Lens \u00d71, Micro Capacitor \u00d72, Copper Filament \u00d72, Nanite Residue \u00d72, Armoured Shell Casing \u00d71, Optic Visor Lens \u00d71, Capacitor Filament \u00d72"
+   }
+  },
+  {
+   "check": "southern_cache: loot crate 'Pump-house strongbox' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Force the pump-house strongbox",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Sentinel Optic \u00d71, Quantum Lattice Shard \u00d72, Intact Actuator \u00d71, Charge Cell Core \u00d71, Medkit \u00d72, Micro Capacitor \u00d73, Nano-Suture Cartridge \u00d71, Dormant Nanite Matrix \u00d71, Quantum Resonator Shard \u00d71, Sandboxed Targeting Sub-Core \u00d71"
+   }
+  },
+  {
+   "check": "southern_cache: loot crate 'Buried arms crate' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Search the arms crate",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d75, Nanite Residue \u00d75, Micro Capacitor \u00d71, Intact Actuator \u00d71, Quantum Lattice Shard \u00d72, Medkit \u00d71, Wound Copper Coil \u00d71, Shock-Absorbing Tread Strut \u00d71, Nano-Suture Cartridge \u00d71, Capacitor Filament \u00d72"
+   }
+  },
+  {
+   "check": "southern_cache: loot crate 'Spare-parts crate' searched with real E",
+   "detail": {
+    "prompt": "E \u00b7 Search the parts crate",
+    "got": {},
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d74, Nanite Residue \u00d75, Micro Capacitor \u00d72, Intact Actuator \u00d71, Quantum Lattice Shard \u00d72, Wound Copper Coil \u00d71, Biogel Ampoule \u00d72, Capacitor Filament \u00d71"
+   }
+  },
+  {
+   "check": "a strongbox yields a new part (guaranteed until collected)",
+   "detail": [
+    {
+     "crate": "Dead-letter strongbox",
+     "parts": [
+      "reaper_blade",
+      "sentinel_optic"
+     ],
+     "got": {
+      "medkit": 1,
+      "micro_capacitor": 2,
+      "lattice_shard": 2,
+      "reaper_blade": 1,
+      "sentinel_optic": 1
+     }
+    },
+    {
+     "crate": "Stripped cargo strongbox",
+     "parts": [
+      "sentinel_optic"
+     ],
+     "got": {}
+    },
+    {
+     "crate": "Caravan strongbox",
+     "parts": [
+      "reaper_blade"
+     ],
+     "got": {}
+    },
+    {
+     "crate": "Pump-house strongbox",
+     "parts": [
+      "sentinel_optic"
+     ],
+     "got": {}
+    }
+   ]
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "detail": []
+  }
+ ],
+ "failures": [
+  {
+   "check": "ironclad_camp: a salvage cache collected with real E",
+   "detail": {
+    "prompt": "E \u00b7 Collect salvage (5)",
+    "got": {},
+    "lastLoot": "Dropped: Sentinel Optic \u00d71, Cracked Optic Lens \u00d71, Micro Capacitor \u00d71, Copper Filament \u00d71, Nanite Residue \u00d73"
+   }
+  }
+ ],
+ "captures": [
+  {
+   "name": "post_relay-fight",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "48797c62b1c7a1c2"
+  },
+  {
+   "name": "post_relay-cleared",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "db4fd816abb5a9d4"
+  },
+  {
+   "name": "reaper_den-fight",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "b8ecf8bf9be06231"
+  },
+  {
+   "name": "reaper_den-cleared",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "a282c3e9450f4b5d"
+  },
+  {
+   "name": "ironclad_camp-fight",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "21ac1ce6bc7ffbef"
+  },
+  {
+   "name": "ironclad_camp-cleared",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "dce6396d7e258d76"
+  },
+  {
+   "name": "southern_cache-fight",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "ea0e29c8309514ea"
+  },
+  {
+   "name": "southern_cache-cleared",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "8add2f478a4d21a5"
+  }
+ ],
+ "sites": {
+  "post_relay": {
+   "spawned": [
+    [
+     "Post Sentinel",
+     "Idle",
+     [
+      -445.4,
+      4.0,
+      11.9
+     ]
+    ],
+    [
+     "Post Sentinel",
+     "Firing",
+     [
+      -420.6,
+      4.0,
+      26.2
+     ]
+    ]
+   ],
+   "statesSeen": [
+    "Post Sentinel:Firing",
+    "Post Sentinel:Idle"
+   ],
+   "bolts": 2,
+   "fight": {
+    "shots": 168,
+    "seconds": 192.4,
+    "deaths": [
+     {
+      "name": "Post Sentinel",
+      "position": [
+       -426.984222,
+       4.78671,
+       31.13525
+      ],
+      "t": 65.9
+     },
+     {
+      "name": "Post Sentinel",
+      "position": [
+       -460.849,
+       4.782349,
+       40.0795059
+      ],
+      "t": 192.4
+     }
+    ],
+    "states": [
+     "Alert",
+     "Chase",
+     "Dead",
+     "Firing",
+     "Idle",
+     "Recover",
+     "Returning",
+     "Stagger",
+     "Windup"
+    ],
+    "downs": 1
+   },
+   "collected": {
+    "at": [
+     -426.58,
+     31.57
+    ],
+    "cacheListed": true,
+    "prompt": "E \u00b7 Collect salvage (5)",
+    "got": {
+     "nanite_residue": 2,
+     "copper_filament": 1,
+     "micro_capacitor": 1,
+     "optic_lens_cracked": 1,
+     "capacitor_filament": 1
+    },
+    "notice": "",
+    "toast": [
+     "+1  Cracked Optic Lens",
+     "+1  Micro Capacitor",
+     "+1  Copper Filament",
+     "+2  Nanite Residue",
+     "+1  Capacitor Filament",
+     "Schematic discovered \u00b7 Disruptor Shock Rounds"
+    ],
+    "promptAfter": "",
+    "lastLoot": "Collected: Cracked Optic Lens \u00d71, Micro Capacitor \u00d71, Copper Filament \u00d71, Nanite Residue \u00d72, Capacitor Filament \u00d71"
+   },
+   "crates": [
+    {
+     "crate": "Dead-letter strongbox",
+     "at": [
+      -432.59,
+      24.44
+     ],
+     "prompt": "E \u00b7 Force the dead-letter strongbox",
+     "searching": "Forcing the strongbox\u2026 hold still",
+     "got": {
+      "medkit": 1,
+      "micro_capacitor": 2,
+      "lattice_shard": 2,
+      "reaper_blade": 1,
+      "sentinel_optic": 1
+     },
+     "promptAfter": "E \u00b7 Collect salvage (2)",
+     "lastLoot": "Collected: Reaper Blade \u00d71, Sentinel Optic \u00d71, Quantum Lattice Shard \u00d72, Medkit \u00d71, Micro Capacitor \u00d72 \u00b7 pack full, left in the cache: Intact Actuator \u00d72, Nano-Suture Cartridge \u00d72",
+     "ok": true,
+     "parts": [
+      "reaper_blade",
+      "sentinel_optic"
+     ]
+    },
+    {
+     "crate": "Courier cache",
+     "at": [
+      -430.25,
+      25.05
+     ],
+     "prompt": "E \u00b7 Search the courier cache",
+     "searching": "Searching the courier cache\u2026 hold still",
+     "got": {},
+     "promptAfter": "E \u00b7 Collect salvage (7)",
+     "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d76, Nanite Residue \u00d73, Micro Capacitor \u00d72, Medkit \u00d71, Optic Visor Lens \u00d71, Nano-Suture Cartridge \u00d71, Capacitor Filament \u00d71",
+     "ok": true,
+     "parts": []
+    }
+   ]
+  },
+  "reaper_den": {
+   "spawned": [
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -249.3,
+      0.2,
+      146.2
+     ]
+    ],
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -230.3,
+      0.1,
+      136.2
+     ]
+    ],
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -234.4,
+      0.2,
+      148.8
+     ]
+    ]
+   ],
+   "statesSeen": [
+    "Scrap Reaper:Chase",
+    "Scrap Reaper:Windup"
+   ],
+   "bolts": 0,
+   "fight": {
+    "shots": 53,
+    "seconds": 32.6,
+    "deaths": [
+     {
+      "name": "Scrap Reaper",
+      "position": [
+       -209.386078,
+       -0.0565134,
+       102.364029
+      ],
+      "t": 19.2
+     },
+     {
+      "name": "Scrap Reaper",
+      "position": [
+       -207.553589,
+       -0.169816583,
+       101.7615
+      ],
+      "t": 20.9
+     },
+     {
+      "name": "Scrap Reaper",
+      "position": [
+       -216.813034,
+       0.2596135,
+       113.105843
+      ],
+      "t": 32.6
+     }
+    ],
+    "states": [
+     "Alert",
+     "Chase",
+     "Dead",
+     "Recover",
+     "Returning",
+     "Stagger",
+     "Windup"
+    ],
+    "downs": 0
+   },
+   "collected": {
+    "at": [
+     -216.94,
+     114.1
+    ],
+    "cacheListed": true,
+    "prompt": "E \u00b7 Collect salvage (9)",
+    "got": {},
+    "notice": "",
+    "toast": [
+     "Pack full \u00b7 left in the cache: Reaper Blade \u00d71, Damaged Servo \u00d71, Scrap Alloy \u00d74, Nanite Residue \u00d72, Copper Filament \u00d71, Intact Actuator \u00d71, Quantum Lattice Shard \u00d71, Reinforced Sole Plate \u00d71, Quantum Resonator Shard \u00d71"
+    ],
+    "promptAfter": "E \u00b7 Collect salvage (9)",
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Reaper Blade \u00d71, Damaged Servo \u00d71, Scrap Alloy \u00d74, Nanite Residue \u00d72, Copper Filament \u00d71, Intact Actuator \u00d71, Quantum Lattice Shard \u00d71, Reinforced Sole Plate \u00d71, Quantum Resonator Shard \u00d71"
+   },
+   "crates": [
+    {
+     "crate": "Stripped cargo strongbox",
+     "at": [
+      -242.44,
+      138.27
+     ],
+     "walk": [
+      "walk_to (-241.6, 137.5) stuck at [-235.8286, 0.1523549, 132.120926]"
+     ],
+     "prompt": "E \u00b7 Force the cargo strongbox",
+     "searching": "Forcing the strongbox\u2026 hold still",
+     "got": {},
+     "promptAfter": "Emptied \u00b7 more in 9:56",
+     "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Sentinel Optic \u00d71, Quantum Lattice Shard \u00d73, Intact Actuator \u00d71, Medkit \u00d72, Micro Capacitor \u00d73, Quantum Resonator Shard \u00d71",
+     "ok": true,
+     "parts": [
+      "sentinel_optic"
+     ]
+    },
+    {
+     "crate": "Reaper cache",
+     "at": [
+      -239.13,
+      145.23
+     ],
+     "prompt": "E \u00b7 Search the stripped crate",
+     "searching": "Searching the crate\u2026 hold still",
+     "got": {},
+     "promptAfter": "Emptied \u00b7 more in 9:56",
+     "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d76, Nanite Residue \u00d74, Micro Capacitor \u00d71, Quantum Lattice Shard \u00d71, Wound Copper Coil \u00d71",
+     "ok": true,
+     "parts": []
+    }
+   ]
+  },
+  "ironclad_camp": {
+   "spawned": [
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -492.4,
+      5.0,
+      -112.2
+     ]
+    ],
+    [
+     "Post Sentinel",
+     "Windup",
+     [
+      -503.8,
+      5.5,
+      -105.6
+     ]
+    ]
+   ],
+   "statesSeen": [
+    "Post Sentinel:Chase",
+    "Post Sentinel:Firing",
+    "Post Sentinel:Recover",
+    "Post Sentinel:Windup",
+    "Scrap Reaper:Chase",
+    "Scrap Reaper:Windup"
+   ],
+   "bolts": 6,
+   "fight": {
+    "shots": 56,
+    "seconds": 32.8,
+    "deaths": [
+     {
+      "name": "Scrap Reaper",
+      "position": [
+       -511.4607,
+       5.271587,
+       -94.4495544
+      ],
+      "t": 5.4
+     },
+     {
+      "name": "Post Sentinel",
+      "position": [
+       -486.72348,
+       6.781317,
+       -100.597
+      ],
+      "t": 32.8
+     }
+    ],
+    "states": [
+     "Chase",
+     "Dead",
+     "Firing",
+     "Recover",
+     "Stagger",
+     "Windup"
+    ],
+    "downs": 0
+   },
+   "collected": {
+    "at": [
+     -511.59,
+     -93.46
+    ],
+    "cacheListed": true,
+    "prompt": "E \u00b7 Collect salvage (5)",
+    "got": {},
+    "notice": "Level 7 reached. Spend your new points in the character sheet.",
+    "toast": [
+     "Pack full \u00b7 left in the cache: Scrap Alloy \u00d73, Nanite Residue \u00d74, Copper Filament \u00d72, Shock-Absorbing Tread Strut \u00d71, Hardened Slug Core \u00d71"
+    ],
+    "promptAfter": "E \u00b7 Collect salvage (5)",
+    "lastLoot": "Dropped: Sentinel Optic \u00d71, Cracked Optic Lens \u00d71, Micro Capacitor \u00d71, Copper Filament \u00d71, Nanite Residue \u00d73"
+   },
+   "crates": [
+    {
+     "crate": "Caravan strongbox",
+     "at": [
+      -488.59,
+      -104.3
+     ],
+     "prompt": "E \u00b7 Force the caravan strongbox",
+     "searching": "Forcing the strongbox\u2026 hold still",
+     "got": {},
+     "promptAfter": "E \u00b7 Collect salvage (7)",
+     "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Reaper Blade \u00d71, Quantum Lattice Shard \u00d72, Intact Actuator \u00d72, Charge Cell Core \u00d71, Medkit \u00d71, Micro Capacitor \u00d72, Nano-Suture Cartridge \u00d71",
+     "ok": true,
+     "parts": [
+      "reaper_blade"
+     ]
+    },
+    {
+     "crate": "Camp arms crate",
+     "at": [
+      -485.2,
+      -109.38
+     ],
+     "prompt": "E \u00b7 Search the arms crate",
+     "searching": "Searching the arms crate\u2026 hold still",
+     "got": {},
+     "promptAfter": "E \u00b7 Collect salvage (11)",
+     "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d74, Nanite Residue \u00d75, Micro Capacitor \u00d71, Intact Actuator \u00d71, Quantum Lattice Shard \u00d71, Medkit \u00d71, Optic Visor Lens \u00d71, Biogel Ampoule \u00d72, Nano-Suture Cartridge \u00d71, Hardened Slug Core \u00d72, Capacitor Filament \u00d72",
+     "ok": true,
+     "parts": []
+    }
+   ]
+  },
+  "southern_cache": {
+   "spawned": [
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -247.7,
+      -0.0,
+      -151.5
+     ]
+    ],
+    [
+     "Scrap Reaper",
+     "Chase",
+     [
+      -241.2,
+      -0.2,
+      -149.6
+     ]
+    ],
+    [
+     "Post Sentinel",
+     "Chase",
+     [
+      -259.5,
+      0.3,
+      -164.7
+     ]
+    ]
+   ],
+   "statesSeen": [
+    "Post Sentinel:Chase",
+    "Post Sentinel:Firing",
+    "Post Sentinel:Windup",
+    "Scrap Reaper:Chase",
+    "Scrap Reaper:Windup"
+   ],
+   "bolts": 2,
+   "fight": {
+    "shots": 68,
+    "seconds": 40.0,
+    "deaths": [
+     {
+      "name": "Scrap Reaper",
+      "position": [
+       -218.135925,
+       -0.5717366,
+       -128.847153
+      ],
+      "t": 13.2
+     },
+     {
+      "name": "Scrap Reaper",
+      "position": [
+       -219.2354,
+       -0.445716947,
+       -128.103149
+      ],
+      "t": 15.0
+     },
+     {
+      "name": "Post Sentinel",
+      "position": [
+       -243.788071,
+       0.0186396241,
+       -152.97493
+      ],
+      "t": 40.0
+     }
+    ],
+    "states": [
+     "Chase",
+     "Dead",
+     "Firing",
+     "Recover",
+     "Stagger",
+     "Windup"
+    ],
+    "downs": 0
+   },
+   "collected": {
+    "at": [
+     -243.91,
+     -151.96
+    ],
+    "cacheListed": true,
+    "walk": [
+     "walk_to (-243.3, -151.1) stuck at [-240.897491, -0.249050677, -148.648727]"
+    ],
+    "prompt": "E \u00b7 Collect salvage (8)",
+    "got": {},
+    "notice": "",
+    "toast": [
+     "Pack full \u00b7 left in the cache: Sentinel Optic \u00d71, Cracked Optic Lens \u00d71, Micro Capacitor \u00d72, Copper Filament \u00d72, Nanite Residue \u00d72, Armoured Shell Casing \u00d71, Optic Visor Lens \u00d71, Capacitor Filament \u00d72"
+    ],
+    "promptAfter": "E \u00b7 Collect salvage (8)",
+    "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Sentinel Optic \u00d71, Cracked Optic Lens \u00d71, Micro Capacitor \u00d72, Copper Filament \u00d72, Nanite Residue \u00d72, Armoured Shell Casing \u00d71, Optic Visor Lens \u00d71, Capacitor Filament \u00d72"
+   },
+   "crates": [
+    {
+     "crate": "Pump-house strongbox",
+     "at": [
+      -253.81,
+      -148.66
+     ],
+     "prompt": "E \u00b7 Force the pump-house strongbox",
+     "searching": "Forcing the strongbox\u2026 hold still",
+     "got": {},
+     "promptAfter": "Emptied \u00b7 more in 9:56",
+     "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Sentinel Optic \u00d71, Quantum Lattice Shard \u00d72, Intact Actuator \u00d71, Charge Cell Core \u00d71, Medkit \u00d72, Micro Capacitor \u00d73, Nano-Suture Cartridge \u00d71, Dormant Nanite Matrix \u00d71, Quantum Resonator Shard \u00d71, Sandboxed Targeting Sub-Core \u00d71",
+     "ok": true,
+     "parts": [
+      "sentinel_optic"
+     ]
+    },
+    {
+     "crate": "Buried arms crate",
+     "at": [
+      -250.78,
+      -148.54
+     ],
+     "prompt": "E \u00b7 Search the arms crate",
+     "searching": "Searching the arms crate\u2026 hold still",
+     "got": {},
+     "promptAfter": "Emptied \u00b7 more in 9:56",
+     "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d75, Nanite Residue \u00d75, Micro Capacitor \u00d71, Intact Actuator \u00d71, Quantum Lattice Shard \u00d72, Medkit \u00d71, Wound Copper Coil \u00d71, Shock-Absorbing Tread Strut \u00d71, Nano-Suture Cartridge \u00d71, Capacitor Filament \u00d72",
+     "ok": true,
+     "parts": []
+    },
+    {
+     "crate": "Spare-parts crate",
+     "at": [
+      -248.94,
+      -152.07
+     ],
+     "prompt": "E \u00b7 Search the parts crate",
+     "searching": "Searching the parts crate\u2026 hold still",
+     "got": {},
+     "promptAfter": "Emptied \u00b7 more in 9:56",
+     "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Scrap Alloy \u00d74, Nanite Residue \u00d75, Micro Capacitor \u00d72, Intact Actuator \u00d71, Quantum Lattice Shard \u00d72, Wound Copper Coil \u00d71, Biogel Ampoule \u00d72, Capacitor Filament \u00d71",
+     "ok": true,
+     "parts": []
+    }
+   ]
+  }
+ },
+ "player": {
+  "unit": "ashfall-nextlevel-qa-4b76386678.scope",
+  "run": "/home/teknetik/code/ao2/unity/evidence/ward_clutter/20261122/native/c22b/enemies3/run/run",
+  "saveDir": "/home/teknetik/code/ao2/unity/evidence/ward_clutter/20261122/native/c22b/enemies3/save",
+  "pid": 2052428,
+  "stop": "quit",
+  "launcherExitCode": 0
+ },
+ "balance": {
+  "post_relay": {
+   "kills": 2,
+   "expected": 2,
+   "shots": 168,
+   "seconds": 192.4,
+   "downs": 1
+  },
+  "reaper_den": {
+   "kills": 3,
+   "expected": 3,
+   "shots": 53,
+   "seconds": 32.6,
+   "downs": 0
+  },
+  "ironclad_camp": {
+   "kills": 2,
+   "expected": 2,
+   "shots": 56,
+   "seconds": 32.8,
+   "downs": 0
+  },
+  "southern_cache": {
+   "kills": 3,
+   "expected": 3,
+   "shots": 68,
+   "seconds": 40.0,
+   "downs": 0
+  }
+ },
+ "strongboxes": [
+  {
+   "crate": "Dead-letter strongbox",
+   "at": [
+    -432.59,
+    24.44
+   ],
+   "prompt": "E \u00b7 Force the dead-letter strongbox",
+   "searching": "Forcing the strongbox\u2026 hold still",
+   "got": {
+    "medkit": 1,
+    "micro_capacitor": 2,
+    "lattice_shard": 2,
+    "reaper_blade": 1,
+    "sentinel_optic": 1
+   },
+   "promptAfter": "E \u00b7 Collect salvage (2)",
+   "lastLoot": "Collected: Reaper Blade \u00d71, Sentinel Optic \u00d71, Quantum Lattice Shard \u00d72, Medkit \u00d71, Micro Capacitor \u00d72 \u00b7 pack full, left in the cache: Intact Actuator \u00d72, Nano-Suture Cartridge \u00d72",
+   "ok": true,
+   "parts": [
+    "reaper_blade",
+    "sentinel_optic"
+   ]
+  },
+  {
+   "crate": "Stripped cargo strongbox",
+   "at": [
+    -242.44,
+    138.27
+   ],
+   "walk": [
+    "walk_to (-241.6, 137.5) stuck at [-235.8286, 0.1523549, 132.120926]"
+   ],
+   "prompt": "E \u00b7 Force the cargo strongbox",
+   "searching": "Forcing the strongbox\u2026 hold still",
+   "got": {},
+   "promptAfter": "Emptied \u00b7 more in 9:56",
+   "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Sentinel Optic \u00d71, Quantum Lattice Shard \u00d73, Intact Actuator \u00d71, Medkit \u00d72, Micro Capacitor \u00d73, Quantum Resonator Shard \u00d71",
+   "ok": true,
+   "parts": [
+    "sentinel_optic"
+   ]
+  },
+  {
+   "crate": "Caravan strongbox",
+   "at": [
+    -488.59,
+    -104.3
+   ],
+   "prompt": "E \u00b7 Force the caravan strongbox",
+   "searching": "Forcing the strongbox\u2026 hold still",
+   "got": {},
+   "promptAfter": "E \u00b7 Collect salvage (7)",
+   "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Reaper Blade \u00d71, Quantum Lattice Shard \u00d72, Intact Actuator \u00d72, Charge Cell Core \u00d71, Medkit \u00d71, Micro Capacitor \u00d72, Nano-Suture Cartridge \u00d71",
+   "ok": true,
+   "parts": [
+    "reaper_blade"
+   ]
+  },
+  {
+   "crate": "Pump-house strongbox",
+   "at": [
+    -253.81,
+    -148.66
+   ],
+   "prompt": "E \u00b7 Force the pump-house strongbox",
+   "searching": "Forcing the strongbox\u2026 hold still",
+   "got": {},
+   "promptAfter": "Emptied \u00b7 more in 9:56",
+   "lastLoot": "Collected nothing \u00b7 pack full, left in the cache: Sentinel Optic \u00d71, Quantum Lattice Shard \u00d72, Intact Actuator \u00d71, Charge Cell Core \u00d71, Medkit \u00d72, Micro Capacitor \u00d73, Nano-Suture Cartridge \u00d71, Dormant Nanite Matrix \u00d71, Quantum Resonator Shard \u00d71, Sandboxed Targeting Sub-Core \u00d71",
+   "ok": true,
+   "parts": [
+    "sentinel_optic"
+   ]
+  }
+ ]
+}
