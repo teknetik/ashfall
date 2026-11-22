@@ -2,6 +2,19 @@
 
 Blender-only work. Nothing under `unity/` was written. Outputs are in `out/`; they are not installed by this folder.
 
+**Changed 22 Nov 2026 (`art/field_vest_fix_20261122`): `out/TS_FieldVest.glb` and `out/TS_WardenCarrier.glb` are no longer
+what `fit_all.sh` builds. Do not re-run `fit_all.sh vest` or `fit_all.sh carrier` on their own.**
+
+- Both: `fit_torso.py` computed vertex normals on a rest mesh that its inverse skinning had folded over (the dark torn
+  dents). Any torso re-fit must be followed by `art/field_vest_fix_20261122/fix_normals.py`. The vest is otherwise
+  unchanged (13,995 triangles).
+- Carrier: `conform` + `push_out_smooth` crumpled the armhole straps and the decimation to 8,990 tore the belt, tape
+  and buckle. Its recipe is now `art/field_vest_fix_20261122/carrier/build.sh fit`, then `build.sh make t18 18000`:
+  **18,000 triangles**, so `check_armour.py`'s "triangles <= shipped" gate fails on it by design. Its penetration figures
+  are in `art/field_vest_fix_20261122/carrier/check_poses.json`; the carrier rows and the carrier defects below describe
+  the 20 Nov file.
+- The 20 Nov files: `art/field_vest_fix_20261122/rollback/` (`install.sh rollback`).
+
 Status: all seven files exist and pass the hard checks in `check.json` (same 54 joints, names and inverse bind
 matrices as `build/out/colonist.glb` of 11:14:35, no animations, root `Armature`, triangles within the shipped counts,
 at most four normalised weights, material and textures byte-identical to the shipped files). They were looked at in
