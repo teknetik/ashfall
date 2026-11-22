@@ -107,8 +107,11 @@ namespace AthenHill.Tests
             Assert.That(boots.inputs.Any(i => i.id == "tread_strut"), Is.True);
             Assert.That(boots.inputs.Any(i => i.id == "reinforced_sole"), Is.True);
             var helmet = byId["recipe_field_helmet"];
-            Assert.That(helmet.inputs.Any(i => i.id == "armoured_shell_casing"), Is.True);
-            Assert.That(helmet.inputs.Any(i => i.id == "optic_visor_lens"), Is.True);
+            // The Helm is the first kit order, so it takes inner-Berms parts until that order moves behind the rifle
+            // (art/armour_crafting_20261122, phase 3). The deeper parts stay in the loot tables.
+            Assert.That(helmet.inputs.Select(i => i.id), Is.EquivalentTo(new[] { "alloy_plate", "padded_liner", "strap_webbing", "rivet_stock" }));
+            foreach (var part in new[] { "armoured_shell_casing", "optic_visor_lens" })
+                Assert.That(data.lootTables.Any(t => t.entries.Any(e => e.itemId == part)), Is.True, part);
 
             // Craft Field Vest end-to-end via CraftingModel
             var pack = new ShopModel(city.items);

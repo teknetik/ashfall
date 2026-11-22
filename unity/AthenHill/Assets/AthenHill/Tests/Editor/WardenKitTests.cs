@@ -40,8 +40,8 @@ namespace AthenHill.Tests
    }
    var pack=new ShopModel(City().items,500);
    Assert.That(pack.Trade("field_helmet",true,out _),Is.False);Assert.That(pack.Credits,Is.EqualTo(500));Assert.That(pack.Quantity("field_helmet"),Is.Zero);
-   // the vest and boots stay the colonist's starting gear
-   foreach(var id in new[]{"field_vest","field_boots"})Assert.That(City().items.Any(x=>x.id==id),id);
+   // 22 Nov 2026: the vest and boots are built too (ArmourEconomyTests)
+   foreach(var id in new[]{"field_vest","field_boots"})Assert.That(City().items.Single(x=>x.id==id).excludeFromTrade,id);
   }
 
   [Test] public void EachKitSchematicIsRevealedByItsOwnOrder()

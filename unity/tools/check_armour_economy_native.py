@@ -27,6 +27,28 @@ def click(name):
     return True
 
 
+def reveal(name, scroll='merchant-scroll'):
+    """Wheel the list until the row's middle is inside it: rows out of view still report visible."""
+    for _ in range(24):
+        layout = qa.ui()
+        row, view = qa.el(layout, name), qa.el(layout, scroll)
+        if not row or not view:
+            return False
+        r, v = row['bounds'], view['bounds']
+        middle = r[1] + r[3] / 2
+        if v[1] + 8 <= middle <= v[1] + v[3] - 8:
+            return True
+        p = (qa.el(layout, 'hud') or {}).get('bounds', [0, 0, layout['width'], layout['height']])
+        qa.click_at((v[0] + v[2] / 2 - p[0]) * layout['width'] / p[2], (v[1] + v[3] / 2 - p[1]) * layout['height'] / p[3],
+                    5 if middle > v[1] + v[3] / 2 else 4)
+        time.sleep(.5)
+    return False
+
+
+def text(name):
+    return str((qa.el(qa.ui(), name) or {}).get('text') or '')
+
+
 def listed(item):
     # rows scrolled out of view are still in the layout, so presence is the test, not visibility
     return qa.el(qa.ui(), 'merchant-item-' + item) is not None
@@ -53,11 +75,18 @@ def counter():
     click('merchant-filter-mods')
     ok(listed('armour_leg_motor'), 'the motor, which has no schematic, is still stocked')
     cap('mira-mods')
-    if click('merchant-item-armour_leg_motor'):
-        before = S.snap()['session']['credits']
+    row = 'merchant-item-armour_leg_motor'
+    picked = reveal(row) and click(row) and text('merchant-name') == 'Stride-assist Motor'
+    ok(picked, 'the motor is selected', text('merchant-name'))
+    if picked:
+        ok('120' in text('merchant-price'), 'the motor costs 120', text('merchant-price'))
+        cap('mira-motor')
+        before = S.snap()['session']
         click('merchant-trade')
-        ok(S.snap()['session']['credits'] == before and qa.qty('armour_leg_motor') == 0,
-           'a new colonist cannot afford the motor', before)
+        after = S.snap()['session']
+        ok(after['credits'] == before['credits'] and after['quantities'] == before['quantities'],
+           'a new colonist cannot afford the motor', {'before': before['credits'], 'after': after['credits']})
+        ok('Not enough credits' in text('merchant-reason'), 'the counter says why', text('merchant-reason'))
     click('merchant-filter-all')
     cap('mira-all')
     errors = [e for e in S.errors() if 'Exception' in e['text']]

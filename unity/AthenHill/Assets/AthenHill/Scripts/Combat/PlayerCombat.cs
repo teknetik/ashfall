@@ -217,7 +217,8 @@ namespace AthenHill
    float armour=Mathf.Max(0,character.Stat("armour"));
    float absorbed=armour*Mathf.Max(0,character.Data.armourAbsorptionPerPoint);
    float resistance=Mathf.Clamp01(character.Stat("physicalResistance"));
-   return Mathf.Max(0,incoming*(1-resistance)-absorbed);
+   float hit=Mathf.Max(0,incoming);
+   return Mathf.Max(hit*Mathf.Clamp01(character.Data.armourMinFraction),hit*(1-resistance)-absorbed);
   }
   /// Ranged ballistic mitigation (Milestone 1): unarmoured torso takes 1.35x before physical mitigation.
   public static float ComputeRangedDamage(CharacterModel character,float incoming)
