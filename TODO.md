@@ -35,6 +35,13 @@ ready. Validate visuals and performance after each meaningful integration;
 qualification is not postponed until phase 5. Check current saved work and other
 task records before duplicating or reverting it.
 
+## Voice retakes (added 22 November 2026)
+
+- [ ] **Retake any armour crafting lines that need it once ElevenLabs credits reset at the end of November.** The 36
+  lines in [the armour plan](art/armour_crafting_20261122/PLAN.md) (section 7) are 2,482 characters against 2,497
+  credits, so the first recording has no room for retakes. Record the vest chapter first. If credits run out, list
+  each line still to record or retake here by its node id.
+
 ## Phase 0 — P0: audit every mesh before further broad replacement
 
 - [x] Inventory **all active scene meshes**, including Meshy imports, Blender
