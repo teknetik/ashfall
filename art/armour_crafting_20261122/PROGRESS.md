@@ -88,3 +88,4 @@ Append only. Plan: PLAN.md.
 - 21:02 phase 1: editmode Failed(Child) total 687 passed 686 failed 1 skipped 0 (only the known bench failure allowed)
 - 21:14 phase 1: build killed (rc 137, attempt 1), waiting again
 - 21:24 committed at Carl's request: polish and leak fix as installed and verified at 20:57; armoury22c build and its checks still running (repairs_polish2 evidence uncommitted).
+- 21:31 phase 1: built Builds/batch-sh-armoury22c
