@@ -29,7 +29,7 @@ namespace AthenHill.Editor
             ("WindstoneShelves", "Waystation approach shelves", -228f, 29f, -155f),
             ("WindstoneFins", "Relay trail fins", -308f, 40f, -8f),
             ("WindstoneShelves", "Wash trail shelves", -393f, -21f, 28f),
-            ("WindstoneFins", "West Fans approach fins", -456f, -37f, 164f),
+            ("WindstoneFins", "West Fans approach fins", -455f, -53f, 164f),
             ("InspectionAwning", "West Gate inspection bay", -65.6f, -13.0f, -20f),
             ("CartridgeRack", "West Gate filter spares", -76.6f, -12.2f, 47f),
             ("FieldBerths", "Waystation field berths", -271.1f, 67.4f, 153f),
@@ -72,6 +72,11 @@ namespace AthenHill.Editor
             ("SurveyOffice", "Waystation chart room", -257f, 66f, 210f),
             ("OpticalLevel", "Waystation survey level", -253.0f, 61.5f, 103f),
             ("CoreArchive", "Derrick core archive", -307.8f, 120.5f, 145f),
+            ("TipperWagon", "Northgate tipping wagon", -140f, 73f, -23f),
+            ("TramStop", "Northgate lost rail spur", -145.19f, 70.8f, -23f),
+            ("RotaryScreen", "Wash rotary screen", -285f, -126.5f, -24f),
+            ("WashLaunder", "Wash classifier launder", -279.98f, -124.27f, 156f),
+            ("FieldLamp", "Fans repair light", -499.2f, -33.75f, 81f),
         };
 
         static IEnumerable<string> Kits => Layout.Select(row => row.kit).Distinct();
@@ -160,7 +165,7 @@ namespace AthenHill.Editor
             return best;
         }
 
-        static void Install(bool extend, string reposition = null)
+        static void Install(bool extend, string reposition = null, bool reframe = false)
         {
             var scene = EditorSceneManager.OpenScene(Scene);
             var berms = GameObject.Find("Outer Berms").transform;
@@ -169,7 +174,9 @@ namespace AthenHill.Editor
             foreach (var kit in Kits)
                 if (!AssetDatabase.LoadAssetAtPath<GameObject>(Art + kit + ".prefab")) MakePrefab(kit);
             var ground = berms.Find("Berms expanse/Ground").GetComponentsInChildren<MeshCollider>()
-                .Append(berms.Find("Berms ground").GetComponent<MeshCollider>()).ToArray();
+                .Append(berms.Find("Berms ground").GetComponent<MeshCollider>())
+                .Concat(berms.Find("Berms variety").GetComponentsInChildren<MeshCollider>()
+                    .Where(c => c.sharedMesh && c.sharedMesh.name.EndsWith("_COL", StringComparison.Ordinal))).ToArray();
             Physics.SyncTransforms();
             if (!root)
             {
@@ -190,12 +197,13 @@ namespace AthenHill.Editor
             }
             void CameraAt(string name, float x, float z, string target, float height, float targetX = 0f, float targetZ = 0f)
             {
-                if (root.Find("cam_bo_" + name)) return;
-                var go = new GameObject("cam_bo_" + name);
-                go.transform.SetParent(root, false);
+                var existing = root.Find("cam_bo_" + name);
+                if (existing && !reframe) return;
+                var go = existing ? existing.gameObject : new GameObject("cam_bo_" + name);
+                if (!existing) go.transform.SetParent(root, false);
                 go.transform.position = new Vector3(x, Ground(ground, x, z) + 1.72f, z);
                 go.transform.LookAt(root.Find(target).position + new Vector3(targetX, height, targetZ));
-                var cam = go.AddComponent<Camera>();
+                var cam = existing ? go.GetComponent<Camera>() : go.AddComponent<Camera>();
                 cam.enabled = false;
                 cam.fieldOfView = 60;
                 cam.nearClipPlane = .05f;
@@ -206,9 +214,9 @@ namespace AthenHill.Editor
             CameraAt("fans_service", -486.4f, -26.3f, "West Fans service arch", 1.95f);
             CameraAt("berths", -264.0f, 61.8f, "Waystation field berths", 1.35f);
             CameraAt("receiver", -487.7f, -46.8f, "West Fans damaged receiver", 3.0f);
-            CameraAt("carriage", -202.5f, 82f, "Karaveen goods carriage", 1.55f);
+            CameraAt("carriage", -210f, 78.5f, "Karaveen goods carriage", 1.55f);
             CameraAt("scrappers", -211f, -44.5f, "Scrapper stator hoist", 1.6f);
-            CameraAt("dispatch", -429.4f, 29.5f, "Post dispatch shelves", 1.7f);
+            CameraAt("dispatch", -432.6f, 31.7f, "Post dispatch shelves", 1.7f);
             CameraAt("flume", -253.5f, -136.5f, "South wash bypass", 1.15f);
             CameraAt("windpump", -301.4f, 115.8f, "Derrick windpump", 3.75f);
             CameraAt("wash", -240.9f, 26.8f, "North wash snag", 1.36f);
@@ -223,6 +231,8 @@ namespace AthenHill.Editor
             CameraAt("survey_office", -263.6f, 59.6f, "Waystation chart room", 1.94f);
             CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
+            CameraAt("northgate_tram", -133.6f, 66.5f, "Northgate tipping wagon", 1.16f);
+            CameraAt("wash_screen", -279.4f, -117.0f, "Wash rotary screen", 1.57f);
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
             var lights = root.GetComponentsInChildren<Light>();
             circuit.practicalLights = circuit.practicalLights.Concat(lights).Distinct().ToArray();
@@ -235,7 +245,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 21)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 23)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -267,9 +277,17 @@ namespace AthenHill.Editor
                             throw new InvalidOperationException(row.name + " too near " + point.name);
                     }
             }
+            var extensions = root.GetComponentsInChildren<MeshCollider>();
+            foreach (var cameraName in new[] { "cam_westgate_post", "cam_bx_waystation", "cam_bx_west_outpost" })
+            {
+                var view = GameObject.Find(cameraName).transform;
+                var sightline = new Ray(view.position, view.forward);
+                if (extensions.Any(c => c.Raycast(sightline, out _, 6f)))
+                    throw new InvalidOperationException("New geometry obscures the approach at " + cameraName);
+            }
             var lamps = root.GetComponentsInChildren<Light>();
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
-            if (!circuit || lamps.Length != 3 || lamps.Any(l => !circuit.nightOnlyLights.Contains(l)
+            if (!circuit || lamps.Length != 4 || lamps.Any(l => !circuit.nightOnlyLights.Contains(l)
                 || !circuit.practicalLights.Contains(l))) throw new InvalidOperationException("Night lamp wiring missing");
             Debug.Log($"[Outposts] Verified {Kits.Count()} Blender kits, {Layout.Length} placements, " +
                 "night circuit, review cameras, prefab links, LODs, surfaces, collision and gameplay clearance.");
@@ -288,6 +306,7 @@ namespace AthenHill.Editor
                         case "prefabs": foreach (var kit in Kits) MakePrefab(kit); break;
                         case "install": Install(false); break;
                         case "extend": Install(true); break;
+                        case "cameras": Install(true, reframe: true); break;
                         case "verify":
                             EditorSceneManager.OpenScene(Scene);
                             Check(GameObject.Find("Outer Berms/" + Root)?.transform);

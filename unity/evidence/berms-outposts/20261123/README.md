@@ -1,0 +1,17 @@
+# Outer Berms art review
+
+The baseline is the native Linux main build of 23 November 2026. The first saved revision, `71e07095e`, adds 30 distinct Blender assets in 47 placements. The Linux build `batch-berms-outposts` contains that revision of the scene. The next saved revision, `7ddafb804`, has 39 assets in 56 placements, including a walk-in chart room. The sorting yards revision has 43 unique kits in 61 placements, 23 review cameras and four lights on the existing night circuit.
+
+| Check | Result |
+| --- | --- |
+| Main baseline | Captured 9 fixed views at both 13:00 and 20:30 on the RTX 3060 at 1920 × 1080. Five-second West Gate samples measured 92.7 and 86.9 FPS. See `baseline.json`. |
+| First scene | The editor reopened 30 kits and verified both distance levels, material and collision references, lamp wiring, and gameplay clearance across 47 prefab instances. |
+| Survey office scene | The editor reopened 39 kits and verified 56 placements and 21 disabled review cameras. Includes three clock-controlled, unshadowed practical lights. |
+| Scene integrity | Across the 39-asset pass the city scene gained 180 serialized records. Two pre-existing records changed, the parent transform and the city light circuit. All baseline records are present. |
+| Blender | All six source files reopened. The Asset Browser contains 39 separate collections with embedded previews. Relative texture paths resolved for every file. A single-collection hand-edit export of InspectionAwning reproduced the original near/far/collision mesh identifiers, triangle counts, bounds and material names. |
+| Northgate and wash yards | The editor reopened 43 kits and 61 placements after the West Fans approach rocks moved clear of the historical camera. All 43 source collections re-exported with equivalent near/far/solid mesh names, geometry counts, bounds and material slots. All seven Blender source files resolved their textures and embedded previews. |
+| Scene integrity through the yard pass | Compared with main, 197 serialized records were added. The existing parent transform and city light circuit changed. All original records are present. |
+| First Linux review | 46 native day and dusk captures and eight matched walks. The waystation approach covered 12.2 m every time, with median frame time 5.65–5.68 ms disabled and 5.68–5.76 ms enabled. West Fans covered 7.7 m on every run. A foreground rock obscured the West Fans historical view and the repair bench was dim at dusk. The sorting yards revision repositions the rock and adds a task light. |
+| First survey geometry | The unique kits total 184,504 near, 43,097 far and 22,302 collision triangles. Totals across placements are 248,514 / 61,426 / 29,932. These asset totals precede distance culling. |
+
+The primary before/after views are Ossa's West Gate post, the Warden waystation and West Fans. The city control views use the original hill, avenue, gate, grid, Lattice and hero cameras. Source model reviews are in `outpost-kit.jpg`, `field-sites.jpg`, `washlands-and-outer-ring.jpg`, `reclamation.jpg` `survey-office.jpg` and `sorting-yards.jpg`.

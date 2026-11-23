@@ -70,7 +70,8 @@ async def main():
         if os.environ.get("ATHEN_SURVEY_OFFICE")=="1":
             cameras.update(RECLAMATION_CAMERAS)
             cameras.update({"cam_bo_survey_office":"berms_waystation",
-                            "cam_bo_chart_wall":"berms_waystation", "cam_bo_core_archive":"berms_derrick"})
+                            "cam_bo_chart_wall":"berms_waystation", "cam_bo_core_archive":"berms_derrick",
+                            "cam_bo_northgate_tram":"berms_first_contact", "cam_bo_wash_screen":"berms_scrapyard"})
         results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)

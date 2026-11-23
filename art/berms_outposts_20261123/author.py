@@ -132,6 +132,7 @@ def label(text,p,width,mat=ivory):
     obj.scale=(width/max(.001,obj.dimensions.x),)*3
     obj["near_only"]=True
     obj["solid"]=False
+    return obj
 
 def plate(text,x,y,z,w,h,mat):
     box("Enamel plate",(x,y,z),(w,.07,h),mat)
@@ -320,12 +321,22 @@ def marker():
     bar("Enamel trail standard",(0,0,.23),(.11,0,2.95),.14,.12,olive,collision=True)
     for h in [.78,.98,2.53]:
         box("Visibility band",(.11*h/2.95,0,h),(.153,.134,.09),ivory)
-    for j,(z,w) in enumerate([(2,.90),(2.34,1.08)]):
-        verts=[(-w/2,-.08,z-.13),(w*.28,-.08,z-.13),(w/2,-.08,z),(w*.28,-.08,z+.13),(-w/2,-.08,z+.13)]
-        # Folded steel blank, with real thickness at the edge seen on approach.
-        verts += [(x,y+.045,h) for x,y,h in verts]
-        faces = [(0,1,2,3,4),(9,8,7,6,5)] + [(i,i+5,5+(i+1)%5,(i+1)%5) for i in range(5)]
-        part("Pressed trail arrow",verts,faces,teal if j else bone)
+    # Local +X points west after glTF conversion. The lower blade points back to Ward.
+    for z,w,west,text in [(1.98,1.27,False,"WEST GATE"),(2.36,1.43,True,"WEST FANS")]:
+        side=1 if west else -1
+        vs=[(side*x,-.089,z+h) for x,h in [(-w/2,-.153),(w*.28,-.153),(w/2,0),(w*.28,.153),(-w/2,.153)]]
+        vs += [(x,y+.057,h) for x,y,h in vs]
+        faces=[(0,1,2,3,4),(9,8,7,6,5)]+[(i,i+5,5+(i+1)%5,(i+1)%5) for i in range(5)]
+        if not west: faces=[tuple(reversed(f)) for f in faces]
+        backing=teal if west else bone
+        letters=ivory if west else steel
+        part("Pressed destination blade",vs,faces,backing)
+        offset=-side*w*.095
+        label(text,(offset,-.095,z),w*.70,letters)
+        back=label(text,(offset,-.025,z),w*.70,letters)
+        back.rotation_euler.z=pi
+        for y,end in [(-.092,-.107),(-.028,-.014)]:
+            pipe("Blade rivet",(-side*w*.45,y,z),(-side*w*.45,end,z),.023,rust,8,fine=True)
     for j in range(2):
         vs=[(.12+i*.16,-.01+.12*sin(i*.82+j),2.91-j*.18-i*.046) for i in range(7)]
         vs += [(x,y,z-.14*(1-i/7)) for i,(x,y,z) in enumerate(vs)]
