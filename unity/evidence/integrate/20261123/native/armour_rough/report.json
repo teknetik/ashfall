@@ -1,0 +1,941 @@
+{
+ "name": "check_vest_bench_native",
+ "exe": "/home/teknetik/code/ao2-integrate/unity/AthenHill/Builds/batch-integrate-1/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 23 07:17:01 2026",
+ "started": "2026-11-23 08:32:30",
+ "checks": [
+  {
+   "check": "the save continues on the vest order at Fabricate",
+   "passed": true,
+   "detail": {
+    "fieldOrder": 1,
+    "stage": "Fabricate",
+    "objective": "Build the Field Vest at Torr's bench in Repairs, on the north avenue."
+   }
+  },
+  {
+   "check": "no vest yet",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "E at the bench front reaches Torr, not the bench (it has no prompt of its own)",
+   "passed": true,
+   "detail": "E \u00b7 Talk to Torr"
+  },
+  {
+   "check": "Torr opens with torr_ready",
+   "passed": true,
+   "detail": {
+    "npc": "Torr",
+    "node": "torr_ready",
+    "choices": [
+     "Let's build it.",
+     "Not yet."
+    ]
+   }
+  },
+  {
+   "check": "Torr offers \"Let's build it\"",
+   "passed": true,
+   "detail": [
+    "Let's build it.",
+    "Not yet."
+   ]
+  },
+  {
+   "check": "\"Let's build it\" opens the bench (state Assembly)",
+   "passed": true,
+   "detail": {
+    "state": "Assembly",
+    "notice": "",
+    "assembly": {
+     "open": true,
+     "recipe": "assembly_field_vest",
+     "station": "station_armour_bench",
+     "lastNotice": ""
+    }
+   }
+  },
+  {
+   "check": "the assembly_field_vest job is open at Torr's bench",
+   "passed": true,
+   "detail": {
+    "station": "station_armour_bench",
+    "recipe": "assembly_field_vest"
+   }
+  },
+  {
+   "check": "vest: the job is finished and the bench has closed",
+   "passed": true,
+   "detail": {
+    "lastResult": {
+     "quality": "Rough",
+     "score": 0.400000274,
+     "faults": 0,
+     "seconds": 1.21077728
+    },
+    "recipe": "assembly_field_vest",
+    "notice": ""
+   }
+  },
+  {
+   "check": "vest: the player has control back",
+   "passed": true,
+   "detail": "Play"
+  },
+  {
+   "check": "the vest is made Rough",
+   "passed": true,
+   "detail": {
+    "quality": "Rough",
+    "cmd": {
+     "id": "a82b81ab503545e9bcf2268e",
+     "success": true
+    }
+   }
+  },
+  {
+   "check": "the vest is in the pack",
+   "passed": true,
+   "detail": 1
+  },
+  {
+   "check": "the order moves to Prove",
+   "passed": true,
+   "detail": {
+    "stage": "Prove",
+    "objective": "Hang your Field Vest on the proof post at the Warden range and put 3 shots into it from the firing line."
+   }
+  },
+  {
+   "check": "the order is at Prove before the proof",
+   "passed": true,
+   "detail": {
+    "stage": "Prove",
+    "objective": "Hang your Field Vest on the proof post at the Warden range and put 3 shots into it from the firing line."
+   }
+  },
+  {
+   "check": "pistol drawn at the firing line",
+   "passed": true,
+   "detail": "weapon_scrap_pistol"
+  },
+  {
+   "check": "a Rough vest cracks on hit 2 and the order goes to Repair",
+   "passed": true,
+   "detail": {
+    "stages after each shot": [
+     "Prove",
+     "Repair"
+    ]
+   }
+  },
+  {
+   "check": "a cracked vest is not proved",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the vest stays in the pack",
+   "passed": true,
+   "detail": 1
+  },
+  {
+   "check": "E at the bench front reaches Torr, not the bench (it has no prompt of its own)",
+   "passed": true,
+   "detail": "E \u00b7 Talk to Torr"
+  },
+  {
+   "check": "Torr opens with proof_repair",
+   "passed": true,
+   "detail": {
+    "npc": "Torr",
+    "node": "proof_repair",
+    "choices": [
+     "Show me the plate.",
+     "Later."
+    ]
+   }
+  },
+  {
+   "check": "Torr offers \"Show me the plate\"",
+   "passed": true,
+   "detail": [
+    "Show me the plate.",
+    "Later."
+   ]
+  },
+  {
+   "check": "\"Show me the plate\" opens the bench (state Assembly)",
+   "passed": true,
+   "detail": {
+    "state": "Assembly",
+    "notice": "",
+    "assembly": {
+     "open": true,
+     "recipe": "assembly_field_vest_service",
+     "station": "station_armour_bench",
+     "lastNotice": ""
+    }
+   }
+  },
+  {
+   "check": "the assembly_field_vest_service job is open at Torr's bench",
+   "passed": true,
+   "detail": {
+    "station": "station_armour_bench",
+    "recipe": "assembly_field_vest_service"
+   }
+  },
+  {
+   "check": "repair: the cursor is free and visible at the bench",
+   "passed": true,
+   "detail": {
+    "lockState": "None",
+    "visible": true,
+    "looking": false,
+    "freed": false
+   }
+  },
+  {
+   "check": "repair: the bench camera has the view",
+   "passed": true,
+   "detail": {
+    "shot": "work",
+    "pinned": null,
+    "shots": [
+     "wide",
+     "work",
+     "vise",
+     "over",
+     "vise_l",
+     "vise_r",
+     "mat",
+     "parts",
+     "tray",
+     "roll",
+     "room",
+     "forge",
+     "quench",
+     "stake",
+     "stand"
+    ],
+    "zoom": 0.0,
+    "side": 0.0,
+    "squaring": false,
+    "viseYaw": 0.0,
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "blending": false,
+    "active": true
+   }
+  },
+  {
+   "check": "repair stage f0: Strip the cracked plate",
+   "passed": true,
+   "detail": {
+    "shot": "work"
+   }
+  },
+  {
+   "check": "repair: f0.lay:lay Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 0.9,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "took tool:drill for f0.rivets:out_1",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1901.9,
+     288.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "repair: f0.rivets:out_1 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.9,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      1133.7,
+      785.5,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "took tool:drill for f0.rivets:out_2",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1133.1,
+     786.2,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "repair: f0.rivets:out_2 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      801.5,
+      785.9,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "took tool:drill for f0.rivets:out_3",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     801.3,
+     786.2,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "repair: f0.rivets:out_3 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      1143.2,
+      682.0,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "took tool:drill for f0.rivets:out_4",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1143.6,
+     682.1,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "repair: f0.rivets:out_4 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      958.7,
+      616.0,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "repair: f0.lift:lift Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "repair stage f1: Fit the new plate",
+   "passed": true,
+   "detail": {
+    "shot": "work"
+   }
+  },
+  {
+   "check": "repair: f1.plate:plate Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "repair: f1.rivet:set_1 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "repair: f1.rivet:set_2 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "repair: f1.rivet:set_3 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "repair: f1.rivet:set_4 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "took tool:mallet for f1.rivet:strike_1",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     1712.4,
+     463.1,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "repair: f1.rivet:strike_1 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.5,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2541.9,
+      1038.0,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for f1.rivet:strike_4",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2541.3,
+     1037.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "repair: f1.rivet:strike_4 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2444.9,
+      1098.1,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for f1.rivet:strike_2",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2444.2,
+     1098.5,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "repair: f1.rivet:strike_2 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2859.6,
+      1038.3,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for f1.rivet:strike_3",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2861.5,
+     1037.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "repair: f1.rivet:strike_3 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      1073.7,
+      577.9,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "repair: f1.shake:shake Flick (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {},
+    "refusals": null,
+    "shot": null
+   }
+  },
+  {
+   "check": "repair: only Torr's bench lines were spoken (none of Brann's)",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "repair: the job is finished and the bench has closed",
+   "passed": true,
+   "detail": {
+    "lastResult": {
+     "quality": "Fine",
+     "score": 0.8616293,
+     "faults": 0,
+     "seconds": 53.34645
+    },
+    "recipe": "assembly_field_vest_service",
+    "notice": ""
+   }
+  },
+  {
+   "check": "repair: the player has control back",
+   "passed": true,
+   "detail": "Play"
+  },
+  {
+   "check": "the repair takes one alloy plate and two rivets and gives the cracked plate back as scrap",
+   "passed": true,
+   "detail": {
+    "before": {
+     "alloy_plate": 1,
+     "rivet_stock": 2,
+     "scrap_alloy": 3,
+     "field_vest": 1
+    },
+    "after": {
+     "alloy_plate": 0,
+     "rivet_stock": 0,
+     "scrap_alloy": 4,
+     "field_vest": 1
+    }
+   }
+  },
+  {
+   "check": "the vest never leaves the pack",
+   "passed": true,
+   "detail": 1
+  },
+  {
+   "check": "after the repair the order is back at Prove",
+   "passed": true,
+   "detail": "Prove"
+  },
+  {
+   "check": "the order is at Prove before the proof",
+   "passed": true,
+   "detail": {
+    "stage": "Prove",
+    "objective": "Hang your Field Vest on the proof post at the Warden range and put 3 shots into it from the firing line."
+   }
+  },
+  {
+   "check": "pistol drawn at the firing line",
+   "passed": true,
+   "detail": "weapon_scrap_pistol"
+  },
+  {
+   "check": "the vest passes on hit 3 (vest_proved)",
+   "passed": true,
+   "detail": {
+    "stages after each shot": [
+     "Prove",
+     "Prove",
+     "Gather"
+    ],
+    "flags": [
+     "berms_risk_explained",
+     "brann_met",
+     "tamsin_met",
+     "torr_met",
+     "vest_proved"
+    ]
+   }
+  },
+  {
+   "check": "the vest stays with the player",
+   "passed": true,
+   "detail": 1
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/00-at-the-bench.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/torr-torr_ready.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/vest-after.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/proof-crack-before.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/proof-crack-shot1.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/proof-crack-shot2.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/torr-proof_repair.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-wide.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-work.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-vise.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-over.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-vise_l.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-vise_r.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-mat.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-parts.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-tray.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-roll.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-room.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-forge.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-quench.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-stake.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-shot-stand.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/01-repair-stage-f0.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/02-repair-f0_lay_lay.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/03-repair-f0_rivets_out_1.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/04-repair-f0_rivets_out_2.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/05-repair-f0_rivets_out_3.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/06-repair-f0_rivets_out_4.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/07-repair-f0_lift_lift.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/08-repair-stage-f1.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/09-repair-f1_plate_plate.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/10-repair-f1_rivet_set_1.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/11-repair-f1_rivet_set_2.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/12-repair-f1_rivet_set_3.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/13-repair-f1_rivet_set_4.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/14-repair-f1_rivet_strike_1.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/15-repair-f1_rivet_strike_4.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/16-repair-f1_rivet_strike_2.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/17-repair-f1_rivet_strike_3.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/18-repair-f1_shake_shake.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/repair-after.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/proof-pass-before.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/proof-pass-shot1.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/proof-pass-shot2.png",
+  "/home/teknetik/code/ao2-integrate/unity/evidence/integrate/20261123/native/armour_rough/run/proof-pass-shot3.png"
+ ],
+ "notes": [
+  {
+   "note": "VEST_SCENARIO=rough: the vest job is finished Rough by dev.assembly.finish",
+   "detail": null
+  }
+ ],
+ "scenario": "rough",
+ "quality": "Rough",
+ "captures_count": 18,
+ "passed": true,
+ "summary": "61/61 passed",
+ "finished": "2026-11-23 08:34:06"
+}
