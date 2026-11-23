@@ -1,0 +1,755 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d65ac5fc5042f24d6841b0b3dc812128, type: 3}
+  m_Name: assembly_field_vest_service
+  m_EditorClassIdentifier: AthenHill.Runtime::AthenHill.AssemblyRecipe
+  data:
+    id: assembly_field_vest_service
+    craftRecipeId: recipe_field_vest_service
+    modItemId: field_vest
+    weaponId: 
+    testReach: 0
+    testSide: 0
+    testLow: 0
+    stages:
+    - id: f0
+      label: Strip the cracked plate
+      shot: mat
+      steps:
+      - id: f0.lay
+        label: Lay the vest on the mat
+        optional: 0
+        recovery: 0
+        free: 0
+        requires: []
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: lay
+          verb: 0
+          mode: 
+          part: vest.whole
+          tool: 
+          toolMode: 
+          target: place.mat.vest
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+      - id: f0.rivets
+        label: Drill out the four rivets holding the cracked plate
+        optional: 0
+        recovery: 0
+        free: 1
+        requires:
+        - f0.lay
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: out_1
+          verb: 3
+          mode: hold
+          part: vest.old_rivet_1
+          tool: tool:drill
+          toolMode: 
+          target: vest.old_rivet_1/head
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.5
+          hi: 0.8
+          rate: 0.7
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects:
+          - vest.old_rivet_1>gone
+          faults:
+          - kind: wander
+            when: 
+            penalty: 0.02
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.drill.turn
+          done: asm.drill.through
+        - key: out_2
+          verb: 3
+          mode: hold
+          part: vest.old_rivet_2
+          tool: tool:drill
+          toolMode: 
+          target: vest.old_rivet_2/head
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.5
+          hi: 0.8
+          rate: 0.7
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects:
+          - vest.old_rivet_2>gone
+          faults:
+          - kind: wander
+            when: 
+            penalty: 0.02
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.drill.turn
+          done: asm.drill.through
+        - key: out_3
+          verb: 3
+          mode: hold
+          part: vest.old_rivet_3
+          tool: tool:drill
+          toolMode: 
+          target: vest.old_rivet_3/head
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.5
+          hi: 0.8
+          rate: 0.7
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects:
+          - vest.old_rivet_3>gone
+          faults:
+          - kind: wander
+            when: 
+            penalty: 0.02
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.drill.turn
+          done: asm.drill.through
+        - key: out_4
+          verb: 3
+          mode: hold
+          part: vest.old_rivet_4
+          tool: tool:drill
+          toolMode: 
+          target: vest.old_rivet_4/head
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.5
+          hi: 0.8
+          rate: 0.7
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects:
+          - vest.old_rivet_4>gone
+          faults:
+          - kind: wander
+            when: 
+            penalty: 0.02
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.drill.turn
+          done: asm.drill.through
+      - id: f0.lift
+        label: Lift the cracked plate off and bin it
+        optional: 0
+        recovery: 0
+        free: 0
+        requires:
+        - f0.rivets
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: lift
+          verb: 0
+          mode: 
+          part: vest.cracked_plate
+          tool: 
+          toolMode: 
+          target: fixtures.bin/seat_scrap
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: asm.part.bin
+    - id: f1
+      label: Fit the new plate
+      shot: stake
+      steps:
+      - id: f1.plate
+        label: Seat the new alloy plate where the old one was
+        optional: 0
+        recovery: 0
+        free: 0
+        requires:
+        - f0.lift
+        replaces: []
+        spends: []
+        shot: mat
+        effects: []
+        onLeave: 0
+        actions:
+        - key: plate
+          verb: 0
+          mode: 
+          part: vest.patch_plate
+          tool: 
+          toolMode: 
+          target: vest.whole/seat_plate
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: mat
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+      - id: f1.rivet
+        label: 'Rivet it: across the plate, struck on the stake'
+        optional: 0
+        recovery: 0
+        free: 1
+        requires:
+        - f1.plate
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: set_1
+          verb: 0
+          mode: 
+          part: vest.new_rivet_1
+          tool: 
+          toolMode: 
+          target: vest.whole/rivet_1
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.1
+          after: []
+          effects: []
+          faults: []
+          audio: asm.seat.tiny_steel
+          loop: 
+          done: 
+        - key: set_2
+          verb: 0
+          mode: 
+          part: vest.new_rivet_2
+          tool: 
+          toolMode: 
+          target: vest.whole/rivet_2
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.1
+          after: []
+          effects: []
+          faults: []
+          audio: asm.seat.tiny_steel
+          loop: 
+          done: 
+        - key: set_3
+          verb: 0
+          mode: 
+          part: vest.new_rivet_3
+          tool: 
+          toolMode: 
+          target: vest.whole/rivet_3
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.1
+          after: []
+          effects: []
+          faults: []
+          audio: asm.seat.tiny_steel
+          loop: 
+          done: 
+        - key: set_4
+          verb: 0
+          mode: 
+          part: vest.new_rivet_4
+          tool: 
+          toolMode: 
+          target: vest.whole/rivet_4
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.1
+          after: []
+          effects: []
+          faults: []
+          audio: asm.seat.tiny_steel
+          loop: 
+          done: 
+        - key: strike_1
+          verb: 3
+          mode: strike
+          part: vest.new_rivet_1
+          tool: tool:mallet
+          toolMode: 
+          target: armourfix.stake
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.3
+          hi: 0.7
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.4
+          after:
+          - set_1
+          effects: []
+          faults:
+          - kind: proud
+            when: 
+            penalty: 0.01
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          - kind: pucker
+            when: blocked
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: asm.tap
+          loop: 
+          done: asm.tap.pin_flush
+        - key: strike_4
+          verb: 3
+          mode: strike
+          part: vest.new_rivet_4
+          tool: tool:mallet
+          toolMode: 
+          target: armourfix.stake
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.3
+          hi: 0.7
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.4
+          after:
+          - set_4
+          - strike_1
+          effects: []
+          faults:
+          - kind: proud
+            when: 
+            penalty: 0.01
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          - kind: pucker
+            when: blocked
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: asm.tap
+          loop: 
+          done: asm.tap.pin_flush
+        - key: strike_2
+          verb: 3
+          mode: strike
+          part: vest.new_rivet_2
+          tool: tool:mallet
+          toolMode: 
+          target: armourfix.stake
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.3
+          hi: 0.7
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.4
+          after:
+          - set_2
+          - strike_4
+          effects: []
+          faults:
+          - kind: proud
+            when: 
+            penalty: 0.01
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          - kind: pucker
+            when: blocked
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: asm.tap
+          loop: 
+          done: asm.tap.pin_flush
+        - key: strike_3
+          verb: 3
+          mode: strike
+          part: vest.new_rivet_3
+          tool: tool:mallet
+          toolMode: 
+          target: armourfix.stake
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.3
+          hi: 0.7
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.4
+          after:
+          - set_3
+          - strike_2
+          effects: []
+          faults:
+          - kind: proud
+            when: 
+            penalty: 0.01
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          - kind: pucker
+            when: blocked
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: asm.tap
+          loop: 
+          done: asm.tap.pin_flush
+      - id: f1.shake
+        label: 'Shake it: nothing should rattle'
+        optional: 0
+        recovery: 0
+        free: 0
+        requires:
+        - f1.rivet
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: shake
+          verb: 6
+          mode: 
+          part: vest.whole
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0
+          after: []
+          effects: []
+          faults: []
+          audio: asm.rattle.shake
+          loop: 
+          done: asm.damper.settle
+    quality:
+      rough: 0.55
+      fine: 0.85
+      faultPenalty: 0.02
+      maxPenalty: 0.5
+      replacedPrecision: 0.35
+    byproducts: []
+  sourceHash: d768fe3c5afd937dff2e0546fa72c9a663356265

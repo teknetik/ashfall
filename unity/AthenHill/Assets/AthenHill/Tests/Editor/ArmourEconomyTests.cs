@@ -27,7 +27,7 @@ namespace AthenHill.Tests
    var recipes=Crafting().recipes;
    foreach(var id in Built)
    {
-    var recipe=recipes.SingleOrDefault(x=>x.outputItemId==id);
+    var recipe=recipes.FirstOrDefault(x=>x.outputItemId==id&&!x.id.EndsWith("_service"));
     Assert.That(recipe,Is.Not.Null,id);Assert.That(recipe.unlocks,Is.Not.Empty,id);
    }
   }

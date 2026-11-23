@@ -13,6 +13,8 @@ namespace AthenHill
         public bool Detached { get; private set; }
         public AssemblyTicket Ticket => ticket;
         public CraftingSession Craft => craft;
+        /// The weapon a detached job (QA, tests) works on, from the job's own data; null for a job that makes an item.
+        public string DefaultWeaponId { get; set; }
 
         public AssemblyCraftLink(GameSession session)
         {
@@ -38,7 +40,7 @@ namespace AthenHill
             }
             if (!allowDetached) return null;
             Detached = true;
-            return ticket = new AssemblyTicket { recipeId = recipeId, stationId = session ? session.ActiveStationId : null, weaponId = "weapon_scrap_pistol", inputs = new ItemStack[0], resumed = !string.IsNullOrEmpty(detachedBlob) };
+            return ticket = new AssemblyTicket { recipeId = recipeId, stationId = session ? session.ActiveStationId : null, weaponId = DefaultWeaponId, inputs = new ItemStack[0], resumed = !string.IsNullOrEmpty(detachedBlob) };
         }
 
         /// Words for a refusal, from the crafting system's own text where it has them.
@@ -89,8 +91,8 @@ namespace AthenHill
         /// Handling numbers for the test cards: the weapon as it came to the bench, or with the mod at a quality.
         public WeaponHandling Handling(string modItemId, CraftQuality quality, bool fitted)
         {
-            string weapon = ticket != null && !string.IsNullOrEmpty(ticket.weaponId) ? ticket.weaponId : "weapon_scrap_pistol";
-            if (!Detached && craft && craft.Model != null)
+            string weapon = ticket != null && !string.IsNullOrEmpty(ticket.weaponId) ? ticket.weaponId : DefaultWeaponId;
+            if (!Detached && weapon != null && craft && craft.Model != null)
             {
                 var mod = craft.Model.Loadout != null ? craft.Model.Loadout.Modifier(modItemId) : null;
                 var h = fitted ? craft.HandlingFor(weapon, modItemId, quality) : mod != null ? craft.HandlingWithout(weapon, mod.slot) : craft.HandlingFor(weapon);

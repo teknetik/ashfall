@@ -27,6 +27,11 @@ namespace AthenHill
 
         public AssemblyBench bench;
         [Tooltip("Found in the scene when empty.")] public GameSession session;
+        // armour phase 3 (23 Nov 2026): more than one bench in the scene
+        [Tooltip("A second bench in the scene (Torr's armour bench). It becomes Current only when its job opens, so Brann's bench stays the one QA and the tutor find first.")] public bool secondary;
+        [Tooltip("Another job laid out on the same table: its parts are hidden while this one is open.")] public AssemblySession sharesTable;
+        [Tooltip("This job's parts are shown only while it is open (the second job on a shared table).")] public bool partsOnlyWhenOpen;
+        bool partsHidden; readonly List<GameObject> hiddenParts = new List<GameObject>();
 
         public Phase State { get; private set; }
         public AssemblyJob Job { get; private set; }
@@ -70,16 +75,20 @@ namespace AthenHill
         /// Raised with (step id, action key) when an action is done, and with (step id, fault kind) on a mistake.
         public event Action<string, string> ActionDone, Faulted;
 
-        void OnEnable() { Current = this; }
+        void OnEnable() { if (!secondary || !Current) Current = this; }
         void OnDisable() { if (State != Phase.Closed) Shut(false); if (Current == this) Current = null; }
         void Awake() { if (!bench) bench = GetComponent<AssemblyBench>(); if (!session) session = FindAnyObjectByType<GameSession>(); }
         /// The crafting system opens the bench job through this (E at the bench, Brann's "Use the bench", Build by hand).
         void Start()
         {
             var craft = session ? session.GetComponent<CraftingSession>() : null;
-            if (craft) craft.AssemblyOpener = (station, recipeId) =>
+            if (!craft) return;
+            // armour phase 3: other benches set their opener too; what is not this bench's goes on to the one before
+            var previous = craft.AssemblyOpener;
+            craft.AssemblyOpener = (station, recipeId) =>
             {
-                if (!station || station.stationId != bench.stationId || !bench.recipe || recipeId != Recipe.craftRecipeId) return false;
+                if (!this || !bench || !station || station.stationId != bench.stationId || !bench.recipe || recipeId != Recipe.craftRecipeId)
+                    return previous != null && previous(station, recipeId);
                 session.OpenAssembly(station, recipeId);
                 return session.State == CityState.Assembly;
             };
@@ -91,7 +100,10 @@ namespace AthenHill
             if (!session || !bench) return;
             // Brann finishes what he was saying (and the line queued behind it) after the player has stepped back
             if (State == Phase.Closed && Voice != null) Voice.Tick(Time.deltaTime);
-            bool want = session.State == CityState.Assembly && session.ActiveStationId == bench.stationId;
+            // armour phase 3: two jobs share Torr's station, so the job opens only for the recipe the game asked for
+            bool want = session.State == CityState.Assembly && session.ActiveStationId == bench.stationId
+                && (!bench.recipe || string.IsNullOrEmpty(session.ActiveAssemblyRecipe) || session.ActiveAssemblyRecipe == Recipe.craftRecipeId);
+            if (partsOnlyWhenOpen || sharesTable) ShowParts((!partsOnlyWhenOpen || want || State != Phase.Closed) && !(sharesTable && sharesTable.State != Phase.Closed));
             if (want && State == Phase.Closed) Open(AllowDetached);
             else if (!want && State != Phase.Closed) Shut(State == Phase.Working);
             if (State != Phase.Working) return;
@@ -111,13 +123,31 @@ namespace AthenHill
             Hud?.Tick(Time.deltaTime);
         }
 
+        /// A second job on a shared table: hides or shows the bench's children (not its cameras or its surface point).
+        /// Only what this hid is shown again, so a child the prefab keeps inactive stays inactive.
+        void ShowParts(bool on)
+        {
+            if (!bench || on != partsHidden) return;
+            if (!on)
+            {
+                foreach (Transform c in bench.transform)
+                    if (c != bench.cameraRoot && c != bench.surface && c.gameObject.activeSelf) { c.gameObject.SetActive(false); hiddenParts.Add(c.gameObject); }
+            }
+            else
+            {
+                foreach (var g in hiddenParts) if (g) g.SetActive(true);
+                hiddenParts.Clear();
+            }
+            partsHidden = !on;
+        }
+
         // ------------------------------------------------------------------ opening and closing
         /// Starts a sitting. With a GameSession this is driven by CityState.Assembly; tests call it directly.
         public bool Open(bool allowDetached)
         {
             if (State != Phase.Closed || !bench || !bench.recipe || !bench.settings) return false;
             bench.Index(true);
-            Link = new AssemblyCraftLink(session);
+            Link = new AssemblyCraftLink(session) { DefaultWeaponId = bench && bench.recipe && bench.recipe.data != null && !string.IsNullOrEmpty(bench.recipe.data.weaponId) ? bench.recipe.data.weaponId : null };
             var ticket = Link.Begin(Recipe.craftRecipeId, allowDetached || !session, out string reason);
             if (ticket == null)
             {
@@ -125,7 +155,7 @@ namespace AthenHill
                 if (session) { session.Cue(CitySoundCue.Unavailable); session.Close(); }
                 return false;
             }
-            AllowDetached = false;
+            AllowDetached = false; Current = this;   // armour phase 3: the open job is the one QA and the tutor see
             string blob = Link.Blob; resumed = !string.IsNullOrEmpty(blob);
             Job = AssemblyJob.FromBlob(Recipe, blob);
             Audio = new AssemblyAudio(bench, S) { Clock = () => clock, effectsLevel = session && session.Settings ? session.Settings.Sound.effects : 1 };
@@ -193,7 +223,7 @@ namespace AthenHill
         void UpdateSchematic()
         {
             int now = Job.StageIndex;
-            for (int i = 0; i < Recipe.stages.Length; i++) { var m = bench.Param("fixtures.schematic_" + Recipe.stages[i].id); if (!m) m = bench.Param("fixtures.schematic." + Recipe.stages[i].id); if (m) m.Set(i < now ? 1 : i == now ? .5f : 0); }
+            for (int i = 0; i < Recipe.stages.Length; i++) { var m = bench.Param(bench.roles.schematic + "_" + Recipe.stages[i].id); if (!m) m = bench.Param(bench.roles.schematic + "." + Recipe.stages[i].id); if (m) m.Set(i < now ? 1 : i == now ? .5f : 0); }
         }
 
         // ------------------------------------------------------------------ one frame of work
@@ -350,7 +380,7 @@ namespace AthenHill
             cardPrints ??= bench.Parts.Select(p => (p, p.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("print_ring_")).ToArray())).Where(x => x.Item2.Length > 0).ToList();
             foreach (var (card, prints) in cardPrints)
             {
-                bool on = card && !card.Gone && card.gameObject.activeInHierarchy && card.place != null && card.place.StartsWith("fixtures.board/");
+                bool on = card && !card.Gone && card.gameObject.activeInHierarchy && card.place != null && card.place.StartsWith(bench.roles.testBoard);
                 foreach (var r in prints) if (r && r.enabled != on) r.enabled = on;
             }
         }
@@ -450,7 +480,7 @@ namespace AthenHill
             {
                 at = take.GrabPoint; label = "TAKE THE " + take.label.ToUpperInvariant();
                 // in its pocket only the end away from the tip shows
-                if (take.parentId == "tools.roll" && take.OnParent) at += (take.GrabPoint - take.TipPoint) * .5f;
+                if (take.parentId == bench.roles.toolStore && take.OnParent) at += (take.GrabPoint - take.TipPoint) * .5f;
                 return true;
             }
             at = ActPointFor(next.Value, HeldTool, HeldPart);
@@ -790,23 +820,23 @@ namespace AthenHill
             var live = Rig != null && Rig.Active && Rig.Lens ? Rig.Lens : ShotCamera(shotNow);
             if (!live) return;
             if (aiming && aim != null) aimAt = aim.AimPoint;
-            var pose = AimPose(part, live.transform.position, live.transform.rotation, live.fieldOfView, aimAt, S);
+            var pose = AimPose(part, live.transform.position, live.transform.rotation, live.fieldOfView, aimAt, S, Recipe);
             float k = aimPose * aimPose * (3 - 2 * aimPose);
             part.transform.SetPositionAndRotation(Vector3.Lerp(part.transform.position, pose.position, k), Quaternion.Slerp(part.transform.rotation, pose.rotation, k));
         }
         Vector3 aimAt;
         /// Where a held pistol is while it is aimed from an eye: its grip low in the picture under the point it aims at, top
         /// up, muzzle on the aim point. (The muzzle is the part's tip: +Z out of the bore, +Y the top of the pistol.)
-        public static Pose AimPose(AssemblyPart part, Vector3 eye, Quaternion view, float fov, Vector3 aimPoint, AssemblySettings s)
+        public static Pose AimPose(AssemblyPart part, Vector3 eye, Quaternion view, float fov, Vector3 aimPoint, AssemblySettings s, AssemblyRecipeData job = null)
         {
             Vector3 forward = view * Vector3.forward, up = view * Vector3.up, right = view * Vector3.right;
-            float reach = s ? s.aimReach : .42f, low = s ? s.aimLow : .42f;
+            float reach = job != null && job.testReach > 0 ? job.testReach : s ? s.aimReach : .42f, low = job != null && job.testLow > 0 ? job.testLow : s ? s.aimLow : .42f;
             float half = Mathf.Tan(fov * .5f * Mathf.Deg2Rad) * reach;
             var seen = Quaternion.Inverse(view) * (aimPoint - eye);
             float across = seen.z > .05f ? Mathf.Clamp(seen.x / seen.z * reach, -half, half) * .55f : 0;
             // (21 Nov: low in the picture it was seen from above and read as pointing up; now nearer eye height and a little to the
             // right, so the eye looks along the barrel at the card)
-            Vector3 hold = eye + forward * reach - up * (half * low) + right * (across + half * (s ? s.aimSide : .32f));
+            Vector3 hold = eye + forward * reach - up * (half * low) + right * (across + half * (job != null && job.testSide > 0 ? job.testSide : s ? s.aimSide : .32f));
             var t = part.transform;
             var tipTurn = part.tip ? Quaternion.Inverse(t.rotation) * part.tip.rotation : Quaternion.LookRotation(Vector3.right, Vector3.up);
             var tipAt = part.tip ? Vector3.Scale(t.InverseTransformPoint(part.tip.position), t.lossyScale) : Vector3.Scale(part.localBounds.center, t.lossyScale);
@@ -1258,12 +1288,12 @@ namespace AthenHill
                 var tool = bench.Tool(a.tool);
                 // (21 Nov) a tool to be taken from the open toolkit: the hand goes to it in the shot over the roll, whatever the work
                 // shot shows (a tool tucked in its pocket can sit behind the canvas from the side); back to the work once it is in hand
-                if (tool && tool.gameObject.activeInHierarchy && tool.parentId == "tools.roll" && (tool.OnParent || (tool.place ?? "").StartsWith("place.rest.")) && ShotCamera("roll") && Sees(ShotCamera("roll"), tool.GrabPoint)) return "roll";
+                if (tool && tool.gameObject.activeInHierarchy && tool.parentId == bench.roles.toolStore && (tool.OnParent || (tool.place ?? "").StartsWith("place.rest.")) && ShotCamera("roll") && Sees(ShotCamera("roll"), tool.GrabPoint)) return "roll";
                 if (tool && tool.gameObject.activeInHierarchy) see.Add(tool.GrabPoint);
             }
             var p = bench.Part(a.part);
             // the same for a tool that is itself set somewhere (the punch stood on the pin): taken from the roll in the roll shot
-            if (p && p.IsTool && p != heldTool && p != heldPart && p.parentId == "tools.roll" && (p.OnParent || (p.place ?? "").StartsWith("place.rest.")) && ShotCamera("roll") && Sees(ShotCamera("roll"), p.GrabPoint)) return "roll";
+            if (p && p.IsTool && p != heldTool && p != heldPart && p.parentId == bench.roles.toolStore && (p.OnParent || (p.place ?? "").StartsWith("place.rest.")) && ShotCamera("roll") && Sees(ShotCamera("roll"), p.GrabPoint)) return "roll";
             if (p && !p.Gone && p != heldPart && p != heldTool && p.gameObject.activeInHierarchy && (a.verb == AssemblyVerbKind.Seat || a.verb == AssemblyVerbKind.Flick || a.mode == "aim")) see.Add(p.GrabPoint);
             see.Add(ActPointFor(r, heldTool, heldPart));
             foreach (var name in new[] { preferred, "work", "wide" }) { var cam = ShotCamera(name); if (cam && see.TrueForAll(point => Sees(cam, point))) return name; }

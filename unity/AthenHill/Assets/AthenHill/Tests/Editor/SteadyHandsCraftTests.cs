@@ -60,7 +60,7 @@ namespace AthenHill.Tests
   {
    var data=Data();
    Assert.That(data.recipes.Single(r=>r.id==Grip).assembly,Is.EqualTo("assembly_grip_stabilised_pistol"));
-   Assert.That(data.recipes.Where(r=>!string.IsNullOrEmpty(r.assembly)).Select(r=>r.id),Is.EqualTo(new[]{Grip}),"only the grip has a bench job this round");
+   Assert.That(data.recipes.Where(r=>!string.IsNullOrEmpty(r.assembly)).Select(r=>r.id),Is.EquivalentTo(new[]{Grip,"recipe_field_vest","recipe_field_vest_service"}),"the grip, and since armour phase 3 the vest and its plate repair, have bench jobs");
    var pistol=data.weapons.Single(w=>w.id==Pistol).stats;
    Assert.That(pistol.sway,Is.GreaterThan(0));Assert.That(pistol.sideKick,Is.GreaterThan(0));Assert.That(pistol.recovery,Is.GreaterThan(WeaponHandlingRules.DefaultRecoverySeconds));Assert.That(pistol.scatterGrowth,Is.GreaterThan(0));
    var rifle=data.weapons.Single(w=>w.id=="weapon_field_rifle").stats;

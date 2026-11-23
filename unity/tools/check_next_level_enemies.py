@@ -83,7 +83,7 @@ def fixture_save(folder):
                                   {'weaponId': 'weapon_field_rifle', 'fitted': [{'slot': 'barrel', 'itemId': 'rifle_precision_barrel'}]}]},
          'loot': {'rng': 'bc1721a626f0570d', 'rolls': 20, 'misses': [], 'collected': ['scrap_alloy', 'copper_filament', 'nanite_residue', 'droid_servo_damaged', 'rifle_receiver', 'warden_plate_carrier']},
          'bermsStep': 'Complete', 'hasPistol': True,
-         'orders': {'index': 7, 'id': 'order_keep_charge', 'testFired': ['order_steady_hands'], 'reported': ['order_steady_hands', 'order_kit_helmet', 'order_long_arm', 'order_plate_carrier']},   # 3 Oct 2026: after the Warden Kit orders
+         'orders': {'index': 7, 'id': 'order_keep_charge', 'completed': ['order_steady_hands', 'order_nothing_off_the_shelf', 'order_kit_helmet', 'order_kit_arms', 'order_kit_hands', 'order_kit_legs', 'order_long_arm', 'order_plate_carrier'], 'testFired': ['order_steady_hands'], 'reported': ['order_steady_hands', 'order_kit_helmet', 'order_long_arm', 'order_plate_carrier']},   # 3 Oct 2026: after the Warden Kit orders
          'city': {'visitedHill': True, 'boughtFlask': False, 'soldScrap': False, 'linked': False, 'spoken': [], 'selectedDestination': '', 'flags': ['brann_met', 'waystation:berms_mid']},
          'character': {'version': 1, 'level': 2, 'experience': 0, 'attributePoints': 2, 'skillPoints': 6,
                        'attributes': [{'id': a, 'count': 10} for a in ['agility', 'endurance', 'intellect', 'perception', 'resolve', 'strength']],

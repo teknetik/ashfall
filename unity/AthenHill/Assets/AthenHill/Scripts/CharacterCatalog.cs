@@ -76,6 +76,8 @@ namespace AthenHill
   [Min(0)]public float armourAbsorptionPerPoint=.2f;
   [Tooltip("Share of every hit that always gets through armour and resistance, so no kit makes the colonist immune (droid armour has the same rule).")]
   [Range(0,1)]public float armourMinFraction=.25f;
+  [Tooltip("A worn piece's armour moves by this share per quality step: Rough -, Fine + (armour phase 2).")]
+  [Range(0,1)]public float armourQualityStep=.1f;
   public float defaultItemWeight=.1f;
   public CharacterEquipment Equipment(string itemId)=>equipment.FirstOrDefault(x=>x!=null&&x.itemId==itemId);
   public CharacterModification Modification(string itemId)=>(modifications??Array.Empty<CharacterModification>()).FirstOrDefault(x=>x!=null&&x.itemId==itemId);

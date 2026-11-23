@@ -49,6 +49,47 @@ MonoBehaviour:
     rewardCredits: 0
     rewardItems: []
     rewardRecipes: []
+  - id: order_nothing_off_the_shelf
+    title: Nothing Off the Shelf
+    goal: 4
+    targetItemId: field_vest
+    targetGroup: 0
+    requireTestFire: 0
+    activateEncounter: 
+    guidance: 
+    reportTo: npc_torr
+    identifyBrief: 
+    identifyGuidance: 
+    reportBrief: Take what you've scavenged to Torr at Repairs, on the north avenue across from Basic General. He'll show you how a vest is made.
+    reportGuidance: armoury_bench
+    brief: 'Nobody in Ward sells armour. Scavenge the Berms for salvaged chest plates (machines and heaps), a canvas harness (wrecks), strap webbing and rivets, press two alloy plates, then build the {item} with Torr at Repairs.'
+    startLine: 'That grip will do. Your chest won''t. Go and see Torr at Repairs. Don''t take credits. Torr won''t want them.'
+    completeLine: 'Three dents, no daylight. Hold still while I punch the mark. Leave the dents in.'
+    testFireShots: 3
+    testFireAt: {x: -65.47, y: -1.46, z: 9.03}
+    testFireRadius: 4
+    testFireBrief: 
+    testFireStep: Prove it at the Warden range
+    testFireLabel: PROOF POST
+    testFireTightDegrees: 3.5
+    testFireLine: 'Your work, your gun. Three rounds, from the line.'
+    testFireTightLine: 
+    testFirePoorLine: 
+    urgentStart: 0
+    engageLine: 
+    speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: recipe_field_vest_service
+    proofFlag: vest_proved
+    proofCrackLine: Daylight. Better here than out there. Take it back to Torr.
+    proofCrackVoice: {fileID: 8300000, guid: 1571e46613e4e692f07e926b1d31f207, type: 3}
+    completeVoice: {fileID: 8300000, guid: 7e0bb38b8c0bf8b0da5f7b99b8f31fc2, type: 3}
+    testFireVoice: {fileID: 8300000, guid: 86a4de07c78afe438d681cdee4128047, type: 3}
+    startVoice: {fileID: 8300000, guid: 237267ade11d871367d54a4400387e73, type: 3}
+    rewardCredits: 15
+    rewardItems: []
+    rewardRecipes: []
   - id: order_kit_helmet
     title: 'Warden Kit: Helm'
     goal: 3
@@ -266,3 +307,12 @@ MonoBehaviour:
   freePlayObjective: 'Free hunting: the Depot Foreman re-forms in the processing hall. Recover lattice shards and actuators for the other Mark II mods, and sell surplus salvage to Brann at Salvage or Mira at Basic General. Past the fans and the washes, Post sentinels and Scrap Reapers hold the far caches: take the field rifle and a full set of plate, and when they fall easily you are ready for the next region.'
   freePlayGuidance: 
   nextLineDelay: 4.5
+  introduced:
+  - order_nothing_off_the_shelf
+  stationGuidance:
+  - stationId: station_armour_bench
+    key: armoury_bench
+    benchFormat: 'Build the {item} at Torr''s bench in Repairs, on the north avenue.
+
+      {stage}'
+    benchStepFormat: Build the {item} at Torr's bench

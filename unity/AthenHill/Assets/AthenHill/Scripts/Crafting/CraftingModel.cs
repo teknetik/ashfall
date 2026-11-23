@@ -12,6 +12,8 @@ namespace AthenHill
   readonly ShopModel pack;
   readonly Func<bool> hasWeapon;
   readonly CharacterModel character;
+  /// The colonist the bench and the orders read worn items from (null in tools and older tests).
+  public CharacterModel Character=>character;
   readonly HashSet<string> known=new HashSet<string>();
   readonly Dictionary<string,int> crafted=new Dictionary<string,int>();
   readonly Dictionary<string,WeaponLoadout> loadouts=new Dictionary<string,WeaponLoadout>();

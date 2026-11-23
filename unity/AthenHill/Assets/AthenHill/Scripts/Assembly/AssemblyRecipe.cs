@@ -97,6 +97,8 @@ namespace AthenHill
     [Serializable] public class AssemblyRecipeData
     {
         public string id = "", craftRecipeId = "", modItemId = "", weaponId = "";
+        [Tooltip("Test profile: how far in front of the eye the test piece is held, how far right and how low (0 = the bench settings).")]
+        public float testReach, testSide, testLow;
         public AssemblyStageDef[] stages;
         public AssemblyQualityRules quality = new AssemblyQualityRules();
         public ItemStack[] byproducts;

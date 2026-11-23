@@ -93,7 +93,7 @@ namespace AthenHill
         /// Puts a tool so that its tip is at a point and points along a direction.
         /// What turns when the bench swivels a part: the vise's swivel body where the art has one (`fixtures.vise_swivel`), else
         /// the part itself.
-        public static AssemblyPart SwivelOf(AssemblyBench bench, AssemblyPart p) => p && p.id == "fixtures.vise" && bench.Part("fixtures.vise_swivel") ? bench.Part("fixtures.vise_swivel") : p;
+        public static AssemblyPart SwivelOf(AssemblyBench bench, AssemblyPart p) => p && p.id == bench.roles.holder && bench.Part(bench.roles.holderSwivel) ? bench.Part(bench.roles.holderSwivel) : p;
         /// The vertical axis a swivel turns about: through the middle of the part's own shape (21 Nov, Carl: the vise turned
         /// about a corner, its origin at the front edge of its base), not through its origin.
         public static Vector3 SwivelPivot(AssemblyPart p)
@@ -101,7 +101,7 @@ namespace AthenHill
             // the art's split vise (fixtures 20:15: a still fixtures.vise_base, and fixtures.vise the body with its origin on the
             // swivel axis) turns about its own origin; an unsplit one about the middle of its shape
             var bench = p.GetComponentInParent<AssemblyBench>();
-            return bench && p.id == "fixtures.vise" && bench.Part("fixtures.vise_base") ? p.transform.position : p.transform.TransformPoint(p.localBounds.center);
+            return bench && p.id == bench.roles.holder && bench.Part(bench.roles.holderBase) ? p.transform.position : p.transform.TransformPoint(p.localBounds.center);
         }
         public static void Swivel(Transform t, Pose start, Vector3 pivot, Vector3 up, float degrees)
         {

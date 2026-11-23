@@ -53,7 +53,13 @@ namespace AthenHill
         /// are not his words and go to the unlabelled note under the action line (native sh-real4b: they read as BRANN).
         public string CaptionText => heldText;
 
-        void Update() => Drive(AssemblySession.Current, Time.deltaTime);
+        [Tooltip("The station whose first job this tutor guides (Brann's workbench). Another bench's job, such as Torr's armour bench, is not his to talk through.")]
+        public string stationId = "station_field_fabricator";
+        void Update()
+        {
+            var s = AssemblySession.Current;
+            Drive(s && s.bench && (string.IsNullOrEmpty(stationId) || s.bench.stationId == stationId) ? s : null, Time.deltaTime);
+        }
         void OnDisable() => Unbind();
 
         /// One frame (the player loop, or a test with a session opened by hand).

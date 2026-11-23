@@ -38,6 +38,7 @@ namespace AthenHill
    Model=new CraftingModel(data,Session.catalog.items,Session.Shop,()=>combat&&combat.hasPistol,character:Session.Character);
    // 5 Oct 2026: the leased home's locker feeds the bench (WardHome.lockerFeedsBench); the pack is always used first
    if(Session.Character!=null)Session.Character.SlotLocked=Model.SlotLockFor(Session.Character); // 20 Nov 2026: the weapon on the bench stays equipped
+   if(Session.Character!=null){Session.Character.TakeQuality=Model.TakeForEquip;Session.Character.ReturnQuality=Model.ReturnFromEquip;} // armour phase 2: worn pieces keep their made quality
    Model.HandsOnAvailable=BenchPresent; // 20 Nov 2026: no bench system, no hand-made gate (AssemblyHost.cs)
    Model.Reserve=Session.Stash;Model.ReserveOpen=()=>Session.Home&&Session.Home.lockerFeedsBench&&Session.HasFlag(WardHome.LeasedFlag);
    if(combat){combat.BindLoadout(Model.Loadout);combat.BindCraftingModel(Model);if(combat.Health)combat.Health.Damaged+=OnDamaged;combat.WeaponHandled+=OnWeaponHandled;}

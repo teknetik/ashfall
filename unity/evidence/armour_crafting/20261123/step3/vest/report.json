@@ -1,0 +1,4215 @@
+{
+ "name": "check_vest_bench_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-sh-armour24/AthenHill.x86_64",
+ "exeMtime": "Thu Nov 19 14:08:38 2026",
+ "started": "2026-11-23 01:38:44",
+ "checks": [
+  {
+   "check": "the save continues on the vest order at Fabricate",
+   "passed": true,
+   "detail": {
+    "fieldOrder": 1,
+    "stage": "Fabricate",
+    "objective": "Build and fit the Field Vest at Brann's bench in Salvage, on the north avenue."
+   }
+  },
+  {
+   "check": "no vest yet",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "E at the bench front reaches Torr, not the bench (it has no prompt of its own)",
+   "passed": true,
+   "detail": "E \u00b7 Talk to Torr"
+  },
+  {
+   "check": "Torr opens with torr_ready",
+   "passed": true,
+   "detail": {
+    "npc": "Torr",
+    "node": "torr_ready",
+    "choices": [
+     "Let's build it.",
+     "Not yet."
+    ]
+   }
+  },
+  {
+   "check": "Torr offers \"Let's build it\"",
+   "passed": true,
+   "detail": [
+    "Let's build it.",
+    "Not yet."
+   ]
+  },
+  {
+   "check": "\"Let's build it\" opens the bench (state Assembly)",
+   "passed": true,
+   "detail": {
+    "state": "Assembly",
+    "notice": "",
+    "assembly": {
+     "open": true,
+     "recipe": "assembly_field_vest",
+     "station": "station_armour_bench",
+     "lastNotice": ""
+    }
+   }
+  },
+  {
+   "check": "the assembly_field_vest job is open at Torr's bench",
+   "passed": true,
+   "detail": {
+    "station": "station_armour_bench",
+    "recipe": "assembly_field_vest"
+   }
+  },
+  {
+   "check": "vest: the cursor is free and visible at the bench",
+   "passed": true,
+   "detail": {
+    "lockState": "None",
+    "visible": true,
+    "looking": false,
+    "freed": false
+   }
+  },
+  {
+   "check": "vest: the bench camera has the view",
+   "passed": true,
+   "detail": {
+    "shot": "wide",
+    "pinned": null,
+    "shots": [
+     "wide",
+     "work",
+     "vise",
+     "over",
+     "vise_l",
+     "vise_r",
+     "mat",
+     "parts",
+     "tray",
+     "roll",
+     "room",
+     "forge",
+     "quench",
+     "stake",
+     "stand"
+    ],
+    "zoom": 0.0,
+    "side": 0.0,
+    "squaring": false,
+    "viseYaw": 0.0,
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "blending": false,
+    "active": true
+   }
+  },
+  {
+   "check": "vest stage v0: Lay out the job",
+   "passed": true,
+   "detail": {
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v0.roll:untie Turn (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 4.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v0.roll:unroll Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v0.stock:stock_c Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 0.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v0.stock:stock_b Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 0.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v0.stock:stock_a Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "parts"
+   }
+  },
+  {
+   "check": "vest: v0.stock:harness Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "parts"
+   }
+  },
+  {
+   "check": "vest: v0.stock:liner Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 0.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v0.pattern:pattern Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 0.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest stage v1: Sort the plates",
+   "passed": true,
+   "detail": {
+    "shot": "work"
+   }
+  },
+  {
+   "check": "took tool:mallet for v1.tap:tap_a",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     153.0,
+     589.2,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v1.tap:tap_a Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.5,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      905.9,
+      444.0,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "parts"
+   }
+  },
+  {
+   "check": "took tool:mallet for v1.tap:tap_b",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     906.5,
+     444.0,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v1.tap:tap_b Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      424.7,
+      449.9,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "parts"
+   }
+  },
+  {
+   "check": "took tool:mallet for v1.tap:tap_c",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     424.1,
+     449.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v1.tap:tap_c Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      608.3,
+      579.7,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "parts"
+   }
+  },
+  {
+   "check": "vest: v1.dead:aside Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest stage v2: Cut the plates",
+   "passed": true,
+   "detail": {
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v2.scribe_front:stock Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v2.scribe_front:lay Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:scribe for v2.scribe_front:scribe",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.scribe",
+    "toolMode": "",
+    "toolAt": [
+     1866.2,
+     424.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v2.scribe_front:scribe Path (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 26.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.scribe",
+     "toolMode": "",
+     "toolAt": [
+      949.5,
+      576.2,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v2.cut_front:off Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 0.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "took tool:snips for v2.cut_front:cut",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.snips",
+    "toolMode": "",
+    "toolAt": [
+     316.5,
+     634.8,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v2.cut_front:cut Path (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 26.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.snips",
+     "toolMode": "",
+     "toolAt": [
+      1146.1,
+      762.8,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "took tool:file for v2.file_front:file",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.file_flat",
+    "toolMode": "",
+    "toolAt": [
+     49.7,
+     540.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v2.file_front:file Wipe (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 7.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.file_flat",
+     "toolMode": "",
+     "toolAt": [
+      733.0,
+      428.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v2.scribe_back:stock Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v2.scribe_back:lay Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:scribe for v2.scribe_back:scribe",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.scribe",
+    "toolMode": "",
+    "toolAt": [
+     1877.4,
+     408.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v2.scribe_back:scribe Path (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 26.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.scribe",
+     "toolMode": "",
+     "toolAt": [
+      522.3,
+      576.2,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v2.cut_back:off Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 0.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "took tool:snips for v2.cut_back:cut",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.snips",
+    "toolMode": "",
+    "toolAt": [
+     401.7,
+     649.4,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v2.cut_back:cut Path (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 25.9,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.snips",
+     "toolMode": "",
+     "toolAt": [
+      769.9,
+      762.8,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "took tool:file for v2.file_back:file",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.file_flat",
+    "toolMode": "",
+    "toolAt": [
+     53.5,
+     541.4,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v2.file_back:file Wipe (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 7.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.file_flat",
+     "toolMode": "",
+     "toolAt": [
+      242.3,
+      423.3,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "vest stage v3: Shape the plates",
+   "passed": true,
+   "detail": {
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:pliers for v3.heat_front:in",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.pliers",
+    "toolMode": "",
+    "toolAt": [
+     571.1,
+     423.8,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v3.heat_front:in Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.pliers",
+     "toolMode": "",
+     "toolAt": [
+      524.4,
+      588.9,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "forge"
+   }
+  },
+  {
+   "check": "vest: v3.heat_front:heat Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 2.1,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:pliers for v3.roll_front:carry",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.pliers",
+    "toolMode": "",
+    "toolAt": [
+     609.5,
+     356.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v3.roll_front:carry Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.pliers",
+     "toolMode": "",
+     "toolAt": [
+      1249.4,
+      595.0,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "forge"
+   }
+  },
+  {
+   "check": "vest: v3.roll_front:crank Turn (stop) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 9.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:pliers for v3.quench_front:dip",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.pliers",
+    "toolMode": "",
+    "toolAt": [
+     577.7,
+     423.3,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v3.quench_front:dip Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.pliers",
+     "toolMode": "",
+     "toolAt": [
+      -351.5,
+      775.2,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v3.quench_front:out Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:pliers for v3.heat_back:in",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.pliers",
+    "toolMode": "",
+    "toolAt": [
+     580.3,
+     423.2,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v3.heat_back:in Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.pliers",
+     "toolMode": "",
+     "toolAt": [
+      525.4,
+      522.7,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "forge"
+   }
+  },
+  {
+   "check": "vest: v3.heat_back:heat Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 2.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:pliers for v3.roll_back:carry",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.pliers",
+    "toolMode": "",
+    "toolAt": [
+     612.6,
+     354.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v3.roll_back:carry Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.5,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.pliers",
+     "toolMode": "",
+     "toolAt": [
+      1386.4,
+      596.1,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "forge"
+   }
+  },
+  {
+   "check": "vest: v3.roll_back:crank Turn (stop) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 9.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:pliers for v3.quench_back:dip",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.pliers",
+    "toolMode": "",
+    "toolAt": [
+     577.5,
+     423.2,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v3.quench_back:dip Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.pliers",
+     "toolMode": "",
+     "toolAt": [
+      108.6,
+      688.5,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v3.quench_back:out Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest stage v4: Drill the rivet holes",
+   "passed": true,
+   "detail": {
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:clamp Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:snug Turn (stop) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 9.9,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:punch for v4.drill_front:punch",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.punch",
+    "toolMode": "",
+    "toolAt": [
+     1653.5,
+     457.1,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:punch Point (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 6.5,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.punch",
+     "toolMode": "",
+     "toolAt": [
+      831.3,
+      475.2,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_front:drill_1",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     70.5,
+     511.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:drill_1 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      809.5,
+      699.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_front:drill_2",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     809.1,
+     699.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:drill_2 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      1100.9,
+      602.5,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_front:drill_3",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1102.9,
+     601.8,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:drill_3 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      818.4,
+      601.8,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_front:drill_4",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     817.1,
+     601.8,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:drill_4 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      1094.0,
+      512.8,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_front:drill_5",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1095.5,
+     512.4,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:drill_5 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      826.3,
+      512.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_front:drill_6",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     824.5,
+     512.4,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:drill_6 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      1087.2,
+      433.6,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_front:drill_7",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1089.0,
+     433.1,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:drill_7 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      832.2,
+      433.1,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_front:drill_8",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     831.0,
+     433.1,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:drill_8 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      831.4,
+      472.5,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:open Turn (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 8.9,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest: v4.drill_front:out Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:clamp Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:snug Turn (stop) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 9.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:punch for v4.drill_back:punch",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.punch",
+    "toolMode": "",
+    "toolAt": [
+     1645.0,
+     458.7,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:punch Point (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 6.5,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.punch",
+     "toolMode": "",
+     "toolAt": [
+      831.3,
+      475.2,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_back:drill_1",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     70.4,
+     511.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:drill_1 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      809.6,
+      699.3,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_back:drill_2",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     809.1,
+     699.6,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:drill_2 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      1101.1,
+      602.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_back:drill_3",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1102.9,
+     601.8,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:drill_3 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      818.9,
+      601.8,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_back:drill_4",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     817.1,
+     601.8,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:drill_4 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      1093.7,
+      512.9,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_back:drill_5",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1095.5,
+     512.4,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:drill_5 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      826.2,
+      512.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_back:drill_6",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     824.5,
+     512.4,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:drill_6 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      1087.2,
+      433.6,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_back:drill_7",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     1089.0,
+     433.1,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:drill_7 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      832.6,
+      433.1,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "took tool:drill for v4.drill_back:drill_8",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.drill",
+    "toolMode": "",
+    "toolAt": [
+     831.0,
+     433.1,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:drill_8 Window (hold) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.drill",
+     "toolMode": "",
+     "toolAt": [
+      831.4,
+      472.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:open Turn (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 8.9,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "vise"
+   }
+  },
+  {
+   "check": "vest: v4.drill_back:out Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest stage v5: Back the plates",
+   "passed": true,
+   "detail": {
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v5.liner:liner Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.1,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v5.back_back:lay Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 0.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v5.back_back:smooth Wipe (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 6.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v5.back_front:lay Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v5.back_front:smooth Wipe (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 6.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest stage v6: Rivet",
+   "passed": true,
+   "detail": {
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:set_1 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:set_2 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:set_3 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:set_4 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:set_5 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:set_6 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:set_7 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:set_8 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_front:strike_1",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     1039.7,
+     918.3,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:strike_1 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2699.7,
+      831.0,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_front:strike_8",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2701.1,
+     829.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:strike_8 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2390.5,
+      1043.1,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_front:strike_2",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2388.3,
+     1044.5,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:strike_2 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      3050.7,
+      831.8,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_front:strike_7",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     3056.4,
+     829.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:strike_7 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2482.5,
+      981.5,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_front:strike_4",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2478.7,
+     982.5,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:strike_4 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2911.1,
+      911.3,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_front:strike_5",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2914.7,
+     910.7,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:strike_5 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2789.7,
+      982.0,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_front:strike_3",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2788.7,
+     982.5,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:strike_3 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2585.2,
+      911.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_front:strike_6",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2583.3,
+     910.7,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_front:strike_6 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      1245.6,
+      637.7,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:set_1 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:set_2 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:set_3 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:set_4 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.7,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:set_5 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:set_6 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:set_7 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:set_8 Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_back:strike_1",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     1039.7,
+     918.3,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:strike_1 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2262.9,
+      831.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_back:strike_8",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2263.7,
+     829.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:strike_8 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2030.6,
+      1043.6,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_back:strike_2",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2029.5,
+     1044.5,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:strike_2 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2613.9,
+      831.9,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_back:strike_7",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2619.1,
+     829.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:strike_7 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2100.1,
+      981.7,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_back:strike_4",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2097.2,
+     982.5,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:strike_4 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2504.5,
+      911.2,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_back:strike_5",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2506.9,
+     910.7,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:strike_5 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2407.8,
+      982.1,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_back:strike_3",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2407.2,
+     982.5,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:strike_3 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.3,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      2177.1,
+      911.2,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stake"
+   }
+  },
+  {
+   "check": "took tool:mallet for v6.rivet_back:strike_6",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.mallet",
+    "toolMode": "",
+    "toolAt": [
+     2175.6,
+     910.7,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v6.rivet_back:strike_6 Window (strike) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.mallet",
+     "toolMode": "",
+     "toolAt": [
+      1067.2,
+      577.5,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest stage v7: Stitch and strap",
+   "passed": true,
+   "detail": {
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v7.harness:lay Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.1,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v7.harness:left Path (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 15.1,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v7.harness:right Path (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 15.1,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v7.webbing_l:lay Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:pick for v7.webbing_l:stitch",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.pick",
+    "toolMode": "",
+    "toolAt": [
+     1436.3,
+     435.0,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v7.webbing_l:stitch Path (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 15.1,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.pick",
+     "toolMode": "",
+     "toolAt": [
+      623.4,
+      345.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v7.webbing_l:buckle Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.5,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v7.webbing_r:lay Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "roll"
+   }
+  },
+  {
+   "check": "took tool:pick for v7.webbing_r:stitch",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.pick",
+    "toolMode": "",
+    "toolAt": [
+     1462.1,
+     426.8,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "vest: v7.webbing_r:stitch Path (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 15.2,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": "tools.pick",
+     "toolMode": "",
+     "toolAt": [
+      328.2,
+      345.4,
+      1.0
+     ],
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "wide"
+   }
+  },
+  {
+   "check": "vest: v7.webbing_r:buckle Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.5,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "mat"
+   }
+  },
+  {
+   "check": "vest: v7.join:join Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.0,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest stage v8: Fit it",
+   "passed": true,
+   "detail": {
+    "shot": "work"
+   }
+  },
+  {
+   "check": "vest: v8.stand:hang Seat (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.8,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stand"
+   }
+  },
+  {
+   "check": "vest: v8.straps:left Turn (stop) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 4.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stand"
+   }
+  },
+  {
+   "check": "vest: v8.straps:right Turn (stop) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 4.6,
+    "held": {
+     "part": null,
+     "partAt": null,
+     "tool": null,
+     "toolMode": null,
+     "toolAt": null,
+     "action": null,
+     "leaving": false,
+     "distanceMm": -1.0,
+     "yawError": 0.0,
+     "aiming": false,
+     "flipped": false
+    },
+    "refusals": 0,
+    "shot": "stand"
+   }
+  },
+  {
+   "check": "vest: v8.shake:shake Flick (-) by mouse",
+   "passed": true,
+   "detail": {
+    "seconds": 1.2,
+    "held": {},
+    "refusals": null,
+    "shot": null
+   }
+  },
+  {
+   "check": "vest: the job is finished and the bench has closed",
+   "passed": true,
+   "detail": {
+    "lastResult": {
+     "quality": "Fine",
+     "score": 0.9089885,
+     "faults": 0,
+     "seconds": 499.608765
+    },
+    "recipe": "assembly_field_vest",
+    "notice": ""
+   }
+  },
+  {
+   "check": "vest: the player has control back",
+   "passed": true,
+   "detail": "Play"
+  },
+  {
+   "check": "the vest is made with a quality: Fine",
+   "passed": true,
+   "detail": "Fine"
+  },
+  {
+   "check": "the vest is in the pack",
+   "passed": true,
+   "detail": 1
+  },
+  {
+   "check": "the order moves to Prove",
+   "passed": true,
+   "detail": {
+    "stage": "Prove",
+    "objective": "Hang your Field Vest on the proof post at the Warden range and put 3 shots into it from the firing line."
+   }
+  },
+  {
+   "check": "the order is at Prove before the proof",
+   "passed": true,
+   "detail": {
+    "stage": "Prove",
+    "objective": "Hang your Field Vest on the proof post at the Warden range and put 3 shots into it from the firing line."
+   }
+  },
+  {
+   "check": "pistol drawn at the firing line",
+   "passed": true,
+   "detail": "weapon_scrap_pistol"
+  },
+  {
+   "check": "the vest passes on hit 3 (vest_proved)",
+   "passed": true,
+   "detail": {
+    "stages after each shot": [
+     "Prove",
+     "Prove",
+     "Gather"
+    ],
+    "flags": [
+     "brann_met",
+     "tamsin_met",
+     "torr_met",
+     "vest_proved"
+    ]
+   }
+  },
+  {
+   "check": "the vest stays with the player",
+   "passed": true,
+   "detail": 1
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/00-at-the-bench.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/torr-torr_ready.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-wide.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-work.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-vise.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-over.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-vise_l.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-vise_r.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-mat.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-parts.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-tray.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-roll.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-room.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-forge.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-quench.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-stake.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-shot-stand.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/01-vest-stage-v0.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/02-vest-v0_roll_untie.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/03-vest-v0_roll_unroll.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/04-vest-v0_stock_stock_c.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/05-vest-v0_stock_stock_b.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/06-vest-v0_stock_stock_a.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/07-vest-v0_stock_harness.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/08-vest-v0_stock_liner.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/09-vest-v0_pattern_pattern.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/10-vest-stage-v1.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/11-vest-v1_tap_tap_a.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/12-vest-v1_tap_tap_b.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/13-vest-v1_tap_tap_c.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/14-vest-v1_dead_aside.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/15-vest-stage-v2.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/16-vest-v2_scribe_front_stock.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/17-vest-v2_scribe_front_lay.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/18-vest-v2_scribe_front_scribe.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/19-vest-v2_cut_front_off.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/20-vest-v2_cut_front_cut.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/21-vest-v2_file_front_file.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/22-vest-v2_scribe_back_stock.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/23-vest-v2_scribe_back_lay.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/24-vest-v2_scribe_back_scribe.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/25-vest-v2_cut_back_off.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/26-vest-v2_cut_back_cut.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/27-vest-v2_file_back_file.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/28-vest-stage-v3.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/29-vest-v3_heat_front_in.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/30-vest-v3_heat_front_heat.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/31-vest-v3_roll_front_carry.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/32-vest-v3_roll_front_crank.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/33-vest-v3_quench_front_dip.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/34-vest-v3_quench_front_out.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/35-vest-v3_heat_back_in.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/36-vest-v3_heat_back_heat.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/37-vest-v3_roll_back_carry.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/38-vest-v3_roll_back_crank.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/39-vest-v3_quench_back_dip.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/40-vest-v3_quench_back_out.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/41-vest-stage-v4.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/42-vest-v4_drill_front_clamp.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/43-vest-v4_drill_front_snug.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/44-vest-v4_drill_front_punch.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/45-vest-v4_drill_front_drill_1.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/46-vest-v4_drill_front_drill_2.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/47-vest-v4_drill_front_drill_3.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/48-vest-v4_drill_front_drill_4.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/49-vest-v4_drill_front_drill_5.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/50-vest-v4_drill_front_drill_6.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/51-vest-v4_drill_front_drill_7.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/52-vest-v4_drill_front_drill_8.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/53-vest-v4_drill_front_open.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/54-vest-v4_drill_front_out.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/55-vest-v4_drill_back_clamp.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/56-vest-v4_drill_back_snug.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/57-vest-v4_drill_back_punch.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/58-vest-v4_drill_back_drill_1.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/59-vest-v4_drill_back_drill_2.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/60-vest-v4_drill_back_drill_3.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/61-vest-v4_drill_back_drill_4.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/62-vest-v4_drill_back_drill_5.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/63-vest-v4_drill_back_drill_6.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/64-vest-v4_drill_back_drill_7.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/65-vest-v4_drill_back_drill_8.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/66-vest-v4_drill_back_open.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/67-vest-v4_drill_back_out.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/68-vest-stage-v5.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/69-vest-v5_liner_liner.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/70-vest-v5_back_back_lay.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/71-vest-v5_back_back_smooth.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/72-vest-v5_back_front_lay.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/73-vest-v5_back_front_smooth.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/74-vest-stage-v6.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/75-vest-v6_rivet_front_set_1.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/76-vest-v6_rivet_front_set_2.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/77-vest-v6_rivet_front_set_3.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/78-vest-v6_rivet_front_set_4.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/79-vest-v6_rivet_front_set_5.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/80-vest-v6_rivet_front_set_6.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/81-vest-v6_rivet_front_set_7.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/82-vest-v6_rivet_front_set_8.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/83-vest-v6_rivet_front_strike_1.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/84-vest-v6_rivet_front_strike_8.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/85-vest-v6_rivet_front_strike_2.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/86-vest-v6_rivet_front_strike_7.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/87-vest-v6_rivet_front_strike_4.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/88-vest-v6_rivet_front_strike_5.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/89-vest-v6_rivet_front_strike_3.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/90-vest-v6_rivet_front_strike_6.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/91-vest-v6_rivet_back_set_1.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/92-vest-v6_rivet_back_set_2.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/93-vest-v6_rivet_back_set_3.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/94-vest-v6_rivet_back_set_4.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/95-vest-v6_rivet_back_set_5.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/96-vest-v6_rivet_back_set_6.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/97-vest-v6_rivet_back_set_7.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/98-vest-v6_rivet_back_set_8.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/99-vest-v6_rivet_back_strike_1.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/100-vest-v6_rivet_back_strike_8.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/101-vest-v6_rivet_back_strike_2.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/102-vest-v6_rivet_back_strike_7.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/103-vest-v6_rivet_back_strike_4.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/104-vest-v6_rivet_back_strike_5.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/105-vest-v6_rivet_back_strike_3.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/106-vest-v6_rivet_back_strike_6.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/107-vest-stage-v7.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/108-vest-v7_harness_lay.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/109-vest-v7_harness_left.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/110-vest-v7_harness_right.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/111-vest-v7_webbing_l_lay.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/112-vest-v7_webbing_l_stitch.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/113-vest-v7_webbing_l_buckle.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/114-vest-v7_webbing_r_lay.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/115-vest-v7_webbing_r_stitch.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/116-vest-v7_webbing_r_buckle.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/117-vest-v7_join_join.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/118-vest-stage-v8.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/119-vest-v8_stand_hang.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/120-vest-v8_straps_left.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/121-vest-v8_straps_right.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/122-vest-v8_shake_shake.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/vest-after.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/proof-pass-before.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/proof-pass-shot1.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/proof-pass-shot2.png",
+  "/home/teknetik/code/ao2/unity/evidence/armour_crafting/20261123/step3/vest/run/proof-pass-shot3.png"
+ ],
+ "notes": [
+  {
+   "note": "v0.stock:stock_a: the hand took vest.stock_c, which lay on top and has its own place to go; playing that first",
+   "detail": {
+    "part": "vest.stock_c",
+    "partAt": [
+     1709.4,
+     674.0,
+     1.0
+    ],
+    "tool": null,
+    "toolMode": null,
+    "toolAt": null,
+    "action": "v0.stock:stock_c",
+    "leaving": false,
+    "distanceMm": 752.2123,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "note": "v0.stock:stock_a: the hand took vest.stock_b, which lay on top and has its own place to go; playing that first",
+   "detail": {
+    "part": "vest.stock_b",
+    "partAt": [
+     1706.4,
+     669.1,
+     1.0
+    ],
+    "tool": null,
+    "toolMode": null,
+    "toolAt": null,
+    "action": "v0.stock:stock_b",
+    "leaving": false,
+    "distanceMm": 757.8161,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "note": "v5.back_front:lay: the hand took vest.backing_back, which lay on top and has its own place to go; playing that first",
+   "detail": {
+    "part": "vest.backing_back",
+    "partAt": [
+     1676.2,
+     398.3,
+     1.0
+    ],
+    "tool": null,
+    "toolMode": null,
+    "toolAt": null,
+    "action": "v5.back_back:lay",
+    "leaving": false,
+    "distanceMm": 991.5097,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  }
+ ],
+ "scenario": "job",
+ "quality": "Fine",
+ "captures_count": 122,
+ "passed": true,
+ "summary": "192/192 passed",
+ "finished": "2026-11-23 01:47:32"
+}

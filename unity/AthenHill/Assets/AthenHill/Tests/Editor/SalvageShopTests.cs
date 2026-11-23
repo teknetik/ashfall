@@ -84,7 +84,7 @@ namespace AthenHill.Tests
    Assert.That(b.CurrentReported);Assert.That(b.Reported("order_steady_hands"));
    var old=new FieldOrderProgress(set);old.Restore(JsonUtility.FromJson<FieldOrderState>("{\"index\":0,\"testFired\":[]}"));
    Assert.That(old.CurrentReported,Is.False);
-   Assert.That(set.orders.Where(o=>!string.IsNullOrEmpty(o.reportTo)).Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands","order_kit_helmet","order_long_arm"}),"the grip, the Warden helm and the rifle orders ask for the visit");
+   Assert.That(set.orders.Where(o=>!string.IsNullOrEmpty(o.reportTo)).Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands","order_nothing_off_the_shelf","order_kit_helmet","order_long_arm"}),"the grip, the vest (to Torr), the Warden helm and the rifle orders ask for the visit");
    Assert.That(set.orders[0].reportTo,Is.EqualTo("npc_brann"));Assert.That(set.orders[0].reportGuidance,Is.EqualTo("dealer"));
    Assert.That(set.fabricateFormat,Does.Contain("Brann"));Assert.That(set.fitFormat,Does.Contain("Brann"));
    foreach(var o in set.orders)foreach(var line in new[]{o.startLine,o.completeLine,o.brief})Assert.That(line??"",Does.Not.Contain("fabricator"),o.id);
@@ -142,8 +142,8 @@ namespace AthenHill.Tests
     Assert.That(station&&station.enabled&&station.stationId=="station_field_fabricator"&&station.session==session);
     Assert.That(station.title,Is.EqualTo("Salvage workbench"));
     Assert.That(brann.workbench,Is.EqualTo(station));
-    // only the workbench is a station now; the outpost tool cart stays as dressing
-    Assert.That(All<CraftingStationMarker>().Where(m=>m.enabled).ToArray(),Is.EqualTo(new[]{station}));
+    // the workbench and, since armour phase 3, Torr's armour bench are the stations; the outpost tool cart stays as dressing
+    Assert.That(All<CraftingStationMarker>().Where(m=>m.enabled).Select(m=>m.stationId).ToArray(),Is.EquivalentTo(new[]{"station_field_fabricator","station_armour_bench"}));
     Assert.That(orders.guidanceTargets.Single(t=>t.key=="dealer").point,Is.EqualTo(brann.transform));
     Assert.That(orders.guidanceTargets.Single(t=>t.key=="fabricator").point,Is.EqualTo(station.transform));
     Assert.That(Vector3.Distance(station.transform.position,brann.transform.position),Is.GreaterThan(session.interactionRange+station.GetComponent<WorldInteractable>().range));

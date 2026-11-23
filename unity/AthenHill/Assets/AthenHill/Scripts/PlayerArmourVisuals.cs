@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 namespace AthenHill
 {
@@ -14,6 +15,9 @@ namespace AthenHill
    [Tooltip("Catalog item id (CharacterCatalog equipment entry).")]public string itemId;
    [Tooltip("Equipment slot the item sits in when worn (armour_chest).")]public string slot="armour_chest";
    [Tooltip("Model under the colonist's bones, shown only while the item is equipped.")]public GameObject model;
+   [Tooltip("Optional (armour phase 3): the look of a piece made Rough or Fine at the bench. Empty = the model's own, as Standard.")]
+   public Material rough,fine;
+   [NonSerialized]public Material[] standard;
   }
   public PlayerCombat combat;
   public Piece[] pieces=new Piece[0];
@@ -37,6 +41,19 @@ namespace AthenHill
     if(p==null||!p.model)continue;
     bool worn=bound!=null&&!string.IsNullOrEmpty(p.itemId)&&bound.Equipped(p.slot)==p.itemId;
     if(p.model.activeSelf!=worn)p.model.SetActive(worn);
+    if(worn&&(p.rough||p.fine))ShowQuality(p,bound.EquippedQuality(p.slot));
+   }
+  }
+  /// The material a piece shows at a made quality: Rough or Fine when one is set, else null (the model's own).
+  public static Material MaterialFor(Piece p,CraftQuality q)=>p==null?null:q==CraftQuality.Rough?p.rough:q==CraftQuality.Fine?p.fine:null;
+  static void ShowQuality(Piece p,CraftQuality q)
+  {
+   foreach(var r in p.model.GetComponentsInChildren<Renderer>(true))
+   {
+    p.standard??=r.sharedMaterials;
+    var m=MaterialFor(p,q);
+    var want=m?Enumerable.Repeat(m,p.standard.Length).ToArray():p.standard;
+    if(!r.sharedMaterials.SequenceEqual(want))r.sharedMaterials=want;
    }
   }
   /// Worn piece item ids, for QA snapshots.

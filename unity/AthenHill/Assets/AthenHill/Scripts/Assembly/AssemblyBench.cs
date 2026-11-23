@@ -27,6 +27,19 @@ namespace AthenHill
         public AssemblySettings settings;
         public AssemblyAudioTable audioTable;
         public string stationId = "station_field_fabricator";
+        /// The part ids that play each role on this bench (22 Nov 2026, armour phase 2). The defaults are Brann's bench, so
+        /// a bench saved before this field existed reads exactly as it did; another station names its own.
+        [Serializable] public class StationRoles
+        {
+            [Tooltip("The tool store a tool is taken from (opened like a roll).")] public string toolStore = "tools.roll";
+            [Tooltip("Parent id prefix shared by the tools in the store.")] public string toolPrefix = "tools.";
+            [Tooltip("The holder work is clamped in, its swivelling body and its still base.")] public string holder = "fixtures.vise", holderSwivel = "fixtures.vise_swivel", holderBase = "fixtures.vise_base";
+            [Tooltip("Place prefix of the test board a card is pinned to.")] public string testBoard = "fixtures.board/";
+            [Tooltip("Param prefix of the schematic sheets (+ \"_\" or \".\" and the stage id).")] public string schematic = "fixtures.schematic";
+            [Tooltip("The bench top a part is laid on.")] public string workSurface = "fixtures.worksurface";
+            [Tooltip("A tool whose tip tells which axis the art uses (+Y art, +Z stand-ins).")] public string axisTool = "tools.screwdriver";
+        }
+        public StationRoles roles = new StationRoles();
         [Tooltip("A point on the work surface; its up is the bench normal.")] public Transform surface;
         [Tooltip("Half extents (x, z) of the area a carried object may be taken over, around the surface point.")] public Vector2 reach = new Vector2(1.08f, .6f);
         [Tooltip("Parts that are off their parents and lying free are kept under this.")] public Transform loose;
@@ -125,7 +138,7 @@ namespace AthenHill
             get
             {
                 if (artAxes.HasValue) return artAxes.Value;
-                var driver = Part("tools.screwdriver"); bool art = false;
+                var driver = Part(roles.axisTool); bool art = false;
                 if (driver && driver.tip) { var length = (driver.TipPoint - driver.GrabPoint).normalized; art = Vector3.Dot(driver.tip.up, length) > Vector3.Dot(driver.tip.forward, length); }
                 artAxes = art; return art;
             }

@@ -5,11 +5,11 @@ namespace AthenHill
     /// still base and takes whatever is clamped in it along. Where it is left is where it stays, until the bench is rebuilt.
     public sealed class AssemblyViseSwivel
     {
-        const string BodyId = "fixtures.vise";
         const float DegreesPerPixel = .45f, DegreesPerNotch = 15, DegreesPerSecond = 90, AxisDeadZone = .025f, FarFromAxis = .6f, MostPerFrame = 30;
 
         readonly AssemblyBench bench;
         readonly AssemblyPart body;
+        readonly string bodyId;
         Plane grabPlane; Ray lastRay; Vector3 lastArm;
         bool grabbed, armKnown;
 
@@ -20,7 +20,8 @@ namespace AthenHill
         public AssemblyViseSwivel(AssemblyBench bench)
         {
             this.bench = bench;
-            body = AssemblyVerb.SwivelOf(bench, bench.Part(BodyId));
+            bodyId = bench.roles.holder;
+            body = AssemblyVerb.SwivelOf(bench, bench.Part(bodyId));
         }
 
         public void ResetTravel() => Travel = 0;
@@ -39,7 +40,7 @@ namespace AthenHill
         }
 
         /// The vise itself, or something held in it.
-        public bool Carries(AssemblyPart p) => body && p && (p.id.StartsWith(BodyId) || p.transform.IsChildOf(body.transform));
+        public bool Carries(AssemblyPart p) => body && p && (p.id.StartsWith(bodyId) || p.transform.IsChildOf(body.transform));
 
         public void Turn(float degrees)
         {
