@@ -293,16 +293,18 @@ namespace AthenHill.Tests
             Assert.That(Uses("g"), Is.EqualTo(new[] { "ResetView" }));
         }
 
-        // ---- "it should say to go back to Ossa where she will talk to you about the scrap and then say go to Brann"
+        // ---- 22 Nov: "it should say to go back to Ossa ... and then say go to Brann". Superseded 23 Nov 2026 (opening pacing,
+        // Carl: loot a broken pistol at the end of the primer and take it to Brann): the primer's last line sends the
+        // player to Brann with the scavenger's pistol, and Steady Hands opens with that visit.
         [Test] public void AClearedDepotSendsThePlayerToOssaThenOnToBrann()
         {
             var order = AssetDatabase.LoadAssetAtPath<FieldOrderSet>("Assets/AthenHill/Data/Crafting/WardFieldOrders.asset").orders[0];
-            Assert.That(order.identifyGuidance, Is.EqualTo("ossa"));
+            Assert.That(order.reportFirst); Assert.That(order.reportTo, Is.EqualTo("npc_brann")); Assert.That(order.reportGuidance, Is.EqualTo("dealer"));
             var ossa = AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/AthenHill/Data/npc_ossa.asset");
-            Assert.That(ossa.nodes.First(n => n.id == "servo_look").text, Does.Contain("Brann"), "Ossa is the one who sends the player on");
+            Assert.That(ossa.nodes.First(n => n.id == "servo_look").text, Does.Contain("Brann"), "her identification talk (kept for later content) still sends the player on");
             string scene = File.ReadAllText(Path.Combine(Application.dataPath, "AthenHill/Scenes/AthenHill.unity"));
-            Assert.That(scene, Does.Contain("Bring that salvage back to me at the post"));
-            Assert.That(scene, Does.Not.Contain("Take that salvage to Brann"));
+            Assert.That(scene, Does.Contain("dead scavenger"), "the primer's last line names the find");
+            Assert.That(scene, Does.Not.Contain("Bring that salvage back to me at the post"));
             Assert.That(scene, Does.Contain("- key: ossa"), "her marker");
         }
     }

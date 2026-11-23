@@ -2,7 +2,16 @@ using System;
 using UnityEngine;
 namespace AthenHill
 {
- [Serializable] public class CraftIngredient {public string kind,id;public int quantity;}
+ [Serializable] public class CraftIngredient
+ {
+  public string kind,id;public int quantity;
+  /// Opening pacing phase 2 (23 Nov 2026): for a recipe made at the hands-on bench, the bench stage (AssemblyStageDef id,
+  /// e.g. "s2") from which this input is needed. Empty = from the start. A bench job opens with only the inputs needed
+  /// from the start; the rest are reserved when the job reaches their stage (CraftingModel.AssemblyWaitingFor,
+  /// TopUpAssembly). Timer crafting and CanCraft still need every input.
+  [Tooltip("Hands-on bench only: the bench stage id (s2) from which this input is needed. Empty = from the start. Timer crafting needs every input whatever this says.")]
+  public string stage;
+ }
  /// type: acquireItem (the item first enters the pack), orderStart (a field order becomes current) or magazine (the
  /// digital magazine with that item ID is bought at a counter's magazine shelf, e.g. Field Supply) or identify (20 Nov 2026:
  /// the id is "<npc id>:<dialogue node id>"; the schematic is learned when that colonist's dialogue node is shown, e.g.

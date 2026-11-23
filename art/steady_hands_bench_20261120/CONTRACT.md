@@ -150,7 +150,11 @@ public sealed class AssemblyResult {
 bool HasAssembly(string recipeId);                        // the recipe has a hands-on job
 bool HandMade(string recipeId);                           // made by hand at least once (unlocks the timed craft)
 bool CanBeginAssembly(string recipeId, out string reason);
-AssemblyTicket BeginAssembly(string recipeId, out string reason);   // reserves inputs and takes the weapon to the bench
+AssemblyTicket BeginAssembly(string recipeId, out string reason);   // reserves the start inputs and takes the weapon to the bench
+// 23 Nov 2026 (opening pacing): an input with `stage` (CraftIngredient.stage, e.g. "s2") is reserved when the job
+// reaches that stage, not at Begin (or at Begin if the pack and locker already hold the whole stage):
+IReadOnlyList<CraftIngredient> AssemblyWaitingFor { get; }          // later inputs not reserved yet
+bool TopUpAssembly(out string reason, Func<string,bool> due = null); // reserves them, pack first, then the locker
 AssemblyTicket OpenTicket { get; }                        // unfinished job, also after loading a save
 string AssemblyBlob { get; set; }                         // opaque JSON of the bench job; saved as WardSaveData.benchJob
 void   ReportAssemblyStage(string stageId, string label); // for the journal and Field Notes line

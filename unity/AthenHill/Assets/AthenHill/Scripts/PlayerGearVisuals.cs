@@ -29,6 +29,8 @@ namespace AthenHill
    [Tooltip("Prefab placed at the attach point; its pivot is the point where it straps on.")]public GameObject prefab;
   }
   public PlayerCombat combat;
+  /// A slot whose piece is hidden although equipped (PackDrop: the pack set down on the ground, 23 Nov 2026).
+  public Func<string,bool> SlotHidden {get;set;}
   public Piece[] pieces=new Piece[0];
   public Module[] modules=new Module[0];
   CharacterModel bound;
@@ -52,7 +54,7 @@ namespace AthenHill
    foreach(var p in pieces)
    {
     if(p==null||!p.model)continue;
-    bool worn=bound!=null&&!string.IsNullOrEmpty(p.itemId)&&bound.Equipped(p.slot)==p.itemId;
+    bool worn=bound!=null&&!string.IsNullOrEmpty(p.itemId)&&bound.Equipped(p.slot)==p.itemId&&!(SlotHidden?.Invoke(p.slot)??false);
     bool armoured=worn&&p.armouredModel&&!string.IsNullOrEmpty(p.armourSlot)&&bound.Equipped(p.armourSlot)!=null;
     var active=armoured?p.armouredModel:p.model;
     if(p.model.activeSelf!=(worn&&!armoured))p.model.SetActive(worn&&!armoured);

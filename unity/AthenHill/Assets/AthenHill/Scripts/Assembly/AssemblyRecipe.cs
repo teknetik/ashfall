@@ -83,6 +83,23 @@ namespace AthenHill
         public AssemblyStepDef[] steps;
     }
 
+    /// Parts of inputs a later stage needs (opening pacing phase 2, 23 Nov 2026): the servo, the alloy sheets and the
+    /// nanite vial are not on the bench until the job reaches `stage` and the crafting system has reserved that stage's
+    /// inputs (CraftIngredient.stage). Until then they are hidden.
+    [Serializable] public class AssemblyWaitDef
+    {
+        [Tooltip("Bench stage id whose inputs these parts stand for (the same id as CraftIngredient.stage).")] public string stage = "";
+        [Tooltip("Part ids, or id prefixes ending in '.' (servo.); parts seated on them as found go with them.")] public string[] parts;
+    }
+
+    /// A step Brann does for the player on their first build of this job (opening pacing phase 2, 23 Nov 2026): repetition
+    /// or ceremony, never the first time a verb, tool or bit setting is met. Every later build plays it by hand.
+    [Serializable] public class AssemblyHelpDef
+    {
+        public string step = "";
+        [Tooltip("Shown when Brann does it (a caption only; no voice take).")] public string caption = "";
+    }
+
     [Serializable] public class AssemblyQualityRules
     {
         [Tooltip("Under this the job is Rough.")] public float rough = .55f;
@@ -102,6 +119,10 @@ namespace AthenHill
         public AssemblyStageDef[] stages;
         public AssemblyQualityRules quality = new AssemblyQualityRules();
         public ItemStack[] byproducts;
+        [Tooltip("Parts that stand for inputs of a later stage: hidden while those inputs are not on the bench.")]
+        public AssemblyWaitDef[] waits;
+        [Tooltip("Steps Brann does for the player on the first build (the recipe never finished at the bench before); later builds play every step.")]
+        public AssemblyHelpDef[] firstBuild;
 
         public static AssemblyRecipeData FromJson(string json)
         {
@@ -117,6 +138,10 @@ namespace AthenHill
             stages ??= new AssemblyStageDef[0];
             quality ??= new AssemblyQualityRules();
             byproducts ??= new ItemStack[0];
+            waits ??= new AssemblyWaitDef[0];
+            firstBuild ??= new AssemblyHelpDef[0];
+            foreach (var h in firstBuild) { h.step ??= ""; h.caption ??= ""; }
+            foreach (var w in waits) { w.stage ??= ""; w.parts ??= new string[0]; }
             foreach (var stage in stages)
             {
                 stage.steps ??= new AssemblyStepDef[0];
@@ -213,6 +238,12 @@ namespace AthenHill
                 mark[id] = 1; foreach (var r in defs[id].requires) if (Visit(r)) return true; mark[id] = 2; return false;
             }
             foreach (var id in ids) if (Visit(id)) { problems.Add("requirement cycle through " + id); break; }
+            foreach (var w in waits) if (!stageIds.Contains(w.stage)) problems.Add("waits names unknown stage " + w.stage);
+            foreach (var h in firstBuild)
+            {
+                if (!defs.TryGetValue(h.step, out var st)) { problems.Add("firstBuild names unknown step " + h.step); continue; }
+                if (st.recovery || st.optional || st.onLeave) problems.Add("firstBuild step " + h.step + " is a recovery, optional or leaving step");
+            }
             return problems;
         }
     }

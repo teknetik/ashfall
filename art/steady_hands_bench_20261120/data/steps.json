@@ -5,6 +5,8 @@
  "weaponId": "weapon_scrap_pistol",
  "quality": {"rough": 0.55, "fine": 0.85, "faultPenalty": 0.02, "maxPenalty": 0.5, "replacedPrecision": 0.35},
  "byproducts": [{"itemId": "copper_filament", "quantity": 1}],
+ "waits": [{"stage": "s2", "parts": ["servo.", "materials.sheet_a", "materials.sheet_b", "materials.vial"]}],
+ "firstBuild": [{"step": "s1.scales", "caption": "I'll lift the scales off. Watch which way they come."}, {"step": "s0.salvage", "caption": "I'll lay out the tray. You watch the vise."}, {"step": "s2.leads", "caption": "I'll snip those leads at the bands."}, {"step": "s2.board", "caption": "Burnt board. I'll have it out and keep the resistor."}, {"step": "s2.circlip", "caption": "Circlips bite. I'll spring that one."}, {"step": "s2.gears", "caption": "Gears are scrap. I'll bin them."}, {"step": "s2.trunnion", "caption": "Trunnion screws are mine. Out comes the gimbal."}, {"step": "s3.brush", "caption": "I'll brush the race. You'll do it yourself next time."}, {"step": "s3.oil", "caption": "A drop on each trunnion. Done."}, {"step": "s3.trim", "caption": "I'll trim the leads to the mark."}, {"step": "s4.open", "caption": "Hot work. I'll vent it and quench the core."}, {"step": "s5.plates", "caption": "Plates on their pegs. I've got them."}, {"step": "s5.start", "caption": "I'll start the screws. You drive them home."}, {"step": "s6.screws", "caption": "Grip screws are in. Next one's all yours."}, {"step": "s6.cell", "caption": "I'll clear the vise and put the cell back."}, {"step": "s7.shake", "caption": "Gave it a shake. Nothing rattles."}],
  "stages": [
   {"id": "s0", "label": "Lay out the job", "shot": "work", "steps": [
    {"id": "s0.pistol", "label": "Lay the pistol on the work mat", "actions": [
@@ -12,13 +14,6 @@
    {"id": "s0.roll", "label": "Untie and unroll the toolkit", "actions": [
     {"key": "untie", "verb": "Turn", "part": "tools.roll", "turns": 1.5, "gain": 1, "drive": "tools.roll_strap", "from": 0, "to": 1, "noSpin": true, "loop": "asm.kit.untie", "weight": 0.25},
     {"key": "unroll", "verb": "Seat", "part": "tools.roll", "target": "place.roll", "effects": ["tools.roll_unroll=1"], "done": "asm.kit.unroll", "weight": 0.25}]},
-   {"id": "s0.salvage", "label": "Set the servo, the two alloy sheets and the nanite vial in the tray", "free": true, "actions": [
-    {"key": "servo", "verb": "Seat", "part": "servo.case_body", "target": "fixtures.tray/seat_servo", "weight": 0.25},
-    {"key": "sheet_a", "verb": "Seat", "part": "materials.sheet_a", "target": "fixtures.tray/seat_alloy", "weight": 0.25},
-    {"key": "sheet_b", "verb": "Seat", "part": "materials.sheet_b", "target": "fixtures.tray/seat_alloy#b", "weight": 0.25},
-    {"key": "vial", "verb": "Seat", "part": "materials.vial", "target": "fixtures.tray/seat_vial", "weight": 0.25, "faults": [{"kind": "rolled_off", "penalty": 0.01, "recovery": "s0.salvage.r", "effects": ["materials.vial>place.bench.stray"]}]}]},
-   {"id": "s0.salvage.r", "label": "Pick up the vial that rolled off", "recovery": true, "actions": [
-    {"key": "vial", "verb": "Seat", "part": "materials.vial", "target": "fixtures.tray/seat_vial", "weight": 0.25}]},
    {"id": "s0.card_before", "label": "Three test pulses at the card", "requires": ["s0.pistol"], "actions": [
     {"key": "pulses", "verb": "Point", "mode": "aim", "part": "pistol.frame", "target": "pistol.card_a/centre", "count": 3, "shot": "card", "weight": 0, "done": "asm.card.clip", "line": "Fire three test pulses at the card: aim at the rings and click"}]},
    {"id": "s0.shake_before", "label": "Pick the pistol up and shake it", "optional": true, "requires": ["s0.pistol"], "actions": [
@@ -68,7 +63,14 @@
     {"key": "find", "verb": "Turn", "mode": "reveal", "part": "fixtures.vise", "target": "pistol.frame/crack", "weight": 0}]}
   ]},
   {"id": "s2", "label": "Open the servo", "shot": "vise", "steps": [
-   {"id": "s2.swap", "label": "Move the frame to the cradle stand; clamp the servo", "actions": [
+   {"id": "s0.salvage", "label": "Set the servo, the two alloy sheets and the nanite vial in the tray", "free": true, "shot": "work", "actions": [
+    {"key": "servo", "verb": "Seat", "part": "servo.case_body", "target": "fixtures.tray/seat_servo", "weight": 0.25},
+    {"key": "sheet_a", "verb": "Seat", "part": "materials.sheet_a", "target": "fixtures.tray/seat_alloy", "weight": 0.25},
+    {"key": "sheet_b", "verb": "Seat", "part": "materials.sheet_b", "target": "fixtures.tray/seat_alloy#b", "weight": 0.25},
+    {"key": "vial", "verb": "Seat", "part": "materials.vial", "target": "fixtures.tray/seat_vial", "weight": 0.25, "faults": [{"kind": "rolled_off", "penalty": 0.01, "recovery": "s0.salvage.r", "effects": ["materials.vial>place.bench.stray"]}]}]},
+   {"id": "s0.salvage.r", "label": "Pick up the vial that rolled off", "recovery": true, "shot": "work", "actions": [
+    {"key": "vial", "verb": "Seat", "part": "materials.vial", "target": "fixtures.tray/seat_vial", "weight": 0.25}]},
+   {"id": "s2.swap", "label": "Move the frame to the cradle stand; clamp the servo", "requires": ["s0.salvage"], "actions": [
     {"key": "open", "verb": "Turn", "part": "fixtures.vise_screw", "turns": -3, "gain": 1, "drive": "fixtures.vise_jaw", "from": 0.6, "to": 0, "loop": "asm.vise.thread", "done": "asm.vise.release", "weight": 0.25},
     {"key": "frame", "verb": "Seat", "part": "pistol.frame", "target": "fixtures.cradle/seat_frame", "weight": 0.5},
     {"key": "servo", "verb": "Seat", "part": "servo.case_body", "target": "fixtures.vise/seat_work#servo", "weight": 0.5},

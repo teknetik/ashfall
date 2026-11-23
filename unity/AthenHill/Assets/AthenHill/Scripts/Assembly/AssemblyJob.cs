@@ -40,6 +40,8 @@ namespace AthenHill
         sealed class Run
         {
             public AssemblyStepDef def; public int stage; public AssemblyStepState state; public bool granted;
+            /// Done by Brann on the player's first build (AssemblyRecipeData.firstBuild): it counts nothing in the quality.
+            public bool helped;
             public readonly Dictionary<string, float> done = new Dictionary<string, float>();
             public readonly HashSet<string> replaced = new HashSet<string>();
             public readonly Dictionary<string, int> faults = new Dictionary<string, int>();
@@ -75,6 +77,11 @@ namespace AthenHill
         public bool ActionDone(string stepId, string key) => runs.TryGetValue(stepId ?? "", out var r) && r.done.ContainsKey(key ?? "");
         /// Done because a recovery step stood in for it: its own effects never happened.
         public bool ActionReplaced(string stepId, string key) => runs.TryGetValue(stepId ?? "", out var r) && r.replaced.Contains(key ?? "");
+        /// The step was done by Brann for the player (first build, 23 Nov 2026): its precision is left out of the quality.
+        public bool Helped(string stepId) => runs.TryGetValue(stepId ?? "", out var r) && r.helped;
+        /// Marks a step as Brann's before its actions are completed for it. False for an unknown step or one already done.
+        public bool MarkHelped(string stepId) { if (!runs.TryGetValue(stepId ?? "", out var r) || r.state == AssemblyStepState.Done) return false; r.helped = true; return true; }
+        public IEnumerable<string> HelpedSteps => order.Where(r => r.helped).Select(r => r.def.id);
         public int FaultsOn(string stepId, string kind = null) => runs.TryGetValue(stepId ?? "", out var r) ? kind == null ? r.faults.Values.Sum() : r.faults.TryGetValue(kind, out int n) ? n : 0 : 0;
         public AssemblyStepDef Step(string stepId) => runs.TryGetValue(stepId ?? "", out var r) ? r.def : null;
         public AssemblyActionDef Action(string stepId, string key) { var s = Step(stepId); return s == null ? null : Array.Find(s.actions, a => a.key == key); }
@@ -281,8 +288,11 @@ namespace AthenHill
             {
                 float weight = 0, sum = 0;
                 foreach (var r in order)
+                {
+                    if (r.helped) continue;   // Brann's work is neither credit nor blame (first build)
                     foreach (var a in r.def.actions)
                         if (r.done.TryGetValue(a.key, out float p) && a.weight > 0) { weight += a.weight; sum += a.weight * p; }
+                }
                 float mean = weight > 0 ? sum / weight : 1;
                 return Mathf.Clamp01(mean - Mathf.Min(Recipe.quality.maxPenalty, Penalty));
             }
@@ -307,7 +317,7 @@ namespace AthenHill
         // ------------------------------------------------------------------ the blob
         [Serializable] sealed class BlobStep
         {
-            public string id; public int state; public bool granted;
+            public string id; public int state; public bool granted, helped;
             public List<string> done = new List<string>(); public List<float> precision = new List<float>();
             public List<string> replaced = new List<string>();
             public List<string> faultKinds = new List<string>(); public List<int> faultCounts = new List<int>();
@@ -332,7 +342,7 @@ namespace AthenHill
                 bool recoveryRunning = r.def.recovery && r.state != AssemblyStepState.Dormant;
                 // (a finished step with nothing to do has no actions to list, but it is finished all the same)
                 if (r.done.Count == 0 && r.faults.Count == 0 && !recoveryRunning && r.state != AssemblyStepState.Done) continue;
-                var s = new BlobStep { id = r.def.id, state = (int)r.state, granted = r.granted };
+                var s = new BlobStep { id = r.def.id, state = (int)r.state, granted = r.granted, helped = r.helped };
                 foreach (var a in r.def.actions) if (r.done.TryGetValue(a.key, out float p)) { s.done.Add(a.key); s.precision.Add(p); }
                 s.replaced.AddRange(r.replaced.OrderBy(x => x, StringComparer.Ordinal));
                 foreach (var f in r.faults.OrderBy(x => x.Key, StringComparer.Ordinal)) { s.faultKinds.Add(f.Key); s.faultCounts.Add(f.Value); }
@@ -371,7 +381,7 @@ namespace AthenHill
                 foreach (var k in s.replaced ?? new List<string>()) if (r.done.ContainsKey(k ?? "")) r.replaced.Add(k);
                 for (int i = 0; i < (s.faultKinds?.Count ?? 0); i++)
                     if (!string.IsNullOrEmpty(s.faultKinds[i])) r.faults[s.faultKinds[i]] = Mathf.Max(1, s.faultCounts != null && i < s.faultCounts.Count ? s.faultCounts[i] : 1);
-                r.granted = s.granted;
+                r.granted = s.granted; r.helped = s.helped;
                 bool all = r.done.Count >= r.def.actions.Length && (r.def.actions.Length > 0 || s.state == (int)AssemblyStepState.Done);
                 if (all) r.state = AssemblyStepState.Done;
                 else if (r.def.recovery) r.state = s.state == (int)AssemblyStepState.Dormant ? AssemblyStepState.Dormant : AssemblyStepState.Locked;

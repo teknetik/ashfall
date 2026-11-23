@@ -77,7 +77,7 @@ namespace AthenHill
    used=null;weaponId=null;
    if(!HasAssembly(recipeId)){reason=Recipe(recipeId)==null?"unknown_recipe":"no_assembly";return false;}
    if(Job!=null||RepairJob!=null){reason="busy";return false;}
-   if(!ValidateCraft(recipeId,stationId,out used,out reason))return false;
+   if(!ValidateCraft(recipeId,stationId,out used,out reason,EarlyInput))return false;
    weaponId=BenchWeaponFor(recipeId);
    // 22 Nov 2026 (armour phase 2): a job whose output fits no weapon (armour) needs none on the bench
    if(weaponId==null&&MakesWeaponMod(recipeId)){reason="missing_weapon";return false;}
@@ -99,8 +99,11 @@ namespace AthenHill
    if(delta.Count>0&&!pack.TryApply(delta,0,out reason))return null;
    foreach(var x in fromReserve)Reserve.Consume(x.Key,x.Value);
    foreach(var x in used)ReconcileCarried(x.Key);
-   OpenTicket=new AssemblyTicket{recipeId=recipeId,stationId=stationId,weaponId=weaponId,inputs=used.Where(x=>x.Value>0).OrderBy(x=>x.Key,StringComparer.Ordinal).Select(x=>new ItemStack(x.Key,x.Value)).ToArray(),resumed=false};
+   OpenTicket=new AssemblyTicket{recipeId=recipeId,stationId=stationId,weaponId=weaponId,inputs=used.Where(x=>x.Value>0).OrderBy(x=>x.Key,StringComparer.Ordinal).Select(x=>new ItemStack(x.Key,x.Value)).ToArray(),resumed=false,waiting=LateStages(Recipe(recipeId))};
    AssemblyBlob=null;AssemblyStageId=null;AssemblyStageLabel=null;
+   // the later stages' parts come onto the bench now as well when the pack (or locker) has them all; otherwise they wait for
+   // their stage (TopUpAssembly) and the job can still be started
+   foreach(var stage in OpenTicket.waiting.ToArray())ReserveStage(OpenTicket,stage,stationId,out _);
    reason="ok";Changed?.Invoke();return OpenTicket;
   }
   /// Finishes the open job: the reserved inputs are used, the part is made at the reported quality and fitted to the
@@ -113,6 +116,7 @@ namespace AthenHill
    if(ticket==null){reason="no_job";return false;}
    if(result==null){reason="no_result";return false;}
    if(!string.IsNullOrEmpty(result.recipeId)&&result.recipeId!=ticket.recipeId){reason="wrong_recipe";return false;}
+   if(ticket.waiting!=null&&ticket.waiting.Length>0){reason="waiting_inputs";return false;}
    var recipe=Recipe(ticket.recipeId);
    if(recipe==null||Item(recipe.outputItemId)==null){reason="unknown_recipe";return false;}
    if(Crafts==int.MaxValue||CraftCount(recipe.id)==int.MaxValue){reason="overflow";return false;}
@@ -162,6 +166,63 @@ namespace AthenHill
    if(delta.Count>0&&!pack.TryApply(delta,0,out reason))return false;
    OpenTicket=null;AssemblyBlob=null;AssemblyStageId=null;AssemblyStageLabel=null;
    reason="ok";Changed?.Invoke();return true;
+  }
+  // ---- Inputs needed from a later bench stage (opening pacing phase 2, 23 Nov 2026) -------------------------------------
+  /// An input needed from the start of a bench job (CraftIngredient.stage empty).
+  static bool EarlyInput(CraftIngredient input)=>input==null||string.IsNullOrEmpty(input.stage);
+  /// The bench stages of a recipe that have inputs of their own, in input order.
+  static string[] LateStages(CraftRecipe recipe)=>(recipe?.inputs??Array.Empty<CraftIngredient>()).Where(x=>!EarlyInput(x)).Select(x=>x.stage).Distinct().ToArray();
+  /// The inputs of the open bench job that are not on the bench yet: those of the later stages (CraftIngredient.stage) that
+  /// have not been reserved. Empty when no job is open or everything is reserved. The field order shows a Gather stage while
+  /// this is not empty; TopUpAssembly reserves them.
+  public IReadOnlyList<CraftIngredient> AssemblyWaitingFor
+  {
+   get
+   {
+    var t=OpenTicket;if(t==null||t.waiting==null||t.waiting.Length==0)return Array.Empty<CraftIngredient>();
+    var recipe=Recipe(t.recipeId);if(recipe?.inputs==null)return Array.Empty<CraftIngredient>();
+    return recipe.inputs.Where(x=>!EarlyInput(x)&&Array.IndexOf(t.waiting,x.stage)>=0).ToArray();
+   }
+  }
+  /// Reserves the waiting inputs of the open job onto the bench, pack first and then the locker (as BeginAssembly does),
+  /// one stage at a time: a stage's inputs come all together or not at all. due: which stages to reserve (null = every
+  /// waiting stage). True when no due stage is still waiting afterwards; reason "missing_ingredients" otherwise (what could
+  /// be reserved was), "no_job" without an open job.
+  public bool TopUpAssembly(out string reason,Func<string,bool> due=null)
+  {
+   var t=OpenTicket;
+   if(t==null){reason="no_job";return false;}
+   bool any=false,missing=false;string why="ok";
+   foreach(var stage in (t.waiting??Array.Empty<string>()).ToArray())
+   {
+    if(due!=null&&!due(stage))continue;
+    if(ReserveStage(t,stage,t.stationId,out var r))any=true;else{missing=true;why=r;}
+   }
+   if(any)Changed?.Invoke();
+   reason=missing?why:"ok";return !missing;
+  }
+  /// One later stage's inputs out of the pack (then the locker) onto the ticket. False with nothing moved when they are not all there.
+  bool ReserveStage(AssemblyTicket t,string stage,string stationId,out string reason)
+  {
+   var recipe=Recipe(t.recipeId);
+   var inputs=(recipe?.inputs??Array.Empty<CraftIngredient>()).Where(x=>!EarlyInput(x)&&x.stage==stage).ToArray();
+   if(inputs.Length==0){t.waiting=t.waiting.Where(x=>x!=stage).ToArray();reason="ok";return true;}
+   // carried tools take part in the search so a tagged input never claims the toolkit; only the inputs are reserved
+   var tools=CarriedTools(recipe.requiredTools,stationId).ToArray();
+   var requirements=inputs.Concat(tools.Select(id=>new CraftIngredient{kind="item",id=id,quantity=1})).ToArray();
+   if(!IngredientAllocator.TryAllocate(requirements,items,Pool,out var used)){reason="missing_ingredients";return false;}
+   used=used.Select(x=>new KeyValuePair<string,int>(x.Key,x.Value-(tools.Contains(x.Key)?1:0))).Where(x=>x.Value>0).ToList();
+   var fromReserve=used.Select(x=>new KeyValuePair<string,int>(x.Key,Math.Max(0,x.Value-pack.Quantity(x.Key)))).Where(x=>x.Value>0).ToList();
+   var delta=used.Select(x=>new KeyValuePair<string,int>(x.Key,-Math.Min(x.Value,pack.Quantity(x.Key)))).Where(x=>x.Value!=0).ToList();
+   if(fromReserve.Count>0&&(!ReserveActive||fromReserve.Any(x=>Reserve.Quantity(x.Key)<x.Value))){reason="missing_ingredients";return false;}
+   if(delta.Count>0&&!pack.TryApply(delta,0,out reason))return false;
+   foreach(var x in fromReserve)Reserve.Consume(x.Key,x.Value);
+   foreach(var x in used)ReconcileCarried(x.Key);
+   var all=(t.inputs??Array.Empty<ItemStack>()).Where(x=>x!=null&&x.quantity>0).GroupBy(x=>x.itemId).ToDictionary(g=>g.Key,g=>g.Sum(x=>x.quantity));
+   foreach(var x in used){all.TryGetValue(x.Key,out int n);all[x.Key]=n+x.Value;}
+   t.inputs=all.OrderBy(x=>x.Key,StringComparer.Ordinal).Select(x=>new ItemStack(x.Key,x.Value)).ToArray();
+   t.waiting=t.waiting.Where(x=>x!=stage).ToArray();
+   reason="ok";return true;
   }
   /// CharacterModel.SlotLocked for this model: the equipment slot holding the weapon on the bench is locked, with the same
   /// notice as the draw block.
@@ -264,7 +325,7 @@ namespace AthenHill
    state.handMade=handMade.OrderBy(x=>x,StringComparer.Ordinal).ToArray();
    state.benchFinished=benchFinished.Count==0?null:benchFinished.OrderBy(x=>x,StringComparer.Ordinal).ToArray();
    state.carriedQuality=carriedQuality.Keys.ToList().Select(id=>{ReconcileCarried(id);return carriedQuality.TryGetValue(id,out var c)?new QualityEntry{itemId=id,rough=c[0],fine=c[1]}:null;}).Where(x=>x!=null).OrderBy(x=>x.itemId,StringComparer.Ordinal).ToArray();
-   state.bench=OpenTicket==null?null:new BenchTicketState{recipeId=OpenTicket.recipeId,stationId=OpenTicket.stationId,weaponId=OpenTicket.weaponId,inputs=(OpenTicket.inputs??Array.Empty<ItemStack>()).Select(s=>new ItemStack(s.itemId,s.quantity)).ToArray(),stageId=AssemblyStageId,stageLabel=AssemblyStageLabel};
+   state.bench=OpenTicket==null?null:new BenchTicketState{recipeId=OpenTicket.recipeId,stationId=OpenTicket.stationId,weaponId=OpenTicket.weaponId,inputs=(OpenTicket.inputs??Array.Empty<ItemStack>()).Select(s=>new ItemStack(s.itemId,s.quantity)).ToArray(),stageId=AssemblyStageId,stageLabel=AssemblyStageLabel,waiting=OpenTicket.waiting!=null&&OpenTicket.waiting.Length>0?OpenTicket.waiting.ToArray():null};
   }
   void RestoreAssembly(CraftingState state,List<string> skipped)
   {
@@ -286,7 +347,10 @@ namespace AthenHill
    if(b!=null&&!string.IsNullOrEmpty(b.recipeId))
    {
     if(Recipe(b.recipeId)==null||GetLoadout(b.weaponId)==null){skipped.Add(b.recipeId);return;}
-    OpenTicket=new AssemblyTicket{recipeId=b.recipeId,stationId=b.stationId,weaponId=b.weaponId,inputs=(b.inputs??Array.Empty<ItemStack>()).Where(s=>s!=null&&s.quantity>0&&Item(s.itemId)!=null).Select(s=>new ItemStack(s.itemId,s.quantity)).ToArray(),resumed=true};
+    // waiting: the later stages whose inputs were not on the bench yet (none in a save from before 23 Nov: it reserved them all);
+    // a stage the recipe no longer has inputs for is dropped
+    var late=LateStages(Recipe(b.recipeId));
+    OpenTicket=new AssemblyTicket{recipeId=b.recipeId,stationId=b.stationId,weaponId=b.weaponId,inputs=(b.inputs??Array.Empty<ItemStack>()).Where(s=>s!=null&&s.quantity>0&&Item(s.itemId)!=null).Select(s=>new ItemStack(s.itemId,s.quantity)).ToArray(),resumed=true,waiting=(b.waiting??Array.Empty<string>()).Where(x=>Array.IndexOf(late,x)>=0).Distinct().ToArray()};
     AssemblyStageId=b.stageId;AssemblyStageLabel=b.stageLabel;
    }
   }
@@ -313,5 +377,7 @@ namespace AthenHill
   public string recipeId,stationId,weaponId;
   public ItemStack[] inputs;
   public string stageId,stageLabel;
+  /// Bench stages whose inputs are not reserved yet (opening pacing phase 2, 23 Nov 2026). Additive: absent = none.
+  public string[] waiting;
  }
 }

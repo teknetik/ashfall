@@ -476,7 +476,7 @@ namespace AthenHill
         }
 
         /// The whole job by hand, first action to last. True when it finished; `session.LastResult` holds the outcome.
-        public bool PlayJob() => PlayThrough() && (s.State == AssemblySession.Phase.Closed && s.LastResult != null || Fail("the job did not finish"));
+        public bool PlayJob() => PlayThrough() && (s.State == AssemblySession.Phase.Closed && s.LastResult != null || Fail(s.PausedForParts ? "the bench is waiting for parts: " + s.WaitingNotice : "the job did not finish"));
 
         /// Plays until the job is complete, the stage index passes `untilStage`, or an action cannot be done.
         public bool PlayThrough(int untilStage = int.MaxValue, int maxActions = 600)

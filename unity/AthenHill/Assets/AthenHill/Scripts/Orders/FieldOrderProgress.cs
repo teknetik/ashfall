@@ -10,7 +10,8 @@ namespace AthenHill
  /// learned yet; the colonist named by the item's identifyBy (Ossa) has to look at it first.
  /// Prove and Repair (22 Nov 2026, armour phase 3): a ProveItem order waiting for its proof at the range, or cracked there
  /// and waiting for its repair job.
- public enum OrderStage { NotStarted, Gather, Fabricate, Fit, TestFire, Hunt, Craft, FreePlay, Report, Identify, Prove, Repair }
+ /// Pickup and Deliver (23 Nov 2026, opening pacing): a Deliver order's errand, before and after the item is collected.
+ public enum OrderStage { NotStarted, Gather, Fabricate, Fit, TestFire, Hunt, Craft, FreePlay, Report, Identify, Prove, Repair, Pickup, Deliver }
  /// What one hit on the proof post did: Counting (not enough yet), Crack (a Rough item failed), Pass.
  public enum ProofVerdict { None, Counting, Crack, Pass }
  public static class ProofRules
@@ -39,6 +40,11 @@ namespace AthenHill
   /// ProveItem orders whose item passed its proof; those cracked there, with the repair recipe's made-count at the crack.
   readonly HashSet<string> proved=new HashSet<string>();
   readonly Dictionary<string,int> cracked=new Dictionary<string,int>();
+  /// Deliver orders whose item was collected from pickupFrom, and those handed over (23 Nov 2026).
+  readonly HashSet<string> pickedUp=new HashSet<string>();
+  readonly HashSet<string> delivered=new HashSet<string>();
+  /// Side errands that have opened (23 Nov 2026). An errand is active while opened and not delivered.
+  readonly HashSet<string> errandsOpen=new HashSet<string>();
   int proofHits;
   /// Introduced orders a restored older save had already gone past (FieldOrders completes one at once when the item is owned).
   public List<string> MigratedIntroduced {get;}=new List<string>();
@@ -79,6 +85,54 @@ namespace AthenHill
    var o=Current;
    return HasReport(o)&&o.reportTo==npcId&&reported.Add(o.id);
   }
+  /// Deliver: the player spoke to the pickup colonist while the item was still to be collected. True = hand it over now.
+  /// Looks at the current order, then the active errands.
+  public bool NotePickup(string npcId){var o=PickupFor(npcId);return o!=null&&pickedUp.Add(o.id);}
+  /// Deliver: the player spoke to the report-to colonist carrying enough of the item. True = take it and complete.
+  public bool NoteDelivery(string npcId,ShopModel pack){var o=DeliveryFor(npcId,pack);return o!=null&&delivered.Add(o.id);}
+  /// The Deliver order or errand waiting for this colonist to hand its item over, or null.
+  public FieldOrder PickupFor(string npcId)=>string.IsNullOrEmpty(npcId)?null:Deliverables().FirstOrDefault(o=>o.pickupFrom==npcId&&!string.IsNullOrEmpty(o.pickupFrom)&&!pickedUp.Contains(o.id));
+  /// The Deliver order or errand this colonist receives, when the pack holds enough of its item, or null.
+  public FieldOrder DeliveryFor(string npcId,ShopModel pack)
+   =>string.IsNullOrEmpty(npcId)||pack==null?null:Deliverables().FirstOrDefault(o=>o.reportTo==npcId&&(string.IsNullOrEmpty(o.pickupFrom)||pickedUp.Contains(o.id))&&pack.Quantity(o.targetItemId)>=Math.Max(1,o.deliverQuantity));
+  IEnumerable<FieldOrder> Deliverables()
+  {
+   var o=Current;
+   if(o!=null&&o.goal==FieldOrderGoal.Deliver&&!delivered.Contains(o.id))yield return o;
+   foreach(var e in ActiveErrands)yield return e;
+  }
+  // ---- Side errands (23 Nov 2026, opening pacing)
+  public IEnumerable<FieldOrder> AllErrands=>(Data.errands??Array.Empty<FieldOrder>()).Where(e=>e!=null&&!string.IsNullOrEmpty(e.id));
+  public IEnumerable<FieldOrder> ActiveErrands=>AllErrands.Where(e=>errandsOpen.Contains(e.id)&&!delivered.Contains(e.id));
+  public bool ErrandOpen(string id)=>errandsOpen.Contains(id);
+  public bool ErrandDone(string id)=>errandsOpen.Contains(id)&&delivered.Contains(id);
+  /// Opens every errand whose Available After order is complete (or that has none, once the primer is done). Returns those
+  /// opened now, in data order, so their start lines are spoken once.
+  public List<FieldOrder> OpenErrands()
+  {
+   var opened=new List<FieldOrder>();
+   if(!Started)return opened;
+   foreach(var e in AllErrands)
+    if(!errandsOpen.Contains(e.id)&&(string.IsNullOrEmpty(e.availableAfter)||completed.Contains(e.availableAfter))){errandsOpen.Add(e.id);opened.Add(e);}
+   return opened;
+  }
+  /// An errand's stage: NotStarted (not open), Pickup, Deliver, or FreePlay once delivered.
+  public OrderStage ErrandStage(FieldOrder e)
+  {
+   if(e==null||!errandsOpen.Contains(e.id))return OrderStage.NotStarted;
+   if(delivered.Contains(e.id))return OrderStage.FreePlay;
+   return !string.IsNullOrEmpty(e.pickupFrom)&&!pickedUp.Contains(e.id)?OrderStage.Pickup:OrderStage.Deliver;
+  }
+  public FieldOrder Errand(string id)=>AllErrands.FirstOrDefault(e=>e.id==id);
+  /// Field Notes text for an errand at its stage.
+  public string ErrandObjective(FieldOrder e,CraftingModel model)
+  {
+   var item=CraftingText.ItemName(model,e?.targetItemId);
+   switch(ErrandStage(e)){case OrderStage.Pickup:return Fill(e.pickupBrief??"",("item",item)).Trim();case OrderStage.Deliver:return Fill(e.brief??"",("item",item)).Trim();default:return null;}
+  }
+  public string ErrandGuidanceKey(FieldOrder e)=>ErrandStage(e) switch{OrderStage.Pickup=>e.pickupGuidance,OrderStage.Deliver=>string.IsNullOrEmpty(e.reportGuidance)&&!string.IsNullOrEmpty(e.reportTo)?"npc:"+e.reportTo:e.reportGuidance,_=>null};
+  public bool PickedUp(string orderId)=>pickedUp.Contains(orderId);
+  public bool Delivered(string orderId)=>delivered.Contains(orderId);
   /// A shot was fired: counts as the current order's test fire when its mod is fitted.
   public bool NoteShot(CraftingModel model)=>NoteShot(model,UnityEngine.Vector3.forward,out _);
   public bool NoteShot(CraftingModel model,UnityEngine.Vector3 direction,out TestFireVerdict verdict)=>NoteShot(model,direction,null,out verdict);
@@ -130,6 +184,7 @@ namespace AthenHill
     case FieldOrderGoal.CraftFromGroup:return (model.Data?.recipes??Array.Empty<CraftRecipe>()).Any(r=>r!=null&&r.group==o.targetGroup&&model.CraftCount(r.id)>0);
     case FieldOrderGoal.CraftItem:{var r=RecipeFor(model,o);return r!=null&&model.CraftCount(r.id)>0;}
     case FieldOrderGoal.ProveItem:return proved.Contains(o.id);
+    case FieldOrderGoal.Deliver:return delivered.Contains(o.id);
     default:return false;
    }
   }
@@ -179,12 +234,15 @@ namespace AthenHill
      if(made==null||!model.CanCraft(made.id,made.stationId,out _))return made!=null&&model.UnidentifiedCarried(made.id)!=null?OrderStage.Identify:OrderStage.Gather;
      return HasReport(o)&&!reported.Contains(o.id)?OrderStage.Report:OrderStage.Fabricate;
     }
+    case FieldOrderGoal.Deliver:return !string.IsNullOrEmpty(o.pickupFrom)&&!pickedUp.Contains(o.id)?OrderStage.Pickup:OrderStage.Deliver;
     case FieldOrderGoal.CollectItem:return OrderStage.Hunt;
     case FieldOrderGoal.CraftFromGroup:return OrderStage.Craft;
     case FieldOrderGoal.CraftItem:
     {
      var r=RecipeFor(model,o);
-     if(r!=null&&model.OnBenchRecipe(r.id))return OrderStage.Fabricate;
+     if(r!=null&&model.OnBenchRecipe(r.id))return BenchWaiting(model)?OrderStage.Gather:OrderStage.Fabricate;
+     if(ReportPending(o))return OrderStage.Report;
+     if(BenchCanOpen(model,r)&&(!HasReport(o)||reported.Contains(o.id)))return OrderStage.Fabricate;
      if(r==null||!model.CanCraft(r.id,r.stationId,out _))return r!=null&&model.UnidentifiedCarried(r.id)!=null?OrderStage.Identify:OrderStage.Gather;
      return HasReport(o)&&!reported.Contains(o.id)?OrderStage.Report:OrderStage.Fabricate;
     }
@@ -193,11 +251,27 @@ namespace AthenHill
    var recipe=RecipeFor(model,o);
    // 20 Nov 2026 (Steady Hands bench): with the job open on the bench the inputs are reserved there, so it stays Fabricate;
    // the bench fits the part in the same visit, so Fit is only seen for parts made on the timer.
-   if(recipe!=null&&model.OnBenchRecipe(recipe.id))return OrderStage.Fabricate;
+   if(recipe!=null&&model.OnBenchRecipe(recipe.id))return BenchWaiting(model)?OrderStage.Gather:OrderStage.Fabricate;
    if(pack.Quantity(o.targetItemId)>0)return OrderStage.Fit;
+   if(ReportPending(o))return OrderStage.Report;
+   if(BenchCanOpen(model,recipe)&&(!HasReport(o)||reported.Contains(o.id)))return OrderStage.Fabricate;
    if(recipe==null||!model.CanCraft(recipe.id,recipe.stationId,out _))return recipe!=null&&model.UnidentifiedCarried(recipe.id)!=null?OrderStage.Identify:OrderStage.Gather;
    return HasReport(o)&&!reported.Contains(o.id)?OrderStage.Report:OrderStage.Fabricate;
   }
+  /// Opening pacing phase 2 (23 Nov 2026): the job on the bench waits for inputs from a later stage (the servo) that the
+  /// pack and locker cannot cover yet, so the order is back at Gather until they are found.
+  static bool BenchWaiting(CraftingModel model)
+  {
+   var waiting=model.AssemblyWaitingFor;
+   return waiting!=null&&waiting.Count>0&&waiting.Any(i=>i!=null&&model.Available(i)<i.quantity);
+  }
+  /// Opening pacing phase 2: a hands-on job whose later inputs come at a later stage can be opened with only its start
+  /// inputs (Steady Hands: the broken pistol alone; the player strips it, then fetches the servo). The order sends the player
+  /// to the bench as soon as it can open, before the rest is gathered.
+  static bool BenchCanOpen(CraftingModel model,CraftRecipe r)
+   =>r!=null&&model.HasAssembly(r.id)&&model.NeedsHandMade(r.id)&&r.inputs!=null&&r.inputs.Any(i=>i!=null&&!string.IsNullOrEmpty(i.stage))&&model.CanBeginAssembly(r.id,r.stationId,out _);
+  /// reportFirst (23 Nov 2026): the report-to visit opens the order, before any gathering.
+  bool ReportPending(FieldOrder o)=>o!=null&&o.reportFirst&&HasReport(o)&&!reported.Contains(o.id);
   /// The current order's part is made by hand at the bench (its recipe has a bench job not yet done by hand, or the job is
   /// open): fabricate and fit are one bench visit.
   public bool BenchRoute(CraftingModel model,FieldOrder o=null)
@@ -215,6 +289,8 @@ namespace AthenHill
     case OrderStage.Gather:case OrderStage.Hunt:return Current.guidance;
     case OrderStage.Report:return Current.reportGuidance;
     case OrderStage.Identify:return Current.identifyGuidance;
+    case OrderStage.Pickup:return Current.pickupGuidance;
+    case OrderStage.Deliver:return Current.reportGuidance;
     case OrderStage.FreePlay:return Data.freePlayGuidance;
     default:return null;
    }
@@ -229,6 +305,8 @@ namespace AthenHill
    string item=CraftingText.ItemName(model,o.targetItemId);
    if(stage==OrderStage.Identify)return Fill(o.identifyBrief??"",("item",item)).Trim();
    if(stage==OrderStage.Report)return Fill(o.reportBrief??"",("item",item)).Trim();
+   if(stage==OrderStage.Pickup)return Fill(o.pickupBrief??"",("item",item)).Trim();
+   if(stage==OrderStage.Deliver)return Fill(o.brief??"",("item",item)).Trim();
    string template=stage switch
    {
     OrderStage.Gather=>Data.gatherFormat,
@@ -241,7 +319,9 @@ namespace AthenHill
     _=>Data.craftGroupFormat
    };
    string inputs="";
-   if(recipe?.inputs!=null)inputs=string.Join(Data.inputSeparator,recipe.inputs.Where(i=>i!=null).Select(i=>Fill(Data.inputFormat,("name",CraftingText.InputName(model,i)),("have",Math.Min(i.quantity,model.Available(i)).ToString()),("need",i.quantity.ToString()))));
+   // a job open on the bench lists only what it still waits for (the rest is on the bench)
+   var listed=recipe!=null&&model.OnBenchRecipe(recipe.id)&&model.AssemblyWaitingFor.Count>0?model.AssemblyWaitingFor.ToArray():recipe?.inputs;
+   if(listed!=null)inputs=string.Join(Data.inputSeparator,listed.Where(i=>i!=null).Select(i=>Fill(Data.inputFormat,("name",CraftingText.InputName(model,i)),("have",Math.Min(i.quantity,model.Available(i)).ToString()),("need",i.quantity.ToString()))));
    int count=o.goal==FieldOrderGoal.ProveItem?Math.Max(1,o.proofHits)-proofHits:o.goal==FieldOrderGoal.CraftFromGroup?(model.Data?.recipes??Array.Empty<CraftRecipe>()).Count(r=>r!=null&&r.group==o.targetGroup&&model.Knows(r.id)):0;
    string brief=Fill(o.brief??"",("item",item));
    string stageLabel=stage==OrderStage.Fabricate&&model.OnBenchRecipe(recipe?.id)&&!string.IsNullOrEmpty(model.AssemblyStageLabel)?model.AssemblyStageLabel:"";
@@ -253,18 +333,21 @@ namespace AthenHill
    foreach(var (key,value) in values)sb.Replace("{"+key+"}",value??"");
    return sb.ToString();
   }
-  public FieldOrderState Capture()=>new FieldOrderState{index=Index,id=FreePlay?FieldOrderState.FreePlayId:Current?.id??"",testFired=testFired.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),reported=reported.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),benched=benched.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),completed=(Data.orders??Array.Empty<FieldOrder>()).Where(o=>o!=null&&completed.Contains(o.id)).Select(o=>o.id).ToArray(),proved=proved.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),cracked=cracked.OrderBy(x=>x.Key,StringComparer.Ordinal).Select(x=>new OrderCount{id=x.Key,count=x.Value}).ToArray()};
+  public FieldOrderState Capture()=>new FieldOrderState{index=Index,id=FreePlay?FieldOrderState.FreePlayId:Current?.id??"",testFired=testFired.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),reported=reported.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),benched=benched.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),completed=(Data.orders??Array.Empty<FieldOrder>()).Where(o=>o!=null&&completed.Contains(o.id)).Select(o=>o.id).ToArray(),proved=proved.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),pickedUp=pickedUp.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),errands=errandsOpen.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),delivered=delivered.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),cracked=cracked.OrderBy(x=>x.Key,StringComparer.Ordinal).Select(x=>new OrderCount{id=x.Key,count=x.Value}).ToArray()};
   /// owns: whether the player owns an item, so an introduced order an older save had gone past completes at once (no reward).
   public void Restore(FieldOrderState state,Func<string,bool> owns=null)
   {
    testFired.Clear();reported.Clear();benched.Clear();testShots.Clear();testStrings=0;
-   completed.Clear();proved.Clear();cracked.Clear();proofHits=0;MigratedIntroduced.Clear();
+   completed.Clear();proved.Clear();cracked.Clear();pickedUp.Clear();delivered.Clear();errandsOpen.Clear();proofHits=0;MigratedIntroduced.Clear();
    if(state==null||state.index<0){Index=-1;return;}
    var list=Data.orders??Array.Empty<FieldOrder>();
    if(state.testFired!=null)foreach(var id in state.testFired)if(!string.IsNullOrEmpty(id))testFired.Add(id);
    if(state.reported!=null)foreach(var id in state.reported)if(!string.IsNullOrEmpty(id))reported.Add(id);
    if(state.benched!=null)foreach(var id in state.benched)if(!string.IsNullOrEmpty(id))benched.Add(id);
    if(state.proved!=null)foreach(var id in state.proved)if(!string.IsNullOrEmpty(id))proved.Add(id);
+   if(state.pickedUp!=null)foreach(var id in state.pickedUp)if(!string.IsNullOrEmpty(id))pickedUp.Add(id);
+   if(state.delivered!=null)foreach(var id in state.delivered)if(!string.IsNullOrEmpty(id))delivered.Add(id);
+   if(state.errands!=null)foreach(var id in state.errands)if(!string.IsNullOrEmpty(id))errandsOpen.Add(id);
    if(state.cracked!=null)foreach(var c in state.cracked)if(c!=null&&!string.IsNullOrEmpty(c.id))cracked[c.id]=c.count;
    if(state.completed!=null)
    {
@@ -306,7 +389,9 @@ namespace AthenHill
  /// benched (20 Nov 2026, Steady Hands bench): orders whose part was built by hand at the bench (their test fire is a judged
  /// string); absent in older saves (none). A string in progress is not saved.
  /// completed, proved, cracked (22 Nov 2026, armour phase 3): absent in older saves, which Restore migrates.
- [Serializable] public class FieldOrderState {public const string FreePlayId="#freeplay";public int index=-1;public string id;public string[] testFired;public string[] reported;public string[] benched;public string[] completed;public string[] proved;public OrderCount[] cracked;}
+ /// pickedUp, delivered (23 Nov 2026, opening pacing): Deliver orders' and errands' state; errands: the side errands that
+ /// have opened. All absent in older saves (none; errands whose order is done open again at once, without their lines).
+ [Serializable] public class FieldOrderState {public const string FreePlayId="#freeplay";public int index=-1;public string id;public string[] testFired;public string[] reported;public string[] benched;public string[] completed;public string[] proved;public OrderCount[] cracked;public string[] pickedUp;public string[] delivered;public string[] errands;}
  [Serializable] public class OrderCount {public string id;public int count;}
  /// What a test-fire shot did: None (one-shot order or not a test fire), Counting (string not finished), Again (poor group,
  /// one more string), Tight or Poor (the string was judged and the test fire is done).

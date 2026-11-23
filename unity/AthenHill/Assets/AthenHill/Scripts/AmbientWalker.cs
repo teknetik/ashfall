@@ -53,9 +53,13 @@ namespace AthenHill
   }
   void Start(){clock=FindAnyObjectByType<CityTimeOfDay>();lengths=new float[waypoints.Length];cumulative=new float[waypoints.Length];for(int i=0;i<lengths.Length;i++){cumulative[i]=total;lengths[i]=Vector3.Distance(waypoints[i].position,waypoints[(i+1)%lengths.Length].position);total+=lengths[i];}distance=phase*total;Place(true);}
   bool HasStops=>stops!=null&&stops.Length>0;
+  /// 23 Nov 2026 (opening pacing): a resident the player can talk to (NpcAgent on this root) stands still while talking.
+  NpcAgent agent;bool agentKnown;
+  public bool HeldByConversation{get{if(!agentKnown){agent=GetComponent<NpcAgent>();agentKnown=true;}return agent&&agent.talking;}}
   void Update()
   {
    if(total<=0)return;
+   if(HeldByConversation)return;
    speedScale=1f;stopScale=1f;bool shelter=false;
    if(reactToWeatherAndTime)
    {

@@ -27,6 +27,10 @@ namespace AthenHill
 
         public AssemblyBench bench;
         [Tooltip("Found in the scene when empty.")] public GameSession session;
+        /// Tests: the crafting system to work with when there is no GameSession (the job is then reserved and granted for
+        /// real instead of running detached). Null in the game: the GameSession's CraftingSession.
+        [NonSerialized] public CraftingSession craftOverride;
+        CraftingSession Craft => craftOverride ? craftOverride : session ? session.GetComponent<CraftingSession>() : null;
         // armour phase 3 (23 Nov 2026): more than one bench in the scene
         [Tooltip("A second bench in the scene (Torr's armour bench). It becomes Current only when its job opens, so Brann's bench stays the one QA and the tutor find first.")] public bool secondary;
         [Tooltip("Another job laid out on the same table: its parts are hidden while this one is open.")] public AssemblySession sharesTable;
@@ -104,6 +108,8 @@ namespace AthenHill
             bool want = session.State == CityState.Assembly && session.ActiveStationId == bench.stationId
                 && (!bench.recipe || string.IsNullOrEmpty(session.ActiveAssemblyRecipe) || session.ActiveAssemblyRecipe == Recipe.craftRecipeId);
             if (partsOnlyWhenOpen || sharesTable) ShowParts((!partsOnlyWhenOpen || want || State != Phase.Closed) && !(sharesTable && sharesTable.State != Phase.Closed));
+            // between visits the bench shows only what is on it: parts of inputs not brought yet stay hidden
+            if (State == Phase.Closed && (waitPoll -= Time.deltaTime) <= 0) { waitPoll = .25f; RefreshWaitingParts(); }
             if (want && State == Phase.Closed) Open(AllowDetached);
             else if (!want && State != Phase.Closed) Shut(State == Phase.Working);
             if (State != Phase.Working) return;
@@ -147,7 +153,7 @@ namespace AthenHill
         {
             if (State != Phase.Closed || !bench || !bench.recipe || !bench.settings) return false;
             bench.Index(true);
-            Link = new AssemblyCraftLink(session) { DefaultWeaponId = bench && bench.recipe && bench.recipe.data != null && !string.IsNullOrEmpty(bench.recipe.data.weaponId) ? bench.recipe.data.weaponId : null };
+            Link = new AssemblyCraftLink(session, craftOverride) { DefaultWeaponId = bench && bench.recipe && bench.recipe.data != null && !string.IsNullOrEmpty(bench.recipe.data.weaponId) ? bench.recipe.data.weaponId : null };
             var ticket = Link.Begin(Recipe.craftRecipeId, allowDetached || !session, out string reason);
             if (ticket == null)
             {
@@ -158,6 +164,16 @@ namespace AthenHill
             AllowDetached = false; Current = this;   // armour phase 3: the open job is the one QA and the tutor see
             string blob = Link.Blob; resumed = !string.IsNullOrEmpty(blob);
             Job = AssemblyJob.FromBlob(Recipe, blob);
+            // a job paused for parts a later stage needs: they are reserved now when the pack (or locker) has them; when it
+            // does not, the bench says what it is waiting for and the player stays where they are
+            PausedForParts = false; WaitingNotice = null;
+            if (!PartsReady(out string waitingFor))
+            {
+                bench.Rebuild(Job);
+                Note(WaitingNotice = WaitingLine(waitingFor));
+                if (session) session.Close();
+                return false;
+            }
             Audio = new AssemblyAudio(bench, S) { Clock = () => clock, effectsLevel = session && session.Settings ? session.Settings.Sound.effects : 1 };
             Voice?.Stop();
             Fx = new AssemblyFeedback(bench); Voice = new BenchVoice(bench, session); Rig = new AssemblyCameraRig(bench, S);
@@ -181,8 +197,63 @@ namespace AthenHill
             }
             Audio.Loop("amb", "asm.amb.bed", bench.SurfacePoint, true);
             Voice.Say(resumed ? "session.enter.resume" : "session.enter.first");
+            FirstBuild = DecideFirstBuild(); HelpedThisSitting.Clear(); LastHelpCaption = null;
             ReportStage(); RefreshWatchers();
+            BrannTakes();
             return true;
+        }
+
+        // ------------------------------------------------------------------ inputs a later stage needs (23 Nov 2026)
+        /// The visit ended because the stage reached needs inputs that are not on the bench and could not be reserved: the
+        /// job stays open (saved) and carries on from that stage once they are brought.
+        public bool PausedForParts { get; private set; }
+        /// What the bench said it is waiting for ("Waiting for: Any servo 0/1, …"), or null.
+        public string WaitingNotice { get; private set; }
+        float waitPoll;
+        static string WaitingLine(string waitingFor) => $"Waiting for: {waitingFor}. The job stays on the bench: bring them and carry on.";
+        /// A stage the job has reached (an input naming a stage the job does not have is due from the start).
+        bool StageDue(string stageId) { int i = Array.FindIndex(Recipe.stages, x => x.id == stageId); return i < 0 || Job == null || i <= Job.StageIndex; }
+        /// The inputs of the stages reached so far are on the bench: reserved now from the pack (then the locker) when they
+        /// were not. False with what is still missing when they cannot be. Detached jobs never wait.
+        bool PartsReady(out string waitingFor, bool all = false)
+        {
+            waitingFor = null; bool ok = true;
+            if (Link != null && Job != null)
+            {
+                ok = Link.TopUp(all ? (Func<string, bool>)(_ => true) : StageDue, out waitingFor, out var reserved);
+                if (reserved.Count > 0) Note("Onto the bench from your pack: " + string.Join(", ", reserved) + ".");
+            }
+            bench.SetWaiting(WaitingParts());
+            return ok;
+        }
+        /// The parts that stand for inputs not on the bench (AssemblyRecipeData.waits). A stage's parts come onto the bench
+        /// when the job reaches that stage with its inputs reserved: before that stage they are hidden (also in a detached
+        /// QA job), and so are they while the crafting system still waits for them; every one is hidden while no job for
+        /// this recipe is open.
+        IEnumerable<string> WaitingParts()
+        {
+            var waits = bench && bench.recipe ? Recipe.waits : null;
+            if (waits == null || waits.Length == 0) return Enumerable.Empty<string>();
+            var craft = Craft; bool attached = craft && craft.Model != null && !(State != Phase.Closed && Detached);
+            var t = attached ? craft.OpenTicket : null; bool mine = t != null && t.recipeId == Recipe.craftRecipeId;
+            int reached = Job != null ? Job.StageIndex : mine ? Array.FindIndex(Recipe.stages, x => x.id == craft.Model.AssemblyStageId) : -1;
+            return waits.Where(w =>
+            {
+                int i = Array.FindIndex(Recipe.stages, x => x.id == w.stage);
+                if (i >= 0 && reached < i) return true;
+                if (!attached) return false;
+                return !mine || t.waiting != null && Array.IndexOf(t.waiting, w.stage) >= 0;
+            }).SelectMany(w => w.parts);
+        }
+        /// Hides the parts of inputs not on the bench and shows the rest (the bench does this by itself between visits).
+        public void RefreshWaitingParts() { if (bench) bench.SetWaiting(WaitingParts()); }
+        /// The stage just reached needs parts that are not there: the bench says so and the player steps back, job kept.
+        void PauseForParts(string waitingFor)
+        {
+            PausedForParts = true; WaitingNotice = WaitingLine(waitingFor);
+            Note(WaitingNotice);
+            Shut(true);
+            if (session) session.Close();
         }
 
         /// Ends the sitting. keep = the job is unfinished and stays on the bench (saved through the crafting system).
@@ -1120,32 +1191,96 @@ namespace AthenHill
             // tester's lamp stays dark, the damper keeps swinging), and its recovery puts it right
             foreach (var fd in r.action.faults)
             {
-                if (fd.when == null || !fd.when.StartsWith("poor:")) continue;
+                // Brann's own work on a first build never shows up a fault of the player's
+                if (helping || fd.when == null || !fd.when.StartsWith("poor:")) continue;
                 bool mended = !string.IsNullOrEmpty(fd.recovery) ? Job.IsDone(fd.recovery) : Job.FaultsOn(r.step.id, fd.kind) > 0;
                 if (mended || Job.StepPrecision(fd.when.Substring(5)) >= S.poorPrecision) continue;
                 partial.Remove(r.Id); marks.Remove(r.Id); marksHit.Remove(r.Id);
                 RaiseFault(r, fd.kind); return;
             }
             var prog = Job.CompleteAction(r.step.id, r.action.key, precision);
+            bool brann = helping;
             if (!prog.ok) return;
             bench.ApplyAction(r.action); bench.Support.Uncover();
             partial.Remove(r.Id); marks.Remove(r.Id); marksHit.Remove(r.Id); idle = 0; hintLevel = 0; pinnedShot = null; Hud?.HideLegend();
             if (r.action.verb != AssemblyVerbKind.Seat && !string.IsNullOrEmpty(r.action.done)) Audio.Play(r.action.done, bench.Part(r.action.part) ? bench.Part(r.action.part).GrabPoint : bench.SurfacePoint);
             Link.Blob = Job.ToBlob();
-            ActionDone?.Invoke(r.step.id, r.action.key);
+            // (the tutor counts only what the player's hands did: Brann's work teaches nothing)
+            if (!brann) ActionDone?.Invoke(r.step.id, r.action.key);
             if (prog.stepDone)
             {
                 foreach (var e in r.step.effects) bench.ApplyEffect(e);
-                if (!Voice.Say($"step.done:{r.step.id}:{Job.Quality}")) Voice.Say("step.done:" + r.step.id);
+                if (!brann && !Voice.Say($"step.done:{r.step.id}:{Job.Quality}")) Voice.Say("step.done:" + r.step.id);
             }
             if (prog.stageDone)
             {
                 Audio.Play("asm.ui.stage", bench.SurfacePoint);
-                if (!prog.jobDone) { ReportStage(); Voice.Say("stage.start:" + Job.StageIndex); }
+                if (!prog.jobDone)
+                {
+                    ReportStage();
+                    if (!PartsReady(out string waitingFor)) { PauseForParts(waitingFor); return; }
+                    Voice.Say("stage.start:" + Job.StageIndex);
+                }
             }
-            foreach (var id in prog.unlocked) Voice.Say("step.start:" + id);
+            foreach (var id in prog.unlocked) if (!WillHelp(id)) Voice.Say("step.start:" + id);
             if (prog.jobDone) { Finish(); return; }
             RefreshWatchers();
+            if (!brann) BrannTakes();
+        }
+
+        // ------------------------------------------------------------------ the first build (opening pacing phase 2, 23 Nov 2026)
+        /// QA and tests: force the first-build help on (true) or off (false) for the next sittings; null = the crafting
+        /// system decides (the recipe has never been finished at the bench). Detached jobs play every step unless forced.
+        public static bool? FirstBuildOverride;
+        /// This sitting is the player's first build of the job: Brann does the steps in AssemblyRecipeData.firstBuild for them,
+        /// shown on the bench with a caption, and they count nothing in the quality. Every later build plays all of them.
+        public bool FirstBuild { get; private set; }
+        /// The step ids Brann has done in this sitting, in order (QA, tests).
+        public readonly List<string> HelpedThisSitting = new List<string>();
+        public string LastHelpCaption { get; private set; }
+        bool helping;
+        bool WillHelp(string stepId) => FirstBuild && Recipe.firstBuild.Any(h => h.step == stepId);
+        bool DecideFirstBuild()
+        {
+            if (Recipe.firstBuild == null || Recipe.firstBuild.Length == 0) return false;
+            if (FirstBuildOverride.HasValue) return FirstBuildOverride.Value;
+            var model = Link != null && !Link.Detached && Link.Craft ? Link.Craft.Model : null;
+            return model != null && !model.FinishedAtBench(Recipe.craftRecipeId);
+        }
+        /// Brann's steps that have come up (their requirements met, their stage reached) are done now, one after the other,
+        /// through the same completion as the player's hands (parts move, effects apply, the save is kept), without voice,
+        /// tutor credit or quality. Stops when the job finishes or pauses for parts.
+        void BrannTakes()
+        {
+            if (!FirstBuild || helping || State != Phase.Working || Job == null) return;
+            helping = true; bool any = false;
+            try
+            {
+                for (int guard = 0; guard < 64 && State == Phase.Working; guard++)
+                {
+                    AssemblyHelpDef next = null;
+                    foreach (var h in Recipe.firstBuild)
+                    {
+                        var st = Job.State(h.step);
+                        if (st == AssemblyStepState.Available || st == AssemblyStepState.Active) { next = h; break; }
+                    }
+                    if (next == null) break;
+                    var step = Job.Step(next.step);
+                    if (HeldPart && step.actions.Any(a => a.part == HeldPart.id)) DropEverything();
+                    Job.MarkHelped(step.id); HelpedThisSitting.Add(step.id); LastHelpCaption = next.caption; any = true;
+                    Voice?.SayCaption(step.id, next.caption);
+                    if (!BarkDirector.CaptionsEnabled && !string.IsNullOrEmpty(next.caption)) Note("Brann: " + next.caption);
+                    for (int k = 0; k <= step.actions.Length && State == Phase.Working && !Job.IsDone(step.id); k++)
+                    {
+                        var a = step.actions.FirstOrDefault(x => !Job.ActionDone(step.id, x.key) && Job.Blocked(step.id, x.key) == null);
+                        if (a == null) break;
+                        Complete(new AssemblyActionRef { step = step, action = a }, 1);
+                    }
+                    if (State == Phase.Working && !Job.IsDone(step.id)) { Debug.LogWarning($"Steady Hands bench: Brann could not finish {step.id} ({Job.Blocked(step.id, step.actions[0].key)}); it is left to the player."); break; }
+                }
+            }
+            finally { helping = false; }
+            if (any && State == Phase.Working) { Link.Blob = Job.ToBlob(); RefreshWatchers(); }
         }
 
         static readonly Dictionary<string, string> FaultSounds = new Dictionary<string, string>
@@ -1395,8 +1530,18 @@ namespace AthenHill
             int before = Job.StageIndex;
             var granted = Job.Grant(stageIds, precision);
             bench.Rebuild(Job); RestoreCards(); Link.Blob = Job.ToBlob();
-            if (Job.Complete) { Finish(); return granted.Count; }
-            if (Job.StageIndex != before) { ReportStage(); Voice.Say("stage.start:" + Job.StageIndex); }
+            if (!Job.Complete && Job.StageIndex != before)
+            {
+                ReportStage();
+                if (!PartsReady(out string waitingFor)) { PauseForParts(waitingFor); return granted.Count; }
+            }
+            if (Job.Complete)
+            {
+                if (!PartsReady(out string missing, true)) { PauseForParts(missing); return granted.Count; }
+                Finish(); return granted.Count;
+            }
+            if (Job.StageIndex != before) Voice.Say("stage.start:" + Job.StageIndex);
+            BrannTakes();
             RefreshWatchers();
             return granted.Count;
         }
@@ -1405,6 +1550,8 @@ namespace AthenHill
         {
             if (State != Phase.Working || Job == null) return false;
             DropEverything();
+            // every stage's inputs must be on the bench before the part can be handed over
+            if (!PartsReady(out string waitingFor, true)) { PauseForParts(waitingFor); return false; }
             foreach (var step in Recipe.Steps) if (!step.recovery && !Job.IsDone(step.id)) Job.CompleteStep(step.id, score, true);
             bench.Rebuild(Job);
             if (Job.Complete) Finish();

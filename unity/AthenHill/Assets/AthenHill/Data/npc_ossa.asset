@@ -16,6 +16,8 @@ MonoBehaviour:
   displayName: Warden Ossa
   role: West Gate watch
   entries:
+  - node: medrun_deliver
+    requires: 'errand:order_med_run:Deliver, carry:field_supply_crate'
   - node: servo
     requires: carry:droid_servo_damaged, !recipe:recipe_grip_stabilised_pistol
   - node: warden_kit
@@ -31,6 +33,17 @@ MonoBehaviour:
   - node: long_arm
     requires: order:order_long_arm
   nodes:
+  - id: medrun_deliver
+    title: Med Run
+    text: 'Tamsin''s crate. You didn''t drop it once, I can tell. Two of those kits are yours; the rest stays at the post for whoever comes back bleeding.'
+    voice: {fileID: 8300000, guid: 2777b9a203e04926a0e8c5535723a390, type: 3}
+    choices:
+    - id: close
+      label: Glad to help.
+      next:
+      action: close
+      requires:
+      setFlag:
   - id: servo
     title: Salvage
     text: 'Hold it up. Worker servo. Anything you pull off the machines, you can sell, or you can build it into guns and armour. That''s how it works around here: we salvage what we can. Let me look closer.'

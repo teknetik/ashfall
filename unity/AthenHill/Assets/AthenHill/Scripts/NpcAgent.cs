@@ -60,9 +60,13 @@ namespace AthenHill
  public bool faceSpeaker=true;
  [Min(.1f)]public float faceTurnRate=6;
  Transform body;Quaternion homeLocal;bool homeKnown;GameSession session;
+ AmbientWalker walker;bool walkerKnown;
  void Update()
  {
-  if(actor)actor.SetMotion(0,false,talking||barking);
+  // 23 Nov 2026 (opening pacing): a resident who walks a route (AmbientWalker) keeps its own motion; only a conversation
+  // stops it here (the walker holds its place while talking is set)
+  if(!walkerKnown){walker=GetComponent<AmbientWalker>();walkerKnown=true;}
+  if(actor&&(!walker||talking))actor.SetMotion(0,false,talking||barking);
   if(!faceSpeaker)return;
   if(!body){var look=GetComponentInChildren<ActorLookAt>();body=look?look.transform:actor?actor.transform:null;if(!body)return;}
   if(!homeKnown){homeLocal=body.localRotation;homeKnown=true;}

@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a584a25f7a2f6c23a420ed9d0c79f73, type: 3}
+  m_Name: npc_nadje
+  m_EditorClassIdentifier: AthenHill.Runtime::AthenHill.NpcDefinition
+  id: npc_nadje
+  displayName: Nadje
+  role: Karaveen trader
+  entries:
+  - node: letter_give
+    requires: 'errand:errand_karaveen_letter:Pickup'
+  - node: letter_wait
+    requires: 'errand:errand_karaveen_letter:Deliver'
+  nodes:
+  - id: greeting
+    title: 'Caravan market'
+    text: 'Pots from the south kilns, dried fruit from the date wells, cloth that''s crossed more desert than you have. Ward buys water and fabricator work; we bring everything else. The Tubes never reached the places we come from.'
+    voice: {fileID: 8300000, guid: af4f02ac9f2d49a8aa0d2777b2110c7d, type: 3}
+    choices:
+    - id: trade
+      label: 'Where do the caravans come from?'
+      next: routes
+      action: 
+      requires: 
+      setFlag: 
+    - id: close
+      label: 'Take care.'
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  - id: routes
+    title: 'Caravan market'
+    text: 'Outposts too small for the Tube network. Wells, mines, a kiln town or two. A caravan is a moving market, and a moving market is a lifeline. My grandmother walked the same roads.'
+    voice: {fileID: 8300000, guid: 56eeb24a08cf49edb63c1e5feb8fb7f1, type: 3}
+    choices:
+    - id: close
+      label: 'Take care.'
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  - id: letter_give
+    title: 'Word from the Karaveen'
+    text: 'You''ve got honest boots. There''s a letter for Linn, up on the hill. Sealed by an old friend of hers who still walks the southern loop. I''d take it myself, but the stall doesn''t watch itself.'
+    voice: {fileID: 8300000, guid: 8708fea3dee9490cacbef113ac3f121d, type: 3}
+    choices:
+    - id: ok
+      label: 'I''ll take it to her.'
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  - id: letter_wait
+    title: 'Word from the Karaveen'
+    text: 'Linn''s on the hill, by the big tree. Don''t let the seal crack; Karaveen take their wax seriously.'
+    voice: {fileID: 8300000, guid: 1a7e27aab5d74f54a66fc600d88eb88c, type: 3}
+    choices:
+    - id: close
+      label: 'Take care.'
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  shop:
+    title: 
+    subtitle: 
+    supplies: 0
+    parts: 0
+    salvage: 0
+    stockTags: []
+    excludeTags: []
+    magazines: 0

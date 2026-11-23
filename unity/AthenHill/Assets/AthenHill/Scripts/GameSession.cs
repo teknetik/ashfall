@@ -513,7 +513,8 @@ namespace AthenHill
    }
   }
   CarryReport carry;CharacterModel carryCharacter;bool carryHooked;
-  void DirtyCarry()=>carry=null;
+  /// Public since 23 Nov 2026 (PackDrop: setting the pack down changes what rides on the colonist).
+  public void DirtyCarry()=>carry=null;
   /// Hotbar key 1–9 or 0 (slot 10): 1 draws or holsters the primary weapon, 2 the sidearm; 3–0 use the item assigned
   /// from the field pack.
   public void UseHotbar(int slot)

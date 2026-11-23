@@ -53,20 +53,21 @@ namespace AthenHill.Tests
    Assert.That(root.Query(className:"fab-slot").ToList().Count,Is.EqualTo(3));
    Assert.That(root.Query(className:"fab-stat-row").ToList().Count,Is.EqualTo(1+Data().statLabels.Length));
    // Know the grip, carry part of it: have/need rows and a worded reason, Fabricate disabled.
-   rig.model.Identify("npc_ossa:servo_look");
+   rig.model.OrderStarted("order_steady_hands");   // 23 Nov 2026: the order's start teaches the grip
    Assert.That(rig.pack.TryApply(new[]{new KeyValuePair<string,int>("droid_servo_damaged",1),new KeyValuePair<string,int>("scrap_alloy",2),new KeyValuePair<string,int>("nanite_residue",2)},0,out _));
    panel.Select("recipe_grip_stabilised_pistol");panel.Refresh();
    var counts=root.Query<Label>(className:"fab-input-count").ToList();
-   Assert.That(counts.Select(c=>c.text),Is.EqualTo(new[]{"1 / 1","2 / 2","2 / 5"}));
-   Assert.That(counts[2].ClassListContains("have-short"));Assert.That(counts[0].ClassListContains("have-ok"));
+   Assert.That(counts.Select(c=>c.text),Is.EqualTo(new[]{"0 / 1","1 / 1","2 / 2","2 / 2"}),"broken pistol missing");
+   Assert.That(counts[0].ClassListContains("have-short"));Assert.That(counts[1].ClassListContains("have-ok"));
    Assert.That(root.Q<Button>("fabricator-craft").enabledSelf,Is.False);
-   Assert.That(root.Q<Label>("fab-reason").text,Is.EqualTo("Missing parts: 3 × Any tier-one nanites."));
+   // a bench job asks only for what it needs from the start; the rest is asked for at its stage (23 Nov 2026)
+   Assert.That(root.Q<Label>("fab-reason").text,Is.EqualTo("Missing parts: 1 × Scavenger's Broken Pistol."));
    // Preview column shows the grip's recoil change before it is fitted.
    var recoilRow=root.Query(className:"fab-stat-row").ToList().First(r=>r.Q<Label>(className:"fab-stat-name")?.text=="Recoil");
    var cells=recoilRow.Query<Label>(className:"fab-stat-cell").ToList();
    Assert.That(cells.Select(c=>c.text),Is.EqualTo(new[]{"38","31","−7"}));Assert.That(cells[2].ClassListContains("better"));
    // Complete the parts, fabricate through the panel's button, then fit.
-   Assert.That(rig.pack.TryApply(new[]{new KeyValuePair<string,int>("nanite_residue",3)},0,out _));panel.Refresh();
+   Assert.That(rig.pack.TryApply(new[]{new KeyValuePair<string,int>("scavenger_pistol_broken",1)},0,out _));panel.Refresh();
    var craft=root.Q<Button>("fabricator-craft");Assert.That(craft.enabledSelf);
    typeof(FabricatorPanel).GetMethod("Craft",Any).Invoke(panel,null);// the Fabricate button's click handler
    // 3 Oct 2026: the grip takes bench time; complete the timer (TimedCraftingTests covers the job itself).

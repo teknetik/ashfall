@@ -19,7 +19,7 @@ namespace AthenHill.Tests
   static VisualElement Hud()=>AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/AthenHill/UI/CityHUD.uxml").CloneTree();
   static KeyValuePair<string,int> Delta(string id,int n)=>new KeyValuePair<string,int>(id,n);
   static void Give(ShopModel pack,params (string id,int n)[] items)=>Assert.That(pack.TryApply(items.Select(x=>Delta(x.id,x.n)),0,out var r),Is.True,r);
-  static void GiveGripParts(ShopModel pack)=>Give(pack,("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",5));
+  static void GiveGripParts(ShopModel pack)=>Give(pack,("scavenger_pistol_broken",1),("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",2));   // 23 Nov 2026 recipe
   static Dictionary<string,int> Snapshot(ShopModel pack)=>City().items.ToDictionary(x=>x.id,x=>pack.Quantity(x.id));
   static (ShopModel pack,CraftingModel model) Model(CraftingCatalog data=null)
   {
@@ -72,7 +72,8 @@ namespace AthenHill.Tests
    Assert.That(pack.Quantity("grip_stabilised_pistol"),Is.EqualTo(1));
    Assert.That(pack.Quantity("droid_servo_damaged"),Is.EqualTo(before["droid_servo_damaged"]-1));
    Assert.That(pack.Quantity("scrap_alloy"),Is.EqualTo(before["scrap_alloy"]-2));
-   Assert.That(pack.Quantity("nanite_residue"),Is.EqualTo(before["nanite_residue"]-5));
+   Assert.That(pack.Quantity("nanite_residue"),Is.EqualTo(before["nanite_residue"]-2));   // 23 Nov 2026 recipe
+   Assert.That(pack.Quantity("scavenger_pistol_broken"),Is.Zero,"the broken pistol goes into the grip");
    Assert.That(model.Crafts,Is.EqualTo(1));Assert.That(model.CraftCount(Grip),Is.EqualTo(1));Assert.That(changed,Is.EqualTo(1),"one Changed, on the commit");
    Assert.That(model.TickCraft(10+seconds*3,out _,out _),Is.EqualTo(CraftTick.None),"a completed job never pays twice");
    Assert.That(pack.Quantity("grip_stabilised_pistol"),Is.EqualTo(1));

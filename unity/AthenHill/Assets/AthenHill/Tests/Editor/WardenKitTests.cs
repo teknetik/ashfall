@@ -59,13 +59,14 @@ namespace AthenHill.Tests
    }
    Assert.That(Data().recipes.Single(r=>r.id=="recipe_alloy_plate").unlocks.Any(u=>u.type=="orderStart"&&u.id=="order_kit_helmet"),"plate is rolled from the first kit order");
    Assert.That(model.Knows("recipe_alloy_plate"));
-   // the four orders follow Steady Hands in order, each a CraftItem order for its piece; only the helm reports to Brann
-   // 22 Nov 2026 (armour phase 3): the vest order sits between Steady Hands and the kit
-   var orders=Set().orders.ToList();int steady=orders.FindIndex(o=>o.id=="order_nothing_off_the_shelf");
-   Assert.That(steady,Is.EqualTo(orders.FindIndex(o=>o.id=="order_steady_hands")+1));
+   // each a CraftItem order for its piece; only the helm reports to Brann. 23 Nov 2026 (opening pacing): the helm is
+   // order 4 of act 1 (after Keep the Charge), the other three follow the Depot Foreman in order
+   var orders=Set().orders.ToList();
+   Assert.That(orders.FindIndex(o=>o.id=="order_kit_helmet"),Is.EqualTo(orders.FindIndex(o=>o.id=="order_keep_charge")+1));
+   int foreman=orders.FindIndex(o=>o.id=="order_depot_foreman");
    for(int i=0;i<KitOrders.Length;i++)
    {
-    var o=orders[steady+1+i];
+    var o=i==0?orders.Single(x=>x.id==KitOrders[0]):orders[foreman+i];
     Assert.That(o.id,Is.EqualTo(KitOrders[i]));Assert.That(o.goal,Is.EqualTo(FieldOrderGoal.CraftItem),o.id);Assert.That(o.targetItemId,Is.EqualTo(Kit[i]),o.id);
     if(i==0)Assert.That(o.reportTo,Is.EqualTo("npc_brann"),o.id);else Assert.That(o.reportTo,Is.Null.Or.Empty,o.id);Assert.That(o.urgentStart,Is.False,o.id);Assert.That(o.engageLine,Is.Null.Or.Empty,o.id);
    }

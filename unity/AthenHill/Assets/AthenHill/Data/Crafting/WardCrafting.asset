@@ -507,26 +507,32 @@ MonoBehaviour:
     outputWeaponId: 
     outputSlots: []
     inputs:
+    - kind: item
+      id: scavenger_pistol_broken
+      quantity: 1
     - kind: tag
       id: component:servo
       quantity: 1
+      stage: s2
     - kind: item
       id: scrap_alloy
       quantity: 2
+      stage: s2
     - kind: tag
       id: nanite:tier1
-      quantity: 5
+      quantity: 2
+      stage: s2
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
-    - type: identify
-      id: npc_ossa:servo_look
+    - type: orderStart
+      id: order_steady_hands
     requirements: []
     requiredTools:
     - tool:screwdriver
     requiredSchematics: []
     group: 1
-    lockedHint: Show a salvaged worker-droid servo to Warden Ossa to learn this.
+    lockedHint: Brann works this out when you bring him the broken pistol.
     craftSeconds: 8
     skill: engineering
     craftXp: 12
@@ -540,9 +546,9 @@ MonoBehaviour:
     outputWeaponId: 
     outputSlots: []
     inputs:
-    - kind: item
-      id: charge_cell_core
-      quantity: 1
+    - kind: tag
+      id: component:capacitor
+      quantity: 2
     - kind: item
       id: scrap_alloy
       quantity: 2
@@ -570,10 +576,10 @@ MonoBehaviour:
     inputs:
     - kind: item
       id: alloy_plate
-      quantity: 2
-    - kind: item
-      id: wound_coil
       quantity: 1
+    - kind: item
+      id: scrap_alloy
+      quantity: 2
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -2285,6 +2291,32 @@ MonoBehaviour:
       maxQuantity: 12
       chance: 0.8
       pityAfter: 2
+      guaranteeUntilCollected: 0
+  - id: loot_scavenger_camp
+    entries:
+    - itemId: scavenger_notes
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 1
+    - itemId: micro_capacitor
+      minQuantity: 2
+      maxQuantity: 2
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 1
+    - itemId: scrap_alloy
+      minQuantity: 1
+      maxQuantity: 2
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 0
+    - itemId: nanite_residue
+      minQuantity: 1
+      maxQuantity: 2
+      chance: 1
+      pityAfter: 0
       guaranteeUntilCollected: 0
   - id: loot_berms_outpost
     entries:

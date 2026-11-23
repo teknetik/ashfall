@@ -109,7 +109,9 @@ namespace AthenHill
    Changed?.Invoke();return true;
   }
   public bool CanCraft(string recipeId,string stationId,out string reason)=>ValidateCraft(recipeId,stationId,out _,out reason);
-  bool ValidateCraft(string recipeId,string stationId,out List<KeyValuePair<string,int>> used,out string reason)
+  bool ValidateCraft(string recipeId,string stationId,out List<KeyValuePair<string,int>> used,out string reason)=>ValidateCraft(recipeId,stationId,out used,out reason,null);
+  /// include: the inputs counted (null = all of them; the bench job opens with the ones needed from the start).
+  bool ValidateCraft(string recipeId,string stationId,out List<KeyValuePair<string,int>> used,out string reason,Func<CraftIngredient,bool> include)
   {
    used=null;
    var recipe=Recipe(recipeId);
@@ -131,7 +133,7 @@ namespace AthenHill
    // Reserve reusable tools in the same allocation search so a tagged ingredient can select another item.
    // A tool is an item id or a tool tag, met by the station's own tool or a carried item (20 Nov 2026); only carried items are reserved.
    var tools=CarriedTools(recipe.requiredTools,stationId).ToArray();
-   var requirements=recipe.inputs.Concat(tools.Select(id=>new CraftIngredient{kind="item",id=id,quantity=1})).ToArray();
+   var requirements=recipe.inputs.Where(x=>include==null||x==null||include(x)).Concat(tools.Select(id=>new CraftIngredient{kind="item",id=id,quantity=1})).ToArray();
    if(!IngredientAllocator.TryAllocate(requirements,items,Pool,out used)){reason="missing_ingredients";return false;}
    used=used.Select(x=>new KeyValuePair<string,int>(x.Key,x.Value-(tools.Contains(x.Key)?1:0))).Where(x=>x.Value>0).ToList();
    if(output.maxStack>0&&(long)pack.Quantity(output.id)+recipe.outputQuantity>output.maxStack){reason="output_stack_full";return false;}

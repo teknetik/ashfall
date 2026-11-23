@@ -48,17 +48,21 @@ namespace AthenHill
   public static string Needs(CharacterCatalog data,string itemId)=>Join(Types(data,itemId).Select(Label).ToArray());
   public static bool NeedsMount(CharacterCatalog data,string itemId)=>data?.CarryItem(itemId)?.mounts?.Any(t=>!string.IsNullOrEmpty(t))==true;
   /// Every mount the character wears: equipment's own mounts, then those of installed components.
+  /// A slot whose gear is not on the colonist right now (PackDrop, 23 Nov 2026: the pack set down on the ground). Its
+  /// mounts, and those of the modules fitted to it, carry nothing until it is back on. Null = every worn slot counts.
+  public static Func<string,bool> SlotSetDown;
   public static List<CarryMount> Collect(CharacterModel character)
   {
    var list=new List<CarryMount>();
    if(character==null)return list;
+   var down=SlotSetDown;
    foreach(var slot in character.Data.slots??Array.Empty<CharacterSlot>())
    {
-    if(slot==null)continue;var id=character.Equipped(slot.id);if(id==null)continue;
+    if(slot==null||down!=null&&down(slot.id))continue;var id=character.Equipped(slot.id);if(id==null)continue;
     foreach(var m in character.Equipment(id)?.carryMounts??Array.Empty<CharacterCarryMount>())
      if(m!=null&&!string.IsNullOrEmpty(m.type))for(int i=0;i<Math.Max(1,m.count);i++)list.Add(new CarryMount{type=m.type,sourceSlot=slot.id,sourceItem=id});
    }
-   foreach(var e in character.InstalledModifications.OrderBy(x=>x.slot,StringComparer.Ordinal).ThenBy(x=>x.socketIndex))
+   foreach(var e in character.InstalledModifications.Where(x=>down==null||!down(x.slot)).OrderBy(x=>x.slot,StringComparer.Ordinal).ThenBy(x=>x.socketIndex))
     foreach(var m in character.Modification(e.itemId)?.carryMounts??Array.Empty<CharacterCarryMount>())
      if(m!=null&&!string.IsNullOrEmpty(m.type))for(int i=0;i<Math.Max(1,m.count);i++)list.Add(new CarryMount{type=m.type,sourceSlot=e.slot,sourceItem=e.itemId,socketIndex=e.socketIndex});
    return list;

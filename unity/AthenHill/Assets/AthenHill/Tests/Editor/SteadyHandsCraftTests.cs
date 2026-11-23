@@ -24,7 +24,8 @@ namespace AthenHill.Tests
   static FieldOrderSet Orders()=>AssetDatabase.LoadAssetAtPath<FieldOrderSet>("Assets/AthenHill/Data/Crafting/WardFieldOrders.asset");
   static VisualElement Hud()=>AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/AthenHill/UI/CityHUD.uxml").CloneTree();
   static void Give(ShopModel pack,params (string id,int n)[] items)=>Assert.That(pack.TryApply(items.Select(x=>new KeyValuePair<string,int>(x.id,x.n)),0,out var r),Is.True,r);
-  static void GiveGripParts(ShopModel pack)=>Give(pack,("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",5));
+  // opening pacing (23 Nov 2026): the broken pistol, one servo, two alloy and two nanites (was a servo, two alloy, five nanites)
+  static void GiveGripParts(ShopModel pack)=>Give(pack,("scavenger_pistol_broken",1),("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",2));
   static void Set(object target,string property,object value)=>target.GetType().GetProperty(property,Any).SetValue(target,value);
   static AssemblyResult Result(CraftQuality q,params ItemStack[] by)=>new AssemblyResult{recipeId=Grip,quality=q,score=q==CraftQuality.Fine?.9f:q==CraftQuality.Standard?.7f:.4f,faults=1,seconds=900,byproducts=by};
   static ItemStack Filament=>new ItemStack("copper_filament",1);
@@ -85,7 +86,7 @@ namespace AthenHill.Tests
    var ticket=run.model.BeginAssembly(Grip,Station,out why);
    Assert.That(ticket,Is.Not.Null,why);
    Assert.That(ticket.weaponId,Is.EqualTo(Pistol));Assert.That(ticket.resumed,Is.False);
-   Assert.That(ticket.inputs.ToDictionary(s=>s.itemId,s=>s.quantity),Is.EquivalentTo(new Dictionary<string,int>{{"droid_servo_damaged",1},{"scrap_alloy",2},{"nanite_residue",5}}));
+   Assert.That(ticket.inputs.ToDictionary(s=>s.itemId,s=>s.quantity),Is.EquivalentTo(new Dictionary<string,int>{{"scavenger_pistol_broken",1},{"droid_servo_damaged",1},{"scrap_alloy",2},{"nanite_residue",2}}));
    // out of the pack: nothing to sell, store or use in another craft; the spare alloy stays
    Assert.That(run.pack.Quantity("droid_servo_damaged"),Is.Zero);Assert.That(run.pack.Quantity("nanite_residue"),Is.Zero);Assert.That(run.pack.Quantity("scrap_alloy"),Is.EqualTo(1));
    Assert.That(run.pack.Quantity("field_toolkit"),Is.EqualTo(1),"tools are not reserved");
@@ -108,7 +109,7 @@ namespace AthenHill.Tests
   [Test] public void ReservationTakesTheLockerAfterThePack()
   {
    var run=new Run();var stash=new StashModel();run.model.Reserve=stash;run.model.ReserveOpen=()=>true;
-   Give(run.pack,("droid_servo_damaged",1),("scrap_alloy",1),("nanite_residue",5));
+   Give(run.pack,("scavenger_pistol_broken",1),("droid_servo_damaged",1),("scrap_alloy",1),("nanite_residue",2));
    Give(run.pack,("scrap_alloy",1));Assert.That(stash.Store(run.pack,"scrap_alloy",1,out var r),r);
    Assert.That(run.model.BeginAssembly(Grip,Station,out r),Is.Not.Null,r);
    Assert.That(run.pack.Quantity("scrap_alloy"),Is.Zero);Assert.That(stash.Quantity("scrap_alloy"),Is.Zero);
@@ -176,7 +177,8 @@ namespace AthenHill.Tests
    Assert.That(run.model.BeginAssembly(Grip,Station,out var why),Is.Not.Null,why);
    Assert.That(run.model.AbandonAssembly(new[]{"scrap_alloy","nanite_residue","nanite_residue","not_an_input"},out why),why);
    Assert.That(run.model.OpenTicket,Is.Null);Assert.That(run.model.OnBench(Pistol),Is.False);
-   Assert.That(run.pack.Quantity("droid_servo_damaged"),Is.EqualTo(1));Assert.That(run.pack.Quantity("scrap_alloy"),Is.EqualTo(1));Assert.That(run.pack.Quantity("nanite_residue"),Is.EqualTo(3));
+   Assert.That(run.pack.Quantity("droid_servo_damaged"),Is.EqualTo(1));Assert.That(run.pack.Quantity("scrap_alloy"),Is.EqualTo(1));Assert.That(run.pack.Quantity("nanite_residue"),Is.Zero);
+   Assert.That(run.pack.Quantity("scavenger_pistol_broken"),Is.EqualTo(1));
    Assert.That(run.model.CraftCount(Grip),Is.Zero);Assert.That(run.model.HandMade(Grip),Is.False);
    Assert.That(run.model.AbandonAssembly(null,out why),Is.False);Assert.That(why,Is.EqualTo("no_job"));
   }
@@ -204,7 +206,7 @@ namespace AthenHill.Tests
    copy.model.Restore(JsonUtility.FromJson<CraftingState>(json));
    var t=copy.model.OpenTicket;
    Assert.That(t,Is.Not.Null);Assert.That(t.resumed);Assert.That(t.recipeId,Is.EqualTo(Grip));Assert.That(t.weaponId,Is.EqualTo(Pistol));Assert.That(t.stationId,Is.EqualTo(Station));
-   Assert.That(t.inputs.Sum(s=>s.quantity),Is.EqualTo(8));
+   Assert.That(t.inputs.Sum(s=>s.quantity),Is.EqualTo(6));Assert.That(t.waiting,Is.Empty,"everything was in the pack: nothing waits");
    Assert.That(copy.model.AssemblyStageLabel,Is.EqualTo("Process the parts"));Assert.That(copy.model.OnBench(Pistol));
    // the whole save file carries the bench system's blob additively
    var data=new WardSaveData{version=WardSaveData.CurrentVersion,crafting=run.model.Capture(),benchJob="{\"steps\":3}"};

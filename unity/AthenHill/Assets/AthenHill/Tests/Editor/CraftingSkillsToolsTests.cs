@@ -15,7 +15,7 @@ namespace AthenHill.Tests
   static CharacterCatalog Chars()=>Resources.Load<CharacterCatalog>("CharacterCatalog");
   static NpcDefinition Npc(string name)=>AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/AthenHill/Data/"+name+".asset");
   static void Give(ShopModel pack,params (string id,int n)[] items)=>Assert.That(pack.TryApply(items.Select(x=>new KeyValuePair<string,int>(x.id,x.n)),0,out var r),Is.True,r);
-  static void GiveGripParts(ShopModel pack)=>Give(pack,("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",5));
+  static void GiveGripParts(ShopModel pack)=>Give(pack,("scavenger_pistol_broken",1),("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",2));   // 23 Nov 2026 recipe
   static (ShopModel pack,CraftingModel model,CharacterModel character) Run(CraftingCatalog data=null,bool toolkit=true)
   {
    var pack=new ShopModel(City().items);
@@ -52,7 +52,7 @@ namespace AthenHill.Tests
   [Test] public void NoGripWithoutTheToolkitAndTheBenchSaysWhy()
   {
    var (pack,model,_)=Run(toolkit:false);
-   model.Identify(Topic);GiveGripParts(pack);
+   model.OrderStarted("order_steady_hands");GiveGripParts(pack);
    Assert.That(model.CanCraft(Grip,Station,out var reason),Is.False);Assert.That(reason,Is.EqualTo("missing_tool"));
    Assert.That(model.TryCraft(Grip,Station,out reason),Is.False);Assert.That(pack.Quantity("droid_servo_damaged"),Is.EqualTo(1),"nothing used");
    var text=CraftingText.Reason(reason,model,model.Recipe(Grip));
@@ -71,7 +71,7 @@ namespace AthenHill.Tests
     var grip=data.recipes.Single(r=>r.id==Grip);grip.requiredTools=new[]{"tool:vise"};
     var other=new CraftStation{id="station_plain",name="Plain bench",tools=new string[0]};
     data.stations=data.stations.Concat(new[]{other}).ToArray();grip.stationId="";
-    var (pack,model,_)=Run(data,toolkit:false);model.Identify(Topic);GiveGripParts(pack);
+    var (pack,model,_)=Run(data,toolkit:false);model.OrderStarted("order_steady_hands");GiveGripParts(pack);
     Assert.That(model.CanCraft(Grip,Station,out var reason),reason,"the Salvage workbench has the vise");
     Assert.That(model.ToolState("tool:vise",Station),Is.EqualTo("bench"));Assert.That(CraftingText.ToolLine(model,"tool:vise",Station),Does.Contain("at this bench"));
     Assert.That(model.CanCraft(Grip,"station_plain",out reason),Is.False);Assert.That(reason,Is.EqualTo("missing_tool"));
@@ -80,7 +80,7 @@ namespace AthenHill.Tests
     // a tool tag also matches a carried item; the station-less call (fitting from the pack) still works
     grip.requiredTools=new[]{"tool:screwdriver"};
     Assert.That(model.CanCraft(Grip,Station,out reason),Is.False,"the bench has no screwdriver; it is carried");
-    Give(pack,("field_toolkit",1),("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",5));
+    Give(pack,("field_toolkit",1),("scavenger_pistol_broken",1),("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",2));
     Assert.That(model.CanCraft(Grip,Station,out reason),reason);
     grip.requiredTools=new[]{"field_toolkit"};Assert.That(model.CanCraft(Grip,Station,out reason),reason,"item id entry");
     Give(pack,("field_toolkit",-1));Assert.That(model.CanCraft(Grip,Station,out reason),Is.False);
@@ -91,7 +91,7 @@ namespace AthenHill.Tests
   [Test] public void CraftingGrantsXpAndAnEarnedSkillUseGainThatIsCappedAndDiminishing()
   {
    var (pack,model,character)=Run();
-   var recipe=model.Recipe(Grip);model.Identify(Topic);
+   var recipe=model.Recipe(Grip);model.OrderStarted("order_steady_hands");
    int skill0=character.TrainedSkill("engineering");
    GiveGripParts(pack);
    Assert.That(model.TryCraft(Grip,Station,out var reason),reason);
@@ -119,7 +119,7 @@ namespace AthenHill.Tests
    try
    {
     var recipe=data.recipes.Single(r=>r.id==Grip);recipe.skillUse=50;data.useGainCap=1.5f;
-    var (pack,model,character)=Run(data);model.Identify(Topic);
+    var (pack,model,character)=Run(data);model.OrderStarted("order_steady_hands");
     Assert.That(model.UseGain(recipe,0),Is.EqualTo(1.5f),"the cap, however high the recipe's number");
     float p0=character.SkillUseProgress("engineering");int s0=character.TrainedSkill("engineering");
     // a failed craft grants nothing
@@ -189,12 +189,15 @@ namespace AthenHill.Tests
    var (pack,model,_)=Run(toolkit:false);var flags=new HashSet<string>();
    var orders=new FieldOrderProgress(AssetDatabase.LoadAssetAtPath<FieldOrderSet>("Assets/AthenHill/Data/Crafting/WardFieldOrders.asset"));
    Assert.That(orders.Begin().id,Is.EqualTo("order_steady_hands"));
-   GiveGripParts(pack);model.Identify(Topic);
-   Assert.That(orders.Stage(model,pack),Is.EqualTo(OrderStage.Gather),"all parts, but no screwdriver yet");
-   // Brann hands over the toolkit when the player talks to him (the same talk is the report)
-   Assert.That(model.Gift(GiftTopic,flags.Contains,out _)?.id,Is.EqualTo("field_toolkit"));
+   // 23 Nov 2026 (opening pacing): the order starts with the visit to Brann (he strips the broken pistol)
+   model.OrderStarted("order_steady_hands");
    Assert.That(orders.Stage(model,pack),Is.EqualTo(OrderStage.Report));
-   Assert.That(orders.NoteReport("npc_brann"));Assert.That(orders.Stage(model,pack),Is.EqualTo(OrderStage.Fabricate));
+   Assert.That(orders.NoteReport("npc_brann"));
+   GiveGripParts(pack);
+   Assert.That(orders.Stage(model,pack),Is.EqualTo(OrderStage.Gather),"all parts, but no screwdriver yet");
+   // Brann hands over the toolkit when the player talks to him
+   Assert.That(model.Gift(GiftTopic,flags.Contains,out _)?.id,Is.EqualTo("field_toolkit"));
+   Assert.That(orders.Stage(model,pack),Is.EqualTo(OrderStage.Fabricate));
    Assert.That(model.TryCraft(Grip,Station,out var reason),reason);Assert.That(orders.Stage(model,pack),Is.EqualTo(OrderStage.Fit));
   }
 

@@ -12,6 +12,9 @@ namespace AthenHill
   public string recipeId,stationId,weaponId;
   /// Reserved from the pack (and locker), not yet consumed.
   public ItemStack[] inputs;
+  /// Bench stages (CraftIngredient.stage) whose inputs are not reserved yet: the job waits for them at that stage
+  /// (opening pacing phase 2, 23 Nov 2026). Never null for a ticket the crafting model made.
+  public string[] waiting=Array.Empty<string>();
   /// True when an unfinished job was reopened.
   public bool resumed;
  }
@@ -69,6 +72,17 @@ namespace AthenHill
   }
   /// Unfinished job, also after loading a save.
   public AssemblyTicket OpenTicket=>Model?.OpenTicket;
+  /// The open job's inputs not on the bench yet (CraftingModel.AssemblyWaitingFor).
+  public System.Collections.Generic.IReadOnlyList<CraftIngredient> AssemblyWaitingFor=>Model!=null?Model.AssemblyWaitingFor:Array.Empty<CraftIngredient>();
+  /// Reserves the open job's waiting inputs (pack first, then the locker) for the stages due says (null = all).
+  public bool TopUpAssembly(out string reason,Func<string,bool> due=null)
+  {
+   if(Model==null){reason="no_model";return false;}
+   int before=Model.AssemblyWaitingFor.Count;
+   bool ok=Model.TopUpAssembly(out reason,due);
+   if(Model.AssemblyWaitingFor.Count!=before)RaiseAssemblyChanged();
+   return ok;
+  }
   /// Opaque JSON of the bench job; saved as WardSaveData.benchJob.
   public string AssemblyBlob {get{return Model?.AssemblyBlob;}set{if(Model==null||Model.AssemblyBlob==value)return;Model.AssemblyBlob=value;RaiseAssemblyChanged();}}
   /// For the journal and Field Notes line.

@@ -15,6 +15,8 @@ namespace AthenHill
         NpcAgent speaker; BarkCaptionView caption; DialogueNode node = new DialogueNode();
         AssemblyAudioTable.Line active; float left; bool shown;
         readonly Queue<string> waiting = new Queue<string>();
+        /// Caption-only lines (no voice take), shown after the bench's own queued lines: Brann's first-build help (23 Nov 2026).
+        readonly Queue<AssemblyAudioTable.Line> captions = new Queue<AssemblyAudioTable.Line>();
         /// Triggers asked for, newest last (also those without a line), and lines actually spoken.
         public readonly List<string> Log = new List<string>(), Spoken = new List<string>();
         public readonly HashSet<string> Asked = new HashSet<string>();
@@ -22,7 +24,16 @@ namespace AthenHill
         public string LineId => active?.id;
         public bool Speaking => active != null;
         /// Brann is speaking or has a line of the bench's queued (21 Nov, for the tutor: it speaks only when this is false).
-        public bool Busy => active != null || waiting.Count > 0;
+        public bool Busy => active != null || waiting.Count > 0 || captions.Count > 0;
+        /// A line with no voice take: Brann's caption for as long as it takes to read. Shown now when he is silent, else queued
+        /// (at most four waiting). Asked records "caption:<id>".
+        public void SayCaption(string id, string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            Asked.Add("caption:" + id); Log.Add("caption:" + id); if (Log.Count > 48) Log.RemoveAt(0);
+            var line = new AssemblyAudioTable.Line { id = "caption_" + id, trigger = "caption:" + id, text = text };
+            if (active == null && waiting.Count == 0) Start(line); else if (captions.Count < 4) captions.Enqueue(line);
+        }
         /// Speaks a line from another table (the tutor's) when Brann is silent and nothing of the bench's is queued; the bench's own
         /// fault and stage lines always win. False when busy or no line.
         public bool SayLine(AssemblyAudioTable.Line line)
@@ -69,7 +80,12 @@ namespace AthenHill
 
         public void Tick(float dt)
         {
-            if (active == null) { if (waiting.Count > 0) { var next = bench.audioTable ? bench.audioTable.FindLine(waiting.Dequeue()) : null; if (next != null) Start(next); } return; }
+            if (active == null)
+            {
+                if (waiting.Count > 0) { var next = bench.audioTable ? bench.audioTable.FindLine(waiting.Dequeue()) : null; if (next != null) Start(next); }
+                else if (captions.Count > 0) Start(captions.Dequeue());
+                return;
+            }
             left -= dt;
             if (left <= 0) { Stop(false); return; }
             if (!Application.isPlaying) return;
@@ -86,7 +102,7 @@ namespace AthenHill
 
         public void Stop(bool clearQueue = true)
         {
-            if (clearQueue) waiting.Clear();
+            if (clearQueue) { waiting.Clear(); captions.Clear(); }
             if (active == null) return;
             if (speaker) { speaker.barking = false; if (Application.isPlaying && active.clip) speaker.StopSpeaking(); }
             if (shown) caption?.Hide();

@@ -23,12 +23,15 @@ namespace AthenHill.Tests
         [TearDown] public void TearDown() { session.Close(false); Object.DestroyImmediate(go); AssemblyCraftLink.ForgetDetached(); }
 
         void Reach(string action) => Assert.That(bot.PlayUntil(action), Is.True, bot.Error);
+        /// The salvage checks look at s0 (roll open, salvage where it is found); since 23 Nov the servo, sheets and vial come
+        /// onto the bench at s2, so they are shown here as they are when they come.
+        void ReachWithSalvage(string action) { Reach(action); bench.SetWaiting(null); }
         static readonly string[] Salvage = { "materials.sheet_a", "materials.sheet_b", "materials.vial", "servo.case_body" };
 
         // ---- "The alloy scraps on the bench build get hidden under anything thicker than them. the tool roll, the tray."
         [Test] public void TheOpenRollCoversNoneOfTheSalvage()
         {
-            Reach("s0.salvage:servo");
+            ReachWithSalvage("s0.card_before:pulses");
             Assert.That(bench.Param("tools.roll_unroll").Value, Is.EqualTo(1).Within(.01f));
             foreach (var id in Salvage) Assert.That(bench.Support.Covered(bench.Part(id)), Is.LessThan(.1f), id + " is under something");
             foreach (var id in new[] { "materials.sheet_a", "materials.sheet_b", "materials.vial" })
@@ -37,7 +40,8 @@ namespace AthenHill.Tests
 
         [Test] public void BothSheetsShowInTheTray()
         {
-            Reach("s0.card_before:pulses");
+            // opening pacing (23 Nov 2026): the tray is laid out at the start of "Open the servo" (s2), when the parts come
+            Reach("s2.swap:open");
             Assert.That(bench.Part("materials.sheet_b").place, Is.EqualTo("fixtures.tray/seat_alloy#b"));
             Assert.That(bench.Support.Covered(bench.Part("materials.sheet_b")), Is.LessThan(.05f), "the second sheet is under the tray's floor");
             Assert.That(bench.Support.Covered(bench.Part("materials.sheet_a")), Is.LessThan(.6f), "the first sheet is under the second");   // a staggered pile: about half of it shows
@@ -47,7 +51,7 @@ namespace AthenHill.Tests
 
         [Test] public void AThinSheetPutDownOnAnythingStaysInSight([ValueSource(nameof(On))] string on, [Values(-.6f, 0f, .6f)] float along)
         {
-            Reach("s0.salvage:servo");
+            ReachWithSalvage("s0.card_before:pulses");
             var sheet = bench.Part("materials.sheet_a"); var under = bench.Part(on);
             var at = under.transform.TransformPoint(under.localBounds.center + Vector3.right * (under.localBounds.extents.x * along));
             if (on == "tools.roll") at = bench.Part("tools.punch").transform.position + bench.surface.right * (along * .3f + .15f);
@@ -59,7 +63,7 @@ namespace AthenHill.Tests
 
         [Test] public void LooseScrapComesOutFromUnderWhatCoversIt()
         {
-            Reach("s0.salvage:servo");
+            ReachWithSalvage("s0.card_before:pulses");
             var sheet = bench.Part("materials.sheet_a");
             var buried = bench.surface.TransformPoint(new Vector3(.75f, -.0105f, .3f));
             bench.Drop(sheet, new Pose(buried, sheet.transform.rotation));
@@ -138,7 +142,7 @@ namespace AthenHill.Tests
 
         [Test] public void NothingIsLeftUnderTheScreen()
         {
-            Reach("s0.salvage:servo");
+            ReachWithSalvage("s0.card_before:pulses");
             var sheet = bench.Part("materials.sheet_a");
             sheet.transform.position = bench.surface.TransformPoint(new Vector3(.3f, .08f, -.2f));
             bench.Support.Rest(sheet);
@@ -148,7 +152,7 @@ namespace AthenHill.Tests
 
         [Test] public void PuttingDownTakesNoNoticeableTime()
         {
-            Reach("s0.salvage:servo");
+            ReachWithSalvage("s0.card_before:pulses");
             var sheet = bench.Part("materials.sheet_a"); var clock = System.Diagnostics.Stopwatch.StartNew();
             for (int i = 0; i < 10; i++) { bench.Support.Rest(sheet); bench.Support.Uncover(); }
             TestContext.WriteLine($"rest + uncover: {clock.Elapsed.TotalMilliseconds / 10:0.0} ms");

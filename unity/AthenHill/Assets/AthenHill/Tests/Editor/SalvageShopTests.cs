@@ -17,6 +17,7 @@ namespace AthenHill.Tests
    public bool primer,pistol,reported;public string order;public OrderStage stage;public readonly HashSet<string> flags=new HashSet<string>();
    public bool PrimerComplete=>primer;public bool HasPistol=>pistol;public string CurrentOrderId=>order;public OrderStage Stage=>stage;
    public bool CurrentReported=>reported;public bool HasFlag(string id)=>flags.Contains(id);
+   public readonly HashSet<string> items=new HashSet<string>();public bool HasItem(string id)=>items.Contains(id);
   }
   static NpcDefinition Brann()=>AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/AthenHill/Data/npc_brann.asset");
   static FieldOrderSet Orders()=>AssetDatabase.LoadAssetAtPath<FieldOrderSet>("Assets/AthenHill/Data/Crafting/WardFieldOrders.asset");
@@ -45,7 +46,9 @@ namespace AthenHill.Tests
    Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("report_early"));
    s.stage=OrderStage.Report;Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("report_ready"));
    s.reported=true;s.stage=OrderStage.Gather;Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("steady_gather"));
-   s.stage=OrderStage.Fabricate;Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("steady_bench"));
+   // 23 Nov 2026: before the job is opened and with no servo yet, Brann sends the player to strip the pistol
+   s.stage=OrderStage.Fabricate;Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("steady_strip"));
+   s.items.Add("droid_servo_damaged");Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("steady_bench"));s.items.Clear();
    s.stage=OrderStage.Fit;Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("steady_fit"));
    s.stage=OrderStage.TestFire;Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("steady_test"));
    s.order="order_keep_charge";s.reported=false;s.stage=OrderStage.Gather;Assert.That(DialogueFlow.StartNode(d,s),Is.EqualTo("orders"));
@@ -84,7 +87,7 @@ namespace AthenHill.Tests
    Assert.That(b.CurrentReported);Assert.That(b.Reported("order_steady_hands"));
    var old=new FieldOrderProgress(set);old.Restore(JsonUtility.FromJson<FieldOrderState>("{\"index\":0,\"testFired\":[]}"));
    Assert.That(old.CurrentReported,Is.False);
-   Assert.That(set.orders.Where(o=>!string.IsNullOrEmpty(o.reportTo)).Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands","order_nothing_off_the_shelf","order_kit_helmet","order_long_arm"}),"the grip, the vest (to Torr), the Warden helm and the rifle orders ask for the visit");
+   Assert.That(set.orders.Where(o=>!string.IsNullOrEmpty(o.reportTo)).Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands","order_kit_helmet","order_nothing_off_the_shelf","order_long_arm"}),"the grip, the Warden helm, the vest (to Torr) and the rifle orders ask for the visit (23 Nov 2026 order)");
    Assert.That(set.orders[0].reportTo,Is.EqualTo("npc_brann"));Assert.That(set.orders[0].reportGuidance,Is.EqualTo("dealer"));
    Assert.That(set.fabricateFormat,Does.Contain("Brann"));Assert.That(set.fitFormat,Does.Contain("Brann"));
    foreach(var o in set.orders)foreach(var line in new[]{o.startLine,o.completeLine,o.brief})Assert.That(line??"",Does.Not.Contain("fabricator"),o.id);
@@ -147,7 +150,7 @@ namespace AthenHill.Tests
     Assert.That(orders.guidanceTargets.Single(t=>t.key=="dealer").point,Is.EqualTo(brann.transform));
     Assert.That(orders.guidanceTargets.Single(t=>t.key=="fabricator").point,Is.EqualTo(station.transform));
     Assert.That(Vector3.Distance(station.transform.position,brann.transform.position),Is.GreaterThan(session.interactionRange+station.GetComponent<WorldInteractable>().range));
-    Assert.That(All<BermsTutorial>().Single().lineComplete,Does.Contain("back to me at the post"),"the radio sends the player to Ossa; Ossa sends them to Brann");
+    Assert.That(All<BermsTutorial>().Single().lineComplete,Does.Contain("Brann at Salvage"),"23 Nov 2026: the radio sends the player to Brann with the scavenger's pistol");
     var room=All<InteriorLighting>().Single(x=>x.name=="Salvage shop interior");   // Field Supply has its own (5 Oct 2026)
     Assert.That(room.lamps.Length,Is.GreaterThan(0));
     foreach(var l in room.lamps)Assert.That((uint)l.renderingLayerMask,Is.EqualTo(room.interiorLayer),l.name+" lights the interior layer only");

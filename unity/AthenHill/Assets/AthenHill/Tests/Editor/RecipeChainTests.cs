@@ -36,22 +36,22 @@ namespace AthenHill.Tests
   [Test] public void CapacitorCellChainFromRawSalvage()
   {
    var (pack,model)=Model();
-   // Starting pack already holds one scrap coil (the conductor line prefers it over filament).
-   Give(pack,("copper_filament",2),("micro_capacitor",2),("nanite_residue",3),("scrap_alloy",2));
-   Craft(model,"recipe_wound_coil");Assert.That(pack.Quantity("scrap_coil"),Is.Zero);Assert.That(pack.Quantity("copper_filament"),Is.Zero);
-   Craft(model,"recipe_charge_cell_core");Craft(model,"recipe_cell_salvaged_capacitor");
-   foreach(var id in new[]{"copper_filament","micro_capacitor","nanite_residue","scrap_alloy","wound_coil","charge_cell_core"})Assert.That(pack.Quantity(id),Is.Zero,id);
+   // 23 Nov 2026 (opening pacing): one craft, two capacitors and two measures of scrap alloy (was coil, core, cell)
+   Give(pack,("micro_capacitor",2),("scrap_alloy",2));
+   Craft(model,"recipe_cell_salvaged_capacitor");
+   foreach(var id in new[]{"micro_capacitor","scrap_alloy"})Assert.That(pack.Quantity(id),Is.Zero,id);
    Assert.That(model.TryFit("cell_salvaged_capacitor",out var r),r);
    Assert.That(model.Loadout.Stats.nanoMax,Is.EqualTo(135));
-   Assert.That(model.CraftCount("recipe_wound_coil"),Is.EqualTo(1));Assert.That(model.Crafts,Is.EqualTo(3));
+   Assert.That(model.Crafts,Is.EqualTo(1));
   }
 
   [Test] public void BoredBarrelChainFromRawSalvage()
   {
    var (pack,model)=Model();
-   Give(pack,("scrap_alloy",6),("nanite_residue",4),("copper_filament",2));
-   Craft(model,"recipe_alloy_plate",2);Craft(model,"recipe_wound_coil");Craft(model,"recipe_barrel_bored_alloy");
-   foreach(var id in new[]{"scrap_alloy","nanite_residue","copper_filament","scrap_coil","alloy_plate","wound_coil"})Assert.That(pack.Quantity(id),Is.Zero,id);
+   // 23 Nov 2026 (opening pacing): one refined plate and two measures of scrap alloy (was two plates and a coil)
+   Give(pack,("scrap_alloy",5),("nanite_residue",2));
+   Craft(model,"recipe_alloy_plate");Craft(model,"recipe_barrel_bored_alloy");
+   foreach(var id in new[]{"scrap_alloy","nanite_residue","alloy_plate"})Assert.That(pack.Quantity(id),Is.Zero,id);
    Assert.That(model.TryFit("barrel_bored_alloy",out var r),r);
    Assert.That(model.Loadout.Stats.damage,Is.EqualTo(40.8f).Within(1e-4));Assert.That(model.Loadout.Stats.range,Is.EqualTo(36));   // 2 Oct 2026: 30 m pistol + 6 m bored barrel
   }
@@ -91,10 +91,10 @@ namespace AthenHill.Tests
   {
    var pack=new ShopModel(City().items);var model=new CraftingModel(Data(),City().items,pack,()=>true);
    Assert.That(model.KnownRecipes,Is.EquivalentTo(new[]{"recipe_field_rifle","recipe_rifle_precision_barrel"}));
-   // 20 Nov 2026: the grip is taught by Ossa's identification, no longer by picking the servo up
+   // 23 Nov 2026 (opening pacing): Steady Hands' start teaches the grip (Brann names the part); the servo teaches nothing
    Assert.That(model.Acquire("droid_servo_damaged"),Is.Empty);
-   Assert.That(model.Identify("npc_ossa:servo_look").Select(r=>r.id),Is.EqualTo(new[]{"recipe_grip_stabilised_pistol"}));
-   Assert.That(model.Identify("npc_ossa:servo_look"),Is.Empty);
+   Assert.That(model.OrderStarted("order_steady_hands").Select(r=>r.id),Is.EqualTo(new[]{"recipe_grip_stabilised_pistol"}));
+   Assert.That(model.OrderStarted("order_steady_hands"),Is.Empty);
    Assert.That(model.Acquire("micro_capacitor").Select(r=>r.id),Is.EqualTo(new[]{"recipe_charge_cell_core"}));
    Assert.That(model.OrderStarted("order_keep_charge").Select(r=>r.id),Is.EquivalentTo(new[]{"recipe_wound_coil","recipe_cell_salvaged_capacitor"}));
    Assert.That(model.OrderStarted("order_bore_true").Select(r=>r.id),Is.EquivalentTo(new[]{"recipe_alloy_plate","recipe_barrel_bored_alloy"}));

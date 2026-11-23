@@ -86,6 +86,8 @@ namespace AthenHill
    }
   }
   public bool InBerms=>transform.position.x<cityEdgeX;
+  /// Shot cone multiplier from outside combat (PackDrop: the pack set down makes the colonist steadier). 1 = unchanged.
+  public float SteadyScale {get;set;}=1;
   public int ShotsFired {get;private set;}
   public int Hits {get;private set;}
   public int Downs {get;private set;}
@@ -562,7 +564,7 @@ namespace AthenHill
    float range=stats.range;
    // Cone: weapon spread narrowed by effective accuracy (weapon + character + skill), halved while aiming, widened on the move.
    bool moving=motor&&motor.Speed>WeaponBallistics.MovingSpeed;
-   float cone=WeaponBallistics.Cone(stats.spread,stats.accuracy,Aiming,moving)*(condition!=null?WeaponCondition.SpreadScale(condition,Loadout.Durability):1);
+   float cone=WeaponBallistics.Cone(stats.spread,stats.accuracy,Aiming,moving)*(condition!=null?WeaponCondition.SpreadScale(condition,Loadout.Durability):1)*Mathf.Clamp(SteadyScale,.1f,2f);
    // Rapid fire (20 Nov 2026): the heat left by earlier shots widens this one; the first shot of a string has the base cone.
    float since=Time.time-heatShot;LastHeatScale=WeaponFeel.ScatterScale(WeaponFeel.Decay(heat,since));cone*=LastHeatScale;
    heat=WeaponFeel.HeatAfterShot(heat,since,stats.scatterGrowth);heatShot=Time.time;

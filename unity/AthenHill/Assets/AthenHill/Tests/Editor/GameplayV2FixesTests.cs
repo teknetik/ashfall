@@ -38,9 +38,10 @@ namespace AthenHill.Tests
   /// All three Mark I mods fabricated and fitted (the QA repro state).
   static void FitMarkOne(Rig rig)
   {
-   Give(rig.pack,("droid_servo_damaged",1),("scrap_alloy",12),("nanite_residue",14),("copper_filament",6),("micro_capacitor",2));
-   Craft(rig.model,"recipe_grip_stabilised_pistol");Craft(rig.model,"recipe_wound_coil",2);Craft(rig.model,"recipe_charge_cell_core");
-   Craft(rig.model,"recipe_cell_salvaged_capacitor");Craft(rig.model,"recipe_alloy_plate",2);Craft(rig.model,"recipe_barrel_bored_alloy");
+   // 23 Nov 2026 (opening pacing) recipes: grip from the broken pistol, one-craft cell, one-plate barrel
+   Give(rig.pack,("scavenger_pistol_broken",1),("droid_servo_damaged",1),("scrap_alloy",12),("nanite_residue",14),("copper_filament",6),("micro_capacitor",2));
+   Craft(rig.model,"recipe_grip_stabilised_pistol");
+   Craft(rig.model,"recipe_cell_salvaged_capacitor");Craft(rig.model,"recipe_alloy_plate");Craft(rig.model,"recipe_barrel_bored_alloy");
    foreach(var mod in new[]{"grip_stabilised_pistol","cell_salvaged_capacitor","barrel_bored_alloy"})Assert.That(rig.model.TryFit(mod,out var r),r);
   }
 

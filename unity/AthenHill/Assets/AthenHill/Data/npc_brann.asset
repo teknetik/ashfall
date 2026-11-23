@@ -30,6 +30,8 @@ MonoBehaviour:
     requires: order:order_steady_hands, !reported
   - node: steady_gather
     requires: order:order_steady_hands, stage:Gather
+  - node: steady_strip
+    requires: 'order:order_steady_hands, stage:Fabricate, !bench, !carry:droid_servo_damaged'
   - node: steady_bench_open
     requires: order:order_steady_hands, bench
   - node: steady_bench
@@ -67,6 +69,23 @@ MonoBehaviour:
   - node: orders
     requires: primer, !freeplay
   nodes:
+  - id: steady_strip
+    title: Steady Hands
+    text: 'Bench is at the back. Lay the job out and strip that pistol down to the frame; the grip housing comes off clean. Then we''ll need the servo.'
+    voice: {fileID: 0}
+    choices:
+    - id: fabricator_630
+      label: Use the bench.
+      next: 
+      action: fabricator
+      requires: pistol
+      setFlag: 
+    - id: close_93
+      label: Later, Brann.
+      next: 
+      action: close
+      requires: 
+      setFlag: 
   - id: kit_report
     title: Warden kit
     text: Ossa's got you building Warden kit? Good. Let's see the haul. Webbing, liner, rivets. The bench presses scrap alloy into plate, three measures and two of nanites a plate, and rivets the rest into a helm. Same again for bracers, gloves and leg plates. Nobody sells this; you earn every strap.
@@ -263,7 +282,7 @@ MonoBehaviour:
       setFlag: 
   - id: report_ready
     title: Steady Hands
-    text: 'Ossa radioed ahead: said you cleared the depot nest. Let''s see the haul... a worker servo, still twitching. Good. A scrap pistol kicks like a mule; a grip built round that servo takes the kick out of it. The bench is at the back.'
+    text: 'Ossa radioed ahead. Let''s see it... a scavenger''s pistol. Frame''s cracked through, no saving that. But the grip housing''s sound, and the fittings. Build them round a worker servo and your own pistol stops kicking like a mule. I''m out of servos. The worker droids at the old machine depot carry them.'
     voice: {fileID: 8300000, guid: 08709acfaa564f1ebf48af73121be5c0, type: 3}
     choices:
     - id: bench_how_373
@@ -309,7 +328,7 @@ MonoBehaviour:
       setFlag: 
   - id: bench_how
     title: The workbench
-    text: 'Pick the Stabilised Pistol Grip from the schematics and fabricate it: one servo, two measures of scrap alloy, five of tier-one nanites. Then fit it to the pistol at the same bench. Short of alloy or nanites? I sell both, and servos too if you''ve the credits.'
+    text: 'Pick the Stabilised Pistol Grip from the schematics: the broken pistol''s housing, one servo, two measures of scrap alloy and a pinch of tier-one nanites. Build it by hand and fit it to your pistol at the same bench. Short of nanites? I sell them, and servos too if you''ve the credits.'
     voice: {fileID: 8300000, guid: ff73ffdd2acf4ffdb7ba97448d29d32f, type: 3}
     choices:
     - id: fabricator_630
@@ -389,7 +408,7 @@ MonoBehaviour:
       setFlag: 
   - id: steady_gather
     title: Steady Hands
-    text: No servo yet? The worker droids at the depot carry them. Bring one back, with two measures of scrap alloy and some nanites, and the bench is yours.
+    text: 'Still no servo? The worker droids at the depot carry them, south along the service road. One servo, two measures of scrap alloy and a pinch of nanites, and the bench is yours.'
     voice: {fileID: 8300000, guid: e02ee4b42ff14225b38364398bafbb83, type: 3}
     choices:
     - id: shop_722

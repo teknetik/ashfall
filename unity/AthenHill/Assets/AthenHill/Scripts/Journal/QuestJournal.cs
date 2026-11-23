@@ -30,7 +30,7 @@ namespace AthenHill
  [RequireComponent(typeof(GameSession))]
  public class QuestJournal:MonoBehaviour
  {
-  public const string ArrivalId="arrival",PrimerId="primer",HomeId="home",OrderPrefix="order:";
+  public const string ArrivalId="arrival",PrimerId="primer",HomeId="home",OrderPrefix="order:",ErrandPrefix="errand:";
   GameSession session;FieldOrders orders;BermsTutorial tutorial;WardHome home;CraftingSession crafting;
   readonly List<Mission> missions=new List<Mission>();
   readonly HashSet<string> announced=new HashSet<string>();
@@ -54,10 +54,10 @@ namespace AthenHill
    tutorial=orders&&orders.tutorial?orders.tutorial:FindAnyObjectByType<BermsTutorial>();
    home=FindAnyObjectByType<WardHome>();
    session.Changed+=MarkDirty;
-   if(orders)orders.Changed+=MarkDirty;
+   if(orders){orders.Changed+=MarkDirty;orders.ErrandsChanged+=MarkDirty;}
    if(tutorial)tutorial.Changed+=MarkDirty;
   }
-  void OnDestroy(){if(!bound)return;if(session)session.Changed-=MarkDirty;if(orders)orders.Changed-=MarkDirty;if(tutorial)tutorial.Changed-=MarkDirty;}
+  void OnDestroy(){if(!bound)return;if(session)session.Changed-=MarkDirty;if(orders){orders.Changed-=MarkDirty;orders.ErrandsChanged-=MarkDirty;}if(tutorial)tutorial.Changed-=MarkDirty;}
   void MarkDirty()=>dirty=true;
   float nextRefresh;
   // Targets move (the nearest colonist, a droid leader, its wreck): rebuild on every change and at least once a second.
@@ -91,7 +91,7 @@ namespace AthenHill
    Bind();
    if(!dirty)return;
    dirty=false;missions.Clear();
-   Arrival();Primer();Orders();Home();
+   Arrival();Primer();Orders();Errands();Home();
    // the tracked mission: kept while active; otherwise the most pressing active one
    var current=Find(tracked);
    if(current==null||!current.Active||!chosen)
@@ -166,6 +166,29 @@ namespace AthenHill
    missions.Add(m);
   }
 
+  /// 23 Nov 2026 (opening pacing): side errands that have opened, alongside Ossa's chain (done ones stay listed).
+  void Errands()
+  {
+   if(!orders||!orders.Ready||crafting==null||crafting.Model==null)return;
+   var progress=orders.Progress;var model=crafting.Model;
+   foreach(var e in progress.AllErrands)
+   {
+    var stage=progress.ErrandStage(e);if(stage==OrderStage.NotStarted)continue;
+    bool done=stage==OrderStage.FreePlay;
+    string item=CraftingText.ItemName(model,e.targetItemId);
+    string from=string.IsNullOrEmpty(e.pickupFrom)?null:Npc(e.pickupFrom)?.definition.displayName??"the trader";
+    string to=Npc(e.reportTo)?.definition.displayName??"the colonist";
+    var m=new Mission{id=ErrandPrefix+e.id,title=e.title,giver=from??e.speaker,area="Ward · side errand",
+     summary=FieldOrderProgress.Fill(string.IsNullOrEmpty(e.pickupBrief)?e.brief??"":e.pickupBrief,("item",item)).Trim(),
+     status=done?MissionStatus.Complete:MissionStatus.Active,objective=done?null:progress.ErrandObjective(e,model),reward=Reward(e,model)};
+    if(from!=null)Step(m,$"Collect the {item} from {from}",done||stage==OrderStage.Deliver);
+    Step(m,$"Deliver it to {to}",done);
+    MarkCurrent(m);
+    if(m.Active){m.target=orders.GuidancePoint(progress.ErrandGuidanceKey(e),out var label);m.targetLabel=label;}
+    missions.Add(m);
+   }
+  }
+
   void Orders()
   {
    if(!orders||!orders.Ready||!orders.Progress.Started||crafting==null||crafting.Model==null)return;
@@ -186,6 +209,13 @@ namespace AthenHill
     switch(o.goal)
     {
      case FieldOrderGoal.CollectItem:Step(m,$"Recover the {item}",done);break;
+     case FieldOrderGoal.Deliver:
+     {
+      // 23 Nov 2026 (opening pacing): collect from one colonist, hand over to another
+      if(!string.IsNullOrEmpty(o.pickupFrom))Step(m,$"Collect the {item} from {(Npc(o.pickupFrom)?.definition.displayName??"the trader")}",done||progress.PickedUp(o.id));
+      Step(m,$"Deliver it to {(Npc(o.reportTo)?.definition.displayName??"the Warden")}",done);
+      break;
+     }
      case FieldOrderGoal.CraftFromGroup:Step(m,"Fabricate one of the schematics Ossa named",done);break;
      case FieldOrderGoal.ProveItem:
      {
@@ -205,9 +235,12 @@ namespace AthenHill
       int at=done?99:stage switch{OrderStage.Gather=>0,OrderStage.Identify=>1,OrderStage.Report=>2,OrderStage.Fabricate=>3,OrderStage.Fit=>4,OrderStage.TestFire=>5,_=>0};
       if(!identify&&at>0&&at<99)at=stage==OrderStage.Identify?1:at-1;
       int b=identify?1:0;
-      Step(m,"Gather the parts",at>0);
+      // 23 Nov 2026 (opening pacing): a report-first order opens with the visit (Brann strips the broken pistol), then the gathering
+      bool first=report&&o.reportFirst;
+      if(first)Step(m,$"Take it to {reportName}",done||progress.Reported(o.id));
+      Step(m,"Gather the parts",first?done||at>1+b:at>0);
       if(identify)Step(m,"Show the salvage to Warden Ossa",done||at>1||model.Knows(recipe.id));
-      if(report)Step(m,$"Take them to {reportName}",at>1+b);
+      if(report&&!first)Step(m,$"Take them to {reportName}",at>1+b);
       // 20 Nov 2026 (Steady Hands bench): a part made by hand is built and fitted in one bench visit, so one step replaces
       // Fabricate and Fit; its progress is the bench's current stage. A part already made on the timer keeps the Fit step.
       bool bench=recipe!=null&&o.goal==FieldOrderGoal.FitMod&&model.HasAssembly(recipe.id)&&(done?model.HandMade(recipe.id):stage!=OrderStage.Fit&&(model.NeedsHandMade(recipe.id)||model.OnBenchRecipe(recipe.id)||stage==OrderStage.TestFire&&model.HandMade(recipe.id)));

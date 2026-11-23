@@ -140,7 +140,63 @@ namespace AthenHill
   }
   /// Speaking to the current order's report-to colonist (Brann for the first order) moves it on to fabrication.
   /// 20 Nov 2026: not while the salvage is still unidentified (Brann sends the player to Ossa first; that is not the report).
-  void OnTalked(NpcAgent npc){if(Ready&&npc&&npc.definition&&Progress.Stage(crafting.Model,session.Shop)!=OrderStage.Identify&&Progress.NoteReport(npc.definition.id))dirty=true;}
+  void OnTalked(NpcAgent npc)
+  {
+   if(!Ready||!npc||!npc.definition)return;
+   var id=npc.definition.id;
+   if(Progress.Stage(crafting.Model,session.Shop)!=OrderStage.Identify&&Progress.NoteReport(id))dirty=true;
+   // 23 Nov 2026 (opening pacing): Deliver orders and side errands hand over and receive their item in conversation
+   var pick=Progress.PickupFor(id);
+   if(pick!=null)
+   {
+    int n=Math.Max(1,pick.deliverQuantity);
+    // the item first: a full pack leaves the errand at Pickup, to try again after making room
+    if(!session.Shop.Grant(pick.targetItemId,n,0,out var why)){session.Notify(why,npc.definition.displayName);return;}
+    Progress.NotePickup(id);
+    session.Notify($"{CraftingText.ItemName(crafting.Model,pick.targetItemId)} ×{n} into your pack.",npc.definition.displayName);
+    dirty=true;ErrandsChanged?.Invoke();
+   }
+   var give=Progress.DeliveryFor(id,session.Shop);
+   if(give!=null&&Progress.NoteDelivery(id,session.Shop))
+   {
+    session.Shop.Remove(give.targetItemId,Math.Max(1,give.deliverQuantity),out _);
+    if(IsErrand(give))
+    {
+     var reward=Reward(give);
+     if(!string.IsNullOrEmpty(give.completeLine))session.Radio(give.completeLine,string.IsNullOrEmpty(give.speaker)?npc.definition.displayName:give.speaker,0,"errand:"+give.id+":done");
+     Voice(give.completeVoice,0);
+     if(!string.IsNullOrEmpty(reward))session.Notify(reward,"Errand · "+give.title);
+     ErrandCompleted?.Invoke(give);
+    }
+    dirty=true;ErrandsChanged?.Invoke();
+   }
+  }
+  // ---- Side errands (23 Nov 2026, opening pacing)
+  /// Raised when an errand opens, changes stage or is done.
+  public event Action ErrandsChanged;
+  public event Action<FieldOrder> ErrandCompleted;
+  public bool IsErrand(FieldOrder o)=>o!=null&&data&&data.errands!=null&&Array.IndexOf(data.errands,o)>=0;
+  public IEnumerable<FieldOrder> ActiveErrands=>Progress!=null?Progress.ActiveErrands:Enumerable.Empty<FieldOrder>();
+  /// The marker for a guidance key (scene target, or "npc:ID"), and its label.
+  public Transform GuidancePoint(string key,out string label)
+  {
+   label=null;if(string.IsNullOrEmpty(key))return null;
+   var t=guidanceTargets.FirstOrDefault(x=>x!=null&&x.key==key&&x.point)??NpcTarget(key);
+   if(t==null)return null;label=t.label;return t.point;
+  }
+  /// Opens errands whose order is now done: start items, then the line (radio when the giver is a Warden, a notice otherwise).
+  void OpenErrands(bool speak)
+  {
+   var opened=Progress.OpenErrands();
+   if(opened.Count==0)return;
+   if(speak)foreach(var e in opened)
+   {
+    GrantStartItems(e);
+    if(!string.IsNullOrEmpty(e.startLine))session.Radio(e.startLine,e.speaker,data.nextLineDelay*2,"errand:"+e.id+":brief");
+    Voice(e.startVoice,data.nextLineDelay*2);
+   }
+   ErrandsChanged?.Invoke();
+  }
   bool Collected(string itemId)=>crafting.Loot.HasCollected(itemId)||session.Shop.Quantity(itemId)>0;
   void Update()
   {
@@ -185,6 +241,7 @@ namespace AthenHill
    }
    // Lines queued while the player was busy (the radio clock stops in the fabricator) must not replay late.
    if(done.Count>0){session.RadioLine.Drop();BeginOrder(Progress.Current,false);}
+   OpenErrands(true);
    Refresh();
   }
   /// Order-start side effects: schematics tied to the order, its encounter, and its briefing line.
@@ -194,6 +251,7 @@ namespace AthenHill
    var discovered=crafting.Model.OrderStarted(order.id);
    Activate(order.activateEncounter);
    if(!speak)return;
+   GrantStartItems(order);
    var line=Join(order.startLine,CraftingText.Discovered(discovered));
    if(string.IsNullOrEmpty(line))return;
    session.Radio(line,order.speaker,immediate||order.urgentStart?0:data.nextLineDelay,RadioTag(Array.IndexOf(data.orders,order),"brief"),order.urgentStart);
@@ -204,6 +262,15 @@ namespace AthenHill
    if(string.IsNullOrEmpty(key))return;
    var binding=encounters.FirstOrDefault(x=>x!=null&&x.key==key);
    if(binding!=null&&binding.encounter&&!binding.encounter.Spawned)binding.encounter.Activate();
+  }
+  /// 23 Nov 2026 (opening pacing): the order's start items (the broken pistol) go into the pack once, when it starts.
+  void GrantStartItems(FieldOrder order)
+  {
+   var items=(order.startItems??new ItemStack[0]).Where(x=>x!=null&&x.quantity>0&&session.Shop.Spec(x.itemId)!=null).ToList();
+   if(items.Count==0)return;
+   var given=new List<string>();
+   foreach(var x in items)if(session.Shop.Grant(x.itemId,x.quantity,0,out _))given.Add($"{CraftingText.ItemName(crafting.Model,x.itemId)} ×{x.quantity}");
+   if(given.Count>0)session.Notify(string.IsNullOrEmpty(order.startItemsNotice)?"Into your pack: "+string.Join(", ",given)+".":order.startItemsNotice,order.speaker);
   }
   /// Credits and items in one pack transaction (items beyond a stack cap are dropped with a note), then schematics.
   string Reward(FieldOrder order)
@@ -233,8 +300,21 @@ namespace AthenHill
    var o=Progress.Current;
    Heading=o!=null?$"FIELD ORDER {Progress.Index+1}/{data.orders.Length} · {(o.title??"").ToUpperInvariant()}":Progress.FreePlay?"OUTER BERMS · FREE HUNTING":null;
    var key=Progress.GuidanceKey(model,pack);
-   guidance=string.IsNullOrEmpty(key)?null:guidanceTargets.FirstOrDefault(t=>t!=null&&t.key==key&&t.point);
+   guidance=string.IsNullOrEmpty(key)?null:guidanceTargets.FirstOrDefault(t=>t!=null&&t.key==key&&t.point)??NpcTarget(key);
    Changed?.Invoke();
+  }
+  /// 23 Nov 2026 (opening pacing): a guidance key "npc:ID" points at that colonist (the first active NpcAgent with that
+  /// definition id), so an errand needs no scene marker.
+  readonly Dictionary<string,Target> npcTargets=new Dictionary<string,Target>();
+  Target NpcTarget(string key)
+  {
+   if(string.IsNullOrEmpty(key)||!key.StartsWith("npc:"))return null;
+   if(npcTargets.TryGetValue(key,out var t)&&t.point&&t.point.gameObject.activeInHierarchy)return t;
+   var id=key.Substring(4);
+   var agent=FindObjectsByType<NpcAgent>().FirstOrDefault(a=>a&&a.isActiveAndEnabled&&a.definition&&a.definition.id==id);
+   if(!agent)return null;
+   t=new Target{key=key,label=(agent.definition.displayName??id).ToUpperInvariant(),point=agent.transform};
+   npcTargets[key]=t;return t;
   }
   DroidEncounter GuidanceEncounter
   {
@@ -273,6 +353,7 @@ namespace AthenHill
    Progress??=new FieldOrderProgress(data);
    // 22 Nov 2026 (armour phase 3): an order introduced since an older save, whose item the player already owns, is done
    Progress.Restore(state,Owns);
+   OpenErrands(false);
    if(crafting&&crafting.Model!=null&&data.orders!=null)for(int i=0;i<data.orders.Length;i++)if(data.orders[i]!=null&&(i==Progress.Index||Progress.Completed(data.orders[i].id)))BeginOrder(data.orders[i],true,false);
    dirty=true;
   }

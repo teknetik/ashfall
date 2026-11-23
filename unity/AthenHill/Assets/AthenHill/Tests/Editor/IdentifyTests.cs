@@ -7,12 +7,38 @@ namespace AthenHill.Tests
 {
  /// 20 Nov 2026, crafting rework phase 1: salvage is identified by a colonist. Picking up the Damaged Servo no longer
  /// teaches the Stabilised Pistol Grip; Ossa looks at it and does (unlock type "identify", id "npc_ossa:servo_look").
+ /// 23 Nov 2026 (opening pacing): the shipped data no longer uses identification (Brann names the part when the player
+ /// brings the scavenger's broken pistol), but the mechanism stays for later content. These tests run it on a copy of the
+ /// data set up as it was on 20 Nov (servo identified by Ossa, grip from servo, alloy and nanites, no report-first).
  public class IdentifyTests
  {
   const string Station="station_field_fabricator",Grip="recipe_grip_stabilised_pistol",Topic="npc_ossa:servo_look";
-  static CityCatalog City()=>AssetDatabase.LoadAssetAtPath<CityCatalog>("Assets/AthenHill/Data/CityCatalog.asset");
-  static CraftingCatalog Data()=>AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
-  static FieldOrderSet Orders()=>AssetDatabase.LoadAssetAtPath<FieldOrderSet>("Assets/AthenHill/Data/Crafting/WardFieldOrders.asset");
+  static CityCatalog city;static CraftingCatalog data;static FieldOrderSet orders;
+  static CityCatalog City()
+  {
+   if(city)return city;
+   city=Object.Instantiate(AssetDatabase.LoadAssetAtPath<CityCatalog>("Assets/AthenHill/Data/CityCatalog.asset"));
+   city.items.Single(i=>i.id=="droid_servo_damaged").identifyBy="npc_ossa";
+   return city;
+  }
+  static CraftingCatalog Data()
+  {
+   if(data)return data;
+   data=Object.Instantiate(AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset"));
+   var grip=data.recipes.Single(r=>r.id==Grip);
+   grip.unlocks=new[]{new CraftUnlock{type="identify",id=Topic}};
+   grip.inputs=grip.inputs.Where(i=>i.id!="scavenger_pistol_broken").ToArray();
+   foreach(var i in grip.inputs)if(i.id=="nanite:tier1")i.quantity=5;
+   return data;
+  }
+  static FieldOrderSet Orders()
+  {
+   if(orders)return orders;
+   orders=Object.Instantiate(AssetDatabase.LoadAssetAtPath<FieldOrderSet>("Assets/AthenHill/Data/Crafting/WardFieldOrders.asset"));
+   var steady=orders.orders.Single(o=>o.id=="order_steady_hands");steady.reportFirst=false;steady.startItems=new ItemStack[0];
+   steady.identifyBrief="Show the servo to Warden Ossa at the West Gate post. She knows what salvage can become.";steady.identifyGuidance="ossa";
+   return orders;
+  }
   static NpcDefinition Npc(string name)=>AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/AthenHill/Data/"+name+".asset");
   static void Give(ShopModel pack,params (string id,int n)[] items)=>Assert.That(pack.TryApply(items.Select(x=>new KeyValuePair<string,int>(x.id,x.n)),0,out var r),Is.True,r);
   sealed class State:IQuestState
@@ -33,12 +59,13 @@ namespace AthenHill.Tests
   [Test] public void DataShapeTheGripIsTaughtByOssaAndTheServoSaysWhoToShow()
   {
    var recipe=Data().recipes.Single(r=>r.id==Grip);
-   Assert.That(recipe.unlocks.Select(u=>(u.type,u.id)),Is.EqualTo(new[]{("identify",Topic)}),"no acquireItem unlock any more");
+   Assert.That(recipe.unlocks.Select(u=>(u.type,u.id)),Is.EqualTo(new[]{("identify",Topic)}),"the fixture");
    Assert.That(recipe.knownByDefault,Is.False);
-   Assert.That(City().items.Single(i=>i.id=="droid_servo_damaged").identifyBy,Is.EqualTo("npc_ossa"));
+   // Ossa's identification dialogue stays in the shipped data (it opens for any unidentified servo carried)
    var ossa=Npc("npc_ossa");var node=ossa.nodes.Single(n=>n.id=="servo_look");
    Assert.That(ossa.nodes.Any(n=>n.id=="servo"));Assert.That(ossa.nodes.Single(n=>n.id=="servo").choices.Any(c=>c.next=="servo_look"));
-   Assert.That(ossa.entries.First().node,Is.EqualTo("servo"),"offered before her other openings");
+   // offered before her other openings (23 Nov 2026: the Med Run hand-over, which needs the errand's crate, comes first)
+   Assert.That(ossa.entries.First(e=>!e.node.StartsWith("medrun_")).node,Is.EqualTo("servo"));
    Assert.That(node.voice,Is.Not.Null,"voiced");
    foreach(var n in ossa.nodes.Where(n=>n.id.StartsWith("servo")))foreach(var c in n.choices)Assert.That(QuestConditions.Problems(c.requires),Is.Empty);
    foreach(var e in ossa.entries.Concat(Npc("npc_brann").entries))Assert.That(QuestConditions.Problems(e.requires),Is.Empty,e.requires);

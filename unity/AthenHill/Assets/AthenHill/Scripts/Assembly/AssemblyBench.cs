@@ -237,9 +237,40 @@ namespace AthenHill
             Attach(p.transform, loose ? loose : transform, pose.position, pose.rotation); p.place = "loose";
         }
 
+        // ------------------------------------------------------------------ parts of inputs not on the bench yet (23 Nov 2026)
+        readonly List<string> waitingSpecs = new List<string>();
+        readonly HashSet<GameObject> waitingHidden = new HashSet<GameObject>();
+        /// What is hidden because its input has not been brought yet: part ids, or prefixes ending in '.'.
+        public IReadOnlyList<string> Waiting => waitingSpecs;
+        /// Hides the parts that stand for inputs the job is still waiting for (AssemblyRecipeData.waits), and shows again
+        /// what this hid before and is no longer waited for. Parts seated on a hidden part as found are hidden with it.
+        /// Kept through ResetAsFound and Rebuild.
+        public void SetWaiting(IEnumerable<string> specs)
+        {
+            var next = (specs ?? new string[0]).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
+            if (next.SequenceEqual(waitingSpecs)) { HideWaiting(); return; }
+            foreach (var g in waitingHidden) if (g) g.SetActive(true);
+            waitingHidden.Clear(); waitingSpecs.Clear(); waitingSpecs.AddRange(next);
+            HideWaiting();
+        }
+        public bool IsWaiting(AssemblyPart p)
+        {
+            if (!p || waitingSpecs.Count == 0) return false;
+            var seen = new HashSet<string>();
+            for (var at = p; at && seen.Add(at.id); at = Part(at.parentId))
+                foreach (var spec in waitingSpecs) if (spec.EndsWith(".") ? at.id.StartsWith(spec, StringComparison.Ordinal) : at.id == spec) return true;
+            return false;
+        }
+        void HideWaiting()
+        {
+            if (waitingSpecs.Count == 0) return;
+            Index();
+            foreach (var p in parts.Values) if (p.gameObject.activeSelf && IsWaiting(p)) { p.gameObject.SetActive(false); waitingHidden.Add(p.gameObject); }
+        }
+
         public void ResetAsFound()
         {
-            Index(true);
+            Index(true); waitingHidden.Clear();
             foreach (var p in parts.Values)
             {
                 if (!p.gameObject.activeSelf) p.gameObject.SetActive(true);
@@ -251,6 +282,7 @@ namespace AthenHill
             foreach (var m in mechanisms.Values) m.Set(m.asFound);
             foreach (var lamp in lamps) SetLamp(lamp.part, lamp.asFound);
             foreach (var w in new List<AssemblyWipeMask>(Wipes)) { w.Clear(); NotifyWipe(w); }
+            HideWaiting();
         }
 
         /// Rebuilds the scene from a job: as found, then every finished action's effects in table order.
@@ -264,6 +296,7 @@ namespace AthenHill
                 if (job.IsDone(step.id)) foreach (var e in step.effects) ApplyEffect(e);
             }
             foreach (var pending in job.PendingRecoveries) if (pending.fault != null) foreach (var e in pending.fault.effects) ApplyEffect(e);
+            HideWaiting();
         }
 
         /// What an action leaves behind once done: where its part ends up, the mechanism it drove, and its listed effects.

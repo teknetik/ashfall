@@ -41,8 +41,17 @@ namespace AthenHill.Tests
    var set=Orders();Assert.That(set,Is.Not.Null);
    // 2 Oct 2026: Long Arm (the field rifle) and Plate Carrier (the Warden plate carrier) follow Steady Hands.
    // 3 Oct 2026: the four Warden Kit orders (armour built at Brann's bench) follow Steady Hands.
-   Assert.That(set.orders.Select(o=>o.title),Is.EqualTo(new[]{"Steady Hands","Nothing Off the Shelf","Warden Kit: Helm","Warden Kit: Bracers","Warden Kit: Gloves","Warden Kit: Leg Plates","Long Arm","Plate Carrier","Keep the Charge","Bore It True","The Depot Foreman","Mark II"}));
-   Assert.That(set.orders.Select(o=>o.id).Distinct().Count(),Is.EqualTo(12));
+   // 23 Nov 2026 (opening pacing): act 1 interleaves the pistol, an errand, the helm and the vest before the Foreman.
+   Assert.That(set.orders.Select(o=>o.title),Is.EqualTo(new[]{"Steady Hands","The Scavenger's Camp","Keep the Charge","Warden Kit: Helm","Bore It True","Nothing Off the Shelf","The Depot Foreman","Warden Kit: Bracers","Warden Kit: Gloves","Warden Kit: Leg Plates","Long Arm","Plate Carrier","Mark II"}));
+   Assert.That(set.orders.Select(o=>o.id).Distinct().Count(),Is.EqualTo(13));
+   // side errands run alongside the chain, each opening after a main order
+   Assert.That(set.errands.Select(e=>e.id),Is.EqualTo(new[]{"order_med_run","errand_water_run","errand_dock_manifest","errand_karaveen_letter"}));
+   foreach(var e in set.errands)
+   {
+    Assert.That(e.goal,Is.EqualTo(FieldOrderGoal.Deliver),e.id);Assert.That(set.orders.Any(o=>o.id==e.availableAfter),e.id);
+    Assert.That(City().items.Any(i=>i.id==e.targetItemId),e.id);Assert.That(e.pickupFrom,Is.Not.Empty,e.id);Assert.That(e.reportTo,Is.Not.Empty,e.id);
+    Assert.That(set.orders.Any(o=>o.id==e.id),Is.False,"errand ids never repeat an order's");
+   }
    foreach(var o in set.orders)
    {
     Assert.That(o.completeLine,Is.Not.Empty,o.id);Assert.That(o.brief,Is.Not.Empty,o.id);
@@ -68,41 +77,81 @@ namespace AthenHill.Tests
    Assert.That(run.orders.Objective(run.model,run.pack),Is.Null);Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.NotStarted));
    Assert.That(run.Advance(),Is.Empty);
    Assert.That(run.orders.Begin().id,Is.EqualTo("order_steady_hands"));Assert.That(run.orders.Begin(),Is.Null);
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Gather));
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Stabilised Pistol Grip: Any servo 0/1 · Scrap Alloy 0/2 · Any tier-one nanites 0/5"));
-   Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("depot"));
-   Give(run.pack,("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",3));
-   // 20 Nov 2026: the servo in the pack is not enough; Ossa has to say what it could become (Identify stage)
-   Assert.That(run.model.Acquire("droid_servo_damaged"),Is.Empty,"picking it up teaches nothing");
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Identify));Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Warden Ossa"));
-   run.model.Identify("npc_ossa:servo_look");
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Gather),"nanites are still short");
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Any servo 1/1 · Scrap Alloy 2/2 · Any tier-one nanites 3/5"));
-   Give(run.pack,("nanite_residue",2));
-   // 1 Oct 2026: with the parts in the pack the order waits for the visit to Brann at Salvage
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Report));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("dealer"));
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Brann at Salvage"));
+   SteadyHands(run);
+   Assert.That(run.orders.Index,Is.EqualTo(1));Assert.That(run.orders.Current.id,Is.EqualTo("order_scavenger_camp"));
+  }
+
+  /// 23 Nov 2026 (opening pacing): Steady Hands starts with the scavenger's broken pistol (FieldOrders puts it in the pack),
+  /// visits Brann first (reportFirst), then gathers the servo; no Identify step.
+  static void SteadyHands(Run run)
+  {
+   Assert.That(run.orders.Current.id,Is.EqualTo("order_steady_hands"));run.model.OrderStarted(run.orders.Current.id);
+   Assert.That(run.orders.Current.startItems.Select(x=>x.itemId),Is.EqualTo(new[]{"scavenger_pistol_broken"}));
+   Give(run.pack,("scavenger_pistol_broken",1));
+   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Report),"Brann strips the pistol before anything is gathered");
+   Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("dealer"));Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Brann at Salvage"));
    Assert.That(run.orders.NoteReport("npc_mira"),Is.False,"only the named colonist counts");
    Assert.That(run.orders.NoteReport("npc_brann"));Assert.That(run.orders.NoteReport("npc_brann"),Is.False,"once");
-   Assert.That(run.orders.CurrentReported);
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Fabricate));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("fabricator"));
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Fabricate the Stabilised Pistol Grip"));
+   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Gather));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("depot"));
+   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Stabilised Pistol Grip: Scavenger's Broken Pistol 1/1 · Any servo 0/1 · Scrap Alloy 0/2 · Any tier-one nanites 0/2"));
+   Give(run.pack,("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",2));
+   Assert.That(run.model.NeedsIdentifying("droid_servo_damaged"),Is.False,"nobody has to identify the servo any more");
+   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Fabricate),"already reported");
    run.Craft("recipe_grip_stabilised_pistol");
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Fit));Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Fit the Stabilised Pistol Grip to your Scrap Pistol"));
+   Assert.That(run.pack.Quantity("scavenger_pistol_broken"),Is.Zero,"the broken pistol goes into the grip");
+   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Fit));
    Assert.That(run.orders.NoteShot(run.model),Is.False,"a shot before fitting is not the test fire");
    Assert.That(run.model.TryFit("grip_stabilised_pistol",out _));
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.TestFire));Assert.That(run.Advance(),Is.Empty);
-   Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.Null);
    Assert.That(run.orders.NoteShot(run.model));
-   var done=run.Advance();Assert.That(done.Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands"}));
-   Assert.That(run.orders.Index,Is.EqualTo(1));Assert.That(run.orders.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
+   Assert.That(run.Advance().Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands"}));
   }
 
-  /// 3 Oct 2026: the Warden kit. Each piece is gathered from Berms salvage and built at Brann's bench (the order start
-  /// reveals its schematic; FieldOrders does that in play); the helm reports to Brann first.
-  static void WardenKit(Run run)
+  /// 23 Nov 2026 (opening pacing): the Med Run errand, Tamsin's crate to Ossa.
+  static void MedRun(Run run)
   {
-   run.ProveVest();
+   var o=run.orders.Errand("order_med_run");Assert.That(o.goal,Is.EqualTo(FieldOrderGoal.Deliver));
+   Assert.That(run.orders.ErrandStage(o),Is.EqualTo(OrderStage.NotStarted),"opens after Steady Hands");
+   Assert.That(run.orders.OpenErrands().Select(e=>e.id),Is.EqualTo(new[]{"order_med_run"}));Assert.That(run.orders.OpenErrands(),Is.Empty,"once");
+   Assert.That(run.orders.ErrandStage(o),Is.EqualTo(OrderStage.Pickup));
+   Assert.That(run.orders.ErrandGuidanceKey(o),Is.EqualTo("npc:npc_tamsin"));Assert.That(run.orders.ErrandObjective(o,run.model),Does.Contain("Tamsin"));
+   Assert.That(run.orders.NoteDelivery("npc_ossa",run.pack),Is.False,"nothing to hand over yet");
+   Assert.That(run.orders.NotePickup("npc_ossa"),Is.False,"only Tamsin hands it over");
+   Assert.That(run.orders.NotePickup("npc_tamsin"));Assert.That(run.orders.NotePickup("npc_tamsin"),Is.False,"once");
+   Assert.That(run.orders.ErrandStage(o),Is.EqualTo(OrderStage.Deliver));Assert.That(run.orders.ErrandGuidanceKey(o),Is.EqualTo("ossa"));
+   Assert.That(run.orders.NoteDelivery("npc_ossa",run.pack),Is.False,"the crate is not in the pack (FieldOrders puts it there)");
+   Give(run.pack,("field_supply_crate",1));
+   Assert.That(run.orders.NoteDelivery("npc_brann",run.pack),Is.False);
+   Assert.That(run.orders.NoteDelivery("npc_ossa",run.pack));
+   Assert.That(run.orders.ErrandDone("order_med_run"));Assert.That(run.orders.ErrandStage(o),Is.EqualTo(OrderStage.FreePlay));
+   Assert.That(run.Advance(),Is.Empty,"an errand never moves the main chain");
+   run.pack.Remove("field_supply_crate",1,out _);   // FieldOrders takes it at the hand-over
+   Assert.That(o.rewardItems.Single().itemId,Is.EqualTo("medkit"));
+  }
+
+  /// 23 Nov 2026: Keep the Charge is one craft (two capacitors and scrap alloy), Bore It True one plate and one barrel.
+  static void KeepCharge(Run run)
+  {
+   Assert.That(run.orders.Current.id,Is.EqualTo("order_keep_charge"));run.model.OrderStarted(run.orders.Current.id);
+   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Salvaged Capacitor Cell: Any capacitor 0/2 · Scrap Alloy 0/2"));
+   Give(run.pack,("micro_capacitor",2),("scrap_alloy",2));
+   run.Craft("recipe_cell_salvaged_capacitor");
+   Assert.That(run.Advance(),Is.Empty,"carried is not fitted");
+   run.model.TryFit("cell_salvaged_capacitor",out _);
+   Assert.That(run.Advance().Single().id,Is.EqualTo("order_keep_charge"));
+  }
+  static void BoreTrue(Run run)
+  {
+   Assert.That(run.orders.Current.id,Is.EqualTo("order_bore_true"));run.model.OrderStarted(run.orders.Current.id);
+   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Bored Alloy Barrel: Refined Alloy Plate 0/1 · Scrap Alloy 0/2"));
+   Give(run.pack,("scrap_alloy",5),("nanite_residue",2));
+   run.Craft("recipe_alloy_plate");run.Craft("recipe_barrel_bored_alloy");
+   run.model.TryFit("barrel_bored_alloy",out _);
+   Assert.That(run.Advance().Single().id,Is.EqualTo("order_bore_true"));
+  }
+
+  static void Helm(Run run)
+  {
    Assert.That(run.orders.Current.id,Is.EqualTo("order_kit_helmet"));run.model.OrderStarted(run.orders.Current.id);
    Assert.That(run.model.Knows("recipe_alloy_plate"),"the first kit order reveals alloy plate");
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Gather));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.Null.Or.Empty);
@@ -114,6 +163,11 @@ namespace AthenHill.Tests
    Assert.That(run.orders.NoteReport("npc_brann"));
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Fabricate));
    run.Craft("recipe_field_helmet");Assert.That(run.Advance().Single().id,Is.EqualTo("order_kit_helmet"));
+  }
+
+  /// 3 Oct 2026: the rest of the Warden kit (bracers, gloves, leg plates), after the Foreman since 23 Nov 2026.
+  static void WardenKit(Run run)
+  {
    Assert.That(run.orders.Current.id,Is.EqualTo("order_kit_arms"));run.model.OrderStarted(run.orders.Current.id);
    Give(run.pack,("scrap_alloy",6),("nanite_residue",4),("strap_webbing",2),("rivet_stock",2));run.Craft("recipe_alloy_plate",2);
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Fabricate),"only the helm reports to Brann");
@@ -124,7 +178,7 @@ namespace AthenHill.Tests
    Assert.That(run.orders.Current.id,Is.EqualTo("order_kit_legs"));run.model.OrderStarted(run.orders.Current.id);
    Give(run.pack,("scrap_alloy",9),("nanite_residue",6),("padded_liner",2),("strap_webbing",3),("rivet_stock",3));run.Craft("recipe_alloy_plate",3);
    run.Craft("recipe_field_leggings");Assert.That(run.Advance().Single().id,Is.EqualTo("order_kit_legs"));
-   foreach(var piece in new[]{"field_helmet","field_armguards","field_gloves","field_leggings"})Assert.That(run.pack.Quantity(piece),Is.EqualTo(1),piece);
+   foreach(var piece in new[]{"field_armguards","field_gloves","field_leggings"})Assert.That(run.pack.Quantity(piece),Is.EqualTo(1),piece);
    foreach(var used in new[]{"alloy_plate","strap_webbing","padded_liner","rivet_stock","scrap_alloy","nanite_residue","copper_filament"})Assert.That(run.pack.Quantity(used),Is.Zero,used);
   }
 
@@ -145,7 +199,7 @@ namespace AthenHill.Tests
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Hunt));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("caravan"));
    run.collected.Add("warden_plate_carrier");
    Assert.That(run.Advance().Single().id,Is.EqualTo("order_plate_carrier"));
-   Assert.That(run.orders.Current.id,Is.EqualTo("order_keep_charge"));
+   Assert.That(run.orders.Current.id,Is.EqualTo("order_mark_two"));
   }
 
   [Test] public void RepeatingAFinishedTaskNeverRestartsOrRepeatsAnOrder()
@@ -155,7 +209,7 @@ namespace AthenHill.Tests
    run.orders.NoteShot(run.model);Assert.That(run.Advance().Count,Is.EqualTo(1));
    // The audit case: craft and fit again after the order is done, then fire again.
    Assert.That(run.model.TryRemove("grip",out _));
-   Give(run.pack,("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",5));run.Craft("recipe_grip_stabilised_pistol");
+   Give(run.pack,("scavenger_pistol_broken",1),("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",2));run.Craft("recipe_grip_stabilised_pistol");
    Assert.That(run.model.TryFit("grip_stabilised_pistol",out _));
    Assert.That(run.orders.NoteShot(run.model),Is.False);
    for(int i=0;i<3;i++)Assert.That(run.Advance(),Is.Empty);
@@ -166,23 +220,24 @@ namespace AthenHill.Tests
   [Test] public void FullArcToFreePlay()
   {
    var run=new Run();run.orders.Begin();
-   Give(run.pack,("grip_stabilised_pistol",1));run.model.TryFit("grip_stabilised_pistol",out _);run.orders.NoteShot(run.model);
-   Assert.That(run.Advance().Single().id,Is.EqualTo("order_steady_hands"));
-   WardenKit(run);
-   RifleAndCarrier(run);
-   // Keep the Charge: the objective lists the capacitor cell's parts from the recipe.
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Salvaged Capacitor Cell: Charge Cell Core 0/1 · Scrap Alloy 0/2"));
-   Give(run.pack,("copper_filament",2),("micro_capacitor",2),("nanite_residue",3),("scrap_alloy",2));
-   run.Craft("recipe_wound_coil");run.Craft("recipe_charge_cell_core");run.Craft("recipe_cell_salvaged_capacitor");
-   Assert.That(run.Advance(),Is.Empty,"carried is not fitted");
-   run.model.TryFit("cell_salvaged_capacitor",out _);
-   Assert.That(run.Advance().Single().id,Is.EqualTo("order_keep_charge"));
-   Give(run.pack,("barrel_bored_alloy",1));run.model.TryFit("barrel_bored_alloy",out _);
-   Assert.That(run.Advance().Single().id,Is.EqualTo("order_bore_true"));
+   SteadyHands(run);
+   MedRun(run);
+   Assert.That(run.orders.Current.id,Is.EqualTo("order_scavenger_camp"),"the chain went on regardless");
+   // 23 Nov 2026: the camp (Explore) is found and searched: its notebook completes the order
+   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Hunt));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("scavenger_camp"));
+   run.collected.Add("scavenger_notes");Assert.That(run.Advance().Single().id,Is.EqualTo("order_scavenger_camp"));
+   KeepCharge(run);
+   Assert.That(run.orders.OpenErrands().Select(e=>e.id),Is.EqualTo(new[]{"errand_water_run"}));
+   Helm(run);
+   BoreTrue(run);
+   run.ProveVest();
+   Assert.That(run.orders.Current.id,Is.EqualTo("order_depot_foreman"));
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Hunt));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("foreman"));
    Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Foreman Control Core"));
    run.collected.Add("foreman_control_core");
    Assert.That(run.Advance().Single().id,Is.EqualTo("order_depot_foreman"));
+   WardenKit(run);
+   RifleAndCarrier(run);
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Craft));
    Assert.That(run.Advance(),Is.Empty);
    Give(run.pack,("actuator_intact",1),("alloy_plate",2));run.Craft("recipe_grip_gyro_braced");
@@ -199,38 +254,38 @@ namespace AthenHill.Tests
    foreach(var mod in new[]{"grip_stabilised_pistol","cell_salvaged_capacitor","barrel_bored_alloy"})run.model.TryFit(mod,out _);
    Give(run.pack,("alloy_plate",7),("padded_liner",4),("strap_webbing",9),("rivet_stock",8),("copper_filament",2),("armoured_shell_casing",1),("optic_visor_lens",1));
    foreach(var piece in new[]{"recipe_field_helmet","recipe_field_armguards","recipe_field_gloves","recipe_field_leggings"})run.Craft(piece);
-   Give(run.pack,("rifle_receiver",1),("scrap_alloy",6),("copper_filament",3),("nanite_residue",4));   // the field toolkit is in the starting pack
-   run.Craft("recipe_field_rifle");
-   run.collected.Add("warden_plate_carrier");
    run.orders.Begin();
    Assert.That(run.Advance(),Is.Empty,"order 1 still wants its test fire");
    run.orders.NoteShot(run.model);
-   Assert.That(run.Advance().Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands"}),"the vest still wants its proof");
+   Assert.That(run.Advance().Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands"}),"the camp is never already met");
+   run.collected.Add("scavenger_notes");
+   Assert.That(run.Advance().Select(o=>o.id),Is.EqualTo(new[]{"order_scavenger_camp","order_keep_charge","order_kit_helmet","order_bore_true"}),"the vest still wants its proof");
    run.ProveVest();
-   Assert.That(run.Advance(),Is.Empty,"ProveVest advanced the rest");
-   Assert.That(new[]{"order_steady_hands","order_nothing_off_the_shelf","order_kit_helmet","order_kit_arms","order_kit_hands","order_kit_legs","order_long_arm","order_plate_carrier","order_keep_charge","order_bore_true"}.All(run.orders.Completed));
-   Assert.That(new[]{"order_steady_hands","order_kit_helmet","order_kit_arms","order_kit_hands","order_kit_legs","order_long_arm","order_plate_carrier","order_keep_charge","order_bore_true"}.All(run.orders.Completed));
    Assert.That(run.orders.Current.id,Is.EqualTo("order_depot_foreman"));
+   run.collected.Add("foreman_control_core");
+   Assert.That(run.Advance().Select(o=>o.id),Is.EqualTo(new[]{"order_depot_foreman","order_kit_arms","order_kit_hands","order_kit_legs"}));
+   Assert.That(run.orders.Current.id,Is.EqualTo("order_long_arm"));
   }
 
   [Test] public void ProgressRoundTripsAndClampsCorruptIndices()
   {
    var run=new Run();run.orders.Begin();
    Give(run.pack,("grip_stabilised_pistol",1));run.model.TryFit("grip_stabilised_pistol",out _);run.orders.NoteShot(run.model);run.Advance();
+   run.orders.OpenErrands();Assert.That(run.orders.NotePickup("npc_tamsin"));
    var json=JsonUtility.ToJson(run.orders.Capture());
    var copy=new FieldOrderProgress(Orders());copy.Restore(JsonUtility.FromJson<FieldOrderState>(json));
    Assert.That(copy.Index,Is.EqualTo(1));Assert.That(copy.TestFired("order_steady_hands"));
-   // 3 Oct 2026: the save names the current order; the id wins over the index (orders were inserted), unknown ids fall back
-   Assert.That(run.orders.Capture().id,Is.EqualTo("order_nothing_off_the_shelf"));
-   // 22 Nov 2026 (armour phase 3): an older save (no completed list) is done up to its place, less the orders introduced since
+   Assert.That(copy.PickedUp("order_med_run"),"23 Nov 2026: the errand's pickup is saved");Assert.That(copy.Delivered("order_med_run"),Is.False);
+   Assert.That(copy.ErrandOpen("order_med_run"));Assert.That(copy.ErrandStage(copy.Errand("order_med_run")),Is.EqualTo(OrderStage.Deliver));
+   Assert.That(run.orders.Capture().id,Is.EqualTo("order_scavenger_camp"));
+   // An older save (no completed list) is done up to its place, less the order introduced since (the vest)
    copy.Restore(new FieldOrderState{index=1,id="order_long_arm"});Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
-   Assert.That(copy.Completed("order_kit_legs"));Assert.That(copy.Completed("order_long_arm"),Is.False);
-   copy.Restore(new FieldOrderState{index=2,id="order_retired"});Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
-   Assert.That(copy.Completed("order_kit_helmet"));Assert.That(copy.Completed("order_kit_arms"),Is.False,"an unknown id falls back to the old index");
+   Assert.That(copy.Completed("order_kit_legs"));Assert.That(copy.Completed("order_depot_foreman"));Assert.That(copy.Completed("order_long_arm"),Is.False);
+   copy.Restore(new FieldOrderState{index=2,id="order_retired"});Assert.That(copy.Current.id,Is.EqualTo("order_keep_charge"));
+   Assert.That(copy.Completed("order_scavenger_camp"));Assert.That(copy.Completed("order_keep_charge"),Is.False,"an unknown id falls back to the old index");
    copy.Restore(new FieldOrderState{index=3,id=FieldOrderState.FreePlayId});Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
-   copy.Restore(new FieldOrderState{index=3,id=FieldOrderState.FreePlayId},_=>true);Assert.That(copy.FreePlay,"a vest already owned completes the new order");
-   copy.Restore(JsonUtility.FromJson<FieldOrderState>("{\"index\":1,\"testFired\":[]}"));Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"),"older saves keep their place, the new order first");
-   copy.Restore(new FieldOrderState{index=99});Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
+   copy.Restore(new FieldOrderState{index=3,id=FieldOrderState.FreePlayId},_=>true);Assert.That(copy.FreePlay,"introduced orders whose items are owned complete");
+   copy.Restore(JsonUtility.FromJson<FieldOrderState>("{\"index\":1,\"testFired\":[]}"));Assert.That(copy.Current.id,Is.EqualTo("order_scavenger_camp"),"older saves keep their place");
    copy.Restore(new FieldOrderState{index=99},_=>true);Assert.That(copy.FreePlay);Assert.That(copy.Index,Is.EqualTo(Orders().orders.Length));
    copy.Restore(new FieldOrderState{index=-7});Assert.That(copy.Started,Is.False);
    copy.Restore(null);Assert.That(copy.Index,Is.EqualTo(-1));
@@ -242,8 +297,8 @@ namespace AthenHill.Tests
    try
    {
     set.gatherFormat="GATHER[{brief}|{recipe}|{inputs}]";set.inputFormat="{need}x{name}";set.inputSeparator="+";
-    var run=new Run();var orders=new FieldOrderProgress(set);orders.Begin();
-    Assert.That(orders.Objective(run.model,run.pack),Is.EqualTo("GATHER["+set.orders[0].brief+"|Stabilised Pistol Grip|1xAny servo+2xScrap Alloy+5xAny tier-one nanites]"));
+    var run=new Run();var orders=new FieldOrderProgress(set);orders.Begin();orders.NoteReport("npc_brann");
+    Assert.That(orders.Objective(run.model,run.pack),Is.EqualTo("GATHER["+FieldOrderProgress.Fill(set.orders[0].brief,("item","Stabilised Pistol Grip"))+"|Stabilised Pistol Grip|1xScavenger's Broken Pistol+1xAny servo+2xScrap Alloy+2xAny tier-one nanites]"));
    }
    finally{Object.DestroyImmediate(set);}
   }

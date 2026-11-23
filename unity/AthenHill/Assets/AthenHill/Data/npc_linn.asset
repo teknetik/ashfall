@@ -16,9 +16,22 @@ MonoBehaviour:
   displayName: Linn
   role: Elder of the hill
   entries:
+  - node: letter_take
+    requires: 'errand:errand_karaveen_letter:Deliver, carry:karaveen_letter'
   - node: again
     requires: "flag:linn_met"
   nodes:
+  - id: letter_take
+    title: Word from the Karaveen
+    text: 'Nadje sent you? That seal... Ysolde''s. We walked the southern loop together when I still had knees for it. The caravans remember everyone who ever shared their water. Go on now; some letters are read alone.'
+    voice: {fileID: 8300000, guid: 7ccbba5bb9e941538070541addf719f5, type: 3}
+    choices:
+    - id: close
+      label: I'll leave you to it.
+      next: 
+      action: close
+      requires: 
+      setFlag: linn_met
   - id: greeting
     title: "Elder of the hill"
     text: "Sit, before the sun finishes you. New people always stare at the walls. Look at the tree instead. Everything Ward has ever bled for is down under those roots."

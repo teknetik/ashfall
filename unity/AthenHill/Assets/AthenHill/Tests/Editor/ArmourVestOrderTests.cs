@@ -23,11 +23,12 @@ namespace AthenHill.Tests
     model=new CraftingModel(Data(),City().items,pack,()=>true);model.HandsOnAvailable=_=>false;
     orders=new FieldOrderProgress(Orders());
    }
-   /// Steady Hands done: the vest order is current.
+   /// Every order before the vest done (23 Nov 2026, opening pacing: the vest follows Bore It True): the vest is current.
    public void PastSteadyHands()
    {
-    orders.Begin();Give(pack,("grip_stabilised_pistol",1));model.TryFit("grip_stabilised_pistol",out _);orders.NoteShot(model);
-    Assert.That(orders.Advance(model,_=>false).Single().id,Is.EqualTo("order_steady_hands"));
+    orders.Begin();var st=orders.Capture();
+    st.completed=Orders().orders.Select(o=>o.id).TakeWhile(id=>id!=Vest).ToArray();
+    orders.Restore(st);
     Assert.That(orders.Current.id,Is.EqualTo(Vest));
    }
   }
@@ -35,7 +36,7 @@ namespace AthenHill.Tests
   [Test] public void TheVestOrderIsDataAndFollowsSteadyHands()
   {
    var set=Orders();var ids=set.orders.Select(o=>o.id).ToList();
-   Assert.That(ids.IndexOf(Vest),Is.EqualTo(ids.IndexOf("order_steady_hands")+1));
+   Assert.That(ids.IndexOf(Vest),Is.EqualTo(ids.IndexOf("order_bore_true")+1),"23 Nov 2026: after the helm and the barrel");
    var o=set.orders.Single(x=>x.id==Vest);
    Assert.That(o.goal,Is.EqualTo(FieldOrderGoal.ProveItem));Assert.That(o.targetItemId,Is.EqualTo("field_vest"));
    Assert.That(o.reportTo,Is.EqualTo("npc_torr"));Assert.That(o.repairRecipeId,Is.EqualTo("recipe_field_vest_service"));
@@ -74,7 +75,7 @@ namespace AthenHill.Tests
    Assert.That(run.orders.NoteProofHit(run.model,run.pack,CraftQuality.Standard),Is.EqualTo(ProofVerdict.Pass));
    Assert.That(run.orders.Advance(run.model,_=>false).Single().id,Is.EqualTo(Vest));
    Assert.That(run.orders.NoteProofHit(run.model,run.pack,CraftQuality.Standard),Is.EqualTo(ProofVerdict.None),"never twice");
-   Assert.That(run.orders.Current.id,Is.EqualTo("order_kit_helmet"));
+   Assert.That(run.orders.Current.id,Is.EqualTo("order_depot_foreman"));
   }
 
   [Test] public void ARoughVestCracksIsRepairedAndThenPasses()
@@ -122,7 +123,7 @@ namespace AthenHill.Tests
     bool before=i<at&&ids[i]!=Vest;
     Assert.That(p.Completed(ids[i]),Is.EqualTo(before),ids[i]+" (saved on "+savedOn+")");
    }
-   Assert.That(p.Current.id,Is.EqualTo(savedOn=="order_steady_hands"?"order_steady_hands":Vest));
+   Assert.That(p.Current.id,Is.EqualTo(System.Array.IndexOf(ids,Vest)<at?Vest:savedOn));
    Assert.That(p.TestFired("order_steady_hands"));
   }
 
@@ -153,9 +154,9 @@ namespace AthenHill.Tests
    Assert.That(free.Current.id,Is.EqualTo(Vest));Assert.That(Ids.Where(id=>id!=Vest).All(free.Completed));
    var owned=Old("{\"index\":11,\"id\":\"#freeplay\",\"testFired\":[]}",_=>true);Assert.That(owned.FreePlay);
    var noId=Old("{\"index\":3,\"testFired\":[]}");
-   // old list: steady, helm, bracers, gloves ... -> three done, the vest next, then the gloves
-   Assert.That(new[]{"order_steady_hands","order_kit_helmet","order_kit_arms"}.All(noId.Completed));
-   Assert.That(noId.Completed("order_kit_hands"),Is.False);Assert.That(noId.Current.id,Is.EqualTo(Vest));
+   // the list less the introduced vest: steady, camp, charge, helm ... -> three done, the helm next
+   Assert.That(new[]{"order_steady_hands","order_scavenger_camp","order_keep_charge"}.All(noId.Completed));
+   Assert.That(noId.Completed("order_kit_helmet"),Is.False);Assert.That(noId.Current.id,Is.EqualTo("order_kit_helmet"));
    var notStarted=Old("{\"index\":-1,\"testFired\":[]}");Assert.That(notStarted.Started,Is.False);
   }
 
@@ -164,7 +165,7 @@ namespace AthenHill.Tests
    var run=new Run();run.PastSteadyHands();
    var json=JsonUtility.ToJson(run.orders.Capture());Assert.That(json,Does.Contain("completed"));
    var copy=new FieldOrderProgress(Orders());copy.Restore(JsonUtility.FromJson<FieldOrderState>(json));
-   Assert.That(copy.Current.id,Is.EqualTo(Vest));Assert.That(copy.Completed("order_steady_hands"));Assert.That(copy.Completed("order_kit_helmet"),Is.False);
+   Assert.That(copy.Current.id,Is.EqualTo(Vest));Assert.That(copy.Completed("order_steady_hands"));Assert.That(copy.Completed("order_depot_foreman"),Is.False);
   }
 
   [Test] public void WornQualityPicksTheLook()

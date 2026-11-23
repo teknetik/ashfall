@@ -72,6 +72,7 @@ namespace AthenHill
   Vector3 savedAt;float savedDose;bool unfinishedPrimer;
   Vector3 hurtFrom;
   float stepBackAt;
+  PackDrop drop;
 
   public void Bind()
   {
@@ -119,7 +120,7 @@ namespace AthenHill
    bool outside=combat.InBerms;
    if(outside!=Outside){if(outside)Depart();else Arrive();}
    LoadScale=outside?BurnMath.LoadSpeed(PackKg,CapacityKg-(CarriedKg-PackKg),rules):1;
-   if(combat.motor)combat.motor.LoadScale=LoadScale;
+   if(combat.motor)combat.motor.LoadScale=LoadScale*(outside&&drop&&drop.Down?drop.speedBonus:1);
    combat.Health.RegenCeiling=BurnMath.RecoveryCeiling(outside,!unfinishedPrimer,combat.transform.position.x>primerGroundX,HealCeiling,rules);
    if(!outside||!combat.Health.Alive)return;
    Crumb();
@@ -135,6 +136,9 @@ namespace AthenHill
   {
    var c=Session.Character;
    CarriedKg=c!=null?c.CarryWeight:0;PackKg=c!=null?c.PackWeight:0;CapacityKg=c!=null?c.CarryCapacity:0;
+   // 23 Nov 2026 (opening pacing): a pack set down on the ground is not carried
+   if(!drop)drop=GetComponent<PackDrop>();
+   if(drop&&drop.Down){CarriedKg=Mathf.Max(0,CarriedKg-PackKg);PackKg=0;}
    crustRate=ContaminatedCarried()*rules.carriedCrustDose;
    unfinishedPrimer=!((IQuestState)Session).PrimerComplete;
   }

@@ -57,18 +57,24 @@ namespace AthenHill
   }
   public static string ItemName(CraftingModel model,string id){var item=model.Item(id);return item!=null?item.name:id;}
   /// "2 × Micro Capacitor, 3 × Any tier-one nanites" — only the lines still short.
-  public static string Shortfall(CraftingModel model,CraftRecipe recipe)
+  public static string Shortfall(CraftingModel model,CraftRecipe recipe)=>Shortfall(model,recipe,false);
+  /// startOnly: only the inputs a bench job needs from the start (CraftIngredient.stage empty).
+  public static string Shortfall(CraftingModel model,CraftRecipe recipe,bool startOnly)
   {
    if(model==null||recipe?.inputs==null)return "";
    var parts=new List<string>();
    foreach(var input in recipe.inputs)
    {
-    if(input==null)continue;
+    if(input==null||startOnly&&!string.IsNullOrEmpty(input.stage))continue;
     int missing=input.quantity-model.Available(input);
     if(missing>0)parts.Add($"{missing} × {InputName(model,input)}");
    }
    return string.Join(", ",parts);
   }
+  /// What an open bench job is waiting for, with what the pack (and locker) has: "Any servo 0/1, Scrap Alloy 1/2".
+  /// Opening pacing phase 2 (23 Nov 2026).
+  public static string WaitingText(CraftingModel model,IEnumerable<CraftIngredient> inputs)
+   =>model==null||inputs==null?"":string.Join(", ",inputs.Where(x=>x!=null).Select(x=>$"{InputName(model,x)} {Math.Min(model.Available(x),x.quantity)}/{x.quantity}"));
   /// Bench time for display: "8 s", "1:05" (whole seconds, rounded up so it never reads 0 while working).
   public static string Duration(float seconds)
   {
@@ -134,7 +140,8 @@ namespace AthenHill
     }
     case "missing_ingredients":
     {
-     var shortfall=model!=null&&recipe!=null?Shortfall(model,recipe):"";
+     // a bench job starts with the inputs it needs from the start; the rest are asked for at their stage
+     var shortfall=model!=null&&recipe!=null?Shortfall(model,recipe,model.NeedsHandMade(recipe.id)):"";
      // Every line can look covered while one carried part is claimed by two lines.
      return string.IsNullOrEmpty(shortfall)?"Missing parts: a carried part is already needed by another line.":"Missing parts: "+shortfall+".";
     }
@@ -152,6 +159,7 @@ namespace AthenHill
     // Steady Hands bench (20 Nov 2026)
     case "hand_made_first":return $"The {(recipe!=null?ItemName(model,recipe.outputItemId):"part")} is built by hand at the bench, every time: Build by hand.";
     case "on_bench":return itemId!=null&&model!=null?$"The {WeaponOnBench(model,itemId)} is on the bench in pieces. Finish the job or abandon it at the bench.":"That job is open on the bench. Carry on with it by hand.";
+    case "waiting_inputs":{var waiting=model?.AssemblyWaitingFor;return waiting!=null&&waiting.Count>0?"The job on the bench is waiting for: "+WaitingText(model,waiting)+".":"The job on the bench is waiting for parts.";}
     case "bench_busy":{var open=model?.OpenTicket!=null?model.Recipe(model.OpenTicket.recipeId):null;return open!=null?$"The bench is still set up for the {ItemName(model,open.outputItemId)}. Finish or abandon that job first.":"The bench is set up for another job. Finish or abandon it first.";}
     case "no_assembly":return "This schematic is made on the timer.";
     case "no_job":return "Nothing is on the bench.";

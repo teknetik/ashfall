@@ -16,10 +16,10 @@ namespace AthenHill
         /// The weapon a detached job (QA, tests) works on, from the job's own data; null for a job that makes an item.
         public string DefaultWeaponId { get; set; }
 
-        public AssemblyCraftLink(GameSession session)
+        public AssemblyCraftLink(GameSession session, CraftingSession craftOverride = null)
         {
             this.session = session;
-            craft = session ? session.GetComponent<CraftingSession>() : null;
+            craft = craftOverride ? craftOverride : session ? session.GetComponent<CraftingSession>() : null;
         }
 
         /// The open ticket for the recipe, or a new one (inputs reserved, weapon taken to the bench). Null with a reason
@@ -43,6 +43,28 @@ namespace AthenHill
             return ticket = new AssemblyTicket { recipeId = recipeId, stationId = session ? session.ActiveStationId : null, weaponId = DefaultWeaponId, inputs = new ItemStack[0], resumed = !string.IsNullOrEmpty(detachedBlob) };
         }
 
+        /// Inputs a later stage needs (opening pacing phase 2, 23 Nov 2026): reserves the open job's waiting inputs of the
+        /// stages `due` says are reached. True when none of those is still waiting (always for a detached job); otherwise
+        /// `waitingFor` says what is missing with what the pack has ("Any servo 0/1, Scrap Alloy 1/2"). `reserved` names what
+        /// came onto the bench just now.
+        public bool TopUp(System.Func<string, bool> due, out string waitingFor, out System.Collections.Generic.List<string> reserved)
+        {
+            waitingFor = null; reserved = new System.Collections.Generic.List<string>();
+            if (Detached || !craft || craft.Model == null || craft.OpenTicket == null) return true;
+            var model = craft.Model;
+            bool Due(CraftIngredient x) => due == null || due(x.stage);
+            if (!System.Linq.Enumerable.Any(model.AssemblyWaitingFor, Due)) return true;
+            var before = System.Linq.Enumerable.ToDictionary(craft.OpenTicket.inputs ?? new ItemStack[0], x => x.itemId, x => x.quantity);
+            bool ok = craft.TopUpAssembly(out _, due);
+            foreach (var x in craft.OpenTicket.inputs ?? new ItemStack[0])
+            {
+                before.TryGetValue(x.itemId, out int had);
+                if (x.quantity > had) reserved.Add($"{CraftingText.ItemName(model, x.itemId)} ×{x.quantity - had}");
+            }
+            if (ok) return true;
+            waitingFor = CraftingText.WaitingText(model, System.Linq.Enumerable.Where(model.AssemblyWaitingFor, Due));
+            return false;
+        }
         /// Words for a refusal, from the crafting system's own text where it has them.
         public string ReasonText(string recipeId, string reason)
         {

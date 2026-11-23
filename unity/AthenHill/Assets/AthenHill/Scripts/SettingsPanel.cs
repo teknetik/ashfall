@@ -78,7 +78,7 @@ namespace AthenHill
             Choice(controlsPage, "interface-mode", "Interface", new List<string> { "Full", "Adaptive" }, index => { settings.Interface.mode = index; settings.SaveInterface(); });
             Note(controlsPage, "The conversation camera frames whoever you talk to over your shoulder and moves the conversation to the bottom of the screen. Adaptive fades the colonist panel, Field Notes, event log and key hints after a few quiet seconds; each returns when it changes, in combat, while a window is open and while Left Alt is held.");
             Heading(controlsPage, "Keys");
-            Note(controlsPage, "WASD move · Shift run · Space jump · E interact · Tab field pack · J journal · 1 primary weapon · 2 sidearm · 3–0 hotbar items · Right mouse aim · Left mouse or F fire · Wheel zoom · R return to East Gate · Esc pause");
+            Note(controlsPage, "WASD move · Shift run · Space jump · E interact · Tab field pack · J journal · 1 primary weapon · 2 sidearm · 3–0 hotbar items · Right mouse aim · Left mouse or F fire · G set your pack down or pick it up (outside the walls) · Wheel zoom · R return to East Gate · Esc pause");
             var controlActions = new VisualElement(); controlActions.AddToClassList("settings-actions"); controlsPage.Add(controlActions);
             Button(controlActions, "reset-controls", "Reset controls", () => { settings.ResetControls(); settings.ResetInterface(); });
 

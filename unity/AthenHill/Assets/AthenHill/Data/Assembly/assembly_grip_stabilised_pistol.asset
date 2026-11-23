@@ -17,6 +17,9 @@ MonoBehaviour:
     craftRecipeId: recipe_grip_stabilised_pistol
     modItemId: grip_stabilised_pistol
     weaponId: weapon_scrap_pistol
+    testReach: 0
+    testSide: 0
+    testLow: 0
     stages:
     - id: s0
       label: Lay out the job
@@ -150,208 +153,6 @@ MonoBehaviour:
           audio: 
           loop: 
           done: asm.kit.unroll
-      - id: s0.salvage
-        label: Set the servo, the two alloy sheets and the nanite vial in the tray
-        optional: 0
-        recovery: 0
-        free: 1
-        requires: []
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: servo
-          verb: 0
-          mode: 
-          part: servo.case_body
-          tool: 
-          toolMode: 
-          target: fixtures.tray/seat_servo
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
-        - key: sheet_a
-          verb: 0
-          mode: 
-          part: materials.sheet_a
-          tool: 
-          toolMode: 
-          target: fixtures.tray/seat_alloy
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
-        - key: sheet_b
-          verb: 0
-          mode: 
-          part: materials.sheet_b
-          tool: 
-          toolMode: 
-          target: fixtures.tray/seat_alloy#b
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
-        - key: vial
-          verb: 0
-          mode: 
-          part: materials.vial
-          tool: 
-          toolMode: 
-          target: fixtures.tray/seat_vial
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults:
-          - kind: rolled_off
-            when: 
-            penalty: 0.01
-            after: 1
-            recovery: s0.salvage.r
-            effects:
-            - materials.vial>place.bench.stray
-            blocks: 0
-          audio: 
-          loop: 
-          done: 
-      - id: s0.salvage.r
-        label: Pick up the vial that rolled off
-        optional: 0
-        recovery: 1
-        free: 0
-        requires: []
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: vial
-          verb: 0
-          mode: 
-          part: materials.vial
-          tool: 
-          toolMode: 
-          target: fixtures.tray/seat_vial
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
       - id: s0.card_before
         label: Three test pulses at the card
         optional: 0
@@ -1649,12 +1450,215 @@ MonoBehaviour:
       label: Open the servo
       shot: vise
       steps:
+      - id: s0.salvage
+        label: Set the servo, the two alloy sheets and the nanite vial in the tray
+        optional: 0
+        recovery: 0
+        free: 1
+        requires: []
+        replaces: []
+        spends: []
+        shot: work
+        effects: []
+        onLeave: 0
+        actions:
+        - key: servo
+          verb: 0
+          mode: 
+          part: servo.case_body
+          tool: 
+          toolMode: 
+          target: fixtures.tray/seat_servo
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: sheet_a
+          verb: 0
+          mode: 
+          part: materials.sheet_a
+          tool: 
+          toolMode: 
+          target: fixtures.tray/seat_alloy
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: sheet_b
+          verb: 0
+          mode: 
+          part: materials.sheet_b
+          tool: 
+          toolMode: 
+          target: fixtures.tray/seat_alloy#b
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: vial
+          verb: 0
+          mode: 
+          part: materials.vial
+          tool: 
+          toolMode: 
+          target: fixtures.tray/seat_vial
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults:
+          - kind: rolled_off
+            when: 
+            penalty: 0.01
+            after: 1
+            recovery: s0.salvage.r
+            effects:
+            - materials.vial>place.bench.stray
+            blocks: 0
+          audio: 
+          loop: 
+          done: 
+      - id: s0.salvage.r
+        label: Pick up the vial that rolled off
+        optional: 0
+        recovery: 1
+        free: 0
+        requires: []
+        replaces: []
+        spends: []
+        shot: work
+        effects: []
+        onLeave: 0
+        actions:
+        - key: vial
+          verb: 0
+          mode: 
+          part: materials.vial
+          tool: 
+          toolMode: 
+          target: fixtures.tray/seat_vial
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
       - id: s2.swap
         label: Move the frame to the cradle stand; clamp the servo
         optional: 0
         recovery: 0
         free: 0
-        requires: []
+        requires:
+        - s0.salvage
         replaces: []
         spends: []
         shot: 
@@ -9206,4 +9210,44 @@ MonoBehaviour:
     byproducts:
     - itemId: copper_filament
       quantity: 1
-  sourceHash: 0f0866571a454c907787ec7069526aacfd3fa974
+    waits:
+    - stage: s2
+      parts:
+      - servo.
+      - materials.sheet_a
+      - materials.sheet_b
+      - materials.vial
+    firstBuild:
+    - step: s1.scales
+      caption: I'll lift the scales off. Watch which way they come.
+    - step: s0.salvage
+      caption: I'll lay out the tray. You watch the vise.
+    - step: s2.leads
+      caption: I'll snip those leads at the bands.
+    - step: s2.board
+      caption: Burnt board. I'll have it out and keep the resistor.
+    - step: s2.circlip
+      caption: Circlips bite. I'll spring that one.
+    - step: s2.gears
+      caption: Gears are scrap. I'll bin them.
+    - step: s2.trunnion
+      caption: Trunnion screws are mine. Out comes the gimbal.
+    - step: s3.brush
+      caption: I'll brush the race. You'll do it yourself next time.
+    - step: s3.oil
+      caption: A drop on each trunnion. Done.
+    - step: s3.trim
+      caption: I'll trim the leads to the mark.
+    - step: s4.open
+      caption: Hot work. I'll vent it and quench the core.
+    - step: s5.plates
+      caption: Plates on their pegs. I've got them.
+    - step: s5.start
+      caption: I'll start the screws. You drive them home.
+    - step: s6.screws
+      caption: Grip screws are in. Next one's all yours.
+    - step: s6.cell
+      caption: I'll clear the vise and put the cell back.
+    - step: s7.shake
+      caption: Gave it a shake. Nothing rattles.
+  sourceHash: ef1a524a891525bb665dfd6a701e8fbfd6ef8e39

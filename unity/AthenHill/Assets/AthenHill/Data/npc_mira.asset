@@ -16,9 +16,28 @@ MonoBehaviour:
   displayName: Mira
   role: Basic General
   entries:
+  - node: manifest_take
+    requires: 'errand:errand_dock_manifest:Deliver, carry:dock_manifest'
   - node: mira_no_armour
     requires: 'order:order_nothing_off_the_shelf, !flag:mira_armour_told'
   nodes:
+  - id: manifest_take
+    title: Node 07 Manifest
+    text: 'Pell''s slate? Let me see what the Tube coughed up this week. Seed stock, filter cloth... good, I can price the flasks before the haulers do.'
+    voice: {fileID: 8300000, guid: f11dd2670efc4ccbafe6b6f62c495a0e, type: 3}
+    choices:
+    - id: shop
+      label: Show me what you have.
+      next: 
+      action: shop
+      requires: 
+      setFlag: 
+    - id: close
+      label: Glad to help.
+      next: 
+      action: close
+      requires: 
+      setFlag: 
   - id: greeting
     title: Basic General
     text: Welcome to Basic General. Fresh seals on the flasks, checked packs in the medkits. I can buy that scrap coil if you need a few credits.

@@ -9,7 +9,9 @@ namespace AthenHill
  ///  CraftItem: the target item has been fabricated from its schematic (gather its inputs, optionally report, fabricate).
  ///  ProveItem (22 Nov 2026, armour phase 3): the target item is made (gather, report, build at the bench), then proved on
  ///  the post at the Warden range; a Rough one cracks and waits for its repair job (repairRecipeId) first.
- public enum FieldOrderGoal { FitMod, CollectItem, CraftFromGroup, CraftItem, ProveItem }
+ ///  Deliver (23 Nov 2026, opening pacing): pick up the target item from pickupFrom (or start with it), then hand it to
+ ///  reportTo. A short errand between the bench orders (Tamsin's medkit crate for Ossa's post).
+ public enum FieldOrderGoal { FitMod, CollectItem, CraftFromGroup, CraftItem, ProveItem, Deliver }
  [Serializable] public class FieldOrder
  {
   public string id,title;
@@ -77,6 +79,23 @@ namespace AthenHill
   public string proofFlag;
   [Tooltip("ProveItem: radio line when the item cracks on the post.")]
   [TextArea(1,3)]public string proofCrackLine;
+  [Header("Opening pacing (23 Nov 2026)")]
+  [Tooltip("Items put in the pack when the order starts (never again on a save restore): the scavenger's broken pistol from the depot nest.")]
+  public ItemStack[] startItems=new ItemStack[0];
+  [Tooltip("Notice shown with the start items (empty = a plain list).")]
+  [TextArea(1,3)]public string startItemsNotice;
+  [Tooltip("FitMod and CraftItem: visit the report-to colonist before gathering (Brann strips the broken pistol, then sends you for the part).")]
+  public bool reportFirst;
+  [Tooltip("Deliver: NpcDefinition id of the colonist who hands over the target item. Empty = the order starts with it (Start Items).")]
+  public string pickupFrom;
+  [Tooltip("Deliver: Field Notes text while the item is still to be collected. {item} = target item name.")]
+  [TextArea(2,4)]public string pickupBrief;
+  [Tooltip("Deliver: guidance key while the item is still to be collected.")]
+  public string pickupGuidance;
+  [Tooltip("Deliver: how many of the target item are handed over (and taken from the pack at delivery).")]
+  [Min(1)]public int deliverQuantity=1;
+  [Tooltip("Errands only: the main order that must be complete before this errand opens (empty = once the primer is done).")]
+  public string availableAfter;
   [Min(0)]public int rewardCredits;
   public ItemStack[] rewardItems=new ItemStack[0];
   [Tooltip("Schematics granted on completion (in addition to order-start unlocks in the crafting catalog).")]
@@ -88,6 +107,8 @@ namespace AthenHill
  public class FieldOrderSet:ScriptableObject
  {
   public FieldOrder[] orders=new FieldOrder[0];
+  [Tooltip("Side errands (23 Nov 2026, opening pacing): Deliver orders that run alongside the main chain, each opening once its Available After order is done. Ids must not repeat an order's.")]
+  public FieldOrder[] errands=new FieldOrder[0];
   [Header("Objective templates · {brief} {item} {weapon} {recipe} {inputs} {count}")]
   [TextArea]public string gatherFormat="{brief}\n{recipe}: {inputs}";
   [TextArea]public string fabricateFormat="Fabricate the {item} at the field fabricator by Ossa's post.";

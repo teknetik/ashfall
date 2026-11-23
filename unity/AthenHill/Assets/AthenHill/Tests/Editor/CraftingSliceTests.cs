@@ -16,10 +16,13 @@ namespace AthenHill.Tests
   {
    Assert.That(City(),Is.Not.Null);Assert.That(Data(),Is.Not.Null);
    Assert.That(City().items.Take(3).Select(x=>x.id),Is.EqualTo(new[]{"water_flask","medkit","scrap_coil"}));
-   Assert.That(Grip().inputs.Select(x=>x.quantity),Is.EqualTo(new[]{1,2,5}));
+   // 23 Nov 2026 (opening pacing): broken pistol, servo, two scrap alloy, two nanites
+   Assert.That(Grip().inputs.Select(x=>x.id+"x"+x.quantity),Is.EqualTo(new[]{"scavenger_pistol_brokenx1","component:servox1","scrap_alloyx2","nanite:tier1x2"}));
    var guaranteed=new ShopModel(City().items);
    foreach(var id in new[]{"loot_feral_scrap_drone","loot_feral_worker_droid","loot_feral_worker_droid","loot_feral_scrap_drone"})
     foreach(var entry in Data().lootTables.Single(x=>x.id==id).entries.Where(x=>x.chance==1))Assert.That(guaranteed.TryApply(new[]{Delta(entry.itemId,entry.minQuantity)},0,out _));
+   // 23 Nov 2026: Steady Hands puts the scavenger's broken pistol in the pack when it starts (FieldOrder.startItems)
+   Assert.That(guaranteed.TryApply(new[]{Delta("scavenger_pistol_broken",1)},0,out _));
    Assert.That(IngredientAllocator.TryAllocate(Grip().inputs,City().items,guaranteed,out _));
    foreach(var pair in new[]{("FeralScrapDrone","loot_feral_scrap_drone"),("FeralWorkerDroid","loot_feral_worker_droid")})
    {
@@ -63,11 +66,11 @@ namespace AthenHill.Tests
    bool pistol=false;var model=new CraftingModel(Data(),City().items,pack,()=>pistol);model.HandsOnAvailable=_=>false; /* 20 Nov 2026: the timer route (Steady Hands bench: made by hand once first) */
    Assert.That(model.TryCraft(Grip().id,"station_field_fabricator",out var reason),Is.False);
    Assert.That(reason,Is.EqualTo("recipe_locked"));
-   model.Identify("npc_ossa:servo_look");   // 20 Nov 2026: Ossa identifies the servo; picking it up no longer teaches the grip
-   Assert.That(pack.TryApply(new[]{Delta("droid_servo_damaged",1),Delta("scrap_alloy",2),Delta("nanite_residue",4)},0,out _));
+   model.OrderStarted("order_steady_hands");   // 23 Nov 2026: the order's start teaches the grip (was Ossa's identification)
+   Assert.That(pack.TryApply(new[]{Delta("droid_servo_damaged",1),Delta("scrap_alloy",2),Delta("nanite_residue",2)},0,out _));
    pistol=true;Assert.That(model.TryCraft(Grip().id,"station_field_fabricator",out reason),Is.False);
    Assert.That(reason,Is.EqualTo("missing_ingredients"));Assert.That(pack.Quantity("scrap_alloy"),Is.EqualTo(2));
-   Assert.That(pack.TryApply(new[]{Delta("nanite_residue",1)},0,out _));
+   Assert.That(pack.TryApply(new[]{Delta("scavenger_pistol_broken",1)},0,out _));
    Assert.That(model.TryCraft(Grip().id,"wrong",out reason),Is.False);
    Assert.That(model.TryCraft(Grip().id,"station_field_fabricator",out reason));
    Assert.That(pack.Quantity("grip_stabilised_pistol"),Is.EqualTo(1));Assert.That(model.RecoilStat,Is.EqualTo(38));

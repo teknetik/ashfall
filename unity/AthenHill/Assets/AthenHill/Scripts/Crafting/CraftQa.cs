@@ -14,7 +14,7 @@ namespace AthenHill
    var h=model.HandlingFor(loadout.WeaponId);
    return new
    {
-    ticket=t==null?null:new{t.recipeId,t.stationId,t.weaponId,t.resumed,inputs=(t.inputs??new ItemStack[0]).Select(s=>new{s.itemId,s.quantity}).ToArray(),stageId=model.AssemblyStageId,stageLabel=model.AssemblyStageLabel,blobLength=model.AssemblyBlob?.Length??0},
+    ticket=t==null?null:new{t.recipeId,t.stationId,t.weaponId,t.resumed,inputs=(t.inputs??new ItemStack[0]).Select(s=>new{s.itemId,s.quantity}).ToArray(),waiting=t.waiting??new string[0],waitingFor=model.AssemblyWaitingFor.Select(i=>new{i.kind,i.id,i.quantity,i.stage}).ToArray(),stageId=model.AssemblyStageId,stageLabel=model.AssemblyStageLabel,blobLength=model.AssemblyBlob?.Length??0},
     handMade=model.HandMadeRecipes.OrderBy(x=>x).ToArray(),
     weaponId=loadout.WeaponId,onBench=model.OnBench(loadout.WeaponId),
     qualities=loadout.FittedMods.ToDictionary(x=>x.Key,x=>loadout.Quality(x.Key).ToString()),

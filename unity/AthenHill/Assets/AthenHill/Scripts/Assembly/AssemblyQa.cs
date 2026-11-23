@@ -38,7 +38,7 @@ namespace AthenHill
             if (!s || !s.bench) return new { available = false };
             var bench = s.bench; var job = s.Job;
             if (s.State == AssemblySession.Phase.Closed || job == null)
-                return new { available = true, open = false, cameraBlendingBack = AssemblyCameraBlendOut.Running, recipe = bench.recipe ? bench.recipe.Id : null, station = bench.stationId, lastNotice = s.LastNotice,
+                return new { available = true, open = false, cameraBlendingBack = AssemblyCameraBlendOut.Running, recipe = bench.recipe ? bench.recipe.Id : null, station = bench.stationId, lastNotice = s.LastNotice, pausedForParts = s.PausedForParts, waitingNotice = s.WaitingNotice, hiddenWaiting = bench.Waiting.ToArray(),
                     lastResult = s.LastResult != null ? new { quality = s.LastResult.quality.ToString(), s.LastResult.score, s.LastResult.faults, s.LastResult.seconds } : null };
             var cam = s.Rig != null && s.Rig.Lens ? s.Rig.Lens : Camera.main;
             var stage = job.Stage; var next = s.Next;
