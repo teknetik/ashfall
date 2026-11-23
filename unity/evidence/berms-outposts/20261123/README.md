@@ -29,4 +29,12 @@ The primary before/after views are Ossa's West Gate post, the Warden waystation 
 
 The first five-second West Gate sample at noon fell to 33.4 FPS with a 94.2 ms p95. The corresponding dusk sample reached 87.5 FPS with a 15.8 ms p95. The baseline noon sample was 92.7 FPS. The short approach walks alone cannot explain the cold-camera result. The next review profiles the same stationary cameras twice per condition after the camera tour.
 
-The paper was hard to read under the office roof by day. At night the concentrated warm spot overlit the upper centre. The new lamp setup widens the beam and uses a softer, more neutral light during office hours and at dusk. The camp mess view had a wall in the foreground and the conveyor view had a large foreground boulder. Both camera positions were revised for the next capture.
+The paper was hard to read under the office roof by day. At night the concentrated warm spot overlit the upper centre. The new lamp setup widens the beam and uses a softer, more neutral light both by day and at dusk. The camp mess view had a wall in the foreground and the conveyor view had a large foreground boulder. Both camera positions were revised for the next capture.
+
+## Workshop scene
+
+The saved scene contains **51 distinct assets in 72 placements** with 26 disabled review cameras. All ten Blender source files have relative texture links, editable geometry and one embedded Asset Browser thumbnail per kit. All 51 kits re-exported with the same mesh names, triangle counts, bounds and material slot names as their Unity models. Distinct kit totals are 260,908 near, 61,503 far and 31,986 collision triangles. Across placements the totals are 359,659, 85,212 and 39,784 before culling.
+
+The Northgate tram, classifier, wheel repair and salvaged sorting shelter are shown in `sorting-yards.jpg` and `field-workshops.jpg`. The saved scope adds 227 serialized records when compared with main. The existing Berms parent and light circuit are the only two original records edited. The new gravel bar and western saltbush follow the local ground slope.
+
+The 43-kit native build also passed all eight original Outer Berms expansion checks. It exercised first contact, waystation discovery, the caravan and relay encounters, the western outpost, its locker and return after death. See `native/survey-expanse/report.json`.

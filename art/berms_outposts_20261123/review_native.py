@@ -75,6 +75,7 @@ async def main():
         if os.environ.get("ATHEN_WASH_CROSSING")=="1":
             cameras["cam_bo_wash_crossing"]="berms_waystation"
             cameras["cam_bo_wheelwright"]="berms_caravan"
+            cameras["cam_bo_sorting_shade"]="berms_scrapper_camp"
         results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)

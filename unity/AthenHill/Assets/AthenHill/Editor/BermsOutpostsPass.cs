@@ -42,6 +42,8 @@ namespace AthenHill.Editor
             ("SpokeShavingHorse", "Caravan spoke bench", -205.8f, 81.4f, -27f),
             ("StatorHoist", "Scrapper stator hoist", -217f, -51f, 22f),
             ("ScrapSort", "Scrapper sorting bins", -212f, -51f, 14f),
+            ("ScrapperLouvre", "Scrapper sorting shade", -212f, -51f, 14f),
+            ("PorcelainRecovery", "Scrapper porcelain rack", -208.3f, -52.4f, -20f),
             ("DeadLetterOffice", "Post dispatch shelves", -438f, 35f, 141f),
             ("PostSemaphore", "Post route semaphore", -431f, 35f, 125f),
             ("PumpBypass", "South wash bypass", -258f, -141f, 102f),
@@ -200,8 +202,14 @@ namespace AthenHill.Editor
                 var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Art + row.kit + ".prefab");
                 var inst = existing ? existing.gameObject : (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
                 inst.name = row.name;
-                inst.transform.SetPositionAndRotation(new Vector3(row.x, Ground(ground, row.x, row.z), row.z),
-                    Quaternion.Euler(0, row.yaw, 0));
+                var rotation = Quaternion.Euler(0, row.yaw, 0);
+                if (row.kit == "ScourGravel" || row.kit == "Saltbush")
+                {
+                    var dx = Ground(ground, row.x + 1, row.z) - Ground(ground, row.x - 1, row.z);
+                    var dz = Ground(ground, row.x, row.z + 1) - Ground(ground, row.x, row.z - 1);
+                    rotation = Quaternion.FromToRotation(Vector3.up, new Vector3(-dx, 2f, -dz).normalized) * rotation;
+                }
+                inst.transform.SetPositionAndRotation(new Vector3(row.x, Ground(ground, row.x, row.z), row.z), rotation);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst.transform);
             }
@@ -227,6 +235,7 @@ namespace AthenHill.Editor
             CameraAt("carriage", -210f, 78.5f, "Karaveen goods carriage", 1.55f);
             CameraAt("wheelwright", -205.4f, 78.7f, "Caravan wheel repair", 1.28f);
             CameraAt("scrappers", -211f, -44.5f, "Scrapper stator hoist", 1.6f);
+            CameraAt("sorting_shade", -207.5f, -44.9f, "Scrapper sorting shade", 1.49f);
             CameraAt("dispatch", -432.6f, 31.7f, "Post dispatch shelves", 1.7f);
             CameraAt("flume", -253.5f, -136.5f, "South wash bypass", 1.15f);
             CameraAt("windpump", -301.4f, 115.8f, "Derrick windpump", 3.75f);
@@ -260,7 +269,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 25)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 26)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)

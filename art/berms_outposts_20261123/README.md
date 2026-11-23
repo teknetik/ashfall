@@ -8,7 +8,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level |
 | West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel and clock-controlled repair light |
 | Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
-| Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins |
+| Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins under recovered cooling louvres and a rack of porcelain suspension strings |
 | Post relay | Dead-letter pigeonholes and a two-arm route semaphore |
 | Southern cache | Bypass line and shut-offs, silted flume and staff gauge |
 | Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
@@ -28,7 +28,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 
 ## Source and import
 
-Open **Outposts.blend** for the three Warden sites, trail standards and geology. **FieldSites.blend** contains the caravan, scrapper, Post and southern cache equipment. **Washlands.blend** contains the windpump, field lamp and wash vegetation. **OuterRing.blend** contains the crawler, Tube salvage and collector. **Reclamation.blend** contains the conveyor, hopper, galley, draining rack, transformer and sandstone window. **SurveyOffice.blend** contains the walk-in chart room, optical level and the aquifer core archive. **SortingYards.blend** contains the ore tram, stop, rotary screen and launder. **WashCrossing.blend** contains the culvert, wrack, saltbush and gravel bar. **Wheelwright.blend** contains the wheel repair frame and shaving horse. Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
+Open **Outposts.blend** for the three Warden sites, trail standards and geology. **FieldSites.blend** contains the caravan, scrapper, Post and southern cache equipment. **Washlands.blend** contains the windpump, field lamp and wash vegetation. **OuterRing.blend** contains the crawler, Tube salvage and collector. **Reclamation.blend** contains the conveyor, hopper, galley, draining rack, transformer and sandstone window. **SurveyOffice.blend** contains the walk-in chart room, optical level and the aquifer core archive. **SortingYards.blend** contains the ore tram, stop, rotary screen and launder. **WashCrossing.blend** contains the culvert, wrack, saltbush and gravel bar. **Wheelwright.blend** contains the wheel repair frame and shaving horse. **ScrapperShelter.blend** contains the louvre canopy and porcelain recovery rack. Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
 
 Run the following on Dawn from the worktree root to regenerate the source scenes. Use the existing programme wrappers for Unity work.
 
@@ -43,6 +43,7 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/r
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/sorting_yards.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_crossing.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wheelwright.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/scrap_shelter.py"
 python3 unity/tools/compile_check.py
 ```
 
