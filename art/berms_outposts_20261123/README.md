@@ -77,3 +77,11 @@ Each collection is a Blender Asset Browser asset with a ground pivot and embedde
 ```
 
 Run the editor pass with `--steps prefab:InspectionAwning,verify` to rebuild its Unity material bindings and check the saved scene. To deliberately align one previously placed instance with its authored coordinates, use `place:<instance name>`. The ordinary `extend` step keeps manual placement edits.
+
+To refresh an Asset Browser thumbnail after a hand edit, render the source and embed the new preview. For example, from the worktree root
+
+```sh
+source_dir="$PWD/art/berms_outposts_20261123"
+~/.local/state/ward-programme/blender.sh "$source_dir/render_collections.py" -- "$source_dir/MesaTerrace.blend"
+~/.local/state/ward-programme/blender.sh "$source_dir/source_catalog.py" -- "$source_dir/MesaTerrace.blend"
+```
