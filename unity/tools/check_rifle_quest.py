@@ -174,7 +174,8 @@ def equip(item, slot, tab):
     return {'tab': tab, 'result': result, 'before': before, 'left': qa.qty(item), 'slot': slot, 'equipped': installed}
 
 
-LONG_ARM = 5   # 3 Oct 2026: Long Arm's order index after the four Warden Kit orders (was 1)
+LONG_ARM = 6   # 3 Oct 2026: Long Arm's order index after the four Warden Kit orders (was 1); 23 Nov 2026: 6, armour
+               # crafting phase 2 put order_nothing_off_the_shelf second in WardFieldOrders
 
 
 def fixture_save(folder):
@@ -191,7 +192,7 @@ def fixture_save(folder):
                       'weapons': [{'weaponId': 'weapon_scrap_pistol', 'fitted': [{'slot': 'grip', 'itemId': 'grip_stabilised_pistol'}]}]},
          'loot': {'rng': 'bc1721a626f0570d', 'rolls': 8, 'misses': [], 'collected': ['scrap_alloy', 'copper_filament', 'nanite_residue', 'droid_servo_damaged', 'rifle_receiver']},
          'bermsStep': 'Complete', 'hasPistol': True,
-         'orders': {'index': 5, 'id': 'order_long_arm', 'completed': ['order_steady_hands', 'order_nothing_off_the_shelf', 'order_kit_helmet', 'order_kit_arms', 'order_kit_hands', 'order_kit_legs'], 'testFired': ['order_steady_hands'], 'reported': ['order_steady_hands', 'order_kit_helmet']},   # 3 Oct 2026: Long Arm follows the four Warden Kit orders
+         'orders': {'index': 6, 'id': 'order_long_arm', 'completed': ['order_steady_hands', 'order_nothing_off_the_shelf', 'order_kit_helmet', 'order_kit_arms', 'order_kit_hands', 'order_kit_legs'], 'testFired': ['order_steady_hands'], 'reported': ['order_steady_hands', 'order_kit_helmet']},   # 3 Oct 2026: Long Arm follows the four Warden Kit orders
          'city': {'visitedHill': True, 'boughtFlask': False, 'soldScrap': False, 'linked': False, 'spoken': [], 'selectedDestination': '', 'flags': ['brann_met']},
          'character': {'version': 1, 'level': 1, 'experience': 0, 'attributePoints': 4, 'skillPoints': 12,
                        'attributes': [{'id': a, 'count': 10} for a in ['agility', 'endurance', 'intellect', 'perception', 'resolve', 'strength']],
