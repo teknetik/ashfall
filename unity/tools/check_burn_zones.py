@@ -82,7 +82,12 @@ def fixture(folder, at, seed, cleared=(), items=(), health=100, dose=0, yaw=270)
                           'attributes': [{'id': a, 'count': 10} for a in ('agility', 'endurance', 'intellect', 'perception', 'resolve', 'strength')],
                           'skills': [{'id': k, 'count': 20 if k in ('rifle', 'engineering') else 0} for k in SKILLS],
                           'equipped': [{'slot': 'secondary', 'itemId': 'scrap_pistol'}, {'slot': 'storage', 'itemId': 'field_backpack'},
-                                       {'slot': 'armour_chest', 'itemId': 'field_vest'}]},
+                                       {'slot': 'armour_chest', 'itemId': 'field_vest'}, {'slot': 'belt', 'itemId': 'webbing_belt'}],
+                          # 23 Nov 2026 integration with the back loadout: the pistol needs a holster and a hotbar medkit a
+                          # pouch, so this fixture is a current colonist with the starter belt (as check_home_journal_native)
+                          'modifications': [{'slot': 'belt', 'socketIndex': 0, 'itemId': 'belt_holster'},
+                                            {'slot': 'belt', 'socketIndex': 1, 'itemId': 'belt_med_pouch'},
+                                            {'slot': 'belt', 'socketIndex': 2, 'itemId': 'belt_cell_pouch'}]},
             'expedition': {'sortie': 3, 'seed': seed, 'outside': True, 'position': dict(zip('xyz', at)), 'yaw': yaw, 'health': health,
                            'heat': 0, 'dose': dose, 'sinceSortie': 1, 'treatments': 0, 'taken': [], 'fallen': [], 'cleared': list(cleared)}}
     (folder / 'ward-save.json').write_text(json.dumps(save, indent=1))
