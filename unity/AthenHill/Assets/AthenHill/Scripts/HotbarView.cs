@@ -28,11 +28,12 @@ namespace AthenHill
   }
   public void Refresh()
   {
-   var c=combat();
+   var c=combat();var carry=session.Carry;
    for(int i=1;i<=HotbarModel.Slots;i++)
    {
     var b=slots[i-1];if(b==null)continue;
     Describe(session,c,i,out var icon,out var label,out var tooltip,out var count,out var empty);
+    MarkCarry(session,carry,b,i,ref tooltip);
     string sig=icon+"|"+label+"|"+empty;
     if(signatures[i]!=sig){signatures[i]=sig;Fill(b,i,icon,label,empty);}
     if(b.tooltip!=tooltip)b.tooltip=tooltip;
@@ -68,6 +69,17 @@ namespace AthenHill
    if(s==null){tooltip=$"Empty · {key} · drag a medkit or nano recharge here in the field pack (Tab)";return;}
    empty=false;icon=string.IsNullOrEmpty(s.icon)?"pack-icon":s.icon;label=ShortName(session,s);count=session.Shop.Quantity(item);
    tooltip=$"Use {s.name} · {key} · {count} carried";
+  }
+  /// Back loadout (22 Nov 2026): a slot whose weapon or item has no holster, sling or pouch to ride in is dimmed
+  /// ("slot-unmounted") and its tooltip says what it needs.
+  public static bool MarkCarry(GameSession session,CarryReport carry,VisualElement cell,int slot,ref string tooltip)
+  {
+   var weapon=HotbarModel.WeaponSlot(slot);
+   string id=weapon!=null?session.Character?.Equipped(weapon):session.Quickbar?.Item(slot);
+   bool unmounted=id!=null&&carry!=null&&(weapon!=null?!carry.WeaponReady(weapon):!carry.HotbarReady(slot));
+   cell.EnableInClassList("slot-unmounted",unmounted);
+   if(unmounted)tooltip+=$" · packed away: needs {CarryMounts.Needs(session.Character?.Data,id)}";
+   return unmounted;
   }
   /// The hotbar label: the consumable's hotbarLabel, else the item name's first word.
   public static string ShortName(GameSession session,ItemSpec spec)

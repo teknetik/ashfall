@@ -281,9 +281,17 @@ namespace AthenHill
   }
   void OnCharacterChanged()
   {
+   // 22 Nov 2026: the first rifle equipped comes with a sling (once). Deferred: granting changes the character again.
+   if(session&&Character!=null&&Character.Equipped("primary")!=null&&!session.HasFlag(CarryKit.SlingFlag))slingPending=true;
    if(Health&&Character!=null)Health.SetMaximum(Character.Stat("health"));
    if(Crafting!=null)RefreshEquippedWeapon();
    else ApplyLoadout();
+  }
+  bool slingPending;
+  void LateUpdate()
+  {
+   if(!slingPending)return;slingPending=false;
+   var sling=CarryKit.GrantSling(session);if(sling!=null)session.Notify(sling,"Field Pack");
   }
   void ApplyLoadout()
   {
@@ -323,6 +331,7 @@ namespace AthenHill
     if(!Character.TryGrantEquipped("scrap_pistol","secondary",out var reason))Debug.LogWarning("Pistol reward could not grant equipment: "+reason);
    }
    hasPistol=true;Nano=Stats.nanoMax;
+   var holster=CarryKit.GrantHolster(session);if(holster!=null)session.Notify(holster,"Field Pack");
   }
   public void ToggleDraw()=>ToggleDraw("secondary");
   /// Hotbar 2 draws or holsters the sidearm, 1 the rifle. Drawing the other slot's weapon switches to it (holstering this one).
@@ -333,6 +342,9 @@ namespace AthenHill
    if(!hasPistol){session.Notify("Complete the field primer before drawing a weapon.");return;}
    if(Character!=null&&Character.Equipped(slot)==null){session.Notify(slot=="primary"?"No rifle equipped. Fit one in your loadout first.":"Equip a weapon in your loadout first.");return;}
    if(!Armed&&!InBerms){session.Notify("Wardens keep weapons holstered inside the walls.","Ward");return;}
+   // 22 Nov 2026 back loadout: a weapon is drawn from its holster, sling or scabbard; without one it rides in the pack.
+   if(!Armed&&Character!=null&&!session.Carry.WeaponReady(slot))
+   {session.Notify($"Your {(slot=="primary"?"rifle":"sidearm")} is packed away. Fit {CarryMounts.Needs(Character.Data,Character.Equipped(slot))} in your loadout to carry it ready.","Field Pack");return;}
    // 20 Nov 2026 (Steady Hands bench): a weapon taken apart on the bench cannot be drawn until the job is finished or abandoned.
    if(!Armed&&OnBench(slot)){session.Notify(CraftingText.ConditionReason("on_bench",Crafting,Crafting.GetLoadout(Crafting.OpenTicket.weaponId)),"Field Pack");return;}
    if(slot!=ActiveSlot)

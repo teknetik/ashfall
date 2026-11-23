@@ -25,6 +25,19 @@ namespace AthenHill
  {
   public string id,label,type;
  }
+ /// A carry mount (22 Nov 2026, back loadout): a holster, belt pouch, MOLLE pouch, sling or scabbard that holds one
+ /// item ready to use. Equipment and installed components provide mounts; the hotbar and the weapon draw need one.
+ [Serializable] public class CharacterCarryMount
+ {
+  [Tooltip("Mount type, e.g. holster, long_gun, med_small, med_large, nano_small, nano_large.")]public string type;
+  [Min(1)]public int count=1;
+ }
+ /// Which mount types can hold an item ready to use. Items without a row need no mount.
+ [Serializable] public class CharacterCarryItem
+ {
+  public string itemId;
+  public string[] mounts=Array.Empty<string>();
+ }
  [Serializable] public class CharacterModification
  {
   public string itemId;
@@ -34,6 +47,8 @@ namespace AthenHill
   public CharacterRequirement[] requirements=Array.Empty<CharacterRequirement>();
   public CharacterRequirement[] operatingRequirements=Array.Empty<CharacterRequirement>();
   public CharacterModifier[] modifiers=Array.Empty<CharacterModifier>();
+  [Tooltip("Carry mounts this component adds while installed (a holster, a pouch).")]
+  public CharacterCarryMount[] carryMounts=Array.Empty<CharacterCarryMount>();
  }
  [Serializable] public class CharacterEquipment
  {
@@ -55,6 +70,8 @@ namespace AthenHill
   public int upgradeCredits;
   [Tooltip("Below this Strength or Endurance, this piece applies its configured movement and stamina penalties.")]
   public float comfortableStrength,comfortableEndurance,movementPenalty,staminaPenalty;
+  [Tooltip("Carry mounts built into this piece (a sling, a pack's scabbard).")]
+  public CharacterCarryMount[] carryMounts=Array.Empty<CharacterCarryMount>();
  }
  [Serializable] public class CharacterItemWeight { public string itemId; public float weight; }
  [CreateAssetMenu(menuName="Athen Hill/Character catalog")]
@@ -71,6 +88,10 @@ namespace AthenHill
   public int basePackSlots=24;
   public CharacterItemWeight[] itemWeights=Array.Empty<CharacterItemWeight>();
   public SlotEntry[] initialEquipment=Array.Empty<SlotEntry>();
+  [Tooltip("Components fitted to the initial equipment of a new colonist (the starter belt's pouches).")]
+  public CharacterModificationEntry[] initialModifications=Array.Empty<CharacterModificationEntry>();
+  [Tooltip("Mount types that can hold each item ready to use (hotbar and weapon draw). Items without a row need none.")]
+  public CharacterCarryItem[] carryItems=Array.Empty<CharacterCarryItem>();
   public int initialAttributePoints=4,initialSkillPoints=20,attributePointsPerLevel=2,skillPointsPerLevel=10;
   public int experiencePerLevel=100;
   [Min(0)]public float armourAbsorptionPerPoint=.2f;
@@ -79,6 +100,7 @@ namespace AthenHill
   public float defaultItemWeight=.1f;
   public CharacterEquipment Equipment(string itemId)=>equipment.FirstOrDefault(x=>x!=null&&x.itemId==itemId);
   public CharacterModification Modification(string itemId)=>(modifications??Array.Empty<CharacterModification>()).FirstOrDefault(x=>x!=null&&x.itemId==itemId);
+  public CharacterCarryItem CarryItem(string itemId)=>itemId==null?null:(carryItems??Array.Empty<CharacterCarryItem>()).FirstOrDefault(x=>x!=null&&x.itemId==itemId);
   public string Label(string id)=>attributes.FirstOrDefault(x=>x.id==id)?.label??skills.FirstOrDefault(x=>x.id==id)?.label??derivedStats.FirstOrDefault(x=>x.id==id)?.label??id;
   public float Weight(string itemId)=>Mathf.Max(0,Equipment(itemId)?.weight??itemWeights.FirstOrDefault(x=>x.itemId==itemId)?.weight??defaultItemWeight);
  }

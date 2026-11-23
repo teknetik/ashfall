@@ -3,8 +3,8 @@
 Continues a prepared save (pistol carried, primer complete, 200 credits), then with real keyboard input: walks from the
 porch through the open loading bay to Tamsin's counter, talks to her (first-visit opening, the magazine branch), opens
 her counter (Field Supply stock only: packs, med kits, nano recharges; no flask, no parts), buys nano recharge cells, a
-medkit and a canvas rucksack, downloads a digital magazine from the MAGAZINES shelf (credits only, schematics learned,
-nothing carried), sells the rucksack back, then uses the medkit on hotbar 3 (refused at full health, heals a measured
+medkit and a Karaveen frame pack, downloads a digital magazine from the MAGAZINES shelf (credits only, schematics learned,
+nothing carried), sells the frame pack back, then uses the medkit on hotbar 3 (refused at full health, heals a measured
 wound) and a nano recharge on hotbar 4 (refills and overclocks; 5 Oct 2026: the default hotbar), and checks that Brann's bench lists the magazine's
 schematics. Captures the review cameras at 13:00 and 20:30 and first-person views.
 
@@ -29,8 +29,12 @@ save = out / 'save'; save.mkdir(exist_ok=True)
     # 5 kg base storage cannot take a 1.9 kg rucksack, which the counter correctly refuses)
     'character': {'version': 2, 'level': 2, 'experience': 0, 'attributePoints': 0, 'skillPoints': 0,
                   'equipped': [{'slot': 'storage', 'itemId': 'field_backpack'}, {'slot': 'armour_chest', 'itemId': 'field_vest'},
-                               {'slot': 'armour_feet', 'itemId': 'field_boots'}, {'slot': 'secondary', 'itemId': 'scrap_pistol'}],
-                  'modifications': []},
+                               {'slot': 'armour_feet', 'itemId': 'field_boots'}, {'slot': 'secondary', 'itemId': 'scrap_pistol'},
+                               {'slot': 'belt', 'itemId': 'webbing_belt'}],
+                  # 23 Nov 2026: a save from before the back loadout has no belt, so hotbar 3 and 4 have nowhere to ride;
+                  # this fixture is a current colonist with the starter belt (holster, med pouch, cell pouch)
+                  'modifications': [{'slot': 'belt', 'socketIndex': 0, 'itemId': 'belt_holster'}, {'slot': 'belt', 'socketIndex': 1, 'itemId': 'belt_med_pouch'},
+                                    {'slot': 'belt', 'socketIndex': 2, 'itemId': 'belt_cell_pouch'}]},
 }, indent=1))
 
 checks = []; report = {'checks': checks}
@@ -113,18 +117,21 @@ try:
     # buy list: field gear only
     qa.activate('merchant-tab-buy'); time.sleep(.3)
     names = set(rows())
-    want = {'merchant-item-' + x for x in ('canvas_rucksack', 'frame_pack', 'porter_carrier', 'courier_cargo_rig', 'field_backpack', 'medkit', 'trauma_kit', 'nano_cell', 'nano_surge_pack')}
-    ok(want <= names and not names & {'merchant-item-water_flask', 'merchant-item-scrap_alloy', 'merchant-item-mag_packcraft_12'},
-       'Field Supply sells packs, med kits and nano recharges (no flask, no parts, no magazines in the list)', sorted(names))
+    # 22 Nov 2026 back loadout: the pack ladder (frame pack, Warden patrol pack) and carry gear; the rucksack, porter's
+    # carrier and courier rig are out of production and the assault ruck is built at the bench
+    want = {'merchant-item-' + x for x in ('frame_pack', 'warden_patrol_pack', 'field_backpack', 'medkit', 'trauma_kit', 'nano_cell', 'nano_surge_pack', 'webbing_belt', 'belt_holster', 'rifle_sling', 'molle_ifak_pouch', 'molle_mag_pouch')}
+    gone = {'merchant-item-' + x for x in ('canvas_rucksack', 'porter_carrier', 'courier_cargo_rig', 'warden_assault_ruck', 'water_flask', 'scrap_alloy', 'mag_packcraft_12')}
+    ok(want <= names and not names & gone,
+       'Field Supply sells the pack ladder, carry gear, med kits and nano recharges (no retired packs, flask, parts or magazines)', sorted(names))
     qa.capture('shop-buy')
     c0 = credits()
     merchant_select('nano_cell'); qa.activate('merchant-trade'); qa.activate('merchant-trade')
     ok((qa.qty('nano_cell') or 0) == 2 and credits() == c0 - 12, 'bought two nano recharge cells (6 cr each)', {'cells': qa.qty('nano_cell'), 'credits': credits()})
     merchant_select('medkit'); qa.activate('merchant-trade')
     ok((qa.qty('medkit') or 0) == 1, 'bought a medkit', {'medkit': qa.qty('medkit'), 'credits': credits()})
-    merchant_select('canvas_rucksack'); qa.activate('merchant-trade')
-    ok((qa.qty('canvas_rucksack') or 0) == 1, 'bought a stitched canvas rucksack', {'rucksack': qa.qty('canvas_rucksack'), 'credits': credits()})
-    qa.capture('shop-rucksack')
+    merchant_select('frame_pack'); qa.activate('merchant-trade')
+    ok((qa.qty('frame_pack') or 0) == 1, 'bought a Karaveen frame pack', {'frame_pack': qa.qty('frame_pack'), 'credits': credits()})
+    qa.capture('shop-frame-pack')
 
     # magazine shelf
     qa.activate('merchant-tab-magazines'); time.sleep(.4)
@@ -141,10 +148,10 @@ try:
     ok(btn and not btn.get('enabled', True) and credits() == c1 - 18, 'the owned magazine cannot be downloaded twice', btn and {'text': btn.get('text'), 'enabled': btn.get('enabled')})
     qa.capture('shop-magazine-owned')
 
-    # sell the rucksack back
+    # sell the frame pack back
     qa.activate('merchant-tab-sell'); time.sleep(.3)
-    c2 = credits(); merchant_select('canvas_rucksack'); qa.activate('merchant-trade')
-    ok((qa.qty('canvas_rucksack') or 0) == 0 and credits() == c2 + 12, 'Tamsin buys the rucksack back (12 cr)', {'credits': credits()})
+    c2 = credits(); merchant_select('frame_pack'); qa.activate('merchant-trade')
+    ok((qa.qty('frame_pack') or 0) == 0 and credits() == c2 + 21, 'Tamsin buys the frame pack back (21 cr)', {'credits': credits()})
     qa.tap('Escape', settle=.6); ok(qa.state() == 'Play', 'Esc closes the counter')
 
     # hotbar 3 (medkit) and 4 (nano recharge): the default assignments since 5 Oct 2026

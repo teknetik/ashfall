@@ -58,6 +58,8 @@ namespace AthenHill
    foreach(var a in Data.attributes??Array.Empty<CharacterAttribute>())if(a!=null&&!string.IsNullOrEmpty(a.id))attributes[a.id]=Math.Max(0,a.initial);
    foreach(var s in Data.skills??Array.Empty<CharacterSkill>())if(s!=null&&!string.IsNullOrEmpty(s.id))skills[s.id]=Math.Max(0,s.initial);
    foreach(var e in Data.initialEquipment??Array.Empty<SlotEntry>())if(e!=null&&Accepts(e.itemId,e.slot)&&pack.Spec(e.itemId)!=null)equipped[e.slot]=e.itemId;
+   foreach(var m in Data.initialModifications??Array.Empty<CharacterModificationEntry>())
+    if(m!=null&&AcceptsModification(Equipped(m.slot),m.slot,m.socketIndex,m.itemId))modifications[ModificationKey(m.slot,m.socketIndex)]=m.itemId;
   }
   public CharacterEquipment Equipment(string itemId)=>Data.Equipment(itemId);
   public CharacterModification Modification(string itemId)=>Data.Modification(itemId);
@@ -188,6 +190,17 @@ namespace AthenHill
    if(next.TryGetValue(slot,out var old))delta.Add(new KeyValuePair<string,int>(old,1));next[slot]=itemId;
    var nextMods=new Dictionary<string,string>(modifications);ReturnModifications(slot,nextMods,delta);
    return Commit(next,delta,0,out reason,nextMods);
+  }
+  /// Every installed component as (equipment slot, socket index, item id).
+  public IEnumerable<CharacterModificationEntry> InstalledModifications=>modifications.Select(x=>new CharacterModificationEntry{slot=x.Key.Substring(0,x.Key.LastIndexOf(':')),socketIndex=int.Parse(x.Key.Substring(x.Key.LastIndexOf(':')+1)),itemId=x.Value});
+  /// Reward grant of a component straight into an empty socket (the holster that comes with the pistol). Never
+  /// replaces an installed component or takes the item from the pack.
+  public bool TryGrantModification(string equipmentSlot,int socketIndex,string itemId,out string reason)
+  {
+   if(!AcceptsModification(Equipped(equipmentSlot),equipmentSlot,socketIndex,itemId)){reason="This component is incompatible with that socket.";return false;}
+   if(InstalledModification(equipmentSlot,socketIndex)!=null){reason="The socket is occupied.";return false;}
+   modifications[ModificationKey(equipmentSlot,socketIndex)]=itemId;
+   Recalculate();reason="ok";return true;
   }
   /// Tutorial/reward grant. Never replaces owned equipment or depends on free inventory space.
   public bool TryGrantEquipped(string itemId,string slot,out string reason)
@@ -399,7 +412,7 @@ namespace AthenHill
     foreach(var a in state.attributes??Array.Empty<CountEntry>())if(a!=null){var spec=attrSpecs.FirstOrDefault(x=>x!=null&&x.id==a.id);if(spec!=null)attributes[a.id]=Mathf.Clamp(a.count,0,spec.maximum);else if(!string.IsNullOrEmpty(a.id))skipped.Add(a.id);}
     foreach(var s in state.skills??Array.Empty<CountEntry>())if(s!=null){var spec=skillSpecs.FirstOrDefault(x=>x!=null&&x.id==s.id);if(spec!=null)skills[s.id]=Mathf.Clamp(s.count,0,spec.maximum);else if(!string.IsNullOrEmpty(s.id))skipped.Add(s.id);}
     foreach(var u in state.useProgress??Array.Empty<CountEntry>())if(u!=null){var spec=skillSpecs.FirstOrDefault(x=>x!=null&&x.id==u.id);if(spec!=null&&TrainedSkill(u.id)<spec.maximum)useProgress[u.id]=Mathf.Clamp(u.count,0,999);}
-    equipped.Clear();
+    equipped.Clear();modifications.Clear();
     foreach(var e in state.equipped??Array.Empty<SlotEntry>())if(e!=null){if(Accepts(e.itemId,e.slot)&&pack.Spec(e.itemId)!=null&&!equipped.ContainsKey(e.slot))equipped[e.slot]=e.itemId;else if(!string.IsNullOrEmpty(e.itemId))skipped.Add(e.itemId);}
     foreach(var entry in state.modifications??Array.Empty<CharacterModificationEntry>())if(entry!=null)
     {

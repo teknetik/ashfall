@@ -58,6 +58,8 @@ namespace AthenHill.Tests
    {"legs",new[]{Rect.MinMaxRect(370,760,460,1060),Rect.MinMaxRect(570,760,660,1060)}},
    {"feet",new[]{Rect.MinMaxRect(320,1340,470,1500),Rect.MinMaxRect(580,1340,720,1500)}},
    {"storage",new[]{Rect.MinMaxRect(560,270,700,360),Rect.MinMaxRect(330,270,465,360)}},
+   {"belt",new[]{Rect.MinMaxRect(440,540,585,640)}},
+   {"sling",new[]{Rect.MinMaxRect(330,270,465,360)}},
   };
   [Test] public void EveryBodyMapSlotHasAnAnchorOnTheFigure()
   {

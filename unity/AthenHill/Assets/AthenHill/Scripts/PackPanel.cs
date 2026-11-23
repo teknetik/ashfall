@@ -161,10 +161,12 @@ namespace AthenHill
   void RefreshHotbarStrip()
   {
    if(barCells.Count==0)return;
+   var carry=session.Carry;
    for(int i=1;i<=HotbarModel.Slots;i++)
    {
     var b=barCells[i-1];
     HotbarView.Describe(session,Combat,i,out var icon,out var label,out var tooltip,out var count,out var isEmpty);
+    HotbarView.MarkCarry(session,carry,b,i,ref tooltip);
     string sig=icon+"|"+label+"|"+isEmpty;
     if(barSignatures[i]!=sig){barSignatures[i]=sig;HotbarView.Fill(b,i,icon,label,isEmpty);}
     b.tooltip=tooltip;

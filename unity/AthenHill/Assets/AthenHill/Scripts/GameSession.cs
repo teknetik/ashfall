@@ -480,6 +480,19 @@ namespace AthenHill
   /// The ten-slot hotbar (5 Oct 2026). Assignments live in the HotbarModel and are saved with the game.
   public HotbarModel Quickbar=>quickbar??=new HotbarModel(id=>catalog&&catalog.Consumable(id)!=null&&Shop?.Spec(id)!=null);
   HotbarModel quickbar;
+  /// Back loadout (22 Nov 2026): which weapons and hotbar items have a holster, sling or pouch to ride in.
+  /// Cached; rebuilt after the loadout or the hotbar changes (the HUD asks every frame).
+  public CarryReport Carry
+  {
+   get
+   {
+    if(carryCharacter!=Character){if(carryCharacter!=null)carryCharacter.Changed-=DirtyCarry;carryCharacter=Character;if(Character!=null)Character.Changed+=DirtyCarry;carry=null;}
+    if(!carryHooked&&Quickbar!=null){Quickbar.Changed+=DirtyCarry;carryHooked=true;}
+    return carry??=CarryMounts.Evaluate(Character,s=>Quickbar?.Item(s));
+   }
+  }
+  CarryReport carry;CharacterModel carryCharacter;bool carryHooked;
+  void DirtyCarry()=>carry=null;
   /// Hotbar key 1–9 or 0 (slot 10): 1 draws or holsters the primary weapon, 2 the sidearm; 3–0 use the item assigned
   /// from the field pack.
   public void UseHotbar(int slot)
@@ -489,6 +502,12 @@ namespace AthenHill
    if(weapon!=null){var combat=player?player.GetComponent<PlayerCombat>():null;if(combat)combat.ToggleDraw(weapon);return;}
    if(!HotbarModel.IsItemSlot(slot)||Quickbar==null)return;
    var id=Quickbar.Item(slot);
+   if(id!=null&&!Carry.HotbarReady(slot))
+   {
+    var name=Shop?.Spec(id)?.name??id;
+    Notify($"{name} on hotbar {HotbarModel.Key(slot)} has nowhere to ride: it needs {CarryMounts.Needs(Character?.Data,id)}. Fit one to your belt or pack in your loadout.","Field Pack");
+    SoundRequested?.Invoke(CitySoundCue.Unavailable);return;
+   }
    if(id!=null){UseItem(id);return;}
    Notify($"Hotbar {HotbarModel.Key(slot)} is empty. In your field pack (Tab), drag a medkit or nano recharge onto the hotbar strip, or select one and press {HotbarModel.Key(slot)}.","Field Pack");
    SoundRequested?.Invoke(CitySoundCue.Unavailable);
@@ -498,7 +517,12 @@ namespace AthenHill
   {
    if(Quickbar==null)return false;
    var item=Shop?.Spec(itemId);
-   bool ok=Quickbar.Assign(slot,itemId,out var reason);
+   string reason;bool ok;
+   if(Quickbar.CanHold(itemId)&&HotbarModel.IsItemSlot(slot)&&!CarryMounts.CanAssign(Character,Quickbar.Item,slot,itemId,out var carryReason))
+   {
+    Notify(carryReason,"Field Pack");SoundRequested?.Invoke(CitySoundCue.Unavailable);return false;
+   }
+   ok=Quickbar.Assign(slot,itemId,out reason);
    string name=item!=null?item.name:itemId;
    if(ok)Notify($"{name} on hotbar {HotbarModel.Key(slot)}.","Field Pack");
    else Notify(reason=="weapon_slot"?"Hotbar 1 and 2 hold your primary weapon and sidearm.":reason=="not_usable"?$"{name} cannot be used from the hotbar. Medkits and nano recharges can.":"That is not a hotbar slot.","Field Pack");

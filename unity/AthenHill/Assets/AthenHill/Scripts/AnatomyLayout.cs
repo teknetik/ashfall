@@ -50,6 +50,8 @@ namespace AthenHill
    new Anchor("arms",683,410,true),
    new Anchor("chest",512,385,false),
    new Anchor("storage",650,318,true), // shoulder, where the pack straps sit
+   new Anchor("belt",560,600,true),    // hip, where the belt and holster sit (22 Nov 2026)
+   new Anchor("sling",380,330,false),  // the other shoulder, where a rifle sling crosses
    new Anchor("hands",810,782,true),
    new Anchor("legs",415,880,false),
    new Anchor("feet",653,1413,true),

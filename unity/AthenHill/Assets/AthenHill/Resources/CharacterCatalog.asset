@@ -694,6 +694,12 @@ MonoBehaviour:
   - id: storage
     label: Backpack / device
     section: STORAGE
+  - id: belt
+    label: Belt
+    section: STORAGE
+  - id: sling
+    label: Sling
+    section: STORAGE
   equipment:
   - itemId: scrap_pistol
     slots:
@@ -1190,6 +1196,12 @@ MonoBehaviour:
     - id: frame
       label: Frame mount
       type: pack_frame
+    - id: molle_1
+      label: Lash point 1
+      type: molle
+    - id: molle_2
+      label: Lash point 2
+      type: molle
     requirements: []
     operatingRequirements: []
     modifiers:
@@ -1284,6 +1296,161 @@ MonoBehaviour:
     comfortableEndurance: 0
     movementPenalty: 0
     staminaPenalty: 0
+  - itemId: webbing_belt
+    slots:
+    - belt
+    tier: 0
+    upgradeLevel: 0
+    weight: 0.5
+    modificationSockets:
+    - id: holster
+      label: Holster
+      type: belt_holster
+    - id: pouch
+      label: Pouch
+      type: belt_pouch
+    - id: pouch_2
+      label: Second pouch
+      type: belt_pouch
+    requirements: []
+    operatingRequirements: []
+    modifiers: []
+    installationFacility: 
+    upgradeToItemId: 
+    upgradeIngredients: []
+    upgradeCredits: 0
+    comfortableStrength: 0
+    comfortableEndurance: 0
+    movementPenalty: 0
+    staminaPenalty: 0
+    carryMounts: []
+  - itemId: rifle_sling
+    slots:
+    - sling
+    tier: 0
+    upgradeLevel: 0
+    weight: 0.3
+    modificationSockets: []
+    requirements: []
+    operatingRequirements: []
+    modifiers: []
+    installationFacility: 
+    upgradeToItemId: 
+    upgradeIngredients: []
+    upgradeCredits: 0
+    comfortableStrength: 0
+    comfortableEndurance: 0
+    movementPenalty: 0
+    staminaPenalty: 0
+    carryMounts:
+    - type: long_gun
+      count: 1
+  - itemId: warden_patrol_pack
+    slots:
+    - storage
+    tier: 4
+    upgradeLevel: 0
+    weight: 2.9
+    modificationSockets:
+    - id: pouch
+      label: Pouch
+      type: pack_pouch
+    - id: frame
+      label: Frame mount
+      type: pack_frame
+    - id: molle_1
+      label: MOLLE 1
+      type: molle
+    - id: molle_2
+      label: MOLLE 2
+      type: molle
+    - id: molle_3
+      label: MOLLE 3
+      type: molle
+    - id: molle_4
+      label: MOLLE 4
+      type: molle
+    requirements: []
+    operatingRequirements: []
+    modifiers:
+    - stat: storageCapacity
+      flat: 46
+      percent: 0
+    - stat: packSlots
+      flat: 26
+      percent: 0
+    - stat: carryCapacity
+      flat: 10
+      percent: 0
+    installationFacility: 
+    upgradeToItemId: 
+    upgradeIngredients: []
+    upgradeCredits: 0
+    comfortableStrength: 0
+    comfortableEndurance: 0
+    movementPenalty: 0
+    staminaPenalty: 0
+    carryMounts: []
+  - itemId: warden_assault_ruck
+    slots:
+    - storage
+    tier: 4
+    upgradeLevel: 0
+    weight: 3.6
+    modificationSockets:
+    - id: pouch
+      label: Pouch
+      type: pack_pouch
+    - id: pouch_2
+      label: Second pouch
+      type: pack_pouch
+    - id: frame
+      label: Frame mount
+      type: pack_frame
+    - id: molle_1
+      label: MOLLE 1
+      type: molle
+    - id: molle_2
+      label: MOLLE 2
+      type: molle
+    - id: molle_3
+      label: MOLLE 3
+      type: molle
+    - id: molle_4
+      label: MOLLE 4
+      type: molle
+    - id: molle_5
+      label: MOLLE 5
+      type: molle
+    - id: molle_6
+      label: MOLLE 6
+      type: molle
+    - id: scabbard
+      label: Scabbard
+      type: pack_scabbard
+    requirements:
+    - stat: engineering
+      minimum: 35
+    operatingRequirements: []
+    modifiers:
+    - stat: storageCapacity
+      flat: 56
+      percent: 0
+    - stat: packSlots
+      flat: 30
+      percent: 0
+    - stat: carryCapacity
+      flat: 14
+      percent: 0
+    installationFacility: 
+    upgradeToItemId: 
+    upgradeIngredients: []
+    upgradeCredits: 0
+    comfortableStrength: 0
+    comfortableEndurance: 0
+    movementPenalty: 0
+    staminaPenalty: 0
+    carryMounts: []
   modifications:
   - itemId: aug_cognition
     slots: []
@@ -1463,11 +1630,127 @@ MonoBehaviour:
     - stat: carryCapacity
       flat: 9
       percent: 0
+  - itemId: belt_holster
+    slots:
+    - belt
+    socketTypes:
+    - belt_holster
+    requirements: []
+    operatingRequirements: []
+    modifiers: []
+    carryMounts:
+    - type: holster
+      count: 1
+  - itemId: belt_med_pouch
+    slots:
+    - belt
+    socketTypes:
+    - belt_pouch
+    requirements: []
+    operatingRequirements: []
+    modifiers: []
+    carryMounts:
+    - type: med_small
+      count: 1
+  - itemId: belt_cell_pouch
+    slots:
+    - belt
+    socketTypes:
+    - belt_pouch
+    requirements: []
+    operatingRequirements: []
+    modifiers: []
+    carryMounts:
+    - type: nano_small
+      count: 1
+  - itemId: molle_ifak_pouch
+    slots:
+    - storage
+    socketTypes:
+    - molle
+    requirements: []
+    operatingRequirements: []
+    modifiers: []
+    carryMounts:
+    - type: med_large
+      count: 1
+  - itemId: molle_mag_pouch
+    slots:
+    - storage
+    socketTypes:
+    - molle
+    requirements: []
+    operatingRequirements: []
+    modifiers: []
+    carryMounts:
+    - type: nano_large
+      count: 2
+  - itemId: molle_utility_pouch
+    slots:
+    - storage
+    socketTypes:
+    - molle
+    requirements: []
+    operatingRequirements: []
+    modifiers:
+    - stat: packSlots
+      flat: 2
+      percent: 0
+    carryMounts:
+    - type: med_small
+      count: 1
+    - type: nano_small
+      count: 1
+  - itemId: pack_rifle_scabbard
+    slots:
+    - storage
+    socketTypes:
+    - pack_scabbard
+    requirements: []
+    operatingRequirements: []
+    modifiers: []
+    carryMounts:
+    - type: long_gun
+      count: 1
   basePackSlots: 24
   itemWeights: []
   initialEquipment:
   - slot: storage
     itemId: field_backpack
+  - slot: belt
+    itemId: webbing_belt
+  initialModifications:
+  - slot: belt
+    itemId: belt_med_pouch
+    socketIndex: 1
+  - slot: belt
+    itemId: belt_cell_pouch
+    socketIndex: 2
+  carryItems:
+  - itemId: scrap_pistol
+    mounts:
+    - holster
+  - itemId: field_rifle
+    mounts:
+    - long_gun
+  - itemId: medkit
+    mounts:
+    - med_small
+    - med_large
+  - itemId: field_bandage
+    mounts:
+    - med_small
+    - med_large
+  - itemId: trauma_kit
+    mounts:
+    - med_large
+  - itemId: nano_cell
+    mounts:
+    - nano_small
+    - nano_large
+  - itemId: nano_surge_pack
+    mounts:
+    - nano_large
   initialAttributePoints: 4
   initialSkillPoints: 20
   attributePointsPerLevel: 2

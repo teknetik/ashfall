@@ -34,9 +34,11 @@ REGIONS = {
     'legs': [(370, 760, 460, 1060), (570, 760, 660, 1060)],  # thigh to knee
     'feet': [(320, 1340, 470, 1500), (580, 1340, 720, 1500)],
     'storage': [(560, 270, 700, 360), (330, 270, 465, 360)],  # shoulder (pack straps)
+    'belt': [(440, 540, 585, 640)],  # hip (22 Nov 2026 back loadout)
+    'sling': [(330, 270, 465, 360)],  # the other shoulder
 }
 IMPLANT_SLOTS = ['implant_head', 'implant_eye', 'implant_arms', 'implant_wrist', 'implant_hand', 'implant_chest', 'implant_waist', 'implant_legs', 'implant_feet']
-ARMOUR_SLOTS = ['armour_head', 'armour_arms', 'armour_hands', 'armour_chest', 'armour_legs', 'armour_feet', 'storage']
+ARMOUR_SLOTS = ['armour_head', 'armour_arms', 'armour_hands', 'armour_chest', 'armour_legs', 'armour_feet', 'storage', 'belt', 'sling']
 
 
 def fixture():
@@ -44,6 +46,12 @@ def fixture():
     path = folder / 'ward-save.json'
     s = json.loads(path.read_text())
     s['character']['equipped'].append({'slot': 'implant_head', 'itemId': 'targeting_implant_mk1'})
+    # 23 Nov 2026 back loadout: kit_save predates the carry mounts. Give the fixture the starter belt (medkit and nano cell
+    # ride its pouches) and the patrol pack with an IFAK pouch, so the trauma kit can still be assigned to cell 0.
+    s['character']['equipped'] = [e for e in s['character']['equipped'] if e['slot'] != 'storage'] + [
+        {'slot': 'storage', 'itemId': 'warden_patrol_pack'}, {'slot': 'belt', 'itemId': 'webbing_belt'}]
+    s['character']['modifications'] = [{'slot': 'belt', 'socketIndex': 0, 'itemId': 'belt_holster'}, {'slot': 'belt', 'socketIndex': 1, 'itemId': 'belt_med_pouch'},
+                                       {'slot': 'belt', 'socketIndex': 2, 'itemId': 'belt_cell_pouch'}, {'slot': 'storage', 'socketIndex': 2, 'itemId': 'molle_ifak_pouch'}]
     path.write_text(json.dumps(s, indent=1))
     return folder
 

@@ -970,7 +970,7 @@ MonoBehaviour:
   - id: canvas_rucksack
     name: Stitched Canvas Rucksack
     description: 'Heavy Karaveen canvas over a sewn-in frame sheet, with two side pockets and a pouch loop. Low tech and easy to patch: a real step up from the issue backpack.'
-    buyPrice: 36
+    buyPrice: 0
     sellPrice: 12
     startingQuantity: 0
     tags:
@@ -1008,7 +1008,7 @@ MonoBehaviour:
   - id: porter_carrier
     name: Porter's Load Carrier
     description: 'Mid-tier: a fab-alloy frame with load-lifter straps, a quick-release harness and pouch rails. Made in Ward for the Tube-node porters.'
-    buyPrice: 110
+    buyPrice: 0
     sellPrice: 36
     startingQuantity: 0
     tags:
@@ -1026,8 +1026,8 @@ MonoBehaviour:
     weightKg: 3.1
   - id: courier_cargo_rig
     name: Courier Cargo Rig
-    description: 'Mid-tier: a nanoweave shell over a compact servo spine that takes part of the load off your back. The best pack Field Supply sells.'
-    buyPrice: 160
+    description: 'Mid-tier: a nanoweave shell over a compact servo spine that takes part of the load off your back. Out of production: Field Supply no longer stocks it.'
+    buyPrice: 0
     sellPrice: 53
     startingQuantity: 0
     tags:
@@ -1183,7 +1183,7 @@ MonoBehaviour:
     weightKg: 0
   - id: mag_karaveen_freight_3
     name: "Karaveen Freight Notes \xB7 Vol. 3"
-    description: Patterns traded between caravan outfitters for generations, finally in print. The frame pack and the porter's load carrier, with load charts.
+    description: Patterns traded between caravan outfitters for generations, finally in print. The frame pack and the Warden patrol pack, with load charts.
     buyPrice: 26
     sellPrice: 0
     startingQuantity: 0
@@ -1200,7 +1200,7 @@ MonoBehaviour:
     weightKg: 0
   - id: mag_nanoweave_monthly
     name: "Nanoweave Monthly \xB7 Load Tech"
-    description: Ward's fab engineers on smart fabrics and assisted carry. Expansion pouches, a servo load lifter and the full courier cargo rig.
+    description: Ward's fab engineers on smart fabrics and assisted carry. Expansion pouches, a servo load lifter and the Warden assault ruck pattern.
     buyPrice: 40
     sellPrice: 0
     startingQuantity: 0
@@ -1635,6 +1635,195 @@ MonoBehaviour:
     icon: control-core-icon
     partsPrice: 0
     weightKg: 0.45
+  - id: webbing_belt
+    name: Webbing Belt
+    description: 'A stitched webbing belt with a holster loop and two pouch loops. What you carry on it comes to hand at once.'
+    buyPrice: 12
+    sellPrice: 4
+    startingQuantity: 0
+    tags:
+    - carry
+    - field_supply
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: webbing-belt-icon
+    partsPrice: 0
+    weightKg: 0.5
+  - id: belt_holster
+    name: Belt Holster
+    description: 'A moulded holster for the belt''s holster loop. A sidearm is drawn from it; without one it rides in the pack.'
+    buyPrice: 8
+    sellPrice: 3
+    startingQuantity: 0
+    tags:
+    - carry
+    - field_supply
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: belt-holster-icon
+    partsPrice: 0
+    weightKg: 0.25
+  - id: belt_med_pouch
+    name: Belt Med Pouch
+    description: 'A small pouch for a belt loop. Holds a medkit or bandages ready to use.'
+    buyPrice: 6
+    sellPrice: 2
+    startingQuantity: 0
+    tags:
+    - carry
+    - field_supply
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: belt-med-pouch-icon
+    partsPrice: 0
+    weightKg: 0.15
+  - id: belt_cell_pouch
+    name: Belt Cell Pouch
+    description: 'A snug pouch for a belt loop. Holds a nano recharge cell ready to use.'
+    buyPrice: 6
+    sellPrice: 2
+    startingQuantity: 0
+    tags:
+    - carry
+    - field_supply
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: belt-cell-pouch-icon
+    partsPrice: 0
+    weightKg: 0.15
+  - id: rifle_sling
+    name: Rifle Sling
+    description: 'A two-point Warden sling. A rifle on it comes up into the shoulder; without one the rifle rides in the pack.'
+    buyPrice: 10
+    sellPrice: 3
+    startingQuantity: 0
+    tags:
+    - carry
+    - field_supply
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: rifle-sling-icon
+    partsPrice: 0
+    weightKg: 0.3
+  - id: molle_ifak_pouch
+    name: IFAK Pouch
+    description: 'A Warden first-aid pouch for a pack''s MOLLE webbing, big enough for a trauma kit or a medkit.'
+    buyPrice: 16
+    sellPrice: 5
+    startingQuantity: 0
+    tags:
+    - carry
+    - pack_mod
+    - field_supply
+    - field_supply_only
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: ifak-pouch-icon
+    partsPrice: 0
+    weightKg: 0.3
+  - id: molle_mag_pouch
+    name: Double Mag Pouch
+    description: 'Two pockets on a MOLLE strap. Each holds a nano cell or a surge pack ready to use.'
+    buyPrice: 14
+    sellPrice: 5
+    startingQuantity: 0
+    tags:
+    - carry
+    - pack_mod
+    - field_supply
+    - field_supply_only
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: mag-pouch-icon
+    partsPrice: 0
+    weightKg: 0.3
+  - id: molle_utility_pouch
+    name: Utility Pouch
+    description: 'A general pouch for MOLLE webbing: a medkit and a nano cell side by side, plus room for small parts.'
+    buyPrice: 12
+    sellPrice: 4
+    startingQuantity: 0
+    tags:
+    - carry
+    - pack_mod
+    - field_supply
+    - field_supply_only
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: utility-pouch-icon
+    partsPrice: 0
+    weightKg: 0.25
+  - id: pack_rifle_scabbard
+    name: Rifle Scabbard
+    description: 'A rigid scabbard down the side of an assault ruck. Carries a long gun ready to draw.'
+    buyPrice: 0
+    sellPrice: 8
+    startingQuantity: 0
+    tags:
+    - carry
+    - pack_mod
+    - field_supply
+    - field_supply_only
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 1
+    sellOnly: 0
+    icon: rifle-scabbard-icon
+    partsPrice: 0
+    weightKg: 0.6
+  - id: warden_patrol_pack
+    name: Warden Patrol Pack
+    description: 'Warden issue for a two-day patrol: a cordura body on a light frame, with MOLLE webbing on the back and sides for four pouches.'
+    buyPrice: 120
+    sellPrice: 40
+    startingQuantity: 0
+    tags:
+    - storage
+    - storage:backpack
+    - backpack
+    - field_supply
+    - field_supply_only
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 1
+    sellOnly: 0
+    icon: patrol-pack-icon
+    partsPrice: 0
+    weightKg: 2.9
+  - id: warden_assault_ruck
+    name: Warden Assault Ruck
+    description: 'The Wardens'' long-range ruck: full MOLLE webbing for six pouches, a rifle scabbard mount, a load frame and a quick-release harness. Built at Brann''s bench from the Warden pattern.'
+    buyPrice: 0
+    sellPrice: 60
+    startingQuantity: 0
+    tags:
+    - storage
+    - storage:backpack
+    - backpack
+    - field_supply_only
+    maxStack: 1
+    excludeFromTrade: 0
+    rarity: 1
+    sellOnly: 0
+    icon: assault-ruck-icon
+    partsPrice: 0
+    weightKg: 3.6
   consumables:
   - itemId: medkit
     restoreHealth: 40

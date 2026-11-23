@@ -95,6 +95,38 @@ namespace AthenHill
                 if (!ok) return Result.Fail(action.EndsWith("remove", StringComparison.Ordinal) ? "insufficient" : "overflow", message);
                 session.DevChanged(message); return Result.Ok();
             }
+            // 22 Nov 2026 back loadout: equip a carried item, or fit a carried component, through the normal loadout rules
+            // (dev.carry.equip {itemId, slot}; dev.carry.fit {slot, socketIndex, itemId}). Grant the item first.
+            // 23 Nov 2026: dev.carry.remove {slot, socketIndex} takes a fitted component off (back into the pack), so QA can
+            // strip a pack before swapping it (pouches stack to 1, so a swap that returns two of one kind is refused).
+            if (action == "dev.carry.remove")
+            {
+                if (!adjustable) return Result.Fail("invalid_state", "This adjustment needs Play, Paused, Inventory or Shop.");
+                if (session.Character == null) return Result.Fail("unavailable", "No character model.");
+                var slot = command["slot"]?.Type == JTokenType.String ? (string)command["slot"] : null;
+                var t = command["socketIndex"];
+                if (slot == null || t == null || t.Type != JTokenType.Integer || (int)t < 0 || (int)t > 32) return Result.Fail("invalid_argument", "Give slot and socketIndex (0 to 32).");
+                if (!session.Character.TryRemoveModification(slot, (int)t, out var message)) return Result.Fail("refused", message);
+                session.DevChanged($"{action} {slot}[{(int)t}]"); return Result.Ok();
+            }
+            if (action == "dev.carry.equip" || action == "dev.carry.fit")
+            {
+                if (!adjustable) return Result.Fail("invalid_state", "This adjustment needs Play, Paused, Inventory or Shop.");
+                if (session.Character == null) return Result.Fail("unavailable", "No character model.");
+                var id = command["itemId"]?.Type == JTokenType.String ? (string)command["itemId"] : null;
+                var slot = command["slot"]?.Type == JTokenType.String ? (string)command["slot"] : null;
+                if (id == null || slot == null) return Result.Fail("invalid_argument", "Give itemId and slot.");
+                string message; bool ok;
+                if (action == "dev.carry.equip") ok = session.Character.TryEquip(id, slot, out message);
+                else
+                {
+                    var t = command["socketIndex"];
+                    if (t == null || t.Type != JTokenType.Integer || (int)t < 0 || (int)t > 32) return Result.Fail("invalid_range", "socketIndex must be an integer from 0 to 32.");
+                    ok = session.Character.TryInstallModification(slot, (int)t, id, out message);
+                }
+                if (!ok) return Result.Fail("refused", message);
+                session.DevChanged($"{action} {id} on {slot}"); return Result.Ok();
+            }
             if (action.StartsWith("dev.time.", StringComparison.Ordinal))
             {
                 if (!clock || !clock.isActiveAndEnabled) return Result.Fail("unavailable", "No active authored day/night controller.");

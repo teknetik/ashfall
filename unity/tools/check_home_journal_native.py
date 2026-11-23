@@ -5,7 +5,8 @@ trauma kit; pistol in the secondary slot), then with real keyboard and mouse inp
 
   1. cursor: in play the cursor is locked and hidden; Tab frees it and Esc locks it again; Left Alt frees it (mouse look
      itself, with a real relative mouse: check_mouse_look_native.py).
-  2. hotbar: 2 shows the scrap pistol; in the field pack, dragging the trauma kit tile onto HOTBAR strip cell 0 assigns
+  2. hotbar: 2 shows the scrap pistol; in the field pack, the trauma kit is refused without an IFAK pouch (22 Nov 2026
+     back loadout), then with the patrol pack and an IFAK fitted, dragging the trauma kit tile onto HOTBAR strip cell 0 assigns
      it, and selecting the medkit and pressing 7 assigns it to 7; back in play, hotbar 0 uses the trauma kit on a wound.
   3. journal: J opens it; the missions are listed (primer complete, field order 1 and A Roof in Ward active); selecting
      the home mission and pressing T tracks it; Field Notes shows its title and the compass carries the tracked marker.
@@ -38,8 +39,12 @@ SALVAGE = [('scrap_alloy', 4), ('copper_filament', 3), ('droid_servo_damaged', 2
              'spoken': ['npc_linn', 'npc_mira', 'npc_torr', 'npc_vex'], 'selectedDestination': '', 'flags': []},
     'character': {'version': 2, 'level': 2, 'experience': 0, 'attributePoints': 0, 'skillPoints': 0,
                   'equipped': [{'slot': 'storage', 'itemId': 'field_backpack'}, {'slot': 'armour_chest', 'itemId': 'field_vest'},
-                               {'slot': 'armour_feet', 'itemId': 'field_boots'}, {'slot': 'secondary', 'itemId': 'scrap_pistol'}],
-                  'modifications': []},
+                               {'slot': 'armour_feet', 'itemId': 'field_boots'}, {'slot': 'secondary', 'itemId': 'scrap_pistol'},
+                               {'slot': 'belt', 'itemId': 'webbing_belt'}],
+                  # 23 Nov 2026: a save from before the back loadout has no belt, so its pistol has no holster and its medkit
+                  # would take the IFAK meant for the trauma kit; this fixture is a current colonist with the starter belt
+                  'modifications': [{'slot': 'belt', 'socketIndex': 0, 'itemId': 'belt_holster'}, {'slot': 'belt', 'socketIndex': 1, 'itemId': 'belt_med_pouch'},
+                                    {'slot': 'belt', 'socketIndex': 2, 'itemId': 'belt_cell_pouch'}]},
 }, indent=1))
 
 checks = []; report = {'checks': checks}
@@ -128,8 +133,17 @@ try:
     # ---- 2. hotbar: drag the trauma kit to 0, press 7 on the medkit
     lay = qa.ui()
     ok(qa.el(lay, 'pack-hotbar') is not None and all(qa.el(lay, f'packbar-slot{i}') for i in range(1, 11)), 'the field pack shows the HOTBAR strip with ten cells')
+    # 22 Nov 2026 back loadout: a trauma kit needs an IFAK pouch on a MOLLE pack. Refused first, then the patrol pack
+    # with an IFAK on its first MOLLE point (socket 2: pouch, frame, molle_1...) is fitted through the loadout rules.
     drag(centre(lay, 'inv-trauma_kit'), centre(lay, 'packbar-slot10'))
-    ok(hotbar().get(10, {}).get('item') == 'trauma_kit', 'dragging the trauma kit onto strip cell 0 puts it on hotbar 0', hotbar().get(10))
+    ok(hotbar().get(10, {}).get('item') is None and 'IFAK' in (snap()['session'].get('notice') or ''), 'with no IFAK pouch the trauma kit is refused', {'slot10': hotbar().get(10), 'notice': snap()['session'].get('notice')})
+    for item in ('warden_patrol_pack', 'molle_ifak_pouch'):
+        qa.cmd('dev.item.grant', itemId=item, quantity=1)
+    qa.cmd('dev.carry.equip', itemId='warden_patrol_pack', slot='storage')
+    qa.cmd('dev.carry.fit', itemId='molle_ifak_pouch', slot='storage', socketIndex=2)
+    time.sleep(.6); lay = qa.ui()
+    drag(centre(lay, 'inv-trauma_kit'), centre(lay, 'packbar-slot10'))
+    ok(hotbar().get(10, {}).get('item') == 'trauma_kit', 'with an IFAK pouch fitted, dragging the trauma kit onto strip cell 0 puts it on hotbar 0', hotbar().get(10))
     lay = qa.ui(); qa.click_at(*centre(lay, 'inv-medkit')); time.sleep(.3)
     qa.tap('7', settle=.5)
     hb = hotbar(); ok(hb.get(7, {}).get('item') == 'medkit' and hb.get(3, {}).get('item') is None, 'selecting the medkit and pressing 7 moves it to hotbar 7', {k: v.get('item') for k, v in hb.items()})

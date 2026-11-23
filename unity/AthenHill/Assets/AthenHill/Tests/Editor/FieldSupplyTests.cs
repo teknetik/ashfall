@@ -19,7 +19,12 @@ namespace AthenHill.Tests
   static CharacterCatalog Characters()=>AssetDatabase.LoadAssetAtPath<CharacterCatalog>("Assets/AthenHill/Resources/CharacterCatalog.asset");
   static NpcDefinition Npc(string id)=>AssetDatabase.LoadAssetAtPath<NpcDefinition>($"Assets/AthenHill/Data/{id}.asset");
   static void Set(object target,string property,object value)=>target.GetType().GetProperty(property,Any).SetValue(target,value);
-  static readonly string[] Packs={"canvas_rucksack","frame_pack","porter_carrier","courier_cargo_rig"};
+  // 22 Nov 2026 (back loadout): the pack ladder is Field Backpack -> Karaveen Frame Pack -> Warden Patrol Pack -> Warden
+  // Assault Ruck. Tamsin stocks the frame and patrol packs; the ruck is built at Brann's bench; the rucksack, porter's
+  // carrier and courier rig are out of production (sell-only, still bought back).
+  static readonly string[] Packs={"frame_pack","warden_patrol_pack","warden_assault_ruck"};
+  static readonly string[] StockedPacks={"frame_pack","warden_patrol_pack"};
+  static readonly string[] RetiredPacks={"canvas_rucksack","porter_carrier","courier_cargo_rig"};
   static readonly string[] Magazines={"mag_packcraft_12","mag_karaveen_freight_3","mag_nanoweave_monthly","mag_ward_armourer"};
 
   /// GameSession, CraftingSession and the player (motor, health, combat) on one object; Tamsin at the counter.
@@ -52,12 +57,13 @@ namespace AthenHill.Tests
    Assert.That(tamsin,Is.Not.Null);Assert.That(tamsin.shop.title,Is.EqualTo("Field Supply"));
    Assert.That(tamsin.shop.parts||tamsin.shop.salvage,Is.False,"Tamsin buys no salvage and sells no parts");Assert.That(tamsin.shop.magazines);
    var stock=MerchantStock.Items(city,pack,tamsin.shop,false).Select(i=>i.id).ToList();
-   Assert.That(stock,Is.SupersetOf(Packs.Concat(new[]{"field_backpack","medkit","trauma_kit","nano_cell","nano_surge_pack"})));
+   Assert.That(stock,Is.SupersetOf(StockedPacks.Concat(new[]{"field_backpack","medkit","trauma_kit","nano_cell","nano_surge_pack","webbing_belt","belt_holster","rifle_sling","molle_ifak_pouch","molle_mag_pouch"})));
+   Assert.That(stock.Intersect(RetiredPacks.Append("warden_assault_ruck")),Is.Empty,"retired packs and the bench-built ruck are not on sale");
    Assert.That(stock.Select(id=>city.items.First(i=>i.id==id)).All(i=>i.HasTag("field_supply")&&!i.HasTag("magazine")),"only field gear, never a magazine");
    Assert.That(stock,Does.Not.Contain("water_flask"));Assert.That(stock,Does.Not.Contain("scrap_alloy"));
    var general=MerchantStock.Items(city,pack,mira.shop,false).Select(i=>i.id).ToList();
    Assert.That(general,Is.SupersetOf(new[]{"water_flask","medkit","field_backpack","scrap_alloy"}),"the city loop's flask and Mira's parts stay");
-   Assert.That(general.Intersect(Packs.Concat(new[]{"trauma_kit","nano_cell","nano_surge_pack"})),Is.Empty,"field_supply_only stock is Tamsin's");
+   Assert.That(general.Intersect(Packs.Concat(new[]{"trauma_kit","nano_cell","nano_surge_pack","molle_ifak_pouch"})),Is.Empty,"field_supply_only stock is Tamsin's");
    Assert.That(MerchantStock.Magazines(city,tamsin.shop).Select(i=>i.id),Is.EqualTo(Magazines));
    Assert.That(MerchantStock.Magazines(city,mira.shop),Is.Empty);
    // selling back: Tamsin buys field gear only, Mira does not take Tamsin's stock
@@ -140,13 +146,15 @@ namespace AthenHill.Tests
    float Bonus(CharacterEquipment e,string stat)=>e.modifiers.Where(m=>m.stat==stat).Sum(m=>m.flat);
    for(int i=1;i<tiers.Count;i++)
     foreach(var stat in new[]{"storageCapacity","packSlots","carryCapacity"})Assert.That(Bonus(tiers[i],stat),Is.GreaterThan(Bonus(tiers[i-1],stat)),tiers[i].itemId+" "+stat);
-   pack.Grant("courier_cargo_rig",1,0,out _);
-   Assert.That(character.TryEquip("courier_cargo_rig","storage",out var reason),Is.False,"the servo rig needs Engineering 35");Assert.That(reason,Does.Contain("Engineering"));
+   Assert.That(tiers.Select(e=>e.modificationSockets.Count(s=>s.type=="molle")),Is.EqualTo(new[]{2,4,6}),"better packs have more MOLLE pouch points");
+   pack.Grant("warden_assault_ruck",1,0,out _);
+   Assert.That(character.TryEquip("warden_assault_ruck","storage",out var reason),Is.False,"the assault ruck needs Engineering 35");Assert.That(reason,Does.Contain("Engineering"));
    Assert.That(character.SkillPoints,Is.GreaterThan(0));Assert.That(character.TryRaiseSkill("engineering",out _));
-   Assert.That(character.TryEquip("courier_cargo_rig","storage",out reason),reason);
+   Assert.That(character.TryEquip("warden_assault_ruck","storage",out reason),reason);
    Assert.That(pack.Quantity("field_backpack"),Is.EqualTo(1),"the old pack returns to the pack");
-   Assert.That(character.StorageCapacity,Is.EqualTo(storage+33).Within(.01f));Assert.That(character.PackSlotCapacity,Is.EqualTo(slots+14));Assert.That(character.CarryCapacity,Is.EqualTo(carry+14).Within(.01f));
-   var sockets=character.ModificationSockets("storage");Assert.That(sockets.Select(s=>s.type),Is.EqualTo(new[]{"pack_pouch","pack_pouch","pack_frame"}));
+   Assert.That(character.StorageCapacity,Is.EqualTo(storage+31).Within(.01f));Assert.That(character.PackSlotCapacity,Is.EqualTo(slots+14));Assert.That(character.CarryCapacity,Is.EqualTo(carry+14).Within(.01f));
+   var sockets=character.ModificationSockets("storage");Assert.That(sockets.Select(s=>s.type),Is.EqualTo(new[]{"pack_pouch","pack_pouch","pack_frame","molle","molle","molle","molle","molle","molle","pack_scabbard"}));
+   foreach(var id in RetiredPacks){var it=city.items.First(i=>i.id==id);Assert.That(it.buyPrice==0&&!it.sellOnly&&it.sellPrice>0,id+" is out of production but Tamsin still buys it back");}
    pack.Grant("pack_servo_lifter",1,0,out _);pack.Grant("pack_side_pouches",1,0,out _);
    Assert.That(character.CanInstallModification("storage",0,"pack_servo_lifter",out _),Is.False,"a frame lifter does not clip into a pouch socket");
    Assert.That(character.TryInstallModification("storage",2,"pack_servo_lifter",out reason),reason);
