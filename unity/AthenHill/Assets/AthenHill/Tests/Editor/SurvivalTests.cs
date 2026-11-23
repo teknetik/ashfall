@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -150,6 +151,18 @@ namespace AthenHill.Tests
     m.Restore(new SurvivalState{food=100,water=100});rig.Play();
     Assert.That(rig.session.UseItem("karaveen_flatbread"),Is.False);Assert.That(rig.session.notice,Is.EqualTo("You are not hungry."));
     Assert.That(rig.pack.Quantity("karaveen_flatbread"),Is.EqualTo(1),"a refused use spends nothing");
+   }
+  }
+ 
+  [Test] public void DeveloperBridgeSetsTheMeters()
+  {
+   using(var rig=new Rig(0))
+   {
+    rig.Play();
+    var ok=DevBridgeCommands.Execute(JObject.Parse("{\"id\":\"s1\",\"action\":\"dev.survival.set\",\"water\":5}"),rig.session);
+    Assert.That(ok.success,ok.message);Assert.That(rig.survival.Model.Water,Is.EqualTo(5));Assert.That(rig.survival.Model.Food,Is.EqualTo(City().survival.startFood),"an omitted meter is kept");
+    var bad=DevBridgeCommands.Execute(JObject.Parse("{\"id\":\"s2\",\"action\":\"dev.survival.set\",\"food\":150}"),rig.session);
+    Assert.That(bad.code,Is.EqualTo("invalid_range"));Assert.That(rig.survival.Model.Water,Is.EqualTo(5));
    }
   }
  }

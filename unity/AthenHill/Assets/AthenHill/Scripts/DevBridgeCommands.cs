@@ -129,6 +129,18 @@ namespace AthenHill
                 if (!ok) return Result.Fail("refused", message);
                 session.DevChanged($"{action} {id} on {slot}"); return Result.Ok();
             }
+            // Survival (23 Nov 2026): set the food and/or water meter (0-100) for testing.
+            if (action == "dev.survival.set")
+            {
+                var survival = session.Survival;
+                if (!survival) return Result.Fail("unavailable", "No survival component on the session.");
+                var m = survival.Model;
+                float food = m.Food, water = m.Water;
+                if (command["food"] != null && !Number(command, "food", 0, 100, false, out food)) return Result.Fail("invalid_range", "Food must be finite, from 0 to 100.");
+                if (command["water"] != null && !Number(command, "water", 0, 100, false, out water)) return Result.Fail("invalid_range", "Water must be finite, from 0 to 100.");
+                survival.Restore(new SurvivalState { food = food, water = water });
+                session.DevChanged($"survival food {food:0} water {water:0}"); return Result.Ok();
+            }
             if (action.StartsWith("dev.time.", StringComparison.Ordinal))
             {
                 if (!clock || !clock.isActiveAndEnabled) return Result.Fail("unavailable", "No active authored day/night controller.");
