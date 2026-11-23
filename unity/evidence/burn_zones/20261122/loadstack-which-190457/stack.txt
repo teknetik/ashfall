@@ -1,0 +1,705 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.archlinux.org>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-preload-manager=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=4194304"
+    "memorysetup-bucket-allocator-block-count=1"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=4194304"
+    "memorysetup-profiler-bucket-allocator-block-count=1"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=4194304"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+[Detaching after fork from child process 3900193]
+
+Thread 1 "Unity Main Thre" received signal SIGINT, Interrupt.
+0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+WHICH frame  1 class  UnityEngine.Transform
+WHICH frame  2 class  UnityEngine.Transform
+WHICH frame  3 object AthenHill.FeralDroid
+WHICH frame  3 field  AthenHill.FeralDroid::rotors
+WHICH frame  3 object UnityEngine.Transform
+WHICH frame  4 object AthenHill.FeralDroid
+WHICH frame  5 object AthenHill.FeralDroid
+WHICH frame  6 object AthenHill.FeralDroid
+WHICH frame  6 class  UnityEngine.Object
+WHICH frame  7 object AthenHill.FeralDroid
+WHICH frame  8 object AthenHill.FeralDroid
+
+==== MAIN THREAD ====
+[Switching to thread 1 (Thread 0x7ffff7e15080 (LWP 3900164))]
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff2b4db75 in baselib::UnityClassic::CappedSemaphore::TryTimedAcquire(std::chrono::duration<unsigned int, std::ratio<1l, 1000l> >, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4eb7911 in PreloadManager::WaitForAllAsyncOperationsToComplete() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff556cd29 in PlayerMain(int, char**) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1427781 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff14278b9 in __libc_start_main () from /usr/lib/libc.so.6
+#7  0x0000000000201611 in ?? ()
+
+==== ALL THREADS ====
+
+Thread 68 (Thread 0x7ffe00c046c0 (LWP 3900308) "CPMMListener"):
+#0  0x00007ffff14a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007ffff15112e5 in poll () from /usr/lib/libc.so.6
+#2  0x00007ffe0c2168e7 in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#3  0x00007ffe0c1f5854 in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#4  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#5  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 67 (Thread 0x7ffe038be6c0 (LWP 3900307) "Loading.Preload"):
+#0  0x00007ffff1576ede in ?? () from /usr/lib/libc.so.6
+#1  0x00007ffff547d7cb in void StreamedBinaryRead::Transfer<core::vector<MonoPPtr, core::allocator<MonoPPtr, 0ul> > >(core::vector<MonoPPtr, core::allocator<MonoPPtr, 0ul> >&, char const*, TransferMetaFlags) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5478560 in void Transfer_UnityEngineObject<StreamedBinaryRead, true>(void const*, RuntimeSerializationCommandInfo&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff54780cc in void TransferField_LinearCollection<StreamedBinaryRead>(void const*, RuntimeSerializationCommandInfo&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff547d912 in void Scripting::AccessPinnedObjectField<char, GeneralMonoObject::AccessPinnedObject<ExecuteSerializationCommands<StreamedBinaryRead>(SerializationCommandProvider&, StreamedBinaryRead&, GeneralMonoObject const&)::{lambda(GeneralMonoObject const&)#1}>(ExecuteSerializationCommands<StreamedBinaryRead>(SerializationCommandProvider&, StreamedBinaryRead&, GeneralMonoObject const&)::{lambda(GeneralMonoObject const&)#1}) const::{lambda(char*)#1}>(ScriptingObjectPtr, int, GeneralMonoObject::AccessPinnedObject<ExecuteSerializationCommands<StreamedBinaryRead>(SerializationCommandProvider&, StreamedBinaryRead&, GeneralMonoObject const&)::{lambda(GeneralMonoObject const&)#1}>(ExecuteSerializationCommands<StreamedBinaryRead>(SerializationCommandProvider&, StreamedBinaryRead&, GeneralMonoObject const&)::{lambda(GeneralMonoObject const&)#1}) const::{lambda(char*)#1}) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff54c2f1f in void ExecuteSerializationCommands<StreamedBinaryRead>(SerializationCommandBuffer const&, StreamedBinaryRead&, GeneralMonoObject const&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#6  0x00007ffff54bd4dc in void TransferScriptingObject<StreamedBinaryRead>(StreamedBinaryRead&, ScriptingObjectPtr, ScriptingClassPtr, SerializationCache::Data*&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#7  0x00007ffff54bd05d in void TransferScriptingObject<StreamedBinaryRead>(StreamedBinaryRead&, ScriptingObjectPtr, ScriptingClassPtr, MonoScriptCache const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#8  0x00007ffff54f7495 in void SerializableManagedRefTransfer::TransferScriptingObjectWithSerializedRefSupport<StreamedBinaryRead>(Object*, SerializableManagedRef&, StreamedBinaryRead&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#9  0x00007ffff54f6295 in SerializableManagedRefTransfer::Transfer(Object*, SerializableManagedRef&, StreamedBinaryRead&, bool) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#10 0x00007ffff54441e5 in ManagedObjectHostTransferRedirect<MonoBehaviour>::Transfer(MonoBehaviour&, StreamedBinaryRead&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#11 0x00007ffff552c22f in SerializedFile::ReadObject(long, ObjectCreationMode, bool, TypeTree const**, bool*, Object&, CacheReaderBase*) const () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#12 0x00007ffff552bd21 in SerializedFile::ReadObject(long, ObjectCreationMode, bool, TypeTree const**, bool*, Object&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#13 0x00007ffff55000af in PersistentManager::ReadAndActivateObjectThreaded(EntityId, SerializedObjectIdentifier const&, SerializedFile*, bool, bool, PersistentManager::LockFlags) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#14 0x00007ffff55010c3 in PersistentManager::LoadFileCompletelyThreaded(core::basic_string_ref<char>, long*, EntityId*, int, PersistentManager::LoadFlags, LoadProgress&, PersistentManager::LockFlags) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#15 0x00007ffff4eba9bf in LoadSceneOperation::Perform() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+
+Thread 66 (Thread 0x7ffe015056c0 (LWP 3900303) "HIDInput"):
+#0  0x00007ffff14a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007ffff1520bcb in epoll_wait () from /usr/lib/libc.so.6
+#2  0x00007ffff557987c in HIDInputThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#5  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 65 (Thread 0x7ffe032a36c0 (LWP 3900283) "Audio Stream Th"):
+#0  0x00007ffff14a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007ffff14e4aad in clock_nanosleep () from /usr/lib/libc.so.6
+#2  0x00007ffff14f0ee7 in nanosleep () from /usr/lib/libc.so.6
+#3  0x00007ffff152020a in usleep () from /usr/lib/libc.so.6
+#4  0x00007ffff3f242d9 in FMOD_OS_Time_Sleep(unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff3ee9b35 in FMOD::Thread::callback(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#6  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#7  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 64 (Thread 0x7ffe025fe6c0 (LWP 3900282) "Audio PulseAudi"):
+#0  0x00007ffff14a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007ffff1494c79 in ?? () from /usr/lib/libc.so.6
+#2  0x00007ffff14974ec in pthread_cond_wait () from /usr/lib/libc.so.6
+#3  0x00007ffe035a14b0 in pa_threaded_mainloop_wait () from /usr/lib/libpulse.so.0
+#4  0x00007ffff3f2af1d in unity_pa_write(unity_pa*, void const*, unsigned long, int*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff3f28eea in FMOD::OutputPulseAudio::mixThreadCallback(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#6  0x00007ffff3ee9b11 in FMOD::Thread::callback(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#7  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#8  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 63 (Thread 0x7ffe02dff6c0 (LWP 3900280) "threaded-ml"):
+#0  0x00007ffff14a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007ffff15112e5 in poll () from /usr/lib/libc.so.6
+#2  0x00007ffe0359fc8a in ?? () from /usr/lib/libpulse.so.0
+#3  0x00007ffe03588edd in pa_mainloop_poll () from /usr/lib/libpulse.so.0
+#4  0x00007ffe03593723 in pa_mainloop_iterate () from /usr/lib/libpulse.so.0
+#5  0x00007ffe035937f1 in pa_mainloop_run () from /usr/lib/libpulse.so.0
+#6  0x00007ffe035a4f2e in ?? () from /usr/lib/libpulse.so.0
+#7  0x00007ffe0354860f in ?? () from /usr/lib/pulseaudio/libpulsecommon-17.0.so
+#8  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#9  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 61 (Thread 0x7ffe0417f6c0 (LWP 3900269) "UnityGfxDeviceW"):
+#0  0x00007ffe0c851bf1 in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#1  0x00007ffe0c26f05c in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#2  0x00007ffe0c21cce5 in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#3  0x00007ffe0c22d01a in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#4  0x00007ffe0c803b79 in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#5  0x00007ffe0bf308cb in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#6  0x00007ffe0bf31212 in ?? () from /usr/lib/libnvidia-glcore.so.615.78.08
+#7  0x00007ffff562fe43 in ApiGLES::CreateBuffer(gl::BufferTarget, long, void const*, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#8  0x00007ffff55ff4ab in DataBufferGLES::Upload(unsigned long, unsigned long, void const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#9  0x00007ffff55fe5de in BufferGLES::Initialize(void const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#10 0x00007ffff5612e07 in GfxDeviceGLES::InitializeBufferInternal(GfxBuffer*, void const*, GfxUpdateBufferFlags) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#11 0x00007ffff5b37d50 in GfxDeviceWorker::RunCommand(ThreadedStreamBuffer&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#12 0x00007ffff5b2eb9f in GfxDeviceWorker::RunExt(ThreadedStreamBuffer&) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#13 0x00007ffff5b2e671 in GfxDeviceWorker::RunGfxDeviceWorker(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#14 0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#15 0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+
+Thread 60 (Thread 0x7ffe0e9db6c0 (LWP 3900242) "Loading.AsyncRe"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff2bb344b in Semaphore::WaitForSignal(int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4a0188d in AsyncReadManagerThreaded::ThreadEntry() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff4a00793 in AsyncReadManagerThreaded::StaticThreadEntry(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#6  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#7  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 59 (Thread 0x7ffe0f1dc6c0 (LWP 3900241) "BatchDeleteObje"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff2bb344b in Semaphore::WaitForSignal(int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5121419 in ThreadedStreamBuffer::HandleOutOfBufferToReadFrom(ThreadedStreamBuffer::DataOffsets) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff4e00292 in BatchDeleteStep2Threaded(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#6  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#7  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 58 (Thread 0x7ffe0f9dd6c0 (LWP 3900240) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 57 (Thread 0x7ffe101de6c0 (LWP 3900239) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 56 (Thread 0x7ffe109df6c0 (LWP 3900238) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 55 (Thread 0x7ffe111e06c0 (LWP 3900237) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 54 (Thread 0x7ffe119e16c0 (LWP 3900236) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 53 (Thread 0x7ffe121e26c0 (LWP 3900235) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 52 (Thread 0x7ffe129e36c0 (LWP 3900234) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 51 (Thread 0x7ffe131e46c0 (LWP 3900233) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 50 (Thread 0x7ffe139e56c0 (LWP 3900232) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 49 (Thread 0x7ffe141e66c0 (LWP 3900231) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 48 (Thread 0x7ffe149e76c0 (LWP 3900230) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 47 (Thread 0x7ffe151e86c0 (LWP 3900229) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 46 (Thread 0x7ffe159e96c0 (LWP 3900228) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 45 (Thread 0x7ffe161ea6c0 (LWP 3900227) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 44 (Thread 0x7ffe169eb6c0 (LWP 3900226) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 43 (Thread 0x7ffe171ec6c0 (LWP 3900225) "Background Job."):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 42 (Thread 0x7ffe179ed6c0 (LWP 3900224) "Job.Worker 18"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 41 (Thread 0x7ffe181ee6c0 (LWP 3900223) "Job.Worker 17"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 40 (Thread 0x7ffe189ef6c0 (LWP 3900222) "Job.Worker 16"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 39 (Thread 0x7ffe191f06c0 (LWP 3900221) "Job.Worker 15"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 38 (Thread 0x7ffe199f16c0 (LWP 3900220) "Job.Worker 14"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 37 (Thread 0x7ffe1a1f26c0 (LWP 3900219) "Job.Worker 13"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 36 (Thread 0x7ffe1a9f36c0 (LWP 3900218) "Job.Worker 12"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 35 (Thread 0x7ffe1b1f46c0 (LWP 3900217) "Job.Worker 11"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 34 (Thread 0x7ffe1b9f56c0 (LWP 3900216) "Job.Worker 10"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 33 (Thread 0x7ffe1c1f66c0 (LWP 3900215) "Job.Worker 9"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 32 (Thread 0x7ffe1c9f76c0 (LWP 3900214) "Job.Worker 8"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 31 (Thread 0x7ffe1d1f86c0 (LWP 3900213) "Job.Worker 7"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 30 (Thread 0x7ffe1d9f96c0 (LWP 3900212) "Job.Worker 6"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 29 (Thread 0x7ffe1e1fa6c0 (LWP 3900211) "Job.Worker 5"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 28 (Thread 0x7ffe1e9fb6c0 (LWP 3900210) "Job.Worker 4"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 27 (Thread 0x7ffe1f1fc6c0 (LWP 3900209) "Job.Worker 3"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 26 (Thread 0x7ffe1f9fd6c0 (LWP 3900208) "Job.Worker 2"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 25 (Thread 0x7ffe201fe6c0 (LWP 3900207) "Job.Worker 1"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 24 (Thread 0x7ffe209ff6c0 (LWP 3900206) "Job.Worker 0"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff5c871c9 in lane_guts(ujob_control_t*, ujob_lane_t*, int, int, ujob_dependency_chain const*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff5c88ee8 in worker_thread_routine(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 23 (Thread 0x7ffe8c3fe6c0 (LWP 3900202) "Finalizer"):
+#0  0x00007ffff14a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007ffff1494c79 in ?? () from /usr/lib/libc.so.6
+#2  0x00007ffff14a0800 in ?? () from /usr/lib/libc.so.6
+#3  0x00007ffe3523acdc in ?? () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/AthenHill_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#4  0x00007ffe35204403 in ?? () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/AthenHill_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#5  0x00007ffe352042c5 in ?? () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/AthenHill_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#6  0x00007ffe3527d64c in GC_inner_start_routine () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/AthenHill_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#7  0x00007ffe3527d2dd in GC_start_routine () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/AthenHill_Data/MonoBleedingEdge/x86_64/libmonobdwgc-2.0.so
+#8  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#9  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 22 (Thread 0x7ffe35ffb6c0 (LWP 3900198) "SDLTimer"):
+#0  0x00007ffff14a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007ffff1494c79 in ?? () from /usr/lib/libc.so.6
+#2  0x00007ffff14a0800 in ?? () from /usr/lib/libc.so.6
+#3  0x00007ffff5b4fe45 in SDL_SemWait () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5b4fc09 in SDL_TimerThread () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff5b4f419 in SDL_RunThread () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#6  0x00007ffff5b4f815 in RunThread () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#7  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#8  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 21 (Thread 0x7ffe367fc6c0 (LWP 3900192) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 20 (Thread 0x7ffe36ffd6c0 (LWP 3900191) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 19 (Thread 0x7ffe377fe6c0 (LWP 3900190) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 18 (Thread 0x7ffe37fff6c0 (LWP 3900189) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 17 (Thread 0x7ffe80ff16c0 (LWP 3900188) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 16 (Thread 0x7ffe817f26c0 (LWP 3900187) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 15 (Thread 0x7ffe81ff36c0 (LWP 3900186) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 14 (Thread 0x7ffe827f46c0 (LWP 3900185) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 13 (Thread 0x7ffe82ff56c0 (LWP 3900184) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 12 (Thread 0x7ffe837f66c0 (LWP 3900183) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 11 (Thread 0x7ffe83ff76c0 (LWP 3900182) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 10 (Thread 0x7ffe847f86c0 (LWP 3900181) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 9 (Thread 0x7ffe84ff96c0 (LWP 3900180) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 8 (Thread 0x7ffe857fa6c0 (LWP 3900179) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 7 (Thread 0x7ffe85ffb6c0 (LWP 3900178) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 6 (Thread 0x7ffe867fc6c0 (LWP 3900177) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 5 (Thread 0x7ffe86ffd6c0 (LWP 3900176) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 4 (Thread 0x7ffe877fe6c0 (LWP 3900175) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 3 (Thread 0x7ffe87fff6c0 (LWP 3900174) "AssetGarbageCol"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff4e69af1 in AGCThread::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4e7da43 in AGCThread::RunThread(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 2 (Thread 0x7ffe8cbff6c0 (LWP 3900173) "Profiler.Dispat"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff2bb344b in Semaphore::WaitForSignal(int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4f056af in profiling::Dispatcher::Run() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff4f047fb in profiling::Dispatcher::ThreadFunc(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff5d6e519 in Thread::RunThreadWrapper(void*) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#6  0x00007ffff1498042 in ?? () from /usr/lib/libc.so.6
+#7  0x00007ffff152072c in ?? () from /usr/lib/libc.so.6
+
+Thread 1 (Thread 0x7ffff7e15080 (LWP 3900164) "Unity Main Thre"):
+#0  0x00007ffff151e46d in syscall () from /usr/lib/libc.so.6
+#1  0x00007ffff5da6f2c in UnityClassic::Baselib_SystemFutex_Wait(int*, int, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#2  0x00007ffff2b4db75 in baselib::UnityClassic::CappedSemaphore::TryTimedAcquire(std::chrono::duration<unsigned int, std::ratio<1l, 1000l> >, unsigned int) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#3  0x00007ffff4eb7911 in PreloadManager::WaitForAllAsyncOperationsToComplete() () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#4  0x00007ffff556cd29 in PlayerMain(int, char**) () from /home/teknetik/code/ao2-burnzones/unity/AthenHill/Builds/batch-bz1/UnityPlayer.so
+#5  0x00007ffff1427781 in ?? () from /usr/lib/libc.so.6
+#6  0x00007ffff14278b9 in __libc_start_main () from /usr/lib/libc.so.6
+#7  0x0000000000201611 in ?? ()
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 3900164) killed]

@@ -1,0 +1,1932 @@
+{
+ "passed": false,
+ "checks": [
+  {
+   "label": "nest is exactly two gunners and one worker (no nested droids)",
+   "passed": true,
+   "detail": [
+    "Feral gunner droid",
+    "Feral gunner droid",
+    "Feral worker droid"
+   ]
+  },
+  {
+   "label": "pairwise separation stays >= 1.5 m over 20 s",
+   "passed": true,
+   "detail": {
+    "worst": [
+     1.54,
+     "Feral gunner droid",
+     "Feral gunner droid"
+    ],
+    "samples": 50
+   }
+  },
+  {
+   "label": "no droid ever sits at another droid's position",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "label": "pistol drawn with 2",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "label": "enemy health bar names visible on the HUD",
+   "passed": true,
+   "detail": [
+    "Feral gunner droids on the relay knoll, west along the Warden trail past the waystation, carry Warden-pattern rifle receivers on their racks. Put one down and bring the receiver, with alloy and filament, to Brann. Field Rifle: Warden Rifle Receiver 0/1 \u00b7 Scrap Alloy 0/6 \u00b7 Copper Filament 0/3 \u00b7 Any tier-one nanites 0/4"
+   ]
+  },
+  {
+   "label": "at least one droid put down with real input",
+   "passed": false,
+   "detail": {
+    "kills": 0,
+    "seconds": 0.3
+   }
+  },
+  {
+   "label": "experience toast shown on a kill",
+   "passed": false,
+   "detail": []
+  },
+  {
+   "label": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "failures": [
+  "at least one droid put down with real input",
+  "experience toast shown on a kill"
+ ],
+ "captures": [
+  "{'name': 'knoll-approach', 'size': (1920, 1080), 'sha256': '5a583cbfa2d11803'}",
+  "{'name': 'knoll-engaged-bars', 'size': (1920, 1080), 'sha256': '051287ed064f3e8a'}",
+  "{'name': 'knoll-after-fight', 'size': (1920, 1080), 'sha256': 'c74e1f51ac7d5e09'}"
+ ],
+ "samples": [
+  {
+   "t": 0.0,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -329.42,
+      4.3,
+      3.18
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -337.1,
+      2.18,
+      1.58
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Chase",
+     [
+      -311.56,
+      0.93,
+      9.3
+     ]
+    ]
+   ],
+   "minSeparation": [
+    7.85,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 0.4,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -329.18,
+      4.28,
+      3.15
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -335.98,
+      2.71,
+      1.6
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Chase",
+     [
+      -310.4,
+      1.07,
+      9.58
+     ]
+    ]
+   ],
+   "minSeparation": [
+    6.98,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 0.8,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -328.33,
+      4.18,
+      3.07
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -334.55,
+      3.3,
+      1.62
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Chase",
+     [
+      -308.91,
+      1.12,
+      9.86
+     ]
+    ]
+   ],
+   "minSeparation": [
+    6.39,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 1.2,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -327.34,
+      4.03,
+      2.81
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -333.14,
+      3.75,
+      1.64
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Chase",
+     [
+      -307.42,
+      1.17,
+      10.02
+     ]
+    ]
+   ],
+   "minSeparation": [
+    5.91,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 1.6,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -326.6,
+      3.97,
+      3.25
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -331.71,
+      4.06,
+      1.66
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Chase",
+     [
+      -305.92,
+      1.3,
+      10.04
+     ]
+    ]
+   ],
+   "minSeparation": [
+    5.35,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 2.0,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -326.41,
+      3.94,
+      3.27
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -330.31,
+      4.18,
+      1.68
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Chase",
+     [
+      -304.52,
+      1.29,
+      9.67
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.21,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 2.4,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -326.42,
+      3.94,
+      3.2
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -328.95,
+      4.1,
+      1.95
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.81,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 2.8,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -326.4,
+      3.93,
+      3.21
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -327.98,
+      4.04,
+      2.37
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    1.78,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 3.2,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -326.03,
+      3.89,
+      3.38
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -327.51,
+      4.07,
+      3.0
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    1.54,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 3.6,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -325.54,
+      3.8,
+      3.5
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Chase",
+     [
+      -327.73,
+      4.14,
+      3.31
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.19,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 4.0,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -325.14,
+      3.73,
+      3.8
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -327.68,
+      4.2,
+      3.77
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.55,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 4.4,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -324.54,
+      3.6,
+      3.64
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -327.67,
+      4.2,
+      3.84
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.14,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 4.8,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -324.06,
+      3.52,
+      3.46
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -327.67,
+      4.2,
+      3.84
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.63,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 5.2,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -323.44,
+      3.42,
+      3.18
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -327.67,
+      4.2,
+      3.84
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.28,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 5.6,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -322.84,
+      3.28,
+      2.87
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -327.45,
+      4.16,
+      3.77
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.7,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 6.0,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -322.58,
+      3.19,
+      2.79
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -327.08,
+      4.09,
+      3.53
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.56,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 6.4,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -322.56,
+      3.18,
+      2.79
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -326.56,
+      4.02,
+      3.86
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.15,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 6.8,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -322.56,
+      3.18,
+      2.79
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -326.1,
+      3.93,
+      3.83
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.7,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 7.2,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -322.56,
+      3.18,
+      2.79
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -325.44,
+      3.79,
+      3.66
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.01,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 7.6,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -322.22,
+      3.03,
+      2.57
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -325.17,
+      3.73,
+      3.59
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.12,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 8.0,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -321.69,
+      2.77,
+      2.19
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -325.15,
+      3.72,
+      3.59
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.73,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 8.4,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -321.16,
+      2.39,
+      1.77
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -325.15,
+      3.72,
+      3.59
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.39,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 8.8,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.77,
+      2.11,
+      1.42
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -325.14,
+      3.72,
+      3.58
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.87,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 9.2,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.29,
+      1.78,
+      0.94
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -324.66,
+      3.61,
+      3.42
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    5.02,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 9.6,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -320.07,
+      1.69,
+      0.7
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -324.04,
+      3.52,
+      3.18
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.68,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 10.0,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -320.05,
+      1.68,
+      0.69
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -323.42,
+      3.42,
+      2.92
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    4.04,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 10.4,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -320.05,
+      1.68,
+      0.68
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -322.81,
+      3.23,
+      2.62
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.37,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 10.8,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.05,
+      1.68,
+      0.68
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -322.37,
+      3.0,
+      2.37
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.87,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 11.2,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.19,
+      1.84,
+      1.12
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -322.14,
+      2.9,
+      2.23
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.24,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 11.6,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.24,
+      2.14,
+      1.65
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -322.23,
+      2.94,
+      2.28
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.09,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 12.0,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -319.87,
+      1.9,
+      1.3
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -322.34,
+      2.98,
+      2.31
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.67,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 12.4,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -319.59,
+      1.68,
+      0.88
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -322.35,
+      2.99,
+      2.33
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.12,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 12.8,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -319.25,
+      1.55,
+      0.32
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -322.2,
+      3.0,
+      2.49
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.66,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 13.2,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -318.89,
+      1.45,
+      -0.25
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -321.69,
+      2.76,
+      2.17
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.7,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 13.7,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -318.68,
+      1.41,
+      -0.59
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -321.16,
+      2.39,
+      1.75
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.41,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 14.1,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -318.66,
+      1.4,
+      -0.62
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -320.86,
+      2.16,
+      1.49
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.05,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 14.5,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -318.66,
+      1.4,
+      -0.63
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -320.83,
+      2.15,
+      1.46
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.01,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 14.9,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -318.66,
+      1.4,
+      -0.63
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -320.83,
+      2.14,
+      1.46
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    3.01,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 15.3,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -318.83,
+      1.44,
+      -0.28
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -320.83,
+      2.14,
+      1.46
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.65,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 15.7,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -319.1,
+      1.54,
+      0.3
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.91,
+      2.35,
+      1.82
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.36,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 16.1,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -319.32,
+      1.66,
+      0.88
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.88,
+      2.48,
+      2.07
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    1.96,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 16.5,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -319.1,
+      1.63,
+      0.79
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.72,
+      2.32,
+      1.81
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    1.91,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 16.9,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -318.64,
+      1.49,
+      0.1
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.48,
+      2.07,
+      1.44
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.28,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 17.3,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -318.48,
+      1.45,
+      -0.13
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.22,
+      1.84,
+      1.11
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.13,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 17.7,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -318.31,
+      1.43,
+      -0.27
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -319.97,
+      1.69,
+      0.74
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    1.95,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 18.1,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -318.11,
+      1.4,
+      -0.4
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -320.04,
+      1.7,
+      0.78
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.26,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 18.5,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -318.05,
+      1.39,
+      -0.42
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Windup",
+     [
+      -320.1,
+      1.72,
+      0.81
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.39,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 18.9,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -318.25,
+      1.46,
+      -0.01
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Firing",
+     [
+      -320.15,
+      1.74,
+      0.84
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.09,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 19.3,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -318.37,
+      1.55,
+      0.5
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.34,
+      1.79,
+      0.93
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Windup",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.02,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  },
+  {
+   "t": 19.7,
+   "droids": [
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -318.47,
+      1.64,
+      1.05
+     ]
+    ],
+    [
+     "Feral gunner droid",
+     "Recover",
+     [
+      -320.68,
+      2.12,
+      1.47
+     ]
+    ],
+    [
+     "Feral worker droid",
+     "Recover",
+     [
+      -303.53,
+      1.21,
+      9.07
+     ]
+    ]
+   ],
+   "minSeparation": [
+    2.25,
+    "Feral gunner droid",
+    "Feral gunner droid"
+   ]
+  }
+ ],
+ "player": {
+  "unit": "ashfall-gunner-qa-6f5f7893da.scope",
+  "pid": 375870
+ },
+ "fight": {
+  "shots": 0,
+  "seconds": 0.3,
+  "deaths": []
+ },
+ "stop": "quit"
+}

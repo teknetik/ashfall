@@ -1,0 +1,462 @@
+{
+ "passed": false,
+ "checks": [
+  {
+   "check": "B: continued at Long Arm, waiting for the report to Brann",
+   "detail": {
+    "fieldOrder": 5,
+    "orderStage": "Report",
+    "objective": "Take the receiver to Brann at Salvage, on the north avenue inside the walls. His workbench can build the Field Rifle around it."
+   }
+  },
+  {
+   "check": "B: no test-issue rifle in the pack",
+   "detail": 0
+  },
+  {
+   "check": "B: Brann offers the E prompt at the counter",
+   "detail": "E \u00b7 Talk to Brann"
+  },
+  {
+   "check": "B: Brann opens with the rifle receiver line",
+   "detail": {
+    "npc": "Brann",
+    "node": "long_report"
+   }
+  },
+  {
+   "check": "B: talking to Brann moves Long Arm to fabrication",
+   "detail": "Fabricate the Field Rifle at Brann's workbench in Salvage, on the north avenue."
+  },
+  {
+   "check": "B: E at the workbench opens the fabricator",
+   "detail": "Fabricator"
+  },
+  {
+   "check": "B: Fabricate starts the rifle on the bench timer",
+   "detail": {
+    "recipeId": "recipe_field_rifle",
+    "seconds": 20.0,
+    "progress": 0.0479050167,
+    "remaining": 19.0419
+   }
+  },
+  {
+   "check": "B: the Field Rifle is fabricated at the bench",
+   "detail": {
+    "crafts": 2,
+    "rifle": 1,
+    "reason": "Missing parts: 1 \u00d7 Warden Rifle Receiver."
+   }
+  },
+  {
+   "check": "B: Long Arm complete, Plate Carrier is the current order",
+   "detail": {
+    "fieldOrder": 6,
+    "orderStage": "Hunt",
+    "objective": "A Warden plate carrier went down with the caravan ambushed north of the trail, past the northgate drones, or you can fabricate one at Brann's bench from Band 2 ceramic plates, nanoweave backing, and a tensioned clasp. Recover or build it, then wear it in your chest slot."
+   }
+  },
+  {
+   "check": "B: the rifle is equipped in the primary slot by drag",
+   "detail": {
+    "tab": "character-tab-primary",
+    "result": "Equipment updated.",
+    "before": 1,
+    "left": 0,
+    "slot": "primary",
+    "equipped": "field_rifle"
+   }
+  },
+  {
+   "check": "B: 1 draws the field rifle (rifle model shown, pistol hidden)",
+   "detail": {
+    "armed": true,
+    "weapon": "weapon_field_rifle",
+    "rifleShown": true,
+    "notice": "Field rifle drawn. Left mouse fires (hold for bursts); hold right mouse to aim."
+   }
+  },
+  {
+   "check": "B: draw notice names the rifle",
+   "detail": "Field rifle drawn. Left mouse fires (hold for bursts); hold right mouse to aim."
+  },
+  {
+   "check": "B: hotbar slot 1 shows the rifle",
+   "detail": {
+    "classes": [
+     "unity-button",
+     "unity-text-element",
+     "selected",
+     "hotbar-slot",
+     "weapon-slot"
+    ],
+    "tooltip": null
+   }
+  },
+  {
+   "check": "B: holding F fires a burst from the rifle",
+   "detail": {
+    "shots": 4
+   }
+  },
+  {
+   "check": "B: 2 switches to the pistol while armed",
+   "detail": {
+    "armed": true,
+    "weapon": "weapon_scrap_pistol"
+   }
+  },
+  {
+   "check": "B: 1 switches back to the rifle",
+   "detail": {
+    "weapon": "weapon_field_rifle"
+   }
+  },
+  "B: 1 again holsters the rifle",
+  {
+   "check": "B: the pistol view model stays hidden with the rifle drawn in first person",
+   "detail": false
+  },
+  {
+   "check": "B: the rifle view model shows with the rifle drawn in first person",
+   "detail": true
+  },
+  {
+   "check": "B: first-person rifle hands are weapon-driven onto the pistol grip and handguard grip points",
+   "detail": {
+    "available": true,
+    "visible": true,
+    "aim": 0.0,
+    "weaponDriven": true,
+    "shootingGrip": "RH shooting grip",
+    "supportGrip": "RH support grip",
+    "rightErrCm": 0.000113248825,
+    "leftErrCm": 0.219140172
+   }
+  },
+  {
+   "check": "B: first-person rifle hands within 2 cm of their grip points (hip)",
+   "detail": {
+    "available": true,
+    "visible": true,
+    "aim": 0.0,
+    "weaponDriven": true,
+    "shootingGrip": "RH shooting grip",
+    "supportGrip": "RH support grip",
+    "rightErrCm": 0.000113248825,
+    "leftErrCm": 0.219140172
+   }
+  },
+  {
+   "check": "B: the rifle view model stays up while aiming in first person",
+   "detail": true
+  },
+  {
+   "check": "B: first-person rifle hands within 2 cm of their grip points (aiming)",
+   "detail": {
+    "available": true,
+    "visible": true,
+    "aim": 0.99999994,
+    "weaponDriven": true,
+    "shootingGrip": "RH shooting grip",
+    "supportGrip": "RH support grip",
+    "rightErrCm": 0.000238866371,
+    "leftErrCm": 7.471784e-05
+   }
+  },
+  {
+   "check": "B: caravan scavengers cleared with the rifle",
+   "detail": {
+    "kills": 4,
+    "shots": 19
+   }
+  },
+  {
+   "check": "B: the caravan strongbox offers its search prompt",
+   "detail": "E \u00b7 Search the hauler cargo"
+  },
+  {
+   "check": "B: the Warden plate carrier comes out of the strongbox",
+   "detail": {
+    "got": {
+     "scrap_alloy": 2,
+     "copper_filament": 1,
+     "micro_capacitor": 1,
+     "strap_webbing": 2,
+     "warden_plate_carrier": 1,
+     "berms_relay_key": 1,
+     "med_biogel": 1,
+     "ammo_rifle_standard": 12
+    }
+   }
+  },
+  {
+   "check": "B: Plate Carrier complete, the Depot Foreman order is next",
+   "detail": {
+    "fieldOrder": 7,
+    "orderStage": "Gather"
+   }
+  },
+  {
+   "check": "B: the plate carrier is equipped in the chest slot by drag",
+   "detail": {
+    "tab": "character-tab-armour",
+    "result": "Equipment updated.",
+    "before": 1,
+    "left": 0,
+    "slot": "armour_chest",
+    "equipped": "warden_plate_carrier"
+   }
+  },
+  {
+   "check": "B: the plate carrier model is shown on the colonist",
+   "detail": [
+    "warden_plate_carrier"
+   ]
+  },
+  {
+   "check": "B: the save records the rifle and the plate carrier equipped",
+   "detail": {
+    "armour_chest": "warden_plate_carrier",
+    "primary": "field_rifle",
+    "secondary": "scrap_pistol",
+    "storage": "field_backpack"
+   }
+  },
+  {
+   "check": "B: no runtime exceptions in Player.log",
+   "detail": []
+  }
+ ],
+ "failures": [
+  {
+   "phase": "A",
+   "error": "TimeoutError(\"bridge did not acknowledge {'weaponId': 'weapon_scrap_pistol', 'full': True, 'action': 'dev.weapon.condition', 'id': 'a2923d116d02473f9346d8f0'}\")",
+   "trace": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2-burnzones/unity/tools/check_rifle_quest.py\", line 392, in <module>\n    try: phase_a()\n         ~~~~~~~^^\n  File \"/home/teknetik/code/ao2-burnzones/unity/tools/check_rifle_quest.py\", line 214, in phase_a\n    for w in ('weapon_scrap_pistol', 'weapon_field_rifle'): qa.cmd('dev.weapon.condition', weaponId=w, full=True)  # Phase 3: condition wears per shot; start every run at full condition\n                                                            ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2-burnzones/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 191, in cmd\n    raise TimeoutError('bridge did not acknowledge %s' % j)\nTimeoutError: bridge did not acknowledge {'weaponId': 'weapon_scrap_pistol', 'full': True, 'action': 'dev.weapon.condition', 'id': 'a2923d116d02473f9346d8f0'}\n"
+  }
+ ],
+ "captures": [
+  {
+   "name": "b-brann-receiver",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "8db2782401535a7d"
+  },
+  {
+   "name": "b-bench-rifle",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "c8b0946fb284c5cc"
+  },
+  {
+   "name": "b-bench-rifle-progress",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "bdf5ef2b4b6d67e8"
+  },
+  {
+   "name": "b-rifle-carry-quarter",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "016dee7d3a79f5ea"
+  },
+  {
+   "name": "b-rifle-carry-side",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "e115ea0014d176ab"
+  },
+  {
+   "name": "b-rifle-carry-follow",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "30e71a862d6b34dd"
+  },
+  {
+   "name": "b-rifle-aim-follow",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "144f231552e47ee2"
+  },
+  {
+   "name": "b-rifle-aim-cam",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "13b64d0a3cf75950"
+  },
+  {
+   "name": "b-rifle-aim-side",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "78141cd7125e0b59"
+  },
+  {
+   "name": "b-rifle-first-person",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "8605dc06f6618a1a"
+  },
+  {
+   "name": "b-rifle-first-person-aim",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "d6672952bc8f5f4b"
+  },
+  {
+   "name": "b-strongbox-search",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "4dcfd90361467750"
+  },
+  {
+   "name": "b-vest-front",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "671af186ab368202"
+  },
+  {
+   "name": "b-vest-quarter",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "327132c46c1df106"
+  },
+  {
+   "name": "b-vest-follow",
+   "size": [
+    1920,
+    1080
+   ],
+   "sha256": "f3bcd58115e66c85"
+  }
+ ],
+ "phases": {
+  "b": {
+   "start": {
+    "fieldOrder": 5,
+    "orderStage": "Report",
+    "objective": "Take the receiver to Brann at Salvage, on the north avenue inside the walls. His workbench can build the Field Rifle around it."
+   },
+   "craftJob": {
+    "recipeId": "recipe_field_rifle",
+    "seconds": 20.0,
+    "progress": 0.0479050167,
+    "remaining": 19.0419
+   },
+   "equipRifle": {
+    "tab": "character-tab-primary",
+    "result": "Equipment updated.",
+    "before": 1,
+    "left": 0,
+    "slot": "primary",
+    "equipped": "field_rifle"
+   },
+   "caravanFight": {
+    "shots": 19,
+    "seconds": 10.2,
+    "deaths": [
+     {
+      "name": "Feral worker droid",
+      "position": [
+       -184.423553,
+       -1.07173407,
+       73.2818756
+      ],
+      "t": 2.0
+     },
+     {
+      "name": "Feral worker droid",
+      "position": [
+       -188.486008,
+       -0.9530151,
+       75.14441
+      ],
+      "t": 3.5
+     },
+     {
+      "name": "Feral worker droid",
+      "position": [
+       -186.6149,
+       -1.16000009,
+       68.24488
+      ],
+      "t": 6.6
+     },
+     {
+      "name": "Feral scrap drone",
+      "position": [
+       -180.457443,
+       0.534479856,
+       72.0993652
+      ],
+      "t": 10.2
+     }
+    ]
+   },
+   "strongboxPrompt": "E \u00b7 Search the hauler cargo",
+   "equipVest": {
+    "tab": "character-tab-armour",
+    "result": "Equipment updated.",
+    "before": 1,
+    "left": 0,
+    "slot": "armour_chest",
+    "equipped": "warden_plate_carrier"
+   },
+   "errors": []
+  }
+ },
+ "players": {
+  "a": {
+   "unit": "ashfall-rifle-qa-a-a897cdd157.scope",
+   "run": "/home/teknetik/code/ao2-burnzones/unity/evidence/burn_zones/20261122/regress-bz2/rifle/run-a/run",
+   "saveDir": "/home/teknetik/code/ao2-burnzones/unity/evidence/burn_zones/20261122/regress-bz2/rifle/save-a",
+   "pid": 3535,
+   "stop": "quit",
+   "scopeStop": {
+    "exitCode": 0,
+    "message": ""
+   },
+   "launcherExitCode": 0
+  },
+  "b": {
+   "unit": "ashfall-rifle-qa-b-f9839fa69e.scope",
+   "run": "/home/teknetik/code/ao2-burnzones/unity/evidence/burn_zones/20261122/regress-bz2/rifle/run-b/run",
+   "saveDir": "/home/teknetik/code/ao2-burnzones/unity/evidence/burn_zones/20261122/regress-bz2/rifle/save",
+   "pid": 6644,
+   "stop": "quit",
+   "scopeStop": {
+    "exitCode": 0,
+    "message": ""
+   },
+   "launcherExitCode": 0
+  }
+ }
+}

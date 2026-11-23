@@ -1,0 +1,189 @@
+{
+  "passed": true,
+  "checks": [
+    "Profiled real-input walks across the bowl: walk-east-bowl 131.0 fps (p99 13.74 ms), walk-mid-bowl 155.3 fps (p99 13.7 ms)",
+    "Pistol taken and drawn with real E / 7",
+    "Warden waystation found and recorded",
+    "Caravan ambush pack activated by proximity and engaged (3 workers)",
+    "Relay knoll gunners aimed and fired (3 bolts) and hurt the player in 8.9 s",
+    "Knocked down at the relay knoll; the Wardens bring the player to the waystation",
+    "Tube pylon lancers fired (2 bolts)",
+    "No exceptions in the player log"
+  ],
+  "samples": {
+    "walk_east_bowl": {
+      "frames": 1499,
+      "seconds": 11.4,
+      "avg_fps": 131.0,
+      "p50": 7.57,
+      "p95": 10.72,
+      "p99": 13.74,
+      "max": 20.14,
+      "hitches_over_33ms": 0,
+      "gpu_ms_p50": null,
+      "tris_p50": 2796302
+    },
+    "walk_mid_bowl": {
+      "frames": 1778,
+      "seconds": 11.4,
+      "avg_fps": 155.3,
+      "p50": 6.33,
+      "p95": 10.23,
+      "p99": 13.7,
+      "max": 17.77,
+      "hitches_over_33ms": 0,
+      "gpu_ms_p50": null,
+      "tris_p50": 2132386
+    },
+    "waystation_walk": [
+      -248.53743,
+      -0.774641633,
+      47.6343575
+    ],
+    "caravan": [
+      {
+        "displayName": "Feral worker droid",
+        "state": "Chase",
+        "alive": true,
+        "health": 130.0,
+        "bolts": 0,
+        "position": [
+          -203.105347,
+          -1.16000009,
+          66.76493
+        ]
+      },
+      {
+        "displayName": "Feral worker droid",
+        "state": "Chase",
+        "alive": true,
+        "health": 130.0,
+        "bolts": 0,
+        "position": [
+          -200.411865,
+          -0.7499813,
+          80.79423
+        ]
+      },
+      {
+        "displayName": "Feral worker droid",
+        "state": "Chase",
+        "alive": true,
+        "health": 130.0,
+        "bolts": 0,
+        "position": [
+          -190.541229,
+          -0.9711172,
+          74.7718048
+        ]
+      }
+    ],
+    "relay_fight_profile": {
+      "frames": 552,
+      "seconds": 6.5,
+      "avg_fps": 84.5,
+      "p50": 11.9,
+      "p95": 13.88,
+      "p99": 15.89,
+      "max": 34.7,
+      "hitches_over_33ms": 1,
+      "gpu_ms_p50": null,
+      "tris_p50": 3246769
+    },
+    "gunners": [
+      {
+        "displayName": "Feral gunner droid",
+        "state": "Idle",
+        "alive": true,
+        "health": 150.0,
+        "bolts": 3,
+        "position": [
+          -329.71,
+          4.30498552,
+          3.06903839
+        ]
+      },
+      {
+        "displayName": "Feral gunner droid",
+        "state": "Idle",
+        "alive": true,
+        "health": 150.0,
+        "bolts": 0,
+        "position": [
+          -339.29,
+          1.96721458,
+          2.15
+        ]
+      }
+    ],
+    "respawn": [
+      -262.0,
+      -0.510822833,
+      45.0
+    ],
+    "lancers": [
+      {
+        "displayName": "Feral lancer drone",
+        "state": "Recover",
+        "alive": true,
+        "health": 95.0,
+        "bolts": 1,
+        "position": [
+          -430.69812,
+          6.905112,
+          -91.0159454
+        ]
+      },
+      {
+        "displayName": "Feral lancer drone",
+        "state": "Recover",
+        "alive": true,
+        "health": 95.0,
+        "bolts": 1,
+        "position": [
+          -414.07373,
+          6.299591,
+          -101.471092
+        ]
+      }
+    ]
+  },
+  "profiles": {
+    "walk-east-bowl": {
+      "frames": 1499,
+      "seconds": 11.4,
+      "avg_fps": 131.0,
+      "p50": 7.57,
+      "p95": 10.72,
+      "p99": 13.74,
+      "max": 20.14,
+      "hitches_over_33ms": 0,
+      "gpu_ms_p50": null,
+      "tris_p50": 2796302
+    },
+    "walk-mid-bowl": {
+      "frames": 1778,
+      "seconds": 11.4,
+      "avg_fps": 155.3,
+      "p50": 6.33,
+      "p95": 10.23,
+      "p99": 13.7,
+      "max": 17.77,
+      "hitches_over_33ms": 0,
+      "gpu_ms_p50": null,
+      "tris_p50": 2132386
+    },
+    "relay-fight": {
+      "frames": 552,
+      "seconds": 6.5,
+      "avg_fps": 84.5,
+      "p50": 11.9,
+      "p95": 13.88,
+      "p99": 15.89,
+      "max": 34.7,
+      "hitches_over_33ms": 1,
+      "gpu_ms_p50": null,
+      "tris_p50": 3246769
+    }
+  }
+}
