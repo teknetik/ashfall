@@ -59,3 +59,18 @@ The dusk gate had the largest measured median cost, 1.14 ms. The two moving rout
 Reproduction uses `review_native.py` with `ATHEN_SURVEY_OFFICE=1`, `ATHEN_WASH_CROSSING=1` and `ATHEN_STATIONARY_AB=1` against the workshop build or later. The historic reviews use their smaller camera lists.
 
 The standard real-input city loop passed on the 51-kit workshop build. It exercised the East Gate start, the hill and shops, four named conversations, buying a flask, selling scrap and linking the Lattice Jack. The final session returned to Play. See `native/workshops-city/city-loop.json`.
+
+## Trail and chart follow-up
+
+The native Linux player in `batch-berms-trails` includes the scene and models in `06fb47523`. The review passed 35 fixed views at 13:00 and 20:30, both office doorways, the first-person trail-sign walk and eight timed approaches. The lettering clears the mast on both faces. The camera at the Fans mess shows the whole serving counter and draining rack from the open yard. The beam falls across the printed map in daylight and at dusk. For a fixed interior crop, median image luminance rose from 49/255 to 129/255 at noon. At dusk the area above 245/255 fell from 15.97% to 0.17%. The equivalent day and dusk comparison views are `trails-midday.jpg` and `trails-dusk.jpg`. See `workshops-in-game.jpg`, `wayfinding-in-game.jpg` and `native/trails-review/review.json` for the native close-ups and route results.
+
+| Visual review | Score / 5 | Observation |
+| --- | ---: | --- |
+| Composition and silhouette | 4 | The pump, dish, workshop arch, conveyor and ridge window are recognisable on approach. The original West Fans gate wall still screens much of the service yard until the player rounds it. |
+| Scale | 4 | Doorways, chart rail, taps and sorting surfaces read at standing height. First-person movement cleared both survey-office doors. |
+| Material detail | 3 | Painted steel, folded louvres, recovered ceramics and wood are distinct. Some narrow parts pick up disproportionately large wear patterns from the shared Ward surfaces. |
+| Lighting and depth | 4 | The corrected chart can be read in shade and at dusk. Parts of the galley and berth interiors stay dark against the exterior at noon. |
+| Density and environmental storytelling | 4 | The caravan's missing wheel, replacement spoke, core samples and sorted metals connect each site to a specific job. Longer inter-site stretches still contain broad expanses of open sand. |
+| Temporal stability | 3 | The two repeated movement routes kept their measured walk distances. Median timing stayed close on the waystation route. Dusk at the gate had a 17.82 ms enabled p95 in the preceding stationary comparison. |
+| Wayfinding and UI readability | 4 | Both physical sign faces and the four chart destinations read at player height. The existing radio and encounter messages occupy the top of some shots. |
+| Character and animation | — | This is an environment pass. Existing actors appeared in the comparison views. |
