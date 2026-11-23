@@ -74,6 +74,7 @@ async def main():
                             "cam_bo_northgate_tram":"berms_first_contact", "cam_bo_wash_screen":"berms_scrapyard"})
         if os.environ.get("ATHEN_WASH_CROSSING")=="1":
             cameras["cam_bo_wash_crossing"]="berms_waystation"
+            cameras["cam_bo_wheelwright"]="berms_caravan"
         results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)
@@ -139,6 +140,21 @@ async def main():
                     await cmd("cameraYaw",yaw=18)
                     await asyncio.sleep(.6)
                     await run.capture("chart-first-person")
+        if os.environ.get("ATHEN_WASH_CROSSING")=="1":
+            await cmd("goto",landmark="berms_waystation")
+            await cmd("view",camera="follow")
+            await cmd("cameraBoom",boom=0)
+            await cmd("cameraPitch",pitch=0)
+            results["trailStandardWalk"]={}
+            # Approach the two faces through opposite shoulders of the waystation route.
+            for name,x,z in [("south",-253.85,53.2),("around the post",-250.8,55.7),
+                             ("north",-252.15,58.8)]:
+                pos=await walk_to(x,z)
+                results["trailStandardWalk"][name]=pos
+                if name!="around the post":
+                    await cmd("cameraYaw",yaw=math.degrees(math.atan2(-253-pos[0],56-pos[2])))
+                    await asyncio.sleep(.6)
+                    await run.capture("trail-standard-"+name)
         if os.environ.get("ATHEN_STATIONARY_AB")=="1":
             results["stationaryComparisons"]=[]
             for hour in [13,20.5]:

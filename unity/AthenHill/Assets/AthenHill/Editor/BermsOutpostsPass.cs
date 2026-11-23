@@ -38,6 +38,8 @@ namespace AthenHill.Editor
             ("FeederReel", "West Fans feeder reel", -502.5f, -23.4f, 38f),
             ("KaraveenCarriage", "Karaveen goods carriage", -211f, 87f, 117f),
             ("GoodsScale", "Caravan weighing frame", -206f, 85f, 138f),
+            ("WheelTruingFrame", "Caravan wheel repair", -209.1f, 82.6f, 133f),
+            ("SpokeShavingHorse", "Caravan spoke bench", -205.8f, 81.4f, -27f),
             ("StatorHoist", "Scrapper stator hoist", -217f, -51f, 22f),
             ("ScrapSort", "Scrapper sorting bins", -212f, -51f, 14f),
             ("DeadLetterOffice", "Post dispatch shelves", -438f, 35f, 141f),
@@ -144,12 +146,13 @@ namespace AthenHill.Editor
                     if (kit == "SurveyOffice")
                     {
                         lens.name = "Chart reading light";
-                        lens.transform.localPosition = new Vector3(.93f, 2.63f, -1.40f);
-                        lens.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, -.86f, -.62f));
+                        lens.transform.localPosition = new Vector3(.93f, 2.59f, -1.13f);
+                        lens.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, -.76f, -.93f));
                         light.type = LightType.Spot;
-                        light.spotAngle = 104f;
-                        light.innerSpotAngle = 70f;
-                        light.intensity = 5.2f;
+                        light.color = new Color(1f, .91f, .79f);
+                        light.spotAngle = 125f;
+                        light.innerSpotAngle = 105f;
+                        light.intensity = 2.4f;
                         light.range = 3.5f;
                     }
                 }
@@ -222,6 +225,7 @@ namespace AthenHill.Editor
             CameraAt("berths", -264.0f, 61.8f, "Waystation field berths", 1.35f);
             CameraAt("receiver", -487.7f, -46.8f, "West Fans damaged receiver", 3.0f);
             CameraAt("carriage", -210f, 78.5f, "Karaveen goods carriage", 1.55f);
+            CameraAt("wheelwright", -205.4f, 78.7f, "Caravan wheel repair", 1.28f);
             CameraAt("scrappers", -211f, -44.5f, "Scrapper stator hoist", 1.6f);
             CameraAt("dispatch", -432.6f, 31.7f, "Post dispatch shelves", 1.7f);
             CameraAt("flume", -253.5f, -136.5f, "South wash bypass", 1.15f);
@@ -231,10 +235,10 @@ namespace AthenHill.Editor
             CameraAt("survey_wreck", -472.7f, 136.6f, "North dunes survey wreck", 1.13f);
             CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
             CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
-            CameraAt("conveyor", -238f, 149.3f, "North wash conveyor line", 1.76f);
+            CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
             CameraAt("ridge_window", -339.5f, -182.4f, "South ridge wind window", 2.38f);
-            CameraAt("camp_galley", -476.2f, -114.4f, "Fans camp galley", 1.44f);
+            CameraAt("camp_galley", -485.9f, -115.8f, "Fans camp galley", 1.44f);
             CameraAt("survey_office", -263.6f, 59.6f, "Waystation chart room", 1.94f);
             CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
@@ -243,8 +247,11 @@ namespace AthenHill.Editor
             CameraAt("wash_crossing", -276.7f, 46.2f, "North wash broken culvert", 1.28f);
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
             var lights = root.GetComponentsInChildren<Light>();
-            circuit.practicalLights = circuit.practicalLights.Concat(lights).Distinct().ToArray();
-            circuit.nightOnlyLights = circuit.nightOnlyLights.Concat(lights).Distinct().ToArray();
+            var readingLight = lights.Single(l => l.name == "Chart reading light");
+            // A reader stepping out of the sun still needs light on the shaded paper at noon.
+            var outdoorLights = lights.Where(l => l != readingLight);
+            circuit.practicalLights = circuit.practicalLights.Where(l => l != readingLight).Concat(outdoorLights).Distinct().ToArray();
+            circuit.nightOnlyLights = circuit.nightOnlyLights.Where(l => l != readingLight).Concat(outdoorLights).Distinct().ToArray();
             EditorUtility.SetDirty(circuit);
             Check(root);
             EditorSceneManager.MarkSceneDirty(scene);
@@ -253,7 +260,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 24)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 25)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -295,8 +302,10 @@ namespace AthenHill.Editor
             }
             var lamps = root.GetComponentsInChildren<Light>();
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
-            if (!circuit || lamps.Length != 4 || lamps.Any(l => !circuit.nightOnlyLights.Contains(l)
-                || !circuit.practicalLights.Contains(l))) throw new InvalidOperationException("Night lamp wiring missing");
+            var reading = lamps.Single(l => l.name == "Chart reading light");
+            if (!circuit || lamps.Length != 4 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l != reading)
+                || circuit.practicalLights.Contains(l) != (l != reading)) || !reading.enabled)
+                throw new InvalidOperationException("Outpost lamp wiring differs from the field lamps and chart fixture");
             Debug.Log($"[Outposts] Verified {Kits.Count()} Blender kits, {Layout.Length} placements, " +
                 "night circuit, review cameras, prefab links, LODs, surfaces, collision and gameplay clearance.");
         }

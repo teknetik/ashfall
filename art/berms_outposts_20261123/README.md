@@ -7,7 +7,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | West Gate post | Inspection awning and counter, twin dust separators on a skid, spare filter cartridges and a night inspection lamp |
 | Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level |
 | West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel and clock-controlled repair light |
-| Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale |
+| Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
 | Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins |
 | Post relay | Dead-letter pigeonholes and a two-arm route semaphore |
 | Southern cache | Bypass line and shut-offs, silted flume and staff gauge |
@@ -28,7 +28,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 
 ## Source and import
 
-Open **Outposts.blend** for the three Warden sites, trail standards and geology. **FieldSites.blend** contains the caravan, scrapper, Post and southern cache equipment. **Washlands.blend** contains the windpump, field lamp and wash vegetation. **OuterRing.blend** contains the crawler, Tube salvage and collector. **Reclamation.blend** contains the conveyor, hopper, galley, draining rack, transformer and sandstone window. **SurveyOffice.blend** contains the walk-in chart room, optical level and the aquifer core archive. **SortingYards.blend** contains the ore tram, stop, rotary screen and launder. **WashCrossing.blend** contains the culvert, wrack, saltbush and gravel bar. Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
+Open **Outposts.blend** for the three Warden sites, trail standards and geology. **FieldSites.blend** contains the caravan, scrapper, Post and southern cache equipment. **Washlands.blend** contains the windpump, field lamp and wash vegetation. **OuterRing.blend** contains the crawler, Tube salvage and collector. **Reclamation.blend** contains the conveyor, hopper, galley, draining rack, transformer and sandstone window. **SurveyOffice.blend** contains the walk-in chart room, optical level and the aquifer core archive. **SortingYards.blend** contains the ore tram, stop, rotary screen and launder. **WashCrossing.blend** contains the culvert, wrack, saltbush and gravel bar. **Wheelwright.blend** contains the wheel repair frame and shaving horse. Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
 
 Run the following on Dawn from the worktree root to regenerate the source scenes. Use the existing programme wrappers for Unity work.
 
@@ -42,12 +42,13 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/r
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/survey_office.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/sorting_yards.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_crossing.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wheelwright.py"
 python3 unity/tools/compile_check.py
 ```
 
 The GLB exports have a near model, a simplified distance model and a separate collision mesh. The editor pass binds the original Ward materials by name, including the weathered tank steel, patched market sail, Karaveen cloth colours and Poly Haven Cliff Side rock already in the project. Texture paths in the Blender sources are relative to the project. The chart room carries a north-up printed sheet derived from the saved World Map survey and actual trail cairns. Its dashed lines use the same world-coordinate transform as the terrain relief.
 
-Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three field lamps and the chart reading light on the city circuit. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
+Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The independent reading light illuminates the survey chart in the shaded room throughout the day. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
 
