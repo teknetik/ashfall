@@ -41,6 +41,11 @@ async def main():
     results={"walks":[],"profiles":{}}
     async def cmd(action,**kwargs):
         await run.command(dict(action=action,**kwargs))
+    def record_walk(filename,seconds):
+        return subprocess.Popen(["ffmpeg","-nostdin","-loglevel","error","-y","-f","x11grab","-framerate","24",
+            "-video_size","1920x1080","-i",os.environ["DISPLAY"],"-t",str(seconds),"-vf","scale=960:540",
+            "-c:v","libx264","-threads","2","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",
+            str(out/filename)])
     async def start_walk(landmark,yaw):
         await cmd("goto",landmark=landmark)
         await cmd("view",camera="follow")
@@ -118,10 +123,7 @@ async def main():
                 assert distance>3,(landmark,pos,end)
         await start_walk(*ROUTES[0])
         # Capture movement separately from the timing measurements.
-        video=subprocess.Popen(["ffmpeg","-nostdin","-loglevel","error","-y","-f","x11grab","-framerate","24",
-            "-video_size","1920x1080","-i",os.environ["DISPLAY"],"-t","5.0","-vf","scale=960:540",
-            "-c:v","libx264","-threads","2","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",
-            str(out/"waystation-approach.mp4")])
+        video=record_walk("waystation-approach.mp4",5.0)
         key(display,"w",True)
         try: await asyncio.sleep(3.9)
         finally: key(display,"w",False)
@@ -170,6 +172,8 @@ async def main():
             results["mesaWalk"]={}
             for name,x,z in route:
                 results["mesaWalk"][name]=await walk_to(x,z)
+                if name=="ramp toe":
+                    ascent=record_walk("mesa-ascent.mp4",7.0)
             assert results["mesaWalk"]["sighting table"][1]-results["mesaWalk"]["ramp toe"][1]>1.25
             await cmd("cameraYaw",yaw=-40)
             await cmd("cameraPitch",pitch=35)
@@ -179,6 +183,8 @@ async def main():
             await cmd("cameraPitch",pitch=1)
             await asyncio.sleep(.6)
             await run.capture("mesa-outlook")
+            await asyncio.to_thread(ascent.wait,12)
+            assert ascent.returncode==0
             await cmd("heal")
             for name,x,z in reversed(route[:-1]):
                 results["mesaWalk"]["return "+name]=await walk_to(x,z)

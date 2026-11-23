@@ -28,7 +28,21 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 
 ## Source and import
 
-Open **Outposts.blend** for the three Warden sites, trail standards and geology. **FieldSites.blend** contains the caravan, scrapper, Post and southern cache equipment. **Washlands.blend** contains the windpump, field lamp and wash vegetation. **OuterRing.blend** contains the crawler, Tube salvage and collector. **Reclamation.blend** contains the conveyor, hopper, galley, draining rack, transformer and sandstone window. **SurveyOffice.blend** contains the walk-in chart room, optical level and the aquifer core archive. **SortingYards.blend** contains the ore tram, stop, rotary screen and launder. **WashCrossing.blend** contains the culvert, wrack, saltbush and gravel bar. **Wheelwright.blend** contains the wheel repair frame and shaving horse. **ScrapperShelter.blend** contains the louvre canopy and porcelain recovery rack. **MesaTerrace.blend** contains the ramped terrace and its sighting table. Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
+| Blender file | Assets | Contents |
+| --- | ---: | --- |
+| [Outposts.blend](Outposts.blend) | 12 | West Gate inspection, waystation water and berths, West Fans repair bay, signage and windstones |
+| [FieldSites.blend](FieldSites.blend) | 8 | Caravan, scrappers, Post dispatch and southern cache |
+| [Washlands.blend](Washlands.blend) | 6 | Aquifer windpump, field lamp, wash vegetation and floodwood |
+| [OuterRing.blend](OuterRing.blend) | 4 | Survey crawler, Tube coupling and capsule, folding mesa collector |
+| [Reclamation.blend](Reclamation.blend) | 6 | Conveyor and hopper, galley and draining rack, transformer, sandstone window |
+| [SurveyOffice.blend](SurveyOffice.blend) | 3 | Survey office, optical level, aquifer core archive |
+| [SortingYards.blend](SortingYards.blend) | 4 | Northgate tram wagon and stop, rotary screen and launder |
+| [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
+| [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
+| [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
+| [MesaTerrace.blend](MesaTerrace.blend) | 2 | Walk-up terrace and sighting table |
+
+Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
 
 Run the following on Dawn from the worktree root to regenerate the source scenes. Use the existing programme wrappers for Unity work.
 
