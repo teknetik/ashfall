@@ -325,17 +325,23 @@ def marker():
     for z,w,west,text in [(1.98,1.27,False,"WEST GATE"),(2.36,1.43,True,"WEST FANS")]:
         side=1 if west else -1
         vs=[(side*x,-.089,z+h) for x,h in [(-w/2,-.153),(w*.28,-.153),(w/2,0),(w*.28,.153),(-w/2,.153)]]
-        vs += [(x,y+.057,h) for x,y,h in vs]
+        vs += [(x,y+.026,h) for x,y,h in vs]
         faces=[(0,1,2,3,4),(9,8,7,6,5)]+[(i,i+5,5+(i+1)%5,(i+1)%5) for i in range(5)]
         if not west: faces=[tuple(reversed(f)) for f in faces]
         backing=teal if west else bone
         letters=ivory if west else steel
         part("Pressed destination blade",vs,faces,backing)
+        # Independent pierced enamel faces stand on either side of the timber post.
+        # A reader approaching from the back can see the complete destination.
+        part("Reverse destination blade",[(x,-y,h) for x,y,h in vs],
+             [tuple(reversed(f)) for f in faces],bone)
+        for dx in [-.30,.30]:
+            pipe("Blade spacer",(dx,-.064,z),(dx,.064,z),.032,steel,10)
         offset=-side*w*.095
         label(text,(offset,-.095,z),w*.70,letters)
-        back=label(text,(offset,-.025,z),w*.70,letters)
+        back=label(text,(offset,.096,z),w*.70,steel)
         back.rotation_euler.z=pi
-        for y,end in [(-.092,-.107),(-.028,-.014)]:
+        for y,end in [(-.092,-.107),(.092,.107)]:
             pipe("Blade rivet",(-side*w*.45,y,z),(-side*w*.45,end,z),.023,rust,8,fine=True)
     for j in range(2):
         vs=[(.12+i*.16,-.01+.12*sin(i*.82+j),2.91-j*.18-i*.046) for i in range(7)]

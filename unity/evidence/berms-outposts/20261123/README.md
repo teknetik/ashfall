@@ -38,3 +38,22 @@ The saved scene contains **51 distinct assets in 72 placements** with 26 disable
 The Northgate tram, classifier, wheel repair and salvaged sorting shelter are shown in `sorting-yards.jpg` and `field-workshops.jpg`. The saved scope adds 227 serialized records when compared with main. The existing Berms parent and light circuit are the only two original records edited. The new gravel bar and western saltbush follow the local ground slope.
 
 The 43-kit native build also passed all eight original Outer Berms expansion checks. It exercised first contact, waystation discovery, the caravan and relay encounters, the western outpost, its locker and return after death. See `native/survey-expanse/report.json`.
+
+## Native workshop build
+
+The Linux player in `batch-berms-workshops` contains revision `5ebcdd2b7`. The native review passed 35 fixed views at two hours, both office doorways, a chart-reading position, two sides of a trail marker and eight comparison walks. The 43-kit range tutorial also passed all 10 checks. Its report is in `native/survey-range/report.json`.
+
+At the West Gate post, the first five-second sample reached 101.5 FPS at noon and 93.6 FPS at dusk on this run. To measure the marginal cost after loading, the review then held each camera fixed and alternated the entire artwork off/on twice. Means of the two enabled runs compared with the two disabled runs are below. Animation, streaming and background load contribute to run-to-run variation.
+
+| View | Hour | Disabled FPS | Enabled FPS | Disabled p50 ms | Enabled p50 ms | Enabled p95 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| West Gate post | 13:00 | 88.1 | 86.1 | 11.03 | 11.09 | 15.89 |
+| West Gate post | 20:30 | 79.9 | 74.9 | 12.07 | 13.21 | 17.82 |
+| Waystation | 13:00 | 234.0 | 238.3 | 3.64 | 3.67 | 7.14 |
+| Waystation | 20:30 | 162.3 | 201.0 | 5.20 | 4.40 | 10.52 |
+| West Fans | 13:00 | 205.8 | 209.9 | 4.25 | 4.24 | 9.53 |
+| West Fans | 20:30 | 152.7 | 171.7 | 5.05 | 4.95 | 12.22 |
+
+The dusk gate had the largest measured median cost, 1.14 ms. The two moving routes covered the same distance with artwork enabled and disabled. The pass found a masonry wall across the camp camera, return-side trail lettering partly hidden by the signpost, and a hot patch on the chart. The follow-up turns the service counter into the open approach, tests the camera ray against solid geometry, fits separate enamel faces around the post and reduces lamp intensity.
+
+Reproduction uses `review_native.py` with `ATHEN_SURVEY_OFFICE=1`, `ATHEN_WASH_CROSSING=1` and `ATHEN_STATIONARY_AB=1` against the workshop build or later. The historic reviews use their smaller camera lists.

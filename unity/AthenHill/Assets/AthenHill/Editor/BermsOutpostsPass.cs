@@ -71,7 +71,7 @@ namespace AthenHill.Editor
             ("TransferHopper", "North wash transfer hopper", -251.6f, 159.15f, 21f),
             ("RelayOilCooler", "Knoll oil cooler", -334f, 25f, -34f),
             ("WindWindow", "South ridge wind window", -346f, -195f, 23f),
-            ("FansCampGalley", "Fans camp galley", -481f, -120f, -46f),
+            ("FansCampGalley", "Fans camp galley", -480f, -120.7f, 169f),
             ("EnamelRack", "Fans camp drying rack", -477.5f, -124.2f, -55f),
             ("SurveyOffice", "Waystation chart room", -257f, 66f, 210f),
             ("OpticalLevel", "Waystation survey level", -253.0f, 61.5f, 103f),
@@ -154,7 +154,7 @@ namespace AthenHill.Editor
                         light.color = new Color(1f, .91f, .79f);
                         light.spotAngle = 125f;
                         light.innerSpotAngle = 105f;
-                        light.intensity = 2.4f;
+                        light.intensity = 1.4f;
                         light.range = 3.5f;
                     }
                 }
@@ -216,7 +216,7 @@ namespace AthenHill.Editor
             void CameraAt(string name, float x, float z, string target, float height, float targetX = 0f, float targetZ = 0f)
             {
                 var existing = root.Find("cam_bo_" + name);
-                if (existing && !reframe) return;
+                if (existing && !reframe && target != reposition) return;
                 var go = existing ? existing.gameObject : new GameObject("cam_bo_" + name);
                 if (!existing) go.transform.SetParent(root, false);
                 go.transform.position = new Vector3(x, Ground(ground, x, z) + 1.72f, z);
@@ -247,7 +247,7 @@ namespace AthenHill.Editor
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
             CameraAt("ridge_window", -339.5f, -182.4f, "South ridge wind window", 2.38f);
-            CameraAt("camp_galley", -485.9f, -115.8f, "Fans camp galley", 1.44f);
+            CameraAt("camp_galley", -478.9f, -128.6f, "Fans camp galley", 1.44f);
             CameraAt("survey_office", -263.6f, 59.6f, "Waystation chart room", 1.94f);
             CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
@@ -309,6 +309,14 @@ namespace AthenHill.Editor
                 if (extensions.Any(c => c.Raycast(sightline, out _, 6f)))
                     throw new InvalidOperationException("New geometry obscures the approach at " + cameraName);
             }
+            var galley = root.Find("Fans camp galley");
+            var counter = galley.position + 1.44f * Vector3.up;
+            var cameraEye = root.Find("cam_bo_camp_galley").position;
+            var viewToCounter = counter - cameraEye;
+            foreach (var hit in Physics.RaycastAll(cameraEye, viewToCounter.normalized, viewToCounter.magnitude,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (!hit.transform.IsChildOf(galley))
+                    throw new InvalidOperationException("Camp service counter is obscured by " + hit.collider.name);
             var lamps = root.GetComponentsInChildren<Light>();
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
             var reading = lamps.Single(l => l.name == "Chart reading light");
