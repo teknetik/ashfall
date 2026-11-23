@@ -3410,7 +3410,6 @@ Transform:
   - {fileID: 213271391}
   - {fileID: 669143615}
   - {fileID: 1376783405}
-  - {fileID: 1809185771}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &11273715
@@ -48440,9 +48439,9 @@ MonoBehaviour:
   activeDistance: 45
   idle:
     shoulderLiftMax: 1.5
-    abductionTarget: 17
+    abductionTarget: 12
     abductionPull: 0.85
-    abductionMin: 13
+    abductionMin: 10
     forwardMax: 30
     forwardKeep: 0.3
     elbowOutTarget: 10
@@ -48462,7 +48461,7 @@ MonoBehaviour:
     shoulderLiftMax: 1.5
     abductionTarget: 8
     abductionPull: 0.75
-    abductionMin: 13
+    abductionMin: 10
     forwardMax: 45
     forwardKeep: 0.4
     elbowOutTarget: 12
@@ -48482,7 +48481,7 @@ MonoBehaviour:
     shoulderLiftMax: 1.5
     abductionTarget: 12
     abductionPull: 0.6
-    abductionMin: 13
+    abductionMin: 10
     forwardMax: 60
     forwardKeep: 0.4
     elbowOutTarget: 15
@@ -48500,9 +48499,9 @@ MonoBehaviour:
     spreadPull: 0
   talk:
     shoulderLiftMax: 1.5
-    abductionTarget: 19
+    abductionTarget: 16
     abductionPull: 0.75
-    abductionMin: 13
+    abductionMin: 10
     forwardMax: 25
     forwardKeep: 0.25
     elbowOutTarget: 15
@@ -48522,7 +48521,7 @@ MonoBehaviour:
     shoulderLiftMax: 1.5
     abductionTarget: 20
     abductionPull: 0.4
-    abductionMin: 13
+    abductionMin: 10
     forwardMax: 70
     forwardKeep: 0.5
     elbowOutTarget: 25
@@ -52577,37 +52576,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3437230622862875195, guid: f140f77ce3b501a6c9fdeb92f4061d5d, type: 3}
   m_PrefabInstance: {fileID: 160750847}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &161410619
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 161410620}
-  m_Layer: 0
-  m_Name: wp_06
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &161410620
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161410619}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.3, y: 0, z: -27.95}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1464319897}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &162131231
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -166418,15 +166386,14 @@ MonoBehaviour:
   - {fileID: 1800935445}
   - {fileID: 886471974}
   - {fileID: 980058169}
-  - {fileID: 161410620}
   - {fileID: 1409382938}
   - {fileID: 452102169}
   - {fileID: 143095817}
   - {fileID: 1411460223}
   speed: 0.8
   phase: 0.6
-  turnLookAhead: 0.18
-  turnSharpness: 12
+  turnLookAhead: 0.9
+  turnSharpness: 5
   actor: {fileID: 2070019309}
   stops:
   - waypoint: 0
@@ -166435,17 +166402,12 @@ MonoBehaviour:
     talkClip: 0
     label: home door, Wall home south 1
   - waypoint: 5
-    seconds: 16
+    seconds: 20
     facingYaw: 180
     talkClip: 1
     label: ration tap
-  - waypoint: 6
-    seconds: 10
-    facingYaw: 160
-    talkClip: 0
-    label: ration tap, waiting for the can to fill
-  easeDistance: 0.9
-  slowFactor: 0.45
+  easeDistance: 0.5
+  slowFactor: 0.75
   reactToWeatherAndTime: 1
 --- !u!114 &491255559
 MonoBehaviour:
@@ -204318,6 +204280,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &607743985
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 607743986}
+  m_Layer: 0
+  m_Name: Oren walk review cameras
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &607743986
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607743985}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1809212521}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &607873695
 GameObject:
   m_ObjectHideFlags: 0
@@ -239969,6 +239963,7 @@ MonoBehaviour:
   tickSpacing: 0.05
   lowVitalityThreshold: 0.35
   heartbeatPerSecond: 1.1
+  levelFlashSeconds: 1.6
 --- !u!114 &719869417
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -480718,7 +480713,6 @@ Transform:
   - {fileID: 1800935445}
   - {fileID: 886471974}
   - {fileID: 980058169}
-  - {fileID: 161410620}
   - {fileID: 1409382938}
   - {fileID: 452102169}
   - {fileID: 143095817}
@@ -595154,7 +595148,7 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1808640897}
   m_Mesh: {fileID: 4300000, guid: 89486ad5c87870d7e9d354b883d61ffb, type: 2}
---- !u!1 &1809185770
+--- !u!1 &1809212520
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -595162,37 +595156,53 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1809185771}
-  - component: {fileID: 1809185772}
+  - component: {fileID: 1809212521}
+  - component: {fileID: 1809212523}
+  - component: {fileID: 1809212522}
   m_Layer: 0
-  m_Name: cam_res_oren_ration_tap_waiting
+  m_Name: cam_oren_side
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1809185771
+--- !u!4 &1809212521
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1809185770}
+  m_GameObject: {fileID: 1809212520}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.081774905, y: 0.13008147, z: -0.010765871, w: 0.98806673}
-  m_LocalPosition: {x: 1.3682512, y: 1.6, z: -31.427334}
+  m_LocalRotation: {x: 0, y: 0.99061215, z: -0, w: -0.1367027}
+  m_LocalPosition: {x: 21.32085, y: 0.9, z: -35.67708}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 10552452}
+  m_Father: {fileID: 607743986}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!20 &1809185772
+--- !u!114 &1809212522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1809212520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2611370346e21d81280da0c8fb1a0006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AthenHill.Runtime::AthenHill.ResidentReviewCamera
+  target: {fileID: 491255556}
+  framing: 3
+  height: 1.66
+--- !u!20 &1809212523
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1809185770}
+  m_GameObject: {fileID: 1809212520}
   m_Enabled: 0
   serializedVersion: 2
   m_ClearFlags: 1
@@ -595219,7 +595229,7 @@ Camera:
     height: 1
   near clip plane: 0.05
   far clip plane: 650
-  field of view: 50
+  field of view: 40
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
@@ -683700,7 +683710,11 @@ MonoBehaviour:
   radioSpeaker: Warden Ossa
   rewardCredits: 15
   rewardScrap: 2
-  depotRespawnSeconds: 240
+  depotRespawnSeconds: 120
+  repeatAfterPrimer: 1
+  firstContactRespawnSeconds: 120
+  afterPrimerClearance: 35
+  afterPrimerAwaySeconds: 20
   rewardItem: scrap_coil
   kitItems: []
   kitNotice: 
@@ -758993,3 +759007,4 @@ SceneRoots:
   - {fileID: 725572966}
   - {fileID: 562387549}
   - {fileID: 1733014569}
+  - {fileID: 607743986}

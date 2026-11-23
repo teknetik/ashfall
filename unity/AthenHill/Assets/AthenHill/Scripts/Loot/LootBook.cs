@@ -120,6 +120,26 @@ namespace AthenHill
    foreach(var s in stacks){var spec=pack.Spec(s.itemId);if(spec!=null&&spec.rarity>best)best=spec.rarity;}
    return best;
   }
+  public int Quantity(string id){var s=stacks.FirstOrDefault(x=>x.itemId==id);return s!=null?s.quantity:0;}
+  /// The loot window (23 Nov 2026): moves up to count units of one stack into the pack, as many as fit (stack cap,
+  /// slots, weight). Returns the units moved; nothing moves (and reason says why) when none fit. Leftovers stay here.
+  public int Take(ShopModel pack,string id,int count,out string reason)
+  {
+   var s=stacks.FirstOrDefault(x=>x.itemId==id);
+   if(pack==null||s==null||count<1){reason="not_here";return 0;}
+   if(pack.Spec(id)==null){reason="unknown";return 0;}
+   int high=Math.Min(Math.Min(count,s.quantity),pack.Room(id)),low=0;
+   string refusal=high<1?"stack_full":null;
+   while(low<high)
+   {
+    int middle=low+(high-low+1)/2;
+    if(pack.CanApply(new[]{new KeyValuePair<string,int>(id,middle)},0,out var why))low=middle;else{high=middle-1;refusal=why;}
+   }
+   if(low<1){reason=refusal??"capacity";return 0;}
+   if(!pack.TryApply(new[]{new KeyValuePair<string,int>(id,low)},0,out reason))return 0;
+   s.quantity-=low;if(s.quantity<=0)stacks.Remove(s);
+   reason="ok";return low;
+  }
   /// Moves what fits. taken/left describe this attempt; unknown item IDs are left in place and reported as left.
   public bool Collect(ShopModel pack,out List<ItemStack> taken,out List<ItemStack> left)
   {

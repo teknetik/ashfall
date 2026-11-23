@@ -39,6 +39,7 @@ namespace AthenHill
   JournalPanel journalPanel;
   WorldMapPanel worldMap;
   StashPanel stashPanel;
+  LootPanel lootPanel;
   RestPanel restPanel;
   QuestJournal journal;
   int markCount=-1;
@@ -107,7 +108,8 @@ namespace AthenHill
    journal=session.Journal;
    journalPanel=new JournalPanel(root.Q("journal-panel"),session,journal);
    worldMap=new WorldMapPanel(root,session);
-   stashPanel=new StashPanel(root.Q("stash-panel"),session,crafting);
+   stashPanel=new StashPanel(root.Q("stash-panel"),session,crafting,pack.DescribeItem,iconClasses);
+   var lootHost=root.Q("loot-panel");if(lootHost!=null)lootPanel=new LootPanel(lootHost,session,crafting,pack.DescribeItem,iconClasses);
    restPanel=new RestPanel(root.Q("rest-panel"),session);
    if(journal)journal.Changed+=Refresh;
    Bind("details-close",session.CloseItemDetails);
@@ -314,7 +316,9 @@ namespace AthenHill
    Show("radio",radioUp);
    if(radioUp){Text("radio-text",session.RadioLine.Text);Text("radio-speaker",(session.RadioLine.Speaker??"Radio").ToUpperInvariant()+" · RADIO");}
    PlaceNotice();
-   modal?.EnableInClassList("wide-modal",session.State==CityState.Fabricator||session.State==CityState.Shop||session.State==CityState.Journal||session.State==CityState.Stash);
+   modal?.EnableInClassList("wide-modal",session.State==CityState.Fabricator||session.State==CityState.Shop||session.State==CityState.Journal||session.State==CityState.Stash||session.State==CityState.Loot);
+   // 23 Nov 2026: the locker and the loot window have three columns (two grids and the item details pane)
+   modal?.EnableInClassList("transfer-modal",session.State==CityState.Stash||session.State==CityState.Loot);
    modal?.EnableInClassList("merchant-modal",session.State==CityState.Shop);
    modal?.EnableInClassList("pack-modal",session.State==CityState.Inventory);
    UpdateObjective();
@@ -322,7 +326,7 @@ namespace AthenHill
    hotbar.Refresh();
    if(logRevision!=session.LogRevision){logRevision=session.LogRevision;Text("log",string.Join("\n",session.Log));root.schedule.Execute(()=>{var scroll=root.Q<ScrollView>("log-scroll");if(scroll!=null)scroll.scrollOffset=new Vector2(0,Mathf.Max(0,scroll.verticalScroller.highValue));});}
    Show("dialogue-panel",session.State==CityState.Dialogue);Show("shop-panel",session.State==CityState.Shop);Show("fabricator-panel",session.State==CityState.Fabricator);Show("inventory-panel",session.State==CityState.Inventory);Show("grid-panel",session.State==CityState.Grid);Show("pause-panel",session.State==CityState.Paused);Show("text-panel",session.State==CityState.Credits);
-   Show("journal-panel",session.State==CityState.Journal);Show("stash-panel",session.State==CityState.Stash);Show("rest-panel",session.State==CityState.Rest);
+   Show("journal-panel",session.State==CityState.Journal);Show("stash-panel",session.State==CityState.Stash);Show("rest-panel",session.State==CityState.Rest);Show("loot-panel",session.State==CityState.Loot);
    if(session.State==CityState.Fabricator)fabricator?.Refresh();
    Show("modal-notice",session.State!=CityState.Settings&&!string.IsNullOrEmpty(session.notice));
    bool settingsOpen=session.State==CityState.Settings;
@@ -376,7 +380,14 @@ namespace AthenHill
    {
     var home=session.ActiveHome;
     Text("modal-title","Home locker");Text("modal-subtitle",(home?home.displayName:"Container home")+" · south wall");stashPanel.Refresh();
-    if(footerRight!=null)footerRight.text="Enter · Move one     Shift+Enter or double-click · Move all     Esc · Close";
+    if(footerRight!=null)footerRight.text=StashPanel.FooterHint;
+   }
+   if(session.State==CityState.Loot&&lootPanel!=null)
+   {
+    var cache=session.ActiveLoot;
+    Text("modal-title","Salvage");Text("modal-subtitle",(cache&&!string.IsNullOrEmpty(cache.Source)?cache.Source:"Salvage cache")+" · take what you need; the rest stays here");
+    lootPanel.Refresh();
+    if(footerRight!=null)footerRight.text=LootPanel.FooterHint;
    }
    if(session.State==CityState.Rest){Text("modal-title","Bunk");Text("modal-subtitle","Rest and save");}
    if(session.State==CityState.Credits){Text("modal-title","Credits and licences");Text("modal-subtitle","Athen Hill · An original colony city homage");Text("panel-text",session.catalog.credits?session.catalog.credits.text:"Credits unavailable.");}
@@ -398,6 +409,7 @@ namespace AthenHill
       else if(session.State==CityState.Journal)journalPanel.Opened();
       else if(session.State==CityState.Map&&worldMap!=null)worldMap.Opened();
       else if(session.State==CityState.Stash)stashPanel.Opened();
+      else if(session.State==CityState.Loot&&lootPanel!=null)lootPanel.Opened();
       else if(session.State==CityState.Rest)restPanel.Opened();
       else if(session.State==CityState.Fabricator&&fabricator!=null)fabricator.Opened();
       else
@@ -423,6 +435,7 @@ namespace AthenHill
    if(hasSave&&session.State==CityState.MainMenu){var c=root.Q<Button>("continue-game");bool ready=saveGame&&saveGame.Ready;if(c!=null&&c.enabledSelf!=ready)c.SetEnabled(ready);}
    if(windowWidth!=Screen.width||windowHeight!=Screen.height)UpdateWindowSize();
    UpdateCompass();
+   lootPanel?.Tick();
    bool tunnel=session.State==CityState.Grid&&session.GridProgress<1&&!session.reducedMotion;
    Show("tunnel",tunnel);
    if(tunnel)for(int i=0;i<4;i++){var ring=root.Q("tunnel-ring"+i);if(ring==null)continue;float phase=Mathf.Repeat(session.GridProgress*tunnelSpeed+i*.25f,1);float size=20+phase*480;ring.style.width=Length.Percent(size);ring.style.height=Length.Percent(size);ring.style.left=Length.Percent(50-size/2);ring.style.top=Length.Percent(50-size/2);ring.style.opacity=1-phase;}
@@ -532,7 +545,27 @@ namespace AthenHill
     hidden=AdaptiveHudModel.Panels.Where(p=>adaptive.Hidden(p)).Select(AdaptiveHudModel.Id).ToArray(),
     opacity=AdaptiveHudModel.Panels.ToDictionary(AdaptiveHudModel.Id,p=>adaptive.Alpha(p)),
     quietSeconds=adaptive.quietSeconds,
-    topCentre=new{radio=radioUp,notice=noticeUp,depth=(radioUp?1:0)+(noticeUp?1:0)}
+    topCentre=new{radio=radioUp,notice=noticeUp,depth=(radioUp?1:0)+(noticeUp?1:0)},
+    playtest=PlaytestQa()
+   };
+  }
+  /// Playtest fixes (23 Nov 2026) QA state: the locker's three columns and their bounds, the loot window, locks and the
+  /// XP row (check_playtest_ui_native.py).
+  object PlaytestQa()
+  {
+   float[] Bounds(VisualElement e){if(e==null)return null;var b=e.worldBound;return new[]{b.x,b.y,b.width,b.height};}
+   bool Shown(VisualElement e)=>e!=null&&e.panel!=null&&IsDisplayedIn(e);
+   var details=stashPanel?.Details?.Root;
+   var xp=root.Q("xp-row");var badge=root.Q("level-up-badge");
+   return new
+   {
+    panel=Bounds(root),
+    modal=Bounds(modal),
+    stash=new{open=session.State==CityState.Stash,detailsShown=Shown(details),details=Bounds(details),detailsTitle=stashPanel?.Details?.Title,detailsQuantity=stashPanel?.Details?.Quantity,
+     pack=Bounds(root.Q("stash-pack")),locker=Bounds(root.Q("stash-locker")),actions=Bounds(root.Q("stash-actions")),footer=Bounds(footerRight),selected=stashPanel?.SelectedId,selectedInLocker=stashPanel!=null&&stashPanel.SelectedInLocker},
+    loot=lootPanel?.Qa(),
+    locks=session.Locks.Capture(),
+    xp=new{shown=Shown(xp),bounds=Bounds(xp),level=root.Q<Label>("xp-level")?.text,value=root.Q<Label>("xp-value")?.text,badgeShown=Shown(badge),badge=badge is Label l?l.text:null,identity=Bounds(root.Q("identity"))}
    };
   }
   static readonly RaycastHit[] sightHits=new RaycastHit[8];

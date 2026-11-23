@@ -7,7 +7,7 @@ Label { margin: 0; padding: 0; }
 .title { font-size: 30px; color: #eee9dc; }
 .muted { color: #bcbcad; }
 .small { font-size: 16px; }
-#identity { position: absolute; top: 20px; left: 20px; width: 344px; height: 212px; padding: 20px 28px; }
+#identity { position: absolute; top: 20px; left: 20px; width: 344px; height: 236px; padding: 20px 28px; }
 .identity-heading { flex-direction: row; align-items: center; height: 65px; margin-bottom: 8px; }
 .insignia { background-image: url("Art/insignia.png"); width: 71px; height: 64px; -unity-background-scale-mode: scale-to-fit; margin-right: 26px; }
 .identity-title { font-size: 20px; margin-bottom: 3px; }
@@ -460,7 +460,7 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .compact #identity .insignia { margin-right: 18px; }
 .compact #identity .vital-label { width: 69px; }
 .compact #identity .meter { width: 110px; margin-right: 8px; }
-.small-window #identity { height: 238px; }
+.small-window #identity { height: 266px; }
 .small-window .small, .small-window .vital-label, .small-window .vital-value, .small-window .district-subtitle { font-size: 20px; }
 .small-window #top-actions .utility, .small-window .credit-readout, .small-window #log, .small-window .nametag-copy { font-size: 20px; }
 .small-window .compass-label, .small-window .compass-label.minor { font-size: 20px; }
@@ -854,3 +854,55 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .burn-tag{position:absolute;width:80px;font-size:12px;color:rgb(255,200,130);background-color:rgba(8,12,13,0.72);-unity-text-align:middle-center;padding:2px 4px;}
 .burn-death{position:absolute;left:50%;top:22%;width:480px;margin-left:-240px;padding:20px 24px;}
 .burn-death-title{font-size:20px;color:rgb(255,120,80);-unity-font-style:bold;margin-bottom:6px;}
+
+/* Playtest fixes, 23 Nov 2026. Experience row (CombatHud): a thinner third row under vitality and nano, LV n in bronze,
+   a bronze bar toward the next level and x / 100. It flashes on a level-up (steady under Reduced Motion); the LEVEL UP
+   badge takes the district subtitle's line while attribute or skill points wait to be spent. #identity grew by the row. */
+.xp-row { flex-direction: row; align-items: center; height: 19px; margin-top: 2px; }
+.xp-label { width: 79px; font-size: 13px; color: #daca9e; letter-spacing: 1px; }
+.xp-meter { height: 7px; }
+.xp-bar { height: 100%; background-color: #a48a62; border-top-width: 1px; border-top-color: #daca9e; }
+.xp-value { font-size: 13px; color: #bcbcad; }
+.xp-row.xp-flash .xp-bar { background-color: #f3d58c; border-top-color: #fff3cf; }
+.xp-row.xp-flash .xp-meter { border-color: #daca9e; }
+.xp-row.xp-flash .xp-label, .xp-row.xp-flash .xp-value { color: #f3d58c; }
+.level-up-badge { display: none; align-self: flex-start; margin-top: 3px; padding: 1px 8px 0; font-size: 13px; letter-spacing: 1px; color: #161e1e; background-color: #daca9e; border-width: 1px; border-color: #a48a62; }
+#identity.level-up .district-subtitle { display: none; }
+.compact #identity .xp-label { width: 69px; }
+.small-window .xp-row { height: 24px; }
+.small-window .xp-label, .small-window .xp-value, .small-window .level-up-badge { font-size: 17px; }
+.small-window #identity .xp-label { width: 82px; }
+
+/* Item locks: a bronze padlock in the cell's top-left corner and a bronze rim; focus and selection keep their cyan. */
+.tile-lock { position: absolute; left: 4px; top: 3px; width: 14px; height: 18px; align-items: center; }
+.tile-lock-shackle { width: 10px; height: 8px; border-width: 2px; border-bottom-width: 0; border-color: #daca9e; border-top-left-radius: 5px; border-top-right-radius: 5px; margin-bottom: -1px; }
+.tile-lock-body { width: 14px; height: 10px; background-color: #a48a62; border-width: 1px; border-color: #3a2f20; border-top-color: #e6d2a4; border-radius: 1px; }
+.inventory-tile.locked { border-color: #8a7350; }
+.inventory-tile.locked.selected { border-color: #58d5d7; }
+.inventory-tile.locked:focus { border-color: #8be6df; }
+
+/* Transfer windows (home locker, loot window): two grids that flex and a fixed details column (the pack's inspector,
+   ItemDetailsView); the footer key line wraps instead of running off the window. Fits 1920x1080 and 3840x2160 (the
+   panel scales to the same reference size) and the compact and small-window arrangements. */
+#modal.transfer-modal { width: 1660px; max-width: 96%; }
+#modal.transfer-modal #modal-scroll { max-height: 700px; }
+#modal.transfer-modal #modal-footer-left { flex-shrink: 0; margin-right: 24px; }
+#modal.transfer-modal #modal-footer-right { flex-shrink: 1; white-space: pre-wrap; -unity-text-align: upper-right; }
+.stash-columns { align-items: stretch; }
+.stash-col { min-width: 0; height: 450px; min-height: 0; }
+.stash-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.stash-details { width: 300px; height: 450px; flex-shrink: 0; margin-left: 0; }
+.stash-details .details-icon-frame { height: 132px; margin-bottom: 8px; }
+.stash-details .details-icon { width: 140px; height: 124px; }
+.item-details .item-details-title { font-size: 22px; flex-shrink: 1; white-space: normal; margin-right: 0; }
+.item-details-quantity { font-size: 16px; white-space: normal; color: #d4ded6; margin-bottom: 8px; }
+.item-details-prices { font-size: 16px; white-space: normal; color: #daca9e; margin-top: 2px; }
+.item-details-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; margin-top: 8px; }
+.item-details-scroll .unity-scroll-view__content-viewport { overflow: hidden; }
+.item-details-description { font-size: 17px; margin-top: 0; margin-bottom: 0; }
+.loot-result { color: #8be6df; }
+.compact .stash-details { width: 270px; }
+.small-window .stash-col, .small-window .stash-details { height: 420px; }
+.small-window .item-details-description, .small-window .item-details-quantity, .small-window .item-details-prices, .small-window .stash-heading, .small-window .stash-selection { font-size: 19px; }
+.small-window .stash-details .details-icon-frame { height: 96px; }
+.small-window .stash-details .details-icon { width: 100px; height: 90px; }

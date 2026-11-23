@@ -53,7 +53,8 @@ namespace AthenHill.Tests
      Assert.That(e.respawnClearance,Is.LessThan(Flat(bench-e.transform.position)),e.name);
      Assert.That(e.awaySeconds,Is.GreaterThanOrEqualTo(30),e.name);
     }
-    Assert.That(tutorial.depotRespawnSeconds,Is.InRange(180,360));
+    Assert.That(tutorial.depotRespawnSeconds,Is.InRange(90,180)); // 120 s since the 23 Nov playtest fixes (Carl: the gate nest should come back soon)
+    Assert.That(tutorial.depotRespawnSeconds,Is.GreaterThan(0));
     Assert.That(session.GetComponentsInChildren<Transform>(true).Any(t=>t.name=="Gameplay v2 · patch 1 (GameplayV2Patch1)"),"patch 1 marker");
     // Since 2 Oct 2026 the Outer Berms run ~500 m west: the three primer/order encounters stay as they were and the
     // expansion's site encounters live under "Outer Berms/Berms expanse" (BermsExpanseTests checks them).

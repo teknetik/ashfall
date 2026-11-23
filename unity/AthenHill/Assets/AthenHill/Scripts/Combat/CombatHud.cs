@@ -41,6 +41,14 @@ namespace AthenHill
   VisualElement lowVitality;GameSettings settings;float lastTick=-99;
   VisualElement root,hud,vitalBar,nanoBar,crosshair,hitMarker,flash,aimHint,verbsHint,ammoHint,exposedBadge;
   Label vitalValue,nanoValue,guidance,verbsLabel,ammoLabel,exposedLabel;
+  // Experience row (23 Nov 2026): LV n, the bar toward the next level, x / 100; a LEVEL UP badge while points wait.
+  VisualElement identity,xpRow,xpBar;Label xpLevel,xpValue,levelBadge;
+  int shownLevel=-1,shownXp=-1,shownPerLevel=-1;bool shownBadge;float levelFlashUntil=-99;
+  [Header("Experience row")]
+  [Tooltip("Seconds the experience bar flashes after a level-up (a steady highlight under Reduced Motion).")]
+  [Min(0)]public float levelFlashSeconds=1.6f;
+  /// The LEVEL UP badge is on the vitals pane (QA).
+  public bool LevelBadgeShown=>shownBadge;
   readonly Dictionary<FeralDroid,VisualElement> bars=new Dictionary<FeralDroid,VisualElement>();
   float flashAlpha,toastUntil,exposedUntil=-99;
   const float ExposedIndicatorSeconds=1.6f;
@@ -72,6 +80,8 @@ namespace AthenHill
    var values=root.Query<Label>(className:"vital-value").ToList();
    if(values.Count>1){vitalValue=values[0];nanoValue=values[1];}
    foreach(var bar in new[]{vitalBar,nanoBar})if(bar!=null)bar.style.flexGrow=0;
+   identity=root.Q("identity");xpRow=root.Q("xp-row");xpBar=root.Q("xp-bar");xpLevel=root.Q<Label>("xp-level");xpValue=root.Q<Label>("xp-value");levelBadge=root.Q<Label>("level-up-badge");
+   if(xpBar!=null)xpBar.style.flexGrow=0;
    crosshair=Element("crosshair",hud);
    foreach(var part in new[]{"up","down","left","right"})Element("crosshair-tick "+part,crosshair);
    Element("crosshair-dot",crosshair);
@@ -151,6 +161,7 @@ namespace AthenHill
    if(nanoBar!=null)nanoBar.style.width=Length.Percent(combat.Nano/Mathf.Max(1,combat.Stats.nanoMax)*100);
    if(nanoBar!=null)nanoBar.EnableInClassList("overclocked",combat.Overclocked);
    if(nanoValue!=null)nanoValue.text=$"{Mathf.FloorToInt(combat.Nano)} / {Mathf.RoundToInt(combat.Stats.nanoMax)}";
+   UpdateExperience();
    bool play=session.State==CityState.Play;
    Show(crosshair,play&&combat.Armed);crosshair.EnableInClassList("aiming",combat.Aiming);
    UpdateHitFeedback(play);
@@ -303,6 +314,35 @@ namespace AthenHill
    lowVitality.style.opacity=LowVitality;
    Show(lowVitality,LowVitality>.001f);
   }
+  /// The experience row: level, progress to the next level and the count; on a level-up the bar flashes (a steady
+  /// highlight under Reduced Motion) and the LEVEL UP badge stays until the new points are spent in the character sheet.
+  void UpdateExperience()
+  {
+   var c=combat.Character??(session?session.Character:null);
+   if(xpRow==null)return;
+   if(c==null){xpRow.style.display=DisplayStyle.None;Show(levelBadge,false);return;}
+   xpRow.style.display=DisplayStyle.Flex;
+   int per=Mathf.Max(1,c.Data.experiencePerLevel);
+   if(shownLevel>=0&&c.Level>shownLevel)levelFlashUntil=Time.unscaledTime+levelFlashSeconds;
+   if(c.Level!=shownLevel||c.Experience!=shownXp||per!=shownPerLevel)
+   {
+    shownLevel=c.Level;shownXp=c.Experience;shownPerLevel=per;
+    if(xpLevel!=null)xpLevel.text=$"LV {c.Level}";
+    if(xpValue!=null)xpValue.text=$"{c.Experience} / {per}";
+    if(xpBar!=null)xpBar.style.width=Length.Percent(ExperienceFraction(c.Experience,per)*100);
+   }
+   float now=Time.unscaledTime;bool flashing=now<levelFlashUntil;
+   bool reduced=session&&session.reducedMotion;
+   // four pulses a second, or one steady highlight with Reduced Motion
+   xpRow.EnableInClassList("xp-flash",flashing&&(reduced||Mathf.Repeat((levelFlashUntil-now)*4,1)<.5f));
+   bool badge=LevelBadge(c.Level,c.AttributePoints,c.SkillPoints);
+   if(badge!=shownBadge){shownBadge=badge;Show(levelBadge,badge);identity?.EnableInClassList("level-up",badge);}
+  }
+  /// Progress toward the next level, 0 to 1.
+  public static float ExperienceFraction(int experience,int perLevel)=>perLevel<1?0:Mathf.Clamp01(experience/(float)perLevel);
+  /// The badge shows from level 2 while attribute or skill points are unspent (a new colonist's starting points do not
+  /// count as a level-up).
+  public static bool LevelBadge(int level,int attributePoints,int skillPoints)=>level>=2&&(attributePoints>0||skillPoints>0);
   /// Experience toast on a kill ("+12 XP"), with the level-up line and a Ward notice when the character levels.
   void ShowExperience(int amount,ThreatTier tier,bool levelled)
   {

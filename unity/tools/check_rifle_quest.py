@@ -367,6 +367,13 @@ def phase_b():
         r['strongboxPrompt'] = inter()['prompt']
         ok((inter()['prompt'] or '').startswith('E · '), 'B: the caravan strongbox offers its search prompt', inter()['prompt'])
         q0 = qa.snap()['session']['quantities']; qa.tap('e', settle=.3); cap('b-strongbox-search')
+        # 23 Nov 2026 loot window: the search ends in the window; real T takes everything, Esc leaves any rest
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 8 and qa.state() != 'Loot': time.sleep(.1)
+        r['strongboxWindow'] = qa.state() == 'Loot'
+        if r['strongboxWindow']:
+            cap('b-strongbox-loot-window'); qa.tap('t', settle=.4)
+            if qa.state() == 'Loot': qa.tap('Escape', settle=.4)
         qa.wait(lambda: (qa.qty('warden_plate_carrier') or 0) >= 1, 8, what='plate carrier from the strongbox')
         ok((qa.qty('warden_plate_carrier') or 0) >= 1, 'B: the Warden plate carrier comes out of the strongbox', {'got': {k: v - q0.get(k, 0) for k, v in qa.snap()['session']['quantities'].items() if v != q0.get(k, 0)}})
         qa.wait(lambda: qa.craft().get('fieldOrder') == LONG_ARM + 2, 6, what='Plate Carrier order completion')   # the order evaluates on the next frame after the pickup

@@ -79,12 +79,19 @@ namespace AthenHill
    if(motes&&city&&city.reducedMotion){var e=motes.emission;e.enabled=false;}
    Refresh();
   }
+  /// E: the loot window opens on the cache (23 Nov 2026). With LootPanel.QuickLoot (QA fast path) or when the window
+  /// cannot open, everything that fits goes straight into the pack as before.
   void Use()
   {
    if(!session||Contents==null)return;
+   if(!LootPanel.QuickLoot&&session.Session&&session.Session.OpenLoot(this))return;
    session.Collect(Contents,Source,transform.position);
-   if(Contents.Empty)Despawn();else Refresh();
+   AfterTake();
   }
+  /// After a take from the loot window: an empty cache is gone, otherwise its glow and prompt follow what is left.
+  public void AfterTake(){if(Contents==null)return;if(Contents.Empty)Despawn();else Refresh();}
+  /// What the loot window reads (the crafting session the cache was filled by).
+  public CraftingSession Crafting=>session;
   public Color GlowColor(ItemRarity rarity)=>rarity==ItemRarity.Rare?rareGlow:rarity==ItemRarity.Uncommon?uncommonGlow:commonGlow;
   public float LightIntensity(ItemRarity rarity)=>rarity==ItemRarity.Rare?rareLight:rarity==ItemRarity.Uncommon?uncommonLight:commonLight;
   public float LightRange(ItemRarity rarity)=>rarity==ItemRarity.Rare?rareLightRange:rarity==ItemRarity.Uncommon?uncommonLightRange:commonLightRange;
