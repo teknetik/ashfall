@@ -58,7 +58,11 @@ def fixture_save(folder):
          'character': {'version': 1, 'level': 1, 'experience': 0, 'attributePoints': 4, 'skillPoints': 12,
                        'attributes': [{'id': a, 'count': 10} for a in ['agility', 'endurance', 'intellect', 'perception', 'resolve', 'strength']],
                        'skills': [{'id': k, 'count': 20 if k in ('rifle', 'engineering') else 0} for k in skills],
-                       'equipped': [{'slot': 'armour_chest', 'itemId': 'field_vest'}, {'slot': 'secondary', 'itemId': 'scrap_pistol'}, {'slot': 'storage', 'itemId': 'field_backpack'}]}}
+                       'equipped': [{'slot': 'armour_chest', 'itemId': 'field_vest'}, {'slot': 'secondary', 'itemId': 'scrap_pistol'}, {'slot': 'storage', 'itemId': 'field_backpack'},
+                                    {'slot': 'belt', 'itemId': 'webbing_belt'}],
+                       # 23 Nov 2026 integration: since the back loadout weapons need carry mounts; a current colonist has the starter belt
+                       'modifications': [{'slot': 'belt', 'socketIndex': 0, 'itemId': 'belt_holster'}, {'slot': 'belt', 'socketIndex': 1, 'itemId': 'belt_med_pouch'},
+                                         {'slot': 'belt', 'socketIndex': 2, 'itemId': 'belt_cell_pouch'}]}}
     (folder / 'ward-save.json').write_text(json.dumps(s, indent=1))
     return folder
 
