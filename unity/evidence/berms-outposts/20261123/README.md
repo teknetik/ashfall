@@ -57,3 +57,5 @@ At the West Gate post, the first five-second sample reached 101.5 FPS at noon an
 The dusk gate had the largest measured median cost, 1.14 ms. The two moving routes covered the same distance with artwork enabled and disabled. The pass found a masonry wall across the camp camera, return-side trail lettering partly hidden by the signpost, and a hot patch on the chart. The follow-up turns the service counter into the open approach, tests the camera ray against solid geometry, fits separate enamel faces around the post and reduces lamp intensity.
 
 Reproduction uses `review_native.py` with `ATHEN_SURVEY_OFFICE=1`, `ATHEN_WASH_CROSSING=1` and `ATHEN_STATIONARY_AB=1` against the workshop build or later. The historic reviews use their smaller camera lists.
+
+The standard real-input city loop passed on the 51-kit workshop build. It exercised the East Gate start, the hill and shops, four named conversations, buying a flask, selling scrap and linking the Lattice Jack. The final session returned to Play. See `native/workshops-city/city-loop.json`.
