@@ -70,6 +70,7 @@ namespace AthenHill
    if(Session.Quickbar!=null)Session.Quickbar.Changed+=MarkDirty;
    Session.HomeChanged+=MarkDirty;
    Session.TerminalsChanged+=MarkDirty;
+   Session.Locks.Changed+=MarkDirty;
    if(Session.Expedition)Session.Expedition.Changed+=MarkDirty;
    if(Session.Journal)Session.Journal.Changed+=OnJournal;
    if(Session.Map)Session.Map.Changed+=MarkDirty;
@@ -86,6 +87,7 @@ namespace AthenHill
    if(orders)orders.Completed-=OnOrderCompleted;
    if(Session&&Session.Quickbar!=null)Session.Quickbar.Changed-=MarkDirty;
    if(Session&&Session.Expedition)Session.Expedition.Changed-=MarkDirty;
+   if(Session)Session.Locks.Changed-=MarkDirty;
    if(Session){Session.HomeChanged-=MarkDirty;Session.TerminalsChanged-=MarkDirty;if(Session.Journal)Session.Journal.Changed-=OnJournal;if(Session.Map)Session.Map.Changed-=MarkDirty;}
   }
   void MarkDirty(){if(!applying)dirty=true;}
@@ -116,7 +118,8 @@ namespace AthenHill
     benchJob=crafting.Model.OpenTicket!=null&&!string.IsNullOrEmpty(crafting.Model.AssemblyBlob)?crafting.Model.AssemblyBlob:null,
     unlockedTerminals=Session.CaptureUnlockedTerminals(),
     lastTerminalId=Session.LastTerminalId,
-    expedition=Session.Expedition?Session.Expedition.Capture():null
+    expedition=Session.Expedition?Session.Expedition.Capture():null,
+    lockedItems=Session.Locks.Capture()
    };
   }
   public bool SaveNow(string reason)
@@ -163,6 +166,8 @@ namespace AthenHill
     // 19 Nov 2026: the world map (after the flags and the primer, which imply discoveries in older saves)
     if(Session.Map)Session.Map.Restore(data.map);
     if(Session.Expedition)Session.Expedition.Restore(data.expedition);
+    // 23 Nov 2026: item locks (null in older saves = nothing locked)
+    skipped.AddRange(Session.Locks.Restore(data.lockedItems,known.Contains).Select(id=>"lock on "+id));
    }
    finally{applying=false;dirty=false;}
    return skipped;

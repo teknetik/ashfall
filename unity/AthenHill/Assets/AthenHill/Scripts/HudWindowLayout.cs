@@ -16,6 +16,9 @@ namespace AthenHill
   public bool IsDragging=>active!=null;
   /// Elements with this class handle their own pointer drags (the world map sheet pans); they never move their window.
   public const string NoDragClass="no-window-drag";
+  /// Controls whose Ctrl-click is an action of their own (locker and loot tiles: Ctrl-click moves one, 23 Nov 2026):
+  /// Ctrl-drag does not start a window move from them.
+  public const string CtrlClickClass="ctrl-click-control";
 
   public HudWindowLayout(VisualElement root)
   {
@@ -121,15 +124,16 @@ namespace AthenHill
    void Down(PointerDownEvent evt)
    {
     if(evt.button!=0||!target.enabledInHierarchy||owner.active!=null||held)return;
-    bool handle=false,control=target is Button;
+    bool handle=false,control=target is Button,ctrlClick=false;
     for(var element=evt.target as VisualElement;element!=null&&element!=target;element=element.parent)
     {
+     ctrlClick|=element.ClassListContains(CtrlClickClass);
      handle|=element.ClassListContains("window-drag-grip");
      control|=element is Button||element is ScrollView||element is Scroller||element is Slider||element.ClassListContains("unity-base-field")||element.ClassListContains(NoDragClass);
     }
     // Ordinary button/scroll input remains untouched. Ctrl-drag is the explicit
     // alternative when a narrow control leaves little exposed frame to grab.
-    if(control&&!handle&&!evt.ctrlKey)return;
+    if(control&&!handle&&(!evt.ctrlKey||ctrlClick))return;
     owner.active=this;pointerId=evt.pointerId;moved=false;
     startPointer=(Vector2)evt.position;startOffset=offset;
     target.BringToFront();target.CapturePointer(pointerId);

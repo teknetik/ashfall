@@ -24,6 +24,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 SITES = json.loads((ROOT / 'art/next_level_20261002/enemies/sites.json').read_text())['sites']
 NAMES = {'warden': 'Ironclad Warden', 'reaper': 'Scrap Reaper', 'sentinel': 'Post Sentinel'}
 PARTS = ('ironclad_plate', 'reaper_blade', 'sentinel_optic')
+# 23 Nov 2026 playtest fixes: the Scrap Reaper's lunge (tell LungeTell, dash Lunge) is a melee wind-up too; a Reaper
+# chasing a player who keeps range may lunge before it ever strikes from 2 m.
+MELEE_ATTACK_STATES = ('Windup', 'Recover', 'LungeTell', 'Lunge')
 report = {'passed': False, 'checks': [], 'failures': [], 'captures': [], 'sites': {}, 'player': {}}
 _owned = None
 
@@ -167,6 +170,17 @@ def fight(names, centre, expected, seconds=300, engage=16.0, deaths=None, regrou
     finally: qa.release_all()
 
 
+def take_loot(wait=6.0):
+    """23 Nov 2026 loot window: E on a cache (or a finished crate search) opens it; real T takes everything that fits and
+    Esc leaves any rest in the cache. False when no window opened (e.g. a quick-loot build)."""
+    t = time.monotonic()
+    while time.monotonic() - t < wait and qa.state() != 'Loot': time.sleep(.1)
+    if qa.state() != 'Loot': return False
+    qa.tap('t', settle=.4)
+    if qa.state() == 'Loot': qa.tap('Escape', settle=.4)
+    return True
+
+
 def search_crate(crate, landmark=None):
     """Walk beside a loot crate until its prompt shows, press E, hold still through the search. A search counts when the pack
     changes or the Field Pack note names loot left in a cache beside the crate."""
@@ -196,6 +210,7 @@ def search_crate(crate, landmark=None):
     r['prompt'] = pr
     if pr != want: r['ok'] = False; r['note'] = 'own prompt never shown (nearest node was another crate/cache)' if pr else 'no interactable reached'; return r
     q0 = qa.snap()['session']['quantities']; qa.tap('e', settle=.3); r['searching'] = qa.snap()['interaction']['prompt']
+    r['lootWindow'] = take_loot(6)
     t = time.monotonic()
     while time.monotonic() - t < 6:
         if qa.snap()['session']['quantities'] != q0: break
@@ -238,7 +253,7 @@ def collect_cache(death, landmark):
         if found: break
     r['prompt'] = pr
     q0 = qa.snap()['session']['quantities']
-    if found: qa.tap('e', settle=.4)
+    if found: qa.tap('e', settle=.4); r['lootWindow'] = take_loot(2)
     s = qa.snap(); q1 = s['session']['quantities']
     r['got'] = {k: q1[k] - q0.get(k, 0) for k in q1 if q1[k] != q0.get(k, 0)}
     r['notice'] = (s['session']['notice'] or '')[:200]; r['toast'] = qa.toast_lines() if found else []; r['promptAfter'] = s['interaction']['prompt']
@@ -267,12 +282,12 @@ def visit(site):
     while time.monotonic() - t0 < 45:
         keep_up()
         for x in near(names, centre): states.add((x['displayName'], x['state'])); bolts = max(bolts, x['bolts'])
-        melee_seen = any(st in ('Windup', 'Recover') and n != NAMES['sentinel'] for n, st in states)
+        melee_seen = any(st in MELEE_ATTACK_STATES and n != NAMES['sentinel'] for n, st in states)
         sentinel_seen = bolts > 0 or NAMES['sentinel'] not in names
         if (melee_seen or not (names - {NAMES['sentinel']})) and sentinel_seen: break
         time.sleep(.2)
     r['statesSeen'] = sorted(f'{n}:{st}' for n, st in states); r['bolts'] = bolts
-    if names - {NAMES['sentinel']}: ok(any(st in ('Windup', 'Recover') and n != NAMES['sentinel'] for n, st in states), f'{sid}: melee droids wind up a strike', r['statesSeen'])
+    if names - {NAMES['sentinel']}: ok(any(st in MELEE_ATTACK_STATES and n != NAMES['sentinel'] for n, st in states), f'{sid}: melee droids wind up a strike', r['statesSeen'])
     if NAMES['sentinel'] in names: ok(bolts > 0, f'{sid}: Post sentinels fire bolts', bolts)
     keep_up(); h0 = qa.snap()['combat']['health']; healed0 = report.get('healed', 0); cap(f'{sid}-fight')
     # kill them all with the rifle (knock-downs are a result, reported per site; zero kills is a failure)

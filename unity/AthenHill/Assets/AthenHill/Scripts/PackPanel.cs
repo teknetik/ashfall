@@ -18,10 +18,12 @@ namespace AthenHill
   static readonly string[] rarityClasses={"rarity-common","rarity-uncommon","rarity-rare"};
   static readonly Dictionary<RecipeGroup,string> groupChips=new Dictionary<RecipeGroup,string>{{RecipeGroup.Component,"Components"},{RecipeGroup.MarkI,"Mark I"},{RecipeGroup.MarkII,"Mark II"},{RecipeGroup.Weapon,"Weapons"},{RecipeGroup.WeaponMod,"Weapon mods"},{RecipeGroup.Armour,"Armour"},{RecipeGroup.Gear,"Packs"},{RecipeGroup.ArmourMod,"Armour mods"}};
 
-  readonly VisualElement root,grid,empty,overview,overviewIcon,details,detailsIcon,filters,facts,stats,previewCol,previewView,previewFallback,progressFill,searchBox;
+  readonly VisualElement root,grid,empty,overview,overviewIcon,filters,facts,stats,previewCol,previewView,previewFallback,progressFill,searchBox;
   readonly ScrollView scroll;
-  readonly Label overviewName,overviewQuantity,overviewDescription,detailsTitle,detailsQuantity,detailsPrices,detailsDescription,emptyTitle,emptySubtitle,filterName,summary,credit,progressLabel,progressValue,searchPlaceholder,previewHint;
+  readonly Label overviewName,overviewQuantity,overviewDescription,emptyTitle,emptySubtitle,filterName,summary,credit,progressLabel,progressValue,searchPlaceholder,previewHint;
   readonly Button detailsClose,tabItems,tabSchematics;
+  /// The item inspector beside the grid (shared with the home locker and the loot window since 23 Nov 2026).
+  readonly ItemDetailsView details;
   readonly TextField search;
   readonly GameSession session;
   readonly CraftingSession crafting;
@@ -60,8 +62,7 @@ namespace AthenHill
    grid=root.Q("inventory-grid");empty=root.Q("inventory-empty");scroll=root.Q<ScrollView>("inventory-scroll");
    overview=root.Q("inventory-overview");overviewIcon=root.Q("inventory-overview-icon");
    overviewName=root.Q<Label>("inventory-overview-name");overviewQuantity=root.Q<Label>("inventory-overview-quantity");overviewDescription=root.Q<Label>("inventory-overview-description");
-   details=root.Q("inventory-details");detailsIcon=root.Q("details-icon");detailsTitle=root.Q<Label>("details-title");detailsQuantity=root.Q<Label>("details-quantity");
-   detailsPrices=root.Q<Label>("details-prices");detailsDescription=root.Q<Label>("details-description");detailsClose=root.Q<Button>("details-close");
+   details=ItemDetailsView.Bind(root,iconClasses);detailsClose=root.Q<Button>("details-close");
    emptyTitle=root.Q<Label>("inventory-empty-title");emptySubtitle=root.Q<Label>("inventory-empty-subtitle");
    filters=root.Q("pack-filters");filterName=root.Q<Label>("pack-filter-name");summary=root.Q<Label>("pack-summary");credit=root.Q<Label>("pack-credit");
    tabItems=root.Q<Button>("pack-tab-items");tabSchematics=root.Q<Button>("pack-tab-schematics");
@@ -216,6 +217,7 @@ namespace AthenHill
    if(chipsFor!=ActiveTab.ToString())BuildChips();
    foreach(var chip in chips)chip.EnableInClassList("active-chip",(string)chip.userData==Filter);
    RebuildGrid();
+   RefreshLocks();
    UpdateOverview();
    UpdateCapacity();
    UpdateDetails();
@@ -386,7 +388,14 @@ namespace AthenHill
    tile.RegisterCallback<ClickEvent>(ev=>Select(key));
    tile.RegisterCallback<KeyDownEvent>(ev=>OnTileKey(ev,key));
    tiles[key]=tile;keys.Add(key);
-   if(key.StartsWith(ItemPrefix))characterPanel.BindInventory(tile,key.Substring(ItemPrefix.Length));
+   if(key.StartsWith(ItemPrefix))
+   {
+    string id=key.Substring(ItemPrefix.Length);
+    characterPanel.BindInventory(tile,id);
+    // 23 Nov 2026 item locks: right-click (or L on the focused cell) locks the kind; the padlock shows on the cell.
+    tile.RegisterCallback<PointerDownEvent>(ev=>{if(ev.button==1){ToggleLock(id);ev.StopPropagation();}},TrickleDown.TrickleDown);
+    ItemLockMark.Apply(tile,session.Locks.IsLocked(id));tile.tooltip+=ItemLockMark.Tip(session.Locks.IsLocked(id));
+   }
    return tile;
   }
   void Select(string key)
@@ -398,9 +407,23 @@ namespace AthenHill
   }
   void OnTileKey(KeyDownEvent ev,string key)
   {
+   if(ev.keyCode==KeyCode.L&&key.StartsWith(ItemPrefix)){ToggleLock(key.Substring(ItemPrefix.Length));ev.StopPropagation();return;}
    if(ev.keyCode!=KeyCode.Return&&ev.keyCode!=KeyCode.KeypadEnter)return;
    // Inspection is an adjacent selection, so Enter must not create a second modal state to dismiss.
    Select(key);ev.StopPropagation();
+  }
+  /// Locks or unlocks an item kind from its cell (right-click or L) and redraws the padlocks.
+  public void ToggleLock(string id){session.ToggleLock(id);RefreshLocks();UpdateDetails();}
+  void RefreshLocks()
+  {
+   foreach(var pair in tiles)
+   {
+    if(!pair.Key.StartsWith(ItemPrefix))continue;
+    bool locked=session.Locks.IsLocked(pair.Key.Substring(ItemPrefix.Length));
+    ItemLockMark.Apply(pair.Value,locked);
+    var e=pair.Value;string baseTip=e.tooltip;int cut=baseTip.IndexOf(" · locked (",StringComparison.Ordinal);if(cut<0)cut=baseTip.IndexOf(" · right-click or L",StringComparison.Ordinal);
+    e.tooltip=(cut>=0?baseTip.Substring(0,cut):baseTip)+ItemLockMark.Tip(locked);
+   }
   }
   /// Grid columns, read from the laid-out cells (the grid wraps to its width); from the width before layout.
   public int Columns()
@@ -562,26 +585,15 @@ namespace AthenHill
   {
    string detailId=session.DetailItemId??(ActiveTab==Tab.Items?selectedItem:null);
    bool detailsOpen=!string.IsNullOrEmpty(detailId);
-   details.style.display=DisplayStyle.Flex;
+   details.Root.style.display=DisplayStyle.Flex;
    detailsClose.style.display=DisplayStyle.None;
    scroll.SetEnabled(true);grid.SetEnabled(true);
    if(detailsOpen)
    {
     var item=session.catalog.items.FirstOrDefault(i=>i!=null&&i.id==detailId);
     int quantity=session.Shop.Quantity(detailId);
-    detailsTitle.text=item!=null?item.name:"Item details";
-    detailsQuantity.text=item!=null?$"{quantity} carried · {RarityName(item.rarity)}":$"{quantity} carried";
-    foreach(var c in rarityClasses)detailsTitle.RemoveFromClassList(c);
-    if(item!=null&&item.rarity!=ItemRarity.Common)detailsTitle.AddToClassList(rarityClasses[(int)item.rarity]);
-    detailsPrices.text=PriceLine(item);
-    detailsDescription.text=item!=null&&!string.IsNullOrWhiteSpace(item.description)?item.description:"No description recorded.";
-    if(item!=null){var equipment=characterPanel.DescribeItem(item.id);if(equipment.Length>0)detailsDescription.text+="\n\n"+equipment;}
-    if(Model!=null&&item!=null){var uses=KnownUses(Model,item);if(uses.Length>0)detailsDescription.text+="\n\nKnown uses: "+uses+" ("+CraftingText.WorkbenchName+")";}
-    SetIcon(detailsIcon,item?.icon);
+    details.ShowItem(item,detailId,quantity,"carried",quantity,characterPanel.DescribeItem,Model,session.Locks.IsLocked(detailId));
     lastDetailId=detailId;
-    string stack=item!=null&&item.maxStack>0?$"{quantity} / {item.maxStack}":$"{quantity} · no stack limit";
-    var measured=$"Weight   {item?.weightKg??0:0.00} kg each\nStack   {stack}\nSlot size   1 stack";
-    detailsQuantity.text+="\n"+measured;
    }
    else
    {
@@ -590,17 +602,19 @@ namespace AthenHill
      var recipe=Model.Recipe(selectedSchematic);
      if(recipe!=null)
      {
-      var output=Model.Item(recipe.outputItemId);detailsTitle.text=recipe.name;detailsQuantity.text=Ready(recipe)?"PARTS ON HAND":"PARTS SHORT";detailsPrices.text="Fabricate at Brann's workbench";
-      detailsDescription.text=(output?.description??"")+"\n\n"+string.Join("\n",(recipe.inputs??Array.Empty<CraftIngredient>()).Select(i=>$"{CraftingText.InputName(Model,i)}   {Model.Available(i)} / {i.quantity}"));SetIcon(detailsIcon,output?.icon);return;
+      var output=Model.Item(recipe.outputItemId);
+      details.ShowText(recipe.name,Ready(recipe)?"PARTS ON HAND":"PARTS SHORT","Fabricate at Brann's workbench",
+       (output?.description??"")+"\n\n"+string.Join("\n",(recipe.inputs??Array.Empty<CraftIngredient>()).Select(i=>$"{CraftingText.InputName(Model,i)}   {Model.Available(i)} / {i.quantity}")),output?.icon);
+      return;
      }
     }
-    lastDetailId=null;detailsTitle.text=ActiveTab==Tab.Schematics?"SCHEMATICS":"ITEM DETAILS";detailsQuantity.text="";detailsPrices.text="";
-    detailsDescription.text=ActiveTab==Tab.Schematics?"Select a schematic to see its parts in the pack. Fabrication takes place at Brann's workbench in Salvage.":"Select an item to inspect its weight, value, requirements and uses.";
-    SetIcon(detailsIcon,null,true);
+    lastDetailId=null;
+    details.ShowText(ActiveTab==Tab.Schematics?"SCHEMATICS":"ITEM DETAILS","","",
+     ActiveTab==Tab.Schematics?"Select a schematic to see its parts in the pack. Fabrication takes place at Brann's workbench in Salvage.":"Select an item to inspect its weight, value, requirements and uses.",null,true);
    }
   }
-  /// Known schematics that consume this item, directly or through one of its tags.
-  static string KnownUses(CraftingModel model,ItemSpec item)=>string.Join(", ",model.Data.recipes.Where(r=>model.Knows(r.id)&&r.outputItemId!=item.id&&r.inputs!=null&&r.inputs.Any(i=>i.kind=="item"?i.id==item.id:item.HasTag(i.id))).Select(r=>r.name));
+  /// Equipment and mod stats for an item (the locker and the loot window show them in their own details pane).
+  public string DescribeItem(string id)=>characterPanel.DescribeItem(id);
 
   // ------------------------------------------------------------------ YOU: loadout, colonist card, progress, stats
   void BuildLoadout()

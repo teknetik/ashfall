@@ -99,7 +99,7 @@ namespace AthenHill
    var jack=session.latticePoint?places.FirstOrDefault(p=>p.id=="city:lattice_jack"):null;
    if(jack!=null)jack.anchor=session.latticePoint;
    var home=session.Home;
-   if(home)places.Add(new MapPlace("city:home","Home",MapPlaceKind.Home,0,0){anchor=home.lockerPoint?home.lockerPoint:home.transform});
+   if(home)places.Add(new MapPlace(HomeId,"Home",MapPlaceKind.Home,0,0){anchor=HomeAnchor(home)});
    foreach(var p in WorldMapSchematic.BermsPlaces())places.Add(p);
    foreach(var c in BermsCompassPoint.All)
    {
@@ -125,6 +125,16 @@ namespace AthenHill
    }
    if(tutorial&&tutorial.depot&&!sitePoints.ContainsKey(WorldMapDiscovery.DepotId))
     places.Add(new MapPlace(WorldMapDiscovery.DepotId,"Machine depot",MapPlaceKind.Site,0,0,siteRadius){anchor=tutorial.depot.transform});
+  }
+  public const string HomeId="city:home";
+  /// The home's mark sits on the bunk (23 Nov 2026 playtest: "bed marker"), where Continue wakes the player once they
+  /// have rested; then the wake point, the locker, the container itself.
+  public static Transform HomeAnchor(WardHome home)
+  {
+   if(!home)return null;
+   if(home.bunk)return home.bunk.transform;
+   if(home.wakePoint)return home.wakePoint;
+   return home.lockerPoint?home.lockerPoint:home.transform;
   }
   /// On the sheet now: city and gate places always (the home once leased); sites and waystations once found.
   public bool Shown(MapPlace p)

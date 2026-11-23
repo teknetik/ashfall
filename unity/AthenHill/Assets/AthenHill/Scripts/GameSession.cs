@@ -9,7 +9,8 @@ namespace AthenHill
  /// Journal (5 Oct 2026) replaces the old City notes screen in place; Stash (the home locker) and Rest (the home bunk)
  /// are appended. Map (the world map window, 19 Nov 2026) is appended too.
  /// Assembly (the hands-on bench job, 20 Nov 2026) is appended: no window, the bench camera and the Bench input map.
- public enum CityState { Boot,Play,Dialogue,Shop,Grid,Paused,Inventory,Journal,Credits,Error,Settings,MainMenu,Fabricator,Stash,Rest,Map,Assembly }
+ /// Loot (the loot transfer window at a salvage cache, 23 Nov 2026) is appended.
+ public enum CityState { Boot,Play,Dialogue,Shop,Grid,Paused,Inventory,Journal,Credits,Error,Settings,MainMenu,Fabricator,Stash,Rest,Map,Assembly,Loot }
  public class GameSession:MonoBehaviour,IQuestState
  {
   public CityCatalog catalog;
@@ -196,6 +197,8 @@ namespace AthenHill
    if(State!=CityState.Shop)return false;
    var spec=Shop.Spec(id);string message="";
    // A counter trades only its own stock (Field Supply: field gear; Basic General leaves that gear to Field Supply).
+   // 23 Nov 2026: a locked item kind is never sold (unlock it in the pack first).
+   if(!buy&&spec!=null&&Locks.IsLocked(id)){Notify($"{spec.name} is locked. Unlock it in your pack (right-click or L) to sell it.",Vendor);SoundRequested?.Invoke(CitySoundCue.Unavailable);return false;}
    bool stocked=spec!=null&&(buy?MerchantStock.CanBuy(spec,ActiveShop)&&!MerchantStock.UsesPartsPrice(spec,ActiveShop):MerchantStock.CanSell(spec,ActiveShop));
    bool ok=stocked&&Shop.Trade(id,buy,out message,Vendor);
    if(!stocked)message=spec==null?"That item is not available.":MerchantStock.IsMagazine(spec)?$"{spec.name} is on the magazine shelf.":buy?$"{Vendor} does not stock {spec.name}.":$"{Vendor} does not buy {spec.name}.";
@@ -210,6 +213,7 @@ namespace AthenHill
   public bool SellSalvage(string id,int count)
   {
    if(State!=CityState.Shop)return false;
+   if(Locks.IsLocked(id)){Notify($"{Shop.Spec(id)?.name??id} is locked. Unlock it in your pack (right-click or L) to sell it.",Vendor);SoundRequested?.Invoke(CitySoundCue.Unavailable);return false;}
    string message=$"{Vendor} does not buy that.";
    bool ok=ActiveShop.salvage&&ShopModel.BuysAsSalvage(Shop.Spec(id))&&Shop.Sell(id,count,out message);
    Notify(message,Vendor);SoundRequested?.Invoke(ok?CitySoundCue.Trade:CitySoundCue.Unavailable);
@@ -349,6 +353,25 @@ namespace AthenHill
    if(State!=CityState.Play||!at)return;
    if(!at.Leased)return;
    ActiveHome=at;SetState(CityState.Rest);
+  }
+  // ---- Item locks and the loot window (playtest fixes, 23 Nov 2026)
+  /// Item kinds the player locked: Store all, Store all salvage and selling skip them (saved, see ItemLocks).
+  public ItemLocks Locks {get;}=new ItemLocks();
+  /// Locks or unlocks an item kind from any window (right-click or L on a cell), with a notice. Returns the new state.
+  public bool ToggleLock(string id)
+  {
+   var spec=Shop?.Spec(id);if(spec==null)return false;
+   bool on=Locks.Toggle(id);
+   Notify(on?$"{spec.name} locked: Store all and selling skip it.":$"{spec.name} unlocked.","Field Pack");
+   Changed?.Invoke();return on;
+  }
+  /// The salvage cache whose loot window is open.
+  public SalvageCache ActiveLoot {get;private set;}
+  /// E on a salvage cache (or the end of a heap search): the loot window opens on it. Only from play.
+  public bool OpenLoot(SalvageCache cache)
+  {
+   if(State!=CityState.Play||!cache||cache.Contents==null)return false;
+   ActiveLoot=cache;SetState(CityState.Loot);return true;
   }
   /// Locker window: moves count units of an item from the pack into the locker (or back with take).
   public bool MoveStash(string id,int count,bool store)
@@ -623,7 +646,7 @@ namespace AthenHill
    if(State==CityState.MainMenu){if(state!=CityState.Settings)return;settingsReturn=CityState.MainMenu;Settings.BeginEdit();SetState(state);return;}
    if(State==CityState.Play||State==CityState.Paused){if(state==CityState.Settings){settingsReturn=CityState.Paused;Settings.BeginEdit();}SetState(state);}
   }
-  public void Close(){if(State==CityState.Settings){if(Settings.Previewing){Settings.RevertVideo();return;}Settings.EndEdit();SetState(settingsReturn);return;}if(State==CityState.MainMenu||State==CityState.Boot)return;if(State==CityState.Inventory&&DetailItemId!=null){CloseItemDetails();return;}DetailItemId=null;ActiveStationId=null;ActiveStation=null;ActiveAssemblyRecipe=null;ActiveHome=null;if(ActiveNpc){ActiveNpc.StopSpeaking();ActiveNpc.talking=false;}ActiveNpc=null;GridProgress=0;SetState(CityState.Play);}
+  public void Close(){if(State==CityState.Settings){if(Settings.Previewing){Settings.RevertVideo();return;}Settings.EndEdit();SetState(settingsReturn);return;}if(State==CityState.MainMenu||State==CityState.Boot)return;if(State==CityState.Inventory&&DetailItemId!=null){CloseItemDetails();return;}DetailItemId=null;ActiveStationId=null;ActiveStation=null;ActiveAssemblyRecipe=null;ActiveHome=null;ActiveLoot=null;if(ActiveNpc){ActiveNpc.StopSpeaking();ActiveNpc.talking=false;}ActiveNpc=null;GridProgress=0;SetState(CityState.Play);}
   public void ResetPlayer(){if(!HasStarted)return;Close();if(Expedition&&Expedition.StepBack())return;player.ReturnToGate();follow.yaw=-90;follow.pitch=17;follow.FixedView=false;}
   public void ToggleMute(){Settings.Sound.muted=!Settings.Sound.muted;Settings.SaveSound();Settings.Flush();}
   public void ToggleReducedMotion(){reducedMotion=!reducedMotion;Settings.SaveReducedMotion(reducedMotion);Changed?.Invoke();}

@@ -7,7 +7,8 @@ namespace AthenHill
  /// with its speed, a lean into turns and a physics topple when it dies.
  public enum DroidKind { Walker, Hover, Wheeled }
  public enum DroidAttack { Melee, Ranged }
- public enum DroidState { Idle, Alert, Chase, Windup, Recover, Stagger, Returning, Dead, Firing }
+ /// LungeTell / Lunge (23 Nov 2026): the opt-in lunge's tell and dash (FeralDroid.lunge).
+ public enum DroidState { Idle, Alert, Chase, Windup, Recover, Stagger, Returning, Dead, Firing, LungeTell, Lunge }
  /// Feral industrial droid of the Outer Berms: guards its home ground, telegraphs each strike
  /// (optic flares, then a lunge), gives up past its leash and repairs itself when left alone.
  /// Elite variants (the Depot Foreman) use the same behaviour with extra tuning: stagger resistance (damage needed
@@ -73,6 +74,42 @@ namespace AthenHill
   /// Whether a hit may stagger now: ordinary hits wait the full immunity, weak-point hits the shorter one.
   public static bool StaggerReady(float now,float lastStagger,float immunity,float criticalImmunity,bool critical)
    =>now>=lastStagger+(critical?Mathf.Min(immunity,criticalImmunity):immunity);
+  [Header("Lunge (opt-in, 23 Nov 2026 playtest: Scrap Reapers were no threat)")]
+  [Tooltip("Melee droids: from Lunge Min..Max Range with a clear line of sight, a readable tell (optic flare, crouch and lean, the wind-up sound) while it keeps closing, then a dash along the line it committed to partway through the tell. A sideways dodge after the commit beats it; running straight away does not.")]
+  public bool lunge;
+  [Min(0)]public float lungeMinRange=4,lungeMaxRange=7;
+  [Tooltip("Length of the tell (seconds). It keeps chasing at Chase Speed through it.")]
+  [Min(.05f)]public float lungeTellSeconds=.5f;
+  [Tooltip("Fraction of the tell after which the dash line is fixed (aimed where the player will be, scaled by Lunge Lead). A dodge after this point beats the lunge.")]
+  [Range(0,1)]public float lungeCommitFraction=.6f;
+  [Range(0,1)]public float lungeLead=.8f;
+  [Tooltip("Dash speed (m/s), the longest dash (m) and how far it carries past the aim point (m).")]
+  [Min(0)]public float lungeDashSpeed=18,lungeDashMax=8,lungeOvershoot=1.2f;
+  [Tooltip("Damage of a lunge that connects (before the player's armour), and its reach: the player within Hit Radius of the droid and within Hit Angle of the dash line at any moment of the dash.")]
+  [Min(0)]public float lungeDamage=70,lungeHitRadius=1.5f;
+  [Range(0,180)]public float lungeHitAngle=70;
+  [Min(0)]public float lungeRecoverSeconds=.45f,lungeCooldown=4;
+  [Tooltip("No lunge from any droid starts within this many seconds of another one, so a pack takes turns.")]
+  [Min(0)]public float lungePackSpacing=1.5f;
+  [Tooltip("Tell pose on the visual after animation (walkers): drops this far (m) and pitches forward (degrees).")]
+  [Min(0)]public float lungeCrouch=.16f,lungeLean=12;
+  /// QA: lunges started, and lunges that took vitality off the player.
+  public int LungesStarted {get;private set;}
+  public int LungeHits {get;private set;}
+  static float packLungeAt=-99;
+  float lungeReadyAt=-99,lungeTravel,lungeTravelled,lungePose;bool lungeCommitted,lungeHit,lungeRecovering,lungePoseCached;
+  Vector3 lungeDir,lungeAim,lungeBasePos;Quaternion lungeBaseRot;
+  /// Whether a lunge along dashDir from the droid reaches the player now (flat distance and angle off the line).
+  public static bool LungeReaches(Vector3 droid,Vector3 dashDir,Vector3 player,float radius,float angle)
+  {
+   var to=player-droid;to.y=0;dashDir.y=0;
+   if(to.magnitude>radius)return false;
+   if(to.sqrMagnitude<.0025f||dashDir.sqrMagnitude<1e-6f)return true;
+   return Vector3.Angle(dashDir,to)<=angle;
+  }
+  /// The tell may start: a melee droid in Chase, between the ranges, off cooldown and the pack's spacing.
+  public static bool LungeReady(float now,float readyAt,float packAt,float spacing,float distance,float minRange,float maxRange)
+   =>now>=readyAt&&now>=packAt+spacing&&distance>=minRange&&distance<=maxRange;
   [Header("Weather (19 Nov 2026)")]
   [Tooltip("In a dust front the aggro radius shrinks with WeatherConditions.Visibility, never below this fraction. A droid already fighting the player, or carrying damage, is unaffected.")]
   [Range(0,1)]public float weatherSightFloor=.5f;
@@ -303,7 +340,7 @@ namespace AthenHill
    foreach(var c in GetComponentsInChildren<Collider>())c.enabled=true;
    if(smoke)smoke.Stop();
    Health.Restore();SetState(DroidState.Idle);Play(idle,1);SnapToGround(1);
-   poise=0;Strikes=0;Slamming=false;WreckSettled=false;wreckGrounded=false;joinAt=-1;shotsThisBurst=0;staggerNow=staggerSeconds;empUntil=-99;empStripFraction=0;
+   poise=0;Strikes=0;Slamming=false;lungeRecovering=false;lungeCommitted=false;WreckSettled=false;wreckGrounded=false;joinAt=-1;shotsThisBurst=0;staggerNow=staggerSeconds;empUntil=-99;empStripFraction=0;
    if(aimLaser)aimLaser.enabled=false;
    if(body){body.linearDamping=baseLinearDamping;body.angularDamping=baseAngularDamping;}
    if(revive&&wasDead){var loot=GetComponent<LootSource>();if(loot)loot.Revived();}
@@ -313,7 +350,7 @@ namespace AthenHill
 
   /// A saved run already put this one down (burn zones): out of sight, no loot or experience again. ResetToHome(true) revives it.
   public void RetireSilently(){if(!Health.Alive)return;Health.SetDead();SetState(DroidState.Dead);WreckSettled=true;gameObject.SetActive(false);}
-  bool Hostile=>State==DroidState.Alert||State==DroidState.Chase||State==DroidState.Windup||State==DroidState.Recover||State==DroidState.Stagger||State==DroidState.Firing;
+  bool Hostile=>State==DroidState.Alert||State==DroidState.Chase||State==DroidState.Windup||State==DroidState.Recover||State==DroidState.Stagger||State==DroidState.Firing||State==DroidState.LungeTell||State==DroidState.Lunge;
   bool PlayerAvailable=>Player&&Player.Health.Alive&&Player.InBerms;
   float PlayerDistance=>Flat(Player.transform.position-transform.position).magnitude;
 
@@ -351,12 +388,20 @@ namespace AthenHill
      if(Ranged){RangedManoeuvre(dt,true);break;}
      if(PlayerDistance<=attackRange)
      {
+      lungeRecovering=false;
       Strikes++;Slamming=IsSlam(Strikes,slamEvery);windupNow=Slamming?slamWindupSeconds:windupSeconds;
       SetState(DroidState.Windup);struck=false;Play(attack,AttackRate());
       Say(CombatAudio.Choose(windupVariants,windupClip,ref lastWindupV),windupVolume,true);
       break;
      }
+     if(lunge&&LungeReady(Time.time,lungeReadyAt,packLungeAt,lungePackSpacing,PlayerDistance,lungeMinRange,lungeMaxRange)&&CanSee()){StartLungeTell();break;}
      Steer(FlankTarget(),chaseSpeed,dt);Play(run?run:walk,Mathf.Max(.6f,velocity.magnitude/runStrideSpeed));
+     break;
+    case DroidState.LungeTell:
+     LungeTellStep(dt);
+     break;
+    case DroidState.Lunge:
+     LungeStep(dt);
      break;
     case DroidState.Windup:
      if(Ranged){RangedWindup(dt);break;}
@@ -371,7 +416,7 @@ namespace AthenHill
     case DroidState.Recover:
      if(Ranged){if(!PlayerAvailable){SetState(DroidState.Returning);break;}RangedManoeuvre(dt,false);if(timer>=pauseFor){pauseFor=0;SetState(DroidState.Chase);}break;}
      if(kind==DroidKind.Hover)Steer(transform.position,0,dt);
-     if(timer>=(Slamming?slamRecoverSeconds:recoverSeconds))SetState(DroidState.Chase);
+     if(timer>=(lungeRecovering?lungeRecoverSeconds:Slamming?slamRecoverSeconds:recoverSeconds)){lungeRecovering=false;SetState(DroidState.Chase);}
      break;
     case DroidState.Stagger:
      if(timer>=Mathf.Max(staggerSeconds,staggerNow))SetState(DroidState.Chase);
@@ -384,7 +429,7 @@ namespace AthenHill
    }
    if(eyeLight)
    {
-    float target=State==DroidState.Windup||State==DroidState.Firing?eyeHostile*(1.3f+.4f*Mathf.Sin(Time.time*40)):Hostile?eyeHostile:eyeCalm;
+    float target=State==DroidState.Windup||State==DroidState.Firing||State==DroidState.LungeTell?eyeHostile*(1.3f+.4f*Mathf.Sin(Time.time*40)):Hostile?eyeHostile:eyeCalm;
     eyeLight.intensity=Mathf.MoveTowards(eyeLight.intensity,target,dt*12);
    }
    if(kind==DroidKind.Hover)HoverPose(dt);else if(kind==DroidKind.Wheeled)WheelPose(dt);
@@ -419,7 +464,7 @@ namespace AthenHill
    }
    if(damage>0)Health.Damage(damage,transform.position+Vector3.up);
    if(!Health.Alive)return;
-   if(!(State==DroidState.Windup&&Slamming))
+   if(!(State==DroidState.Windup&&Slamming)&&State!=DroidState.Lunge)
    {
     poise=0;lastStaggerAt=Time.time;staggerNow=Mathf.Max(staggerSeconds,staggerFor);
     SetState(DroidState.Stagger);Play(hit,1.3f);
@@ -548,6 +593,80 @@ namespace AthenHill
   public static bool IsSlam(int strike,int every)=>every>0&&strike>0&&strike%every==0;
   /// Stagger resistance: a hit staggers once enough damage has built up since the last stagger.
   public static bool Staggers(float poiseAfterHit,float threshold)=>poiseAfterHit>=threshold;
+
+  // ------------------------------------------------------------------ lunge
+  void StartLungeTell()
+  {
+   SetState(DroidState.LungeTell);lungeCommitted=false;lungeHit=false;lungeRecovering=false;
+   packLungeAt=Time.time;LungesStarted++;
+   Say(CombatAudio.Choose(windupVariants,windupClip,ref lastWindupV),windupVolume,true);
+  }
+  void LungeTellStep(float dt)
+  {
+   if(!PlayerAvailable){SetState(DroidState.Returning);return;}
+   if(!lungeCommitted)
+   {
+    // keeps closing at full chase speed: running straight away gains almost nothing during the tell
+    Steer(Player.transform.position,chaseSpeed,dt);
+    if(timer>=lungeTellSeconds*lungeCommitFraction)CommitLunge();
+   }
+   else Steer(transform.position+lungeDir*4,chaseSpeed,dt);
+   Play(run?run:walk,Mathf.Max(.6f,velocity.magnitude/runStrideSpeed));
+   if(timer>=lungeTellSeconds)StartDash();
+  }
+  void CommitLunge()
+  {
+   lungeCommitted=true;
+   var p=Player.transform.position;
+   float remaining=Mathf.Max(0,lungeTellSeconds-timer);
+   float dash=Flat(p-transform.position).magnitude/Mathf.Max(1,lungeDashSpeed);
+   lungeAim=p+Flat(playerVelocity)*lungeLead*(remaining+dash);
+   var to=Flat(lungeAim-transform.position);
+   lungeDir=to.sqrMagnitude>.01f?to.normalized:Flat(transform.forward).normalized;
+  }
+  void StartDash()
+  {
+   if(!lungeCommitted)CommitLunge();
+   lungeTravel=Mathf.Min(lungeDashMax,Flat(lungeAim-transform.position).magnitude+lungeOvershoot);
+   lungeTravelled=0;
+   SetState(DroidState.Lunge);
+   transform.rotation=Quaternion.LookRotation(lungeDir);
+   // the attack swing lands as the dash ends
+   if(attack)Play(attack,Mathf.Max(.5f,attack.length*attackImpact/Mathf.Max(.05f,lungeTravel/Mathf.Max(1,lungeDashSpeed))));
+  }
+  void LungeStep(float dt)
+  {
+   float step=Mathf.Min(lungeDashSpeed*dt,Mathf.Max(0,lungeTravel-lungeTravelled));
+   if(step>0&&Blocked(lungeDir))step=lungeTravel-lungeTravelled;   // ran into cover: the dash ends here
+   else{transform.position+=lungeDir*step;SnapToGround(1);}
+   lungeTravelled+=step;velocity=lungeDir*lungeDashSpeed;
+   if(!lungeHit&&PlayerAvailable&&LungeReaches(transform.position,lungeDir,Player.transform.position,lungeHitRadius,lungeHitAngle))
+   {
+    lungeHit=true;float before=Player.Health.Current;
+    Player.Health.Damage(lungeDamage,transform.position);
+    if(Player.Health.Current<before)LungeHits++;
+    Say(CombatAudio.Choose(strikeVariants,strikeClip,ref lastStrikeV),1,true);
+   }
+   if(lungeTravelled<lungeTravel-1e-4f)return;
+   if(!lungeHit)Say(CombatAudio.Choose(strikeVariants,strikeClip,ref lastStrikeV),.7f,true);
+   velocity=Vector3.zero;lungeReadyAt=Time.time+lungeCooldown;lungeRecovering=true;
+   SetState(DroidState.Recover);
+  }
+  /// Crouch and lean on the visual through the tell and the dash (after animation), eased back afterwards.
+  void LungePose(float dt)
+  {
+   if(!lunge||!animationSource||animationSource.transform==transform)return;
+   var v=animationSource.transform;
+   if(!lungePoseCached){lungePoseCached=true;lungeBasePos=v.localPosition;lungeBaseRot=v.localRotation;}
+   bool on=State==DroidState.LungeTell||State==DroidState.Lunge;
+   bool reduced=Session&&Session.reducedMotion;
+   float before=lungePose;
+   lungePose=Mathf.MoveTowards(lungePose,on?1:0,dt*(on?5:3));
+   if(lungePose<=0&&before<=0)return;
+   float k=Mathf.SmoothStep(0,1,lungePose)*(reduced?.5f:1);
+   v.localPosition=lungeBasePos+Vector3.down*lungeCrouch*k;
+   v.localRotation=lungeBaseRot*Quaternion.Euler(lungeLean*k,0,0);
+  }
 
   void Strike()
   {
@@ -719,6 +838,7 @@ namespace AthenHill
   {
    float dt=Time.deltaTime;bool reduced=Session&&Session.reducedMotion;
    Glow(dt,reduced);
+   LungePose(dt);
    bool visible=Visible;
    // The optic light only matters where it can be seen, or in a fight.
    if(eyeLight){bool lit=visible||Hostile;if(eyeLight.enabled!=lit)eyeLight.enabled=lit;}
@@ -756,10 +876,10 @@ namespace AthenHill
     float t=Time.time-deadAt;rate=40;
     target=t<.7f&&!reduced&&Mathf.PerlinNoise(Time.time*28,3.1f)>.45f?glowHostile*.5f:Color.black;
    }
-   else if(State==DroidState.Windup||State==DroidState.Firing)
+   else if(State==DroidState.Windup||State==DroidState.Firing||State==DroidState.LungeTell||State==DroidState.Lunge)
    {
-    // flare builds through the wind-up and peaks as the blow lands
-    float p=State==DroidState.Firing?1:Mathf.Clamp01(timer/Mathf.Max(.05f,windupNow));rate=30;
+    // flare builds through the wind-up (or the lunge's tell) and peaks as the blow lands
+    float p=State==DroidState.Firing||State==DroidState.Lunge?1:Mathf.Clamp01(timer/Mathf.Max(.05f,State==DroidState.LungeTell?lungeTellSeconds:windupNow));rate=30;
     target=Color.Lerp(glowHostile,glowWindup,p*p)*(Slamming?1.35f:1);
     if(!reduced)target*=1+.3f*Mathf.Sin(Time.time*38);
    }
@@ -835,7 +955,7 @@ namespace AthenHill
    if(State==DroidState.Idle||State==DroidState.Returning||State==DroidState.Alert){bool wasCalm=State!=DroidState.Alert;SetState(DroidState.Chase);if(wasCalm)Alerted?.Invoke(this);}
    poise+=amount*(critical?criticalPoiseScale:1);
    // A slam in progress cannot be interrupted; elites need enough damage between staggers.
-   if(StaggerReady(Time.time,lastStaggerAt,staggerImmunity,criticalStaggerImmunity,critical)&&(State!=DroidState.Windup||Ranged)&&State!=DroidState.Firing&&Staggers(poise,staggerThreshold))
+   if(StaggerReady(Time.time,lastStaggerAt,staggerImmunity,criticalStaggerImmunity,critical)&&(State!=DroidState.Windup||Ranged)&&State!=DroidState.Firing&&State!=DroidState.Lunge&&Staggers(poise,staggerThreshold))
    {
     if(critical)CriticalStaggers++;
     poise=0;lastStaggerAt=Time.time;SetState(DroidState.Stagger);Play(hit,1.4f);

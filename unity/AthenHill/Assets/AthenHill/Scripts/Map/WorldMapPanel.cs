@@ -292,7 +292,7 @@ namespace AthenHill
      case MapPlaceKind.Waystation:Diamond(g,at,8,Way);break;
      case MapPlaceKind.Gate:Diamond(g,at,6,Ivory);break;
      case MapPlaceKind.BermsPlace:Diamond(g,at,5,Bronze);break;
-     case MapPlaceKind.Home:Square(g,at,6,Bronze);break;
+     case MapPlaceKind.Home:Bed(g,at,Ivory);break;
      default:if(city)Diamond(g,at,p.kind==MapPlaceKind.Landmark?6:4,p.kind==MapPlaceKind.Landmark?Ivory:Bronze);break;
     }
    }
@@ -356,6 +356,18 @@ namespace AthenHill
    g.fillColor=c;g.strokeColor=Ink;g.lineWidth=1.5f;
    Box(g,new Rect(at.x-r,at.y-r,r*2,r*2));g.Fill();g.Stroke();
   }
+  /// The home mark (23 Nov 2026 playtest): a bed seen from above on a dark disc with a bronze rim, about 22 px across
+  /// at every zoom so it reads among the city's diamonds: frame, pillow at the head (north), folded blanket.
+  static void Bed(Painter2D g,Vector2 at,Color c)
+  {
+   g.fillColor=new Color(Ink.r,Ink.g,Ink.b,.85f);g.strokeColor=Bronze;g.lineWidth=2;
+   g.BeginPath();g.Arc(at,11,Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Fill();g.Stroke();
+   var frame=new Rect(at.x-4.5f,at.y-7,9,14);
+   g.fillColor=c;g.strokeColor=Ink;g.lineWidth=1.2f;g.lineJoin=LineJoin.Miter;Box(g,frame);g.Fill();g.Stroke();
+   g.fillColor=Bronze;Box(g,new Rect(at.x-3,at.y-5.6f,6,3));g.Fill();               // pillow
+   g.fillColor=new Color(Bronze.r,Bronze.g,Bronze.b,.7f);Box(g,new Rect(at.x-4.5f,at.y-.5f,9,6.5f));g.Fill();  // blanket
+   g.strokeColor=Ink;g.lineWidth=1;g.BeginPath();g.MoveTo(new Vector2(at.x-4.5f,at.y-.5f));g.LineTo(new Vector2(at.x+4.5f,at.y-.5f));g.Stroke();
+  }
   static void Ring(Painter2D g,Vector2 at,float r,Color c,float width){g.strokeColor=c;g.lineWidth=width;Circle(g,at,r,false);}
   static void Circle(Painter2D g,Vector2 at,float r,bool dashed)
   {
@@ -399,7 +411,7 @@ namespace AthenHill
     var a=P(p.Position);
     if(!(map.Shown(p)&&(!cp||city||p.kind==MapPlaceKind.Home)&&Inside(a,-2)))continue;
     var size=WorldMapMath.LabelSize(p.name,p.kind==MapPlaceKind.Shop||p.kind==MapPlaceKind.Service?13:15);
-    boxes.Add(new WorldMapMath.LabelBox{id=p.id,rect=new Rect(a.x+10,a.y-11,size.x,size.y),priority=WorldMapMath.LabelPriority(p.kind)});
+    boxes.Add(new WorldMapMath.LabelBox{id=p.id,rect=new Rect(a.x+(p.kind==MapPlaceKind.Home?14:10),a.y-11,size.x,size.y),priority=WorldMapMath.LabelPriority(p.kind)});
    }
    var crowded=WorldMapMath.Declutter(boxes,selectedPlace);
    foreach(var p in map.Places)
@@ -417,7 +429,7 @@ namespace AthenHill
     l.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
     if(!show)continue;
     l.EnableInClassList("cleared",map.Cleared(p));
-    l.style.left=at.x+10;l.style.top=at.y-11;
+    l.style.left=at.x+(p.kind==MapPlaceKind.Home?14:10);l.style.top=at.y-11;
    }
    foreach(var pair in placeLabels)if(!seen.Contains(pair.Key))pair.Value.style.display=DisplayStyle.None;
    Region(wardLabel,new Vector2(0,0),!city);
@@ -474,6 +486,7 @@ namespace AthenHill
       var place=x;
       var b=new Button(()=>{if(view.scale<WorldMapMath.CityLabelScale&&place.kind!=MapPlaceKind.Site&&place.kind!=MapPlaceKind.Waystation&&!place.id.StartsWith("berms:"))view.scale=WorldMapMath.CityLabelScale+1;selectedPlace=place.id;CentreOn(place.Position);}){name="map-place-"+place.id,text=place.name};
       b.AddToClassList("map-place");b.AddToClassList(place.kind.ToString().ToLowerInvariant());
+      if(place.kind==MapPlaceKind.Home)b.tooltip="Your bunk in the container home. Once you have rested there, Continue wakes you here.";
       placesList.Add(b);
      }
     }

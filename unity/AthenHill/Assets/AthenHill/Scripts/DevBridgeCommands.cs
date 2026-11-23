@@ -65,6 +65,8 @@ namespace AthenHill
             if (action.StartsWith("dev.craft.", StringComparison.Ordinal)) return CraftDevCommands.Execute(action, command, session, adjustable);
             // Steady Hands bench (20 Nov 2026): open, complete a step, raise a fault, grant stages, finish, abandon, camera shot.
             if (action.StartsWith("dev.assembly.", StringComparison.Ordinal)) return AssemblyQa.Execute(command, session);
+            // Playtest fixes (23 Nov 2026, interface agent): dev.ui.* (XP grant, quick loot, a test cache, the locker, a save).
+            if (action.StartsWith("dev.ui.", StringComparison.Ordinal)) return PlaytestUiQa.Execute(action, command, session);
             if (action == "dev.weather.set" || action == "dev.weather.reset")
             {
                 var weather = WeatherDirector.Active;

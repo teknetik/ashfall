@@ -80,8 +80,12 @@ namespace AthenHill.Editor
                 walk = "ward-residents-20261120/clerk/anim_only/walk_566.glb", idle = "ward-residents-20261120/trader/anim_only/inspect_281.glb",
                 talk = "ward-residents-20261120/clerk/anim_only/checkout_34.glb" },
             new Spec{ key = "carrier", title = "Oren", root = "npc_resident_oren", route = "water", height = 1.66f, phase = .6f,
-                walk = "ward-residents-20261120/clerk/anim_only/walk_566.glb",   // Elderly Shaky Walk (553, bought) shuffles at 0.17 m/s: unusable on a 62 m route
-                idle = "ward-residents-20261120/trader/anim_only/inspect_281.glb",
+                // 23 Nov 2026 (OrenWalkPass20261123): Pell's Walking 2 and Nadje's Inspect retargeted onto Oren's rig (world-space
+                // rest delta, art/playtest_fixes_20261123/oren_walk/retarget.py). Copied as they were, the other rigs' local rotations
+                // bent his body (Meshy SmartRig rests differ by up to 75 degrees per spine bone). Elderly Shaky Walk (553, bought)
+                // shuffles at 0.17 m/s: unusable on a 62 m route.
+                walk = "ward-residents-20261120/carrier/anim_only/walk_566rt.glb",
+                idle = "ward-residents-20261120/carrier/anim_only/inspect_281rt.glb",
                 talk = "ward-residents-20261120/carrier/anim_only/drink_342.glb" },
         };
         public static float LodSwitch0 = .14f, LodCull = .012f;

@@ -179,7 +179,9 @@ namespace AthenHill
   /// caches over the cap.
   SalvageCache SpawnCache(Vector3 near,Quaternion rotation,Transform parent,IEnumerable<ItemStack> items,string source)
   {
-   foreach(var old in SalvageCache.Evictions(SalvageCache.Active,maxCaches-1))old.Despawn();
+   // the cache open in the loot window is never the one retired (23 Nov 2026)
+   var open=Session?Session.ActiveLoot:null;
+   foreach(var old in SalvageCache.Evictions(SalvageCache.Active.Where(c=>c!=open),maxCaches-(open?2:1)))old.Despawn();
    var others=new List<Vector3>();foreach(var c in SalvageCache.Active)if(c)others.Add(c.transform.position);
    cachePrefab.FindSpot(near,rotation,others,out var at);
    var cache=Instantiate(cachePrefab,at,rotation,parent);
@@ -188,6 +190,8 @@ namespace AthenHill
    cache.Fill(this,items,source);
    return cache;
   }
+  /// Leaves a cache with the given items near a point (QA: the loot window check). Null without a cache prefab.
+  public SalvageCache DropCache(Vector3 near,IEnumerable<ItemStack> items,string source)=>cachePrefab?SpawnCache(near,Quaternion.identity,null,items,source):null;
   /// Who signs the fabrication notices: the open workbench's title.
   string Bench=>Session&&Session.ActiveStation&&!string.IsNullOrEmpty(Session.ActiveStation.title)?Session.ActiveStation.title:"Workbench";
   bool AtStation(out string reason){if(Model==null||Session.State!=CityState.Fabricator){reason="wrong_station";return false;}reason="ok";return true;}
@@ -256,8 +260,35 @@ namespace AthenHill
    // Pickups are reported by the salvage toast and the event log; the notice banner stays free for prompts.
    if(rolled.Count==0){LastLoot="Nothing useful";Session.Record($"Nothing useful in this {(source??"heap").ToLowerInvariant()}.","Field Pack");Collected?.Invoke(new LootPickup{source=source,position=at});return;}
    var contents=new SalvageContents(rolled);
+   // 23 Nov 2026: what the search turned up goes into a cache beside the heap and the loot window opens on it, so the
+   // player picks what to take; whatever is left stays in that cache. QuickLoot (QA) keeps the old straight-to-pack path.
+   if(!LootPanel.QuickLoot&&cachePrefab&&Session.State==CityState.Play)
+   {
+    var found=SpawnCache(at,Quaternion.Euler(0,UnityEngine.Random.Range(0,360f),0),parent,contents.Stacks,source);
+    LastLoot="Found: "+Describe(contents.Stacks);
+    Session.Record($"{LastLoot} ({(source??"heap").ToLowerInvariant()}).","Field Pack");
+    Session.OpenLoot(found);
+    return;
+   }
    Collect(contents,source,at);
    if(!contents.Empty&&cachePrefab)SpawnCache(at,Quaternion.Euler(0,UnityEngine.Random.Range(0,360f),0),parent,contents.Stacks,source);
+  }
+  /// The loot window: moves up to count units of one item from a cache into the pack (as many as fit), reveals schematics
+  /// and reports the pickup like Collect. The pickup's left lists what of that item stayed behind.
+  public LootPickup Take(SalvageContents contents,string itemId,int count,string source,Vector3 at,out string reason)
+  {
+   var pickup=new LootPickup{source=source,position=at};reason="not_ready";
+   if(Model==null||contents==null)return pickup;
+   int want=Mathf.Min(count,contents.Quantity(itemId));
+   int moved=contents.Take(Session.Shop,itemId,count,out reason);
+   if(moved>0){pickup.taken.Add(new ItemStack(itemId,moved));Loot.MarkCollected(itemId);pickup.discovered.AddRange(Model.Acquire(itemId));}
+   if(want-moved>0)pickup.left.Add(new ItemStack(itemId,want-moved));
+   if(moved<1)return pickup;
+   LastLoot="Collected: "+Describe(pickup.taken)+(pickup.left.Count>0?" · pack full, left in the cache: "+Describe(pickup.left):"");
+   var show=pickup.taken.Where(s=>Model.NeedsIdentifying(s.itemId)).Select(s=>$"Show the {CraftingText.ItemName(Model,s.itemId)} to {CraftingText.NpcName(Session,Model.Item(s.itemId).identifyBy)}.").Distinct().ToList();
+   Session.Record(LastLoot+(pickup.discovered.Count>0?" "+CraftingText.Discovered(pickup.discovered):"")+(show.Count>0?" "+string.Join(" ",show):""),"Field Pack");
+   Collected?.Invoke(pickup);
+   return pickup;
   }
   /// Moves what fits from a cache into the pack, reveals schematics for new parts and reports the pickup.
   public LootPickup Collect(SalvageContents contents,string source,Vector3 at)

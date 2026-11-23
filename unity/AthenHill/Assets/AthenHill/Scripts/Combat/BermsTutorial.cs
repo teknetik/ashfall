@@ -23,8 +23,16 @@ namespace AthenHill
   public float showObjectiveWestOf=-30;
   public string radioSpeaker="Warden Ossa";
   [Min(0)]public int rewardCredits=15,rewardScrap=2;
-  [Tooltip("Once the primer is complete the depot nest re-forms this many seconds after each clear (plus the nest's own away rule), unless the nest sets its own Respawn Seconds.")]
-  [Min(1)]public float depotRespawnSeconds=240;
+  [Tooltip("Once the primer is complete the depot nest re-forms this many seconds after each clear, once the player has been at least After Primer Clearance away for After Primer Away Seconds.")]
+  [Min(1)]public float depotRespawnSeconds=120;
+  [Tooltip("After the primer (23 Nov 2026 playtest: the gate nest never came back): the depot nest and the first-contact spot on the service road both re-form on this rule. The first-contact pair (easy drones) is spawned again once the primer is done.")]
+  public bool repeatAfterPrimer=true;
+  [Tooltip("First-contact spot after the primer: seconds after a clear before it re-forms.")]
+  [Min(1)]public float firstContactRespawnSeconds=120;
+  [Tooltip("\"Away\" after the primer: farther than this from the encounter (metres)...")]
+  [Min(0)]public float afterPrimerClearance=35;
+  [Tooltip("...for this many seconds in a row.")]
+  [Min(0)]public float afterPrimerAwaySeconds=20;
   public string rewardItem="scrap_coil";
   [Tooltip("Optional item:slot pairs equipped on the colonist when the primer completes (into the pack if that slot is already worn). Empty since 3 Oct 2026: the Field armour pieces are built through Ossa's Warden Kit orders at Brann's bench.")]
   public string[] kitItems=new string[0];
@@ -119,7 +127,7 @@ namespace AthenHill
    foreach(var t in targets)if(t)t.Raise();
    if(step==BermsStep.FirstContact&&firstContact)firstContact.Activate();
    if(step==BermsStep.Depot&&depot)depot.Activate();
-   if(step==BermsStep.Complete&&depot){if(depot.respawnSeconds<=0)depot.respawnSeconds=depotRespawnSeconds;depot.Activate();}
+   if(step==BermsStep.Complete){ApplyRepeatRule();if(depot)depot.Activate();if(repeatAfterPrimer&&firstContact)firstContact.Activate();}
    Changed?.Invoke();
   }
   /// Equips the tutorial kit on the colonist (TryGrantEquipped never replaces worn gear); a piece whose slot is taken
@@ -144,8 +152,21 @@ namespace AthenHill
    GrantKit();
    // Plates go back up for practice; the depot re-forms while the player is away.
    foreach(var t in targets)if(t)t.Raise();
-   if(depot&&depot.respawnSeconds<=0)depot.respawnSeconds=depotRespawnSeconds;
+   ApplyRepeatRule();
    Changed?.Invoke();
+  }
+  /// The after-primer re-form rule (also applied when a save with a finished primer loads, so older saves get it).
+  public void ApplyRepeatRule()
+  {
+   if(depot)
+   {
+    if(repeatAfterPrimer||depot.respawnSeconds<=0)depot.respawnSeconds=depotRespawnSeconds;
+    if(repeatAfterPrimer){depot.respawnClearance=afterPrimerClearance;depot.awaySeconds=afterPrimerAwaySeconds;}
+   }
+   if(repeatAfterPrimer&&firstContact)
+   {
+    firstContact.respawnSeconds=firstContactRespawnSeconds;firstContact.respawnClearance=afterPrimerClearance;firstContact.awaySeconds=afterPrimerAwaySeconds;
+   }
   }
  }
 }
