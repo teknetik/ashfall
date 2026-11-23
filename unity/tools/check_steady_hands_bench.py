@@ -618,7 +618,11 @@ def real_save(folder):
                        'attributes': [{'id': x, 'count': 10} for x in ['agility', 'endurance', 'intellect', 'perception', 'resolve', 'strength']],
                        'skills': [{'id': k, 'count': 0} for k in S.SKILLS],
                        'equipped': [{'slot': 'secondary', 'itemId': 'scrap_pistol'}, {'slot': 'armour_chest', 'itemId': 'field_vest'},
-                                    {'slot': 'armour_feet', 'itemId': 'field_boots'}, {'slot': 'storage', 'itemId': 'field_backpack'}]}}
+                                    {'slot': 'armour_feet', 'itemId': 'field_boots'}, {'slot': 'storage', 'itemId': 'field_backpack'},
+                                    {'slot': 'belt', 'itemId': 'webbing_belt'}],
+                       # 23 Nov 2026 integration: since the back loadout the pistol needs a holster; a current colonist has the starter belt
+                       'modifications': [{'slot': 'belt', 'socketIndex': 0, 'itemId': 'belt_holster'}, {'slot': 'belt', 'socketIndex': 1, 'itemId': 'belt_med_pouch'},
+                                         {'slot': 'belt', 'socketIndex': 2, 'itemId': 'belt_cell_pouch'}]}}
     (folder / 'ward-save.json').write_text(json.dumps(s, indent=1))
 
 
