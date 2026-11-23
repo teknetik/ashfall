@@ -13,9 +13,19 @@ sys.path.insert(0, str(ROOT/'unity/tools'))
 from desktop_input import focus, key
 from lookbook import Run, launch, start_play, summarize
 
-CAMERAS = ["cam_westgate_post","cam_bx_waystation","cam_bx_west_outpost","cam_bo_gate_intake",
-           "cam_bo_water_stop","cam_bo_fans_service","cam_bo_berths","cam_bo_receiver",
-           "cam_bo_carriage","cam_bo_scrappers","cam_bo_dispatch","cam_bo_flume"]
+# Keep the three historical comparison views and six city controls at the same player start.
+CAMERAS = {
+    "cam_westgate_post": "west_gate", "cam_bx_waystation": "west_gate",
+    "cam_bx_west_outpost": "west_gate", "cam_hill": "west_gate", "cam_avenue": "west_gate",
+    "cam_gate": "west_gate", "cam_grid": "west_gate", "cam_whompah": "west_gate", "cam_hero": "west_gate",
+    "cam_bo_gate_intake": "checkpoint_road", "cam_bo_water_stop": "berms_waystation",
+    "cam_bo_fans_service": "berms_west_outpost", "cam_bo_berths": "berms_waystation",
+    "cam_bo_receiver": "berms_west_outpost", "cam_bo_carriage": "berms_caravan",
+    "cam_bo_scrappers": "berms_scrapper_camp", "cam_bo_dispatch": "nextlevel_post_relay",
+    "cam_bo_flume": "nextlevel_southern_cache", "cam_bo_windpump": "berms_derrick",
+    "cam_bo_wash": "berms_waystation", "cam_bo_survey_wreck": "berms_north_dunes",
+    "cam_bo_tube_coupling": "berms_tube_pylon", "cam_bo_collector": "berms_mesa_roost",
+}
 ROUTES = [("berms_waystation",-79),("berms_west_outpost",-92)]
 
 async def main():
@@ -40,7 +50,11 @@ async def main():
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)
             await cmd("timePause",paused=True)
-            for camera in CAMERAS:
+            previous=None
+            for camera,landmark in CAMERAS.items():
+                if previous!=landmark:
+                    await cmd("goto",landmark=landmark)
+                    previous=landmark
                 await cmd("view",camera=camera)
                 await asyncio.sleep(1.2)
                 await run.capture(f"{camera}-{hour}")

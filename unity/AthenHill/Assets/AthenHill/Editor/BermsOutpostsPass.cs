@@ -44,6 +44,25 @@ namespace AthenHill.Editor
             ("PostSemaphore", "Post route semaphore", -431f, 35f, 125f),
             ("PumpBypass", "South wash bypass", -258f, -141f, 102f),
             ("FlumeGauge", "South wash flume", -264f, -145f, 122f),
+            ("AquiferWindpump", "Derrick windpump", -310f, 126f, 131f),
+            ("WashSnag", "North wash snag", -247f, 32f, 17f),
+            ("WashSnag", "Western wash snag", -394f, 56f, 143f),
+            ("Floodwood", "Scrapyard driftwood", -276f, -83f, -18f),
+            ("Floodwood", "Lower fan driftwood", -453f, -131f, 27f),
+            ("SpentRosettes", "North wash seed stalks", -241f, 30f, 34f),
+            ("SpentRosettes", "Waystation wash seed stalks", -273f, 37f, 185f),
+            ("SpentRosettes", "South wash seed stalks", -186f, -62f, -58f),
+            ("SpentRosettes", "Far wash seed stalks", -444f, 51f, 9f),
+            ("NurseLedge", "Scrapyard nursery ledge", -281f, -85f, 40f),
+            ("NurseLedge", "Far south nursery ledge", -446f, -125f, 109f),
+            ("NurseLedge", "East wash nursery ledge", -185f, -65.6f, 131f),
+            ("NurseLedge", "Pump trail nursery ledge", -301f, 124f, -40f),
+            ("FieldLamp", "Gate inspection lamp", -66.2f, -10.4f, 26f),
+            ("FieldLamp", "Field berth lamp", -273.7f, 64.4f, 142f),
+            ("DuneSurveyCrawler", "North dunes survey wreck", -479f, 142f, 128f),
+            ("SplitTubeCollar", "Ruptured Tube coupling", -432f, -109f, 47f),
+            ("GoodsCapsule", "Goods carrier spill", -438f, -105f, 72f),
+            ("MesaCollector", "Mesa folding collector", -377f, 95f, 83f),
         };
 
         static IEnumerable<string> Kits => Layout.Select(row => row.kit).Distinct();
@@ -90,6 +109,18 @@ namespace AthenHill.Editor
                     if (group != "Solid")
                         levels.Add(new LOD(group == "Near" ? .14f : .008f, renderers.ToArray()));
                 }
+                if (kit == "FieldLamp")
+                {
+                    var lens = new GameObject("Lamp light");
+                    lens.transform.SetParent(prefab.transform, false);
+                    lens.transform.localPosition = Vector3.up * 1.62f;
+                    var light = lens.AddComponent<Light>();
+                    light.type = LightType.Point;
+                    light.color = new Color(1, .74f, .48f);
+                    light.intensity = 3.5f;
+                    light.range = 8.5f;
+                    light.shadows = LightShadows.None;
+                }
                 var lod = prefab.AddComponent<LODGroup>();
                 lod.SetLODs(levels.ToArray());
                 lod.RecalculateBounds();
@@ -109,20 +140,25 @@ namespace AthenHill.Editor
             return best;
         }
 
-        static void Install()
+        static void Install(bool extend)
         {
             var scene = EditorSceneManager.OpenScene(Scene);
             var berms = GameObject.Find("Outer Berms").transform;
-            if (berms.Find(Root)) throw new InvalidOperationException("Outposts are already placed. Edit the saved instances.");
+            var root = berms.Find(Root);
+            if (root && !extend) throw new InvalidOperationException("Outposts are already placed. Edit the saved instances.");
             foreach (var kit in Kits)
                 if (!AssetDatabase.LoadAssetAtPath<GameObject>(Art + kit + ".prefab")) MakePrefab(kit);
             var ground = berms.Find("Berms expanse/Ground").GetComponentsInChildren<MeshCollider>()
                 .Append(berms.Find("Berms ground").GetComponent<MeshCollider>()).ToArray();
             Physics.SyncTransforms();
-            var root = new GameObject(Root).transform;
-            root.SetParent(berms, false);
+            if (!root)
+            {
+                root = new GameObject(Root).transform;
+                root.SetParent(berms, false);
+            }
             foreach (var row in Layout)
             {
+                if (root.Find(row.name)) continue;
                 var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Art + row.kit + ".prefab");
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
                 inst.name = row.name;
@@ -133,6 +169,7 @@ namespace AthenHill.Editor
             }
             void CameraAt(string name, float x, float z, string target, float height)
             {
+                if (root.Find("cam_bo_" + name)) return;
                 var go = new GameObject("cam_bo_" + name);
                 go.transform.SetParent(root, false);
                 go.transform.position = new Vector3(x, Ground(ground, x, z) + 1.72f, z);
@@ -152,6 +189,17 @@ namespace AthenHill.Editor
             CameraAt("scrappers", -211f, -44.5f, "Scrapper stator hoist", 1.6f);
             CameraAt("dispatch", -429.4f, 29.5f, "Post dispatch shelves", 1.7f);
             CameraAt("flume", -253.5f, -136.5f, "South wash bypass", 1.15f);
+            CameraAt("windpump", -301.4f, 115.8f, "Derrick windpump", 3.75f);
+            CameraAt("wash", -240.9f, 26.8f, "North wash snag", 1.36f);
+
+            CameraAt("survey_wreck", -472.7f, 136.6f, "North dunes survey wreck", 1.13f);
+            CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
+            CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
+            var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
+            var lights = root.GetComponentsInChildren<Light>();
+            circuit.practicalLights = circuit.practicalLights.Concat(lights).Distinct().ToArray();
+            circuit.nightOnlyLights = circuit.nightOnlyLights.Concat(lights).Distinct().ToArray();
+            EditorUtility.SetDirty(circuit);
             Check(root);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save the outposts");
@@ -159,7 +207,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 9)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 14)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -191,7 +239,12 @@ namespace AthenHill.Editor
                             throw new InvalidOperationException(row.name + " too near " + point.name);
                     }
             }
-            Debug.Log("[Outposts] Verified 17 site modules, 6 trail standards, 5 windstone groups, prefab links, LODs, surfaces, collision and gameplay clearance.");
+            var lamps = root.GetComponentsInChildren<Light>();
+            var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
+            if (!circuit || lamps.Length != 2 || lamps.Any(l => !circuit.nightOnlyLights.Contains(l)
+                || !circuit.practicalLights.Contains(l))) throw new InvalidOperationException("Night lamp wiring missing");
+            Debug.Log($"[Outposts] Verified {Kits.Count()} Blender kits, {Layout.Length} placements, " +
+                "night circuit, review cameras, prefab links, LODs, surfaces, collision and gameplay clearance.");
         }
 
         public static void RunBatch()
@@ -205,7 +258,8 @@ namespace AthenHill.Editor
                     switch (step)
                     {
                         case "prefabs": foreach (var kit in Kits) MakePrefab(kit); break;
-                        case "install": Install(); break;
+                        case "install": Install(false); break;
+                        case "extend": Install(true); break;
                         case "verify":
                             EditorSceneManager.OpenScene(Scene);
                             Check(GameObject.Find("Outer Berms/" + Root)?.transform);
