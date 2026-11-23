@@ -21,6 +21,10 @@ namespace AthenHill
   public float SpeedScale {get;set;}=1;
   /// Carried load (Expedition, 22 Nov 2026). Separate from SpeedScale, which below 1 also forbids sprinting.
   public float LoadScale {get;set;}=1;
+  /// Survival (23 Nov 2026): an empty water meter stops sprinting (PlayerSurvival).
+  public bool SprintBlocked {get;set;}
+  /// The colonist is sprinting this step (run held, nothing forbidding it, moving).
+  public bool Sprinting {get;private set;}
   public bool FaceView {get;set;}
   /// Showcase camera (19 Nov 2026): while a conversation holds a value here, the colonist turns to this yaw (eased over
   /// about 0.3 s, or at once when TalkYawSnap is set for Reduced Motion) and keeps facing it; null releases it.
@@ -69,7 +73,8 @@ namespace AthenHill
    bool dodging=dodge.Active(Time.time);
    JumpStarted=jump&&!Blocked&&!dodging&&wasGrounded&&vertical<=0;
    if(JumpStarted)vertical=Mathf.Sqrt(2*gravity*jumpHeight);
-   Vector3 horizontal=dodging?dodge.Direction*CombatVerbs.DodgeSpeed:direction*(input.Run&&SpeedScale>=1?runSpeed:walkSpeed*SpeedScale)*LoadScale;
+   bool run=input.Run&&SpeedScale>=1&&!SprintBlocked;Sprinting=run&&!Blocked&&direction.sqrMagnitude>.01f;
+   Vector3 horizontal=dodging?dodge.Direction*CombatVerbs.DodgeSpeed:direction*(run?runSpeed:walkSpeed*SpeedScale)*LoadScale;
    var collisions=body.Move((horizontal+Vector3.up*vertical)*dt);
    if((collisions&CollisionFlags.Above)!=0&&vertical>0)vertical=0;
    Grounded=body.isGrounded;
@@ -82,7 +87,7 @@ namespace AthenHill
    if(TalkYaw.HasValue){var talk=Quaternion.Euler(0,TalkYaw.Value,0);visual.rotation=TalkYawSnap?talk:Quaternion.Slerp(visual.rotation,talk,1-Mathf.Exp(-talkTurnRate*dt));}
    else if(FaceView)visual.rotation=Quaternion.Slerp(visual.rotation,Quaternion.Euler(0,FaceYaw,0),1-Mathf.Exp(-turnSpeed*1.6f*dt));
    else if(direction.sqrMagnitude>.001f)visual.rotation=Quaternion.Slerp(visual.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-turnSpeed*dt));
-   if(actor)actor.SetGroundMotion(Speed,input.Run&&SpeedScale>=1,Talking,Grounded,vertical,JumpStarted,dt);
+   if(actor)actor.SetGroundMotion(Speed,run,Talking,Grounded,vertical,JumpStarted,dt);
    renderPose.Record(transform.position,visual?visual.rotation:transform.rotation);
    ActorMotionTrace.Sample(this);
   }

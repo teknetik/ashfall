@@ -41,6 +41,7 @@ namespace AthenHill
   VisualElement lowVitality;GameSettings settings;float lastTick=-99;
   VisualElement root,hud,vitalBar,nanoBar,crosshair,hitMarker,flash,aimHint,verbsHint,ammoHint,exposedBadge;
   Label vitalValue,nanoValue,guidance,verbsLabel,ammoLabel,exposedLabel;
+  VisualElement survivalRow,foodBar,waterBar,foodLabel,waterLabel;
   // Experience row (23 Nov 2026): LV n, the bar toward the next level, x / 100; a LEVEL UP badge while points wait.
   VisualElement identity,xpRow,xpBar;Label xpLevel,xpValue,levelBadge;
   int shownLevel=-1,shownXp=-1,shownPerLevel=-1;bool shownBadge;float levelFlashUntil=-99;
@@ -82,6 +83,7 @@ namespace AthenHill
    foreach(var bar in new[]{vitalBar,nanoBar})if(bar!=null)bar.style.flexGrow=0;
    identity=root.Q("identity");xpRow=root.Q("xp-row");xpBar=root.Q("xp-bar");xpLevel=root.Q<Label>("xp-level");xpValue=root.Q<Label>("xp-value");levelBadge=root.Q<Label>("level-up-badge");
    if(xpBar!=null)xpBar.style.flexGrow=0;
+   survivalRow=root.Q("survival-row");foodBar=root.Q("food-bar");waterBar=root.Q("water-bar");foodLabel=root.Q("food-label");waterLabel=root.Q("water-label");
    crosshair=Element("crosshair",hud);
    foreach(var part in new[]{"up","down","left","right"})Element("crosshair-tick "+part,crosshair);
    Element("crosshair-dot",crosshair);
@@ -146,6 +148,20 @@ namespace AthenHill
    if(compassTrack!=null){trackedMarker=Element("compass-tracked diamond",compassTrack);trackedMarker.name="compass-tracked";trackedMarker.usageHints=UsageHints.DynamicTransform;Show(trackedMarker,false);}
    combat.StatsChanged+=()=>nextTierCheck=0;
   }
+  /// Food and water (23 Nov 2026): bar widths and Low/Empty tints; the row hides when survival is off.
+  void UpdateSurvival()
+  {
+   if(survivalRow==null)return;
+   var s=session?session.Survival:null;bool on=s&&s.Enabled;
+   Show(survivalRow,on);if(!on)return;
+   var m=s.Model;
+   Meter(foodBar,foodLabel,m.Food,m.FoodLevel);Meter(waterBar,waterLabel,m.Water,m.WaterLevel);
+  }
+  static void Meter(VisualElement bar,VisualElement label,float value,SurvivalLevel level)
+  {
+   if(bar!=null){bar.style.width=Length.Percent(value);bar.EnableInClassList("low",level==SurvivalLevel.Low);bar.EnableInClassList("empty",level==SurvivalLevel.Empty);}
+   if(label!=null){label.EnableInClassList("low",level==SurvivalLevel.Low);label.EnableInClassList("empty",level==SurvivalLevel.Empty);}
+  }
   static VisualElement Element(string classes,VisualElement parent)
   {
    var e=new VisualElement{pickingMode=PickingMode.Ignore};
@@ -162,6 +178,7 @@ namespace AthenHill
    if(nanoBar!=null)nanoBar.EnableInClassList("overclocked",combat.Overclocked);
    if(nanoValue!=null)nanoValue.text=$"{Mathf.FloorToInt(combat.Nano)} / {Mathf.RoundToInt(combat.Stats.nanoMax)}";
    UpdateExperience();
+   UpdateSurvival();
    bool play=session.State==CityState.Play;
    Show(crosshair,play&&combat.Armed);crosshair.EnableInClassList("aiming",combat.Aiming);
    UpdateHitFeedback(play);

@@ -119,7 +119,8 @@ namespace AthenHill
     unlockedTerminals=Session.CaptureUnlockedTerminals(),
     lastTerminalId=Session.LastTerminalId,
     expedition=Session.Expedition?Session.Expedition.Capture():null,
-    lockedItems=Session.Locks.Capture()
+    lockedItems=Session.Locks.Capture(),
+    survival=Session.Survival?Session.Survival.Model.Capture():null
    };
   }
   public bool SaveNow(string reason)
@@ -168,6 +169,8 @@ namespace AthenHill
     if(Session.Expedition)Session.Expedition.Restore(data.expedition);
     // 23 Nov 2026: item locks (null in older saves = nothing locked)
     skipped.AddRange(Session.Locks.Restore(data.lockedItems,known.Contains).Select(id=>"lock on "+id));
+    // 23 Nov 2026: food and water (null in older saves = the start values)
+    if(Session.Survival)Session.Survival.Restore(data.survival);
    }
    finally{applying=false;dirty=false;}
    return skipped;

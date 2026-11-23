@@ -22,7 +22,9 @@ namespace AthenHill
   public QuestJournal Journal {get;private set;}
   /// The world map's state (19 Nov 2026); added here like the journal when the scene has none.
   public WorldMap Map {get;private set;}
-  void Awake(){Settings=GetComponent<GameSettings>();if(!Settings)Settings=gameObject.AddComponent<GameSettings>();Journal=GetComponent<QuestJournal>();if(!Journal)Journal=gameObject.AddComponent<QuestJournal>();Map=GetComponent<WorldMap>();if(!Map)Map=gameObject.AddComponent<WorldMap>();reducedMotion=Settings.ReadReducedMotion(reducedMotion);RadioLine.timing=radioTiming??new RadioQueue.Timing();}
+  /// Food and water (23 Nov 2026); added here like the journal when the scene has none.
+  public PlayerSurvival Survival {get;private set;}
+  void Awake(){Settings=GetComponent<GameSettings>();if(!Settings)Settings=gameObject.AddComponent<GameSettings>();Journal=GetComponent<QuestJournal>();if(!Journal)Journal=gameObject.AddComponent<QuestJournal>();Map=GetComponent<WorldMap>();if(!Map)Map=gameObject.AddComponent<WorldMap>();Survival=GetComponent<PlayerSurvival>();if(!Survival)Survival=gameObject.AddComponent<PlayerSurvival>();reducedMotion=Settings.ReadReducedMotion(reducedMotion);RadioLine.timing=radioTiming??new RadioQueue.Timing();}
   /// Trips outside Ward (burn zones, 22 Nov 2026), or null in a scene without them.
   public Expedition Expedition
   {
@@ -216,6 +218,7 @@ namespace AthenHill
    bool ok=stocked&&Shop.Trade(id,buy,out message,Vendor);
    if(!stocked)message=spec==null?"That item is not available.":MerchantStock.IsMagazine(spec)?$"{spec.name} is on the magazine shelf.":buy?$"{Vendor} does not stock {spec.name}.":$"{Vendor} does not buy {spec.name}.";
    if(ok&&buy&&id=="water_flask")boughtFlask=true;
+   if(ok&&buy)message+=PlaceProvisionOnHotbar(id);
    if(ok&&!buy&&id=="scrap_coil")soldScrap=true;
    Notify(message,Vendor);SoundRequested?.Invoke(ok?CitySoundCue.Trade:CitySoundCue.Unavailable);
    if(ok)Traded?.Invoke();
@@ -281,7 +284,7 @@ namespace AthenHill
    var combat=player?player.GetComponent<PlayerCombat>():null;
    string message;bool ok=false;
    if(spec==null||item==null)message="That item cannot be used.";
-   else if(Shop.Quantity(id)<1)message=$"No {item.name} carried."+(item.HasTag("field_supply")?" Field Supply stocks them.":"");
+   else if(Shop.Quantity(id)<1)message=$"No {item.name} carried."+(item.HasTag("field_supply")?" Field Supply stocks them.":item.HasTag("provisions")?" Nadje sells them at the caravan market by the West Gate.":"");
    else if(Time.time<consumableReady)message="Still steadying from the last one.";
    else
    {
@@ -296,8 +299,13 @@ namespace AthenHill
     }
     bool heals=spec.restoreHealth>0&&health&&health.Alive&&missing>.5f;
     bool charges=(spec.restoreNano>0||spec.overclockSeconds>0)&&combat&&combat.hasPistol;
-    if(!heals&&!charges&&refusal!=null)message=refusal;
-    else if(!heals&&!charges)message=spec.restoreHealth>0?"You are not hurt.":combat&&!combat.hasPistol?"You have no nano weapon to charge.":$"{item.name} would do nothing now.";
+    // Survival (23 Nov 2026): food and water fill their meters; refused only when every meter it fills is full.
+    var survival=Survival&&Survival.Enabled?Survival.Model:null;
+    bool feeds=survival!=null&&spec.restoreFood>0&&!survival.FoodFull;
+    bool waters=survival!=null&&spec.restoreWater>0&&!survival.WaterFull;
+    bool any=heals||charges||feeds||waters;
+    if(!any&&refusal!=null)message=refusal;
+    else if(!any)message=spec.restoreHealth>0?"You are not hurt.":spec.restoreWater>0&&spec.restoreFood<=0?"You are not thirsty.":spec.restoreFood>0?"You are not hungry.":combat&&!combat.hasPistol?"You have no nano weapon to charge.":$"{item.name} would do nothing now.";
     else if(!Shop.TryApply(new[]{new KeyValuePair<string,int>(id,-1)},0,out _))message="That item cannot be used.";
     else
     {
@@ -308,6 +316,8 @@ namespace AthenHill
       if(trip)trip.CountTreatment();
       parts.Add($"+{Mathf.RoundToInt(health.Current-before)} health");
      }
+     if(feeds)parts.Add($"+{Mathf.RoundToInt(survival.Eat(spec.restoreFood))} food");
+     if(waters)parts.Add($"+{Mathf.RoundToInt(survival.Drink(spec.restoreWater))} water");
      if(charges)
      {
       float before=combat.Nano;combat.Recharge(spec.restoreNano,spec.overclockSeconds,spec.overclockRegen);
@@ -410,6 +420,8 @@ namespace AthenHill
   {
    if(State!=CityState.Rest)return;
    var at=ActiveHome;var clock=FindAnyObjectByType<CityTimeOfDay>();
+   // Survival (23 Nov 2026): the hours slept cost food and water.
+   if(hour>=0&&clock&&Survival)Survival.Sleep(Mathf.Repeat(hour-clock.Hour,24));
    if(hour>=0&&clock)clock.SetHour(hour);
    var combat=player?player.GetComponent<PlayerCombat>():null;
    if(combat){combat.Health.Restore();combat.Recharge(combat.Stats.nanoMax,0,0);}
@@ -569,6 +581,16 @@ namespace AthenHill
    if(id!=null){UseItem(id);return;}
    Notify($"Hotbar {HotbarModel.Key(slot)} is empty. In your field pack (Tab), drag a medkit or nano recharge onto the hotbar strip, or select one and press {HotbarModel.Key(slot)}.","Field Pack");
    SoundRequested?.Invoke(CitySoundCue.Unavailable);
+  }
+  /// Food or water bought while it is on no hotbar slot goes onto the first free item slot (3–0), so it can be eaten or
+  /// drunk straight away. Returns the words to add to the purchase notice ("" when nothing moved).
+  string PlaceProvisionOnHotbar(string id)
+  {
+   var c=catalog?catalog.Consumable(id):null;
+   if(c==null||c.restoreFood<=0&&c.restoreWater<=0||Quickbar==null||Quickbar.SlotOf(id)>0)return "";
+   for(int slot=HotbarModel.FirstItemSlot;slot<=HotbarModel.Slots;slot++)
+    if(Quickbar.Item(slot)==null&&Quickbar.Assign(slot,id,out _))return $" On hotbar {HotbarModel.Key(slot)}.";
+   return "";
   }
   /// Assigns a pack item to a hotbar slot (the field pack's strip); the refusal is a notice.
   public bool AssignHotbar(int slot,string itemId)

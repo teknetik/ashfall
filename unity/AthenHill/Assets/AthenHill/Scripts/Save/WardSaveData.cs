@@ -47,6 +47,9 @@ namespace AthenHill
   /// Item locks (23 Nov 2026, additive, still version 4): item ids the player locked (ItemLocks). Older saves omit it and
   /// load with nothing locked; an older v4 build ignores the field.
   public string[] lockedItems;
+  /// Food and water (23 Nov 2026, additive, still version 4). Older saves omit it and load at the start values; an
+  /// older v4 build ignores the field.
+  public SurvivalState survival;
  }
  /// Reads and writes save files. Nothing here throws on bad input: unreadable files produce an error message.
  public static class WardSaveFile

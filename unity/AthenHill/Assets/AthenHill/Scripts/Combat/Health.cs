@@ -29,9 +29,11 @@ namespace AthenHill
   public float RegenCeiling {get;set;}=1;
   /// Menus keep time running: outside Ward they must not also heal (Expedition).
   public bool RegenPaused {get;set;}
+  /// Survival (23 Nov 2026): hunger and thirst slow (0.5) or stop (0) passive regeneration. 1 = unchanged.
+  public float RegenScale {get;set;}=1;
   /// A droid already put down in a saved run: down, with no death, loot or experience a second time.
   public void SetDead(){Current=0;}
-  void Update(){if(RegenPaused)return;float top=max*Mathf.Clamp01(RegenCeiling);if(Alive&&regenPerSecond>0&&Current<top&&Time.time-LastDamageTime>regenDelay)Current=Mathf.Min(top,Current+regenPerSecond*Time.deltaTime);}
+  void Update(){if(RegenPaused)return;float top=max*Mathf.Clamp01(RegenCeiling);if(Alive&&regenPerSecond>0&&Current<top&&Time.time-LastDamageTime>regenDelay)Current=Mathf.Min(top,Current+regenPerSecond*Mathf.Clamp01(RegenScale)*Time.deltaTime);}
   /// What the last hit actually removed after armour and any weak-point multiplier (the HUD and QA read it).
   public float LastDamageDealt {get;private set;}
   public bool Damage(float amount,Vector3 point)=>Damage(amount,point,1);
@@ -48,6 +50,15 @@ namespace AthenHill
    Damaged?.Invoke(amount,point);
    if(Current<=0)Died?.Invoke();
    return true;
+  }
+  /// Slow wear (hunger, thirst): lowers health without a hit (no damage event, no hurt feedback, no regen delay) and
+  /// never below floor, so it cannot kill.
+  public void Drain(float amount,float floor)
+  {
+   if(!Alive||!(amount>0))return;
+   float bottom=Mathf.Max(1,floor);
+   if(Current<=bottom)return;
+   Current=Mathf.Max(bottom,Current-amount);
   }
   public void Heal(float amount){if(Alive&&amount>0)Current=Mathf.Min(max,Current+amount);}
   public void SetMaximum(float value)

@@ -26,6 +26,12 @@ MonoBehaviour:
     text: 'Pots from the south kilns, dried fruit from the date wells, cloth that''s crossed more desert than you have. Ward buys water and fabricator work; we bring everything else. The Tubes never reached the places we come from.'
     voice: {fileID: 8300000, guid: af4f02ac9f2d49a8aa0d2777b2110c7d, type: 3}
     choices:
+    - id: provisions
+      label: 'What have you got to eat and drink?'
+      next: 
+      action: shop
+      requires: 
+      setFlag: 
     - id: trade
       label: 'Where do the caravans come from?'
       next: routes
@@ -43,6 +49,12 @@ MonoBehaviour:
     text: 'Outposts too small for the Tube network. Wells, mines, a kiln town or two. A caravan is a moving market, and a moving market is a lifeline. My grandmother walked the same roads.'
     voice: {fileID: 8300000, guid: 56eeb24a08cf49edb63c1e5feb8fb7f1, type: 3}
     choices:
+    - id: provisions
+      label: 'What have you got to eat and drink?'
+      next: 
+      action: shop
+      requires: 
+      setFlag: 
     - id: close
       label: 'Take care.'
       next: 
@@ -65,6 +77,12 @@ MonoBehaviour:
     text: 'Linn''s on the hill, by the big tree. Don''t let the seal crack; Karaveen take their wax seriously.'
     voice: {fileID: 8300000, guid: 1a7e27aab5d74f54a66fc600d88eb88c, type: 3}
     choices:
+    - id: provisions
+      label: 'What have you got to eat and drink?'
+      next: 
+      action: shop
+      requires: 
+      setFlag: 
     - id: close
       label: 'Take care.'
       next: 
@@ -72,11 +90,12 @@ MonoBehaviour:
       requires: 
       setFlag: 
   shop:
-    title: 
-    subtitle: 
-    supplies: 0
+    title: Caravan market
+    subtitle: "Nadje \xB7 Food and water"
+    supplies: 1
     parts: 0
     salvage: 0
-    stockTags: []
+    stockTags:
+    - provisions
     excludeTags: []
     magazines: 0
