@@ -72,6 +72,8 @@ async def main():
             cameras.update({"cam_bo_survey_office":"berms_waystation",
                             "cam_bo_chart_wall":"berms_waystation", "cam_bo_core_archive":"berms_derrick",
                             "cam_bo_northgate_tram":"berms_first_contact", "cam_bo_wash_screen":"berms_scrapyard"})
+        if os.environ.get("ATHEN_WASH_CROSSING")=="1":
+            cameras["cam_bo_wash_crossing"]="berms_waystation"
         results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)
@@ -137,6 +139,25 @@ async def main():
                     await cmd("cameraYaw",yaw=18)
                     await asyncio.sleep(.6)
                     await run.capture("chart-first-person")
+        if os.environ.get("ATHEN_STATIONARY_AB")=="1":
+            results["stationaryComparisons"]=[]
+            for hour in [13,20.5]:
+                await cmd("timeSet",hour=hour)
+                await cmd("timePause",paused=True)
+                for camera,landmark in [("cam_westgate_post","checkpoint_road"),
+                                        ("cam_bx_waystation","berms_waystation"),
+                                        ("cam_bx_west_outpost","berms_west_outpost")]:
+                    await cmd("goto",landmark=landmark)
+                    await cmd("view",camera=camera)
+                    for enabled in [False,True,False,True]:
+                        await cmd("setActive",prefix="Outpost extensions",active=enabled)
+                        assert run.read("set-active.json")["changed"]==1
+                        await asyncio.sleep(.9)
+                        await cmd("profileStart")
+                        await asyncio.sleep(3.25)
+                        await cmd("profileStop")
+                        results["stationaryComparisons"].append(dict(camera=camera,hour=hour,
+                            enabled=enabled,**summarize(run.read("profile.json"))))
         await cmd("memorySnapshot")
         results["memory"]=run.read("memory.json")
         results["passed"]=True

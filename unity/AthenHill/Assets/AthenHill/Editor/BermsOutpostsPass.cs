@@ -77,6 +77,13 @@ namespace AthenHill.Editor
             ("RotaryScreen", "Wash rotary screen", -285f, -126.5f, -24f),
             ("WashLaunder", "Wash classifier launder", -279.98f, -124.27f, 156f),
             ("FieldLamp", "Fans repair light", -499.2f, -33.75f, 81f),
+            ("WashCulvert", "North wash broken culvert", -285.4f, 43f, 80f),
+            ("FloodWrack", "North wash high water line", -279.6f, 39.5f, 68f),
+            ("ScourGravel", "North wash outlet gravel", -281.3f, 42.7f, 8f),
+            ("Saltbush", "North wash bank saltbush", -289.8f, 45.7f, 13f),
+            ("FloodWrack", "South wash high water line", -347.4f, -97.5f, 67f),
+            ("ScourGravel", "South wash coarse bar", -326.8f, -97.5f, 20f),
+            ("Saltbush", "Western wash bank saltbush", -369.8f, 53.6f, 34f),
         };
 
         static IEnumerable<string> Kits => Layout.Select(row => row.kit).Distinct();
@@ -233,6 +240,7 @@ namespace AthenHill.Editor
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
             CameraAt("northgate_tram", -133.6f, 66.5f, "Northgate tipping wagon", 1.16f);
             CameraAt("wash_screen", -279.4f, -117.0f, "Wash rotary screen", 1.57f);
+            CameraAt("wash_crossing", -276.7f, 46.2f, "North wash broken culvert", 1.28f);
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
             var lights = root.GetComponentsInChildren<Light>();
             circuit.practicalLights = circuit.practicalLights.Concat(lights).Distinct().ToArray();
@@ -245,7 +253,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 23)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 24)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
