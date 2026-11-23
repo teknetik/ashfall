@@ -132,7 +132,7 @@ def text(step, a):
         if m == 'inspect': return f'Pick up {part} and turn it with the wheel to look it over'
         to = place(a.get('target'))
         if to is None: return (with_tool + f'drag {part} off and away').capitalize() if not tool else with_tool + f'drag {part} off and away'
-        s = f'drag {part} to {to} and let go (the wheel turns it to fit)'
+        s = f'drag {part} to {to} and let go'
         return (with_tool + s) if tool else s[0].upper() + s[1:]
     if v == 'Turn':
         if m == 'stop': return f'Hold left on {part} and circle the mouse until it is snug, then let go'

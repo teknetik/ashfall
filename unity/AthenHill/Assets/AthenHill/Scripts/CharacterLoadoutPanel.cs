@@ -27,7 +27,7 @@ namespace AthenHill
   Vector2 origin,lastPointer;
   bool dragging;
   VisualElement source,dropHover;
-  Label ghost;
+  VisualElement ghost;
   // The body map of the IMPLANTS / ARMOUR page (rebuilt with the page); laid out by ArrangeAnatomy.
   VisualElement anatomyLayout,anatomyMap,anatomyLeaders;
   Image anatomyImage;
@@ -506,6 +506,8 @@ namespace AthenHill
   void Result(bool ok,string reason,string success)
   {
    message.text=ok?success:HumanReason(reason);message.EnableInClassList("rejected",!ok);signature=null;changed();
+   // a refusal is easy to miss in the small result line: say it as a notice too (23 Nov 2026, second round)
+   if(!ok&&session)session.Notify(message.text,"Field Pack");
   }
   string HumanReason(string reason)
   {
@@ -535,7 +537,11 @@ namespace AthenHill
    Result(ok,reason,"Equipment updated.");
   }
   sealed class Target{public string slot,socket,weapon;}
-  public void BindInventory(Button tile,string item)=>BindDrag(tile,item,null,null,null);
+  public void BindInventory(Button tile,string item)
+  {
+   BindDrag(tile,item,null,null,null);
+   tile.RegisterCallback<ClickEvent>(e=>{if(e.button==0&&e.clickCount==2&&Character?.Equipment(item)!=null)QuickEquip(item);});
+  }
   void BindDrag(VisualElement element,string item,string slot,string socket,string weapon)
   {
    element.RegisterCallback<PointerDownEvent>(e=>
@@ -586,10 +592,17 @@ namespace AthenHill
    if(!dragging)
    {
     dragging=true;source.CapturePointer(pointer);RemoveGhosts();
-    ghost=new Label(ItemName(dragItem)){name="equipment-drag-ghost",pickingMode=PickingMode.Ignore};ghost.AddToClassList("equipment-drag-ghost");root.Add(ghost);
+    // the item's icon follows the pointer, its name under it (23 Nov 2026, second round: "I would expect the icon follows
+    // the cursor when I drag it")
+    ghost=new VisualElement{name="equipment-drag-ghost",pickingMode=PickingMode.Ignore};ghost.AddToClassList("equipment-drag-ghost");
+    var art=new VisualElement{name="equipment-drag-ghost-icon",pickingMode=PickingMode.Ignore};art.AddToClassList("equipment-drag-ghost-icon");
+    var iconClass=session.Shop?.Spec(dragItem)?.icon;art.AddToClassList(string.IsNullOrEmpty(iconClass)?"pack-icon":iconClass);ghost.Add(art);
+    var caption=new Label(ItemName(dragItem)){pickingMode=PickingMode.Ignore};caption.AddToClassList("equipment-drag-ghost-name");ghost.Add(caption);
+    root.Add(ghost);
     source.AddToClassList("drag-source");
+    if(dragSlot==null&&dragSocket==null&&dragBar==0)ShowWhereItGoes(dragItem);
    }
-   var p=root.WorldToLocal(position);ghost.style.left=p.x+14;ghost.style.top=p.y+14;
+   var p=root.WorldToLocal(position);ghost.style.left=p.x-36;ghost.style.top=p.y-36;
    // Strip cells light up under a dragged item or cell.
    VisualElement over=null;
    for(var v=root.panel?.Pick(position);v!=null;v=v.parent)if(v.userData is HotbarDrop){over=v;break;}
@@ -627,6 +640,36 @@ namespace AthenHill
    }
    else Result(false,"Drop onto an equipment slot, a compatible socket, or the pack.",null);
   }
+  /// The page that holds an item's equipment slot (IMPLANTS for an implant, ARMOUR for armour), or null.
+  string SectionFor(string item)
+  {
+   var def=Character?.Equipment(item);var slotId=def?.slots?.FirstOrDefault();if(slotId==null)return null;
+   return Character.Data.slots.FirstOrDefault(x=>x.id==slotId)?.section;
+  }
+  /// While an item is dragged out of the pack: its page is shown and the slots it fits light up (23 Nov 2026: "I can't
+  /// equip the Neural Targeting implant": HEAD was only a target on the IMPLANTS page, and the panel opens on SECONDARY).
+  void ShowWhereItGoes(string item)
+  {
+   var def=Character?.Equipment(item);if(def==null)return;
+   string page=SectionFor(item);
+   if(page!=null&&page!=section){section=page;selectedSlot=null;selectedSocket=null;selectedWeapon=null;selectedModification=-1;signature=null;changed();}
+   root.schedule.Execute(()=>
+   {
+    if(!dragging||dragItem!=item)return;
+    foreach(var v in root.Query<VisualElement>().Where(v=>v.userData is Target).ToList())
+     v.EnableInClassList("drop-valid",v.userData is Target t&&t.slot!=null&&def.slots.Contains(t.slot));
+   });
+  }
+  /// Double-click on a carried item: equipment goes into the slot it fits (an empty one first), on its own page.
+  public void QuickEquip(string item)
+  {
+   var def=Character?.Equipment(item);
+   if(def==null||def.slots==null||def.slots.Length==0){if(Character?.Modification(item)!=null||Craft?.Loadout.Modifier(item)!=null)Result(false,"Select the slot or socket it fits, then Equip selected.",null);return;}
+   string slot=def.slots.FirstOrDefault(x=>Character.Equipped(x)==null)??def.slots[0];
+   string page=SectionFor(item);if(page!=null&&page!=section){section=page;selectedSocket=null;selectedWeapon=null;selectedModification=-1;signature=null;}
+   selectedSlot=slot;
+   Place(item,null,null,null,slot,null,null);
+  }
   /// Ends any drag and removes its floating label. Called on drop, Escape, a new press, a page change and on closing.
   public void CancelDrag()
   {
@@ -634,6 +677,7 @@ namespace AthenHill
    ghost=null;pointer=-1;dragging=false;source=null;dragItem=dragSlot=dragSocket=dragWeapon=null;dragBar=0;releasedTicks=0;
    if(id>=0&&held!=null&&held.HasPointerCapture(id))held.ReleasePointer(id);
    held?.RemoveFromClassList("drag-source");
+   if(root!=null)foreach(var v in root.Query(className:"drop-valid").ToList())v.RemoveFromClassList("drop-valid");
    dropHover?.RemoveFromClassList("drop-target");dropHover=null;
    RemoveGhosts();
   }

@@ -55,6 +55,18 @@ namespace AthenHill.Tests
             Assert.That(scale.place, Is.EqualTo("fixtures.partsmat/seat_pistol_scale_l"));
         }
 
+        // ---- 23 Nov: "Upgrade tutorial broke. really need to work on object snapping to the vice" (stuck at s1.clamp:set)
+        [TestCase(0f, 0f), TestCase(.04f, 0f), TestCase(-.04f, 0f), TestCase(0f, .035f), TestCase(.03f, -.03f)]
+        public void TheFrameDropsIntoTheViseFromAnywhereOverIt(float dx, float dz)
+        {
+            Reach("s1.clamp:set");
+            var frame = bench.Part("pistol.frame");
+            var work = bench.Marker("fixtures.vise/seat_work").transform.position;
+            CarryTo(Shot("vise"), frame, work + bench.surface.right * dx + bench.surface.forward * dz, 90);
+            for (int i = 0; i < 30; i++) Step(Shot("vise"), Aim(Shot("vise"), work));
+            Assert.That(frame.place, Is.EqualTo("fixtures.vise/seat_work"), $"{dx}, {dz} from the vise's work mark");
+        }
+
         [Test] public void LettingGoWhileItPullsInDoesNotDropIt()
         {
             Reach("s0.cell:cell");

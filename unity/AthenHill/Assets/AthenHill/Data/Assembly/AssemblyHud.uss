@@ -34,8 +34,25 @@
 
 /* the action line (21 Nov): what to do now, under the stage line and kept LEFT of Brann's caption band (x 580 on): at most
    540 px wide, it wraps to a second line instead of running under the caption (they collided at 700 px wide) */
-.assembly-action { position: absolute; left: 28px; top: 70px; max-width: 540px; white-space: normal; font-size: 21px; color: #f2ead6; padding: 6px 14px;
+.assembly-guide { position: absolute; left: 28px; top: 70px; width: 540px; align-items: flex-start; }
+.assembly-action { max-width: 540px; white-space: normal; font-size: 21px; color: #f2ead6; padding: 6px 14px;
     background-color: rgba(14, 13, 11, 0.62); border-left-width: 3px; border-left-color: #c98a3e; -unity-font-style: bold; }
+
+/* the live cue and gauge (23 Nov 2026, Carl: "more on screen guidance"): what is happening now, bottom middle in the band
+   kept clear of the work (y 1000 on at 1080p), between the way out and the pack-it-in control. */
+.assembly-cue-box { position: absolute; left: 52.1%; width: 30.2%; bottom: 14px; height: 62px; align-items: flex-start; justify-content: flex-end; }
+/*
+   Green when it is right, amber when it needs a correction, red when it is wrong. AssemblySightCheck holds the rectangle. */
+.assembly-cue { max-width: 580px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px; color: #e8e0cc; padding: 4px 14px;
+    background-color: rgba(14, 13, 11, 0.72); border-left-width: 3px; border-left-color: #8a8170; -unity-font-style: bold; }
+.assembly-cue--good { border-left-color: #4fc488; color: #c4f2d4; }
+.assembly-cue--warn { border-left-color: #e0a04a; color: #ffdca6; }
+.assembly-cue--wrong { border-left-color: #e5523f; color: #ffc0b4; background-color: rgba(64, 14, 9, 0.82); }
+.assembly-gauge { margin-top: 5px; width: 320px; height: 14px; background-color: rgba(14, 13, 11, 0.78); border-width: 1px; border-color: rgba(164, 138, 98, 0.7); }
+.assembly-gauge-band { position: absolute; top: 0; bottom: 0; background-color: rgba(79, 196, 136, 0.42); border-left-width: 1px; border-right-width: 1px; border-color: #4fc488; }
+.assembly-gauge-fill { position: absolute; left: 0; top: 3px; bottom: 3px; width: 0; background-color: #e8e0cc; }
+.assembly-gauge--in .assembly-gauge-fill { background-color: #6fe0a0; }
+.assembly-gauge--over .assembly-gauge-fill { background-color: #e5523f; }
 
 /* the bit button and the ring round a small target (22 Nov): bottom middle, between the way out and the pack-it-in control */
 .assembly-bit { position: absolute; left: 50%; translate: -50% 0; bottom: 78px; align-items: center; padding: 8px 22px;

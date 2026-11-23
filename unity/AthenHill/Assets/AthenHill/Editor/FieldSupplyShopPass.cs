@@ -149,6 +149,8 @@ namespace AthenHill.Editor
             var mats = WardShopsPass.BuildMaterials(false);
             foreach (var kv in SalvageShopPass.Materials()) mats[kv.Key] = kv.Value;
             foreach (var kv in Materials()) mats[kv.Key] = kv.Value;
+            // 23 Nov 2026 props overhaul (art/field_supply_20261005/props_20261123): FSP_* on the fittings, stock and labels
+            foreach (var kv in FieldSupplyPropsPass20261123.Materials()) mats[kv.Key] = kv.Value;
             mats["FS_CaseGlass"] = mats["WS_ClearGlass"];
             var rec = Record();
             if (rec["interior"] == null) throw new Exception("field_supply.json has no interior record: re-run the Field Supply authoring");

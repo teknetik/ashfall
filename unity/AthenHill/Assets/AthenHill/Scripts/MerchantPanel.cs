@@ -51,6 +51,7 @@ namespace AthenHill
   public bool Shelf=>shelf;
   public MerchantPanel(VisualElement hud,GameSession session,CraftingSession crafting)
   {
+   ItemFacts.Use(session,crafting);
    this.session=session;this.crafting=crafting;root=hud.Q("shop-panel");root.Clear();root.AddToClassList("merchant");
    var toolbar=Element(root,"merchant-toolbar","merchant-toolbar");
    buyTab=Button(toolbar,"merchant-tab-buy","BUY",()=>SetMode(false),"merchant-tab");
@@ -162,28 +163,22 @@ namespace AthenHill
    description.text=item.description;facts.Clear();effects.Clear();
    Fact("Unit weight",$"{item.weightKg:0.##} kg");Fact("Carried",quantity.ToString());Fact("Stack limit",item.maxStack>0?item.maxStack.ToString():"No item limit");
    Fact("Buy price",MerchantStock.CanBuy(item,profile)?$"{MerchantStock.Price(item,profile,false):N0} cr":"Not stocked");Fact("Sell value",MerchantStock.CanSell(item,profile)?$"{item.sellPrice:N0} cr":"Not purchased here");
-   var equipment=session.Character?.Equipment(item.id);var modification=session.Character?.Modification(item.id);
+   // slot, stats, what a pack carries and in what configuration, and requirements (unmet in red): the same table as the
+   // pack and the loot pop-up (23 Nov 2026, second round)
+   var rows=ItemFacts.For(item.id,item,session.Character,crafting?crafting.Model:null).Where(r=>r.section!=ItemFacts.Item).ToList();
+   if(rows.Count>0){var table=Element(effects,null,"item-facts");ItemFacts.Render(table,rows);}
+   var equipment=session.Character?.Equipment(item.id);
    if(equipment!=null)
-   {
-    Heading("EQUIPMENT");Effect("Fits "+string.Join(", ",equipment.slots.Select(s=>session.Character.Data.slots.FirstOrDefault(x=>x.id==s)?.label??s)));
-    foreach(var modifier in equipment.modifiers??Array.Empty<CharacterModifier>())Effect(Modifier(modifier));
-    if((equipment.requirements?.Length??0)>0){Heading("REQUIREMENTS");foreach(var r in equipment.requirements)Effect($"{session.Character.Data.Label(r.stat)} {r.minimum:0.#}  ·  You {session.Character.Stat(r.stat):0.#}");}
     foreach(var slot in equipment.slots??Array.Empty<string>())
     {
      string current=session.Character.Equipped(slot);if(current==null||current==item.id)continue;
-     var existing=session.Character.Equipment(current);Heading("COMPARE · "+(session.Shop.Spec(current)?.name??current));
-     foreach(var m in equipment.modifiers??Array.Empty<CharacterModifier>())
+     var existing=session.Character.Equipment(current);var stats=(equipment.modifiers??Array.Empty<CharacterModifier>()).Where(m=>m.stat!="storageCapacity"&&m.stat!="packSlots"&&m.stat!="carryCapacity").ToList();
+     if(stats.Count==0)break;
+     Heading("COMPARE · "+(session.Shop.Spec(current)?.name??current));
+     foreach(var m in stats)
      {var old=existing?.modifiers?.FirstOrDefault(x=>x.stat==m.stat);Effect($"{session.Character.Data.Label(m.stat)}: {m.flat:+0.##;-0.##;0} ({m.flat-(old?.flat??0):+0.##;-0.##;0}) · {m.percent*100:+0.#;-0.#;0}%");}
      break;
     }
-   }
-   if(modification!=null){Heading("MODIFICATION");foreach(var m in modification.modifiers??Array.Empty<CharacterModifier>())Effect(Modifier(m));}
-   var weapon=crafting?.Model?.FindWeapon(item.id);
-   if(weapon!=null)
-   {
-    Heading("BASE WEAPON STATS");var stats=weapon.stats;
-    Effect($"Damage  {stats.damage:0.#}     Range  {stats.range:0.#} m");Effect($"Rate  {(stats.fireInterval>0?60/stats.fireInterval:0):0} rounds/min     Recoil  {stats.recoil:0.#}");
-   }
    price.text=$"{(selling?"SELL VALUE":"PURCHASE")}   {cost:N0} cr";long after=(long)session.Shop.Credits+(selling?cost:-cost);balanceAfter.text=$"Balance after trade  {after:N0} cr";
    bool valid=session.Shop.CanApply(new[]{new KeyValuePair<string,int>(item.id,selling?-1:1)},selling?cost:-cost,out var failure);
    trade.text=selling?$"Sell one · {cost:N0} cr":$"Buy one · {cost:N0} cr";trade.SetEnabled(valid);

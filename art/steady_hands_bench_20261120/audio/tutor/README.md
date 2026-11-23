@@ -259,83 +259,83 @@ Silent on purpose:
 | `s0.pistol:lay` | Drag the pistol onto the black work mat and let go |
 | `s0.roll:untie` | Hold left on the tool roll strap and circle the mouse slowly to untie it |
 | `s0.roll:unroll` | Drag the tool roll flat onto the bench to unroll it |
-| `s0.salvage:servo` | Drag the servo to the tray and let go (the wheel turns it to fit) |
-| `s0.salvage:sheet_a` | Drag the alloy sheet to the tray and let go (the wheel turns it to fit) |
-| `s0.salvage:sheet_b` | Drag the second alloy sheet to the tray and let go (the wheel turns it to fit) |
-| `s0.salvage:vial` | Drag the nanite vial to the tray and let go (the wheel turns it to fit) |
-| `s0.salvage.r:vial` | Drag the nanite vial to the tray and let go (the wheel turns it to fit) |
+| `s0.salvage:servo` | Drag the servo to the tray and let go |
+| `s0.salvage:sheet_a` | Drag the alloy sheet to the tray and let go |
+| `s0.salvage:sheet_b` | Drag the second alloy sheet to the tray and let go |
+| `s0.salvage:vial` | Drag the nanite vial to the tray and let go |
+| `s0.salvage.r:vial` | Drag the nanite vial to the tray and let go |
 | `s0.card_before:pulses` | Hold the pistol on the card and click to fire |
 | `s0.shake_before:shake` | Optional: hold the pistol up and shake the mouse side to side to hear it rattle |
 | `s0.cell:latch` | Hold left on the cell latch and circle the mouse to open it |
 | `s0.cell:cell` | Drag the charge cell out onto the insulated pad |
-| `s1.clamp:set` | Drag the pistol to the vise jaws and let go (the wheel turns it to fit) |
+| `s1.clamp:set` | Drag the pistol to the vise jaws and let go |
 | `s1.clamp:snug` | Hold left on the vise handle and circle the mouse until the jaws are snug, then let go (not too tight) |
 | `s1.bind:snip_a` | With the wire cutters, click the lit wire twist |
 | `s1.bind:snip_b` | With the wire cutters, click the second lit wire twist |
 | `s1.tape:peel` | Hold left on the loose end of the tape and follow the lit line round the grip at a steady pace |
 | `s1.screw_a:turn` | With the screwdriver, hold left on the upper grip screw and circle the mouse slowly to undo it |
-| `s1.screw_a:dish` | Drag the upper grip screw to the magnetic dish and let go (the wheel turns it to fit) |
+| `s1.screw_a:dish` | Drag the upper grip screw to the magnetic dish and let go |
 | `s1.screw_b:oil` | With the oil dropper, click the lower screw head: one drop |
 | `s1.screw_b:tap` | With the screwdriver on the lower screw, hold left to lift and let go to tap it: two taps |
 | `s1.screw_b:turn` | With the screwdriver, hold left on the lower grip screw and circle the mouse slowly to undo it |
-| `s1.screw_b:dish` | Drag the lower grip screw to the magnetic dish and let go (the wheel turns it to fit) |
+| `s1.screw_b:dish` | Drag the lower grip screw to the magnetic dish and let go |
 | `s1.screw_b.r:pliers` | With the pliers, hold left on the lower grip screw and circle the mouse slowly to undo it |
-| `s1.scales:left` | Drag the left scale to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s1.scales:right` | Drag the right scale to its outline on the parts mat and let go (the wheel turns it to fit) |
+| `s1.scales:left` | Drag the left scale to its outline on the parts mat and let go |
+| `s1.scales:right` | Drag the right scale to its outline on the parts mat and let go |
 | `s1.lead:unplug` | Drag the trigger lead plug off and away |
-| `s1.pin:punch` | Drag the punch to the housing pin and let go (the wheel turns it to fit) |
+| `s1.pin:punch` | Drag the punch to the housing pin and let go |
 | `s1.pin:taps` | With the mallet, hold left to lift and let go to strike |
-| `s1.pin:pull` | With the pliers, drag the housing pin to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s1.pin.r:anvil` | Drag the housing pin to the vise jaws and let go (the wheel turns it to fit) |
+| `s1.pin:pull` | With the pliers, drag the housing pin to its outline on the parts mat and let go |
+| `s1.pin.r:anvil` | Drag the housing pin to the vise jaws and let go |
 | `s1.pin.r:straighten` | With the mallet, hold left to lift and let go to strike |
-| `s1.pin.r:back` | Drag the housing pin to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s1.housing:slide` | Drag the backstrap housing to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s1.housing:spring` | Drag the spring to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s1.housing.r:spring` | Drag the spring to its outline on the parts mat and let go (the wheel turns it to fit) |
+| `s1.pin.r:back` | Drag the housing pin to its outline on the parts mat and let go |
+| `s1.housing:slide` | Drag the backstrap housing to its outline on the parts mat and let go |
+| `s1.housing:spring` | Drag the spring to its outline on the parts mat and let go |
+| `s1.housing.r:spring` | Drag the spring to its outline on the parts mat and let go |
 | `s1.inspect:find` | Drag the vise round (or hold V and move the mouse) until the crack faces you, or click the crack |
 | `s2.swap:open` | Hold left on the vise handle and circle the mouse the other way to open the jaws |
-| `s2.swap:frame` | Drag the pistol to the cradle stand and let go (the wheel turns it to fit) |
-| `s2.swap:servo` | Drag the servo to the vise jaws and let go (the wheel turns it to fit) |
+| `s2.swap:frame` | Drag the pistol to the cradle stand and let go |
+| `s2.swap:servo` | Drag the servo to the vise jaws and let go |
 | `s2.swap:snug` | Hold left on the vise handle and circle the mouse until it is snug, then let go |
 | `s2.dust:lid` | With the wire brush, hold left and scrub over the dirty patch until it is clean |
 | `s2.dust:side` | With the wire brush, hold left and scrub over the dirty patch until it is clean |
 | `s2.screws:a_turn` | With the screwdriver, hold left on the case screw and circle the mouse slowly to undo it |
-| `s2.screws:a_dish` | Drag the case screw to the magnetic dish and let go (the wheel turns it to fit) |
+| `s2.screws:a_dish` | Drag the case screw to the magnetic dish and let go |
 | `s2.screws:b_turn` | With the screwdriver, hold left on the case screw and circle the mouse slowly to undo it |
-| `s2.screws:b_dish` | Drag the case screw to the magnetic dish and let go (the wheel turns it to fit) |
+| `s2.screws:b_dish` | Drag the case screw to the magnetic dish and let go |
 | `s2.screws:c_turn` | With the screwdriver, hold left on the case screw and circle the mouse slowly to undo it |
-| `s2.screws:c_dish` | Drag the case screw to the magnetic dish and let go (the wheel turns it to fit) |
+| `s2.screws:c_dish` | Drag the case screw to the magnetic dish and let go |
 | `s2.stripped:grip` | With the pliers on the chewed screw, hold left to squeeze; let go when they bite |
 | `s2.stripped:turn` | With the pliers, hold left on the chewed screw and circle the mouse slowly to undo it |
-| `s2.stripped:dish` | Drag the chewed screw to the magnetic dish and let go (the wheel turns it to fit) |
+| `s2.stripped:dish` | Drag the chewed screw to the magnetic dish and let go |
 | `s2.pry:clip_1` | With the pick, hold left on the first case clip; let go when it looks and sounds right |
 | `s2.pry:clip_2` | With the pick, hold left on the second case clip; let go when it looks and sounds right |
 | `s2.pry:clip_3` | With the pick, hold left on the third case clip; let go when it looks and sounds right |
-| `s2.pry:lid` | Drag the case lid to its outline on the parts mat and let go (the wheel turns it to fit) |
+| `s2.pry:lid` | Drag the case lid to its outline on the parts mat and let go |
 | `s2.leads:snip` | With the wire cutters, click each lit mark |
 | `s2.board:unplug` | Drag the board plug off and away |
-| `s2.board:lift` | Drag the burnt board to its outline on the parts mat and let go (the wheel turns it to fit) |
+| `s2.board:lift` | Drag the burnt board to its outline on the parts mat and let go |
 | `s2.board:snip` | With the wire cutters, click each lit mark |
-| `s2.board:bin` | Drag the burnt board to the scrap bin and let go (the wheel turns it to fit) |
+| `s2.board:bin` | Drag the burnt board to the scrap bin and let go |
 | `s2.circlip:spring` | With the pliers, hold left on the circlip; let go when it looks and sounds right |
-| `s2.circlip:set` | Drag the circlip to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s2.circlip.r:find` | Drag the circlip to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s2.gears:top` | Drag the top gear to the scrap bin and let go (the wheel turns it to fit) |
-| `s2.gears:mid` | Drag the middle gear to the scrap bin and let go (the wheel turns it to fit) |
-| `s2.gears:low` | Drag the bottom gear to the scrap bin and let go (the wheel turns it to fit) |
+| `s2.circlip:set` | Drag the circlip to its outline on the parts mat and let go |
+| `s2.circlip.r:find` | Drag the circlip to its outline on the parts mat and let go |
+| `s2.gears:top` | Drag the top gear to the scrap bin and let go |
+| `s2.gears:mid` | Drag the middle gear to the scrap bin and let go |
+| `s2.gears:low` | Drag the bottom gear to the scrap bin and let go |
 | `s2.trunnion:a_turn` | With the screwdriver, hold left on the trunnion screw and circle the mouse slowly to undo it |
-| `s2.trunnion:a_dish` | Drag the trunnion screw to the magnetic dish and let go (the wheel turns it to fit) |
+| `s2.trunnion:a_dish` | Drag the trunnion screw to the magnetic dish and let go |
 | `s2.trunnion:b_turn` | With the screwdriver, hold left on the trunnion screw and circle the mouse slowly to undo it |
-| `s2.trunnion:b_dish` | Drag the trunnion screw to the magnetic dish and let go (the wheel turns it to fit) |
-| `s2.trunnion:lift` | Drag the gimbal to the black work mat and let go (the wheel turns it to fit) |
-| `s2.winding:bobbin` | Drag the bobbin to the servo and let go (the wheel turns it to fit) |
+| `s2.trunnion:b_dish` | Drag the trunnion screw to the magnetic dish and let go |
+| `s2.trunnion:lift` | Drag the gimbal to the black work mat and let go |
+| `s2.winding:bobbin` | Drag the bobbin to the servo and let go |
 | `s2.winding:wind` | Hold left on the bobbin and circle the mouse slowly to turn it |
-| `s2.winding:set` | Drag the bobbin to its outline on the parts mat and let go (the wheel turns it to fit) |
+| `s2.winding:set` | Drag the bobbin to its outline on the parts mat and let go |
 | `s2.winding:open` | Hold left on the vise handle and circle the mouse to open the jaws |
-| `s2.winding:bin` | Drag the servo to the scrap bin and let go (the wheel turns it to fit) |
-| `s3.bath:dip` | Drag the gimbal to the solvent jar and let go (the wheel turns it to fit) |
+| `s2.winding:bin` | Drag the servo to the scrap bin and let go |
+| `s3.bath:dip` | Drag the gimbal to the solvent jar and let go |
 | `s3.bath:swirl` | Hold left on the gimbal in the jar and circle the mouse to swirl it |
-| `s3.bath:out` | Drag the gimbal to the black work mat and let go (the wheel turns it to fit) |
+| `s3.bath:out` | Drag the gimbal to the black work mat and let go |
 | `s3.brush:race` | With the wire brush, hold left and scrub over the dirty patch until it is clean |
 | `s3.brush:trunnion_a` | With the wire brush, hold left and scrub over the dirty patch until it is clean |
 | `s3.brush:trunnion_b` | With the wire brush, hold left and scrub over the dirty patch until it is clean |
@@ -353,114 +353,114 @@ Silent on purpose:
 | `s3.tin:b` | With the soldering iron, hold left on the lead; let go when it looks and sounds right |
 | `s3.tin:legs` | With the soldering iron, hold left on the resistor; let go when it looks and sounds right |
 | `s3.loop.r:splice` | With the soldering iron, hold left on the lead; let go when it looks and sounds right |
-| `s3.loop:clip` | Drag the resistor to the third-hand clip and let go (the wheel turns it to fit) |
+| `s3.loop:clip` | Drag the resistor to the third-hand clip and let go |
 | `s3.loop:joint_a` | With the soldering iron, hold left on the lead; let go when it looks and sounds right |
 | `s3.loop:joint_b` | With the soldering iron, hold left on the lead; let go when it looks and sounds right |
 | `s3.loop:shrink` | With the soldering iron, hold left on the resistor; let go when it looks and sounds right |
 | `s3.test:probe` | With the tester's probes, click each lit mark |
 | `s3.test.r:reflow` | With the soldering iron, hold left on the damper loop; let go when it looks and sounds right |
-| `s3.scribe:sheet` | Drag the alloy sheet to the work mat and let go (the wheel turns it to fit) |
-| `s3.scribe:template` | Drag the left scale to the other sheet and let go (the wheel turns it to fit) |
+| `s3.scribe:sheet` | Drag the alloy sheet to the work mat and let go |
+| `s3.scribe:template` | Drag the left scale to the other sheet and let go |
 | `s3.scribe:scribe` | With the scribe, hold left at the start of the lit line and follow it to the end at a steady pace |
-| `s3.scribe:back` | Drag the left scale to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s3.cut:stack` | Drag the second alloy sheet to the other sheet and let go (the wheel turns it to fit) |
-| `s3.cut:clamp` | Drag the alloy sheet to the vise jaws and let go (the wheel turns it to fit) |
+| `s3.scribe:back` | Drag the left scale to its outline on the parts mat and let go |
+| `s3.cut:stack` | Drag the second alloy sheet to the other sheet and let go |
+| `s3.cut:clamp` | Drag the alloy sheet to the vise jaws and let go |
 | `s3.cut:snug` | Hold left on the vise handle and circle the mouse until it is snug, then let go |
 | `s3.cut:strap` | With the snips, hold left at the start of the lit line and follow it to the end at a steady pace |
 | `s3.cut:cut` | With the snips, hold left at the start of the lit line and follow it to the end at a steady pace |
 | `s3.file:strokes` | With the flat file, hold left on the left plate; let go when it looks and sounds right |
-| `s3.punch:template` | Drag the left scale to the plates and let go (the wheel turns it to fit) |
+| `s3.punch:template` | Drag the left scale to the plates and let go |
 | `s3.punch:marks` | With the punch, click each lit mark |
-| `s3.punch:back` | Drag the left scale to its outline on the parts mat and let go (the wheel turns it to fit) |
+| `s3.punch:back` | Drag the left scale to its outline on the parts mat and let go |
 | `s3.drill:hole_1` | With the hand drill, hold left on the hole slug and circle the mouse slowly to turn it |
 | `s3.drill:hole_2` | With the hand drill, hold left on the hole slug and circle the mouse slowly to turn it |
 | `s3.drill:hole_3` | With the hand drill, hold left on the hole slug and circle the mouse slowly to turn it |
 | `s3.drill:hole_4` | With the hand drill, hold left on the hole slug and circle the mouse slowly to turn it |
 | `s3.drill:open` | Hold left on the vise handle and circle the mouse to open the jaws |
-| `s3.drill:out` | Drag the left plate to the work mat and let go (the wheel turns it to fit) |
-| `s3.strap:clamp` | Drag the alloy strip to the vise jaws and let go (the wheel turns it to fit) |
+| `s3.drill:out` | Drag the left plate to the work mat and let go |
+| `s3.strap:clamp` | Drag the alloy strip to the vise jaws and let go |
 | `s3.strap:snug` | Hold left on the vise handle and circle the mouse until it is snug, then let go |
 | `s3.strap:bend_1` | Hold left on the alloy strip; let go when it looks and sounds right |
 | `s3.strap:bend_2` | Hold left on the strap; let go when it looks and sounds right |
 | `s3.strap:open` | Hold left on the vise handle and circle the mouse to open the jaws |
-| `s3.strap:out` | Drag the strap to the work mat and let go (the wheel turns it to fit) |
+| `s3.strap:out` | Drag the strap to the work mat and let go |
 | `s3.strap.r:bend_1` | Hold left on the spare strip; let go when it looks and sounds right |
 | `s3.strap.r:bend_2` | Hold left on the strap; let go when it looks and sounds right |
 | `s3.strap.r:open` | Hold left on the vise handle and circle the mouse to open the jaws |
-| `s3.strap.r:out` | Drag the strap to the work mat and let go (the wheel turns it to fit) |
-| `s4.mould:mould` | Drag the tang mould to the press and let go (the wheel turns it to fit) |
+| `s3.strap.r:out` | Drag the strap to the work mat and let go |
+| `s4.mould:mould` | Drag the tang mould to the press and let go |
 | `s4.mould:brush` | With the wire brush, hold left and scrub over the dirty patch until it is clean |
-| `s4.charge:offcuts` | Drag the alloy sheet to the mould and let go (the wheel turns it to fit) |
+| `s4.charge:offcuts` | Drag the alloy sheet to the mould and let go |
 | `s4.charge:uncork` | Drag the vial stopper off and away |
-| `s4.charge:raise` | Drag the nanite vial to the press and let go (the wheel turns it to fit) |
+| `s4.charge:raise` | Drag the nanite vial to the press and let go |
 | `s4.charge:pour` | Hold left to tip the vial and pour; let go at the line |
-| `s4.charge:back` | Drag the nanite vial to the tray and let go (the wheel turns it to fit) |
+| `s4.charge:back` | Drag the nanite vial to the tray and let go |
 | `s4.press:close` | Hold left on the press lever and circle the mouse to close and lock the press |
 | `s4.press:knit` | Hold left to pump the press into the green band and keep it there until the core has knit |
 | `s4.open:vent` | Hold left on the press vent; let go when the hiss stops |
 | `s4.open:open` | Hold left on the press lever and circle the mouse slowly to undo it |
-| `s4.open:quench` | With the pliers, drag the grip to the solvent jar and let go (the wheel turns it to fit) |
-| `s4.open:out` | Drag the grip to the black work mat and let go (the wheel turns it to fit) |
+| `s4.open:quench` | With the pliers, drag the grip to the solvent jar and let go |
+| `s4.open:out` | Drag the grip to the black work mat and let go |
 | `s4.flash:knock` | With the mallet, hold left to lift and let go to strike |
 | `s4.flash:file` | With the flat file, hold left at the start of the lit line and follow it to the end at a steady pace |
 | `s4.flash:ease` | With the round file, hold left on the grip; let go when it looks and sounds right |
 | `s4.pressfit:ring` | With the pliers, hold left on the retaining ring; let go when it looks and sounds right |
-| `s4.pressfit:rotor` | Drag the rotor to its outline on the parts mat and let go (the wheel turns it to fit) |
-| `s4.pressfit:start` | Drag the gimbal to the grip and let go (the wheel turns it to fit) |
-| `s4.pressfit:clamp` | Drag the grip to the vise jaws and let go (the wheel turns it to fit) |
+| `s4.pressfit:rotor` | Drag the rotor to its outline on the parts mat and let go |
+| `s4.pressfit:start` | Drag the gimbal to the grip and let go |
+| `s4.pressfit:clamp` | Drag the grip to the vise jaws and let go |
 | `s4.pressfit:press` | Hold left on the vise handle and circle the mouse until it is snug, then let go |
 | `s4.pressfit:open` | Hold left on the vise handle and circle the mouse to open the jaws |
-| `s4.pressfit:out` | Drag the grip to the black work mat and let go (the wheel turns it to fit) |
+| `s4.pressfit:out` | Drag the grip to the black work mat and let go |
 | `s4.pressfit.r:mend` | With the nanite applicator, click each lit mark |
 | `s5.loop:tuck` | Hold left at the start of the lit line and follow it to the end at a steady pace |
-| `s5.rotor:rotor` | Drag the rotor to its socket and let go (the wheel turns it to fit) |
-| `s5.rotor:ring` | With the pliers, drag the retaining ring to its socket and let go (the wheel turns it to fit) |
+| `s5.rotor:rotor` | Drag the rotor to its socket and let go |
+| `s5.rotor:ring` | With the pliers, drag the retaining ring to its socket and let go |
 | `s5.rotor:snap` | With the pliers, hold left on the retaining ring; let go when it looks and sounds right |
-| `s5.rotor.r:find` | Drag the retaining ring to its socket and let go (the wheel turns it to fit) |
-| `s5.strap:strap` | Drag the strap to the grip and let go (the wheel turns it to fit) |
-| `s5.plates:left` | Drag the left plate to the grip and let go (the wheel turns it to fit) |
-| `s5.plates:over` | Drag the grip to the black work mat and let go (the wheel turns it to fit) |
-| `s5.plates:right` | Drag the right plate to the grip and let go (the wheel turns it to fit) |
-| `s5.start:r_c` | Drag the case screw to the grip and let go (the wheel turns it to fit) |
-| `s5.start:r_d` | Drag the chewed screw to the grip and let go (the wheel turns it to fit) |
-| `s5.start:back` | Drag the grip to the black work mat and let go (the wheel turns it to fit) |
-| `s5.start:l_c` | Drag the case screw to the grip and let go (the wheel turns it to fit) |
-| `s5.start:l_d` | Drag the case screw to the grip and let go (the wheel turns it to fit) |
+| `s5.rotor.r:find` | Drag the retaining ring to its socket and let go |
+| `s5.strap:strap` | Drag the strap to the grip and let go |
+| `s5.plates:left` | Drag the left plate to the grip and let go |
+| `s5.plates:over` | Drag the grip to the black work mat and let go |
+| `s5.plates:right` | Drag the right plate to the grip and let go |
+| `s5.start:r_c` | Drag the case screw to the grip and let go |
+| `s5.start:r_d` | Drag the chewed screw to the grip and let go |
+| `s5.start:back` | Drag the grip to the black work mat and let go |
+| `s5.start:l_c` | Drag the case screw to the grip and let go |
+| `s5.start:l_d` | Drag the case screw to the grip and let go |
 | `s5.torque:l_c_turn` | With the screwdriver, hold left on the case screw and circle the mouse slowly to turn it in |
 | `s5.torque:l_d_turn` | With the screwdriver, hold left on the case screw and circle the mouse slowly to turn it in |
 | `s5.torque:l_c_torque` | With the screwdriver, hold left on the case screw; let go when it looks and sounds right |
 | `s5.torque:l_d_torque` | With the screwdriver, hold left on the case screw; let go when it looks and sounds right |
-| `s5.torque:over` | Drag the grip to the black work mat and let go (the wheel turns it to fit) |
+| `s5.torque:over` | Drag the grip to the black work mat and let go |
 | `s5.torque:r_c_turn` | With the screwdriver, hold left on the case screw and circle the mouse slowly to turn it in |
 | `s5.torque:r_d_turn` | With the pliers, hold left on the chewed screw and circle the mouse slowly to turn it |
 | `s5.torque:r_c_torque` | With the screwdriver, hold left on the case screw; let go when it looks and sounds right |
 | `s5.torque:r_d_torque` | With the pliers, hold left on the chewed screw; let go when it looks and sounds right |
 | `s5.seam:right` | With the nanite applicator, hold left at the start of the lit line and follow it to the end at a steady pace |
-| `s5.seam:back` | Drag the grip to the black work mat and let go (the wheel turns it to fit) |
+| `s5.seam:back` | Drag the grip to the black work mat and let go |
 | `s5.seam:left` | With the nanite applicator, hold left at the start of the lit line and follow it to the end at a steady pace |
 | `s5.cure:swing` | Hold left on the cure lamp arm and circle the mouse to swing the lamp over the grip |
 | `s5.cure:wait` | Leave the grip under the lamp for ten seconds: put tools back meanwhile, do not lift it |
 | `s5.cure:away` | Hold left on the cure lamp arm and circle the mouse to swing it away |
 | `s5.damp:tilt` | Hold the grip up and flick the mouse sharply to tilt it: it should swing once and stop |
 | `s5.damp.r:ease` | Hold left at the start of the lit line and follow it to the end at a steady pace |
-| `s6.slide:clamp` | Drag the pistol to the vise jaws and let go (the wheel turns it to fit) |
+| `s6.slide:clamp` | Drag the pistol to the vise jaws and let go |
 | `s6.slide:snug` | Hold left on the vise handle and circle the mouse until it is snug, then let go |
-| `s6.slide:grip` | Drag the grip to its socket and let go (the wheel turns it to fit) |
+| `s6.slide:grip` | Drag the grip to its socket and let go |
 | `s6.plug:route` | Hold left at the start of the lit line and follow it to the end at a steady pace |
-| `s6.plug:plug` | Drag the trigger lead plug to its socket and let go (the wheel turns it to fit) |
-| `s6.pin:start` | Drag the housing pin to its socket and let go (the wheel turns it to fit) |
+| `s6.plug:plug` | Drag the trigger lead plug to its socket; it hangs upside down, so press R or the middle button to turn it over, then let go |
+| `s6.pin:start` | Drag the housing pin to its socket and let go |
 | `s6.pin:taps` | With the mallet, hold left to lift and let go to strike |
 | `s6.pin.r:flush` | With the mallet, hold left to lift and let go to strike |
-| `s6.screws:a_start` | Drag the new screw to its socket and let go (the wheel turns it to fit) |
+| `s6.screws:a_start` | Drag the new screw to its socket and let go |
 | `s6.screws:a_turn` | With the screwdriver, hold left on the new screw and circle the mouse slowly to turn it in |
 | `s6.screws:a_torque` | With the screwdriver, hold left on the new screw; let go when it looks and sounds right |
-| `s6.screws:b_start` | Drag the new screw to its socket and let go (the wheel turns it to fit) |
+| `s6.screws:b_start` | Drag the new screw to its socket and let go |
 | `s6.screws:b_turn` | With the screwdriver, hold left on the new screw and circle the mouse slowly to turn it in |
 | `s6.screws:b_torque` | With the screwdriver, hold left on the new screw; let go when it looks and sounds right |
 | `s6.cell:open` | Hold left on the vise handle and circle the mouse to open the jaws |
-| `s6.cell:clear` | Drag the backstrap housing to the scrap bin and let go (the wheel turns it to fit) |
-| `s6.cell:mat` | Drag the pistol to the black work mat and let go (the wheel turns it to fit) |
-| `s6.cell:cell` | Drag the charge cell to its socket and let go (the wheel turns it to fit) |
+| `s6.cell:clear` | Drag the backstrap housing to the scrap bin and let go |
+| `s6.cell:mat` | Drag the pistol to the black work mat and let go |
+| `s6.cell:cell` | Drag the charge cell to its socket and let go |
 | `s6.cell:latch` | Hold left on the cell latch and circle the mouse slowly to undo it |
 | `s7.inspect:look` | Optional: pick the pistol up and turn it with the wheel to look it over |
 | `s7.shake:shake` | Hold the pistol up and shake the mouse side to side |

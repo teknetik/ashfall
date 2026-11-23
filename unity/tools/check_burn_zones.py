@@ -362,7 +362,7 @@ def phase_stakes():
         stand_at('c_girder'); time.sleep(.4)
         x0 = qa.pos()
         walk(x0[0] + 8, x0[2] - 2, secs=8)
-        p1 = qa.pos(); qa.tap('r', settle=.8); p2 = qa.pos()
+        p1 = qa.pos(); qa.tap('r', secs=1.25, settle=.8); p2 = qa.pos()  # Reset is a 1 s hold of R since 23 Nov
         ok(p2[0] < -59 and math.hypot(p2[0] - p1[0], p2[2] - p1[2]) < 25, 'R steps back outside Ward and never jumps to the gate', [p1, p2])
         stand_at('c_residue'); time.sleep(1)
         at = qa.pos()

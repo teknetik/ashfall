@@ -14,6 +14,9 @@ namespace AthenHill
   public VisualElement Root {get;}
   readonly VisualElement icon;
   readonly Label title,quantity,prices,description;
+  readonly VisualElement facts;
+  /// The facts table rows on show (QA, tests).
+  public List<ItemFact> Facts {get;private set;}=new List<ItemFact>();
   readonly HashSet<string> iconClasses;
   /// The item id on show, or null (schematic, slot or empty text).
   public string ShownId {get;private set;}
@@ -25,6 +28,12 @@ namespace AthenHill
   {
    Root=root;this.icon=icon;this.title=title;this.quantity=quantity;this.prices=prices;this.description=description;
    this.iconClasses=iconClasses??new HashSet<string>();
+   // the facts table (23 Nov 2026, second round) sits above the description in the same scroll
+   if(description!=null&&description.parent!=null)
+   {
+    facts=new VisualElement{name=(root?.name??"item")+"-facts",pickingMode=PickingMode.Ignore};facts.AddToClassList("item-facts");
+    description.parent.Insert(description.parent.IndexOf(description),facts);
+   }
   }
   /// The field pack's authored pane.
   public static ItemDetailsView Bind(VisualElement root,HashSet<string> iconClasses)=>
@@ -61,19 +70,26 @@ namespace AthenHill
    foreach(var c in rarityClasses)title.RemoveFromClassList(c);
    if(item!=null&&item.rarity!=ItemRarity.Common)title.AddToClassList(rarityClasses[(int)item.rarity]);
    prices.text=PackPanel.PriceLine(item);
+   bool table=facts!=null&&ItemFacts.Character!=null;
+   Facts=table?ItemFacts.For(id,item,ItemFacts.Character,ItemFacts.Craft??model):new List<ItemFact>();
+   if(facts!=null)ItemFacts.Render(facts,Facts);
    description.text=item!=null&&!string.IsNullOrWhiteSpace(item.description)?item.description:"No description recorded.";
-   if(item!=null&&describe!=null){var equipment=describe(item.id);if(!string.IsNullOrEmpty(equipment))description.text+="\n\n"+equipment;}
+   if(!table&&item!=null&&describe!=null){var equipment=describe(item.id);if(!string.IsNullOrEmpty(equipment))description.text+="\n\n"+equipment;}
    if(model!=null&&item!=null){var uses=KnownUses(model,item);if(uses.Length>0)description.text+="\n\nKnown uses: "+uses+" ("+CraftingText.WorkbenchName+")";}
    if(!string.IsNullOrEmpty(extra))description.text+="\n\n"+extra;
    SetIcon(item?.icon);
-   string stackLine=item!=null&&item.maxStack>0?$"{stack} / {item.maxStack}":$"{stack} · no stack limit";
-   quantity.text+=$"\nWeight   {item?.weightKg??0:0.00} kg each\nStack   {stackLine}\nSlot size   1 stack";
+   if(ItemFacts.AnyUnmet(Facts))quantity.text+="\nYou do not meet its requirements (in red)";
+   if(!table)
+   {
+    string stackLine=item!=null&&item.maxStack>0?$"{stack} / {item.maxStack}":$"{stack} · no stack limit";
+    quantity.text+=$"\nWeight   {item?.weightKg??0:0.00} kg each\nStack   {stackLine}\nSlot size   1 stack";
+   }
    if(locked)quantity.text+="\nLocked · kept by Store all and never sold";
   }
   /// Free text (a schematic, an empty selection). hideIcon hides the illustration; otherwise iconClass (or the pack art).
   public void ShowText(string titleText,string quantityText,string pricesText,string descriptionText,string iconClass=null,bool hideIcon=false,ItemRarity rarity=ItemRarity.Common)
   {
-   ShownId=null;
+   ShownId=null;Facts=new List<ItemFact>();if(facts!=null)ItemFacts.Render(facts,Facts);
    title.text=titleText;quantity.text=quantityText??"";prices.text=pricesText??"";description.text=descriptionText??"";
    foreach(var c in rarityClasses)title.RemoveFromClassList(c);
    if(rarity!=ItemRarity.Common)title.AddToClassList(rarityClasses[(int)rarity]);

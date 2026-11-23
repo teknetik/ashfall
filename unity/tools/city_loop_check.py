@@ -62,7 +62,7 @@ async def main():
   await click('reduced-motion');s=await expect('Paused');assert not s['session']['reducedMotion']
   await click('credits-button');await expect('Credits');await tap('Escape')
   await goto('lattice_jack');await tap('e');await expect('Grid');await grid_ready();await click('node1');s=await expect('Grid');assert s['session']['selectedDestination']=='drywater_works';await tap('Escape')
-  await tap('r');s=await expect('Play');assert abs(s['player']['position'][0]-43)<.1
+  await tap('r',1.25);s=await expect('Play');assert abs(s['player']['position'][0]-43)<.1
   (O/'city-loop.json').write_text(json.dumps({'complete':True,'checks':checks},indent=2));print('PASS: four dialogues, modal input, buy/sell, lattice, all objectives, pause, pack/notes, reset')
 if __name__=='__main__':
  if not os.environ.get('ATHEN_NATIVE_PID') or not os.environ.get('ATHEN_NATIVE_DIR'):raise SystemExit('Run through unity/tools/run_native.sh with the existing QA run directory.')

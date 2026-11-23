@@ -97,8 +97,7 @@ The existing city loop must continue to work:
 
 - Spawn at the East Gate (the +X arches; called West Gate until 19 Nov 2026); walk the avenue, hill stairs, porches and gate openings.
 - Talk to Mira, Torr, Vex and Linn; retain dialogue branches and objectives. Torr's model
-  is a bearded man and the field order and crafting text call Torr "he"; Carl's 23 Nov playtest note
-  said "she" (unresolved, ask him before changing text). Since 22–23 Nov Torr is also the armourer at
+  is a bearded man and Torr is a man (Carl, 23 Nov 2026: "torr is actually a man"); text calls him "he". Since 22–23 Nov Torr is also the armourer at
   Repairs (row **Armour crafting**).
 - Trade at Basic General, including flask purchase and scrap sale with atomic
   inventory/credit changes. Prices and starting inventory live in CityCatalog.

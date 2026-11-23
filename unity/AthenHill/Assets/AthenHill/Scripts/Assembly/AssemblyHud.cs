@@ -18,6 +18,7 @@ namespace AthenHill
         {
             ("the stage line", new Rect(28, 24, 470, 40)),
             ("the action line", new Rect(28, 66, 552, 88)),   // left of the caption band (x 580 on); two lines of 21 px at most
+            ("the cue line and gauge", new Rect(1000, 1004, 580, 62)),   // bottom middle (23 Nov 2026): one line of 19 px and a 14 px gauge, between the way out and the pack-it-in control
             ("Field Notes", new Rect(1448, 16, 456, 132)),
             ("Brann's captions", new Rect(580, 68, 760, 84)),
             ("the way out", new Rect(28, 1010, 760, 44)),
@@ -25,13 +26,17 @@ namespace AthenHill
         };
         /// The name of the panel a reference-panel point is under, or null.
         public static string CoveredBy(Vector2 panelPoint) { foreach (var c in Covered) if (c.rect.Contains(panelPoint)) return c.name; return null; }
-        readonly VisualElement root, panel, legend, abandon, abandonFill, bit, target; readonly Label stage, action, leave, abandonLabel, bitState, bitDo, targetLabel;
+        readonly VisualElement root, panel, legend, abandon, abandonFill, bit, target, guide, gauge, gaugeBand, gaugeFill; readonly Label stage, action, cue, leave, abandonLabel, bitState, bitDo, targetLabel;
         float legendLeft; bool shown;
         /// The pointer is holding the on-screen abandon control.
         public bool AbandonPressed { get; private set; }
         public bool LegendShown => legend.resolvedStyle.display == DisplayStyle.Flex;
         public string StageText => stage.text;
         public string ActionText => action.text;
+        public string CueText => cue.style.display == DisplayStyle.Flex ? cue.text : "";
+        /// The cue's tone as shown: "", "good", "warn" or "wrong" (QA).
+        public string CueTone { get; private set; } = "";
+        public bool GaugeShown => gauge.style.display == DisplayStyle.Flex;
 
         public AssemblyHud(VisualElement root, StyleSheet style)
         {
@@ -41,7 +46,14 @@ namespace AthenHill
             panel.style.position = Position.Absolute; panel.style.left = 0; panel.style.top = 0; panel.style.right = 0; panel.style.bottom = 0;
             panel.style.display = DisplayStyle.None;
             stage = new Label { name = "assembly-stage", pickingMode = PickingMode.Ignore }; stage.AddToClassList("assembly-stage"); panel.Add(stage);
-            action = new Label { name = "assembly-action", pickingMode = PickingMode.Ignore }; action.AddToClassList("assembly-action"); action.style.display = DisplayStyle.None; panel.Add(action);
+            // the action line, and under it the live cue and a gauge (23 Nov 2026): one column, so the cue follows a line that wraps
+            guide = new VisualElement { name = "assembly-guide", pickingMode = PickingMode.Ignore }; guide.AddToClassList("assembly-guide"); panel.Add(guide);
+            action = new Label { name = "assembly-action", pickingMode = PickingMode.Ignore }; action.AddToClassList("assembly-action"); action.style.display = DisplayStyle.None; guide.Add(action);
+            var cueBox = new VisualElement { name = "assembly-cue-box", pickingMode = PickingMode.Ignore }; cueBox.AddToClassList("assembly-cue-box"); panel.Add(cueBox);
+            cue = new Label { name = "assembly-cue", pickingMode = PickingMode.Ignore }; cue.AddToClassList("assembly-cue"); cue.style.display = DisplayStyle.None; cueBox.Add(cue);
+            gauge = new VisualElement { name = "assembly-gauge", pickingMode = PickingMode.Ignore }; gauge.AddToClassList("assembly-gauge"); gauge.style.display = DisplayStyle.None; cueBox.Add(gauge);
+            gaugeBand = new VisualElement { name = "assembly-gauge-band", pickingMode = PickingMode.Ignore }; gaugeBand.AddToClassList("assembly-gauge-band"); gauge.Add(gaugeBand);
+            gaugeFill = new VisualElement { name = "assembly-gauge-fill", pickingMode = PickingMode.Ignore }; gaugeFill.AddToClassList("assembly-gauge-fill"); gauge.Add(gaugeFill);
             legend = new VisualElement { name = "assembly-legend", pickingMode = PickingMode.Ignore }; legend.AddToClassList("assembly-legend"); panel.Add(legend);
             var title = new Label("AT THE BENCH") { pickingMode = PickingMode.Ignore }; title.AddToClassList("assembly-legend-title"); legend.Add(title);
             foreach (var (keys, what) in new[]
@@ -113,6 +125,28 @@ namespace AthenHill
         public void SetStage(string text) { stage.text = text ?? ""; stage.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex; }
         /// The action line: what to do now, where the bench cannot show it ("Fire three test pulses at the card · 2 left"); empty hides it.
         public void SetAction(string text) { if (action.text == (text ?? "") && (action.style.display == DisplayStyle.Flex) == !string.IsNullOrEmpty(text)) return; action.text = text ?? ""; action.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex; }
+        /// The live cue under the action line: what is happening now and what to do about it. Tone "" (plain), "good",
+        /// "warn" or "wrong"; empty text hides it.
+        public void SetCue(string text, string tone)
+        {
+            text ??= ""; tone ??= "";
+            if (cue.text != text) cue.text = text;
+            cue.style.display = text == "" ? DisplayStyle.None : DisplayStyle.Flex;
+            if (tone == CueTone) return;
+            foreach (var t in new[] { "good", "warn", "wrong" }) cue.EnableInClassList("assembly-cue--" + t, t == tone);
+            CueTone = tone;
+        }
+        /// The gauge: a reading 0-1 with the band that is right marked on it; value below 0 hides it.
+        public void SetGauge(float value, float lo, float hi)
+        {
+            bool on = value >= 0; gauge.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; if (!on) return;
+            float v = Mathf.Clamp01(value); lo = Mathf.Clamp01(lo); hi = Mathf.Clamp01(Mathf.Max(lo, hi));
+            gaugeFill.style.width = Length.Percent(v * 100);
+            gaugeBand.style.left = Length.Percent(lo * 100); gaugeBand.style.width = Length.Percent((hi - lo) * 100);
+            gaugeBand.style.display = hi > lo ? DisplayStyle.Flex : DisplayStyle.None;
+            gauge.EnableInClassList("assembly-gauge--in", hi > lo && value >= lo && value <= hi);
+            gauge.EnableInClassList("assembly-gauge--over", hi > lo && value > hi);
+        }
         public void SetAbandon(float progress01)
         {
             abandonFill.style.width = Length.Percent(Mathf.Clamp01(progress01) * 100);

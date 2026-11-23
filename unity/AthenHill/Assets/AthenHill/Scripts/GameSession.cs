@@ -142,7 +142,10 @@ namespace AthenHill
    if(input.Cancel){if(State==CityState.Play)SetState(CityState.Paused);else Close();}
    if(State==CityState.Play)
    {
-    if(input.Pressed("Reset"))ResetPlayer();
+    // hold R for a second to return to the gate (23 Nov 2026: R is Take all in the loot pop-up, so a tap must not send the
+    // player home)
+    if(input.Held("Reset")){resetHeld+=Time.unscaledDeltaTime;if(resetHeld>=ResetHoldSeconds){resetHeld=float.NegativeInfinity;ResetPlayer();}}
+    else resetHeld=0;
     if(input.Pressed("Interact"))Interact();
     for(int i=1;i<=HotbarModel.Slots;i++)if(input.Pressed("Slot"+HotbarModel.Key(i)))UseHotbar(i);
     var p=player.transform.position;
@@ -164,10 +167,20 @@ namespace AthenHill
   {
    if(State!=CityState.Play)return;
    var n=Nearest;
-   if(n){ActiveNpc=n;dialogueNode=StartNode(n.definition);n.talking=true;if(n.countsForCityVisit)Spoken.Add(n.definition.id);SetState(CityState.Dialogue);AddLog(n.definition.displayName,Dialogue.text);SpeakDialogue();Talked?.Invoke(n);}
+   if(n){ActiveNpc=n;dialogueNode=StartNode(n.definition);n.talking=true;if(n.countsForCityVisit&&Spoken.Add(n.definition.id))FirstVisitGift(n.definition);SetState(CityState.Dialogue);AddLog(n.definition.displayName,Dialogue.text);SpeakDialogue();Talked?.Invoke(n);}
    else if(NearLattice){GridProgress=0;selectedDestination="";SetState(CityState.Grid);AddLog("Lattice Jack","Signal acquired. Opening the sector lattice.");SoundRequested?.Invoke(CitySoundCue.LatticeOpen);}
    else if(!NearRing&&NearWorld)NearWorld.Use();
    else {Notify(NearRing?"Destination offline. The far ring has gone quiet.":"Move closer to a colonist or terminal.",NearRing?"Ring Gate":"System");SoundRequested?.Invoke(CitySoundCue.Unavailable);}
+  }
+  /// The visit gift (23 Nov 2026, second round: the first conversations "seem pointless other than the dialog"): each
+  /// colonist on the city visit hands over something useful the first time. A full pack says so and keeps nothing back.
+  void FirstVisitGift(NpcDefinition who)
+  {
+   if(who==null||string.IsNullOrEmpty(who.firstVisitGift)||Shop==null)return;
+   var spec=Shop.Spec(who.firstVisitGift);if(spec==null)return;
+   int n=Mathf.Max(1,who.firstVisitGiftCount);string what=n>1?$"{n} × {spec.name}":spec.name;
+   if(Shop.Grant(spec.id,n,0,out string why)){Notify($"{who.displayName} gives you {what}.",who.displayName);SoundRequested?.Invoke(CitySoundCue.Trade);}
+   else Notify($"{who.displayName} has {what} for you, but your pack is full.",who.displayName);
   }
   public void Choose(int index)
   {
@@ -648,6 +661,7 @@ namespace AthenHill
    if(State==CityState.Play||State==CityState.Paused){if(state==CityState.Settings){settingsReturn=CityState.Paused;Settings.BeginEdit();}SetState(state);}
   }
   public void Close(){if(State==CityState.Settings){if(Settings.Previewing){Settings.RevertVideo();return;}Settings.EndEdit();SetState(settingsReturn);return;}if(State==CityState.MainMenu||State==CityState.Boot)return;if(State==CityState.Inventory&&DetailItemId!=null){CloseItemDetails();return;}DetailItemId=null;ActiveStationId=null;ActiveStation=null;ActiveAssemblyRecipe=null;ActiveHome=null;ActiveLoot=null;if(ActiveNpc){ActiveNpc.StopSpeaking();ActiveNpc.talking=false;}ActiveNpc=null;GridProgress=0;SetState(CityState.Play);}
+  public const float ResetHoldSeconds=1;float resetHeld;
   public void ResetPlayer(){if(!HasStarted)return;Close();if(Expedition&&Expedition.StepBack())return;player.ReturnToGate();follow.yaw=-90;follow.pitch=17;follow.FixedView=false;}
   public void ToggleMute(){Settings.Sound.muted=!Settings.Sound.muted;Settings.SaveSound();Settings.Flush();}
   public void ToggleReducedMotion(){reducedMotion=!reducedMotion;Settings.SaveReducedMotion(reducedMotion);Changed?.Invoke();}

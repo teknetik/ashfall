@@ -183,7 +183,10 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .character-stat-increase { width: 29px; height: 27px; margin-left: 8px; font-size: 20px; padding: 0; }
 .character-breakdown { font-size: 16px; margin: 5px 0; }
 .character-breakdown Label { white-space: normal; }
-.equipment-drag-ghost { position: absolute; max-width: 280px; padding: 8px 12px; background-color: #16373e; border-width: 1px; border-color: #58d5d7; color: #eee9dc; font-size: 18px; white-space: normal; }
+.equipment-drag-ghost { position: absolute; width: 72px; align-items: center; opacity: 0.92; }
+.equipment-drag-ghost-icon { width: 72px; height: 72px; background-color: rgba(22, 55, 62, 0.85); border-width: 1px; border-color: #58d5d7; border-radius: 3px; -unity-background-scale-mode: scale-to-fit; }
+.equipment-drag-ghost-name { position: absolute; top: 76px; width: 200px; color: #eee9dc; font-size: 15px; -unity-text-align: upper-center; white-space: normal; background-color: rgba(10, 18, 20, 0.85); padding: 2px 6px; }
+.drop-valid { border-width: 2px; border-color: #4fc488; background-color: rgba(79, 196, 136, 0.16); }
 .small-window .character-tab { font-size: 18px; min-width: 90px; height: 34px; }
 .small-window .character-capacity, .small-window .character-slot-label, .small-window .equipment-description, .small-window .character-result { font-size: 18px; }
 .preview-col { width: 260px; flex-shrink: 0; margin-left: 10px; }
@@ -906,3 +909,31 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .small-window .item-details-description, .small-window .item-details-quantity, .small-window .item-details-prices, .small-window .stash-heading, .small-window .stash-selection { font-size: 19px; }
 .small-window .stash-details .details-icon-frame { height: 96px; }
 .small-window .stash-details .details-icon { width: 100px; height: 90px; }
+
+/* Item facts table (23 Nov 2026, second round): slot, stats, carries, requires (unmet red), item */
+.item-facts { flex-direction: column; margin-top: 4px; margin-bottom: 10px; flex-shrink: 0; }
+.item-facts-heading { font-size: 14px; color: #8ed1d4; letter-spacing: 2px; margin-top: 10px; margin-bottom: 3px; -unity-font-style: bold; }
+.item-fact { flex-direction: row; justify-content: space-between; padding: 3px 0; border-bottom-width: 1px; border-bottom-color: #27474d; }
+.item-fact-label { flex-grow: 1; flex-shrink: 1; color: #aec7ca; font-size: 16px; white-space: normal; margin-right: 10px; }
+.item-fact-value { flex-shrink: 1; color: #eee9dc; font-size: 16px; -unity-text-align: middle-right; white-space: normal; max-width: 62%; }
+.item-fact--bad .item-fact-label, .item-fact--bad .item-fact-value { color: #ff6a52; }
+.item-fact--bad { border-bottom-color: #6b2a20; background-color: rgba(120, 30, 18, 0.25); }
+.small-window .item-fact-label, .small-window .item-fact-value { font-size: 18px; }
+
+/* Loot pop-up (23 Nov 2026, second round): small, cache only, facts in a tooltip beside the tile */
+#modal.loot-modal { width: 600px; max-width: 92%; }
+#modal.loot-modal #modal-scroll { max-height: 640px; }
+#modal.loot-modal #modal-footer-right { flex-shrink: 1; white-space: pre-wrap; -unity-text-align: upper-right; }
+.loot-scroll { max-height: 300px; min-height: 120px; }
+.loot-carry { margin-top: 8px; }
+.loot-tooltip { width: 400px; max-height: 620px; padding: 14px 16px; background-color: rgba(10, 18, 20, 0.97); border-width: 1px; border-color: #5f7f80; border-radius: 4px; }
+.loot-tooltip .item-details-scroll { max-height: 440px; }
+.loot-tooltip .details-icon-frame { width: 72px; height: 72px; }
+.small-window #modal.loot-modal { width: 720px; }
+
+/* Colonists still to meet on the city visit (23 Nov 2026, second round) wear a gold "!"; edge-pinned guidance */
+.nametag-quest-mark { display: none; position: absolute; left: 5px; top: -28px; width: 26px; font-size: 26px; color: #ffd36a; -unity-font-style: bold; -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0,0,0,0.9); }
+.nametag--quest .nametag-quest-mark { display: flex; }
+.nametag--quest .nametag-marker { background-color: #e8b54a; }
+.nametag--quest .nametag-copy { border-left-width: 3px; border-left-color: #e8b54a; }
+.checkpoint-guidance.guidance--edge { background-color: rgba(12, 20, 19, 0.85); border-width: 1px; border-color: #e8b54a; }

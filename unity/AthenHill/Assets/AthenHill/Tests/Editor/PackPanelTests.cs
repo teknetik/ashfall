@@ -194,7 +194,9 @@ namespace AthenHill.Tests
    var root=Hud();var panel=new PackPanel(root,rig.session,rig.crafting,null,Icons());panel.Opened();
    typeof(PackPanel).GetMethod("Select",Any).Invoke(panel,new object[]{"inv-lattice_shard"});
    Assert.That(root.Q<Label>("details-title").text,Is.EqualTo("Quantum Lattice Shard"));
-   Assert.That(root.Q<Label>("details-quantity").text,Does.Contain("Weight").And.Contain("Stack"));
+   // weight and stack are rows of the facts table since 23 Nov (second round); without a character they stay in the quantity text
+   var factLabels=root.Q("inventory-details-facts")?.Query<Label>().ToList().Select(l=>l.text).ToList()??new System.Collections.Generic.List<string>();
+   Assert.That(root.Q<Label>("details-quantity").text+" "+string.Join(" ",factLabels),Does.Contain("Weight").And.Contain("Stack"));
    Assert.That(root.Q("inventory-grid").enabledInHierarchy,Is.True);
    typeof(PackPanel).GetMethod("Select",Any).Invoke(panel,new object[]{"inv-scrap_alloy"});
    Assert.That(root.Q<Label>("details-title").text,Is.EqualTo(rig.pack.Spec("scrap_alloy").name));

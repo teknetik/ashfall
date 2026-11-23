@@ -6,10 +6,12 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 namespace AthenHill
 {
- /// The loot window (playtest fixes, 23 Nov 2026): E on a salvage cache, or the end of a scrap heap / strongbox / burn
- /// locker search, opens it. The cache's contents on the left, the field pack beside them, the item details pane on the
- /// right. Click selects; Shift-click (or double-click, Shift+Enter) takes the stack, Ctrl-click (or Enter, a gamepad's
- /// submit) takes one; T (or a gamepad's north button, or the Take all button) takes everything that fits. What does not
+ /// The loot pop-up (playtest fixes, 23 Nov 2026; made small in the second round: "Inventory when looting is far too big.
+ /// Should be a small pop up for the loot, hover over the item for stats, go to inventory; we don't need to see our player
+ /// inventory"). E on a salvage cache, or the end of a scrap heap / strongbox / burn locker search, opens it: the cache's
+ /// contents and a carry line, the item's facts in a tooltip beside the tile under the pointer (or the focused one), and an
+ /// Inventory button. Click takes the stack, Ctrl-click (or Enter, a gamepad's submit) takes one; R (or a gamepad's north
+ /// button, or the Take all button) takes everything that fits. What does not
  /// fit (stack cap, slots, weight) stays in the cache in the world, which keeps its glow and its 10-minute lifetime; the
  /// window says so. Right-click or L locks an item kind as in the pack. Esc closes.
  /// QuickLoot is the QA fast path: E and a finished search put everything that fits straight into the pack, as before
@@ -19,10 +21,10 @@ namespace AthenHill
   public static bool QuickLoot;
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
   static void ReadEnvironment(){QuickLoot=Environment.GetEnvironmentVariable("ATHEN_QUICK_LOOT")=="1";}
-  public const string FooterHint="Shift-click · Take stack     Ctrl-click · Take one     T · Take all     Right-click / L · Lock     Esc · Close";
-  readonly VisualElement panel,cacheGrid,packGrid;
-  readonly Label cacheHeading,packHeading,selection,result;
-  readonly Button takeOne,takeStack,takeAll;
+  public const string FooterHint="Click · Take stack     Ctrl-click · Take one     R · Take all     I · Inventory     Esc · Close";
+  readonly VisualElement panel,cacheGrid;
+  readonly Label cacheHeading,carry,selection,result;
+  readonly Button takeOne,takeStack,takeAll,inventory;
   readonly GameSession session;
   readonly CraftingSession crafting;
   readonly Func<string,string> describe;
@@ -34,52 +36,57 @@ namespace AthenHill
   SalvageCache Cache=>session.State==CityState.Loot?session.ActiveLoot:null;
   public LootPanel(VisualElement panel,GameSession session,CraftingSession crafting,Func<string,string> describe=null,HashSet<string> iconClasses=null)
   {
+   ItemFacts.Use(session,crafting);
    this.panel=panel;this.session=session;this.crafting=crafting;this.describe=describe;
-   var columns=new VisualElement{name="loot-columns"};columns.AddToClassList("stash-columns");columns.AddToClassList("loot-columns");panel.Add(columns);
-   VisualElement Column(string name,out Label heading,out VisualElement grid)
-   {
-    var col=new VisualElement{name=name};col.AddToClassList("stash-col");columns.Add(col);
-    heading=new Label{name=name+"-heading"};heading.AddToClassList("stash-heading");col.Add(heading);
-    var scroll=new ScrollView(ScrollViewMode.Vertical){name=name+"-scroll",horizontalScrollerVisibility=ScrollerVisibility.Hidden};scroll.AddToClassList("stash-scroll");col.Add(scroll);
-    grid=new VisualElement{name=name+"-grid"};grid.AddToClassList("stash-grid");scroll.Add(grid);
-    UiNavigation.KeepFocusVisible(scroll);
-    return col;
-   }
-   Column("loot-cache",out cacheHeading,out cacheGrid);
-   Column("loot-pack",out packHeading,out packGrid);
-   Details=ItemDetailsView.Build("loot-details",iconClasses);Details.Root.AddToClassList("stash-details");columns.Add(Details.Root);
+   panel.AddToClassList("loot-popup");
+   cacheHeading=new Label{name="loot-cache-heading"};cacheHeading.AddToClassList("stash-heading");panel.Add(cacheHeading);
+   var scroll=new ScrollView(ScrollViewMode.Vertical){name="loot-cache-scroll",horizontalScrollerVisibility=ScrollerVisibility.Hidden};scroll.AddToClassList("loot-scroll");panel.Add(scroll);
+   cacheGrid=new VisualElement{name="loot-cache-grid"};cacheGrid.AddToClassList("stash-grid");scroll.Add(cacheGrid);
+   UiNavigation.KeepFocusVisible(scroll);
+   carry=new Label{name="loot-carry"};carry.AddToClassList("stash-selection");carry.AddToClassList("loot-carry");panel.Add(carry);
+   // the item's facts float beside the tile under the pointer (no docked pane)
+   Details=ItemDetailsView.Build("loot-details",iconClasses);Details.Root.AddToClassList("loot-tooltip");Details.Root.pickingMode=PickingMode.Ignore;
+   Details.Root.style.position=Position.Absolute;Details.Root.style.display=DisplayStyle.None;panel.Add(Details.Root);
    selection=new Label{name="loot-selection"};selection.AddToClassList("stash-selection");panel.Add(selection);
    result=new Label{name="loot-result"};result.AddToClassList("stash-selection");result.AddToClassList("loot-result");panel.Add(result);
    var actions=new VisualElement{name="loot-actions"};actions.AddToClassList("stash-actions");panel.Add(actions);
    Button Action(string name,string text,Action a){var b=new Button(a){name=name,text=text};b.AddToClassList("stash-action");actions.Add(b);return b;}
    takeOne=Action("loot-take-one","Take 1",()=>TakeSelected(false));
    takeStack=Action("loot-take-stack","Take stack",()=>TakeSelected(true));
-   takeAll=Action("loot-take-all","Take all · T",()=>TakeAll());takeAll.AddToClassList("primary-setting-action");
-   takeAll.tooltip="Take everything that fits in your pack (T)";
+   takeAll=Action("loot-take-all","Take all · R",()=>TakeAll());takeAll.AddToClassList("primary-setting-action");
+   takeAll.tooltip="Take everything that fits in your pack (R)";
+   inventory=Action("loot-inventory","Inventory · I",OpenInventory);inventory.tooltip="Close this and open your field pack; the rest stays in the cache";
   }
+  /// Closes the pop-up and opens the field pack (what was not taken stays in the cache).
+  public void OpenInventory(){if(session.State!=CityState.Loot)return;session.Close();session.Open(CityState.Inventory);}
   float openHealth=-1;
   public void Opened()
   {
    openHealth=-1;signature=null;hoverId=null;selectedId=null;result.text="";TakeAllCount=0;
    Refresh();
-   panel.schedule.Execute(()=>{var b=cacheGrid.Q<Button>()??packGrid.Q<Button>();if(b!=null)b.Focus();else takeAll.Focus();});
+   Details.Root.style.display=DisplayStyle.None;
+   // the tooltip lives on the HUD's root so the window's scroll view does not clip it
+   VisualElement top=panel;var tree=panel.panel?.visualTree;while(top.parent!=null&&top.parent!=tree)top=top.parent;
+   if(top!=panel&&Details.Root.parent!=top)top.Add(Details.Root);
+   panel.schedule.Execute(()=>{var b=cacheGrid.Q<Button>();if(b!=null)b.Focus();else takeAll.Focus();});
   }
   /// Each frame while open: T (or a gamepad's north button) takes all; a cache that expired closes the window.
   public void Tick()
   {
-   if(session.State!=CityState.Loot)return;
+   if(session.State!=CityState.Loot){if(Details.Root.style.display==DisplayStyle.Flex)Details.Root.style.display=DisplayStyle.None;return;}
    if(!session.ActiveLoot||session.ActiveLoot.Contents==null){session.Close();return;}
    // a hit closes the window (the player is blocked while it is open); the cache stays where it is
    var health=crafting&&crafting.combat?crafting.combat.Health:null;
    if(health){float now=health.Current;if(openHealth>=0&&now<openHealth-.01f){session.Close();session.Notify("Under attack: the salvage stays in the cache.","Field Pack");openHealth=-1;return;}openHealth=now;}
    var k=Keyboard.current;var pad=Gamepad.current;
-   if(k!=null&&k.tKey.wasPressedThisFrame||pad!=null&&pad.buttonNorth.wasPressedThisFrame)TakeAll();
+   if(k!=null&&k.rKey.wasPressedThisFrame||pad!=null&&pad.buttonNorth.wasPressedThisFrame)TakeAll();
+   else if(k!=null&&k.iKey.wasPressedThisFrame)OpenInventory();
    else if(pad!=null&&pad.buttonWest.wasPressedThisFrame)ToggleLock(FocusedId());
   }
   string FocusedId()
   {
    var f=panel.focusController?.focusedElement as Button;if(f==null)return null;
-   return f.name.StartsWith("loot-cache-",StringComparison.Ordinal)?f.name.Substring("loot-cache-".Length):f.name.StartsWith("loot-pack-",StringComparison.Ordinal)?f.name.Substring("loot-pack-".Length):null;
+   return f.name.StartsWith("loot-cache-",StringComparison.Ordinal)?f.name.Substring("loot-cache-".Length):null;
   }
   /// Takes everything that fits. Returns the units taken. An emptied cache closes the window.
   public int TakeAll()
@@ -134,35 +141,34 @@ namespace AthenHill
   public void Click(string id,bool inPack,bool shift,bool ctrl,int clickCount)
   {
    Select(id,inPack);
-   if(inPack)return; // the pack side is for inspecting and locking; loot goes one way
-   if(shift||clickCount==2)Take(id,int.MaxValue);
-   else if(ctrl)Take(id,1);
+   if(inPack)return; // loot goes one way
+   if(ctrl)Take(id,1);
+   else Take(id,int.MaxValue);
   }
   public void Select(string id,bool inPack){selectedId=id;selectedInPack=inPack;Refresh();}
   public void ToggleLock(string id){if(id==null)return;session.ToggleLock(id);signature=null;Refresh();}
-  Button Tile(string id,bool inPack)=>id==null?null:(inPack?packGrid:cacheGrid).Q<Button>((inPack?"loot-pack-":"loot-cache-")+id);
+  Button Tile(string id,bool inPack)=>id==null||inPack?null:cacheGrid.Q<Button>("loot-cache-"+id);
   string Describe(IEnumerable<ItemStack> stacks)=>string.Join(", ",stacks.Select(x=>$"{session.Shop.Spec(x.itemId)?.name??x.itemId} ×{x.quantity}"));
   public void Refresh()
   {
    var cache=Cache;if(!cache||cache.Contents==null)return;
    var shop=session.Shop;var character=session.Character;
    var inside=cache.Contents.Stacks.Where(x=>x.quantity>0).Select(x=>new KeyValuePair<string,int>(x.itemId,x.quantity)).OrderByDescending(x=>shop.Spec(x.Key)?.rarity??ItemRarity.Common).ThenBy(x=>shop.Spec(x.Key)?.name??x.Key,StringComparer.Ordinal).ToList();
-   var carried=shop.Carried.OrderBy(x=>shop.Spec(x.Key)?.name,StringComparer.Ordinal).ToList();
    if(selectedId!=null&&!(selectedInPack?shop.Quantity(selectedId)>0:cache.Contents.Quantity(selectedId)>0))selectedId=null;
    if(selectedId==null&&inside.Count>0){selectedId=inside[0].Key;selectedInPack=false;}
    string Sig(IEnumerable<KeyValuePair<string,int>> list)=>string.Join(";",list.Select(x=>x.Key+x.Value+(session.Locks.IsLocked(x.Key)?"L":"")));
-   string sig=Sig(inside)+"|"+Sig(carried);
+   string sig=Sig(inside);
    if(sig!=signature)
    {
-    signature=sig;hoverId=null;
+    signature=sig;hoverId=null;anchor=null;
     var focused=panel.focusController?.focusedElement as Button;string focusName=focused!=null&&focused.ClassListContains("loot-tile")?focused.name:null;
-    Fill(cacheGrid,inside,false);Fill(packGrid,carried,true);
+    Fill(cacheGrid,inside,false);
     if(focusName!=null)panel.schedule.Execute(()=>{var again=panel.Q<Button>(focusName);if(again!=null)again.Focus();});
    }
    foreach(var b in panel.Query<Button>(className:"loot-tile").ToList())b.EnableInClassList("selected",b.name==(selectedInPack?"loot-pack-":"loot-cache-")+selectedId);
    string source=string.IsNullOrEmpty(cache.Source)?"SALVAGE":cache.Source.ToUpperInvariant();
    cacheHeading.text=$"{source} · {inside.Count} {(inside.Count==1?"stack":"stacks")} · {inside.Sum(x=>x.Value)} items";
-   packHeading.text=character!=null?$"FIELD PACK · {character.PackSlotsUsed} / {character.PackSlotCapacity} slots · {character.CarryWeight:0.0} / {character.CarryCapacity:0.#} kg":$"FIELD PACK · {carried.Count} stacks";
+   carry.text=character!=null?$"Your pack · {character.PackSlotsUsed} / {character.PackSlotCapacity} slots · {character.CarryWeight:0.0} / {character.CarryCapacity:0.#} kg":"";
    var spec=shop.Spec(selectedId);
    int here=selectedId==null?0:selectedInPack?shop.Quantity(selectedId):cache.Contents.Quantity(selectedId);
    selection.text=spec==null?"Select an item in the cache.":$"{spec.name} · {here} {(selectedInPack?"in your pack":"in the cache")} · {spec.weightKg:0.##} kg each"+(session.Locks.IsLocked(selectedId)?" · locked":"");
@@ -171,19 +177,35 @@ namespace AthenHill
    takeStack.text=fromCache?$"Take stack · {here}":"Take stack";
    UpdateDetails();
   }
+  VisualElement anchor;
   void UpdateDetails()
   {
    var cache=Cache;
-   string id=hoverId??selectedId;bool inPack=hoverId!=null?hoverInPack:selectedInPack;
+   string id=hoverId??selectedId;bool inPack=hoverId!=null&&hoverInPack;
    var spec=session.Shop.Spec(id);
-   if(spec==null||!cache){Details.ShowText("ITEM DETAILS","","","Point at or select an item to see its weight, value, stats and uses.",null,true);return;}
+   if(spec==null||!cache){Details.ShowText("ITEM DETAILS","","","",null,true);Details.Root.style.display=DisplayStyle.None;return;}
    int carried=session.Shop.Quantity(id),inside=cache.Contents?.Quantity(id)??0;
-   Details.ShowItem(spec,id,inPack?carried:inside,inPack?(inside>0?$"carried · {inside} in the cache":"carried"):$"in the cache · {carried} carried",carried,describe,crafting?crafting.Model:null,session.Locks.IsLocked(id));
+   Details.ShowItem(spec,id,inside,$"in the cache · {carried} carried",carried,describe,crafting?crafting.Model:null,session.Locks.IsLocked(id));
+   var tile=hoverId!=null?anchor:Tile(selectedId,false);
+   bool show=tile!=null&&(hoverId!=null||tile.focusController?.focusedElement==tile);
+   Details.Root.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
+   if(show)Place(tile);
   }
-  void Hover(string id,bool inPack,bool on)
+  /// Puts the tooltip beside a tile, to its right where it fits inside the window, else to its left.
+  void Place(VisualElement tile)
   {
-   if(on){hoverId=id;hoverInPack=inPack;}
-   else if(hoverId==id&&hoverInPack==inPack)hoverId=null;
+   var r=tile.worldBound;if(float.IsNaN(r.width)||r.width<=0){panel.schedule.Execute(()=>{if(Details.Root.style.display==DisplayStyle.Flex)Place(tile);});return;}
+   var host=Details.Root.parent??panel;
+   var tl=host.WorldToLocal(new Vector2(r.xMax+8,r.yMin));var tr=host.WorldToLocal(new Vector2(r.xMin-8,r.yMin));
+   float w=Details.Root.resolvedStyle.width>0?Details.Root.resolvedStyle.width:380;
+   float screenRight=host.layout.width>0?host.layout.width:tl.x+w;
+   Details.Root.style.left=tl.x+w<=screenRight-8?tl.x:Mathf.Max(-w,tr.x-w);
+   Details.Root.style.top=Mathf.Max(0,tl.y-20);
+  }
+  void Hover(string id,bool inPack,bool on,VisualElement tile=null)
+  {
+   if(on){hoverId=id;hoverInPack=inPack;anchor=tile;}
+   else if(hoverId==id&&hoverInPack==inPack){hoverId=null;anchor=null;}
    UpdateDetails();
   }
   void Fill(VisualElement grid,List<KeyValuePair<string,int>> stacks,bool inPack)
@@ -193,8 +215,9 @@ namespace AthenHill
    {
     string id=pair.Key;
     var tile=StashPanel.TransferTile(session,id,pair.Value,inPack?"loot-pack-":"loot-cache-","loot-tile");
-    tile.RegisterCallback<FocusInEvent>(_=>{if(selectedId!=id||selectedInPack!=inPack)Select(id,inPack);});
-    tile.RegisterCallback<PointerEnterEvent>(_=>Hover(id,inPack,true));
+    tile.RegisterCallback<FocusInEvent>(_=>{if(selectedId!=id||selectedInPack!=inPack)Select(id,inPack);else UpdateDetails();});
+    tile.RegisterCallback<FocusOutEvent>(_=>panel.schedule.Execute(UpdateDetails));
+    tile.RegisterCallback<PointerEnterEvent>(_=>Hover(id,inPack,true,tile));
     tile.RegisterCallback<PointerLeaveEvent>(_=>Hover(id,inPack,false));
     tile.RegisterCallback<ClickEvent>(e=>{if(e.button!=0)return;Click(id,inPack,e.shiftKey,e.actionKey||e.ctrlKey,e.clickCount);});
     tile.RegisterCallback<PointerDownEvent>(e=>{if(e.button==1){Select(id,inPack);ToggleLock(id);e.StopPropagation();}},TrickleDown.TrickleDown);
@@ -206,7 +229,7 @@ namespace AthenHill
     tile.RegisterCallback<NavigationSubmitEvent>(e=>{if(StashPanel.KeyboardSubmit())return;Select(id,inPack);if(!inPack)Take(id,1);e.StopPropagation();});
     grid.Add(tile);
    }
-   if(stacks.Count==0){var none=new Label(inPack?"Your pack is empty.":"The cache is empty."){pickingMode=PickingMode.Ignore};none.AddToClassList("stash-empty");grid.Add(none);}
+   if(stacks.Count==0){var none=new Label("The cache is empty."){pickingMode=PickingMode.Ignore};none.AddToClassList("stash-empty");grid.Add(none);}
   }
   /// QA state (CityHud.Qa → hud.playtest.loot).
   public object Qa()

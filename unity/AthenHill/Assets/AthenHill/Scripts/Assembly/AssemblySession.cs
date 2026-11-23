@@ -298,6 +298,48 @@ namespace AthenHill
         }
 
         // ------------------------------------------------------------------ one frame of work
+        /// The live cue under the action line (23 Nov 2026, Carl: "more on-screen guidance", "highlight wrong objects in red"):
+        /// what the part in the hand or the work under way needs now, with a gauge for turns and holds.
+        public string CueText { get; private set; } = "";
+        void UpdateCue()
+        {
+            string text = "", tone = ""; float gauge = -1, lo = 0, hi = 0;
+            if (carry != null && HeldPart && carry.HasTarget && !carry.Leaving)
+            {
+                if (carry.Keyed && carry.Flipped && carry.Near > .3f) { text = "Upside down: press R or the middle button to turn it over"; tone = "wrong"; Fx.Mark(HeldPart, AssemblyFeedback.WrongColor); }
+                else if (carry.Near > .5f && !carry.Square) { text = "Nearly: turn it with the wheel (or Q / Shift+Q) to line it up"; tone = "warn"; }
+                else if (carry.Near > .5f) { text = "Lined up: let go and it goes in"; tone = "good"; Fx.Mark(HeldPart, AssemblyFeedback.RightColor); }
+            }
+            else if (verb is TurnVerb turn && verbRef.action != null && verbRef.action.mode != "reveal")
+            {
+                float need = turn.NeedTurns, over = verbRef.action.mode == "stop" ? verbRef.action.hi : 0, span = need + Mathf.Max(over, need * .15f);
+                gauge = Mathf.Abs(turn.Turned) / span;
+                if (verbRef.action.mode == "stop") { lo = need / span; hi = (need + over) / span; }
+                text = gauge >= lo && hi > lo && gauge <= hi ? "Snug: let go" : gauge > hi && hi > lo ? "Too tight: let go" : "Hold the button and circle the mouse";
+                tone = gauge >= lo && gauge <= hi && hi > lo ? "good" : gauge > hi && hi > lo ? "wrong" : "";
+            }
+            else if (verb is WindowVerb window && verbRef.action != null && verbRef.action.mode != "aim")
+            {
+                gauge = window.Value; lo = verbRef.action.lo; hi = verbRef.action.hi;
+                string of = window.Needed > 1 ? $" ({Mathf.Min(window.Done + 1, window.Needed)} of {window.Needed})" : "";
+                bool strike = verbRef.action.mode == "strike", sustain = verbRef.action.mode == "sustain";
+                if (window.MustRelease) { text = "Past the green: let go, then hold again" + of; tone = "wrong"; }
+                else if (gauge >= lo && gauge <= hi) { text = strike ? "Let go now" + of : sustain ? "Keep it in the green" : "In the green: let go now" + of; tone = "good"; }
+                else if (gauge > 0.01f && gauge < lo) { text = (strike ? "Draw back… let go in the green" : sustain ? "Bring it up into the green and hold it there" : "Keep holding… let go when the bar is in the green") + of; tone = "warn"; }
+                else { text = (strike ? "Hold the left button to draw back, let go in the green" : "Hold the left button; let go when the bar reaches the green") + of; tone = ""; }
+            }
+            else if (verb is PathVerb path && verbRef.action != null)
+            {
+                gauge = path.Along; lo = hi = 0;
+                if (verbRef.action.mode == "drag") text = "Hold the left button and keep the mouse moving";
+                else if (!path.Tracing) { text = "Hold the left button on the glowing start and follow the line"; tone = ""; }
+                else if (!path.OnLine) { text = "Off the line: bring the pointer back onto it"; tone = "warn"; }
+                else { text = "On the line: keep a steady pace to the end"; tone = "good"; }
+            }
+            CueText = text;
+            Hud?.SetCue(text, tone); Hud?.SetGauge(gauge, lo, hi);
+        }
+
         public void Step(float dt, AssemblyInputFrame f, Vector3? eye = null)
         {
             if (State != Phase.Working) return;
@@ -320,7 +362,7 @@ namespace AthenHill
             WatchReveal(dt, f, eyePoint);
             if (State != Phase.Working) return;
             var usable = Focus.part && Usable(Focus) ? Focus.part : Focus.marker && Usable(Focus) ? bench.Part(Focus.marker.ownerPart) : null;
-            Fx.Hover(usable); Fx.Tick(dt);
+            Fx.Hover(usable); UpdateCue(); Fx.Tick(dt);
             Hints(dt, f);
             // (without a live camera, in tests and the selftest, the shot is still tracked: the bot looks through it)
             string shot = pinnedShot ?? WantedShot(); if (shot != shotNow) { float blendFor = aim != null && shot == aimRef.action.shot ? S.shotSeconds * 1.5f : -1; if (Rig == null || !Rig.Active || Rig.SetShot(shot, session && session.reducedMotion, blendFor)) shotNow = shot; }

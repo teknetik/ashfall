@@ -33,7 +33,7 @@ try:
     d = focus()
     start = ImageGrab.grab(); start.save(OUT / 'startup.png')
     assert sum(ImageStat.Stat(start).stddev) > 30, 'Blank release rendering'
-    for name, duration in [('e', .1), ('Escape', .1), ('w', .8), ('r', .1)]:
+    for name, duration in [('e', .1), ('Escape', .1), ('w', .8), ('r', 1.25)]:
         key(d, name, True)
         try: time.sleep(duration)
         finally: key(d, name, False)

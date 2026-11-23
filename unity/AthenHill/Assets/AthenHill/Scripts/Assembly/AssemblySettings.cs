@@ -27,7 +27,8 @@ namespace AthenHill
 
         [Header("Drop areas: a carried part drops into its place from anywhere over these")]
         [Tooltip("Fixture ids with open surfaces, and place ids that have no fixture of their own.")]
-        public string[] snapSurfaces = { "fixtures.pad", "fixtures.workmat", "fixtures.partsmat", "fixtures.tray", "fixtures.dish", "fixtures.cradle", "fixtures.bin", "fixtures.holster", "place.roll" };
+        public string[] snapSurfaces = { "fixtures.pad", "fixtures.workmat", "fixtures.partsmat", "fixtures.tray", "fixtures.dish", "fixtures.cradle", "fixtures.bin", "fixtures.holster", "place.roll", "fixtures.vise", "fixtures.press", "place.press.pour" };
+        [Tooltip("A part taken out of a fixture and going back into it turned (the servo turned round in the vise) only drops in once it is this square, degrees; nearer than that it squares itself.")] public float snapTurnedWithinDeg = 45;
         [Tooltip("How far beside the surface still counts, metres.")] public float snapMargin = .07f;
         [Tooltip("The hand must have moved this far since picking up, metres, so a part picked up from a mat does not drop straight back.")] public float snapAfterMove = .025f;
 
@@ -70,6 +71,9 @@ namespace AthenHill
         [Header("Path and Wipe")]
         [Tooltip("Distance from the line that still counts, millimetres.")] public float pathTolMm = 9;
         [Tooltip("Keyboard pace along a line, m/s.")] public float pathKeyPace = .05f;
+        [Tooltip("The pointer still pulls the work along the line this many times the tolerance away (scored by the real distance). 23 Nov 2026: the nanite seams and the file \"need to be smoother\".")] public float pathCatch = 2;
+        [Tooltip("How quickly the tool on a line eases to where the work has got to, per second (it no longer jumps ahead in steps).")] public float pathFollow = 14;
+        [Tooltip("Hold windows: the gauge rises this much slower while inside the green band, so letting go in it is easier (23 Nov 2026).")] public float holdBandSlow = .45f;
         [Tooltip("Brush radius, millimetres, and the share of the zone that counts as clean.")] public float wipeRadiusMm = 14, wipeDone = .9f;
         [Tooltip("Share of a zone at which a wipe finishes by itself; below it the wipe ends when the player lets go, and what was missed shows later.")] public float wipeFull = .97f;
         [Tooltip("A step done below this mean precision counts as done badly where a later step checks it (the spin test, the tester, the damper).")] public float poorPrecision = .8f;

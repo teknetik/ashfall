@@ -57,6 +57,7 @@ namespace AthenHill
 
   public PackPanel(VisualElement root,GameSession session,CraftingSession crafting,CharacterPreview preview,HashSet<string> iconClasses)
   {
+   ItemFacts.Use(session,crafting);
    this.root=root;this.session=session;this.crafting=crafting;this.preview=preview;this.iconClasses=iconClasses;
    clock=UnityEngine.Object.FindAnyObjectByType<CityTimeOfDay>();
    grid=root.Q("inventory-grid");empty=root.Q("inventory-empty");scroll=root.Q<ScrollView>("inventory-scroll");

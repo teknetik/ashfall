@@ -12,8 +12,7 @@ under `unity/AthenHill/Assets/AthenHill/`.
 2. **Item lock and selling.** Should a locked item also refuse to sell at a counter? [Yes.]
 3. **Nest respawn timing.** How soon should the gate nest come back? [Two minutes, once you
    are 35 m away for 20 s.]
-4. **Torr's pronoun.** Carl says "she"; the code comments call Torr "he". Is any dialogue or
-   bark text gendered? [Follow Carl: she. Check the lines.]
+4. **Torr's pronoun.** Settled 23 Nov: Torr is a man ("he"); no text change needed.
 
 ## Per note
 

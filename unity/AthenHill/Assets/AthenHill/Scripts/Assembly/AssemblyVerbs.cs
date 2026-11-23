@@ -154,9 +154,16 @@ namespace AthenHill
         Phase phase;
         Vector3 pos, vel, pressPoint; bool pressSet;
         Quaternion baseRotation, swing = Quaternion.identity; float keyYaw, yaw, yawTarget, slide, turned, misalignedFor, pullT, capturePrecision = 1, blockedNext;
-        bool flipped, keyKnown; Pose pullFrom, approach, seated; string originPlace; Pose originPose; float speed;
+        bool flipped, keyKnown, faultedThisCarry; Pose pullFrom, approach, seated; string originPlace; Pose originPose; float speed;
         public bool Flipped => flipped;
         public float YawError { get; private set; }
+        /// For the live cue (23 Nov 2026): how far into the socket's pull the hand is (0 away, 1 on it), whether the part is
+        /// square to it, the tolerance it must be within, and whether it must be turned over by hand (a keyed plug).
+        public float Near { get; private set; }
+        public bool Square { get; private set; }
+        public float TolDeg { get; private set; }
+        public bool Keyed => c.action != null && c.action.mode == "keyed";
+        public bool HasTarget { get; private set; }
         public float DistanceMm { get; private set; } = -1;
         public bool Carrying => phase == Phase.Free || phase == Phase.Leaving;
         public bool Leaving => phase == Phase.Leaving;
@@ -183,6 +190,13 @@ namespace AthenHill
             if (phase != Phase.Free || !canCapture) return false;
             speed = 0; PullIn(Mathf.Clamp(1 - .35f * nearness, .4f, 1)); return true;
         }
+        /// Both places are on one fixture ("fixtures.vise/seat_work#servo" and "fixtures.vise/seat_work#servo_turned").
+        static bool SameFixture(string a, string b)
+        {
+            if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+            int i = a.IndexOf('/'), j = b.IndexOf('/');
+            return i > 0 && j > 0 && string.CompareOrdinal(a, 0, b, 0, Mathf.Max(i, j)) == 0 && i == j;
+        }
         /// The target has moved (the vise was turned): find the key again.
         public void Rekey() { keyKnown = false; canCapture = false; }
         string Target => c.action != null && c.action.mode != "inspect" ? c.action.target : "";
@@ -208,7 +222,7 @@ namespace AthenHill
         {
             var p = c.part; phase = Phase.Free;
             if (p.transform.parent != (c.bench.loose ? c.bench.loose : c.bench.transform)) p.transform.SetParent(c.bench.loose ? c.bench.loose : c.bench.transform, true);
-            p.place = "held"; baseRotation = p.transform.rotation; pos = p.GrabPoint; yaw = yawTarget = 0; keyKnown = false; canCapture = false;
+            p.place = "held"; baseRotation = p.transform.rotation; pos = p.GrabPoint; yaw = yawTarget = 0; keyKnown = false; canCapture = false; faultedThisCarry = false;
             // a keyed part on a lead hangs as it likes: it comes to the hand the wrong way up and has to be turned over
             if (c.action != null && c.action.mode == "keyed") flipped = true;
         }
@@ -292,8 +306,24 @@ namespace AthenHill
                     if (!fromKnown) { handFrom = hand; fromKnown = true; }
                     if (Vector3.Distance(hand, handFrom) > s.snapAfterMove && bench.OverDropArea(place, f.ray, seated.position))
                     {
-                        flipped = false; speed = 0; DistanceMm = 0; YawError = 0;
-                        PullIn(1); st.value = 1; st.progress = .6f; return st;
+                        // the vise too (23 Nov, Carl: "really need to work on object snapping to the vise"). Taken out of the
+                        // same fixture to go back in another way round (the servo turned in the vise): the turn is the lesson,
+                        // so it drops in only once turned near enough, and shudders otherwise
+                        bool sameFixture = !string.IsNullOrEmpty(originPlace) && SameFixture(originPlace, Target);
+                        float dropErr = 0;
+                        if (sameFixture)
+                        {
+                            if (!keyKnown) { keyYaw = TwistAbout(approach.rotation * Quaternion.Inverse(baseRotation), up, out swing); keyKnown = true; }
+                            int sym = place.symmetry >= 0 ? place.symmetry : p.symmetry;
+                            float period = sym <= 0 ? 0 : 360f / sym;
+                            dropErr = sym <= 0 ? 0 : Mathf.DeltaAngle(0, yawTarget - keyYaw);
+                            if (period > 0 && period < 360) dropErr = Mathf.Repeat(dropErr + period * .5f, period) - period * .5f;
+                        }
+                        if (!sameFixture || (Mathf.Abs(dropErr) <= s.snapTurnedWithinDeg && !flipped))
+                        {
+                            flipped = false; speed = 0; DistanceMm = 0; YawError = 0;
+                            PullIn(1); st.value = 1; st.progress = .6f; return st;
+                        }
                     }
                 }
                 if (!keyKnown) { keyYaw = TwistAbout(approach.rotation * Quaternion.Inverse(baseRotation), up, out swing); keyKnown = true; }
@@ -320,7 +350,10 @@ namespace AthenHill
                 err = symmetry <= 0 ? 0 : Mathf.DeltaAngle(0, yawTarget - keyYaw);
                 if (period > 0 && period < 360) err = Mathf.Repeat(err + period * .5f, period) - period * .5f;
                 if (symmetry <= 0) yawTarget = Mathf.LerpAngle(yawTarget, keyYaw, w);
-                else if (w > .5f && Mathf.Abs(err) < Mathf.Max(9, tolDeg * .5f)) { yawTarget -= err * (1 - Mathf.Exp(-10 * dt)); }
+                // over its socket a part squares itself up, whichever way round it was carried (23 Nov, Carl: "look how things
+                // snap to the vise in general"); only a keyed part (the plug) has to be turned by hand, and it still finds its
+                // key once it is nearly square
+                else if (w > .5f && (!Keyed || Mathf.Abs(err) < Mathf.Max(9, tolDeg * .5f))) { yawTarget -= err * (1 - Mathf.Exp(-10 * dt)); }
             }
             yaw = Mathf.Lerp(yaw, yawTarget, 1 - Mathf.Exp(-s.yawFollow * dt));
             YawError = Mathf.Abs(err);
@@ -330,6 +363,7 @@ namespace AthenHill
             if (tilt > .01f) rotation = Quaternion.AngleAxis(tilt, Vector3.Cross(up, lean.normalized)) * rotation;
             p.transform.rotation = rotation; p.transform.position += pos - p.GrabPoint;
 
+            HasTarget = hasTarget; Near = w; TolDeg = tolDeg; Square = Mathf.Abs(err) <= tolDeg && !flipped;
             if (!hasTarget) { DistanceMm = -1; return st; }
             // how far the hold point is from where it must be to go in (not origin to origin: a part that may go in either way
             // round, held off its middle, has its origin somewhere else when it is the other way round)
@@ -349,7 +383,10 @@ namespace AthenHill
                 {
                     blockedNext = c.clock + 1.2f; misalignedFor = 0;
                     c.audio?.Play("asm.seat.blocked", approach.position, .7f); c.fx?.Shudder(p, s.shudderMm * .001f, s.shudderSeconds);
-                    st.fault = FaultKind("misaligned") ?? (HasFault("misaligned") ? "misaligned" : null); Refusals++;
+                    Refusals++;
+                    // a fault once for each time it is brought up wrong, not once for every 1.2 s it is held there (23 Nov: the
+                    // plug held upside down over its socket while Carl looked for how to turn it counted 52 faults)
+                    if (!faultedThisCarry) { st.fault = FaultKind("misaligned") ?? (HasFault("misaligned") ? "misaligned" : null); faultedThisCarry = st.fault != null; }
                 }
             }
             else misalignedFor = 0;
@@ -394,6 +431,8 @@ namespace AthenHill
         float Need => Mathf.Max(.01f, Mathf.Abs(c.action.turns));
         float Sign => c.action.turns < 0 ? -1 : 1;
         public float Turned => turned;
+        /// Turns the action needs (the cue's gauge reads Turned against it, with the stop band past it).
+        public float NeedTurns => Need;
         public override Vector3 ActPoint => c.part ? c.part.GrabPoint : base.ActPoint;
 
         public override void Begin()
@@ -544,6 +583,12 @@ namespace AthenHill
         /// Sustain: seconds spent inside the band so far.
         public float Knit => knit;
         public float Value => value;
+        /// Gone past the window: the button must be let go before the next go (the cue says so).
+        public bool MustRelease => mustRelease;
+        /// Goes done so far and goes needed (the cue: "stroke 2 of 4").
+        public int Done => count;
+        public int Needed => Mathf.Max(1, c.action != null ? c.action.count : 1);
+        public bool Holding => wasHeld;
         public override void Begin()
         {
             count = Mathf.RoundToInt(c.carried); value = 0; held = 0; wasHeld = false; mustRelease = false; counted = 0; precisionSum = 0; strikePoint = ActPoint;
@@ -564,7 +609,7 @@ namespace AthenHill
             if (f.primaryHeld)
             {
                 wasHeld = true; held += dt;
-                value = strike ? Mathf.Clamp01(held / s.strikeRaiseSeconds) : Mathf.Clamp(value + a.rate * dt, 0, 1.2f);
+                value = strike ? Mathf.Clamp01(held / s.strikeRaiseSeconds) : Mathf.Clamp(value + a.rate * dt * (value >= a.lo && value <= a.hi ? s.holdBandSlow : 1), 0, 1.2f);
                 st.value = value;
                 if (strike)
                 {
@@ -747,9 +792,12 @@ namespace AthenHill
     public sealed class PathVerb : AssemblyVerb
     {
         public override AssemblyVerbKind Kind => AssemblyVerbKind.Path;
-        float along, length, errorSum, errorTime, drift, paced, swivelYaw; bool swivelSet, swingingBack; Pose swivelStart; Vector3 swivelAt; AssemblyPart swivelPart; readonly List<Vector3> pts = new List<Vector3>(); readonly RateWindow travel = new RateWindow();
+        float along, shown = -1, length, errorSum, errorTime, drift, paced, swivelYaw, lastError; bool swivelSet, swingingBack; Pose swivelStart; Vector3 swivelAt; AssemblyPart swivelPart; readonly List<Vector3> pts = new List<Vector3>(); readonly RateWindow travel = new RateWindow();
         public float Along => length > 0 ? along / length : 0;
-        public override Vector3 ActPoint => PointAt(along);
+        /// The pointer is on the line (within tolerance) this frame, and whether the button is down (the live cue).
+        public bool OnLine { get; private set; } = true;
+        public bool Tracing { get; private set; }
+        public override Vector3 ActPoint => PointAt(shown >= 0 ? shown : along);
         void Read()
         {
             pts.Clear(); length = 0;
@@ -786,7 +834,7 @@ namespace AthenHill
             }
             Swivel(swivelPart.transform, swivelStart, swivelAt, up, swivelYaw);
         }
-        public override void Begin() { Read(); along = Mathf.Clamp01(c.carried) * length; swivelPart = !string.IsNullOrEmpty(c.action.swivel) ? SwivelOf(c.bench, c.bench.Part(c.action.swivel)) : null; if (swivelPart) { swivelStart = new Pose(swivelPart.transform.position, swivelPart.transform.rotation); swivelAt = SwivelPivot(swivelPart); swivelYaw = 0; swivelSet = true; } if (!string.IsNullOrEmpty(c.action.loop)) c.audio?.Loop(LoopKey, c.action.loop, PointAt(along)); }
+        public override void Begin() { Read(); along = Mathf.Clamp01(c.carried) * length; shown = along; swivelPart = !string.IsNullOrEmpty(c.action.swivel) ? SwivelOf(c.bench, c.bench.Part(c.action.swivel)) : null; if (swivelPart) { swivelStart = new Pose(swivelPart.transform.position, swivelPart.transform.rotation); swivelAt = SwivelPivot(swivelPart); swivelYaw = 0; swivelSet = true; } if (!string.IsNullOrEmpty(c.action.loop)) c.audio?.Loop(LoopKey, c.action.loop, PointAt(along)); }
         public override AssemblyVerbStatus Tick(float dt, in AssemblyInputFrame f)
         {
             var st = new AssemblyVerbStatus(); var a = c.action; var s = c.settings;
@@ -814,7 +862,7 @@ namespace AthenHill
                 for (float ahead = Mathf.Max(0, start - tol * 1.5f); ahead < limit + .003f; ahead += .003f)
                 {
                     float sample = Mathf.Min(ahead, limit), d = DistanceToRay(f.ray, PointAt(sample), out _);
-                    if (sample >= start && d <= tol) along = sample;
+                    if (sample >= start && d <= tol * Mathf.Max(1, s.pathCatch)) along = sample;
                     if (d < error) error = d;
                 }
             }
@@ -833,12 +881,15 @@ namespace AthenHill
             float pace = Mathf.Max(0, travel.Push(dt, paced));   // metres of line per second, over a quarter of a second
             errorSum += Mathf.Clamp01(error / tol) * dt; errorTime += dt;
             st.progress = along / length; st.carry = st.progress; st.value = Mathf.Clamp01(error / tol);
-            var at = PointAt(along);
-            if (f.keyboard || !f.pointer) { var tangent = PointAt(Mathf.Min(length, along + .004f)) - at; if (tangent.sqrMagnitude > 1e-10f) at += Vector3.Cross(c.bench.Up, tangent.normalized) * drift; }
+            OnLine = error <= tol; Tracing = f.primaryHeld || f.keyboard; lastError = error;
+            // the tool eases along to the work instead of jumping ahead by the 3 mm samples
+            if (shown < 0 || shown > along) shown = along; else shown = Mathf.MoveTowards(Mathf.Lerp(shown, along, 1 - Mathf.Exp(-s.pathFollow * dt)), along, .002f * dt * 60);
+            var at = PointAt(shown);
+            if (f.keyboard || !f.pointer) { var tangent = PointAt(Mathf.Min(length, shown + .004f)) - at; if (tangent.sqrMagnitude > 1e-10f) at += Vector3.Cross(c.bench.Up, tangent.normalized) * drift; }
             if (c.tool)
             {
                 var into = AssemblyToolPose.Work(c.bench, a, c.part, c.marker, c.tool).into;
-                var run = PointAt(Mathf.Min(length, along + .006f)) - PointAt(Mathf.Max(0, along - .006f));
+                var run = PointAt(Mathf.Min(length, shown + .006f)) - PointAt(Mathf.Max(0, shown - .006f));
                 AssemblyToolPose.Place(c.bench, c.tool, at, into, run);
             }
             c.audio?.SetLoop(LoopKey, a.hi > 0 ? Mathf.Clamp01(pace / a.hi) : .5f, pace > 0 ? .9f : .15f);

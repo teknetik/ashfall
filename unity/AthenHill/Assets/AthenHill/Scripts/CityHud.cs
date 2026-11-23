@@ -135,6 +135,7 @@ namespace AthenHill
     if(!npc||npc.definition==null)continue;
     var tag=new VisualElement{pickingMode=PickingMode.Ignore,usageHints=UsageHints.DynamicTransform};tag.AddToClassList("nametag");
     var marker=new VisualElement{pickingMode=PickingMode.Ignore};marker.AddToClassList("diamond");marker.AddToClassList("nametag-marker");tag.Add(marker);
+    var quest=new Label("!"){pickingMode=PickingMode.Ignore};quest.AddToClassList("nametag-quest-mark");tag.Add(quest);   // on the tag, not the (rotated) diamond
     var label=new Label(npc.definition.displayName+"\n"+npc.definition.role){pickingMode=PickingMode.Ignore};label.AddToClassList("nametag-copy");tag.Add(label);
     nametagHost.Add(tag);tags.Add(npc,tag);windowLayout.Add(tag,"nametag-"+npc.definition.id,false,true);
    }
@@ -316,9 +317,10 @@ namespace AthenHill
    Show("radio",radioUp);
    if(radioUp){Text("radio-text",session.RadioLine.Text);Text("radio-speaker",(session.RadioLine.Speaker??"Radio").ToUpperInvariant()+" · RADIO");}
    PlaceNotice();
-   modal?.EnableInClassList("wide-modal",session.State==CityState.Fabricator||session.State==CityState.Shop||session.State==CityState.Journal||session.State==CityState.Stash||session.State==CityState.Loot);
+   modal?.EnableInClassList("wide-modal",session.State==CityState.Fabricator||session.State==CityState.Shop||session.State==CityState.Journal||session.State==CityState.Stash);
    // 23 Nov 2026: the locker and the loot window have three columns (two grids and the item details pane)
-   modal?.EnableInClassList("transfer-modal",session.State==CityState.Stash||session.State==CityState.Loot);
+   modal?.EnableInClassList("transfer-modal",session.State==CityState.Stash);
+   modal?.EnableInClassList("loot-modal",session.State==CityState.Loot);
    modal?.EnableInClassList("merchant-modal",session.State==CityState.Shop);
    modal?.EnableInClassList("pack-modal",session.State==CityState.Inventory);
    UpdateObjective();
@@ -385,7 +387,7 @@ namespace AthenHill
    if(session.State==CityState.Loot&&lootPanel!=null)
    {
     var cache=session.ActiveLoot;
-    Text("modal-title","Salvage");Text("modal-subtitle",(cache&&!string.IsNullOrEmpty(cache.Source)?cache.Source:"Salvage cache")+" · take what you need; the rest stays here");
+    Text("modal-title","Salvage");Text("modal-subtitle",(cache&&!string.IsNullOrEmpty(cache.Source)?cache.Source:"Salvage cache")+" · click to take; the rest stays here");
     lootPanel.Refresh();
     if(footerRight!=null)footerRight.text=LootPanel.FooterHint;
    }
@@ -447,11 +449,18 @@ namespace AthenHill
    {
     if(!pair.Key)continue;
     var world=pair.Key.transform.position+Vector3.up*2.15f;var p=worldCamera.WorldToViewportPoint(world);
-    bool visible=session.State==CityState.Play&&pair.Key!=prompted&&p.z>0&&p.x>0&&p.x<1&&p.y>0&&p.y<1&&Vector3.Distance(world,session.player.transform.position)<34&&InSight(world);
+    // a colonist still to meet on the city visit wears a "!" and shows from further off (23 Nov 2026, second round: "it's
+    // not very obvious who you need to talk to")
+    bool toMeet=pair.Key.countsForCityVisit&&pair.Key.definition!=null&&!session.Spoken.Contains(pair.Key.definition.id)&&session.HasStarted;
+    float range=toMeet?QuestTagRange:34;
+    bool visible=session.State==CityState.Play&&pair.Key!=prompted&&p.z>0&&p.x>0&&p.x<1&&p.y>0&&p.y<1&&Vector3.Distance(world,session.player.transform.position)<range&&(toMeet||InSight(world));
     pair.Value.style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
+    pair.Value.EnableInClassList("nametag--quest",toMeet);
     if(visible){var point=RuntimePanelUtils.CameraTransformWorldToPanel(root.panel,world,worldCamera);pair.Value.style.left=point.x-28;pair.Value.style.top=point.y-30;}
    }
   }
+  /// How far off a colonist still to meet shows its "!" nametag, metres.
+  public const float QuestTagRange=80;
   ConversationCamera Conversation()
   {
    if(!conversation&&session.follow)conversation=session.follow.conversation?session.follow.conversation:session.follow.GetComponent<ConversationCamera>();

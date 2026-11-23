@@ -27,8 +27,15 @@ Separate parts so Unity can give the room its own ambient, light layer and shado
 InteriorFloor (Masonry Lit), InteriorMetal, InteriorTimber, InteriorDeck (deck boards and the counter top, grain along
 the boards), InteriorGlow (bulbs), InteriorScreens (FS_Screens, the cover atlas), InteriorSupplies (med and nano stock),
 InteriorGlass (case and cabinet glazing).
+
+23 Nov 2026 (Carl: "Her shop items could use an overhaul in Blender, they are basic geometry"): the counter, case,
+cabinet, pack wall, magazine shelf, pack stand, distribution board and the stock are now modelled hero props from
+props_20261123/fs_props.py, on the same anchors and record values, in two more parts: InteriorFittings (wear channels on)
+and InteriorLabels (printed labels); InteriorSupplies carries the wear channels too. FS_PROPS=legacy authors the 5 Oct
+fittings again (rollback: props_20261123/README.md).
 """
 import math
+import os
 import bmesh
 import ward_masonry as WM
 from ward_masonry import Part, Frame, stone_tint, fill_wall, eroded_bevel, lerp, drng
@@ -36,6 +43,11 @@ import sys
 # author_ward_shops is usually run as the Blender script itself (__main__); imported by name from other authoring scripts
 _AWS = sys.modules.get("author_ward_shops") or sys.modules["__main__"]
 BASE, HW, D = _AWS.BASE, _AWS.HW, _AWS.D
+LEGACY = os.environ.get("FS_PROPS", "") == "legacy"
+if not LEGACY:
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parent / "props_20261123"))
+    import fs_props
 
 IN = 0.42
 XI = HW - IN                 # 3.38: inner faces of the side walls
@@ -69,8 +81,10 @@ def _parts(s):
     s.ideck = Part(f"{n}_InteriorDeck_LOD{lod}", wear=False)
     s.iglow = Part(f"{n}_InteriorGlow_LOD{lod}", wear=False)
     s.iscreen = Part(f"{n}_InteriorScreens_LOD{lod}", wear=False)
-    s.isup = Part(f"{n}_InteriorSupplies_LOD{lod}", wear=False)
+    s.isup = Part(f"{n}_InteriorSupplies_LOD{lod}", wear=not LEGACY)
     s.iglass = Part(f"{n}_InteriorGlass_LOD{lod}", wear=False)
+    s.ifit = Part(f"{n}_InteriorFittings_LOD{lod}", wear=True)
+    s.ilabel = Part(f"{n}_InteriorLabels_LOD{lod}", wear=False)
     s.extra_parts = [
         (s.imas, dict(drips=None, ground_y=BASE, splash=0.3, scars=None)),
         (s.ifloor, dict(drips=None, ground_y=BASE, splash=0.0, scars=None, macro=0.14)),
@@ -79,9 +93,15 @@ def _parts(s):
         (s.ideck, dict(ao=False)),
         (s.iglow, dict(ao=False)),
         (s.iscreen, dict(ao=False, macro=0.0, splash=0.0, flat=True)),
-        (s.isup, dict(ao=False)),
+        (s.isup, dict(ao=False) if LEGACY else dict(ao=True, macro=0.03, splash=0.0, drips=None, scars=None)),
         (s.iglass, dict(ao=False, macro=0.0, splash=0.0, flat=True)),
     ]
+    if not LEGACY:
+        fs_props.reset()
+        s.extra_parts += [
+            (s.ifit, dict(ao=True, macro=0.05, splash=0.12, ground_y=BASE, drips=None, scars=None)),
+            (s.ilabel, dict(ao=False, macro=0.0, splash=0.0, flat=True)),
+        ]
 
 
 def prepare(s):
@@ -124,6 +144,9 @@ def post_build(part, ob):
     """Deck boards and the counter top run along z: turn their UVs so the timber grain follows the boards. Magazine
     screens: Part.build's box projection runs u along -z on a face looking +x, which in Unity's left-handed frame is the
     viewer's left, so each cover (and the band) is mirrored back within its own atlas cell."""
+    if not LEGACY and "_InteriorLabels_" in part.name:
+        fs_props.post_build(part, ob)
+        return
     uv = ob.data.uv_layers["UVMap"]
     if "_InteriorScreens_" in part.name:
         for poly in ob.data.polygons:
@@ -166,12 +189,15 @@ def build(s):
     linings(s)
     floor(s)
     ceiling(s)
-    counter(s)
-    cabinet(s)
-    pack_wall(s)
-    magazine_shelf(s)
-    pack_stand(s)
-    services(s)
+    fit = sys.modules[__name__] if LEGACY else fs_props
+    fit.counter(s)
+    fit.cabinet(s)
+    fit.pack_wall(s)
+    fit.magazine_shelf(s)
+    fit.pack_stand(s)
+    services(s, boxes=LEGACY)
+    if not LEGACY:
+        fs_props.services(s)
     lamps(s)
     s.rec["interior"] = {
         "note": "walk-in ground floor (art/field_supply_20261005/field_supply_interior.py); shop-local metres",
@@ -639,7 +665,8 @@ def pack_stand(s):
     s.rec.setdefault("_hooks", []).extend(hooks)
 
 
-def services(s):
+def services(s, boxes=True):
+    """Conduit runs; boxes=False leaves the board and junction box to props_20261123/fs_props.services()."""
     m = s.imetal
     zr = ZR + 0.06
     xe = XI - 0.06
@@ -647,11 +674,13 @@ def services(s):
     m.tube([(-XI + 0.1, yc, zr), (xe, yc, zr)], 0.024, "VH_Steel", clamps=0.7)
     m.tube([(xe, yc, zr), (xe, yc, ZF - 0.25)], 0.024, "VH_Steel", clamps=0.7)
     m.tube([(2.75, yc, zr), (2.75, 2.3, zr)], 0.024, "VH_Steel", clamps=0.6)
-    box(m, (2.4, 1.35, ZR), (3.1, 2.3, ZR + 0.16), "VH_PaintedSteel")
-    box(m, (2.43, 1.38, ZR + 0.16), (3.07, 2.27, ZR + 0.175), "WS_PaintOchre")
-    box(m, (2.99, 1.75, ZR + 0.175), (3.03, 1.92, ZR + 0.2), "VH_Steel")
+    if boxes:
+        box(m, (2.4, 1.35, ZR), (3.1, 2.3, ZR + 0.16), "VH_PaintedSteel")
+        box(m, (2.43, 1.38, ZR + 0.16), (3.07, 2.27, ZR + 0.175), "WS_PaintOchre")
+        box(m, (2.99, 1.75, ZR + 0.175), (3.03, 1.92, ZR + 0.2), "VH_Steel")
     m.tube([(xe, yc, -1.35), (xe, 1.55, -1.35)], 0.02, "VH_Steel", clamps=0.6)
-    box(m, (XI - 0.11, 1.35, -1.48), (XI, 1.55, -1.22), "VH_PaintedSteel")
+    if boxes:
+        box(m, (XI - 0.11, 1.35, -1.48), (XI, 1.55, -1.22), "VH_PaintedSteel")
     # the shelf's feed: a conduit down the south wall to the lightbox
     m.tube([(-XI + 0.06, yc, zr), (-XI + 0.06, yc, -2.0), (-XI + 0.06, 2.42, -2.0)], 0.018, "VH_Steel", clamps=0.6)
 

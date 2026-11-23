@@ -27,6 +27,7 @@ namespace AthenHill
   public bool SelectedInLocker=>selectedInLocker;
   public StashPanel(VisualElement panel,GameSession session,CraftingSession crafting,Func<string,string> describe=null,HashSet<string> iconClasses=null)
   {
+   ItemFacts.Use(session,crafting);
    this.panel=panel;this.session=session;this.crafting=crafting;this.describe=describe;
    var columns=new VisualElement{name="stash-columns"};columns.AddToClassList("stash-columns");panel.Add(columns);
    VisualElement Column(string name,out Label heading,out VisualElement grid)

@@ -9,9 +9,10 @@ namespace AthenHill
     public sealed class AssemblyFeedback
     {
         static readonly int Emission = Shader.PropertyToID("_EmissionColor"), EmissiveFactor = Shader.PropertyToID("emissiveFactor");
-        public static Color RimColor = new Color(.22f, .62f, .64f), FlashColor = new Color(1.1f, .95f, .7f), GlintColor = new Color(1.3f, 1.1f, .6f), BlockColor = new Color(.9f, .25f, .12f);
+        public static Color RimColor = new Color(.22f, .62f, .64f), FlashColor = new Color(1.1f, .95f, .7f), GlintColor = new Color(1.3f, 1.1f, .6f), BlockColor = new Color(.9f, .25f, .12f),
+            WrongColor = new Color(.85f, .1f, .06f), RightColor = new Color(.15f, .75f, .45f);
 
-        sealed class Tinted { public float rim, pulse, pulseLeft, pulseLength; public Color pulseColor; public Color applied = Color.clear; }
+        sealed class Tinted { public float rim, pulse, pulseLeft, pulseLength, mark; public Color pulseColor, markColor; public Color applied = Color.clear; }
         // a shake is an offset added on top of wherever the part is (world space), so a part that is picked up, seated or
         // put under another parent while it shakes is never pulled back to where it was
         sealed class Shake { public Transform t; public Vector3 applied; public float left, length, metres; }
@@ -23,7 +24,7 @@ namespace AthenHill
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         readonly AssemblyBench bench;
         LineRenderer line; float lineLeft;
-        AssemblyPart hovered;
+        AssemblyPart hovered, marked, markedWas; Color markColor;
         /// What was last asked for, for QA and tests: "glint:id", "ghost:id", "path:id", "shudder:id", "flash:id".
         public readonly List<string> Log = new List<string>();
         public bool reducedMotion;
@@ -34,6 +35,9 @@ namespace AthenHill
 
         /// The part under the pointer or focus ring that can be used now (null = none). Nothing else glows.
         public void Hover(AssemblyPart p) { hovered = p; }
+        /// A steady colour on one part for this frame (23 Nov 2026): red while the part in the hand is the wrong way round at
+        /// its socket, green when it is lined up. Call every frame it should show; it fades when no longer called.
+        public void Mark(AssemblyPart p, Color c) { if (p && (p != markedWas || c != markColor)) Note((c == WrongColor ? "mark-wrong:" : "mark:") + p.id); marked = p; markColor = c; }
         public void Glint(AssemblyPart p) { if (!p) return; Pulse(p, GlintColor, .7f); Note("glint:" + p.id); }
         public void Flash(AssemblyPart p, float seconds) { if (!p) return; Pulse(p, FlashColor, seconds); Note("flash:" + p.id); }
         void Pulse(AssemblyPart p, Color c, float seconds) { var t = For(p); t.pulseColor = c; t.pulseLeft = t.pulseLength = Mathf.Max(.05f, seconds); }
@@ -82,13 +86,15 @@ namespace AthenHill
                 var offset = new Vector3(Mathf.Sin(s.left * 95), 0, Mathf.Cos(s.left * 71)) * (s.metres * s.left / s.length);
                 s.t.position += offset - s.applied; s.applied = offset;
             }
+            if (marked) For(marked);
             foreach (var pair in tints)
             {
                 var p = pair.Key; var t = pair.Value; if (!p) continue;
                 t.rim = Mathf.MoveTowards(t.rim, p == hovered ? 1 : 0, dt * 9);
+                t.mark = Mathf.MoveTowards(t.mark, p == marked ? 1 : 0, dt * 8); if (p == marked) t.markColor = markColor;
                 if (t.pulseLeft > 0) t.pulseLeft -= dt;
                 float pulse = t.pulseLeft > 0 ? Mathf.Sin(Mathf.Clamp01(t.pulseLeft / t.pulseLength) * Mathf.PI) : 0;
-                var c = RimColor * (t.rim * .55f) + t.pulseColor * pulse;
+                var c = RimColor * (t.rim * .55f) + t.pulseColor * pulse + t.markColor * (t.mark * .6f);
                 c.a = 1;
                 if (c == t.applied) continue;
                 t.applied = c;
@@ -99,6 +105,7 @@ namespace AthenHill
                 }
             }
             if (hovered) For(hovered);
+            markedWas = marked; marked = null;
             if (bench.ghostMaterial)
                 for (int i = ghosts.Count - 1; i >= 0; i--)
                 {
@@ -117,7 +124,7 @@ namespace AthenHill
 
         public void Clear()
         {
-            Settle(null); hovered = null; ghosts.Clear();
+            Settle(null); hovered = null; marked = markedWas = null; ghosts.Clear();
             foreach (var pair in tints) if (pair.Key) foreach (var r in pair.Key.renderers) if (r) { r.GetPropertyBlock(block); block.SetColor(Emission, Color.black); block.SetColor(EmissiveFactor, Color.black); r.SetPropertyBlock(block); }
             tints.Clear();
             if (line) { if (Application.isPlaying) Object.Destroy(line.gameObject); else Object.DestroyImmediate(line.gameObject); line = null; }

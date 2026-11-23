@@ -84,5 +84,28 @@ namespace AthenHill.Tests
    Assert.That(root.Q("augmentation-details"),Is.Null,"removing a host clears its nested socket selection safely");
   }
 
+  // 23 Nov 2026, second round: item details as a table, the slot named, unmet requirements red, packs show what they carry
+  [Test] public void ItemFactsNameTheSlotMarkUnmetRequirementsAndShowWhatAPackCarries()
+  {
+   var head=new CharacterSlot{id="implant_head",label="Head implant",section="IMPLANTS"};var storage=new CharacterSlot{id="storage",label="Pack",section="ARMOUR"};
+   data.slots=new[]{data.slots[0],data.slots[1],head,storage};
+   data.attributes=new[]{data.attributes[0],new CharacterAttribute{id="intellect",label="Intellect",initial=10}};
+   data.equipment=new[]{data.equipment[0],data.equipment[1],
+    new CharacterEquipment{itemId="test_implant",slots=new[]{"implant_head"},requirements=new[]{new CharacterRequirement{stat="intellect",minimum=10},new CharacterRequirement{stat="strength",minimum=14}}},
+    new CharacterEquipment{itemId="test_pack",slots=new[]{"storage"},modifiers=new[]{new CharacterModifier{stat="storageCapacity",flat=46},new CharacterModifier{stat="packSlots",flat=26}},
+     modificationSockets=new[]{new CharacterModificationSocket{id="a",type="molle"},new CharacterModificationSocket{id="b",type="molle"},new CharacterModificationSocket{id="c",type="frame"}}}};
+   var model=new CharacterModel(data,pack);
+   var implant=ItemFacts.For("test_implant",null,model,null);
+   Assert.That(implant.Exists(r=>r.section==ItemFacts.Slot&&r.value=="Head implant"),"the slot it goes in is named");
+   Assert.That(implant.Find(r=>r.label=="Intellect").bad,Is.False,"Intellect 10 of 10 is met");
+   Assert.That(implant.Find(r=>r.label=="Strength").bad,Is.True,"Strength 10 of 14 is not met (red)");
+   Assert.That(ItemFacts.AnyUnmet(implant));
+   var packFacts=ItemFacts.For("test_pack",null,model,null);
+   Assert.That(packFacts.Find(r=>r.label=="Storage").value,Does.StartWith("46"));
+   Assert.That(packFacts.Find(r=>r.label=="Pack slots").value,Does.StartWith("26"));
+   Assert.That(packFacts.Find(r=>r.label=="Configuration").value,Does.Contain("MOLLE ×2").And.Contain("Frame"));
+   var table=new VisualElement();ItemFacts.Render(table,implant);
+   Assert.That(table.Query(className:"item-fact--bad").ToList().Count,Is.EqualTo(1));
+  }
  }
 }

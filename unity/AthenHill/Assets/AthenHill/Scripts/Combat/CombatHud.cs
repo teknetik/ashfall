@@ -379,6 +379,7 @@ namespace AthenHill
    toastUntil=Time.unscaledTime+toastSeconds;Show(toast,true);
   }
   /// The in-world label over the tracked mission's target (5 Oct 2026: follows the journal's tracked mission).
+  [Tooltip("Beyond the on-screen range the tracked target is pinned to the screen edge within this distance, metres.")] public float edgeGuidanceRange=400;
   void UpdateGuidance(bool play)
   {
    var tracked=session&&session.Journal?session.Journal.Tracked:null;
@@ -390,13 +391,29 @@ namespace AthenHill
    if(visible)
    {
     var world=droid&&droid.transform==target?droid.BarAnchor+Vector3.up*.45f:target.position+Vector3.up*1.8f;var vp=worldCamera.WorldToViewportPoint(world);
-    visible=vp.z>0&&vp.x>.05f&&vp.x<.95f&&vp.y>.08f&&vp.y<.92f&&Vector3.Distance(world,combat.transform.position)<guidanceRange;
-    if(visible)
+    float distance=Vector3.Distance(world,combat.transform.position);
+    bool onScreen=vp.z>0&&vp.x>.05f&&vp.x<.95f&&vp.y>.08f&&vp.y<.92f;
+    int metres=Mathf.CeilToInt(Vector3.Distance(target.position,combat.transform.position));
+    if(onScreen&&distance<guidanceRange)
     {
-     guidance.text=label+$" · {Mathf.CeilToInt(Vector3.Distance(target.position,combat.transform.position))} m";
+     guidance.EnableInClassList("guidance--edge",false);
+     guidance.text=label+$" · {metres} m";
      var p=RuntimePanelUtils.CameraTransformWorldToPanel(root.panel,world,worldCamera);
      guidance.style.left=p.x-85;guidance.style.top=AvoidNametags(new Rect(p.x-85,p.y-24,170,24));
     }
+    else if(distance<edgeGuidanceRange&&!onScreen)
+    {
+     // off screen or behind: pinned to the edge on the side to turn to (23 Nov 2026, second round: the opening's "who do I
+     // talk to"; the marker only showed when the target was already in view)
+     var dir=new Vector2(vp.x-.5f,vp.y-.5f);if(vp.z<0)dir=-dir;if(dir.sqrMagnitude<1e-6f)dir=Vector2.down;
+     float k=Mathf.Min(.42f/Mathf.Max(1e-4f,Mathf.Abs(dir.x)),.38f/Mathf.Max(1e-4f,Mathf.Abs(dir.y)));var at=new Vector2(.5f,.5f)+dir*k;
+     float w=root.layout.width>0?root.layout.width:1920,h=root.layout.height>0?root.layout.height:1080;
+     string arrow=Mathf.Abs(dir.x)>=Mathf.Abs(dir.y)?(dir.x<0?"\u25C4 ":"\u25BA "):(dir.y>0?"\u25B2 ":"\u25BC ");   // the HUD font has these four
+     guidance.EnableInClassList("guidance--edge",true);
+     guidance.text=arrow+label+$" · {metres} m";
+     guidance.style.left=Mathf.Clamp(at.x*w-85,8,w-178);guidance.style.top=Mathf.Clamp((1-at.y)*h-12,90,h-140);
+    }
+    else visible=false;
    }
    Show(guidance,visible);
   }

@@ -39,5 +39,9 @@ namespace AthenHill
   public DialogueEntry[] entries=new DialogueEntry[0];
   public DialogueNode[] nodes;
   public ShopProfile shop=new ShopProfile();
+  [Header("First visit (23 Nov 2026)")]
+  [Tooltip("Item handed over the first time the player talks to this colonist on the city visit (empty = none).")]
+  public string firstVisitGift="";
+  [Min(1)]public int firstVisitGiftCount=1;
  }
 }
