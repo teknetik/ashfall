@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'unity/tools'))
@@ -26,6 +27,10 @@ CAMERAS = {
     "cam_bo_wash": "berms_waystation", "cam_bo_survey_wreck": "berms_north_dunes",
     "cam_bo_tube_coupling": "berms_tube_pylon", "cam_bo_collector": "berms_mesa_roost",
 }
+RECLAMATION_CAMERAS = {
+    "cam_bo_conveyor":"nextlevel_reaper_den", "cam_bo_knoll_cooler":"berms_relay_knoll",
+    "cam_bo_ridge_window":"berms_south_ridge", "cam_bo_camp_galley":"nextlevel_ironclad_camp",
+}
 ROUTES = [("berms_waystation",-79),("berms_west_outpost",-92)]
 
 async def main():
@@ -33,7 +38,7 @@ async def main():
     out.mkdir(parents=True,exist_ok=False)
     player=launch(out,Path(os.environ["ATHEN_EXE"]))
     run=Run(out)
-    results={"walks":[]}
+    results={"walks":[],"profiles":{}}
     async def cmd(action,**kwargs):
         await run.command(dict(action=action,**kwargs))
     async def start_walk(landmark,yaw):
@@ -42,22 +47,48 @@ async def main():
         await cmd("cameraYaw",yaw=yaw)
         await cmd("cameraPitch",pitch=12)
         await asyncio.sleep(.75)
+    async def walk_to(x,z):
+        deadline=time.monotonic()+18
+        while time.monotonic()<deadline:
+            pos=run.read("snapshot.json")["player"]["position"]
+            dx,dz=x-pos[0],z-pos[2]
+            dist=math.hypot(dx,dz)
+            if dist<.25: return pos
+            await cmd("cameraYaw",yaw=math.degrees(math.atan2(dx,dz)))
+            await asyncio.sleep(.07)
+            key(display,"w",True)
+            try: await asyncio.sleep(min(.88,max(.04,(dist-.10)/3.4)))
+            finally: key(display,"w",False)
+            await asyncio.sleep(.12)
+        raise RuntimeError(f"Could not walk to {(x,z)} from {pos}")
     try:
         await start_play(run,player)
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        cameras=dict(CAMERAS)
+        if os.environ.get("ATHEN_SURVEY_OFFICE")=="1":
+            cameras.update(RECLAMATION_CAMERAS)
+            cameras.update({"cam_bo_survey_office":"berms_waystation",
+                            "cam_bo_chart_wall":"berms_waystation", "cam_bo_core_archive":"berms_derrick"})
+        results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)
             await cmd("timePause",paused=True)
             previous=None
-            for camera,landmark in CAMERAS.items():
+            for camera,landmark in cameras.items():
                 if previous!=landmark:
+                    await cmd("heal")
                     await cmd("goto",landmark=landmark)
                     previous=landmark
                 await cmd("view",camera=camera)
                 await asyncio.sleep(1.2)
                 await run.capture(f"{camera}-{hour}")
+                if camera=="cam_westgate_post":
+                    await cmd("profileStart")
+                    await asyncio.sleep(5)
+                    await cmd("profileStop")
+                    results["profiles"][f"{camera}-h{float(hour)}"]=summarize(run.read("profile.json"))
         await cmd("timeSet",hour=13)
         display=focus()
         for iteration,on in enumerate([False,True,False,True]):
@@ -89,6 +120,22 @@ async def main():
         finally: key(display,"w",False)
         await asyncio.to_thread(video.wait,15)
         assert video.returncode==0
+        if os.environ.get("ATHEN_SURVEY_OFFICE")=="1":
+            await cmd("goto",landmark="berms_waystation")
+            await cmd("view",camera="follow")
+            await cmd("cameraBoom",boom=0)
+            await cmd("cameraPitch",pitch=2)
+            # Approach from the southeast trail, walk in through the front door, then out the rear.
+            results["officeWalk"]={}
+            for name,x,z in [("trail",-251.2,55.7),("front ramp",-260.2,62.7),
+                             ("threshold",-259.42,64.90),("inside",-258.60,66.25),
+                             ("reading position",-257.50,66.13),("back door",-254.40,66.99),
+                             ("outside",-253.44,68.66)]:
+                results["officeWalk"][name]=await walk_to(x,z)
+                if name=="reading position":
+                    await cmd("cameraYaw",yaw=18)
+                    await asyncio.sleep(.6)
+                    await run.capture("chart-first-person")
         await cmd("memorySnapshot")
         results["memory"]=run.read("memory.json")
         results["passed"]=True

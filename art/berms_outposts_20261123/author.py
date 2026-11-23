@@ -550,16 +550,19 @@ def shelves():
     windstone(-.5,-1.00,3.34,1.06,.48,.40,5.6)
     windstone(2.55,-1.33,1.38,.89,.31,-.12,4.23)
 
-def export(kit, destination):
-    originals=list(kit.objects)
+def export(kit, destination, *, origin=(0,0,0), mesh_names=None):
+    originals=[o for o in kit.all_objects if o.type in {"MESH","FONT","CURVE","SURFACE"}]
+    to_local=Matrix.Translation(-Vector(origin))
     deps=bpy.context.evaluated_depsgraph_get()
     exports=[]
-    for suffix, pieces in [("Near",originals),("Far",[o for o in originals if not o["near_only"]]),
-                           ("Solid",[o for o in originals if o["solid"]])]:
+    for suffix, pieces in [("Near",originals),("Far",[o for o in originals if not o.get("near_only",False)]),
+                           ("Solid",[o for o in originals if o.get("solid",False)])]:
+        if not pieces:
+            raise ValueError(f"{kit.name} has no geometry for {suffix}")
         copies=[]
         for obj in pieces:
             mesh=bpy.data.meshes.new_from_object(obj.evaluated_get(deps),depsgraph=deps)
-            mesh.transform(obj.matrix_world)
+            mesh.transform(to_local @ obj.matrix_world)
             copy=bpy.data.objects.new("ExportPart",mesh)
             bpy.context.scene.collection.objects.link(copy)
             copies.append(copy)
@@ -568,7 +571,8 @@ def export(kit, destination):
         bpy.context.view_layer.objects.active=copies[0]
         bpy.ops.object.join()
         obj=copies[0]
-        obj.name=obj.data.name=suffix
+        obj.name=suffix
+        obj.data.name=mesh_names[suffix] if mesh_names else suffix
         if suffix=="Far":
             mod=obj.modifiers.new("Distance simplification","DECIMATE")
             mod.ratio=.78 if kit.name == "TrailStandard" else .30
@@ -595,6 +599,9 @@ def build_collection(definitions, blend, destination=OUT):
     sys.path.insert(0, str(HERE))
     from source_materials import link_surfaces
     link_surfaces(OUT.parent, blend.parent, (mat for mat in mats.values() if mat.users))
+    from source_catalog import prepare
+    bpy.context.view_layer.update()
+    prepare(blend)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend),compress=True)
 
 if __name__ == "__main__":

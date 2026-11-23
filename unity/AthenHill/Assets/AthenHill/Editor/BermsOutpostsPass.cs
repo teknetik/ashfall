@@ -29,7 +29,7 @@ namespace AthenHill.Editor
             ("WindstoneShelves", "Waystation approach shelves", -228f, 29f, -155f),
             ("WindstoneFins", "Relay trail fins", -308f, 40f, -8f),
             ("WindstoneShelves", "Wash trail shelves", -393f, -21f, 28f),
-            ("WindstoneFins", "West Fans approach fins", -455f, -36f, 164f),
+            ("WindstoneFins", "West Fans approach fins", -456f, -37f, 164f),
             ("InspectionAwning", "West Gate inspection bay", -65.6f, -13.0f, -20f),
             ("CartridgeRack", "West Gate filter spares", -76.6f, -12.2f, 47f),
             ("FieldBerths", "Waystation field berths", -271.1f, 67.4f, 153f),
@@ -63,6 +63,15 @@ namespace AthenHill.Editor
             ("SplitTubeCollar", "Ruptured Tube coupling", -432f, -109f, 47f),
             ("GoodsCapsule", "Goods carrier spill", -438f, -105f, 72f),
             ("MesaCollector", "Mesa folding collector", -377f, 95f, 83f),
+            ("ReaperConveyor", "North wash conveyor line", -246f, 157f, 21f),
+            ("TransferHopper", "North wash transfer hopper", -251.6f, 159.15f, 21f),
+            ("RelayOilCooler", "Knoll oil cooler", -334f, 25f, -34f),
+            ("WindWindow", "South ridge wind window", -346f, -195f, 23f),
+            ("FansCampGalley", "Fans camp galley", -481f, -120f, -46f),
+            ("EnamelRack", "Fans camp drying rack", -477.5f, -124.2f, -55f),
+            ("SurveyOffice", "Waystation chart room", -257f, 66f, 210f),
+            ("OpticalLevel", "Waystation survey level", -253.0f, 61.5f, 103f),
+            ("CoreArchive", "Derrick core archive", -307.8f, 120.5f, 145f),
         };
 
         static IEnumerable<string> Kits => Layout.Select(row => row.kit).Distinct();
@@ -109,7 +118,7 @@ namespace AthenHill.Editor
                     if (group != "Solid")
                         levels.Add(new LOD(group == "Near" ? .14f : .008f, renderers.ToArray()));
                 }
-                if (kit == "FieldLamp")
+                if (kit == "FieldLamp" || kit == "SurveyOffice")
                 {
                     var lens = new GameObject("Lamp light");
                     lens.transform.SetParent(prefab.transform, false);
@@ -120,6 +129,17 @@ namespace AthenHill.Editor
                     light.intensity = 3.5f;
                     light.range = 8.5f;
                     light.shadows = LightShadows.None;
+                    if (kit == "SurveyOffice")
+                    {
+                        lens.name = "Chart reading light";
+                        lens.transform.localPosition = new Vector3(.93f, 2.63f, -1.40f);
+                        lens.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, -.86f, -.62f));
+                        light.type = LightType.Spot;
+                        light.spotAngle = 104f;
+                        light.innerSpotAngle = 70f;
+                        light.intensity = 5.2f;
+                        light.range = 3.5f;
+                    }
                 }
                 var lod = prefab.AddComponent<LODGroup>();
                 lod.SetLODs(levels.ToArray());
@@ -140,7 +160,7 @@ namespace AthenHill.Editor
             return best;
         }
 
-        static void Install(bool extend)
+        static void Install(bool extend, string reposition = null)
         {
             var scene = EditorSceneManager.OpenScene(Scene);
             var berms = GameObject.Find("Outer Berms").transform;
@@ -158,22 +178,23 @@ namespace AthenHill.Editor
             }
             foreach (var row in Layout)
             {
-                if (root.Find(row.name)) continue;
+                var existing = root.Find(row.name);
+                if (existing && row.name != reposition) continue;
                 var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Art + row.kit + ".prefab");
-                var inst = (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
+                var inst = existing ? existing.gameObject : (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
                 inst.name = row.name;
                 inst.transform.SetPositionAndRotation(new Vector3(row.x, Ground(ground, row.x, row.z), row.z),
                     Quaternion.Euler(0, row.yaw, 0));
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst.transform);
             }
-            void CameraAt(string name, float x, float z, string target, float height)
+            void CameraAt(string name, float x, float z, string target, float height, float targetX = 0f, float targetZ = 0f)
             {
                 if (root.Find("cam_bo_" + name)) return;
                 var go = new GameObject("cam_bo_" + name);
                 go.transform.SetParent(root, false);
                 go.transform.position = new Vector3(x, Ground(ground, x, z) + 1.72f, z);
-                go.transform.LookAt(root.Find(target).position + Vector3.up * height);
+                go.transform.LookAt(root.Find(target).position + new Vector3(targetX, height, targetZ));
                 var cam = go.AddComponent<Camera>();
                 cam.enabled = false;
                 cam.fieldOfView = 60;
@@ -195,6 +216,13 @@ namespace AthenHill.Editor
             CameraAt("survey_wreck", -472.7f, 136.6f, "North dunes survey wreck", 1.13f);
             CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
             CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
+            CameraAt("conveyor", -238f, 149.3f, "North wash conveyor line", 1.76f);
+            CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
+            CameraAt("ridge_window", -339.5f, -182.4f, "South ridge wind window", 2.38f);
+            CameraAt("camp_galley", -476.2f, -114.4f, "Fans camp galley", 1.44f);
+            CameraAt("survey_office", -263.6f, 59.6f, "Waystation chart room", 1.94f);
+            CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
+            CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
             var lights = root.GetComponentsInChildren<Light>();
             circuit.practicalLights = circuit.practicalLights.Concat(lights).Distinct().ToArray();
@@ -207,7 +235,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 14)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 21)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -241,7 +269,7 @@ namespace AthenHill.Editor
             }
             var lamps = root.GetComponentsInChildren<Light>();
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
-            if (!circuit || lamps.Length != 2 || lamps.Any(l => !circuit.nightOnlyLights.Contains(l)
+            if (!circuit || lamps.Length != 3 || lamps.Any(l => !circuit.nightOnlyLights.Contains(l)
                 || !circuit.practicalLights.Contains(l))) throw new InvalidOperationException("Night lamp wiring missing");
             Debug.Log($"[Outposts] Verified {Kits.Count()} Blender kits, {Layout.Length} placements, " +
                 "night circuit, review cameras, prefab links, LODs, surfaces, collision and gameplay clearance.");
@@ -264,7 +292,14 @@ namespace AthenHill.Editor
                             EditorSceneManager.OpenScene(Scene);
                             Check(GameObject.Find("Outer Berms/" + Root)?.transform);
                             break;
-                        default: throw new ArgumentException(step);
+                        default:
+                            if (step.StartsWith("prefab:", StringComparison.Ordinal) && Kits.Contains(step.Substring(7)))
+                                MakePrefab(step.Substring(7));
+                            else if (step.StartsWith("place:", StringComparison.Ordinal) && Layout.Any(r => r.name == step.Substring(6)))
+                                Install(true, step.Substring(6));
+                            else
+                                throw new ArgumentException(step);
+                            break;
                     }
                 }
                 EditorApplication.Exit(0);
