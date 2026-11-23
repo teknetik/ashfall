@@ -98,7 +98,9 @@ namespace AthenHill.Tests
   {
    var data=Characters();var city=City();
    var provided=data.equipment.SelectMany(e=>e.carryMounts??new CharacterCarryMount[0]).Concat(data.modifications.SelectMany(m=>m.carryMounts??new CharacterCarryMount[0])).Select(m=>m.type).ToHashSet();
-   foreach(var c in city.consumables)
+   // 23 Nov 2026 (survival): food and water ride in the pack and need no pouch until something provides the
+   // canteen and ration pouch mounts; SurvivalTests checks they stay mount-free.
+   foreach(var c in city.consumables.Where(x=>x.restoreFood<=0&&x.restoreWater<=0))
    {
     var row=data.CarryItem(c.itemId);Assert.That(row,Is.Not.Null,c.itemId+" says which pouch holds it");
     Assert.That(row.mounts.Any(provided.Contains),c.itemId);

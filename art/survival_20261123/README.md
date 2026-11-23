@@ -22,7 +22,11 @@ and Ward rations are later work.
   - One notice each time a meter gets worse, naming where to buy food and water.
 - **Going down** (Warden patrol drags you back): both meters are raised to at least 30.
 - **Provisions are consumables** (`CityCatalog.consumables` gained `restoreFood` / `restoreWater`), used from the hotbar
-  like medkits. They need no carry mount. Using one at a full meter is refused and spends nothing.
+  like medkits. Using one at a full meter is refused and spends nothing.
+- **No carry mount needed** (agent's decision, Carl can overrule): the back-loadout rule says a hotbar item needs a
+  pouch, and the mount labels `water` (canteen pouch) and `food` (ration pouch) exist, but no equipment provides them.
+  Requiring them would make eating impossible, so food and water are exempt until a canteen/ration pouch exists
+  (`CarryMountsTests` skips them; `SurvivalTests` asserts they stay mount-free).
 - **Buying food or water that is on no hotbar slot puts it on the first free slot (3–0)**, and the purchase notice says
   which, so a new player can eat at once.
 
@@ -53,7 +57,18 @@ and Ward rations are later work.
   `npc_nadje.asset` and `npc_mira.asset`. Tuning lives in **CityCatalog → Survival** in the Inspector.
 - Icons: `icons/make_icons.py` (gpt-image-2, the back-loadout icon style and pipeline; prompts and usage in
   `icons/prompts.json`) → `UI/Art/water-jug.png`, `dates.png`, `flatbread.png`, `trail-ration.png`.
-- Tests: `Tests/Editor/SurvivalTests.cs`.
+- Tests: `Tests/Editor/SurvivalTests.cs` (new); `FieldSupplyTests.ConsumableDataMatchesTheCatalog` and
+  `CarryMountsTests.EveryHotbarItemAndWeaponHasAMountThatSomethingProvides` updated for the drinkable flask and the
+  mount exemption.
+
+## Verification (23 Nov 2026, worktree `~/code/ao2-survival`)
+
+- `compile_check.py`: runtime, Editor and tests OK.
+- Edit Mode 797/798 (`unity/evidence/survival/20261123/editmode/editmode-2.*`); the one failure is the known
+  `AssemblyBenchTests.APartHeldInPlaceWillNotComeAndShowsWhatHoldsIt`. Run 1 caught a real bug: JsonUtility fills a
+  missing `survival` field with an empty record, so old saves would have loaded at 0/0; `SurvivalState.saved` fixes it.
+- No player build and no native check (Carl runs native checks himself). The HUD row and icons have not been seen in
+  the game.
 
 ## Switching it off
 

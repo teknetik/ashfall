@@ -34,8 +34,9 @@ namespace AthenHill
   public float downedMinimum=30;
  }
  public enum SurvivalLevel { Fine,Low,Empty }
- /// Saved food and water (additive, still save version 4). Null in older saves: they load at the start values.
- [Serializable] public class SurvivalState {public float food,water;}
+ /// Saved food and water (additive, still save version 4). JsonUtility fills a missing field with an empty record, so
+ /// saved marks a real one; older saves (saved false) load at the start values.
+ [Serializable] public class SurvivalState {public float food,water;public bool saved;}
  /// The two meters and their rules. Plain C# so Edit Mode tests can drive it without a scene.
  public sealed class SurvivalModel
  {
@@ -73,9 +74,9 @@ namespace AthenHill
   public bool SprintBlocked=>Rules.enabled&&Rules.dehydrationStopsSprint&&WaterLevel==SurvivalLevel.Empty;
   /// After going down: a Warden patrol's water and ration.
   public void Revive(){Set(Mathf.Max(Food,Rules.downedMinimum),Mathf.Max(Water,Rules.downedMinimum));}
-  public SurvivalState Capture()=>new SurvivalState{food=Food,water=Water};
+  public SurvivalState Capture()=>new SurvivalState{food=Food,water=Water,saved=true};
   /// Null (older saves) starts at the rules' start values.
-  public void Restore(SurvivalState state){if(state==null){Reset();return;}Set(Finite(state.food,Rules.startFood),Finite(state.water,Rules.startWater));}
+  public void Restore(SurvivalState state){if(state==null||!state.saved){Reset();return;}Set(Finite(state.food,Rules.startFood),Finite(state.water,Rules.startWater));}
   static float Finite(float v,float fallback)=>float.IsNaN(v)||float.IsInfinity(v)?fallback:v;
   void Set(float food,float water)
   {

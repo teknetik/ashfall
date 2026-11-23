@@ -43,11 +43,11 @@ namespace AthenHill.Tests
   {
    var r=Rules();var m=new SurvivalModel(r);
    Assert.That(m.RegenScale,Is.EqualTo(1));Assert.That(m.HealthLossPerSecond,Is.Zero);Assert.That(m.SprintBlocked,Is.False);
-   m.Restore(new SurvivalState{food=20,water=80});
+   m.Restore(new SurvivalState{food=20,water=80,saved=true});
    Assert.That(m.FoodLevel,Is.EqualTo(SurvivalLevel.Low));Assert.That(m.RegenScale,Is.EqualTo(r.lowRegenScale));Assert.That(m.HealthLossPerSecond,Is.Zero);
-   m.Restore(new SurvivalState{food=0,water=80});
+   m.Restore(new SurvivalState{food=0,water=80,saved=true});
    Assert.That(m.RegenScale,Is.Zero);Assert.That(m.HealthLossPerSecond,Is.EqualTo(r.starvingHealthPerSecond));Assert.That(m.SprintBlocked,Is.False,"hunger does not stop sprinting");
-   m.Restore(new SurvivalState{food=0,water=0});
+   m.Restore(new SurvivalState{food=0,water=0,saved=true});
    Assert.That(m.HealthLossPerSecond,Is.EqualTo(r.starvingHealthPerSecond+r.dehydratedHealthPerSecond));Assert.That(m.SprintBlocked);
    Assert.That(SurvivalModel.Word(m.WaterLevel,true),Is.EqualTo("Parched"));Assert.That(SurvivalModel.Word(SurvivalLevel.Low,false),Is.EqualTo("Hungry"));
    m.Revive();
@@ -71,15 +71,16 @@ namespace AthenHill.Tests
 
   [Test] public void SavedMetersRoundTripAndOlderSavesStartFresh()
   {
-   var m=new SurvivalModel(Rules());m.Restore(new SurvivalState{food=12.5f,water=40});
+   var m=new SurvivalModel(Rules());m.Restore(new SurvivalState{food=12.5f,water=40,saved=true});
    var data=new WardSaveData{version=WardSaveData.CurrentVersion,survival=m.Capture()};
    Assert.That(WardSaveFile.TryParse(WardSaveFile.Serialize(data),out var read,out var error),error);
    var back=new SurvivalModel(Rules());back.Restore(read.survival);
    Assert.That(back.Food,Is.EqualTo(12.5f));Assert.That(back.Water,Is.EqualTo(40));
    Assert.That(WardSaveFile.TryParse("{\"version\":4}",out var old,out _));
+   Assert.That(old.survival==null||!old.survival.saved,"an older save carries no survival record");
    back.Restore(old.survival);
    Assert.That(back.Food,Is.EqualTo(80));Assert.That(back.Water,Is.EqualTo(80),"no survival field: the start values");
-   back.Restore(new SurvivalState{food=float.NaN,water=float.PositiveInfinity});
+   back.Restore(new SurvivalState{food=float.NaN,water=float.PositiveInfinity,saved=true});
    Assert.That(back.Food,Is.EqualTo(80));Assert.That(back.Water,Is.EqualTo(80));
   }
 
@@ -96,6 +97,8 @@ namespace AthenHill.Tests
     Assert.That(File.Exists($"Assets/AthenHill/UI/Art/{item.icon.Replace("-icon","")}.png"),item.icon);
    }
    Assert.That(city.Consumable("water_flask").restoreWater,Is.GreaterThan(0),"the city loop's flask can be drunk");
+   var characters=AssetDatabase.LoadAssetAtPath<CharacterCatalog>("Assets/AthenHill/Resources/CharacterCatalog.asset");
+   foreach(var id in Provisions)Assert.That(CarryMounts.NeedsMount(characters,id),Is.False,id+" can be eaten or drunk from the hotbar without a pouch");
    var nadje=Npc("npc_nadje");
    Assert.That(nadje.shop.supplies&&!nadje.shop.parts&&!nadje.shop.salvage&&!nadje.shop.magazines);
    Assert.That(MerchantStock.Items(city,pack,nadje.shop,false).Select(i=>i.id),Is.EquivalentTo(Provisions));
@@ -135,12 +138,12 @@ namespace AthenHill.Tests
   {
    using(var rig=new Rig(50))
    {
-    Assert.That(rig.session.Trade("karaveen_flatbread",true));Assert.That(rig.session.Trade("karaveen_flatbread",true));
-    int slot=rig.session.Quickbar.SlotOf("karaveen_flatbread");
-    Assert.That(slot,Is.EqualTo(5),"3 and 4 hold the default medkit and nano cell");Assert.That(rig.session.notice,Does.Contain("On hotbar 5"));
+    Assert.That(rig.session.Trade("karaveen_flatbread",true));
+    Assert.That(rig.session.Quickbar.SlotOf("karaveen_flatbread"),Is.EqualTo(5),"3 and 4 hold the default medkit and nano cell");Assert.That(rig.session.notice,Does.Contain("On hotbar 5"));
+    Assert.That(rig.session.Trade("karaveen_flatbread",true));Assert.That(rig.session.notice,Does.Not.Contain("hotbar"),"already on the hotbar: nothing moves");
     Assert.That(rig.session.Trade("water_flask",true));Assert.That(rig.session.Quickbar.SlotOf("water_flask"),Is.EqualTo(6));
     Assert.That(rig.session.Trade("medkit",true),Is.False,"Nadje sells no medkits");
-    var m=rig.survival.Model;m.Restore(new SurvivalState{food=50,water=90});
+    var m=rig.survival.Model;m.Restore(new SurvivalState{food=50,water=90,saved=true});
     rig.Play();
     Assert.That(rig.session.UseItem("karaveen_flatbread"));
     Assert.That(m.Food,Is.EqualTo(80).Within(1e-3));Assert.That(rig.pack.Quantity("karaveen_flatbread"),Is.EqualTo(1));Assert.That(rig.session.notice,Does.Contain("+30 food"));
@@ -148,7 +151,7 @@ namespace AthenHill.Tests
     Assert.That(rig.session.UseItem("water_flask"));Assert.That(m.Water,Is.EqualTo(100));Assert.That(rig.session.notice,Does.Contain("+10 water"));
     rig.Play();
     Assert.That(rig.session.UseItem("water_flask"),Is.False,"none left");Assert.That(rig.session.notice,Does.Contain("Nadje"));
-    m.Restore(new SurvivalState{food=100,water=100});rig.Play();
+    m.Restore(new SurvivalState{food=100,water=100,saved=true});rig.Play();
     Assert.That(rig.session.UseItem("karaveen_flatbread"),Is.False);Assert.That(rig.session.notice,Is.EqualTo("You are not hungry."));
     Assert.That(rig.pack.Quantity("karaveen_flatbread"),Is.EqualTo(1),"a refused use spends nothing");
    }
