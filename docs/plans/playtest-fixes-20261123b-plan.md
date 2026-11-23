@@ -108,7 +108,7 @@ action for decision 3.
 
 ## Status (23 Nov 2026, branch playtest-fixes-b)
 
-Carl said "Yes, start" with the defaults. Built as `Builds/batch-playtest-b`; Edit Mode passes apart from the known
+Carl said "Yes, start" with the defaults. Built as `Builds/batch-playtest-b` (follow-up below: `batch-playtest-b2`); Edit Mode passes apart from the known
 `APartHeldInPlaceWillNotComeAndShowsWhatHoldsIt`. Nobody has played it; no native checks run (Carl runs them).
 
 - Note 1: Carl's save stopped at `s1.clamp` (seating the frame in the vise), not at the stage-2 servo pause, which
@@ -134,3 +134,23 @@ Carl said "Yes, start" with the defaults. Built as `Builds/batch-playtest-b`; Ed
 - Note 10: gold "!" nametags on colonists still to meet (80 m); the tracked target pinned to the screen edge when off
   screen (400 m); first-visit gifts: Mira 2 field bandages, Torr 3 rivet stock, Vex a nano cell, Linn a medkit (not a
   flask: buying one is still a city-visit objective). Carl's current save has met all four, so he will not see gifts.
+
+## Follow-up (23 Nov 2026, evening; Carl: "work on everything you suggested then commit")
+
+- Torr is a man (Carl): AGENTS.md updated. Carl's own test run of the opening: OK.
+- Servo pause: the notice now says where each missing part comes from (`AssemblySettings.partSources`: servos from
+  the worker droids at the machine depot, scrap alloy, nanite residue) and, when one lies in a salvage cache left in
+  the world, how far away it is. The order already returns to Gather with the depot marker; the job resumes at s2.
+- Tutor: Brann's first-build steps complete instantly and the tutor follows the session's live next action and
+  drops stale lines, so it does not fall out of step; covered by the new whole-job test rather than a code change.
+- New test `TheWholeFirstBuildPlaysThroughOnTheRealBench`: the bot plays the whole first build on the installed bench
+  art. It caught a fault in this round's smoother tracing: catching at 2x tolerance let the work run ahead of the
+  pointer and the line then scored poor (the damper loop tuck went to its recovery). Now the loose catch only creeps
+  1 cm when the pointer is stuck; the whole build passes.
+- Open: in that recovery (`s5.damp.r`, ease the pinched lead), the servo's gimbal cradle covers the start of the line
+  on the real art. Reached only after a poor tuck.
+- Field Supply: no measurable frame cost (p50 within -0.17..+0.28 ms, controls the same;
+  `unity/evidence/playtest_fixes_b/20261123/field_supply_ab/README.md`). cam_fs_counter at 20:30 is 48 fps on both
+  builds (night lighting seen from inside, not this pass). Interior reflection probe re-baked with the original
+  settings (previous bake in `art/field_supply_20261005/props_20261123/previous/probe/`).
+- Fixed: the "!" nametags showed through walls (the sight check had been dropped for colonists still to meet).

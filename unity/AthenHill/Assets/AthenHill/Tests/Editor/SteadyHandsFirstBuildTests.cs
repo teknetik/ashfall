@@ -71,6 +71,23 @@ namespace AthenHill.Tests
             Assert.That(AssemblyJob.FromBlob(d, plain.ToBlob()).HelpedSteps, Is.Empty);
         }
 
+        // 23 Nov 2026 (Carl: "still work to do on the bench"): the whole first build, start to finish, played by the bot's
+        // mouse on the installed bench art (its empties along +Y; the stand-in bench missed the vise), Brann's steps
+        // included, the vise seats among them
+        [Test] public void TheWholeFirstBuildPlaysThroughOnTheRealBench()
+        {
+            AssemblySession.FirstBuildOverride = true;
+            Assert.That(session.Open(true), Is.True); Assert.That(session.FirstBuild);
+            var byHand = new HashSet<string>(); session.ActionDone += (step, key) => byHand.Add(step);
+            var bot = new AssemblyBot(session, false);
+            Assert.That(bot.PlayJob(), Is.True, bot.Error);
+            Assert.That(session.LastResult, Is.Not.Null, "the job finished");
+            var help = Data().firstBuild.Select(h => h.step).ToList();
+            Assert.That(session.HelpedThisSitting, Is.EquivalentTo(help), "Brann did each of his steps once");
+            foreach (var id in help) Assert.That(byHand, Does.Not.Contain(id), id + " counted as the player's");
+            foreach (var id in new[] { "s1.clamp", "s2.swap", "s3.strap", "s5.seam" }) Assert.That(byHand, Does.Contain(id), id + " by hand");
+        }
+
         [Test] public void OnTheFirstBuildBrannDoesHisStepsAndTheHandsDoTheRest()
         {
             AssemblySession.FirstBuildOverride = true;

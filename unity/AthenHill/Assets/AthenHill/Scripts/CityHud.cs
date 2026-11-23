@@ -453,7 +453,7 @@ namespace AthenHill
     // not very obvious who you need to talk to")
     bool toMeet=pair.Key.countsForCityVisit&&pair.Key.definition!=null&&!session.Spoken.Contains(pair.Key.definition.id)&&session.HasStarted;
     float range=toMeet?QuestTagRange:34;
-    bool visible=session.State==CityState.Play&&pair.Key!=prompted&&p.z>0&&p.x>0&&p.x<1&&p.y>0&&p.y<1&&Vector3.Distance(world,session.player.transform.position)<range&&(toMeet||InSight(world));
+    bool visible=session.State==CityState.Play&&pair.Key!=prompted&&p.z>0&&p.x>0&&p.x<1&&p.y>0&&p.y<1&&Vector3.Distance(world,session.player.transform.position)<range&&InSight(world);
     pair.Value.style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
     pair.Value.EnableInClassList("nametag--quest",toMeet);
     if(visible){var point=RuntimePanelUtils.CameraTransformWorldToPanel(root.panel,world,worldCamera);pair.Value.style.left=point.x-28;pair.Value.style.top=point.y-30;}

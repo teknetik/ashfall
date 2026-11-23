@@ -170,7 +170,7 @@ namespace AthenHill
             if (!PartsReady(out string waitingFor))
             {
                 bench.Rebuild(Job);
-                Note(WaitingNotice = WaitingLine(waitingFor));
+                Note(WaitingNotice = WaitingLine(waitingFor) + WhereFrom());
                 if (session) session.Close();
                 return false;
             }
@@ -211,6 +211,30 @@ namespace AthenHill
         public string WaitingNotice { get; private set; }
         float waitPoll;
         static string WaitingLine(string waitingFor) => $"Waiting for: {waitingFor}. The job stays on the bench: bring them and carry on.";
+        /// Where the missing parts come from, and a salvage cache left lying with one in it (23 Nov 2026: with the loot
+        /// pop-up a servo can be left in a cache, and the bench only counts the pack and the locker).
+        string WhereFrom()
+        {
+            var craft = Craft; var model = craft ? craft.Model : null; if (model == null) return "";
+            var missing = model.AssemblyWaitingFor.Where(i => i != null && model.Available(i) < i.quantity).ToList(); if (missing.Count == 0) return "";
+            var lines = new List<string>();
+            foreach (var i in missing)
+                foreach (var row in S.partSources ?? Array.Empty<string>())
+                {
+                    int bar = row.IndexOf('|'); if (bar > 0 && row.Substring(0, bar) == i.id) { lines.Add(row.Substring(bar + 1) + "."); break; }
+                }
+            bool Fits(CraftIngredient i, string id) => i.kind == "item" ? i.id == id : model.Item(id) is ItemSpec spec && spec.HasTag(i.id);
+            var player = session && session.player ? session.player.transform.position : bench.transform.position;
+            SalvageCache nearest = null; float best = float.MaxValue;
+            foreach (var cache in FindObjectsByType<SalvageCache>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!cache || cache.Contents == null || cache.Contents.Empty) continue;
+                if (!cache.Contents.Stacks.Any(st => st.quantity > 0 && missing.Any(i => Fits(i, st.itemId)))) continue;
+                float d = Vector3.Distance(player, cache.transform.position); if (d < best) { best = d; nearest = cache; }
+            }
+            if (nearest) lines.Add($"One is still in a salvage cache you left, {Mathf.RoundToInt(best)} m away: take it with E.");
+            return lines.Count > 0 ? " " + string.Join(" ", lines) : "";
+        }
         /// A stage the job has reached (an input naming a stage the job does not have is due from the start).
         bool StageDue(string stageId) { int i = Array.FindIndex(Recipe.stages, x => x.id == stageId); return i < 0 || Job == null || i <= Job.StageIndex; }
         /// The inputs of the stages reached so far are on the bench: reserved now from the pack (then the locker) when they
@@ -250,7 +274,7 @@ namespace AthenHill
         /// The stage just reached needs parts that are not there: the bench says so and the player steps back, job kept.
         void PauseForParts(string waitingFor)
         {
-            PausedForParts = true; WaitingNotice = WaitingLine(waitingFor);
+            PausedForParts = true; WaitingNotice = WaitingLine(waitingFor) + WhereFrom();
             Note(WaitingNotice);
             Shut(true);
             if (session) session.Close();

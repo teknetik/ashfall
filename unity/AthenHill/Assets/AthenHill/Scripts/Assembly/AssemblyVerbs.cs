@@ -858,13 +858,17 @@ namespace AthenHill
                 // is from the line itself (its nearest point there), which is what the line is judged by
                 error = DistanceToRay(f.ray, PointAt(along), out _);
                 // (the pointer trails the progress point by up to the tolerance, so the line is looked at a little way back too)
-                float limit = Mathf.Min(length, along + (a.ahead > 0 ? a.ahead : .06f)), start = along;
+                float limit = Mathf.Min(length, along + (a.ahead > 0 ? a.ahead : .06f)), start = along, loose = -1;
                 for (float ahead = Mathf.Max(0, start - tol * 1.5f); ahead < limit + .003f; ahead += .003f)
                 {
                     float sample = Mathf.Min(ahead, limit), d = DistanceToRay(f.ray, PointAt(sample), out _);
-                    if (sample >= start && d <= tol * Mathf.Max(1, s.pathCatch)) along = sample;
+                    if (sample >= start && d <= tol) along = sample;
+                    else if (sample >= start && sample <= start + .01f && d <= tol * Mathf.Max(1, s.pathCatch)) loose = sample;
                     if (d < error) error = d;
                 }
+                // a little off the line it still creeps on (at most 1 cm past where it was, so the work never runs ahead
+                // of the pointer and the line is judged by where the pointer really is; 23 Nov 2026)
+                if (along <= start && loose > start) along = loose;
             }
             else
             {

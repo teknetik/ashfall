@@ -198,6 +198,27 @@ namespace AthenHill.Editor
 
         static string PathOf(Transform t) => t.parent ? PathOf(t.parent) + "/" + t.name : t.name;
 
+        /// The room's InteriorLighting.renderers in the saved scene, rebuilt from the shop as it is now (23 Nov 2026: the
+        /// props re-import left it pointing at the old model's renderers, so the new fittings, supplies and labels were
+        /// not in the room's light list). Same rule as FieldSupplyShopPass: every "_Interior" renderer of the shop, on the
+        /// interior rendering layer.
+        public static string Lighting(bool save = true)
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var il = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<InteriorLighting>(true)).FirstOrDefault(x => x.name == FieldSupplyShopPass.RootName);
+            if (!il) throw new Exception("no " + FieldSupplyShopPass.RootName);
+            var shop = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true))
+                .FirstOrDefault(t => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == PrefabPath);
+            if (!shop) throw new Exception("no FieldSupply prefab instance in the scene");
+            int dead = il.renderers.Count(x => !x);
+            var now = shop.GetComponentsInChildren<Renderer>(true).Where(x => x.name.Contains("_Interior")).ToList();
+            if (!save) return dead == 0 && now.All(il.renderers.Contains) ? "lighting ok" : $"lighting stale: {dead} dead, {now.Count(x => !il.renderers.Contains(x))} missing";
+            Undo.RecordObject(il, "interior renderers"); il.renderers = now;
+            foreach (var r in now) { r.renderingLayerMask |= FieldSupplyShopPass.InteriorLayer; EditorUtility.SetDirty(r); }
+            EditorUtility.SetDirty(il); EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+            return $"lighting: {now.Count} interior renderers (was {dead} dead references)";
+        }
+
         public static string Verify()
         {
             var problems = new List<string>();
@@ -241,6 +262,7 @@ namespace AthenHill.Editor
                 if (r["labelsTexture"] == null) problems.Add("labels material has no atlas");
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+            var lit = Lighting(false); r["lighting"] = lit; if (lit != "lighting ok") problems.Add(lit);
             var slots = InteriorSlots(true);
             r["interiorSlots"] = slots;
             if (slots != "interior slots ok") problems.Add(slots);
@@ -273,6 +295,7 @@ namespace AthenHill.Editor
                     {
                         "materials" => "materials " + Materials().Count,
                         "install" => Install(),
+                        "lighting" => Lighting(),
                         "verify" => Verify(),
                         "rollback" => Rollback(),
                         _ => throw new Exception("unknown step " + st),

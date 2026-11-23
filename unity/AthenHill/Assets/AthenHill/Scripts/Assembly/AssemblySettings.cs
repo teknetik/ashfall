@@ -32,6 +32,14 @@ namespace AthenHill
         [Tooltip("How far beside the surface still counts, metres.")] public float snapMargin = .07f;
         [Tooltip("The hand must have moved this far since picking up, metres, so a part picked up from a mat does not drop straight back.")] public float snapAfterMove = .025f;
 
+        [Header("Waiting for parts (23 Nov 2026)")]
+        [Tooltip("Where a part a later stage waits for comes from, said when the bench pauses for it: item id or tag, then the words.")]
+        public string[] partSources = {
+            "component:servo|Worker droids at the machine depot drop servos, past the West Gate",
+            "scrap_alloy|Scrap heaps and droids in the Berms give scrap alloy, and Mira buys and sells it",
+            "nanite:tier1|Droids leave nanite residue; your home locker may have some",
+        };
+
         [Header("Small targets")]
         [Tooltip("Parts too small to find by their glow: the work on them is ringed on screen.")] public string[] ringedParts = { "pistol.housing_pin" };
 

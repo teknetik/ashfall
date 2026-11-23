@@ -184,6 +184,7 @@ namespace AthenHill.Tests
    Assert.That(b.session.State,Is.EqualTo(AssemblySession.Phase.Closed));
    Assert.That(b.session.PausedForParts);Assert.That(b.session.LastResult,Is.Null);
    Assert.That(b.session.WaitingNotice,Does.StartWith("Waiting for:").And.Contain("0/1").And.Contain("stays on the bench"));
+   Assert.That(b.session.WaitingNotice,Does.Contain("machine depot"),"the pause says where servos come from (23 Nov 2026)");
    Assert.That(b.model.OpenTicket,Is.Not.Null,"the job is kept");Assert.That(b.model.AssemblyStageId,Is.EqualTo("s2"));
    Assert.That(b.model.AssemblyBlob,Is.Not.Empty);
    Assert.That(b.session.VoiceAsked,Does.Contain("session.leave.unfinished"));
