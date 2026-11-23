@@ -72,5 +72,9 @@ The native Linux player in `batch-berms-trails` includes the scene and models in
 | Lighting and depth | 4 | The corrected chart can be read in shade and at dusk. Parts of the galley and berth interiors stay dark against the exterior at noon. |
 | Density and environmental storytelling | 4 | The caravan's missing wheel, replacement spoke, core samples and sorted metals connect each site to a specific job. Longer inter-site stretches still contain broad expanses of open sand. |
 | Temporal stability | 3 | The two repeated movement routes kept their measured walk distances. Median timing stayed close on the waystation route. Dusk at the gate had a 17.82 ms enabled p95 in the preceding stationary comparison. |
-| Wayfinding and UI readability | 4 | Both physical sign faces and the four chart destinations read at player height. The existing radio and encounter messages occupy the top of some shots. |
+| Wayfinding and UI readability | 4 | Both physical sign faces and the named chart destinations read at player height. The existing radio and encounter messages occupy the top of some shots. |
 | Character and animation | — | This is an environment pass. Existing actors appeared in the comparison views. |
+
+## Mesa roost terrace
+
+The terrace extends the existing Mesa roost with a ramp to a timber platform and a brass sighting table. The table feet are seated against the platform collider at placement and the engraved rose faces world north. The source preview is `mesa-terrace.jpg`. The reopened scene contains **53 kits in 74 placements** and 27 fixed review cameras. All 53 Blender collections across 11 source files re-exported with their expected mesh IDs, counts, bounds and material names. The combined instances have 367,151 near, 86,937 far and 42,232 collision triangles before culling.

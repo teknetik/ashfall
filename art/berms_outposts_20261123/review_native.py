@@ -76,6 +76,8 @@ async def main():
             cameras["cam_bo_wash_crossing"]="berms_waystation"
             cameras["cam_bo_wheelwright"]="berms_caravan"
             cameras["cam_bo_sorting_shade"]="berms_scrapper_camp"
+        if os.environ.get("ATHEN_MESA_TERRACE")=="1":
+            cameras["cam_bo_terrace"]="berms_mesa_roost"
         results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)
@@ -156,6 +158,30 @@ async def main():
                     await cmd("cameraYaw",yaw=math.degrees(math.atan2(-253-pos[0],56-pos[2])))
                     await asyncio.sleep(.6)
                     await run.capture("trail-standard-"+name)
+        if os.environ.get("ATHEN_MESA_TERRACE")=="1":
+            await cmd("goto",landmark="berms_mesa_roost")
+            await cmd("heal")
+            await cmd("view",camera="follow")
+            await cmd("cameraBoom",boom=0)
+            await cmd("cameraPitch",pitch=1)
+            route=[("apron",-348.0,92.4),("ramp toe",-348.40,95.03),
+                   ("middle of ramp",-351.20,95.03),("deck entry",-354.52,95.03),
+                   ("sighting table",-356.30,95.27)]
+            results["mesaWalk"]={}
+            for name,x,z in route:
+                results["mesaWalk"][name]=await walk_to(x,z)
+            assert results["mesaWalk"]["sighting table"][1]-results["mesaWalk"]["ramp toe"][1]>1.25
+            await cmd("cameraYaw",yaw=-40)
+            await cmd("cameraPitch",pitch=35)
+            await asyncio.sleep(.6)
+            await run.capture("mesa-compass")
+            await cmd("cameraYaw",yaw=105)
+            await cmd("cameraPitch",pitch=1)
+            await asyncio.sleep(.6)
+            await run.capture("mesa-outlook")
+            await cmd("heal")
+            for name,x,z in reversed(route[:-1]):
+                results["mesaWalk"]["return "+name]=await walk_to(x,z)
         if os.environ.get("ATHEN_STATIONARY_AB")=="1":
             results["stationaryComparisons"]=[]
             for hour in [13,20.5]:

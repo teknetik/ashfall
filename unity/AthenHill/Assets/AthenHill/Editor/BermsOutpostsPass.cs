@@ -67,6 +67,8 @@ namespace AthenHill.Editor
             ("SplitTubeCollar", "Ruptured Tube coupling", -432f, -109f, 47f),
             ("GoodsCapsule", "Goods carrier spill", -438f, -105f, 72f),
             ("MesaCollector", "Mesa folding collector", -377f, 95f, 83f),
+            ("MesaSurveyTerrace", "Mesa survey terrace", -356f, 95.5f, 90f),
+            ("SightingTable", "Mesa sighting table", -356.95f, 96.05f, 180f),
             ("ReaperConveyor", "North wash conveyor line", -246f, 157f, 21f),
             ("TransferHopper", "North wash transfer hopper", -251.6f, 159.15f, 21f),
             ("RelayOilCooler", "Knoll oil cooler", -334f, 25f, -34f),
@@ -209,7 +211,13 @@ namespace AthenHill.Editor
                     var dz = Ground(ground, row.x, row.z + 1) - Ground(ground, row.x, row.z - 1);
                     rotation = Quaternion.FromToRotation(Vector3.up, new Vector3(-dx, 2f, -dz).normalized) * rotation;
                 }
-                inst.transform.SetPositionAndRotation(new Vector3(row.x, Ground(ground, row.x, row.z), row.z), rotation);
+                var support = ground;
+                if (row.kit == "SightingTable")
+                {
+                    Physics.SyncTransforms();
+                    support = root.Find("Mesa survey terrace").GetComponentsInChildren<MeshCollider>();
+                }
+                inst.transform.SetPositionAndRotation(new Vector3(row.x, Ground(support, row.x, row.z), row.z), rotation);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst.transform);
             }
@@ -243,6 +251,7 @@ namespace AthenHill.Editor
 
             CameraAt("survey_wreck", -472.7f, 136.6f, "North dunes survey wreck", 1.13f);
             CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
+            CameraAt("terrace", -344.7f, 92.9f, "Mesa survey terrace", 1.56f);
             CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
@@ -269,7 +278,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 26)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 27)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)

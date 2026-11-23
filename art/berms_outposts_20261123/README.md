@@ -16,7 +16,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage |
 | North dunes wreck | Canted survey crawler with segmented tracks and a broken windscreen |
 | Fallen Tube pylon | Ruptured coupling and an open freight capsule with strapped goods |
-| Mesa roost | Damaged folding solar collector |
+| Mesa roost | Damaged folding solar collector and an accessible survey terrace with a long ramp, a compass rose and folding sights |
 | Reaper den | Conveyor with a parted return belt and transfer hopper with spilled aggregate |
 | Relay knoll | Oil-filled transformer with pressed cooling fins and ceramic bushings |
 | South ridge | Eroded sandstone window with an open passage through the rock |
@@ -28,7 +28,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 
 ## Source and import
 
-Open **Outposts.blend** for the three Warden sites, trail standards and geology. **FieldSites.blend** contains the caravan, scrapper, Post and southern cache equipment. **Washlands.blend** contains the windpump, field lamp and wash vegetation. **OuterRing.blend** contains the crawler, Tube salvage and collector. **Reclamation.blend** contains the conveyor, hopper, galley, draining rack, transformer and sandstone window. **SurveyOffice.blend** contains the walk-in chart room, optical level and the aquifer core archive. **SortingYards.blend** contains the ore tram, stop, rotary screen and launder. **WashCrossing.blend** contains the culvert, wrack, saltbush and gravel bar. **Wheelwright.blend** contains the wheel repair frame and shaving horse. **ScrapperShelter.blend** contains the louvre canopy and porcelain recovery rack. Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
+Open **Outposts.blend** for the three Warden sites, trail standards and geology. **FieldSites.blend** contains the caravan, scrapper, Post and southern cache equipment. **Washlands.blend** contains the windpump, field lamp and wash vegetation. **OuterRing.blend** contains the crawler, Tube salvage and collector. **Reclamation.blend** contains the conveyor, hopper, galley, draining rack, transformer and sandstone window. **SurveyOffice.blend** contains the walk-in chart room, optical level and the aquifer core archive. **SortingYards.blend** contains the ore tram, stop, rotary screen and launder. **WashCrossing.blend** contains the culvert, wrack, saltbush and gravel bar. **Wheelwright.blend** contains the wheel repair frame and shaving horse. **ScrapperShelter.blend** contains the louvre canopy and porcelain recovery rack. **MesaTerrace.blend** contains the ramped terrace and its sighting table. Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
 
 Run the following on Dawn from the worktree root to regenerate the source scenes. Use the existing programme wrappers for Unity work.
 
@@ -44,6 +44,7 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/r
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_crossing.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wheelwright.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/scrap_shelter.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/mesa_terrace.py"
 python3 unity/tools/compile_check.py
 ```
 
