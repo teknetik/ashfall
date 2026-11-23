@@ -22,7 +22,7 @@ save = out / 'save'; save.mkdir(exist_ok=True)
     'version': 3, 'savedUtc': '2026-10-05T01:00:00Z', 'build': 'qa', 'credits': 200, 'purchases': 0, 'sales': 0,
     'items': [{'itemId': 'scrap_alloy', 'quantity': 2}, {'itemId': 'field_toolkit', 'quantity': 1}],
     'crafting': {'known': [], 'crafted': [], 'crafts': 0, 'fitted': []},
-    'bermsStep': 'Complete', 'hasPistol': True, 'orders': {'index': 1, 'id': 'order_kit_helmet', 'testFired': [], 'reported': ['order_steady_hands']},
+    'bermsStep': 'Complete', 'hasPistol': True, 'orders': {'index': 1, 'id': 'order_kit_helmet', 'completed': ['order_steady_hands', 'order_nothing_off_the_shelf'], 'testFired': [], 'reported': ['order_steady_hands']},
     'city': {'visitedHill': True, 'boughtFlask': True, 'soldScrap': True, 'linked': True,
              'spoken': ['npc_linn', 'npc_mira', 'npc_torr', 'npc_vex'], 'selectedDestination': '', 'flags': ['brann_met']},
     # a starting character: issue backpack, vest and boots worn, pistol in the secondary slot (without the backpack the

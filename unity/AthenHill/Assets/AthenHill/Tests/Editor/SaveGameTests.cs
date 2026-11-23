@@ -125,7 +125,8 @@ namespace AthenHill.Tests
    var character=new CharacterModel(catalog,rig.pack);Set(rig.session,"Character",character);rig.pack.CapacityFailure=character.CapacityFailure;
    int carrierOrder=System.Array.FindIndex(Orders().orders,o=>o.id=="order_plate_carrier");
    Assert.That(carrierOrder,Is.GreaterThan(0));
-   rig.orders.Restore(new FieldOrderState{index=carrierOrder,testFired=new[]{"order_steady_hands"},reported=new[]{"order_steady_hands","order_long_arm"}});
+   // 22 Nov 2026 (armour phase 3): a save of today's shape records what is done (an index alone now plays the vest order first)
+   rig.orders.Restore(new FieldOrderState{index=carrierOrder,completed=Orders().orders.Take(carrierOrder).Select(o=>o.id).ToArray(),testFired=new[]{"order_steady_hands"},reported=new[]{"order_steady_hands","order_long_arm"}});
    Assert.That(rig.orders.Progress.Completed("order_long_arm"));
    foreach(string item in new[]{"field_rifle","warden_plate_carrier","armour_extra_plate","armour_impact_liner"})
     Assert.That(rig.pack.Grant(item,1,0,out var give),give);
@@ -178,7 +179,7 @@ namespace AthenHill.Tests
     Assert.That(a.pack.TryApply(new[]{new KeyValuePair<string,int>("copper_filament",2)},0,out _));Assert.That(a.model.TryCraft("recipe_wound_coil","station_field_fabricator",out _));
     for(int i=0;i<5;i++)a.crafting.Loot.Roll(Data().lootTables.Single(t=>t.id=="loot_feral_scrap_drone"));
     a.crafting.Loot.MarkCollected("foreman_control_core");
-    a.orders.Restore(new FieldOrderState{index=carrier,testFired=new[]{"order_steady_hands"}});
+    a.orders.Restore(new FieldOrderState{index=carrier,completed=Orders().orders.Take(carrier).Select(o=>o.id).ToArray(),testFired=new[]{"order_steady_hands"}});
     a.session.visitedHill=true;a.session.boughtFlask=true;
     Assert.That(a.save.SaveNow("test"));path=a.save.SavePath;
     Assert.That(File.Exists(path));Assert.That(File.Exists(path+".tmp"),Is.False);

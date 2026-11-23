@@ -7,7 +7,9 @@ namespace AthenHill
  ///  CollectItem: the target item has been collected into the pack at least once.
  ///  CraftFromGroup: any schematic of the target group has been fabricated.
  ///  CraftItem: the target item has been fabricated from its schematic (gather its inputs, optionally report, fabricate).
- public enum FieldOrderGoal { FitMod, CollectItem, CraftFromGroup, CraftItem }
+ ///  ProveItem (22 Nov 2026, armour phase 3): the target item is made (gather, report, build at the bench), then proved on
+ ///  the post at the Warden range; a Rough one cracks and waits for its repair job (repairRecipeId) first.
+ public enum FieldOrderGoal { FitMod, CollectItem, CraftFromGroup, CraftItem, ProveItem }
  [Serializable] public class FieldOrder
  {
   public string id,title;
@@ -54,6 +56,8 @@ namespace AthenHill
   public string testFireStep,testFireLabel;
   [Tooltip("Voiced takes of the three lines above and of the completion line (empty = caption only). Played on the radio voice source as the line is queued.")]
   public AudioClip testFireVoice,testFireTightVoice,testFirePoorVoice,completeVoice;
+  [Tooltip("Voiced takes of the start line and of the ProveItem crack line (empty = caption only).")]
+  public AudioClip startVoice,proofCrackVoice;
   [Tooltip("Radio line when the order becomes current. Empty = silent (e.g. the primer already briefed it).")]
   [TextArea(2,5)]public string startLine;
   [TextArea(2,5)]public string completeLine;
@@ -62,6 +66,17 @@ namespace AthenHill
   [Tooltip("Urgent radio line spoken once, the first time this order's encounter leader turns on the player. Empty = none.")]
   [TextArea(1,3)]public string engageLine;
   public string speaker="Warden Ossa";
+  [Header("Proof (ProveItem, armour phase 3)")]
+  [Tooltip("ProveItem: hits on the proof post from the firing line that pass the item.")]
+  [Min(1)]public int proofHits=3;
+  [Tooltip("ProveItem: a Rough item cracks a plate at this hit; the order then waits for the repair job.")]
+  [Min(1)]public int proofCrackAt=2;
+  [Tooltip("ProveItem: the bench recipe that repairs a cracked item (a short Service job at the same bench).")]
+  public string repairRecipeId;
+  [Tooltip("ProveItem: story flag set when the item passes its proof.")]
+  public string proofFlag;
+  [Tooltip("ProveItem: radio line when the item cracks on the post.")]
+  [TextArea(1,3)]public string proofCrackLine;
   [Min(0)]public int rewardCredits;
   public ItemStack[] rewardItems=new ItemStack[0];
   [Tooltip("Schematics granted on completion (in addition to order-start unlocks in the crafting catalog).")]
@@ -90,6 +105,33 @@ namespace AthenHill
   [Header("After the last order")]
   [TextArea]public string freePlayObjective="Free hunting in the Outer Berms.";
   public string freePlayGuidance;
+  /// Guidance key for a station other than Brann's bench while an order's part is made there (armour phase 2). A station
+  /// not listed keeps the key "fabricator", as before.
+  [System.Serializable] public class StationGuidance
+  {
+   public string stationId,key;
+   [Tooltip("Field Notes while the part is made at this station (as benchFormat). Empty: the shared text.")]
+   [TextArea]public string benchFormat;
+   [Tooltip("Journal step for that bench (as benchStepFormat). Empty: the shared text.")]
+   public string benchStepFormat;
+  }
+  StationGuidance Station(string stationId){foreach(var g in stationGuidance??new StationGuidance[0])if(g!=null&&g.stationId==stationId)return g;return null;}
+  /// The bench text for a part made at this station: its own when it has one, else the shared benchFormat.
+  public string BenchFormatFor(string stationId){var g=Station(stationId);return g!=null&&!string.IsNullOrEmpty(g.benchFormat)?g.benchFormat:benchFormat;}
+  public string BenchStepFormatFor(string stationId){var g=Station(stationId);return g!=null&&!string.IsNullOrEmpty(g.benchStepFormat)?g.benchStepFormat:benchStepFormat;}
+  public StationGuidance[] stationGuidance=new StationGuidance[0];
+  public string GuidanceFor(string stationId)
+  {
+   foreach(var g in stationGuidance??new StationGuidance[0])if(g!=null&&!string.IsNullOrEmpty(g.key)&&g.stationId==stationId)return g.key;
+   return "fabricator";
+  }
+  [Tooltip("Orders added after saves already existed (armour phase 3). A save from before them that is already past their place\nplays them next; one whose item is already owned completes at once, with no reward.")]
+  public string[] introduced=new string[0];
+  [Tooltip("ProveItem, waiting for its proof. {item} = target item name, {count} = hits needed.")]
+  [TextArea]public string proveFormat="Hang your {item} on the proof post at the Warden range and put {count} shots into it from the firing line.";
+  [Tooltip("ProveItem, cracked at its proof. {item} = target item name.")]
+  [TextArea]public string repairFormat="A plate cracked on the post. Take the {item} back to the bench and replace it: one Refined Alloy Plate.";
+  public string proveStepFormat="Prove the {item} at the Warden range";
   [Tooltip("Seconds of radio silence between an order's completion line and the next order's briefing (the radio queue shows each line for its full reading time first).")]
   [Min(0)]public float nextLineDelay=4.5f;
  }

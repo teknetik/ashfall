@@ -225,7 +225,7 @@ def kit_save(folder, flags=(), orders_index=7, hour_note=None, extra_items=()):
                                   {'weaponId': 'weapon_field_rifle', 'fitted': [{'slot': 'barrel', 'itemId': 'rifle_precision_barrel'}]}]},
          'loot': {'rng': 'bc1721a626f0570d', 'rolls': 20, 'misses': [], 'collected': ['scrap_alloy', 'copper_filament', 'nanite_residue', 'droid_servo_damaged', 'rifle_receiver', 'warden_plate_carrier']},
          'bermsStep': 'Complete', 'hasPistol': True,
-         'orders': {'index': orders_index, 'id': 'order_keep_charge', 'testFired': ['order_steady_hands'], 'reported': ['order_steady_hands', 'order_kit_helmet', 'order_long_arm', 'order_plate_carrier']},
+         'orders': {'index': orders_index, 'id': 'order_keep_charge', 'completed': ['order_steady_hands', 'order_nothing_off_the_shelf', 'order_kit_helmet', 'order_kit_arms', 'order_kit_hands', 'order_kit_legs', 'order_long_arm', 'order_plate_carrier'], 'testFired': ['order_steady_hands'], 'reported': ['order_steady_hands', 'order_kit_helmet', 'order_long_arm', 'order_plate_carrier']},
          'city': {'visitedHill': True, 'boughtFlask': True, 'soldScrap': True, 'linked': True, 'spoken': ['npc_linn', 'npc_mira', 'npc_torr', 'npc_vex'],
                   'selectedDestination': '', 'flags': ['brann_met', 'tamsin_met'] + list(flags)},
          'character': {'version': 1, 'level': 2, 'experience': 0, 'attributePoints': 2, 'skillPoints': 6,

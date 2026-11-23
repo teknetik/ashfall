@@ -15,7 +15,9 @@ MonoBehaviour:
   id: npc_mira
   displayName: Mira
   role: Basic General
-  entries: []
+  entries:
+  - node: mira_no_armour
+    requires: 'order:order_nothing_off_the_shelf, !flag:mira_armour_told'
   nodes:
   - id: greeting
     title: Basic General
@@ -34,6 +36,23 @@ MonoBehaviour:
       action: close
       requires: 
       setFlag: 
+  - id: mira_no_armour
+    title: Basic General
+    text: 'Armour? Not from me. I sell things you can bring back if they don''t work.'
+    voice: {fileID: 8300000, guid: 90b46ad78d68425383cbcf30dc63d3ea, type: 3}
+    choices:
+    - id: browse
+      label: 'Show me your stock, then.'
+      next: 
+      action: shop
+      requires: 
+      setFlag: mira_armour_told
+    - id: leave
+      label: Fair enough.
+      next: 
+      action: close
+      requires: 
+      setFlag: mira_armour_told
   shop:
     title: Basic General
     subtitle: "Mira \xB7 Supplies, parts and salvage"

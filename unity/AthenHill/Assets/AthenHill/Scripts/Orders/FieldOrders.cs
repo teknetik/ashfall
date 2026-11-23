@@ -90,6 +90,9 @@ namespace AthenHill
    var o=Progress.Current;
    // the range line is spoken when the player reaches the firing line (RangeArrival), not here
    Progress.NoteBenchBuilt(recipeId,crafting.Model);
+   // 22 Nov 2026 (armour phase 3): a repair job replaces a cracked plate; the item stays at the quality it was made at (Rough)
+   if(o!=null&&o.goal==FieldOrderGoal.ProveItem&&o.repairRecipeId==recipeId&&!string.IsNullOrEmpty(o.targetItemId))
+   {crafting.Model.TakeForEquip(o.targetItemId);crafting.Model.ReturnFromEquip(o.targetItemId,CraftQuality.Rough);}
    dirty=true;
   }
   float offRangeNotice;
@@ -99,8 +102,9 @@ namespace AthenHill
   void RangeArrival()
   {
    var o=Progress.Current;
-   if(o==null||!combat||!Progress.RangeTest(o)||rangeGreeted.Contains(o.id))return;
-   if(Progress.Stage(crafting.Model,session.Shop)!=OrderStage.TestFire||!FieldOrderProgress.AtFiringLine(o,combat.transform.position))return;
+   bool prove=o!=null&&o.goal==FieldOrderGoal.ProveItem&&Progress.Stage(crafting.Model,session.Shop)==OrderStage.Prove;
+   if(o==null||!combat||!(prove||Progress.RangeTest(o))||rangeGreeted.Contains(o.id))return;
+   if(!prove&&Progress.Stage(crafting.Model,session.Shop)!=OrderStage.TestFire||!FieldOrderProgress.AtFiringLine(o,combat.transform.position))return;
    rangeGreeted.Add(o.id);
    if(tutorial)foreach(var t in tutorial.targets)if(t&&t.Down)t.Raise();
    if(!string.IsNullOrEmpty(o.testFireLine)){session.Radio(o.testFireLine,o.speaker,0,RadioTag(Array.IndexOf(data.orders,o),"testfire"),true);Voice(o.testFireVoice,0);}
@@ -193,6 +197,7 @@ namespace AthenHill
    var line=Join(order.startLine,CraftingText.Discovered(discovered));
    if(string.IsNullOrEmpty(line))return;
    session.Radio(line,order.speaker,immediate||order.urgentStart?0:data.nextLineDelay,RadioTag(Array.IndexOf(data.orders,order),"brief"),order.urgentStart);
+   Voice(order.startVoice,immediate||order.urgentStart?0:data.nextLineDelay);
   }
   void Activate(string key)
   {
@@ -247,6 +252,7 @@ namespace AthenHill
    point=null;label=null;
    // 20 Nov 2026 (Steady Hands bench): a bench-built part's test fire points to the Warden range's firing line
    var current=Progress?.Current;
+   if(current!=null&&Stage==OrderStage.Prove){point=RangeMarker(current);label=string.IsNullOrEmpty(current.testFireLabel)?"PROOF POST":current.testFireLabel;return;}
    if(current!=null&&Stage==OrderStage.TestFire&&Progress.RangeTest(current)){point=RangeMarker(current);label=string.IsNullOrEmpty(current.testFireLabel)?"FIRING LINE":current.testFireLabel;return;}
    if(guidance==null)return;
    point=guidance.point;label=guidance.label;
@@ -265,11 +271,29 @@ namespace AthenHill
    if(!data)return;
    engageSpoken.Clear();
    Progress??=new FieldOrderProgress(data);
-   Progress.Restore(state);
-   if(crafting&&crafting.Model!=null&&data.orders!=null)for(int i=0;i<=Math.Min(Progress.Index,data.orders.Length-1);i++)BeginOrder(data.orders[i],true,false);
+   // 22 Nov 2026 (armour phase 3): an order introduced since an older save, whose item the player already owns, is done
+   Progress.Restore(state,Owns);
+   if(crafting&&crafting.Model!=null&&data.orders!=null)for(int i=0;i<data.orders.Length;i++)if(data.orders[i]!=null&&(i==Progress.Index||Progress.Completed(data.orders[i].id)))BeginOrder(data.orders[i],true,false);
    dirty=true;
   }
   public FieldOrderState Capture()=>Progress?.Capture()??new FieldOrderState();
+  bool Owns(string itemId)
+  {
+   if(string.IsNullOrEmpty(itemId)||!session)return false;
+   if(session.Shop!=null&&session.Shop.Quantity(itemId)>0)return true;
+   return session.Character!=null&&session.Character.EquippedItems.Values.Contains(itemId);
+  }
+  /// A hit on the proof post (ProofPost). Speaks the crack line or the pass line and sets the proof flag.
+  public ProofVerdict NoteProofHit(CraftQuality quality)
+  {
+   if(!Ready)return ProofVerdict.None;
+   var o=Progress.Current;
+   var v=Progress.NoteProofHit(crafting.Model,session.Shop,quality);
+   if(o!=null&&v==ProofVerdict.Crack&&!string.IsNullOrEmpty(o.proofCrackLine)){session.Radio(o.proofCrackLine,o.speaker,0,RadioTag(Array.IndexOf(data.orders,o),"crack"),true);Voice(o.proofCrackVoice,0);}
+   if(o!=null&&v==ProofVerdict.Pass)session.SetFlag(o.proofFlag);
+   if(v!=ProofVerdict.None)dirty=true;
+   return v;
+  }
   /// Pre-v2 tooling name for the grip tutorial state (Dormant, Salvage, Report, Fabricate, Fit, TestFire, Done).
   public string LegacyGripStep=>Progress==null||!Progress.Started?"Dormant":Progress.Index>0?"Done":Stage switch{OrderStage.Gather=>"Salvage",OrderStage.Identify=>"Salvage",OrderStage.Report=>"Report",OrderStage.Fabricate=>"Fabricate",OrderStage.Fit=>"Fit",_=>"TestFire"};
  }

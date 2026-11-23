@@ -60,7 +60,9 @@ namespace AthenHill.Tests
    Assert.That(Data().recipes.Single(r=>r.id=="recipe_alloy_plate").unlocks.Any(u=>u.type=="orderStart"&&u.id=="order_kit_helmet"),"plate is rolled from the first kit order");
    Assert.That(model.Knows("recipe_alloy_plate"));
    // the four orders follow Steady Hands in order, each a CraftItem order for its piece; only the helm reports to Brann
-   var orders=Set().orders.ToList();int steady=orders.FindIndex(o=>o.id=="order_steady_hands");
+   // 22 Nov 2026 (armour phase 3): the vest order sits between Steady Hands and the kit
+   var orders=Set().orders.ToList();int steady=orders.FindIndex(o=>o.id=="order_nothing_off_the_shelf");
+   Assert.That(steady,Is.EqualTo(orders.FindIndex(o=>o.id=="order_steady_hands")+1));
    for(int i=0;i<KitOrders.Length;i++)
    {
     var o=orders[steady+1+i];

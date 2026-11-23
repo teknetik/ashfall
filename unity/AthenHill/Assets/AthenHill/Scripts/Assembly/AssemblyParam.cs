@@ -29,7 +29,15 @@ namespace AthenHill
 
         float value = -1; bool warned;
         MaterialPropertyBlock block;
-        static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+        static readonly int Emission = Shader.PropertyToID("_EmissionColor"), BenchEmission = Shader.PropertyToID("_BenchEmission");
+        int glowId = -1;
+        /// The colour a glow drives: on a Bench Surface material its own emission (_BenchEmission; there _EmissionColor is the
+        /// bench's hover rim), on anything else _EmissionColor (the greybox stand-ins). Armour phase 3: the forge's coals.
+        public static int GlowProperty(Renderer r)
+        {
+            if (r) foreach (var m in r.sharedMaterials) if (m && m.HasProperty(BenchEmission)) return BenchEmission;
+            return Emission;
+        }
         public float Value { get => value < 0 ? asFound : value; set => Set(value); }
 
         /// Turns of a continuous param (0 for the others).
@@ -59,7 +67,8 @@ namespace AthenHill
             if (glow)
             {
                 block ??= new MaterialPropertyBlock();
-                glow.GetPropertyBlock(block); block.SetColor(Emission, glowColor * v); glow.SetPropertyBlock(block);
+                if (glowId < 0) glowId = GlowProperty(glow);
+                glow.GetPropertyBlock(block); block.SetColor(glowId, glowColor * v); glow.SetPropertyBlock(block);
             }
         }
     }

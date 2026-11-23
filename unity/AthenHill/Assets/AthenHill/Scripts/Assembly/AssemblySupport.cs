@@ -74,13 +74,13 @@ namespace AthenHill
             get
             {
                 // the bare bench top is under the rubber's edge
-                var rubber = bench.Part("fixtures.worksurface"); if (!rubber) return 0;
+                var rubber = bench.Part(bench.roles.workSurface); if (!rubber) return 0;
                 var b = rubber.localBounds;
                 return Mathf.Min(0, bench.HeightAbove(rubber.transform.TransformPoint(b.center - Vector3.up * b.extents.y)));
             }
         }
 
-        static bool IsSurface(AssemblyPart p) => p.IsFixture && !(p.parentId ?? "").StartsWith("tools.") || p.id == "tools.roll";
+        bool IsSurface(AssemblyPart p) => p.IsFixture && !(p.parentId ?? "").StartsWith(bench.roles.toolPrefix) || p.id == bench.roles.toolStore;
         static bool InHand(AssemblyPart p)
         {
             for (var t = p.transform; t; t = t.parent) if (t.TryGetComponent<AssemblyPart>(out var q) && q.place == "held") return true;
@@ -209,7 +209,7 @@ namespace AthenHill
         {
             var lying = new List<AssemblyPart>();
             foreach (var p in bench.Parts)
-                if (p && !p.IsTool && !p.IsFixture && p.id != "tools.roll" && p.gameObject.activeInHierarchy && p.place != null && (p.place == "loose" || p.place.StartsWith("place.entry.")))
+                if (p && !p.IsTool && !p.IsFixture && p.id != bench.roles.toolStore && p.gameObject.activeInHierarchy && p.place != null && (p.place == "loose" || p.place.StartsWith("place.entry.")))
                     lying.Add(p);
             foreach (var p in lying)
             {

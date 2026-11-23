@@ -1181,7 +1181,7 @@ MonoBehaviour:
     skillUse: 0.5
   - id: recipe_field_vest
     name: Field Vest
-    stationId: station_field_fabricator
+    stationId: station_armour_bench
     requiresWeaponId: 
     outputItemId: field_vest
     outputWeaponId: 
@@ -1196,22 +1196,56 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 2
+    - kind: item
+      id: strap_webbing
+      quantity: 4
+    - kind: item
+      id: rivet_stock
+      quantity: 4
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
-    - type: acquireItem
-      id: salvaged_chest_plate
-    - type: acquireItem
-      id: chest_rig_harness
+    - type: orderStart
+      id: order_nothing_off_the_shelf
     requirements: []
     requiredTools: []
     requiredSchematics: []
     group: 5
-    lockedHint: Recover salvaged ballistic plates from inner-Berms droids or crates and a canvas harness from wrecks.
+    lockedHint: Torr at Repairs shows you how a vest is made. Ossa sends you to him once your pistol grip is done.
     craftSeconds: 16
     skill: engineering
     craftXp: 12
     skillUse: 0.75
+    assembly: assembly_field_vest
+  - id: recipe_field_vest_service
+    name: Field Vest plate repair
+    stationId: station_armour_bench
+    requiresWeaponId: 
+    outputItemId: scrap_alloy
+    outputWeaponId: 
+    outputSlots: []
+    inputs:
+    - kind: item
+      id: alloy_plate
+      quantity: 1
+    - kind: item
+      id: rivet_stock
+      quantity: 2
+    outputQuantity: 1
+    knownByDefault: 0
+    unlocks:
+    - type: orderStart
+      id: order_nothing_off_the_shelf
+    requirements: []
+    requiredTools: []
+    requiredSchematics: []
+    group: 5
+    lockedHint: Torr shows you how to replace a cracked plate when a vest fails its proof.
+    craftSeconds: 15
+    skill: engineering
+    craftXp: 4
+    skillUse: 0.5
+    assembly: assembly_field_vest_service
   - id: recipe_warden_plate_carrier
     name: Warden Plate Carrier
     stationId: station_field_fabricator

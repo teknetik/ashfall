@@ -689,7 +689,8 @@ namespace AthenHill
    var orders=session.GetComponent<FieldOrders>();
    if(orders&&orders.Ready&&orders.Progress.Started)
    {
-    int n=orders.Progress.Data.orders.Length,done=Mathf.Min(orders.Progress.Index,n);
+    // 22 Nov 2026 (armour phase 3): done by record (an introduced order can sit before done ones)
+    int n=orders.Progress.Data.orders.Length,done=orders.Progress.Data.orders.Count(o=>o!=null&&orders.Progress.Completed(o.id));
     progressLabel.text="FIELD ORDERS";progressValue.text=orders.Progress.FreePlay?$"{n} / {n} · Free hunting":$"{done} / {n}";
     progressFill.style.width=Length.Percent(n>0?100f*done/n:0);
    }

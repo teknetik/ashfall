@@ -16,6 +16,8 @@ MonoBehaviour:
   displayName: Brann
   role: Salvage dealer
   entries:
+  - node: brann_redirect
+    requires: 'order:order_nothing_off_the_shelf, !flag:brann_armour_told'
   - node: first_visit
     requires: '!primer, !flag:brann_met'
   - node: toolkit
@@ -411,7 +413,7 @@ MonoBehaviour:
   - id: steady_bench_open
     title: Steady Hands
     text: 'Pick up where you left off.'
-    voice: {fileID: 8300000, guid: 21d5dc59db3c66d596858c8d7ef1501d, type: 3}
+    voice: {fileID: 8300000, guid: 56f63407a3b84a5ab96f277b563dbf67, type: 3}
     choices:
     - id: fabricator_630
       label: Back to the bench.
@@ -517,6 +519,23 @@ MonoBehaviour:
       action: close
       requires: 
       setFlag: 
+  - id: brann_redirect
+    title: Salvage
+    text: 'I do guns. Plate is Torr''s trade. I just sell Torr the rust.'
+    voice: {fileID: 8300000, guid: 8473c1cd3faf4bdd9afd31d999cc73ea, type: 3}
+    choices:
+    - id: shop
+      label: Show me what you trade.
+      next: 
+      action: shop
+      requires: 
+      setFlag: brann_armour_told
+    - id: leave
+      label: 'I''ll see Torr.'
+      next: 
+      action: close
+      requires: 
+      setFlag: brann_armour_told
   shop:
     title: Salvage
     subtitle: "Brann \xB7 Parts and salvage"

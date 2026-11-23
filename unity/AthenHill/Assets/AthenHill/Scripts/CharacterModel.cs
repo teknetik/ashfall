@@ -31,6 +31,14 @@ namespace AthenHill
   readonly Dictionary<string,int> attributes=new Dictionary<string,int>(),skills=new Dictionary<string,int>();
   readonly Dictionary<string,int> useProgress=new Dictionary<string,int>();
   readonly Dictionary<string,string> equipped=new Dictionary<string,string>();
+  /// Quality of the worn piece in each slot (only Rough and Fine are kept; absent = Standard). Armour phase 2.
+  readonly Dictionary<string,CraftQuality> equippedQuality=new Dictionary<string,CraftQuality>();
+  Dictionary<string,CraftQuality> pendingQuality;
+  /// Takes the best carried unit's quality out of the crafting record as a piece is worn; null = Standard.
+  public Func<string,CraftQuality> TakeQuality {get;set;}
+  /// Gives a piece's quality back to the crafting record as it returns to the pack.
+  public Action<string,CraftQuality> ReturnQuality {get;set;}
+  public CraftQuality EquippedQuality(string slot)=>slot!=null&&equippedQuality.TryGetValue(slot,out var q)?q:CraftQuality.Standard;
   readonly Dictionary<string,string> modifications=new Dictionary<string,string>();
   readonly Dictionary<string,CharacterModifier[]> effects=new Dictionary<string,CharacterModifier[]>();
   Dictionary<string,CharacterStatBreakdown> calculated=new Dictionary<string,CharacterStatBreakdown>();
@@ -53,7 +61,7 @@ namespace AthenHill
   }
   void Reset()
   {
-   attributes.Clear();skills.Clear();useProgress.Clear();equipped.Clear();modifications.Clear();effects.Clear();Level=1;Experience=0;
+   attributes.Clear();skills.Clear();useProgress.Clear();equipped.Clear();equippedQuality.Clear();modifications.Clear();effects.Clear();Level=1;Experience=0;
    AttributePoints=Math.Max(0,Data.initialAttributePoints);SkillPoints=Math.Max(0,Data.initialSkillPoints);
    foreach(var a in Data.attributes??Array.Empty<CharacterAttribute>())if(a!=null&&!string.IsNullOrEmpty(a.id))attributes[a.id]=Math.Max(0,a.initial);
    foreach(var s in Data.skills??Array.Empty<CharacterSkill>())if(s!=null&&!string.IsNullOrEmpty(s.id))skills[s.id]=Math.Max(0,s.initial);
@@ -189,7 +197,11 @@ namespace AthenHill
    var next=new Dictionary<string,string>(equipped);var delta=new List<KeyValuePair<string,int>>{new KeyValuePair<string,int>(itemId,-1)};
    if(next.TryGetValue(slot,out var old))delta.Add(new KeyValuePair<string,int>(old,1));next[slot]=itemId;
    var nextMods=new Dictionary<string,string>(modifications);ReturnModifications(slot,nextMods,delta);
-   return Commit(next,delta,0,out reason,nextMods);
+   var oldQ=EquippedQuality(slot);var q=TakeQuality!=null?TakeQuality(itemId):CraftQuality.Standard;
+   var nextQ=new Dictionary<string,CraftQuality>(equippedQuality);nextQ.Remove(slot);if(q!=CraftQuality.Standard)nextQ[slot]=q;
+   if(!Commit(next,delta,0,out reason,nextMods,nextQ)){ReturnQuality?.Invoke(itemId,q);return false;}
+   if(old!=null)ReturnQuality?.Invoke(old,oldQ);
+   return true;
   }
   /// Every installed component as (equipment slot, socket index, item id).
   public IEnumerable<CharacterModificationEntry> InstalledModifications=>modifications.Select(x=>new CharacterModificationEntry{slot=x.Key.Substring(0,x.Key.LastIndexOf(':')),socketIndex=int.Parse(x.Key.Substring(x.Key.LastIndexOf(':')+1)),itemId=x.Value});
@@ -209,7 +221,7 @@ namespace AthenHill
    if(Equipped(slot)!=null){reason="The reward slot is occupied.";return false;}
    if(!CanInstall(Equipment(itemId),slot,calculated,out reason))return false;
    var next=new Dictionary<string,string>(equipped){[slot]=itemId};
-   equipped[slot]=itemId;
+   equipped[slot]=itemId;equippedQuality.Remove(slot);
    calculated=Calculate(next);
    Changed?.Invoke();reason="ok";return true;
   }
@@ -220,7 +232,9 @@ namespace AthenHill
    var next=new Dictionary<string,string>(equipped);next.Remove(slot);
    var changes=new List<KeyValuePair<string,int>>{new KeyValuePair<string,int>(id,1)};
    var nextMods=new Dictionary<string,string>(modifications);ReturnModifications(slot,nextMods,changes);
-   return Commit(next,changes,0,out reason,nextMods);
+   var q=EquippedQuality(slot);
+   if(!Commit(next,changes,0,out reason,nextMods))return false;
+   ReturnQuality?.Invoke(id,q);return true;
   }
   public bool TryMove(string source,string destination,out string reason)
   {
@@ -242,7 +256,10 @@ namespace AthenHill
      {reason="An installed component is incompatible with the destination slot.";return false;}
      nextMods[ModificationKey(move.Value,index)]=entry.Value;
     }
-   return Commit(next,changes,0,out reason,nextMods);
+   var nextQ=new Dictionary<string,CraftQuality>(equippedQuality);nextQ.Remove(source);nextQ.Remove(destination);
+   if(equippedQuality.TryGetValue(source,out var qs))nextQ[destination]=qs;
+   if(previous!=null&&equippedQuality.TryGetValue(destination,out var qd))nextQ[source]=qd;
+   return Commit(next,changes,0,out reason,nextMods,nextQ);
   }
   public bool TryUpgradeImplant(string slot,out string reason)
   {
@@ -261,16 +278,21 @@ namespace AthenHill
     {changes.Add(new KeyValuePair<string,int>(module,1));nextMods.Remove(ModificationKey(slot,index));}
    return Commit(next,changes,-current.upgradeCredits,out reason,nextMods);
   }
-  bool Commit(Dictionary<string,string> next,IEnumerable<KeyValuePair<string,int>> changes,int creditDelta,out string reason,Dictionary<string,string> nextMods=null)
+  bool Commit(Dictionary<string,string> next,IEnumerable<KeyValuePair<string,int>> changes,int creditDelta,out string reason,Dictionary<string,string> nextMods=null,Dictionary<string,CraftQuality> nextQuality=null)
   {
    nextMods=nextMods??new Dictionary<string,string>(modifications);
-   var deltas=changes.ToArray();var values=Calculate(next,true,nextMods);
+   nextQuality=(nextQuality??equippedQuality).Where(x=>next.ContainsKey(x.Key)).ToDictionary(x=>x.Key,x=>x.Value);
+   pendingQuality=nextQuality;
+   Dictionary<string,CharacterStatBreakdown> values;
+   try{values=Calculate(next,true,nextMods);}finally{pendingQuality=null;}
+   var deltas=changes.ToArray();
    if(!CanStore(deltas,values,next,out reason,nextMods))return false;
    pendingValues=values;pendingEquipment=next;pendingModifications=nextMods;
    try {if(!pack.TryApply(deltas,creditDelta,out reason))return false;}
    finally {pendingValues=null;pendingEquipment=null;pendingModifications=null;}
    equipped.Clear();foreach(var e in next)equipped[e.Key]=e.Value;
    modifications.Clear();foreach(var entry in nextMods)modifications[entry.Key]=entry.Value;
+   equippedQuality.Clear();foreach(var entry in nextQuality)equippedQuality[entry.Key]=entry.Value;
    calculated=values;Changed?.Invoke();return true;
   }
   /// A death outside Ward: everything equipped that keep does not name is gone, with whatever was fitted to it.
@@ -390,7 +412,11 @@ namespace AthenHill
     foreach(var equippedItem in loadout.OrderBy(x=>x.Key,StringComparer.Ordinal))
     {
      var item=Equipment(equippedItem.Value);if(item==null||!Meets(item.operatingRequirements,independent,out _))continue;
-     active.Add(item);mods.AddRange(item.modifiers??Array.Empty<CharacterModifier>());
+     active.Add(item);
+     var q=(pendingQuality??equippedQuality).TryGetValue(equippedItem.Key,out var made)?made:CraftQuality.Standard;
+     float scale=1+Data.armourQualityStep*((int)q-(int)CraftQuality.Standard);
+     foreach(var m in item.modifiers??Array.Empty<CharacterModifier>())
+      mods.Add(m!=null&&m.stat=="armour"&&q!=CraftQuality.Standard?new CharacterModifier{stat=m.stat,flat=m.flat*scale,percent=m.percent}:m);
      var sockets=Sockets(item.itemId,equippedItem.Key);
      for(int index=0;index<sockets.Count;index++)
       if((installed??modifications).TryGetValue(ModificationKey(equippedItem.Key,index),out var moduleId)&&AcceptsModification(item.itemId,equippedItem.Key,index,moduleId))
@@ -424,7 +450,7 @@ namespace AthenHill
    value.finalValue=Mathf.Clamp((value.baseValue+value.progression+value.dependencies+value.flat)*Mathf.Max(0,1+value.percent),minimum,Mathf.Max(minimum,maximum));
    result[id]=value;
   }
-  public CharacterState Capture()=>new CharacterState{level=Level,experience=Experience,attributePoints=AttributePoints,skillPoints=SkillPoints,attributes=attributes.OrderBy(x=>x.Key).Select(x=>new CountEntry{id=x.Key,count=x.Value}).ToArray(),skills=skills.OrderBy(x=>x.Key).Select(x=>new CountEntry{id=x.Key,count=x.Value}).ToArray(),useProgress=useProgress.Where(x=>x.Value>0).OrderBy(x=>x.Key).Select(x=>new CountEntry{id=x.Key,count=x.Value}).ToArray(),equipped=equipped.OrderBy(x=>x.Key).Select(x=>new SlotEntry{slot=x.Key,itemId=x.Value}).ToArray(),modifications=modifications.OrderBy(x=>x.Key).Select(x=>new CharacterModificationEntry{slot=x.Key.Substring(0,x.Key.LastIndexOf(':')),socketIndex=int.Parse(x.Key.Substring(x.Key.LastIndexOf(':')+1)),itemId=x.Value}).ToArray()};
+  public CharacterState Capture()=>new CharacterState{level=Level,experience=Experience,attributePoints=AttributePoints,skillPoints=SkillPoints,attributes=attributes.OrderBy(x=>x.Key).Select(x=>new CountEntry{id=x.Key,count=x.Value}).ToArray(),skills=skills.OrderBy(x=>x.Key).Select(x=>new CountEntry{id=x.Key,count=x.Value}).ToArray(),useProgress=useProgress.Where(x=>x.Value>0).OrderBy(x=>x.Key).Select(x=>new CountEntry{id=x.Key,count=x.Value}).ToArray(),equipped=equipped.OrderBy(x=>x.Key).Select(x=>new SlotEntry{slot=x.Key,itemId=x.Value,quality=EquippedQuality(x.Key)==CraftQuality.Standard?null:EquippedQuality(x.Key).ToString()}).ToArray(),modifications=modifications.OrderBy(x=>x.Key).Select(x=>new CharacterModificationEntry{slot=x.Key.Substring(0,x.Key.LastIndexOf(':')),socketIndex=int.Parse(x.Key.Substring(x.Key.LastIndexOf(':')+1)),itemId=x.Value}).ToArray()};
   public List<string> Restore(CharacterState state)
   {
    Reset();var skipped=new List<string>();
@@ -437,7 +463,7 @@ namespace AthenHill
     foreach(var s in state.skills??Array.Empty<CountEntry>())if(s!=null){var spec=skillSpecs.FirstOrDefault(x=>x!=null&&x.id==s.id);if(spec!=null)skills[s.id]=Mathf.Clamp(s.count,0,spec.maximum);else if(!string.IsNullOrEmpty(s.id))skipped.Add(s.id);}
     foreach(var u in state.useProgress??Array.Empty<CountEntry>())if(u!=null){var spec=skillSpecs.FirstOrDefault(x=>x!=null&&x.id==u.id);if(spec!=null&&TrainedSkill(u.id)<spec.maximum)useProgress[u.id]=Mathf.Clamp(u.count,0,999);}
     equipped.Clear();modifications.Clear();
-    foreach(var e in state.equipped??Array.Empty<SlotEntry>())if(e!=null){if(Accepts(e.itemId,e.slot)&&pack.Spec(e.itemId)!=null&&!equipped.ContainsKey(e.slot))equipped[e.slot]=e.itemId;else if(!string.IsNullOrEmpty(e.itemId))skipped.Add(e.itemId);}
+    foreach(var e in state.equipped??Array.Empty<SlotEntry>())if(e!=null){if(Accepts(e.itemId,e.slot)&&pack.Spec(e.itemId)!=null&&!equipped.ContainsKey(e.slot)){equipped[e.slot]=e.itemId;if(e.quality=="Rough")equippedQuality[e.slot]=CraftQuality.Rough;else if(e.quality=="Fine")equippedQuality[e.slot]=CraftQuality.Fine;}else if(!string.IsNullOrEmpty(e.itemId))skipped.Add(e.itemId);}
     foreach(var entry in state.modifications??Array.Empty<CharacterModificationEntry>())if(entry!=null)
     {
      var key=ModificationKey(entry.slot,entry.socketIndex);

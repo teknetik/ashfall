@@ -43,6 +43,7 @@ namespace AthenHill
     // burn zones (22 Nov 2026): implants go in at home, or a pack full of them would survive a death outside
     Session.Character.SlotLocked=slot=>slot!=null&&slot.StartsWith("implant",StringComparison.Ordinal)&&Session.Expedition&&Session.Expedition.Outside?"Implants are fitted inside Ward's walls.":benchLock?.Invoke(slot);
    } // 20 Nov 2026: the weapon on the bench stays equipped
+   if(Session.Character!=null){Session.Character.TakeQuality=Model.TakeForEquip;Session.Character.ReturnQuality=Model.ReturnFromEquip;} // armour phase 2: worn pieces keep their made quality
    Model.HandsOnAvailable=BenchPresent; // 20 Nov 2026: no bench system, no hand-made gate (AssemblyHost.cs)
    Model.Reserve=Session.Stash;Model.ReserveOpen=()=>Session.Home&&Session.Home.lockerFeedsBench&&Session.HasFlag(WardHome.LeasedFlag);
    if(combat){combat.BindLoadout(Model.Loadout);combat.BindCraftingModel(Model);if(combat.Health)combat.Health.Damaged+=OnDamaged;combat.WeaponHandled+=OnWeaponHandled;}

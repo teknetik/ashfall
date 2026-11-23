@@ -123,7 +123,8 @@ namespace AthenHill
    var open=Model.OpenTicket;
    if(open!=null){reason="resumed";return open.stationId==null||open.stationId==station.stationId?open.recipeId:null;}
    var orders=GetComponent<FieldOrders>();
-   var recipe=orders&&orders.Ready?orders.Progress.RecipeFor(Model,orders.Progress.Current):null;
+   // 22 Nov 2026 (armour phase 3): while a proved item is cracked the bench opens its repair job
+   var recipe=orders&&orders.Ready?orders.Progress.BenchRecipe(Model,Session?Session.Shop:null):null;
    if(recipe==null||!Model.NeedsHandMade(recipe.id)||(!string.IsNullOrEmpty(recipe.stationId)&&recipe.stationId!=station.stationId))return null;
    return Model.CanBeginAssembly(recipe.id,station.stationId,out reason)?recipe.id:null;
   }

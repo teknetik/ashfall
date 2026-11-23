@@ -664,10 +664,13 @@ namespace AthenHill.Editor
             // station
             var stations = All(scene).Select(t => t.GetComponent<CraftingStationMarker>()).Where(m => m).ToArray();
             var mine = stations.Where(m => m.stationId == StationId).ToArray();
-            Check(mine.Length == 1 && !mine[0].enabled && !mine[0].gameObject.activeSelf && !mine[0].GetComponent<WorldInteractable>().enabled, "armour station is not inert");
-            Check(stations.Count(m => m.enabled && m.gameObject.activeInHierarchy) == 1, "Brann's bench is no longer the only live station");
+            // phase 1 left the station inert; phase 3 step 3 (ArmourBenchInstall20261123) makes it live as Torr's workbench.
+            // Either way it never offers its own E prompt (Torr's talk range covers the bench front).
+            bool live = mine.Length == 1 && mine[0].enabled && mine[0].gameObject.activeInHierarchy && agent && agent.workbench == mine[0];
+            Check(mine.Length == 1 && (live || !mine[0].enabled && !mine[0].gameObject.activeSelf) && !mine[0].GetComponent<WorldInteractable>().enabled, "armour station is neither inert nor Torr's live workbench, or has its own prompt");
+            Check(stations.Count(m => m.enabled && m.gameObject.activeInHierarchy && m.stationId != StationId) == 1, "Brann's bench is no longer the only other live station");
             var crafting = AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
-            Check(!crafting.recipes.Any(x => x.stationId == StationId), "a recipe already names the armour station");
+            Check(live || !crafting.recipes.Any(x => x.stationId == StationId), "a recipe names the armour station while it is still inert");
 
             // ways in
             var blocked = WalkBlocks(shop);

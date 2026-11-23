@@ -110,7 +110,8 @@ namespace AthenHill.Tests
    Assert.That(model.ReadMagazine("mag_nanoweave_monthly").Select(r=>r.id),Is.EquivalentTo(new[]{"recipe_pack_nanoweave_pouch","recipe_pack_servo_lifter","recipe_courier_cargo_rig"}));
    Assert.That(model.ReadMagazine("mag_ward_armourer").Select(r=>r.id),Is.EquivalentTo(new[]{"recipe_armour_impact_liner","recipe_armour_thermal_liner","recipe_armour_extra_plate"}));
    // 22 Nov 2026: Outer Berms M2/M4 progression schematics unlock when their salvage parts are first acquired
-   Assert.That(model.Acquire("salvaged_chest_plate").Select(r=>r.id),Is.EqualTo(new[]{"recipe_field_vest"}));
+   // 22 Nov 2026 (armour phase 3): the vest and its repair are Torr's, shown when the vest order starts
+   Assert.That(model.OrderStarted("order_nothing_off_the_shelf").Select(r=>r.id),Is.EquivalentTo(new[]{"recipe_field_vest","recipe_field_vest_service"}));
    Assert.That(model.Acquire("ceramic_ballistic_plate").Select(r=>r.id),Is.EqualTo(new[]{"recipe_warden_plate_carrier"}));
    Assert.That(model.Acquire("tread_strut").Select(r=>r.id),Is.EqualTo(new[]{"recipe_field_boots"}));
    Assert.That(model.Acquire("med_dressing").Select(r=>r.id),Is.EqualTo(new[]{"recipe_field_bandage"}));

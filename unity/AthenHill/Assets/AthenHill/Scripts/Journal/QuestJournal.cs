@@ -171,10 +171,11 @@ namespace AthenHill
    if(!orders||!orders.Ready||!orders.Progress.Started||crafting==null||crafting.Model==null)return;
    var progress=orders.Progress;var model=crafting.Model;var data=progress.Data;
    if(data?.orders==null)return;
-   for(int i=0;i<data.orders.Length&&i<=progress.Index;i++)
+   for(int i=0;i<data.orders.Length;i++)
    {
     var o=data.orders[i];if(o==null)continue;
-    bool done=progress.Index>i;
+    // 22 Nov 2026 (armour phase 3): an order is done by record, not by place (an introduced order can follow done ones)
+    bool done=progress.Completed(o.id);if(!done&&i!=progress.Index)continue;
     string item=CraftingText.ItemName(model,o.targetItemId);
     var m=new Mission{id=OrderPrefix+o.id,title=o.title,giver=o.speaker,area=$"Outer Berms · field order {i+1} of {data.orders.Length}",
      summary=FieldOrderProgress.Fill(o.brief??"",("item",item)).Trim(),status=done?MissionStatus.Complete:MissionStatus.Active,
@@ -186,6 +187,15 @@ namespace AthenHill
     {
      case FieldOrderGoal.CollectItem:Step(m,$"Recover the {item}",done);break;
      case FieldOrderGoal.CraftFromGroup:Step(m,"Fabricate one of the schematics Ossa named",done);break;
+     case FieldOrderGoal.ProveItem:
+     {
+      int at=done?99:stage switch{OrderStage.Gather=>0,OrderStage.Identify=>0,OrderStage.Report=>1,OrderStage.Fabricate=>2,OrderStage.Prove=>3,OrderStage.Repair=>3,_=>0};
+      Step(m,"Gather the parts",at>0);
+      if(!string.IsNullOrEmpty(o.reportTo))Step(m,$"Take them to {(Npc(o.reportTo)?.definition.displayName??"the armourer")}",at>1);
+      Step(m,FieldOrderProgress.Fill(data.BenchStepFormatFor(orders.Progress.RecipeFor(model,o)?.stationId)??"Build the {item} at the bench",("item",item)),at>2);
+      Step(m,FieldOrderProgress.Fill(data.proveStepFormat??"Prove the {item}",("item",item)),done);
+      break;
+     }
      default:
      {
       // Gather → (Report) → Fabricate → (Fit → TestFire): a step is done once the order has moved past it.
@@ -204,7 +214,7 @@ namespace AthenHill
       if(bench)
       {
        string label=!done&&stage==OrderStage.Fabricate&&model.OnBenchRecipe(recipe.id)&&!string.IsNullOrEmpty(model.AssemblyStageLabel)?" · "+model.AssemblyStageLabel:"";
-       Step(m,FieldOrderProgress.Fill(data.benchStepFormat??"Build and fit the {item} at the bench",("item",item))+label,at>3+b);
+       Step(m,FieldOrderProgress.Fill(data.BenchStepFormatFor(recipe.stationId)??"Build and fit the {item} at the bench",("item",item))+label,at>3+b);
        if(o.requireTestFire)Step(m,o.testFireRadius>0&&!string.IsNullOrEmpty(o.testFireStep)?o.testFireStep:"Test-fire it in the Outer Berms",done);
       }
       else

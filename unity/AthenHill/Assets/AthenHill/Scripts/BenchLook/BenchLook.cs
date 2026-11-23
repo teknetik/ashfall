@@ -118,6 +118,8 @@ namespace AthenHill
         sealed class Closed { public Renderer[] renderers; public AssemblyPart[] links; }
         readonly List<Closed> closed = new List<Closed>();
 
+        [Tooltip("The station of the bench this look belongs to (Brann's workbench).")]
+        public string stationId = "station_field_fabricator";
         void Start()
         {
             block = new MaterialPropertyBlock();
@@ -129,7 +131,9 @@ namespace AthenHill
             if (key) key.enabled = false;
             if (cureLamp) cureLamp.enabled = false;
             if (off) { enabled = false; return; }
-            bench = FindAnyObjectByType<AssemblyBench>(FindObjectsInactive.Include);
+            // armour phase 3: the scene has more than one bench; this look belongs to Brann's
+            bench = string.IsNullOrEmpty(stationId) ? FindAnyObjectByType<AssemblyBench>(FindObjectsInactive.Include)
+                : Array.Find(FindObjectsByType<AssemblyBench>(FindObjectsInactive.Include, FindObjectsSortMode.None), b => b && b.stationId == stationId);
             if (!bench) { Debug.LogWarning("BenchLook: no AssemblyBench in the scene"); enabled = false; return; }
             session = bench.GetComponent<AssemblySession>();
             foreach (var il in FindObjectsByType<InteriorLighting>(FindObjectsInactive.Include))

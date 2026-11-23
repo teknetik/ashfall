@@ -25,6 +25,15 @@ namespace AthenHill.Tests
    }
    public List<FieldOrder> Advance()=>orders.Advance(model,id=>collected.Contains(id)||pack.Quantity(id)>0);
    public void Craft(string recipe,int n=1){model.Unlock(recipe);for(int i=0;i<n;i++)Assert.That(model.TryCraft(recipe,Station,out var r),r);}
+   /// 22 Nov 2026 (armour phase 3): the vest order after Steady Hands, proved at Standard.
+   public void ProveVest()
+   {
+    Assert.That(orders.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
+    if(pack.Quantity("field_vest")==0)Give(pack,("field_vest",1));
+    Assert.That(orders.Stage(model,pack),Is.EqualTo(OrderStage.Prove));
+    for(int i=0;i<3;i++)orders.NoteProofHit(model,pack,CraftQuality.Standard);
+    Assert.That(Advance().First().id,Is.EqualTo("order_nothing_off_the_shelf"),"orders already met after it follow at once");
+   }
   }
 
   [Test] public void OrderDataIsCompleteAndMatchesTheArc()
@@ -32,8 +41,8 @@ namespace AthenHill.Tests
    var set=Orders();Assert.That(set,Is.Not.Null);
    // 2 Oct 2026: Long Arm (the field rifle) and Plate Carrier (the Warden plate carrier) follow Steady Hands.
    // 3 Oct 2026: the four Warden Kit orders (armour built at Brann's bench) follow Steady Hands.
-   Assert.That(set.orders.Select(o=>o.title),Is.EqualTo(new[]{"Steady Hands","Warden Kit: Helm","Warden Kit: Bracers","Warden Kit: Gloves","Warden Kit: Leg Plates","Long Arm","Plate Carrier","Keep the Charge","Bore It True","The Depot Foreman","Mark II"}));
-   Assert.That(set.orders.Select(o=>o.id).Distinct().Count(),Is.EqualTo(11));
+   Assert.That(set.orders.Select(o=>o.title),Is.EqualTo(new[]{"Steady Hands","Nothing Off the Shelf","Warden Kit: Helm","Warden Kit: Bracers","Warden Kit: Gloves","Warden Kit: Leg Plates","Long Arm","Plate Carrier","Keep the Charge","Bore It True","The Depot Foreman","Mark II"}));
+   Assert.That(set.orders.Select(o=>o.id).Distinct().Count(),Is.EqualTo(12));
    foreach(var o in set.orders)
    {
     Assert.That(o.completeLine,Is.Not.Empty,o.id);Assert.That(o.brief,Is.Not.Empty,o.id);
@@ -86,13 +95,14 @@ namespace AthenHill.Tests
    Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.Null);
    Assert.That(run.orders.NoteShot(run.model));
    var done=run.Advance();Assert.That(done.Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands"}));
-   Assert.That(run.orders.Index,Is.EqualTo(1));Assert.That(run.orders.Current.id,Is.EqualTo("order_kit_helmet"));
+   Assert.That(run.orders.Index,Is.EqualTo(1));Assert.That(run.orders.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
   }
 
   /// 3 Oct 2026: the Warden kit. Each piece is gathered from Berms salvage and built at Brann's bench (the order start
   /// reveals its schematic; FieldOrders does that in play); the helm reports to Brann first.
   static void WardenKit(Run run)
   {
+   run.ProveVest();
    Assert.That(run.orders.Current.id,Is.EqualTo("order_kit_helmet"));run.model.OrderStarted(run.orders.Current.id);
    Assert.That(run.model.Knows("recipe_alloy_plate"),"the first kit order reveals alloy plate");
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Gather));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.Null.Or.Empty);
@@ -195,7 +205,11 @@ namespace AthenHill.Tests
    run.orders.Begin();
    Assert.That(run.Advance(),Is.Empty,"order 1 still wants its test fire");
    run.orders.NoteShot(run.model);
-   Assert.That(run.Advance().Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands","order_kit_helmet","order_kit_arms","order_kit_hands","order_kit_legs","order_long_arm","order_plate_carrier","order_keep_charge","order_bore_true"}));
+   Assert.That(run.Advance().Select(o=>o.id),Is.EqualTo(new[]{"order_steady_hands"}),"the vest still wants its proof");
+   run.ProveVest();
+   Assert.That(run.Advance(),Is.Empty,"ProveVest advanced the rest");
+   Assert.That(new[]{"order_steady_hands","order_nothing_off_the_shelf","order_kit_helmet","order_kit_arms","order_kit_hands","order_kit_legs","order_long_arm","order_plate_carrier","order_keep_charge","order_bore_true"}.All(run.orders.Completed));
+   Assert.That(new[]{"order_steady_hands","order_kit_helmet","order_kit_arms","order_kit_hands","order_kit_legs","order_long_arm","order_plate_carrier","order_keep_charge","order_bore_true"}.All(run.orders.Completed));
    Assert.That(run.orders.Current.id,Is.EqualTo("order_depot_foreman"));
   }
 
@@ -207,12 +221,17 @@ namespace AthenHill.Tests
    var copy=new FieldOrderProgress(Orders());copy.Restore(JsonUtility.FromJson<FieldOrderState>(json));
    Assert.That(copy.Index,Is.EqualTo(1));Assert.That(copy.TestFired("order_steady_hands"));
    // 3 Oct 2026: the save names the current order; the id wins over the index (orders were inserted), unknown ids fall back
-   Assert.That(run.orders.Capture().id,Is.EqualTo("order_kit_helmet"));
-   copy.Restore(new FieldOrderState{index=1,id="order_long_arm"});Assert.That(copy.Current.id,Is.EqualTo("order_long_arm"));
-   copy.Restore(new FieldOrderState{index=2,id="order_retired"});Assert.That(copy.Index,Is.EqualTo(2));
-   copy.Restore(new FieldOrderState{index=3,id=FieldOrderState.FreePlayId});Assert.That(copy.FreePlay);
-   copy.Restore(JsonUtility.FromJson<FieldOrderState>("{\"index\":1,\"testFired\":[]}"));Assert.That(copy.Index,Is.EqualTo(1),"older saves keep their index");
-   copy.Restore(new FieldOrderState{index=99});Assert.That(copy.FreePlay);Assert.That(copy.Index,Is.EqualTo(Orders().orders.Length));
+   Assert.That(run.orders.Capture().id,Is.EqualTo("order_nothing_off_the_shelf"));
+   // 22 Nov 2026 (armour phase 3): an older save (no completed list) is done up to its place, less the orders introduced since
+   copy.Restore(new FieldOrderState{index=1,id="order_long_arm"});Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
+   Assert.That(copy.Completed("order_kit_legs"));Assert.That(copy.Completed("order_long_arm"),Is.False);
+   copy.Restore(new FieldOrderState{index=2,id="order_retired"});Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
+   Assert.That(copy.Completed("order_kit_helmet"));Assert.That(copy.Completed("order_kit_arms"),Is.False,"an unknown id falls back to the old index");
+   copy.Restore(new FieldOrderState{index=3,id=FieldOrderState.FreePlayId});Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
+   copy.Restore(new FieldOrderState{index=3,id=FieldOrderState.FreePlayId},_=>true);Assert.That(copy.FreePlay,"a vest already owned completes the new order");
+   copy.Restore(JsonUtility.FromJson<FieldOrderState>("{\"index\":1,\"testFired\":[]}"));Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"),"older saves keep their place, the new order first");
+   copy.Restore(new FieldOrderState{index=99});Assert.That(copy.Current.id,Is.EqualTo("order_nothing_off_the_shelf"));
+   copy.Restore(new FieldOrderState{index=99},_=>true);Assert.That(copy.FreePlay);Assert.That(copy.Index,Is.EqualTo(Orders().orders.Length));
    copy.Restore(new FieldOrderState{index=-7});Assert.That(copy.Started,Is.False);
    copy.Restore(null);Assert.That(copy.Index,Is.EqualTo(-1));
   }

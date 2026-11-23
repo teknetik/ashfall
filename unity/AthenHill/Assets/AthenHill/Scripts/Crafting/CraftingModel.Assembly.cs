@@ -56,6 +56,8 @@ namespace AthenHill
    }
    return null;
   }
+  /// The recipe's output is a mod for some weapon (Steady Hands' grip), as opposed to an item made whole (armour).
+  public bool MakesWeaponMod(string recipeId){var r=Recipe(recipeId);return r!=null&&loadouts.Values.Any(l=>l.Modifier(r.outputItemId)!=null);}
   /// The timer may make this recipe (it has no bench job, or no bench system is there for it). CanCraft is unchanged so order
   /// stages still see "has everything".
   public bool CanCraftOnTimer(string recipeId,string stationId,out string reason)
@@ -77,7 +79,8 @@ namespace AthenHill
    if(Job!=null||RepairJob!=null){reason="busy";return false;}
    if(!ValidateCraft(recipeId,stationId,out used,out reason))return false;
    weaponId=BenchWeaponFor(recipeId);
-   if(weaponId==null){reason="missing_weapon";return false;}
+   // 22 Nov 2026 (armour phase 2): a job whose output fits no weapon (armour) needs none on the bench
+   if(weaponId==null&&MakesWeaponMod(recipeId)){reason="missing_weapon";return false;}
    reason="ok";return true;
   }
   /// Reserves the inputs (pack first, then the locker) onto the bench and takes the weapon there. With a job already
@@ -207,6 +210,10 @@ namespace AthenHill
    if(!carriedQuality.TryGetValue(itemId??"",out var c))return q==CraftQuality.Standard?total:0;
    return q==CraftQuality.Rough?c[0]:q==CraftQuality.Fine?c[1]:Math.Max(0,total-c[0]-c[1]);
   }
+  /// Equipment taken out of the pack takes its best carried unit's quality with it, and gives it back when it returns
+  /// (CharacterModel.TakeQuality / ReturnQuality, armour phase 2).
+  public CraftQuality TakeForEquip(string itemId){var q=BestCarried(itemId);TakeCarried(itemId,q);return q;}
+  public void ReturnFromEquip(string itemId,CraftQuality q)=>AddCarried(itemId,q,1);
   /// The quality a fit takes from the pack: the best carried unit.
   public CraftQuality BestCarried(string itemId)
    =>CarriedQuality(itemId,CraftQuality.Fine)>0?CraftQuality.Fine:CarriedQuality(itemId,CraftQuality.Standard)>0?CraftQuality.Standard:CarriedQuality(itemId,CraftQuality.Rough)>0?CraftQuality.Rough:CraftQuality.Standard;

@@ -73,6 +73,67 @@ Beyond Ward’s walls lies the Outer Berms — a wide, desolate belt of no-man�
 
 Secrets still sleep beneath the dust and scrap, but few dare to seek them. Fewer still return.
 
+## The Lattice (Neural Lattice Interface)
+
+<!-- Added 22 November 2026 at Carl's request. Summarised from "Ashfall - Core Narrative and Gameplay Vision.md"
+     (~/Documents/teknetik/AI/Ashfall/, sections "The Lattice", "Lattice progression" and "The AI companion"); that
+     document is the fuller source, including the companion and mystery threads that are not repeated here. Concept
+     images exist from an earlier chat (a close-up of the wrist unit with holographic diagnostics and neural filaments
+     running to the ocular implant, in a Karaveen workshop); they are not in this repository. -->
+
+The protagonist's augmentation is the **Neural Lattice Interface**, almost always just called **the Lattice**. It has
+three linked parts:
+
+- **The wrist device** handles computation, storage, communications and external interfaces.
+- **The neural implant** ties the system into the protagonist's nervous system.
+- **The ocular implant** shows augmented visual information.
+
+**The Lattice is the HUD.** Nothing the player sees floats in front of them as an abstract game interface. Inventory,
+health, stamina, nano reserves, weapon condition, target information, navigation, quest markers, environmental
+readings, crafting information, warnings and communications are all shown through the implanted visual system, inside
+the fiction.
+
+**First boot.** When the protagonist wakes after the crash and the emergency implantation, their vision is incomplete
+and distorted, and the interface boots in front of them:
+
+```
+OPTICAL INTERFACE DETECTED
+NEURAL LINK: DEGRADED
+EXTERNAL PROCESSOR: SEARCHING
+LATTICE INTERFACE DETECTED
+LINKING...
+LATTICE ONLINE
+```
+
+At first the Lattice is very limited. Some functions are damaged, some need more hardware, some need software modules,
+and several just report `MODULE NOT INSTALLED`. The interface grows as the character does.
+
+**Lattice Capacity.** The Lattice has a finite computational and neural-link capacity. This is a progression system
+much like Anarchy Online's NCU. Every module, function and nano program uses some of it. Better processors, neural
+buffers, signal amplifiers, memory units and interface hardware raise it. Early modules cover mapping, basic crafting
+help and equipment information. Later ones add threat analysis, environmental scanning, machine communication,
+advanced fabrication help, network intrusion and, eventually, direct access to Tir's surviving planetary
+infrastructure. The player chooses what the Lattice can do. A combat analysis suite might use capacity that could
+otherwise keep a robot companion linked, so the Lattice is part of the character build.
+
+**Nano programs run on the Lattice** (Carl, 22 November 2026). Upgrades that raise processing power, add RAM for more
+concurrent programs, speed up CPU execution or lower nano cost are Lattice hardware. They are not belt equipment.
+Belts carry kit: a holster, ammunition and medical pouches.
+
+**Knowledge comes from discovery.** The intelligence inside the Lattice seems at first to be an old embedded
+assistant. It answers practical questions, such as what can be crafted from what is carried or where copper filament
+might be found. It only knows what the player has discovered: machines they have scanned, settlements they have
+found, terminals they have read, databases they have downloaded, NPCs they have spoken to and ruins they have explored.
+It is not an all-knowing quest guide, and information is a kind of loot.
+
+**Links to machines.** The Lattice is the bridge for robot companion links and for communication with Tir's machines.
+In the long arc it is also the route to consciousness transfer. The full design document covers these threads and the
+deeper mystery behind them. Do not settle that mystery in new writing.
+
+The Lattice is not the same thing as **Lattice Jack**, the name used in the current build for Ward's ring transit
+point, or the "reinforced skeletal lattice" of Warden augmentation. In the current Unity build, the Lattice is design
+vision only. The diegetic boot, Lattice Capacity, modules and nano programs are not implemented.
+
 ## Factions
 
 *This heading was present in the supplied draft; no additional faction text was supplied.*

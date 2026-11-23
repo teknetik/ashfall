@@ -116,14 +116,18 @@ namespace AthenHill.Tests
             // Craft Field Vest end-to-end via CraftingModel
             var pack = new ShopModel(city.items);
             var model = new CraftingModel(data, city.items, pack, () => true);
-            Assert.That(model.Acquire("salvaged_chest_plate").Select(r => r.id), Does.Contain("recipe_field_vest"));
+            // 22 Nov 2026 (armour phase 3): Torr's order shows the vest; it is made at his bench (the timer route here)
+            model.HandsOnAvailable = _ => false;
+            Assert.That(model.OrderStarted("order_nothing_off_the_shelf").Select(r => r.id), Does.Contain("recipe_field_vest"));
             Assert.That(pack.TryApply(new[]
             {
                 new KeyValuePair<string, int>("salvaged_chest_plate", 3),
                 new KeyValuePair<string, int>("chest_rig_harness", 2),
                 new KeyValuePair<string, int>("alloy_plate", 2),
+                new KeyValuePair<string, int>("strap_webbing", 4),
+                new KeyValuePair<string, int>("rivet_stock", 4),
             }, 0, out var giveErr), Is.True, giveErr);
-            Assert.That(model.TryCraft("recipe_field_vest", Station, out var craftErr), Is.True, craftErr);
+            Assert.That(model.TryCraft("recipe_field_vest", "station_armour_bench", out var craftErr), Is.True, craftErr);
             Assert.That(pack.Quantity("field_vest"), Is.EqualTo(1));
 
             // Craft Field Bandage & Standard Ammo batch

@@ -8,7 +8,21 @@ namespace AthenHill
  /// existing numeric values are unchanged).
  /// Identify (20 Nov 2026): the player carries salvage the schematic needs (the Damaged Servo) but the schematic is not
  /// learned yet; the colonist named by the item's identifyBy (Ossa) has to look at it first.
- public enum OrderStage { NotStarted, Gather, Fabricate, Fit, TestFire, Hunt, Craft, FreePlay, Report, Identify }
+ /// Prove and Repair (22 Nov 2026, armour phase 3): a ProveItem order waiting for its proof at the range, or cracked there
+ /// and waiting for its repair job.
+ public enum OrderStage { NotStarted, Gather, Fabricate, Fit, TestFire, Hunt, Craft, FreePlay, Report, Identify, Prove, Repair }
+ /// What one hit on the proof post did: Counting (not enough yet), Crack (a Rough item failed), Pass.
+ public enum ProofVerdict { None, Counting, Crack, Pass }
+ public static class ProofRules
+ {
+  /// A Rough item that has not been repaired cracks at crackAt; anything else passes at need hits.
+  public static ProofVerdict Verdict(int hits,CraftQuality quality,bool repaired,int need=3,int crackAt=2)
+  {
+   if(hits<=0)return ProofVerdict.None;
+   if(quality==CraftQuality.Rough&&!repaired&&hits>=Math.Max(1,crackAt))return ProofVerdict.Crack;
+   return hits>=Math.Max(1,need)?ProofVerdict.Pass:ProofVerdict.Counting;
+  }
+ }
  /// Pure field-order state machine. The index only ever moves forward, so repeating a finished task (crafting or
  /// fitting again, firing again) can never restart an order or repeat Ossa's completion line.
  public sealed class FieldOrderProgress
@@ -19,6 +33,18 @@ namespace AthenHill
   readonly HashSet<string> benched=new HashSet<string>();
   readonly System.Collections.Generic.List<UnityEngine.Vector3> testShots=new System.Collections.Generic.List<UnityEngine.Vector3>();
   int testStrings;
+  /// Orders done (armour phase 3). The current order is the first one not in here, so an order inserted before a saved
+  /// position (FieldOrderSet.introduced) is still played, and none is played or paid twice.
+  readonly HashSet<string> completed=new HashSet<string>();
+  /// ProveItem orders whose item passed its proof; those cracked there, with the repair recipe's made-count at the crack.
+  readonly HashSet<string> proved=new HashSet<string>();
+  readonly Dictionary<string,int> cracked=new Dictionary<string,int>();
+  int proofHits;
+  /// Introduced orders a restored older save had already gone past (FieldOrders completes one at once when the item is owned).
+  public List<string> MigratedIntroduced {get;}=new List<string>();
+  public int ProofHitsSoFar=>proofHits;
+  public bool Proved(string orderId)=>proved.Contains(orderId);
+  public bool Cracked(string orderId)=>cracked.ContainsKey(orderId);
   public bool Benched(string orderId)=>benched.Contains(orderId);
   /// Shots in the current test-fire string, and the widest angle between two of them in the last judged string.
   public int TestShots=>testShots.Count;
@@ -31,15 +57,22 @@ namespace AthenHill
   public FieldOrder Current=>Started&&!FreePlay?Data.orders[Index]:null;
   public FieldOrderProgress(FieldOrderSet data){Data=data??throw new ArgumentNullException(nameof(data));}
   /// The primer is complete: the first order becomes current. Null if orders had already begun.
-  public FieldOrder Begin(){if(Started)return null;Index=0;return Current;}
+  public FieldOrder Begin(){if(Started)return null;Index=NextOpen(0);return Current;}
+  /// The first order at or after `from` that is not done.
+  int NextOpen(int from)
+  {
+   var list=Data.orders??Array.Empty<FieldOrder>();int i=Math.Max(0,from);
+   while(i<list.Length&&list[i]!=null&&completed.Contains(list[i].id))i++;
+   return i;
+  }
   static bool Fitted(CraftingModel model,string itemId)=>model!=null&&!string.IsNullOrEmpty(itemId)&&model.Loadouts.Any(l=>l.FittedMods.Any(x=>x.Value==itemId));
   public bool TestFired(string orderId)=>testFired.Contains(orderId);
   /// The order with this id has been completed (the index has moved past it).
-  public bool Completed(string orderId){if(Data.orders==null)return false;int i=Array.FindIndex(Data.orders,o=>o!=null&&o.id==orderId);return i>=0&&Index>i;}
+  public bool Completed(string orderId)=>!string.IsNullOrEmpty(orderId)&&completed.Contains(orderId);
   public bool Reported(string orderId)=>reported.Contains(orderId);
   /// The current order names a report-to colonist and the player has spoken to them during it.
   public bool CurrentReported=>Current!=null&&reported.Contains(Current.id);
-  static bool HasReport(FieldOrder o)=>o!=null&&(o.goal==FieldOrderGoal.FitMod||o.goal==FieldOrderGoal.CraftItem)&&!string.IsNullOrEmpty(o.reportTo);
+  static bool HasReport(FieldOrder o)=>o!=null&&(o.goal==FieldOrderGoal.FitMod||o.goal==FieldOrderGoal.CraftItem||o.goal==FieldOrderGoal.ProveItem)&&!string.IsNullOrEmpty(o.reportTo);
   /// The player spoke to a colonist: counts as the current order's report when it is the one the order names.
   public bool NoteReport(string npcId)
   {
@@ -96,6 +129,7 @@ namespace AthenHill
     case FieldOrderGoal.CollectItem:return collected!=null&&collected(o.targetItemId);
     case FieldOrderGoal.CraftFromGroup:return (model.Data?.recipes??Array.Empty<CraftRecipe>()).Any(r=>r!=null&&r.group==o.targetGroup&&model.CraftCount(r.id)>0);
     case FieldOrderGoal.CraftItem:{var r=RecipeFor(model,o);return r!=null&&model.CraftCount(r.id)>0;}
+    case FieldOrderGoal.ProveItem:return proved.Contains(o.id);
     default:return false;
    }
   }
@@ -103,8 +137,31 @@ namespace AthenHill
   public List<FieldOrder> Advance(CraftingModel model,Func<string,bool> collected)
   {
    var done=new List<FieldOrder>();
-   while(Current!=null&&IsComplete(Current,model,collected)){done.Add(Current);Index++;}
+   while(Current!=null&&IsComplete(Current,model,collected)){done.Add(Current);completed.Add(Current.id);proofHits=0;Index=NextOpen(Index+1);}
    return done;
+  }
+  /// The item is in the pack or worn (ProveItem).
+  static bool Owns(CraftingModel model,ShopModel pack,string itemId)
+   =>!string.IsNullOrEmpty(itemId)&&(pack!=null&&pack.Quantity(itemId)>0||model?.Character!=null&&model.Character.EquippedItems.Values.Contains(itemId));
+  bool RepairDone(CraftingModel model,FieldOrder o,int countAtCrack)=>model!=null&&!string.IsNullOrEmpty(o.repairRecipeId)&&model.CraftCount(o.repairRecipeId)>countAtCrack;
+  /// The recipe the bench should open for the current order: the repair job while a cracked item waits for it, else the
+  /// order's own (armour phase 3).
+  public CraftRecipe BenchRecipe(CraftingModel model,ShopModel pack)
+  {
+   var o=Current;
+   if(o!=null&&o.goal==FieldOrderGoal.ProveItem&&Stage(model,pack)==OrderStage.Repair)return model?.Recipe(o.repairRecipeId);
+   return RecipeFor(model,o);
+  }
+  /// A hit on the proof post from the firing line, with the quality the item on the post was made at.
+  public ProofVerdict NoteProofHit(CraftingModel model,ShopModel pack,CraftQuality quality)
+  {
+   var o=Current;
+   if(o==null||o.goal!=FieldOrderGoal.ProveItem||proved.Contains(o.id)||Stage(model,pack)!=OrderStage.Prove)return ProofVerdict.None;
+   bool repaired=cracked.TryGetValue(o.id,out int at)&&RepairDone(model,o,at);
+   var v=ProofRules.Verdict(++proofHits,quality,repaired,o.proofHits,o.proofCrackAt);
+   if(v==ProofVerdict.Crack){cracked[o.id]=model!=null&&!string.IsNullOrEmpty(o.repairRecipeId)?model.CraftCount(o.repairRecipeId):0;proofHits=0;}
+   else if(v==ProofVerdict.Pass){proved.Add(o.id);proofHits=0;}
+   return v;
   }
   public CraftRecipe RecipeFor(CraftingModel model,FieldOrder o)=>model==null||o==null||string.IsNullOrEmpty(o.targetItemId)?null:(model.Data?.recipes??Array.Empty<CraftRecipe>()).FirstOrDefault(r=>r!=null&&r.outputItemId==o.targetItemId);
   public OrderStage Stage(CraftingModel model,ShopModel pack)
@@ -113,6 +170,15 @@ namespace AthenHill
    var o=Current;if(o==null)return OrderStage.FreePlay;
    switch(o.goal)
    {
+    case FieldOrderGoal.ProveItem:
+    {
+     if(cracked.TryGetValue(o.id,out int at))return RepairDone(model,o,at)?OrderStage.Prove:OrderStage.Repair;
+     if(Owns(model,pack,o.targetItemId))return OrderStage.Prove;
+     var made=RecipeFor(model,o);
+     if(made!=null&&model.OnBenchRecipe(made.id))return OrderStage.Fabricate;
+     if(made==null||!model.CanCraft(made.id,made.stationId,out _))return made!=null&&model.UnidentifiedCarried(made.id)!=null?OrderStage.Identify:OrderStage.Gather;
+     return HasReport(o)&&!reported.Contains(o.id)?OrderStage.Report:OrderStage.Fabricate;
+    }
     case FieldOrderGoal.CollectItem:return OrderStage.Hunt;
     case FieldOrderGoal.CraftFromGroup:return OrderStage.Craft;
     case FieldOrderGoal.CraftItem:
@@ -143,7 +209,9 @@ namespace AthenHill
   {
    switch(Stage(model,pack))
    {
-    case OrderStage.Fabricate:case OrderStage.Fit:case OrderStage.Craft:return "fabricator";
+    case OrderStage.Fabricate:case OrderStage.Fit:case OrderStage.Craft:return Data.GuidanceFor(RecipeFor(model,Current)?.stationId);
+    case OrderStage.Repair:return Data.GuidanceFor(model.Recipe(Current.repairRecipeId)?.stationId);
+    case OrderStage.Prove:return null;
     case OrderStage.Gather:case OrderStage.Hunt:return Current.guidance;
     case OrderStage.Report:return Current.reportGuidance;
     case OrderStage.Identify:return Current.identifyGuidance;
@@ -164,15 +232,17 @@ namespace AthenHill
    string template=stage switch
    {
     OrderStage.Gather=>Data.gatherFormat,
-    OrderStage.Fabricate=>BenchRoute(model,o)&&!string.IsNullOrEmpty(Data.benchFormat)?Data.benchFormat:Data.fabricateFormat,
+    OrderStage.Fabricate=>BenchRoute(model,o)&&!string.IsNullOrEmpty(Data.BenchFormatFor(recipe?.stationId))?Data.BenchFormatFor(recipe?.stationId):Data.fabricateFormat,
     OrderStage.Fit=>Data.fitFormat,
     OrderStage.TestFire=>RangeTest(o)&&!string.IsNullOrEmpty(o.testFireBrief)?o.testFireBrief:Data.testFireFormat,
     OrderStage.Hunt=>Data.collectFormat,
+    OrderStage.Prove=>Data.proveFormat,
+    OrderStage.Repair=>Data.repairFormat,
     _=>Data.craftGroupFormat
    };
    string inputs="";
    if(recipe?.inputs!=null)inputs=string.Join(Data.inputSeparator,recipe.inputs.Where(i=>i!=null).Select(i=>Fill(Data.inputFormat,("name",CraftingText.InputName(model,i)),("have",Math.Min(i.quantity,model.Available(i)).ToString()),("need",i.quantity.ToString()))));
-   int count=o.goal==FieldOrderGoal.CraftFromGroup?(model.Data?.recipes??Array.Empty<CraftRecipe>()).Count(r=>r!=null&&r.group==o.targetGroup&&model.Knows(r.id)):0;
+   int count=o.goal==FieldOrderGoal.ProveItem?Math.Max(1,o.proofHits)-proofHits:o.goal==FieldOrderGoal.CraftFromGroup?(model.Data?.recipes??Array.Empty<CraftRecipe>()).Count(r=>r!=null&&r.group==o.targetGroup&&model.Knows(r.id)):0;
    string brief=Fill(o.brief??"",("item",item));
    string stageLabel=stage==OrderStage.Fabricate&&model.OnBenchRecipe(recipe?.id)&&!string.IsNullOrEmpty(model.AssemblyStageLabel)?model.AssemblyStageLabel:"";
    return Fill(template,("brief",brief),("stage",stageLabel),("item",item),("weapon",model.Loadout.WeaponName),("recipe",recipe!=null?recipe.name:item),("inputs",inputs),("count",count.ToString())).Trim();
@@ -183,19 +253,50 @@ namespace AthenHill
    foreach(var (key,value) in values)sb.Replace("{"+key+"}",value??"");
    return sb.ToString();
   }
-  public FieldOrderState Capture()=>new FieldOrderState{index=Index,id=FreePlay?FieldOrderState.FreePlayId:Current?.id??"",testFired=testFired.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),reported=reported.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),benched=benched.OrderBy(x=>x,StringComparer.Ordinal).ToArray()};
-  public void Restore(FieldOrderState state)
+  public FieldOrderState Capture()=>new FieldOrderState{index=Index,id=FreePlay?FieldOrderState.FreePlayId:Current?.id??"",testFired=testFired.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),reported=reported.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),benched=benched.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),completed=(Data.orders??Array.Empty<FieldOrder>()).Where(o=>o!=null&&completed.Contains(o.id)).Select(o=>o.id).ToArray(),proved=proved.OrderBy(x=>x,StringComparer.Ordinal).ToArray(),cracked=cracked.OrderBy(x=>x.Key,StringComparer.Ordinal).Select(x=>new OrderCount{id=x.Key,count=x.Value}).ToArray()};
+  /// owns: whether the player owns an item, so an introduced order an older save had gone past completes at once (no reward).
+  public void Restore(FieldOrderState state,Func<string,bool> owns=null)
   {
    testFired.Clear();reported.Clear();benched.Clear();testShots.Clear();testStrings=0;
-   if(state==null){Index=-1;return;}
+   completed.Clear();proved.Clear();cracked.Clear();proofHits=0;MigratedIntroduced.Clear();
+   if(state==null||state.index<0){Index=-1;return;}
    var list=Data.orders??Array.Empty<FieldOrder>();
-   Index=Math.Max(-1,Math.Min(list.Length,state.index));
-   // 3 Oct 2026: orders can be inserted (the Warden kit chain), so a saved order id wins over its numeric index
-   if(state.id==FieldOrderState.FreePlayId)Index=list.Length;
-   else if(!string.IsNullOrEmpty(state.id)){int byId=Array.FindIndex(list,o=>o!=null&&o.id==state.id);if(byId>=0)Index=byId;}
    if(state.testFired!=null)foreach(var id in state.testFired)if(!string.IsNullOrEmpty(id))testFired.Add(id);
    if(state.reported!=null)foreach(var id in state.reported)if(!string.IsNullOrEmpty(id))reported.Add(id);
    if(state.benched!=null)foreach(var id in state.benched)if(!string.IsNullOrEmpty(id))benched.Add(id);
+   if(state.proved!=null)foreach(var id in state.proved)if(!string.IsNullOrEmpty(id))proved.Add(id);
+   if(state.cracked!=null)foreach(var c in state.cracked)if(c!=null&&!string.IsNullOrEmpty(c.id))cracked[c.id]=c.count;
+   if(state.completed!=null)
+   {
+    // a save that records what is done (22 Nov 2026 on)
+    foreach(var id in state.completed)if(!string.IsNullOrEmpty(id))completed.Add(id);
+   }
+   else
+   {
+    // An older save: done is everything before its place in the list as it is now, less the orders introduced since
+    // (those stay to be played). With no id (or one no longer in the list), its index on the list as it was.
+    var introduced=new HashSet<string>(Data.introduced??new string[0]);
+    var old=list.Where(o=>o!=null&&!introduced.Contains(o.id)).ToArray();
+    int at;
+    if(state.id==FieldOrderState.FreePlayId)at=list.Length;
+    else
+    {
+     int byId=string.IsNullOrEmpty(state.id)?-1:Array.FindIndex(list,o=>o!=null&&o.id==state.id);
+     if(byId>=0)at=byId;
+     else{int oldIndex=Math.Min(old.Length,state.index);at=oldIndex>=old.Length?list.Length:Array.IndexOf(list,old[oldIndex]);}
+    }
+    for(int i=0;i<at&&i<list.Length;i++)
+    {
+     if(list[i]==null)continue;
+     if(introduced.Contains(list[i].id))
+     {
+      MigratedIntroduced.Add(list[i].id);
+      if(owns!=null&&!string.IsNullOrEmpty(list[i].targetItemId)&&owns(list[i].targetItemId))completed.Add(list[i].id);
+     }
+     else completed.Add(list[i].id);
+    }
+   }
+   Index=NextOpen(0);
   }
  }
  /// reported (1 Oct 2026): orders whose report-to colonist was visited; absent in older saves (none reported, so an
@@ -204,7 +305,9 @@ namespace AthenHill
  /// inserting orders keeps saves on the right order; saves without it fall back to the index.
  /// benched (20 Nov 2026, Steady Hands bench): orders whose part was built by hand at the bench (their test fire is a judged
  /// string); absent in older saves (none). A string in progress is not saved.
- [Serializable] public class FieldOrderState {public const string FreePlayId="#freeplay";public int index=-1;public string id;public string[] testFired;public string[] reported;public string[] benched;}
+ /// completed, proved, cracked (22 Nov 2026, armour phase 3): absent in older saves, which Restore migrates.
+ [Serializable] public class FieldOrderState {public const string FreePlayId="#freeplay";public int index=-1;public string id;public string[] testFired;public string[] reported;public string[] benched;public string[] completed;public string[] proved;public OrderCount[] cracked;}
+ [Serializable] public class OrderCount {public string id;public int count;}
  /// What a test-fire shot did: None (one-shot order or not a test fire), Counting (string not finished), Again (poor group,
  /// one more string), Tight or Poor (the string was judged and the test fire is done).
  public enum TestFireVerdict { None, Counting, Again, Tight, Poor, OffRange }
