@@ -1457,6 +1457,162 @@ MonoBehaviour:
     skill: electronics
     craftXp: 8
     skillUse: 0.5
+  - id: recipe_process_servo_cluster
+    name: Free the servos
+    stationId: station_field_fabricator
+    requiresWeaponId: 
+    outputItemId: droid_servo_damaged
+    outputWeaponId: 
+    outputSlots: []
+    inputs:
+    - kind: item
+      id: raw_servo_cluster
+      quantity: 1
+    outputQuantity: 2
+    knownByDefault: 0
+    unlocks:
+    - type: acquireItem
+      id: raw_servo_cluster
+    requirements: []
+    requiredTools: []
+    requiredSchematics: []
+    group: 0
+    lockedHint: Bring this back from a burn zone in the Outer Berms.
+    craftSeconds: 8
+    skill: engineering
+    craftXp: 4
+    skillUse: 0.5
+  - id: recipe_process_slag_billet
+    name: Break down slag
+    stationId: station_field_fabricator
+    requiresWeaponId: 
+    outputItemId: scrap_alloy
+    outputWeaponId: 
+    outputSlots: []
+    inputs:
+    - kind: item
+      id: raw_slag_billet
+      quantity: 1
+    outputQuantity: 8
+    knownByDefault: 0
+    unlocks:
+    - type: acquireItem
+      id: raw_slag_billet
+    requirements: []
+    requiredTools: []
+    requiredSchematics: []
+    group: 0
+    lockedHint: Bring this back from a burn zone in the Outer Berms.
+    craftSeconds: 9
+    skill: engineering
+    craftXp: 4
+    skillUse: 0.5
+  - id: recipe_process_cable_bundle
+    name: Draw down cable
+    stationId: station_field_fabricator
+    requiresWeaponId: 
+    outputItemId: copper_filament
+    outputWeaponId: 
+    outputSlots: []
+    inputs:
+    - kind: item
+      id: raw_cable_bundle
+      quantity: 1
+    outputQuantity: 6
+    knownByDefault: 0
+    unlocks:
+    - type: acquireItem
+      id: raw_cable_bundle
+    requirements: []
+    requiredTools: []
+    requiredSchematics: []
+    group: 0
+    lockedHint: Bring this back from a burn zone in the Outer Berms.
+    craftSeconds: 7
+    skill: electronics
+    craftXp: 4
+    skillUse: 0.5
+  - id: recipe_process_nanite_crust
+    name: Purge bloom crust
+    stationId: station_field_fabricator
+    requiresWeaponId: 
+    outputItemId: nanite_residue
+    outputWeaponId: 
+    outputSlots: []
+    inputs:
+    - kind: item
+      id: raw_nanite_crust
+      quantity: 1
+    outputQuantity: 7
+    knownByDefault: 0
+    unlocks:
+    - type: acquireItem
+      id: raw_nanite_crust
+    requirements: []
+    requiredTools: []
+    requiredSchematics: []
+    group: 0
+    lockedHint: Bring this back from a burn zone in the Outer Berms.
+    craftSeconds: 8
+    skill: electronics
+    craftXp: 4
+    skillUse: 0.5
+  - id: recipe_process_refractory_tile
+    name: Press ceramic plate
+    stationId: station_field_fabricator
+    requiresWeaponId: 
+    outputItemId: ceramic_ballistic_plate
+    outputWeaponId: 
+    outputSlots: []
+    inputs:
+    - kind: item
+      id: raw_refractory_tile
+      quantity: 1
+    - kind: item
+      id: nanite_residue
+      quantity: 2
+    outputQuantity: 1
+    knownByDefault: 0
+    unlocks:
+    - type: acquireItem
+      id: raw_refractory_tile
+    requirements: []
+    requiredTools: []
+    requiredSchematics: []
+    group: 0
+    lockedHint: Bring this back from a burn zone in the Outer Berms.
+    craftSeconds: 10
+    skill: engineering
+    craftXp: 4
+    skillUse: 0.5
+  - id: recipe_process_fab_core
+    name: Open fab core
+    stationId: station_field_fabricator
+    requiresWeaponId: 
+    outputItemId: nano_dormant_matrix
+    outputWeaponId: 
+    outputSlots: []
+    inputs:
+    - kind: item
+      id: raw_fab_core
+      quantity: 1
+    - kind: item
+      id: copper_filament
+      quantity: 2
+    outputQuantity: 1
+    knownByDefault: 0
+    unlocks:
+    - type: acquireItem
+      id: raw_fab_core
+    requirements: []
+    requiredTools: []
+    requiredSchematics: []
+    group: 0
+    lockedHint: Bring this back from a burn zone in the Outer Berms.
+    craftSeconds: 14
+    skill: electronics
+    craftXp: 4
+    skillUse: 0.5
   lootTables:
   - id: loot_feral_scrap_drone
     entries:
@@ -2507,6 +2663,122 @@ MonoBehaviour:
       maxQuantity: 1
       chance: 0.35
       pityAfter: 3
+      guaranteeUntilCollected: 0
+  - id: loot_berms_scavenger
+    entries:
+    - itemId: scrap_alloy
+      minQuantity: 1
+      maxQuantity: 2
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 0
+    - itemId: copper_filament
+      minQuantity: 1
+      maxQuantity: 2
+      chance: 0.6
+      pityAfter: 2
+      guaranteeUntilCollected: 0
+    - itemId: propellant_tin
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.4
+      pityAfter: 3
+      guaranteeUntilCollected: 0
+    - itemId: med_dressing
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.35
+      pityAfter: 3
+      guaranteeUntilCollected: 0
+    - itemId: strap_webbing
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.3
+      pityAfter: 3
+      guaranteeUntilCollected: 0
+  - id: loot_burn_cinderline
+    entries:
+    - itemId: droid_servo_damaged
+      minQuantity: 1
+      maxQuantity: 2
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 0
+    - itemId: copper_filament
+      minQuantity: 2
+      maxQuantity: 4
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 0
+    - itemId: scrap_alloy
+      minQuantity: 2
+      maxQuantity: 3
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 0
+    - itemId: salvaged_chest_plate
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.6
+      pityAfter: 2
+      guaranteeUntilCollected: 0
+    - itemId: med_dressing
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.5
+      pityAfter: 2
+      guaranteeUntilCollected: 0
+  - id: loot_burn_bloomworks
+    entries:
+    - itemId: micro_capacitor
+      minQuantity: 2
+      maxQuantity: 3
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 0
+    - itemId: nanite_residue
+      minQuantity: 4
+      maxQuantity: 8
+      chance: 1
+      pityAfter: 0
+      guaranteeUntilCollected: 0
+    - itemId: nanoweave_backing
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.7
+      pityAfter: 1
+      guaranteeUntilCollected: 0
+    - itemId: lattice_shard
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.3
+      pityAfter: 3
+      guaranteeUntilCollected: 0
+    - itemId: med_biogel
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.5
+      pityAfter: 2
+      guaranteeUntilCollected: 0
+  - id: loot_cinder_hound
+    entries:
+    - itemId: med_biogel
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.3
+      pityAfter: 3
+      guaranteeUntilCollected: 0
+    - itemId: padded_liner
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.3
+      pityAfter: 4
+      guaranteeUntilCollected: 0
+    - itemId: nanite_residue
+      minQuantity: 1
+      maxQuantity: 2
+      chance: 0.5
+      pityAfter: 2
       guaranteeUntilCollected: 0
   nodeGifts:
   - topic: npc_brann:toolkit

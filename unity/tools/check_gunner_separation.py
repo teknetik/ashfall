@@ -108,15 +108,17 @@ def main():
             report['samples'].append({'t': round(time.monotonic() - t0, 1), 'droids': [(e['displayName'], e['state'], [round(v, 2) for v in e['position']]) for e in es], 'minSeparation': m})
             if m and (worst is None or m[0] < worst[0]): worst = m
             if m and m[0] < .05: stuck += 1
+            qa.cmd('heal')   # death outside Ward takes the vest since the burn zones: the watch is about spacing, so stay up for it
             time.sleep(.25)
+        qa.cmd('heal')
         ok(worst is not None and worst[0] >= MIN_SEPARATION, f'pairwise separation stays >= {MIN_SEPARATION} m over 20 s', {'worst': worst, 'samples': len(report['samples'])})
         ok(stuck == 0, 'no droid ever sits at another droid\'s position', stuck)
         # step in until the gunners engage so their bars (tier-tinted) show, then capture
         # The scrap pistol is hotbar key 2 since the 5 Oct 2026 hotbar (it was 7 when this check was written).
-        qa.tap('2', settle=.6); ok(qa.snap()['combat']['Armed'], 'pistol drawn with 2')
+        qa.cmd('heal'); qa.tap('2', settle=.6); ok(qa.snap()['combat']['Armed'], 'pistol drawn with 2')
         qa.goto('relay_knoll_approach'); qa.view('follow'); qa.face(centre[0], centre[1]); time.sleep(.3); qa.hold('w', 2.5)   # enemies agent, nl1 fix: the player may be back at the gate here; approach from the landmark instead of a 200 m walk
         qa.wait(lambda: any(e['state'] not in ('Idle', 'Returning') for e in near_knoll(qa.snap(), centre)), 12, what='nest engages')
-        time.sleep(.8); s = qa.snap(); engaged = [e for e in near_knoll(s, centre) if e['alive']]
+        qa.cmd('heal'); time.sleep(.8); qa.cmd('heal'); s = qa.snap(); engaged = [e for e in near_knoll(s, centre) if e['alive']]
         e0 = max(engaged, key=lambda e: 0 if e['displayName'] != 'Feral gunner droid' else 1)
         qa.face(e0['position'][0], e0['position'][2]); time.sleep(.4)
         cap('knoll-engaged-bars')
@@ -125,6 +127,7 @@ def main():
         # fight with real F; watch the HUD for the experience toast on the first kill
         deaths = []; seen_xp = []
         def until(snapshot):
+            qa.cmd('heal')   # the fight is about kills and the toast; death outside Ward would take the kit
             lay = qa.ui()
             for x in lay['elements']:
                 if x['visible'] and x.get('text') and 'XP' in x['text'] and x['text'] not in seen_xp: seen_xp.append(x['text'])

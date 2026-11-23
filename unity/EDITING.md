@@ -1623,6 +1623,37 @@ review cameras. `FootstepAudio`'s *Berms variety map* gives sand, gravel or ston
 - Craters are painted bowls with a raised rim: the walkable ground mesh is locked. After a change to the bowl, re-render
   the world map's survey picture (`WorldMapInstall20261119 --steps survey`, needs graphics).
 
+### Wash scrapyard crane
+
+The scrapyard's floating bridge crane and hall cables are replaced by **Wash scrapyard/Props/Collapsed crane**
+(`art/wash_crane_20261122`, `Editor/WashCranePass20261122.cs`). The two old instances are kept inactive. Re-run
+`art/wash_crane_20261122/install.sh install` after any `BermsExpansePass` install, which rebuilds the site with them;
+`install.sh rollback` restores them.
+
+### Berms cables
+
+The hall cable prop at Southern cache, Fallen Tube pylon, Relay knoll and Post relay is replaced by **Grounded cables**
+in each site's Props (`art/berms_cables_20261122`, `Editor/BermsCablesPass20261122.cs`). Re-run that folder's
+`install.sh install` after a Berms expansion or next-level install; `install.sh rollback` restores the old props.
+
+### Outer Berms burn zones
+
+Scene root **Outer Berms/Burn zones** (two pockets: the Cinderline and the Bloomworks), review cameras under **Outer
+Berms/Burn zones review cameras** (`cam_bz_*`), QA landmarks `bz_*`, plus `Expedition` on the session object and
+`BurnInspect` + `BurnHud` on the HUD object. Record: `art/burn_zones_20261122/`.
+
+- `layout.py` is the source of every position, hazard number, salvage node, spawn and rule. After a change run
+  `layout.py`, `doc_tables.py` and `apply_data.py`, rebuild any ground-sampled art, then
+  `unity/run.sh steps TAG assets,install,verify`. `install` replaces the root, so Inspector edits under it are lost.
+- To move a pocket, first run `unity/run.sh steps TAG survey` and `site_search.py`: `layout.py` checks placements
+  against that survey of the current scene. An earlier pass's own survey does not show what that pass installed.
+- Stakes rules (what a death takes, treatments, field recovery, load) are in `Scripts/BurnZones/BurnRules.cs`, and
+  their values are serialized on `Expedition`. Player regeneration is limited through `Health.RegenCeiling`.
+- The ground comes from two masks on `BermsVarietyGround.mat` (`_BurnMaskA/B`, `_BurnStrength`).
+- A/B and rollback: `--steps toggle:off` (roots, rules, HUD and ground masks off) and `toggle:on`.
+- Checks: `unity/tools/check_burn_zones.py` through `unity/native.sh`, `unity/lookbook.sh` and `unity/regress.sh` in
+  the art folder.
+
 ### Ward residents
 
 Nadje, Pell and Oren are `AmbientWalker` roots under **Ward residents**, with prefabs built by the installer from the

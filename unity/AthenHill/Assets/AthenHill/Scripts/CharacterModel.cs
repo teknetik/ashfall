@@ -260,6 +260,30 @@ namespace AthenHill
    modifications.Clear();foreach(var entry in nextMods)modifications[entry.Key]=entry.Value;
    calculated=values;Changed?.Invoke();return true;
   }
+  /// A death outside Ward: everything equipped that keep does not name is gone, with whatever was fitted to it.
+  /// Returns what went. The pack is the caller's (Expedition).
+  public List<ItemStack> LoseEquipment(Func<string,string,bool> keep)
+  {
+   var lost=new List<ItemStack>();var next=new Dictionary<string,string>(equipped);var nextMods=new Dictionary<string,string>(modifications);
+   foreach(var entry in equipped.OrderBy(x=>x.Key,StringComparer.Ordinal))
+   {
+    bool kept=keep!=null&&keep(entry.Key,entry.Value);
+    // implants keep their modules; upgrades fitted to kept issue kit are lost with the rest
+    if(kept&&entry.Key.StartsWith("implant",StringComparison.Ordinal))continue;
+    if(!kept){next.Remove(entry.Key);lost.Add(new ItemStack(entry.Value,1));}
+    foreach(var mod in modifications.Where(x=>x.Key.StartsWith(entry.Key+":",StringComparison.Ordinal)))
+    {nextMods.Remove(mod.Key);lost.Add(new ItemStack(mod.Value,1));}
+   }
+   if(lost.Count==0)return lost;
+   var values=Calculate(next,true,nextMods);
+   equipped.Clear();foreach(var e in next)equipped[e.Key]=e.Value;
+   modifications.Clear();foreach(var m in nextMods)modifications[m.Key]=m.Value;
+   calculated=values;Changed?.Invoke();
+   return lost;
+  }
+  public bool IsEquipped(string itemId)=>itemId!=null&&equipped.ContainsValue(itemId);
+  /// The pack was replaced in one step (Expedition): the screens and the weapon pick it up.
+  public void NotifyInventoryReplaced()=>Changed?.Invoke();
   public bool CanApplyInventory(IEnumerable<KeyValuePair<string,int>> changes,out string reason)=>CanStore(changes,calculated,equipped,out reason);
   public string CapacityFailure(IReadOnlyDictionary<string,int> futurePack)
   {

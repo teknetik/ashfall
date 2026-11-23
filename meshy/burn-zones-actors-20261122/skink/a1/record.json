@@ -1,0 +1,36 @@
+{
+ "model": {
+  "task": "01a20430-8640-746c-bec0-534dbbf6ebc5",
+  "kind": "multi-image-to-3d",
+  "options": {
+   "ai_model": "latest",
+   "topology": "triangle",
+   "should_remesh": true,
+   "target_polycount": 60000,
+   "should_texture": true,
+   "enable_pbr": true,
+   "texture_resolution": "4k",
+   "remove_lighting": true,
+   "target_formats": [
+    "glb"
+   ]
+  },
+  "consumed_credits": 30
+ },
+ "retexture_r1": {
+  "task": "01a2043f-4911-7738-8499-5e439ddc3c69",
+  "kind": "retexture",
+  "options": {
+   "input_task_id": "01a20430-8640-746c-bec0-534dbbf6ebc5",
+   "ai_model": "meshy-6",
+   "enable_original_uv": true,
+   "enable_pbr": true,
+   "texture_resolution": "4k",
+   "remove_lighting": true,
+   "target_formats": [
+    "glb"
+   ]
+  },
+  "consumed_credits": 10
+ }
+}

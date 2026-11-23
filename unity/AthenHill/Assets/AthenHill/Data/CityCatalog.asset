@@ -1635,6 +1635,115 @@ MonoBehaviour:
     icon: control-core-icon
     partsPrice: 0
     weightKg: 0.45
+  - id: raw_servo_cluster
+    name: Heat-seized Servo Cluster
+    description: Burn-zone servos fused into one lump. Brann can free two damaged servos from it at the bench.
+    buyPrice: 0
+    sellPrice: 7
+    startingQuantity: 0
+    tags:
+    - berms_part
+    - process:strip
+    - burn_zone
+    - tier:1
+    maxStack: 4
+    excludeFromTrade: 1
+    rarity: 1
+    sellOnly: 0
+    icon: servo-icon
+    partsPrice: 0
+    weightKg: 6
+  - id: raw_slag_billet
+    name: Slag Alloy Billet
+    description: "Structural alloy under fire slag. Heavy to carry; Brann breaks it down to clean scrap alloy."
+    buyPrice: 0
+    sellPrice: 6
+    startingQuantity: 0
+    tags:
+    - berms_part
+    - process:smelt
+    - burn_zone
+    - tier:1
+    maxStack: 4
+    excludeFromTrade: 1
+    rarity: 0
+    sellOnly: 0
+    icon: alloy-icon
+    partsPrice: 0
+    weightKg: 8
+  - id: raw_cable_bundle
+    name: Fire-stripped Cable
+    description: Copper trunk cable with the jacket burnt off. Draws down to filament at the bench.
+    buyPrice: 0
+    sellPrice: 5
+    startingQuantity: 0
+    tags:
+    - berms_part
+    - process:strip
+    - burn_zone
+    - tier:1
+    maxStack: 4
+    excludeFromTrade: 1
+    rarity: 0
+    sellOnly: 0
+    icon: scrap-icon
+    partsPrice: 0
+    weightKg: 4.5
+  - id: raw_nanite_crust
+    name: Nanite Bloom Crust
+    description: Live contamination. It doses whoever carries it until Ward. The bench purges it to nanite residue.
+    buyPrice: 0
+    sellPrice: 5
+    startingQuantity: 0
+    tags:
+    - berms_part
+    - process:purge
+    - burn_zone
+    - contaminated
+    - tier:2
+    maxStack: 8
+    excludeFromTrade: 1
+    rarity: 1
+    sellOnly: 0
+    icon: nanites-icon
+    partsPrice: 0
+    weightKg: 1.2
+  - id: raw_refractory_tile
+    name: Refractory Fab Tile
+    description: Furnace lining that outlived the fire. Pressed with nanites it becomes ceramic plate.
+    buyPrice: 0
+    sellPrice: 9
+    startingQuantity: 0
+    tags:
+    - berms_part
+    - process:press
+    - burn_zone
+    - tier:2
+    maxStack: 4
+    excludeFromTrade: 1
+    rarity: 1
+    sellOnly: 0
+    icon: alloy-icon
+    partsPrice: 0
+    weightKg: 3.5
+  - id: raw_fab_core
+    name: Sealed Fab Core
+    description: An intact nanofabrication core from the Bloomworks. Brann can open it for a dormant nanite matrix.
+    buyPrice: 0
+    sellPrice: 30
+    startingQuantity: 0
+    tags:
+    - berms_part
+    - process:open
+    - burn_zone
+    - tier:3
+    maxStack: 1
+    excludeFromTrade: 1
+    rarity: 2
+    sellOnly: 0
+    icon: control-core-icon
+    partsPrice: 0
+    weightKg: 9
   consumables:
   - itemId: medkit
     restoreHealth: 40

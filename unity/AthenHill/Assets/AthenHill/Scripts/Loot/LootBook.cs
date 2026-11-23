@@ -53,6 +53,8 @@ namespace AthenHill
   public static string Key(string tableId,string itemId)=>tableId+"/"+itemId;
   public int Misses(string tableId,string itemId)=>misses.TryGetValue(Key(tableId,itemId),out int n)?n:0;
   public bool HasCollected(string itemId)=>itemId!=null&&collected.Contains(itemId);
+  /// A one-time part was lost outside Ward: it drops again.
+  public void Forget(string itemId){if(itemId!=null)collected.Remove(itemId);}
   public void MarkCollected(string itemId){if(!string.IsNullOrEmpty(itemId))collected.Add(itemId);}
   public List<ItemStack> Roll(LootTable table)
   {

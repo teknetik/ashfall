@@ -1,0 +1,86 @@
+{
+ "model": {
+  "task": "01a20430-77e5-703f-a447-02276bb6bdc1",
+  "kind": "multi-image-to-3d",
+  "options": {
+   "ai_model": "latest",
+   "topology": "triangle",
+   "should_remesh": true,
+   "target_polycount": 60000,
+   "should_texture": true,
+   "enable_pbr": true,
+   "texture_resolution": "4k",
+   "remove_lighting": true,
+   "target_formats": [
+    "glb"
+   ],
+   "pose_mode": "a-pose"
+  },
+  "consumed_credits": 30
+ },
+ "rig": {
+  "task": "01a20438-3c40-74c2-9063-5b8db4256deb",
+  "kind": "rigging",
+  "options": {
+   "input_task_id": "01a20430-77e5-703f-a447-02276bb6bdc1",
+   "height_meters": 1.8,
+   "include_fingers": true
+  },
+  "consumed_credits": 5
+ },
+ "retexture_r1": {
+  "task": "01a2043a-346e-77ac-a144-48ba6b10c364",
+  "kind": "retexture",
+  "options": {
+   "input_task_id": "01a20430-77e5-703f-a447-02276bb6bdc1",
+   "ai_model": "meshy-6",
+   "enable_original_uv": true,
+   "enable_pbr": true,
+   "texture_resolution": "4k",
+   "remove_lighting": true,
+   "target_formats": [
+    "glb"
+   ]
+  },
+  "consumed_credits": 10
+ },
+ "idle_2": {
+  "task": "01a20442-1de5-7702-8ede-e8f8369c44e3",
+  "kind": "animations",
+  "options": {
+   "rig_task_id": "01a20438-3c40-74c2-9063-5b8db4256deb",
+   "action_id": 2,
+   "post_process": {
+    "operation_type": "change_fps",
+    "fps": 30
+   }
+  },
+  "consumed_credits": 3
+ },
+ "strafe_left_525": {
+  "task": "01a20443-0039-7572-b91b-9bd90bab1d57",
+  "kind": "animations",
+  "options": {
+   "rig_task_id": "01a20438-3c40-74c2-9063-5b8db4256deb",
+   "action_id": 525,
+   "post_process": {
+    "operation_type": "change_fps",
+    "fps": 30
+   }
+  },
+  "consumed_credits": 3
+ },
+ "strafe_right_526": {
+  "task": "01a20444-8d43-7029-bcb9-3cf004cbce7c",
+  "kind": "animations",
+  "options": {
+   "rig_task_id": "01a20438-3c40-74c2-9063-5b8db4256deb",
+   "action_id": 526,
+   "post_process": {
+    "operation_type": "change_fps",
+    "fps": 30
+   }
+  },
+  "consumed_credits": 3
+ }
+}

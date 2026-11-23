@@ -33,6 +33,8 @@ namespace AthenHill
   [Tooltip("Hover height above ground (Hover kind).")]
   [Min(0)]public float hoverHeight=1.6f;
   [Min(0)]public float corpseSeconds=14;
+  [Tooltip("Flesh and blood (burn-zone wildlife and rival scavengers, 22 Nov 2026): the EMP disruptor and EMP rounds do nothing to it.")]
+  public bool organic;
   [Header("Elite tuning (0 = off)")]
   [Tooltip("Stagger resistance: damage taken since the last stagger must reach this before it staggers again (0 = any hit can, subject to Stagger Immunity).")]
   [Min(0)]public float staggerThreshold;
@@ -309,6 +311,8 @@ namespace AthenHill
    if(motorLoop&&motorLoop.clip){motorLoop.volume=1;if(!motorLoop.isPlaying)motorLoop.Play();}
   }
 
+  /// A saved run already put this one down (burn zones): out of sight, no loot or experience again. ResetToHome(true) revives it.
+  public void RetireSilently(){if(!Health.Alive)return;Health.SetDead();SetState(DroidState.Dead);WreckSettled=true;gameObject.SetActive(false);}
   bool Hostile=>State==DroidState.Alert||State==DroidState.Chase||State==DroidState.Windup||State==DroidState.Recover||State==DroidState.Stagger||State==DroidState.Firing;
   bool PlayerAvailable=>Player&&Player.Health.Alive&&Player.InBerms;
   float PlayerDistance=>Flat(Player.transform.position-transform.position).magnitude;
@@ -319,7 +323,7 @@ namespace AthenHill
    if(Session&&Session.State!=CityState.Play)return;
    float dt=Time.deltaTime;
    // Far idle droids stand still and think at a low rate: the player is far outside the aggro radius.
-   FarIdle=State==DroidState.Idle&&idleThrottleDistance>0&&PlayerDistance>idleThrottleDistance;
+   FarIdle=State==DroidState.Idle&&joinAt<0&&idleThrottleDistance>0&&PlayerDistance>idleThrottleDistance;
    if(FarIdle)
    {
     farClock+=dt;if(farClock<farTickSeconds)return;
@@ -424,6 +428,7 @@ namespace AthenHill
   /// Nano EMP Disruptor (Phase 2): interrupts any active attack/laser, stuns the droid and strips flat armour for a duration.
   public void ApplyEmp(float stunFor,float stripFraction,float stripSeconds)
   {
+   if(organic)return;
    if(!Health||!Health.Alive||State==DroidState.Dead)return;
    if(State==DroidState.Idle||State==DroidState.Returning||State==DroidState.Alert){bool wasCalm=State!=DroidState.Alert;SetState(DroidState.Chase);if(wasCalm)Alerted?.Invoke(this);}
    if(aimLaser)aimLaser.enabled=false;

@@ -16,7 +16,9 @@ from showcase_qa import qa, ok, note
 from lookbook import summarize
 
 BUILDS = {'base': Path(os.environ['ATHEN_BASE_EXE']), 'showcase': Path(qa.EXE)}
-CAMS = ['cam_hill', 'cam_avenue', 'cam_gate']
+CAMS = os.environ.get('AB_CAMS', 'cam_hill,cam_avenue,cam_gate').split(',')
+# AB_SPOTS=landmark@yaw,... also times the follow camera with the player standing at a landmark (both builds must have it)
+SPOTS = [x.split('@') for x in os.environ.get('AB_SPOTS', '').split(',') if x]
 ROUNDS = int(os.environ.get('AB_ROUNDS', '3'))
 SECONDS = 8
 
@@ -41,6 +43,8 @@ def one(build, r):
         S.time_set(hour)
         for c in CAMS:
             qa.view(c); profile(build, f'{c}-{tag}')
+        for mark, yaw in SPOTS:
+            qa.goto(mark); qa.view('follow'); qa.yaw(float(yaw)); qa.pitch(8); profile(build, f'{mark}-{tag}')
     S.report.setdefault('environment', qa.read('environment.json'))
     S.stop()
 

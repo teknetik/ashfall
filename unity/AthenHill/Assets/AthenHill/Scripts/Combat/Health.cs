@@ -25,7 +25,13 @@ namespace AthenHill
   void Awake(){Current=max;}
   void OnEnable(){if(aimTarget)Targets.Add(this);}
   void OnDisable(){Targets.Remove(this);}
-  void Update(){if(Alive&&regenPerSecond>0&&Current<max&&Time.time-LastDamageTime>regenDelay)Current=Mathf.Min(max,Current+regenPerSecond*Time.deltaTime);}
+  /// How far passive regeneration may climb (1 = full). The expedition lowers it outside Ward; treatment does the rest.
+  public float RegenCeiling {get;set;}=1;
+  /// Menus keep time running: outside Ward they must not also heal (Expedition).
+  public bool RegenPaused {get;set;}
+  /// A droid already put down in a saved run: down, with no death, loot or experience a second time.
+  public void SetDead(){Current=0;}
+  void Update(){if(RegenPaused)return;float top=max*Mathf.Clamp01(RegenCeiling);if(Alive&&regenPerSecond>0&&Current<top&&Time.time-LastDamageTime>regenDelay)Current=Mathf.Min(top,Current+regenPerSecond*Time.deltaTime);}
   /// What the last hit actually removed after armour and any weak-point multiplier (the HUD and QA read it).
   public float LastDamageDealt {get;private set;}
   public bool Damage(float amount,Vector3 point)=>Damage(amount,point,1);
@@ -50,6 +56,8 @@ namespace AthenHill
    max=Mathf.Max(1,value);
    Current=Mathf.Clamp(max*fraction,0,max);
   }
+  /// A saved run outside Ward resumes with the vitality it had.
+  public void SetCurrent(float value){if(!float.IsNaN(value))Current=Mathf.Clamp(value,1,max);}
   public void Restore(){Current=max;LastDamageTime=-99;}
  }
 }

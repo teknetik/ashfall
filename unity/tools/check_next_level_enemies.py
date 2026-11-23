@@ -108,6 +108,13 @@ def rifle_up():
     c = qa.snap()['combat']; return c['Armed'] and c.get('weaponId') == 'weapon_field_rifle'
 
 
+def keep_up():
+    """Since the burn zones a death outside Ward takes the rifle and the armour, and these checks are about the droids,
+    their loot and the crates. The player is kept up; the healing it took is reported as the balance figure."""
+    c = qa.snap()['combat']; lost = 100 - c['health']
+    if lost > 1: qa.cmd('heal'); report['healed'] = round(report.get('healed', 0) + lost, 1)
+
+
 def fight(names, centre, expected, seconds=300, engage=16.0, deaths=None, regroup=None, states=None):
     """qa.fight for the rifle: hold the line at the site, shoot the nearest live site droid with real F, note every state seen.
     Kites: backs off from a melee droid that is winding up or inside 3 m, side-steps while a sentinel aims or fires. After a
@@ -117,6 +124,7 @@ def fight(names, centre, expected, seconds=300, engage=16.0, deaths=None, regrou
     def done(): return dict(shots=shots, seconds=round(time.monotonic() - t0, 1), deaths=deaths, states=sorted(states), downs=qa.snap()['combat']['downs'] - downs0)
     try:
         while time.monotonic() < end:
+            keep_up()
             s = qa.snap(); c = s['combat']
             live = []
             for i, e in enumerate(c['enemies']):
@@ -240,7 +248,7 @@ def visit(site):
     # activation + engagement: the encounter spawns on proximity (75 m) and the droids turn on the player
     engaged = []
     for k in range(90):
-        time.sleep(.3); e = near(names, centre)
+        time.sleep(.3); keep_up(); e = near(names, centre)
         engaged = [x for x in e if x['state'] not in ('Idle', 'Returning')]
         if engaged: break
         # walk at the nearest live droid (walls at a site can hide the centre line); side-step every few tries to clear props
@@ -253,6 +261,7 @@ def visit(site):
     # each type attacks: melee wind-up seen in the state, sentinel bolts counted
     states = set(); bolts = 0; t0 = time.monotonic()
     while time.monotonic() - t0 < 45:
+        keep_up()
         for x in near(names, centre): states.add((x['displayName'], x['state'])); bolts = max(bolts, x['bolts'])
         melee_seen = any(st in ('Windup', 'Recover') and n != NAMES['sentinel'] for n, st in states)
         sentinel_seen = bolts > 0 or NAMES['sentinel'] not in names
@@ -261,12 +270,13 @@ def visit(site):
     r['statesSeen'] = sorted(f'{n}:{st}' for n, st in states); r['bolts'] = bolts
     if names - {NAMES['sentinel']}: ok(any(st in ('Windup', 'Recover') and n != NAMES['sentinel'] for n, st in states), f'{sid}: melee droids wind up a strike', r['statesSeen'])
     if NAMES['sentinel'] in names: ok(bolts > 0, f'{sid}: Post sentinels fire bolts', bolts)
-    h0 = qa.snap()['combat']['health']; cap(f'{sid}-fight')
+    keep_up(); h0 = qa.snap()['combat']['health']; healed0 = report.get('healed', 0); cap(f'{sid}-fight')
     # kill them all with the rifle (knock-downs are a result, reported per site; zero kills is a failure)
     deaths = []; st = set(); loot0 = qa.craft().get('lootEvents', 0); expected = len(site['encounter']['spawns'])
     r['fight'] = fight(names, centre, expected, seconds=420, deaths=deaths, regroup=site['landmark'], states=st)
     detail = {'kills': len(deaths), 'expected': expected, 'shots': r['fight'].get('shots'), 'seconds': r['fight'].get('seconds'), 'downs': r['fight'].get('downs')}
     ok(len(deaths) >= expected, f'{sid}: all droids killed with the rifle', detail)
+    detail['healed'] = round(report.get('healed', 0) - healed0, 1)
     report.setdefault('balance', {})[sid] = detail
     time.sleep(1.5); c = qa.craft()
     ok(c.get('lootEvents', 0) > loot0, f'{sid}: kills dropped salvage', {'lootEvents': c.get('lootEvents'), 'lastLoot': c.get('lastLoot')})

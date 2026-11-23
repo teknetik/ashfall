@@ -119,6 +119,9 @@ namespace AthenHill.Tests
    Assert.That(model.Acquire("propellant_tin").Select(r=>r.id),Is.EqualTo(new[]{"recipe_ammo_rifle_standard"}));
    Assert.That(model.Acquire("hardened_slug_core").Select(r=>r.id),Is.EqualTo(new[]{"recipe_ammo_rifle_ap"}));
    Assert.That(model.Acquire("capacitor_filament").Select(r=>r.id),Is.EqualTo(new[]{"recipe_ammo_rifle_emp"}));
+   // 22 Nov 2026: each burn-zone raw part teaches how Brann processes it
+   foreach(var raw in new[]{"servo_cluster","slag_billet","cable_bundle","nanite_crust","refractory_tile","fab_core"})
+    Assert.That(model.Acquire("raw_"+raw).Select(r=>r.id),Is.EqualTo(new[]{"recipe_process_"+raw}));
    Assert.That(model.KnownRecipes.Count,Is.EqualTo(Data().recipes.Length));
    // Locked schematics explain themselves in words.
    var fresh=new CraftingModel(Data(),City().items,pack,()=>true);
