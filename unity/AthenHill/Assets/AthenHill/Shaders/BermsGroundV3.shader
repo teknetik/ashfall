@@ -19,6 +19,10 @@
 //                (same channel meaning as the West Gate splat, which the footstep map reads);
 //       _Splat2  R loose gravel (floor_pebbles_01: road crown, shoulder windrows and desert-pavement lag), G relief height
 //                (0.5 = flat; ruts, windrows, potholes -> normals), B the varnished-lag share of R, A smoothed slope;
+//   * burn zones (22 Nov 2026, art/burn_zones_20261122): two pocket masks (R burnt ground and ash, G char, B ember
+//                cracks, A bloom band 0 / .33 glitter / .66 amber / 1 glass) over _BurnRectA/_BurnRectB. All of it
+//                sits behind _BurnStrength and the rects: at 0 (default) the output is unchanged, and the masks reuse
+//                sampler_VarSplatA (clamp).
 //   * every layer is index-bombed (Quilez) against tiling, height-blended, and fades to its mean colour with distance.
 // Inside _EdgeBlend metres of the splat border the painted features and URP fog fade out and the haze takes the basin
 // V3 shape, so the outer band equals the basin material. Lighting: URP PBR (UniversalFragmentPBR) with live shadows,
@@ -116,6 +120,13 @@ Shader "Athen Hill/Berms Ground V3"
         _VarReliefStrength("Region relief normal strength", Range(0, 3)) = 1
         _WindSandRipples("Ripple boost in wind sand", Range(0, 3)) = 1.6
 
+        [Header(Burn zones)]
+        [NoScaleOffset] _BurnMaskA("Burn mask A (R ash, G char, B embers, A bloom band)", 2D) = "black" {}
+        [NoScaleOffset] _BurnMaskB("Burn mask B (R ash, G char, B embers, A bloom band)", 2D) = "black" {}
+        _BurnRectA("Burn rect A (x0, z0, 1/width, 1/depth)", Vector) = (0, 0, 0, 0)
+        _BurnRectB("Burn rect B (x0, z0, 1/width, 1/depth)", Vector) = (0, 0, 0, 0)
+        _BurnStrength("Burn strength (0 = off)", Range(0, 1)) = 0
+
         [Header(Distance and lighting)]
         _DetailFadeStart("Detail fade start (m)", Range(5, 300)) = 40
         _DetailFadeEnd("Detail fade end (m)", Range(10, 500)) = 140
@@ -153,6 +164,7 @@ Shader "Athen Hill/Berms Ground V3"
         TEXTURE2D(_RockDetailNormal); SAMPLER(sampler_RockDetailNormal);
         TEXTURE2D(_VarSplatA); SAMPLER(sampler_VarSplatA);
         TEXTURE2D(_VarSplatB); SAMPLER(sampler_VarSplatB);
+        TEXTURE2D(_BurnMaskA); TEXTURE2D(_BurnMaskB); // sampled with sampler_VarSplatA
         CBUFFER_START(UnityPerMaterial)
         float4 _Splat2_TexelSize;
         float4 _SplatRect, _LayerSize;
@@ -173,6 +185,8 @@ Shader "Athen Hill/Berms Ground V3"
         float4 _ClayColor, _HardpanColor, _WindSandColor, _FanColor, _VarnishColor, _TrackColor, _ScorchColor, _GlassColor;
         float _VarStrength, _GlassSmoothness, _VarnishRock, _TrackCompaction, _VarReliefDepth, _VarReliefStrength, _WindSandRipples;
         float _MicroGritStrength, _CavityStrength, _ScorchContrast, _GrazingDustSheen;
+        float4 _BurnRectA, _BurnRectB;
+        float _BurnStrength;
         CBUFFER_END
         float4 _AthenTerrainTime;
         float4 _AthenTerrainHazeScale;
@@ -317,7 +331,232 @@ Shader "Athen Hill/Berms Ground V3"
             }
         }
 
-        struct GroundSurface { float3 albedo; float3 normalWS; float smoothness; float ao; float fogBlend; float edge; };
+        struct GroundSurface { float3 albedo; float3 normalWS; float smoothness; float ao; float fogBlend; float edge; float3 emission; };
+
+        // ---- burn zones -------------------------------------------------------------------------------
+        // All detail is procedural in pocket-local metres (float precision) over two borrowed layers; every line and
+        // speck is widened to the pixel footprint and dimmed by the same ratio, so it settles to its mean with distance.
+        float3 BurnHash(float2 p)
+        {
+            float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
+            p3 += dot(p3, p3.yxz + 33.33);
+            return frac((p3.xxy + p3.yzz) * p3.zyx);
+        }
+        float3 BurnNoise(float2 p) // value, gradient
+        {
+            float2 i = floor(p), f = p - i;
+            float2 u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+            float a = BurnHash(i).x, b = BurnHash(i + float2(1, 0)).x, c = BurnHash(i + float2(0, 1)).x, d = BurnHash(i + float2(1, 1)).x;
+            float k = a - b - c + d;
+            return float3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, du * float2(b - a + k * u.y, c - a + k * u.x));
+        }
+        float3 BurnNoiseR(float2 p, float f, float2 r, float seed) // rotated octave, so no lattice lines up
+        {
+            float3 n = BurnNoise(float2(r.x * p.x - r.y * p.y, r.y * p.x + r.x * p.y) * f + seed);
+            return float3(n.x, r.x * n.y + r.y * n.z, -r.y * n.y + r.x * n.z);
+        }
+        float4 BurnCells(float2 p) // edge distance, cell random, tilt
+        {
+            float2 i = floor(p), f = p - i;
+            float f1 = 8.0, f2 = 8.0;
+            float3 cell = 0.0;
+            UNITY_UNROLL
+            for (int y = -1; y <= 1; y++)
+            {
+                UNITY_UNROLL
+                for (int x = -1; x <= 1; x++)
+                {
+                    float2 o = float2(x, y);
+                    float3 h = BurnHash(i + o);
+                    float2 d = o + h.xy - f;
+                    float q = dot(d, d);
+                    if (q < f1) { f2 = f1; f1 = q; cell = h; }
+                    else if (q < f2) f2 = q;
+                }
+            }
+            return float4(sqrt(f2) - sqrt(f1), cell.z, cell.xy * 2.0 - 1.0);
+        }
+        float BurnLine(float e, float width, float footprint) // energy-preserving thin line
+        {
+            float w = max(width, footprint);
+            return (1.0 - smoothstep(w * 0.35, w, e)) * width / w;
+        }
+
+        void ApplyBurn(float3 P, float3 dPdx, float3 dPdy, float3 Nbase, float3 V, inout float3 albedo, inout float3 N,
+                       inout float smoothV, inout float ao, inout float3 emission)
+        {
+            float2 uvA = (P.xz - _BurnRectA.xy) * _BurnRectA.zw, uvB = (P.xz - _BurnRectB.xy) * _BurnRectB.zw;
+            float inA = step(1e-5, uvA.x) * step(uvA.x, 1.0) * step(1e-5, uvA.y) * step(uvA.y, 1.0);
+            float inB = step(1e-5, uvB.x) * step(uvB.x, 1.0) * step(1e-5, uvB.y) * step(uvB.y, 1.0) * (1.0 - inA);
+            UNITY_BRANCH
+            if (inA + inB < 0.5) return;
+            float2 dx = dPdx.xz, dy = dPdy.xz;
+            float4 m = 0.0;
+            float2 L = 0.0;
+            UNITY_BRANCH
+            if (inA > 0.5)
+            {
+                m = SAMPLE_TEXTURE2D_GRAD(_BurnMaskA, sampler_VarSplatA, uvA, dx * _BurnRectA.zw, dy * _BurnRectA.zw);
+                L = P.xz - _BurnRectA.xy;
+            }
+            else
+            {
+                m = SAMPLE_TEXTURE2D_GRAD(_BurnMaskB, sampler_VarSplatA, uvB, dx * _BurnRectB.zw, dy * _BurnRectB.zw);
+                L = P.xz - _BurnRectB.xy + 91.0;
+            }
+            m.a *= saturate(max(m.r, m.g) * 8.0); // an unassigned "black" mask has alpha 1
+            m *= _BurnStrength;
+            UNITY_BRANCH
+            if (max(m.r, max(m.g, max(m.b, m.a))) < 0.004) return;
+
+            float fp = max(length(dx), length(dy));
+            float aa2 = saturate(1.6 - fp * 2.3), aa9 = saturate(1.6 - fp * 9.0), aa34 = saturate(1.6 - fp * 34.0);
+            float3 flatN = float3(0.5, 0.0, 0.0);
+            float3 n0 = BurnNoise(L * 0.55);
+            float3 n1 = lerp(flatN, BurnNoiseR(L, 2.3, float2(0.8, 0.6), 17.1), aa2);
+            float3 n2 = lerp(flatN, BurnNoiseR(L, 9.0, float2(0.28, 0.96), 5.3), aa9);
+            float3 n3 = lerp(flatN, BurnNoiseR(L, 34.0, float2(0.94, 0.342), 2.7), aa34);
+            float2 downwind = float2(0.928, 0.371), crosswind = float2(-0.371, 0.928);
+            float along = dot(L, downwind), across = dot(L, crosswind) + (n0.x - 0.5) * 0.55;
+            float3 streak = BurnNoise(float2(along * 0.20, across * 1.1) + 31.7);
+            float3 wisp = lerp(flatN, BurnNoise(float2(along * 0.75, across * 4.1 + (n1.x - 0.5) * 0.45) + 63.2), saturate(1.6 - fp * 4.1));
+            float2 warped = L + (float2(n1.x, n0.x) - 0.5) * 0.24 + (float2(n2.x, n3.x) - 0.5) * float2(0.12, 0.05);
+            float k = n0.x * 8.0;
+
+            // how much of the sand the burn has taken: feathered along the wind, stained before it is covered
+            float ragged = saturate((n0.x * 0.28 + streak.x * 0.42 + wisp.x * 0.18 + n2.x * 0.12 - 0.5) * 1.7 + 0.5);
+            float gate = saturate(m.r * 5.0);
+            float cover = smoothstep(-0.30, 0.30, m.r - lerp(0.15, 0.70, ragged)) * gate;
+            cover = max(cover, smoothstep(-0.12, 0.12, m.a - lerp(0.05, 0.22, ragged)) * saturate(m.a * 10.0));
+            float stain = saturate(m.r * 2.5) * (1.0 - cover);
+            albedo = lerp(albedo, albedo * float3(0.50, 0.53, 0.56), stain * 0.75);
+
+            // scorched earth and concrete, a film of ash over it, pale streaks laid downwind
+            GroundTap fine = SampleLayer(L / 1.8, dx / 1.8, dy / 1.8, 1.0, k);
+            float2 Ls = float2(0.866 * L.x - 0.5 * L.y, 0.5 * L.x + 0.866 * L.y) / 2.6;
+            float2 dxs = float2(0.866 * dx.x - 0.5 * dx.y, 0.5 * dx.x + 0.866 * dx.y) / 2.6;
+            float2 dys = float2(0.866 * dy.x - 0.5 * dy.y, 0.5 * dy.x + 0.866 * dy.y) / 2.6;
+            GroundTap stones = SampleLayer(Ls, dxs, dys, 0.0, k + 4.1);
+            float fineL = min(dot(fine.ah.rgb / max(_SandMean.rgb, 1e-3), float3(0.2126, 0.7152, 0.0722)), 1.7);
+            float stonyL = min(dot(stones.ah.rgb / max(_GravelMean.rgb, 1e-3), float3(0.2126, 0.7152, 0.0722)), 1.9);
+            float slab = smoothstep(0.40, 0.62, n0.x * 0.7 + n1.x * 0.3);
+            float3 col = lerp(float3(0.060, 0.046, 0.036) * lerp(1.0, stonyL, 0.9), float3(0.090, 0.084, 0.078) * lerp(1.0, fineL, 0.6), slab);
+            float halo = smoothstep(0.03, 0.80, m.g + (n1.x - 0.5) * 0.22 * saturate(m.g * 6.0) + (streak.x - 0.5) * 0.2 * saturate(m.g * 6.0));
+            float film = smoothstep(0.34, 0.66, n0.x * 0.3 + streak.x * 0.3 + n1.x * 0.22 + wisp.x * 0.18) * (1.0 - halo * 0.8);
+            col = lerp(col, float3(0.135, 0.131, 0.125) * lerp(1.0, fineL, 0.5), film * 0.9);
+            float pale = smoothstep(0.50, 0.80, streak.x * 0.58 + wisp.x * 0.42) * lerp(0.45, 1.0, smoothstep(0.3, 0.7, n0.x)) * (1.0 - halo * 0.6);
+            pale *= lerp(0.5, 1.0, saturate(n2.x * 0.6 + n3.x * 0.6)); // grainy, not a liquid streak
+            col = lerp(col, float3(0.315, 0.305, 0.287) * lerp(1.0, fineL, 0.35), pale);
+            col = lerp(col, float3(0.016, 0.014, 0.012) * lerp(1.0, stonyL, 0.8), halo * 0.72);
+            col *= lerp(0.90, 1.08, n1.x) * lerp(0.94, 1.05, n3.x);
+            float bare = (1.0 - film * 0.8) * (1.0 - pale);
+            float2 fineN = fine.nra.rg * 2.0 - 1.0, stoneN = stones.nra.rg * 2.0 - 1.0;
+            stoneN = float2(0.866 * stoneN.x + 0.5 * stoneN.y, -0.5 * stoneN.x + 0.866 * stoneN.y);
+            float2 nb = fineN * 0.45 + stoneN * 0.85 * bare - n1.yz * 0.08 - n2.yz * 0.03
+                      - downwind * wisp.y * 0.02 - crosswind * (streak.z * 0.14 + wisp.z * 0.05);
+            float smoothB = 0.04, aoB = lerp(0.85, 1.0, fine.nra.a) * lerp(1.0, stones.nra.a, bare * 0.6);
+            float3 emit = 0.0;
+
+            // char: dead matte plates, grey ash in the cracks, live cracks where the mask says
+            float charN = saturate((n0.x * 0.35 + n1.x * 0.4 + n2.x * 0.25 - 0.5) * 1.7 + 0.5);
+            float charW = smoothstep(-0.16, 0.16, m.g - lerp(0.42, 1.0, charN)) * saturate(m.g * 4.0);
+            float liveW = saturate(m.b * 1.4) * smoothstep(0.62 - m.b * 0.3, 0.74 - m.b * 0.2, n0.x * 0.45 + n1.x * 0.55) * step(0.004, m.b);
+            UNITY_BRANCH
+            if (charW + liveW > 0.001)
+            {
+                GroundTap burnt = SampleLayer(L / 1.35, dx / 1.35, dy / 1.35, 3.0, k + 2.3);
+                float burntL = min(dot(burnt.ah.rgb / max(_CrustMean.rgb, 1e-3), float3(0.2126, 0.7152, 0.0722)), 1.8);
+                float4 c = BurnCells(warped * 5.2);
+                float crack = BurnLine(c.x, 0.11, fp * 5.2);
+                float3 charCol = float3(0.0145, 0.013, 0.012) * lerp(0.8, 1.3, c.y) * burntL * lerp(0.75, 1.3, n2.x);
+                charCol = lerp(charCol, float3(0.045, 0.043, 0.041), crack * smoothstep(0.4, 0.66, n1.x * 0.6 + n2.x * 0.4) * 0.6);
+                charCol = lerp(charCol, col, smoothstep(0.55, 0.85, n1.x * 0.6 + wisp.x * 0.4) * 0.6);
+                float cw = max(charW, liveW);
+                col = lerp(col, charCol, cw);
+                nb = lerp(nb, (burnt.nra.rg * 2.0 - 1.0) * 1.1 + c.zw * 0.07 * aa9 - n2.yz * 0.10, cw);
+                smoothB = lerp(smoothB, 0.06 + 0.02 * c.y, cw);
+                aoB = lerp(aoB, burnt.nra.a * (1.0 - crack * 0.35), cw);
+                float glow = BurnLine(c.x, 0.11, fp * 5.2);
+                float core = BurnLine(c.x, 0.045, fp * 5.2);
+                float coal = smoothstep(0.35, 0.8, n2.x * 0.6 + c.y * 0.4);
+                emit += (float3(0.85, 0.075, 0.008) * glow + float3(1.6, 0.62, 0.17) * core) * 2.4 * coal * liveW;
+            }
+
+            // bloom: three grounds told apart by colour, pattern and sheen
+            UNITY_BRANCH
+            if (m.a > 0.02)
+            {
+                float bandV = m.a + ((n1.x - 0.5) * 0.12 + (wisp.x - 0.5) * 0.07) * saturate(m.a * 6.0) + (n2.x - 0.5) * 0.04;
+                float glitter = smoothstep(0.08, 0.30, bandV), amber = smoothstep(0.45, 0.56, bandV), glass = smoothstep(0.78, 0.87, bandV);
+                UNITY_BRANCH
+                if (glitter > 0.001 && amber < 0.999)
+                {
+                    // grey ash first: the teal thickens inward (the mask ramps across this band)
+                    float deep = smoothstep(0.17, 0.46, bandV);
+                    float veil = smoothstep(0.70 - 0.22 * deep, 0.84 - 0.20 * deep, n1.x * 0.42 + n2.x * 0.23 + wisp.x * 0.35);
+                    float2 gr = float2(0.8 * L.x - 0.6 * L.y, 0.6 * L.x + 0.8 * L.y) * 26.0, gi = floor(gr);
+                    float3 h = BurnHash(gi);
+                    float aaG = saturate(1.5 - fp * 26.0);
+                    float size = lerp(0.07, 0.24, frac(h.z * 7.3) * frac(h.z * 13.1));
+                    float speck = (1.0 - smoothstep(size, size + 0.07, length(gr - gi - 0.5 - (h.xy - 0.5) * 0.62)))
+                                * step(lerp(0.93, 0.28, deep), h.z);
+                    speck = lerp(lerp(0.004, 0.09, deep), speck, aaG) * lerp(0.15 + 0.2 * deep, 1.0, veil);
+                    float3 gc = col * lerp(float3(1.0, 1.0, 1.0), float3(0.72, 0.84, 0.82), deep);
+                    gc = lerp(gc, float3(0.030, 0.125, 0.112) * lerp(1.0, fineL, 0.5), veil * deep * 0.6);
+                    gc = lerp(gc, float3(0.08, 0.42, 0.38), speck);
+                    float3 facet = normalize(float3(h.x * 2.0 - 1.0, 1.1, h.y * 2.0 - 1.0));
+                    float glint = lerp(0.12, pow(saturate(dot(facet, V)), 14.0) * 3.0, aaG);
+                    col = lerp(col, gc, glitter);
+                    emit += float3(0.10, 0.62, 0.55) * speck * glint * glitter * (1.0 - amber) * 0.5;
+                    smoothB = lerp(smoothB, 0.04 + speck * 0.5 * aaG, glitter);
+                }
+                UNITY_BRANCH
+                if (amber > 0.001 && glass < 0.999)
+                {
+                    // corroded slab, broken up, with a granular amber mineral crust grown in patches and along some joints
+                    float4 c = BurnCells(warped * float2(1.05, 0.8) + 7.3);
+                    float joint = BurnLine(c.x, 0.05, fp);
+                    float growth = n0.x * 0.22 + n1.x * 0.30 + n2.x * 0.20 + streak.x * 0.13 + n3.x * 0.05 + stones.ah.a * 0.10;
+                    growth += joint * 0.07 * step(0.45, c.y);
+                    float crust = smoothstep(0.515, 0.575, growth);
+                    float bright = smoothstep(0.605, 0.70, growth) * smoothstep(0.35, 0.65, n3.x * 0.5 + stones.ah.a * 0.5);
+                    float stained = smoothstep(0.43, 0.525, growth) * (1.0 - crust);
+                    float3 ac = float3(0.050, 0.043, 0.037) * lerp(0.65, 1.35, c.y) * lerp(1.0, fineL, 0.7);
+                    ac = lerp(ac, float3(0.010, 0.008, 0.007), joint * 0.8);
+                    ac = lerp(ac, float3(0.068, 0.040, 0.022) * lerp(1.0, fineL, 0.5), stained * 0.8);
+                    ac = lerp(ac, float3(0.130, 0.062, 0.022) * lerp(1.0, stonyL, 0.85), crust);
+                    ac = lerp(ac, float3(0.33, 0.175, 0.048) * lerp(1.0, stonyL, 0.5), bright);
+                    col = lerp(col, ac, amber);
+                    float2 cn = lerp(fineN * 0.4 + c.zw * 0.09 * aa2, stoneN * 1.2 - n2.yz * 0.10, crust);
+                    nb = lerp(nb, cn, amber);
+                    smoothB = lerp(smoothB, 0.07 + bright * 0.22, amber);
+                    aoB = lerp(aoB, lerp(1.0 - joint * 0.4, stones.nra.a, crust), amber);
+                    emit += float3(0.45, 0.17, 0.02) * bright * 0.025 * amber * (1.0 - glass);
+                }
+                UNITY_BRANCH
+                if (glass > 0.001)
+                {
+                    float4 c = BurnCells(warped * 1.7 + 13.9);
+                    float4 c2 = BurnCells(warped * 6.0 + 1.7);
+                    float seam = BurnLine(c.x, 0.05, fp * 1.7) * smoothstep(0.38, 0.62, n1.x * 0.6 + n2.x * 0.4);
+                    float seam2 = BurnLine(c2.x, 0.06, fp * 6.0) * step(0.72, c2.y);
+                    float3 dc = float3(0.0030, 0.0052, 0.0058) * lerp(0.5, 2.2, c.y * 0.5 + c2.y * 0.5);
+                    dc = lerp(dc, float3(0.05, 0.26, 0.24), saturate(seam + seam2 * 0.5));
+                    col = lerp(col, dc, glass);
+                    nb = lerp(nb, c.zw * 0.20 * aa2 + c2.zw * 0.14 * aa9, glass);
+                    smoothB = lerp(smoothB, lerp(0.93, 0.5, saturate(seam + step(0.88, c2.y))), glass);
+                    aoB = lerp(aoB, 1.0, glass);
+                    emit += float3(0.06, 0.45, 0.40) * (seam * smoothstep(0.4, 0.7, n1.x) * 0.5 + seam2 * 0.15) * glass;
+                }
+            }
+
+            float total = saturate(max(max(cover, charW), max(liveW, halo * gate)));
+            albedo = lerp(albedo, col, total);
+            N = normalize(lerp(N, TangentToWorldUp(Nbase, float3(nb, 1.0)), total));
+            smoothV = lerp(smoothV, smoothB, total);
+            ao = lerp(ao, saturate(aoB), total);
+            emission = emit * total;
+        }
 
         GroundSurface ShadeGround(float3 P, float3 normalWS, float skyAccess)
         {
@@ -595,7 +834,13 @@ Shader "Athen Hill/Berms Ground V3"
             ao *= 1.0 - hardpanCrack * 0.30;
             ao = saturate(ao);
 
+            float3 emission = 0.0;
+            UNITY_BRANCH
+            if (_BurnStrength > 0.0)
+                ApplyBurn(P, dPdx, dPdy, Nr, V, albedo, N, smoothV, ao, emission);
+
             GroundSurface o;
+            o.emission = emission;
             o.albedo = albedo; o.normalWS = N; o.smoothness = smoothV; o.ao = ao; o.edge = edge;
             o.fogBlend = lerp(_FogBlend, _EdgeFogBlend, edge);
             return o;
@@ -646,6 +891,7 @@ Shader "Athen Hill/Berms Ground V3"
                 ApplyDecalToSurfaceData(i.positionCS, s, d);
                 #endif
                 half4 color = UniversalFragmentPBR(d, s);
+                color.rgb += g.emission; // ember cracks and bloom: after lighting, so they hold in shadow
                 color.rgb = lerp(color.rgb, MixFog(color.rgb, d.fogCoord), g.fogBlend);
                 // basin V3 haze (Ward Desert Terrain V2 model). The low-altitude term is gated by distance inside the
                 // floor (the old Berms behaviour, keeps the near ground crisp) and ungated at the border (basin behaviour).

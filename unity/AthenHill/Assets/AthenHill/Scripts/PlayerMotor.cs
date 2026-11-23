@@ -19,6 +19,8 @@ namespace AthenHill
   public bool Blocked,Talking;
   /// Set by PlayerCombat: aiming slows movement and turns the colonist to the camera heading.
   public float SpeedScale {get;set;}=1;
+  /// Carried load (Expedition, 22 Nov 2026). Separate from SpeedScale, which below 1 also forbids sprinting.
+  public float LoadScale {get;set;}=1;
   public bool FaceView {get;set;}
   /// Showcase camera (19 Nov 2026): while a conversation holds a value here, the colonist turns to this yaw (eased over
   /// about 0.3 s, or at once when TalkYawSnap is set for Reduced Motion) and keeps facing it; null releases it.
@@ -32,6 +34,8 @@ namespace AthenHill
   public bool DodgeInvulnerable=>dodge.Invulnerable(Time.time);
   public float DodgeCooldownRemaining=>dodge.CooldownRemaining(Time.time);
   public bool TryDodge(Vector3 worldDirection)=>!Blocked&&dodge.TryStart(Time.time,worldDirection);
+  /// A span giving way under a leap takes the dash out of it (burn zones).
+  public void CancelDodge(){if(Dodging)dodge.Reset();}
   CharacterController body;
   float vertical;
   readonly PlayerRenderPose renderPose=new PlayerRenderPose();
@@ -65,7 +69,7 @@ namespace AthenHill
    bool dodging=dodge.Active(Time.time);
    JumpStarted=jump&&!Blocked&&!dodging&&wasGrounded&&vertical<=0;
    if(JumpStarted)vertical=Mathf.Sqrt(2*gravity*jumpHeight);
-   Vector3 horizontal=dodging?dodge.Direction*CombatVerbs.DodgeSpeed:direction*(input.Run&&SpeedScale>=1?runSpeed:walkSpeed*SpeedScale);
+   Vector3 horizontal=dodging?dodge.Direction*CombatVerbs.DodgeSpeed:direction*(input.Run&&SpeedScale>=1?runSpeed:walkSpeed*SpeedScale)*LoadScale;
    var collisions=body.Move((horizontal+Vector3.up*vertical)*dt);
    if((collisions&CollisionFlags.Above)!=0&&vertical>0)vertical=0;
    Grounded=body.isGrounded;

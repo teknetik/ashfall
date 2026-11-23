@@ -70,6 +70,7 @@ namespace AthenHill
    if(Session.Quickbar!=null)Session.Quickbar.Changed+=MarkDirty;
    Session.HomeChanged+=MarkDirty;
    Session.TerminalsChanged+=MarkDirty;
+   if(Session.Expedition)Session.Expedition.Changed+=MarkDirty;
    if(Session.Journal)Session.Journal.Changed+=OnJournal;
    if(Session.Map)Session.Map.Changed+=MarkDirty;
   }
@@ -84,6 +85,7 @@ namespace AthenHill
    if(Session&&Session.Character!=null)Session.Character.Changed-=MarkDirty;
    if(orders)orders.Completed-=OnOrderCompleted;
    if(Session&&Session.Quickbar!=null)Session.Quickbar.Changed-=MarkDirty;
+   if(Session&&Session.Expedition)Session.Expedition.Changed-=MarkDirty;
    if(Session){Session.HomeChanged-=MarkDirty;Session.TerminalsChanged-=MarkDirty;if(Session.Journal)Session.Journal.Changed-=OnJournal;if(Session.Map)Session.Map.Changed-=MarkDirty;}
   }
   void MarkDirty(){if(!applying)dirty=true;}
@@ -113,7 +115,8 @@ namespace AthenHill
     map=Session.Map?Session.Map.Capture():null,
     benchJob=crafting.Model.OpenTicket!=null&&!string.IsNullOrEmpty(crafting.Model.AssemblyBlob)?crafting.Model.AssemblyBlob:null,
     unlockedTerminals=Session.CaptureUnlockedTerminals(),
-    lastTerminalId=Session.LastTerminalId
+    lastTerminalId=Session.LastTerminalId,
+    expedition=Session.Expedition?Session.Expedition.Capture():null
    };
   }
   public bool SaveNow(string reason)
@@ -159,6 +162,7 @@ namespace AthenHill
     Session.RestoreTerminals(data.unlockedTerminals,data.lastTerminalId);
     // 19 Nov 2026: the world map (after the flags and the primer, which imply discoveries in older saves)
     if(Session.Map)Session.Map.Restore(data.map);
+    if(Session.Expedition)Session.Expedition.Restore(data.expedition);
    }
    finally{applying=false;dirty=false;}
    return skipped;
@@ -179,13 +183,15 @@ namespace AthenHill
    Session.StartGame();
    // 22 Nov 2026: if the player last saved at an unlocked Outer Berms Lattice Terminal, Continue wakes them there;
    // otherwise once they have rested in their home, Continue wakes them at the bunk.
-   var wakeTerminal=Session.ResolveWakeTerminal();
+   // 22 Nov 2026: quitting outside Ward is not a way home. The run carries on where it stood.
+   bool onExpedition=Session.Expedition&&Session.Expedition.Resume();
+   var wakeTerminal=onExpedition?null:Session.ResolveWakeTerminal();
    bool atTerminal=wakeTerminal&&wakeTerminal.WakePoint;
-   var home=Session.Home;bool atHome=!atTerminal&&home&&home.wakePoint&&Session.HasFlag(WardHome.LeasedFlag)&&Session.HasFlag(WardHome.RestedFlag);
+   var home=Session.Home;bool atHome=!onExpedition&&!atTerminal&&home&&home.wakePoint&&Session.HasFlag(WardHome.LeasedFlag)&&Session.HasFlag(WardHome.RestedFlag);
    if(atTerminal)Session.WakeAt(wakeTerminal.WakePoint);
    else if(atHome)Session.WakeAt(home.wakePoint);
    var o=orders&&orders.Progress!=null?orders.Progress.Current:null;
-   string greeting=atTerminal?$"You wake at {wakeTerminal.displayName}.":atHome?"You wake in your container home.":"Welcome back to Ward.";
+   string greeting=onExpedition?"You are still outside Ward.":atTerminal?$"You wake at {wakeTerminal.displayName}.":atHome?"You wake in your container home.":"Welcome back to Ward.";
    Session.Notify(greeting+" Progress restored"+(o!=null?$" · field order: {o.title}":"")+"."+(skipped.Count>0?" Some saved entries no longer exist and were skipped: "+string.Join(", ",skipped.Distinct())+".":""),"Ward");
    return true;
   }

@@ -41,6 +41,9 @@ namespace AthenHill
   /// LatticeTerminal IDs and the last terminal saved/travelled at. Older saves omit both (empty / null).
   public string[] unlockedTerminals;
   public string lastTerminalId;
+  /// Expedition (22 Nov 2026, additive, still version 4): the trip outside Ward and what its pockets have given up.
+  /// Older saves omit it and wake safe, as before.
+  public ExpeditionState expedition;
  }
  /// Reads and writes save files. Nothing here throws on bad input: unreadable files produce an error message.
  public static class WardSaveFile

@@ -63,6 +63,7 @@ namespace AthenHill
     var loot=d.GetComponent<LootSource>();if(loot&&session)loot.Bind(session.GetComponent<CraftingSession>());
     d.Killed+=OnKilled;d.Alerted+=CallPack;live.Add(d);
    }
+   Created?.Invoke(this);
   }
   void CallPack(FeralDroid caller)
   {
@@ -121,6 +122,10 @@ namespace AthenHill
    else{foreach(var d in parked)if(d)d.gameObject.SetActive(true);parked.Clear();}
   }
   readonly HashSet<FeralDroid> parked=new HashSet<FeralDroid>();
+  /// A new sortie (burn zones): every droid of the cluster stands again at its post.
+  public void Reform(){if(!Spawned)return;awayFor=0;foreach(var d in live)if(d)d.ResetToHome(true);if(Parked){Parked=false;parked.Clear();}}
+  /// Raised once the cluster has been created (burn zones: a saved run's dead stay down).
+  public event Action<DroidEncounter> Created;
   void OnKilled(FeralDroid d){if(Remaining==0){clearedAt=Time.time;WasCleared?.Invoke(this);}}
   void OnPlayerDowned(){foreach(var d in live)if(d)d.ResetToHome(false);}
   void Update()

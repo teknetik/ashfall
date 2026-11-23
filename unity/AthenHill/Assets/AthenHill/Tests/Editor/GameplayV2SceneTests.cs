@@ -61,7 +61,14 @@ namespace AthenHill.Tests
     // 2 Oct 2026 (next-level enemies pass): the four outer POI encounters live under "Outer Berms/Next level sites"
     // (NextLevelEnemiesInstall); they are counted by NextLevelEnemiesTests, not here. Minimal edit by the enemies agent.
     bool InNextLevel(Component c)=>c.GetComponentsInParent<Transform>(true).Any(t=>t.name=="Next level sites");
-    Assert.That(All<DroidEncounter>(scene).Count(e=>!InExpanse(e)&&!InNextLevel(e)),Is.EqualTo(3));
+    // 22 Nov 2026 (burn zones pass): each pocket's three groups live under "Outer Berms/Burn zones" and are counted here.
+    bool InBurnZones(Component c)=>c.GetComponentsInParent<Transform>(true).Any(t=>t.name=="Burn zones");
+    Assert.That(All<DroidEncounter>(scene).Count(e=>!InExpanse(e)&&!InNextLevel(e)&&!InBurnZones(e)),Is.EqualTo(3));
+    foreach(var zone in All<BurnZone>(scene))
+    {
+     Assert.That(zone.encounters.Length,Is.EqualTo(3),zone.id+" groups");
+     Assert.That(zone.encounters.All(e=>e&&InBurnZones(e)&&e.player&&e.session&&e.respawnSeconds==0),zone.id+": a pocket re-forms on a new sortie only");
+    }
     // Heaps: 6–10 searchable nodes in the original Berms with real tables, clear of colonists and Wardens (the
     // expansion's heaps follow the same rules below).
     var catalog=AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");

@@ -262,6 +262,16 @@ namespace AthenHill
    if(!(character!=null?character.TryTransferAttachment(delta,-Weight(current),out reason):pack.TryApply(delta,0,out reason)))return false;
    loadout.Set(slot,null);AddCarried(current,q,1);Changed?.Invoke();return true;
   }
+  /// The weapon was lost outside Ward: its fitted mods went with it. Returns them.
+  public List<ItemStack> LoseWeapon(string weaponId)
+  {
+   var lost=new List<ItemStack>();var loadout=GetLoadout(weaponId);
+   if(loadout==null||OnBench(weaponId))return lost;
+   foreach(var pair in loadout.FittedMods.ToList()){lost.Add(new ItemStack(pair.Value,1));loadout.Set(pair.Key,null);}
+   loadout.ResetCondition();
+   Changed?.Invoke();
+   return lost;
+  }
   /// Have/need for one ingredient line, for display. Tag lines count every carried item with the tag;
   /// the allocator still decides the exact, non-overlapping consumption when crafting.
   public int Available(CraftIngredient input)

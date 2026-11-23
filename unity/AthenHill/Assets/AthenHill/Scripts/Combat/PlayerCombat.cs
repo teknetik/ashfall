@@ -128,6 +128,8 @@ namespace AthenHill
   public float RecoilScale=>BaseStats.recoil>0?Stats.recoil/BaseStats.recoil:1;
   public float LastKickDegrees {get;private set;}
   public event Action ShotFired;
+  /// Each shot's line from the muzzle to where it ended (burn zones: gas takes a spark, scavengers take offence).
+  public event Action<Vector3,Vector3> ShotLine;
   /// A weapon was drawn, holstered or the trigger pulled (a field repair stops on it).
   public event Action WeaponHandled;
   /// Hit marker: (target, killed).
@@ -207,7 +209,8 @@ namespace AthenHill
   }
   float MitigateDamage(float incoming)
   {
-   if(motor&&motor.DodgeInvulnerable)return 0;
+   if(motor&&motor.DodgeInvulnerable&&!incomingEnvironmental)return 0;
+   if(incomingEnvironmental)return incoming;
    if(incomingRangedBallistic)return BermsBallistics.ComputeRangedPhysicalDamage(Character,incoming);
    return ComputePhysicalDamage(Character,incoming);
   }
@@ -231,6 +234,16 @@ namespace AthenHill
    incomingRangedBallistic=true;
    try{return Health.Damage(incomingDamage,from);}
    finally{incomingRangedBallistic=false;}
+  }
+  bool incomingEnvironmental;
+  /// Burn-zone hazards: plate does not stop fire, gas, dose or a falling slab, and a dodge does not either. The caller
+  /// has already applied the matching resistance.
+  public bool TakeEnvironmentalHit(float amount,Vector3 from)
+  {
+   if(!Health||amount<=0)return false;
+   incomingEnvironmental=true;
+   try{return Health.Damage(amount,from);}
+   finally{incomingEnvironmental=false;}
   }
   /// Cycles Field Rifle ammunition between Standard, AP and EMP (Scrap Pistol stays nano-only).
   public RifleAmmoKind CycleAmmo()
@@ -587,6 +600,7 @@ namespace AthenHill
    var held=HeldWeapon;var heldMuzzle=HeldMuzzle;
    var muzzle=firstPerson?vm.muzzle.position:heldMuzzle&&held&&held.activeInHierarchy?heldMuzzle.position:motor.visual?motor.visual.TransformPoint(muzzleOffset):transform.TransformPoint(muzzleOffset);
    if(!firstPerson&&thirdPersonFlash)thirdPersonFlash.Fire();
+   ShotLine?.Invoke(muzzle,end);
    if(tracer){tracer.enabled=true;tracer.SetPosition(0,muzzle);tracer.SetPosition(1,end);tracerOff=Time.time+tracerSeconds;}
    if(muzzleLight){muzzleLight.transform.position=muzzle;muzzleLight.enabled=true;}
    PlayShot();
@@ -748,7 +762,11 @@ namespace AthenHill
    // the nearest Warden waystation the player has found, else the gate post
    var station=WardenWaystation.NearestFound(transform.position,respawnPoint?respawnPoint.position:transform.position);
    var point=station&&station.respawnPoint?station.respawnPoint:respawnPoint;
-   session.Notify(station?$"You go down in the dust. A Warden patrol drags you back to the {station.displayName.ToLowerInvariant()}.":"You go down in the dust. A Warden patrol drags you back to the post.","Outer Berms");
+   // burn zones (22 Nov 2026): what was carried outside Ward stays out there. Read before the teleport moves the player.
+   var expedition=session.Expedition;
+   var death=expedition?expedition.OnDowned(transform.position):null;
+   string cost=death!=null&&death.lost.Count>0?" What you carried stays in the Berms.":"";
+   session.Notify((station?$"You go down in the dust. A Warden patrol drags you back to the {station.displayName.ToLowerInvariant()}.":"You go down in the dust. A Warden patrol drags you back to the post.")+cost,"Outer Berms");
    if(point){motor.Teleport(point.position);motor.visual.rotation=point.rotation;}
    Health.Restore();Nano=Stats.nanoMax;OverclockUntil=-1;
    Downed?.Invoke();

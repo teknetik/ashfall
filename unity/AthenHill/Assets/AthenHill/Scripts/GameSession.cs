@@ -22,6 +22,16 @@ namespace AthenHill
   /// The world map's state (19 Nov 2026); added here like the journal when the scene has none.
   public WorldMap Map {get;private set;}
   void Awake(){Settings=GetComponent<GameSettings>();if(!Settings)Settings=gameObject.AddComponent<GameSettings>();Journal=GetComponent<QuestJournal>();if(!Journal)Journal=gameObject.AddComponent<QuestJournal>();Map=GetComponent<WorldMap>();if(!Map)Map=gameObject.AddComponent<WorldMap>();reducedMotion=Settings.ReadReducedMotion(reducedMotion);RadioLine.timing=radioTiming??new RadioQueue.Timing();}
+  /// Trips outside Ward (burn zones, 22 Nov 2026), or null in a scene without them.
+  public Expedition Expedition
+  {
+   get
+   {
+    if(!expeditionSearched){expeditionSearched=true;expedition=GetComponent<Expedition>();if(expedition&&!expedition.enabled)expedition=null;}
+    return expedition;
+   }
+  }
+  Expedition expedition;bool expeditionSearched;
   void SettingsChanged(){muted=Settings.Sound.muted;if(ActiveNpc)ActiveNpc.SetVoiceLevel(Settings.Sound.effects);Changed?.Invoke();}
   public GameInput input;
   public PlayerMotor player;
@@ -260,16 +270,25 @@ namespace AthenHill
    {
     var health=combat?combat.Health:null;
     float missing=health?health.max-health.Current:0;
+    var trip=Expedition&&Expedition.Outside?Expedition:null;
+    string refusal=null;
+    if(trip&&spec.restoreHealth>0&&health&&health.Alive&&missing>.5f)
+    {
+     refusal=trip.TreatmentRefusal(health.Current,health.max);
+     missing=refusal!=null?0:Mathf.Max(0,health.max*trip.HealCeiling-health.Current);
+    }
     bool heals=spec.restoreHealth>0&&health&&health.Alive&&missing>.5f;
     bool charges=(spec.restoreNano>0||spec.overclockSeconds>0)&&combat&&combat.hasPistol;
-    if(!heals&&!charges)message=spec.restoreHealth>0?"You are not hurt.":combat&&!combat.hasPistol?"You have no nano weapon to charge.":$"{item.name} would do nothing now.";
+    if(!heals&&!charges&&refusal!=null)message=refusal;
+    else if(!heals&&!charges)message=spec.restoreHealth>0?"You are not hurt.":combat&&!combat.hasPistol?"You have no nano weapon to charge.":$"{item.name} would do nothing now.";
     else if(!Shop.TryApply(new[]{new KeyValuePair<string,int>(id,-1)},0,out _))message="That item cannot be used.";
     else
     {
      ok=true;consumableReady=Time.time+catalog.consumableCooldown;var parts=new List<string>();
      if(heals)
      {
-      float before=health.Current;health.Heal(spec.restoreHealth*HealingScale);
+      float before=health.Current;health.Heal(Mathf.Min(spec.restoreHealth*HealingScale,missing));
+      if(trip)trip.CountTreatment();
       parts.Add($"+{Mathf.RoundToInt(health.Current-before)} health");
      }
      if(charges)
@@ -468,6 +487,8 @@ namespace AthenHill
   {
    if(!LatticeTerminalLogic.CanUseTerminal(LatticeTerminalLogic.AnyDroidEngaged(),out var blocked))
    {Notify(blocked,"Lattice Terminal");SoundRequested?.Invoke(CitySoundCue.Unavailable);return false;}
+   var held=Expedition?Expedition.LatticeRefusal():null;
+   if(held!=null){Notify(held,"Lattice Terminal");SoundRequested?.Invoke(CitySoundCue.Unavailable);return false;}
    if(!latticePoint){Notify("Ward's Lattice Jack coordinates are unavailable.","Lattice Terminal");SoundRequested?.Invoke(CitySoundCue.Unavailable);return false;}
    WakeAt(latticePoint);
    selectedDestination=LatticeTerminalLogic.WardJackDestinationId;
@@ -603,7 +624,7 @@ namespace AthenHill
    if(State==CityState.Play||State==CityState.Paused){if(state==CityState.Settings){settingsReturn=CityState.Paused;Settings.BeginEdit();}SetState(state);}
   }
   public void Close(){if(State==CityState.Settings){if(Settings.Previewing){Settings.RevertVideo();return;}Settings.EndEdit();SetState(settingsReturn);return;}if(State==CityState.MainMenu||State==CityState.Boot)return;if(State==CityState.Inventory&&DetailItemId!=null){CloseItemDetails();return;}DetailItemId=null;ActiveStationId=null;ActiveStation=null;ActiveAssemblyRecipe=null;ActiveHome=null;if(ActiveNpc){ActiveNpc.StopSpeaking();ActiveNpc.talking=false;}ActiveNpc=null;GridProgress=0;SetState(CityState.Play);}
-  public void ResetPlayer(){if(!HasStarted)return;Close();player.ReturnToGate();follow.yaw=-90;follow.pitch=17;follow.FixedView=false;}
+  public void ResetPlayer(){if(!HasStarted)return;Close();if(Expedition&&Expedition.StepBack())return;player.ReturnToGate();follow.yaw=-90;follow.pitch=17;follow.FixedView=false;}
   public void ToggleMute(){Settings.Sound.muted=!Settings.Sound.muted;Settings.SaveSound();Settings.Flush();}
   public void ToggleReducedMotion(){reducedMotion=!reducedMotion;Settings.SaveReducedMotion(reducedMotion);Changed?.Invoke();}
   /// Every dialogue node shown goes through here: first any schematic that node identifies is taught ("npc_ossa:servo_look"
