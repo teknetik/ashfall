@@ -297,7 +297,8 @@ namespace AthenHill
   }
   /// A death outside Ward: everything equipped that keep does not name is gone, with whatever was fitted to it.
   /// Returns what went. The pack is the caller's (Expedition).
-  public List<ItemStack> LoseEquipment(Func<string,string,bool> keep)
+  /// keepModule(slot, componentId): components on kept equipment that stay fitted (the issue belt's starter kit).
+  public List<ItemStack> LoseEquipment(Func<string,string,bool> keep,Func<string,string,bool> keepModule=null)
   {
    var lost=new List<ItemStack>();var next=new Dictionary<string,string>(equipped);var nextMods=new Dictionary<string,string>(modifications);
    foreach(var entry in equipped.OrderBy(x=>x.Key,StringComparer.Ordinal))
@@ -307,7 +308,7 @@ namespace AthenHill
     if(kept&&entry.Key.StartsWith("implant",StringComparison.Ordinal))continue;
     if(!kept){next.Remove(entry.Key);lost.Add(new ItemStack(entry.Value,1));}
     foreach(var mod in modifications.Where(x=>x.Key.StartsWith(entry.Key+":",StringComparison.Ordinal)))
-    {nextMods.Remove(mod.Key);lost.Add(new ItemStack(mod.Value,1));}
+    {if(kept&&keepModule!=null&&keepModule(entry.Key,mod.Value))continue;nextMods.Remove(mod.Key);lost.Add(new ItemStack(mod.Value,1));}
    }
    if(lost.Count==0)return lost;
    var values=Calculate(next,true,nextMods);

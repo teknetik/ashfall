@@ -144,7 +144,13 @@ namespace AthenHill
    return 0;
   }
   public static bool KeepEquipped(string slot,string itemId,bool onBench)
-   =>onBench||slot!=null&&slot.StartsWith("implant",StringComparison.Ordinal)||itemId==IssueSidearm||itemId==IssuePack||itemId==IssueTool;
+   =>onBench||slot!=null&&slot.StartsWith("implant",StringComparison.Ordinal)||itemId==IssueSidearm||itemId==IssuePack||itemId==IssueTool||itemId==IssueBelt;
+  /// 23 Nov 2026 (back loadout x burn zones): the starter webbing belt is issue kit, and so are the starter holster and
+  /// pouches fitted to it, or a colonist knocked down in the primer could not draw the issue pistol again. Any other
+  /// component fitted to kept issue kit is still lost.
+  public const string IssueBelt="webbing_belt";
+  static readonly HashSet<string> issueBeltKit=new HashSet<string>(StringComparer.Ordinal){"belt_holster","belt_med_pouch","belt_cell_pouch"};
+  public static bool KeepModule(string slot,string itemId)=>slot=="belt"&&itemId!=null&&issueBeltKit.Contains(itemId);
   /// One-time parts that must drop again once lost: the lost item itself, or a one-time input of the recipe that made it
   /// (a lost rifle needs another receiver).
   public static HashSet<string> Rearm(CraftingCatalog data,IEnumerable<string> lost)

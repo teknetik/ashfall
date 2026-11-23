@@ -151,6 +151,19 @@ namespace AthenHill.Tests
    Assert.That(rig.character.Equipped("storage"),Is.EqualTo("field_backpack"));
    Assert.That(rig.character.Capture().modifications.Any(m=>m.itemId=="pack_side_pouches"),Is.False);
   }
+  [Test] public void TheIssueBeltAndItsStarterHolsterAndPouchesSurviveADeath()
+  {
+   // 23 Nov 2026: without them the issue pistol could not be drawn again after a knock-down in the primer
+   using var rig=new Rig();
+   Assert.That(rig.character.Equipped("belt"),Is.EqualTo("webbing_belt"));
+   Assert.That(rig.character.TryGrantModification("belt",0,"belt_holster",out var reason),reason);
+   var death=rig.expedition.OnDowned(Out);
+   var lost=death.lost.Select(x=>x.itemId).ToList();
+   Assert.That(lost.Intersect(new[]{"webbing_belt","belt_holster","belt_med_pouch","belt_cell_pouch"}),Is.Empty);
+   Assert.That(rig.character.Equipped("belt"),Is.EqualTo("webbing_belt"));
+   Assert.That(new[]{0,1,2}.Select(i=>rig.character.InstalledModification("belt",i)),Is.EqualTo(new[]{"belt_holster","belt_med_pouch","belt_cell_pouch"}));
+   Assert.That(ExpeditionLoss.KeepModule("storage","molle_ifak_pouch"),Is.False,"pouches on packs are not issue kit");
+  }
   [Test] public void TheStartingImplantSurvivesAPrimerDeath()
   {
    var item=City().items.Single(x=>x.id==ExpeditionLoss.IssueImplant);

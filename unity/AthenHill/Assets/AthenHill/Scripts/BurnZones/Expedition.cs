@@ -273,7 +273,7 @@ namespace AthenHill
    {
     // a weapon's fitted mods go with it, whether it was worn or packed
     var gone=death.lost.Select(x=>x.itemId).ToList();
-    var worn=character.LoseEquipment((slot,id)=>ExpeditionLoss.KeepEquipped(slot,id,OnBench(id)));
+    var worn=character.LoseEquipment((slot,id)=>ExpeditionLoss.KeepEquipped(slot,id,OnBench(id)),ExpeditionLoss.KeepModule);
     death.lost.AddRange(worn);gone.AddRange(worn.Select(x=>x.itemId));
     if(model!=null)foreach(var id in gone.Distinct().ToList())
     {
