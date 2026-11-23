@@ -15,4 +15,17 @@ The baseline is the native Linux main build of 23 November 2026. The first saved
 | First Linux review | 46 native day and dusk captures and eight matched walks. The waystation approach covered 12.2 m every time, with median frame time 5.65–5.68 ms disabled and 5.68–5.76 ms enabled. West Fans covered 7.7 m on every run. A foreground rock obscured the West Fans historical view and the repair bench was dim at dusk. The sorting yards revision repositions the rock and adds a task light. |
 | First survey geometry | The unique kits total 184,504 near, 43,097 far and 22,302 collision triangles. Totals across placements are 248,514 / 61,426 / 29,932. These asset totals precede distance culling. |
 
-The primary before/after views are Ossa's West Gate post, the Warden waystation and West Fans. The city control views use the original hill, avenue, gate, grid, Lattice and hero cameras. Source model reviews are in `outpost-kit.jpg`, `field-sites.jpg`, `washlands-and-outer-ring.jpg`, `reclamation.jpg` `survey-office.jpg` `sorting-yards.jpg` and `wash-crossing.jpg`.
+The primary before/after views are Ossa's West Gate post, the Warden waystation and West Fans. The city control views use the original hill, avenue, gate, grid, Lattice and hero cameras. Source model reviews are in `outpost-kit.jpg`, `field-sites.jpg`, `washlands-and-outer-ring.jpg`, `reclamation.jpg`, `survey-office.jpg`, `sorting-yards.jpg`, `wash-crossing.jpg` and `wheelwright.jpg`.
+
+## Native survey build
+
+`batch-berms-survey` contains the 43-kit scene from `3452838f6`. At both 13:00 and 20:30, the 32 fixed cameras captured the three main outposts, their approaches, the new landmarks and six city controls. The relocated windstone clears the West Fans approach. Real first-person movement reached the office ramp, front door, chart rail, rear doorway and the ground outside. See `native/survey-review/review.json`, `survey-midday.jpg` and `survey-dusk.jpg`.
+
+| Route on the 43-kit build | Artwork disabled | Artwork enabled |
+| --- | --- | --- |
+| Waystation, two 3.6-second walks | 12.2–12.3 m, p50 5.61–5.68 ms | 12.2 m, p50 5.67–5.92 ms |
+| West Fans, two 3.6-second walks | 7.7 m, p50 4.91–5.00 ms | 7.7 m, p50 4.85–5.12 ms |
+
+The first five-second West Gate sample at noon fell to 33.4 FPS with a 94.2 ms p95. The corresponding dusk sample reached 87.5 FPS with a 15.8 ms p95. The baseline noon sample was 92.7 FPS. The short approach walks alone cannot explain the cold-camera result. The next review profiles the same stationary cameras twice per condition after the camera tour.
+
+The paper was hard to read under the office roof by day. At night the concentrated warm spot overlit the upper centre. The new lamp setup widens the beam and uses a softer, more neutral light during office hours and at dusk. The camp mess view had a wall in the foreground and the conveyor view had a large foreground boulder. Both camera positions were revised for the next capture.
