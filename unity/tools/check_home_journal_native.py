@@ -201,7 +201,9 @@ try:
     qa.view('follow'); qa.capture('home-door-open', layout=False)
     goto('home_inside'); inside = qa.pos(); goto('home_door'); time.sleep(.6)
     recentre(); qa.pitch(12); qa.face(inside[0], inside[2]); time.sleep(.3)
-    qa.walk_to(inside[0], inside[2], tol=.5)
+    # tol .25 (was .5): stopping 0.5 m short of home_inside left the colonist on the edge of the inside zone, and on the
+    # integration build (23 Nov 2026) the check failed 2 runs of 3 with the frame showing him inside in first person
+    qa.walk_to(inside[0], inside[2], tol=.25)
     h = home(); ok(qa.dist_xz(qa.pos(), inside) < .7 and h.get('insideZone') and h.get('confined') and snap()['camera']['firstPerson'], 'walked in through the door; the camera holds first person inside', {'pos': qa.pos(), 'home': h, 'camera': snap()['camera']})
     qa.capture('home-inside-fp', layout=False)
     goto('home_locker'); qa.tap('e', settle=.8)
@@ -236,6 +238,12 @@ try:
     shots = cb['ShotsFired']; qa.focus(); qa.button(1, True); time.sleep(.08); qa.button(1, False); time.sleep(.5)
     ok(snap()['combat']['ShotsFired'] == shots + 1, 'the left mouse button fires without aiming', {'before': shots, 'after': snap()['combat']['ShotsFired']})
     qa.tap('2', settle=.5)
+    # 23 Nov 2026 integration with the burn zones: a run quit outside Ward now carries on where it stood (Expedition.Resume),
+    # so come home before quitting; section 7 checks the wake at the bunk, check_burn_zones the resume outside.
+    goto('home_inside'); time.sleep(1.0)
+    t_end = time.time() + 5
+    while (snap().get('burn') or {}).get('Outside') and time.time() < t_end: time.sleep(.3)
+    ok(not (snap().get('burn') or {}).get('Outside'), 'back inside Ward before quitting', {'pos': qa.pos(), 'burn': {k: (snap().get('burn') or {}).get(k) for k in ('Outside', 'Sortie')}})
 
     # ---- review views (13:00 and 20:30)
     cams = ['cam_home_street', 'cam_home_door', 'cam_home_inside_bunk', 'cam_home_inside_locker', 'cam_home_locker', 'cam_home_bunk']
