@@ -11,13 +11,14 @@ async def visit(run,command,walk_to,display,results):
     await command("cameraBoom",boom=0)
     def world(x,y):
         a=math.radians(108)
-        return -497.90-math.cos(a)*x-math.sin(a)*y,148.80+math.sin(a)*x-math.cos(a)*y
+        return -493.5-math.cos(a)*x-math.sin(a)*y,127+math.sin(a)*x-math.cos(a)*y
     def spine(y):
         return 1.24*math.sin(.407*y)+.45*math.sin(.79*y+.45)
     route=[("dune approach",-460,133.0),("wreck approach",-470,138.6),("at the field camera",-473.62,143.06),
            ("past its plate case",-472.61,145.50),("around the case",-472.09,147.05),
            ("behind the print line",-473.08,149.72),("north of the camp",-476.58,153.25),
-           ("beyond the crawler",-483.39,151.71),("the cut across the sand",*world(1.56,-13.8)),
+           ("beyond the crawler",-483.39,151.71),("west of the crawler",-485.92,143.74),
+           ("across the dune skirt",-486.02,136.16),("toward the eastern mouth",-481.32,129.57),("the cut across the sand",*world(1.56,-13.8)),
            ("by the first rockfall",*world(-.72,-11.06))]
     for y in [-9.4,-7.0,-4.6,-2.0,0,1.5,2.65,4.4,5.7,7.65,9.15,10.72,13]:
         # Follow the outside of the bend between the stone and the downhill mouth.

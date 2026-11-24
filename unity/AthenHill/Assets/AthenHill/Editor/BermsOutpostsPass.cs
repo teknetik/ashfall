@@ -90,10 +90,10 @@ namespace AthenHill.Editor
             ("NurseLedge", "Pump trail nursery ledge", -301f, 124f, -40f),
             ("FieldLamp", "Gate inspection lamp", -66.2f, -10.4f, 26f),
             ("FieldLamp", "Field berth lamp", -273.7f, 64.4f, 142f),
-            ("WindCutEastBank", "North dunes eastern cut bank", -497.90f, 148.80f, 108f),
-            ("WindCutWestBank", "North dunes western cut bank", -497.90f, 148.80f, 108f),
-            ("WedgedChockstone", "North dunes wedged stone", -497.90f, 148.80f, 108f),
-            ("CutBedfall", "North dunes fallen beds", -491.49f, 142.17f, 108f),
+            ("WindCutEastBank", "North dunes eastern cut bank", -493.5f, 127f, 108f),
+            ("WindCutWestBank", "North dunes western cut bank", -493.5f, 127f, 108f),
+            ("WedgedChockstone", "North dunes wedged stone", -493.5f, 127f, 108f),
+            ("CutBedfall", "North dunes fallen beds", -487.09f, 120.37f, 108f),
             ("DuneSurveyCrawler", "North dunes survey wreck", -479f, 142f, 128f),
             ("DuneFieldCamera", "North dunes field camera", -474.6f, 144.85f, 158f),
             ("PlateChangingChest", "North dunes changing chest", -477.55f, 147.15f, 145f),
@@ -527,8 +527,8 @@ namespace AthenHill.Editor
             CameraAt("wash", -240.9f, 26.8f, "North wash snag", 1.36f);
 
             CameraAt("survey_plates", -477.27f, 154.82f, "North dunes contact prints", 1.32f);
-            CameraAt("dune_cut", -484.42f, 143.04f, "North dunes eastern cut bank", 2.45f);
-            CameraAt("wedged_stone", -493.22f, 147.48f, "North dunes wedged stone", 3.51f, -2.10f, 1.85f);
+            CameraAt("dune_cut", -480.02f, 121.24f, "North dunes eastern cut bank", 2.45f);
+            CameraAt("wedged_stone", -488.82f, 125.68f, "North dunes wedged stone", 3.51f, -2.10f, 1.85f);
             CameraAt("survey_wreck", -472.7f, 136.6f, "North dunes survey wreck", 1.13f);
             CameraAt("tube_receiving", -435.2f, -105.85f, "Tube receiving shed", 1.53f);
             CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
@@ -603,6 +603,17 @@ namespace AthenHill.Editor
                         if (Vector2.Distance(new Vector2(pos.x,pos.z), new Vector2(closest.x,closest.z)) < 1.6f)
                             throw new InvalidOperationException(row.name + " too near " + point.name);
                     }
+            }
+            // The invisible playable boundary must clear both mouths and the entire winding passage.
+            var cutBank = root.Find("North dunes eastern cut bank");
+            var boundary = berms.Find("Berms expanse/Boundary").GetComponentsInChildren<BoxCollider>();
+            for (int station = -28; station <= 28; station++)
+            {
+                float along = station * .5f;
+                float across = 1.24f * Mathf.Sin(.407f * along) + .45f * Mathf.Sin(.79f * along + .45f);
+                var passage = cutBank.TransformPoint(new Vector3(-across, 1f, -along));
+                if (boundary.Any(edge => (edge.ClosestPoint(passage) - passage).sqrMagnitude < 1f))
+                    throw new InvalidOperationException("World boundary crosses the North Dunes passage");
             }
             foreach (var flower in root.GetComponentsInChildren<WashTrumpetBloom>(true))
                 if (flower.flowers.Length != 2 || flower.flowers.Any(f =>
