@@ -36,6 +36,9 @@ namespace AthenHill
     public sealed class InterfaceOptions
     {
         public bool conversationCamera = true;
+        public bool largeText, minimapHeadingUp;
+        public int minimapZoom = 1;
+        public float MinimapWidthMetres => minimapZoom == 0 ? 48f : minimapZoom == 2 ? 144f : 86f;
         /// <see cref="InterfaceMode"/>: 0 Full, 1 Adaptive (default).
         public int mode = (int)InterfaceMode.Adaptive;
         public InterfaceMode Mode => mode == (int)InterfaceMode.Full ? InterfaceMode.Full : InterfaceMode.Adaptive;
@@ -103,6 +106,7 @@ namespace AthenHill
             Controls.cameraShake = Mathf.Clamp(Controls.cameraShake, 0, 100);
             Interface = Read("Interface", new InterfaceOptions());
             Interface.mode = (int)Interface.Mode;
+            Interface.minimapZoom = Mathf.Clamp(Interface.minimapZoom, 0, 2);
             ApplyInterface();
             var defaults = new VideoOptions { width = Screen.width, height = Screen.height, windowMode = Screen.fullScreen ? 1 : 0 };
             Video = Read("Video", defaults);

@@ -27,6 +27,8 @@ namespace AthenHill
   public Vector2? LastDowned {get;private set;}
   /// The map window, when the HUD built one (it is ticked from here while open).
   public WorldMapPanel Panel {get;set;}
+  public LatticeSensors Sensors {get;}=new LatticeSensors();
+  float nextSignalCheck;
   /// A place was discovered or the knock-down spot moved (autosave hook).
   public event Action Changed;
   public IReadOnlyCollection<string> DiscoveredIds=>discovery.Found;
@@ -54,6 +56,11 @@ namespace AthenHill
    Bind();
    if(session.HasStarted&&session.State==CityState.Play&&session.player)
    {
+    if(Time.unscaledTime>=nextSignalCheck)
+    {
+     nextSignalCheck=Time.unscaledTime+.25f;
+     Sensors.ObserveEncounter(session,combat,Time.unscaledTime);
+    }
     var p=session.player.transform.position;
     var all=Places;
     var step=tutorial?tutorial.Step:BermsStep.Complete;
@@ -70,7 +77,11 @@ namespace AthenHill
    }
    if(session.State==CityState.Map)Panel?.Tick(Time.unscaledDeltaTime);
   }
-  void LateUpdate(){if(Session&&session.player){lastPlayer=session.player.transform.position;hasLast=true;}}
+  void LateUpdate()
+  {
+   if(Session&&session.player){lastPlayer=session.player.transform.position;hasLast=true;}
+   Panel?.TickMinimap(Time.unscaledDeltaTime);
+  }
 
   // ------------------------------------------------------------------ places
   /// Every place the sheet knows (shown or not). Rebuilt when sites or waystations enable/disable.
@@ -189,6 +200,8 @@ namespace AthenHill
   /// Save restore: the saved places, plus what the progress already implies (older saves have no map state).
   public void Restore(MapState state)
   {
+   Sensors.Clear();
+   nextSignalCheck=0;
    Bind();
    bool primer=tutorial&&tutorial.Step==BermsStep.Complete;
    var implied=WorldMapDiscovery.Implied(Session?Session.Flags:null,primer).Concat(WorldMapDiscovery.ImpliedTerminals(Session?Session.UnlockedTerminals:null));

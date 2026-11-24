@@ -14,12 +14,9 @@ namespace AthenHill
  public sealed class WorldMapPanel
  {
   public const string StylePath="WorldMap/WorldMap";
-  // DESIGN.md palette: cyan focus/lattice, bronze structure, warm white text, amber Berms sites, red vitality.
-  static readonly Color Cyan=new Color32(0x58,0xd5,0xd7,255),Bronze=new Color32(0xa4,0x8a,0x62,255),Ivory=new Color32(0xee,0xe9,0xdc,255),
-   Amber=new Color32(0xd3,0x9a,0x4a,255),Way=new Color32(0x5f,0xc7,0xc9,255),Red=new Color32(0xc6,0x5c,0x4f,255),Ink=new Color32(0x0a,0x0e,0x0d,255),
-   Sheet=new Color32(0x10,0x17,0x17,255),Floor=new Color32(0x1c,0x23,0x20,255),Contour=new Color32(0x3b,0x47,0x40,255),Ridge=new Color32(0x58,0x55,0x46,255),
-   Road=new Color32(0x2a,0x2e,0x27,255),CityFloor=new Color32(0x1a,0x24,0x23,255),Block=new Color32(0x2c,0x36,0x33,255),BlockEdge=new Color32(0x65,0x70,0x6a,255);
-  readonly VisualElement root,modal,modalScroll,panel,viewport,surveyLayer,ink,marks,labels,placesList;
+  readonly WorldMapRenderer renderer;
+  MinimapView minimap;
+  readonly VisualElement root,modal,modalScroll,panel,viewport,labels,placesList;
   readonly Label scaleText,whereText,trackedTitle,trackedText,respawnText,sourceText;
   readonly VisualElement scaleBar;
   readonly Button trackedButton;
@@ -28,13 +25,13 @@ namespace AthenHill
   readonly Dictionary<string,Label> placeLabels=new Dictionary<string,Label>();
   /// The place last chosen in the PLACES list: its label wins a declutter clash (native QA, 19 Nov 2026).
   string selectedPlace;
-  readonly List<VisualElement> surveyImages=new List<VisualElement>();
   readonly Label wardLabel,bermsLabel;
-  MapView view;bool viewSet,shown,dragging,surveyBuilt,surveyShown;int dragPointer=-1;Vector2 dragLast;
+  MapView view;bool viewSet,shown,dragging;int dragPointer=-1;Vector2 dragLast;
   float sideRefresh;string listSignature;
   public bool Shown=>shown;
+  public bool MinimapShown=>minimap?.Shown==true;
   public MapView View=>view;
-  public bool SurveyShown=>surveyShown;
+  public bool SurveyShown=>renderer.SurveyShown;
   public VisualElement Viewport=>viewport;
 
   public WorldMapPanel(VisualElement root,GameSession session)
@@ -51,8 +48,8 @@ namespace AthenHill
    // the shared window layout drags the whole modal from any non-control element; the sheet pans instead
    viewport.AddToClassList(HudWindowLayout.NoDragClass);
    panel.Add(viewport);
-   surveyLayer=Layer("map-survey");ink=Layer("map-ink");marks=Layer("map-marks");labels=Layer("map-labels");
-   ink.generateVisualContent+=DrawBase;marks.generateVisualContent+=DrawMarks;
+   renderer=new WorldMapRenderer(viewport,session);
+   labels=Layer("map-labels");
    wardLabel=RegionLabel("WARD");bermsLabel=RegionLabel("OUTER BERMS");
    var scale=new VisualElement{name="map-scale",pickingMode=PickingMode.Ignore};scale.AddToClassList("map-scale");viewport.Add(scale);
    scaleBar=new VisualElement{pickingMode=PickingMode.Ignore};scaleBar.AddToClassList("map-scale-bar");scale.Add(scaleBar);
@@ -115,7 +112,8 @@ namespace AthenHill
   /// The window opened (CityHud): focus the sheet and centre it on the player.
   public void Opened()
   {
-   BuildSurvey();
+   renderer.BuildSurvey();
+   sourceText.text=renderer.SurveyShown?$"SURVEY · {renderer.SurveyDate}":"SCHEMATIC";
    listSignature=null;
    viewSet=false;Resized();
    viewport.schedule.Execute(()=>viewport.Focus());
@@ -141,9 +139,10 @@ namespace AthenHill
   {
    view=view.Clamp(SheetBounds);
    if(view.scale<=0)return;
-   PlaceSurvey();ink.MarkDirtyRepaint();marks.MarkDirtyRepaint();PlaceLabels();UpdateScale();
+   renderer.Apply(view,WorldMapRenderer.CameraHeading(session));
+   PlaceLabels();UpdateScale();
   }
-  Vector2 PlayerXZ(){var p=session&&session.player?session.player.transform.position:Vector3.zero;return new Vector2(p.x,p.z);}
+  Vector2 PlayerXZ()=>WorldMapRenderer.PlayerXZ(session);
   public void CentreOn(Vector2 world){view.centre=world;ApplyView();}
   public void CentreOnPlayer()=>CentreOn(PlayerXZ());
   public void CentreOnTracked(){var m=map?map.Tracked(out _):MapMarker.None;if(m.shown)CentreOn(m.position);}
@@ -195,208 +194,19 @@ namespace AthenHill
     if(k.tKey.wasPressedThisFrame)CentreOnTracked();
     if(k.fKey.wasPressedThisFrame)ShowAll();
    }
-   marks.MarkDirtyRepaint();
+   renderer.RefreshMarks(WorldMapRenderer.CameraHeading(session));
    sideRefresh-=dt;if(sideRefresh<=0)UpdateSide(false);
   }
 
-  // ------------------------------------------------------------------ survey pictures
-  void BuildSurvey()
+  public void AttachMinimap(HudWindowLayout layout)
   {
-   if(surveyBuilt)return;surveyBuilt=true;
-   var survey=map?map.Survey:null;
-   sourceText.text="SCHEMATIC";
-   if(survey==null||survey.layers==null)return;
-   foreach(var l in survey.layers.Where(survey.Usable).OrderBy(l=>l.order))
-   {
-    var img=new VisualElement{name="map-survey-"+l.id,pickingMode=PickingMode.Ignore,userData=l};img.AddToClassList("map-survey-layer");
-    img.style.backgroundImage=new StyleBackground(l.texture);
-    surveyLayer.Add(img);surveyImages.Add(img);
-   }
-   surveyShown=surveyImages.Count>0;
-   sourceText.text=surveyShown?$"SURVEY · {survey.renderedUtc?.Split('T')[0]}":"SCHEMATIC";
+   if(minimap==null&&map)minimap=new MinimapView(root,session,layout,map.Sensors);
   }
-  void PlaceSurvey()
-  {
-   foreach(var img in surveyImages)
-   {
-    var r=view.WorldRectToPanel(((WorldMapSurvey.Layer)img.userData).worldRect);
-    img.style.left=r.x;img.style.top=r.y;img.style.width=r.width;img.style.height=r.height;
-   }
-  }
+  public void TickMinimap(float dt)=>minimap?.Tick(dt);
+  public void DisposeMinimap(){minimap?.Dispose();minimap=null;}
 
-  // ------------------------------------------------------------------ drawing
   Vector2 P(Vector2 world)=>view.WorldToPanel(world);
-  /// The schematic base (only when there is no survey picture), the Warden trails and the walls' gates.
-  void DrawBase(MeshGenerationContext ctx)
-  {
-   if(view.scale<=0)return;
-   var g=ctx.painter2D;var size=view.size;
-   // over a survey picture only the trails are drawn (the picture sits under this layer)
-   if(!surveyShown){g.fillColor=Sheet;Box(g,new Rect(0,0,size.x,size.y));g.Fill();DrawSchematic(g);}
-   // Warden trails (their cairns are in the Berms either way)
-   g.strokeColor=new Color(Bronze.r,Bronze.g,Bronze.b,.75f);g.lineWidth=2;
-   foreach(var t in WorldMapSchematic.Trails)for(int i=1;i<t.Length;i++)Dashed(g,P(t[i-1]),P(t[i]),7,6);
-  }
-  void DrawSchematic(Painter2D g)
-  {
-   float s=view.scale;
-   // the bowl floor, with contour-like rings drawn inward from the mountain foot
-   var bowl=WorldMapSchematic.Bowl;var centre=Centroid(bowl);
-   g.fillColor=Floor;Poly(g,bowl,1,centre);g.Fill();
-   g.strokeColor=Contour;g.lineWidth=1.2f;
-   foreach(float k in new[]{.86f,.72f,.58f,.44f}){Poly(g,bowl,k,centre);g.Stroke();}
-   // the mountain foot: a ridge line and hatching outward (downhill from the crest toward the floor reads inward)
-   g.strokeColor=Ridge;g.lineWidth=2;Poly(g,bowl,1,centre);g.Stroke();
-   g.lineWidth=1.2f;
-   for(int i=0;i<bowl.Length;i++)
-   {
-    var a=bowl[i];var b=bowl[(i+1)%bowl.Length];float len=(b-a).magnitude;if(len<1)continue;
-    var dir=(b-a)/len;var outward=new Vector2(dir.y,-dir.x);
-    if(Vector2.Dot(outward,(a+b)*.5f-centre)<0)outward=-outward;
-    for(float d=4;d<len;d+=9){var at=a+dir*d;g.BeginPath();g.MoveTo(P(at));g.LineTo(P(at+outward*(d%18<9?14:8)));g.Stroke();}
-   }
-   // the old Berms ground (the repainted road, the post and the range stand on it)
-   g.fillColor=Road;Box(g,PanelRect(WorldMapSchematic.OldBerms));g.Fill();
-   // the city: paving, the hill, buildings, the Tube conduit, walls and gates
-   g.fillColor=CityFloor;Box(g,PanelRect(WorldMapMath.CityBounds));g.Fill();
-   g.fillColor=new Color32(0x26,0x30,0x2b,255);g.strokeColor=Bronze;g.lineWidth=Mathf.Clamp(.4f*s,1,3);
-   g.BeginPath();g.Arc(P(WorldMapSchematic.HillCentre),WorldMapSchematic.HillRadius*s,Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Fill();g.Stroke();
-   foreach(var b in WorldMapSchematic.Blocks)
-   {
-    var r=PanelRect(b.rect);
-    g.fillColor=b.ruin?new Color(Block.r,Block.g,Block.b,.45f):Block;Box(g,r);g.Fill();
-    g.strokeColor=BlockEdge;g.lineWidth=1;
-    if(b.ruin){var c=new[]{new Vector2(r.xMin,r.yMin),new Vector2(r.xMax,r.yMin),new Vector2(r.xMax,r.yMax),new Vector2(r.xMin,r.yMax)};for(int i=0;i<4;i++)Dashed(g,c[i],c[(i+1)%4],4,3);}
-    else{Box(g,r);g.Stroke();}
-   }
-   g.strokeColor=new Color(Cyan.r,Cyan.g,Cyan.b,.45f);g.lineWidth=Mathf.Clamp(.8f*s,1,4);
-   foreach(var c in WorldMapSchematic.Conduit)Dashed(g,P(c.a),P(c.b),6,4);
-   g.strokeColor=Bronze;g.lineWidth=Mathf.Clamp(1.4f*s,2,9);g.lineCap=LineCap.Butt;
-   foreach(var w in WorldMapSchematic.Walls){g.BeginPath();g.MoveTo(P(w.a));g.LineTo(P(w.b));g.Stroke();}
-   g.strokeColor=Ivory;g.lineWidth=Mathf.Clamp(.5f*s,1.5f,4);
-   foreach(var w in WorldMapSchematic.Gates)Dashed(g,P(w.a),P(w.b),3,3);
-  }
-  /// Markers: places, the respawn ring, the tracked target, the last knock-down and the player arrow (every frame).
-  void DrawMarks(MeshGenerationContext ctx)
-  {
-   if(view.scale<=0||!map)return;
-   var g=ctx.painter2D;bool city=view.scale>=WorldMapMath.CityLabelScale;
-   var respawn=map.RespawnStation;
-   foreach(var p in map.Places)
-   {
-    if(!map.Shown(p))continue;
-    var at=P(p.Position);if(!Inside(at,20))continue;
-    switch(p.kind)
-    {
-     case MapPlaceKind.Site:Diamond(g,at,7,map.Cleared(p)?new Color(Amber.r,Amber.g,Amber.b,.45f):Amber);break;
-     case MapPlaceKind.Waystation:Diamond(g,at,8,Way);break;
-     case MapPlaceKind.Gate:Diamond(g,at,6,Ivory);break;
-     case MapPlaceKind.BermsPlace:Diamond(g,at,5,Bronze);break;
-     case MapPlaceKind.Home:Bed(g,at,Ivory);break;
-     default:if(city)Diamond(g,at,p.kind==MapPlaceKind.Landmark?6:4,p.kind==MapPlaceKind.Landmark?Ivory:Bronze);break;
-    }
-   }
-   // the respawn: the nearest found waystation, else the gate post
-   Vector3? wake=respawn?(Vector3?)respawn.transform.position:map.GatePost;
-   if(wake.HasValue){var at=P(new Vector2(wake.Value.x,wake.Value.z));if(Inside(at,30))Ring(g,at,14,Way,2);}
-   if(map.LastDowned.HasValue){var at=P(map.LastDowned.Value);if(Inside(at,10))Cross(g,at,7,Red);}
-   var tracked=map.Tracked(out _);
-   if(tracked.shown)
-   {
-    var at=P(tracked.position);
-    if(Inside(at,-6))
-    {
-     if(tracked.area){g.fillColor=new Color(Cyan.r,Cyan.g,Cyan.b,.12f);g.BeginPath();g.Arc(at,Mathf.Max(16,tracked.radius*view.scale),Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Fill();g.strokeColor=Cyan;g.lineWidth=2;Circle(g,at,Mathf.Max(16,tracked.radius*view.scale),true);}
-     else{Ring(g,at,12,Cyan,2);Diamond(g,at,6,Cyan);}
-    }
-    else EdgeArrow(g,at,Cyan);
-   }
-   // the player: an arrow along the camera heading (the compass uses the same heading)
-   var me=P(PlayerXZ());
-   if(Inside(me,-4))
-   {
-    var fwd=WorldMapMath.HeadingToPanel(CameraHeading());var right=new Vector2(-fwd.y,fwd.x);
-    g.fillColor=Ivory;g.strokeColor=Ink;g.lineWidth=2;g.lineJoin=LineJoin.Miter;
-    g.BeginPath();g.MoveTo(me+fwd*13);g.LineTo(me-fwd*8+right*8);g.LineTo(me-fwd*4);g.LineTo(me-fwd*8-right*8);g.ClosePath();g.Fill();g.Stroke();
-   }
-   else EdgeArrow(g,me,Ivory);
-  }
-  float CameraHeading()
-  {
-   if(session&&session.follow)return session.follow.transform.eulerAngles.y;
-   return session&&session.player&&session.player.visual?session.player.visual.eulerAngles.y:0;
-  }
   bool Inside(Vector2 p,float margin)=>p.x>=-margin&&p.y>=-margin&&p.x<=view.size.x+margin&&p.y<=view.size.y+margin;
-  Rect PanelRect(Rect world)=>view.WorldRectToPanel(world);
-  static Vector2 Centroid(Vector2[] poly){var c=Vector2.zero;foreach(var p in poly)c+=p;return c/poly.Length;}
-  void Poly(Painter2D g,Vector2[] poly,float k,Vector2 centre)
-  {
-   g.BeginPath();
-   for(int i=0;i<poly.Length;i++){var p=P(centre+(poly[i]-centre)*k);if(i==0)g.MoveTo(p);else g.LineTo(p);}
-   g.ClosePath();
-  }
-  static void Box(Painter2D g,Rect r){g.BeginPath();g.MoveTo(new Vector2(r.xMin,r.yMin));g.LineTo(new Vector2(r.xMax,r.yMin));g.LineTo(new Vector2(r.xMax,r.yMax));g.LineTo(new Vector2(r.xMin,r.yMax));g.ClosePath();}
-  /// Dashes drawn as separate segments (no dash state is left on the painter).
-  static void Dashed(Painter2D g,Vector2 a,Vector2 b,float dash,float gap)
-  {
-   float len=(b-a).magnitude;if(len<.5f)return;var dir=(b-a)/len;
-   // at high zoom a trail runs thousands of pixels off the sheet: stretch the pattern rather than emit thousands of dashes
-   float period=dash+gap;if(len/period>300){float k=len/period/300;dash*=k;period*=k;}
-   g.BeginPath();
-   for(float d=0;d<len;d+=period){g.MoveTo(a+dir*d);g.LineTo(a+dir*Mathf.Min(len,d+dash));}
-   g.Stroke();
-  }
-  static void Diamond(Painter2D g,Vector2 at,float r,Color c)
-  {
-   g.fillColor=c;g.strokeColor=new Color(Ink.r,Ink.g,Ink.b,.8f);g.lineWidth=1.5f;g.lineJoin=LineJoin.Miter;
-   g.BeginPath();g.MoveTo(at+new Vector2(0,-r));g.LineTo(at+new Vector2(r,0));g.LineTo(at+new Vector2(0,r));g.LineTo(at+new Vector2(-r,0));g.ClosePath();g.Fill();g.Stroke();
-  }
-  static void Square(Painter2D g,Vector2 at,float r,Color c)
-  {
-   g.fillColor=c;g.strokeColor=Ink;g.lineWidth=1.5f;
-   Box(g,new Rect(at.x-r,at.y-r,r*2,r*2));g.Fill();g.Stroke();
-  }
-  /// The home mark (23 Nov 2026 playtest): a bed seen from above on a dark disc with a bronze rim, about 22 px across
-  /// at every zoom so it reads among the city's diamonds: frame, pillow at the head (north), folded blanket.
-  static void Bed(Painter2D g,Vector2 at,Color c)
-  {
-   g.fillColor=new Color(Ink.r,Ink.g,Ink.b,.85f);g.strokeColor=Bronze;g.lineWidth=2;
-   g.BeginPath();g.Arc(at,11,Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Fill();g.Stroke();
-   var frame=new Rect(at.x-4.5f,at.y-7,9,14);
-   g.fillColor=c;g.strokeColor=Ink;g.lineWidth=1.2f;g.lineJoin=LineJoin.Miter;Box(g,frame);g.Fill();g.Stroke();
-   g.fillColor=Bronze;Box(g,new Rect(at.x-3,at.y-5.6f,6,3));g.Fill();               // pillow
-   g.fillColor=new Color(Bronze.r,Bronze.g,Bronze.b,.7f);Box(g,new Rect(at.x-4.5f,at.y-.5f,9,6.5f));g.Fill();  // blanket
-   g.strokeColor=Ink;g.lineWidth=1;g.BeginPath();g.MoveTo(new Vector2(at.x-4.5f,at.y-.5f));g.LineTo(new Vector2(at.x+4.5f,at.y-.5f));g.Stroke();
-  }
-  static void Ring(Painter2D g,Vector2 at,float r,Color c,float width){g.strokeColor=c;g.lineWidth=width;Circle(g,at,r,false);}
-  static void Circle(Painter2D g,Vector2 at,float r,bool dashed)
-  {
-   if(!dashed){g.BeginPath();g.Arc(at,r,Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Stroke();return;}
-   int n=Mathf.Clamp(Mathf.RoundToInt(r/3),12,72);
-   g.BeginPath();
-   for(int i=0;i<n;i+=2)
-   {
-    float a0=i*Mathf.PI*2/n,a1=(i+1)*Mathf.PI*2/n;
-    g.MoveTo(at+new Vector2(Mathf.Cos(a0),Mathf.Sin(a0))*r);g.LineTo(at+new Vector2(Mathf.Cos(a1),Mathf.Sin(a1))*r);
-   }
-   g.Stroke();
-  }
-  static void Cross(Painter2D g,Vector2 at,float r,Color c)
-  {
-   g.strokeColor=c;g.lineWidth=3;g.lineCap=LineCap.Round;
-   g.BeginPath();g.MoveTo(at+new Vector2(-r,-r));g.LineTo(at+new Vector2(r,r));g.MoveTo(at+new Vector2(r,-r));g.LineTo(at+new Vector2(-r,r));g.Stroke();
-   g.lineCap=LineCap.Butt;
-  }
-  /// A small triangle on the sheet's edge pointing toward something off the sheet.
-  void EdgeArrow(Painter2D g,Vector2 target,Color c)
-  {
-   var mid=view.size*.5f;var d=target-mid;if(d.sqrMagnitude<1)return;
-   float insetX=Mathf.Max(4,mid.x-16),insetY=Mathf.Max(4,mid.y-16);
-   float t=Mathf.Min(Mathf.Abs(insetX/(Mathf.Abs(d.x)<.001f?.001f:d.x)),Mathf.Abs(insetY/(Mathf.Abs(d.y)<.001f?.001f:d.y)));
-   var at=mid+d*Mathf.Min(1,t);var f=d.normalized;var r=new Vector2(-f.y,f.x);
-   g.fillColor=c;g.strokeColor=Ink;g.lineWidth=1.5f;
-   g.BeginPath();g.MoveTo(at+f*9);g.LineTo(at-f*6+r*7);g.LineTo(at-f*6-r*7);g.ClosePath();g.Fill();g.Stroke();
-  }
 
   // ------------------------------------------------------------------ labels and scale
   void PlaceLabels()
@@ -470,7 +280,7 @@ namespace AthenHill
    // Native QA (19 Nov 2026): no offer to show a target the tracked mission does not have on the sheet.
    trackedButton.style.display=marker.shown?DisplayStyle.Flex:DisplayStyle.None;
    var station=map.RespawnStation;
-   respawnText.text=(station?$"The Wardens bring you back to the {(station.displayName??"waystation").ToLowerInvariant()} (cyan ring).":"The Wardens bring you back to the West Gate post (cyan ring).")+(map.LastDowned.HasValue?"\nThe red cross marks where you last went down.":"");
+   respawnText.text=(station?$"The Wardens bring you back to the {(station.displayName??"waystation").ToLowerInvariant()} (green ring).":"The Wardens bring you back to the West Gate post (green ring).")+(map.LastDowned.HasValue?"\nThe red cross marks where you last went down.":"");
    string sig=string.Join(";",map.Places.Where(map.Shown).Select(x=>x.id));
    if(rebuildList&&listSignature==null||sig!=listSignature)
    {

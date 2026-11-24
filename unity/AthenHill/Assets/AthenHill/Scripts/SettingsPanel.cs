@@ -76,6 +76,11 @@ namespace AthenHill
             conversationCamera = Toggle(controlsPage, "conversation-camera", "Conversation camera", value => { settings.Interface.conversationCamera = value; settings.SaveInterface(); });
             benchGuidance = Toggle(controlsPage, "bench-guidance", "Brann's guidance", value => BenchTutor.Enabled = value);
             Choice(controlsPage, "interface-mode", "Interface", new List<string> { "Full", "Adaptive" }, index => { settings.Interface.mode = index; settings.SaveInterface(); });
+            Choice(controlsPage, "interface-text-size", "Interface text", new List<string> { "Compact", "Larger" }, index => { settings.Interface.largeText = index == 1; settings.SaveInterface(); });
+            Heading(controlsPage, "Field survey");
+            Choice(controlsPage, "minimap-orientation", "Map orientation", new List<string> { "North-up", "Heading-up" }, index => { settings.Interface.minimapHeadingUp = index == 1; settings.SaveInterface(); });
+            Choice(controlsPage, "minimap-zoom", "Map zoom", new List<string> { "Close · 48 m", "Standard · 86 m", "Wide · 144 m" }, index => { settings.Interface.minimapZoom = index; settings.SaveInterface(); });
+            Note(controlsPage, "The field survey is available with online Cartography. Hold Left Alt to move it.");
             Note(controlsPage, "The conversation camera frames whoever you talk to over your shoulder and moves the conversation to the bottom of the screen. Adaptive fades the colonist panel, Field Notes, event log and key hints after a few quiet seconds; each returns when it changes, in combat, while a window is open and while Left Alt is held.");
             Heading(controlsPage, "Keys");
             Note(controlsPage, "WASD move · Shift run · Space jump · E interact · Tab field pack · J journal · 1 primary weapon · 2 sidearm · 3–0 hotbar items · Right mouse aim · Left mouse or F fire · G set your pack down or pick it up (outside the walls) · Wheel zoom · R return to East Gate · Esc pause");
@@ -180,6 +185,9 @@ namespace AthenHill
             captions.SetValueWithoutNotify(BarkDirector.CaptionsEnabled);
             benchGuidance.SetValueWithoutNotify(BenchTutor.Enabled);
             conversationCamera.SetValueWithoutNotify(settings.Interface.conversationCamera); ChoiceValue("interface-mode", (int)settings.Interface.Mode);
+            ChoiceValue("interface-text-size", settings.Interface.largeText ? 1 : 0);
+            ChoiceValue("minimap-orientation", settings.Interface.minimapHeadingUp ? 1 : 0);
+            ChoiceValue("minimap-zoom", settings.Interface.minimapZoom);
             resolutions = settings.Resolutions(); choices["resolution"].choices = resolutions.Select(r => r.x + " × " + r.y).ToList();
             ChoiceValue("resolution", resolutions.IndexOf(new Vector2Int(v.width, v.height)));
             ChoiceValue("window-mode", v.windowMode); ChoiceValue("graphics-preset", v.preset);
