@@ -39,7 +39,7 @@ CARRIED = {
     'cell_salvaged_capacitor': 1, 'rifle_precision_barrel': 1,
     'aug_cognition': 1, 'aug_sighting': 1, 'aug_reflex': 1,
     'armour_extra_plate': 1, 'armour_impact_liner': 1,
-    'armour_leg_motor': 1, 'armour_grip_damper': 1,
+    'armour_leg_motor': 1, 'armour_grip_damper': 1, 'scavenger_pistol_broken': 1,
 }
 EQUIPPED = {
     'primary': 'field_rifle', 'secondary': 'scrap_pistol',
@@ -74,7 +74,9 @@ def prepare_save(out, source):
     skills.update(rifle=20, pistol=20, engineering=20)
     character['skills'] = [{'id': key, 'count': value} for key, value in skills.items()]
     data.setdefault('crafting', {}).update(fitted=[], weapons=[{'weaponId': 'weapon_field_rifle', 'fitted': []}, {'weaponId': 'weapon_scrap_pistol', 'fitted': []}])
-    data['orders'] = {'index': -1, 'testFired': []}
+    # The seed already completed Berms and started Steady Hands. Record its
+    # issued broken pistol instead of starting and granting the order after load.
+    data['orders'] = {'id': 'order_steady_hands', 'index': 0, 'testFired': [], 'completed': []}
     data['city'] = {'visitedHill': False, 'boughtFlask': False, 'soldScrap': False, 'linked': False, 'spoken': [], 'selectedDestination': '', 'flags': []}
     (folder / 'ward-save.json').write_text(json.dumps(data, indent=2))
     # Retain the exact starting fixture after the player starts autosaving.
@@ -287,7 +289,9 @@ def main():
     exe = args.exe.resolve()
     if not exe.is_file():
         raise FileNotFoundError(f'Development player not found: {exe}')
-    report = {'complete': False, 'seed': str(args.save.resolve()), 'checks': [], 'captures': [], 'errors': []}
+    runtime = exe.parent / 'AthenHill_Data' / 'Managed' / 'AthenHill.Runtime.dll'
+    report = {'complete': False, 'seed': str(args.save.resolve()), 'checks': [], 'captures': [], 'errors': [],
+              'exe': str(exe), 'runtimeSha256': hashlib.sha256(runtime.read_bytes()).hexdigest() if runtime.is_file() else None}
     unit = 'ashfall-inventory-qa-' + uuid.uuid4().hex[:10]
     launched = False
 
