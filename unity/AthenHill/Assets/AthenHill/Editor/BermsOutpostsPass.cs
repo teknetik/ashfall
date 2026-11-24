@@ -74,7 +74,7 @@ namespace AthenHill.Editor
             ("DuneSurveyCrawler", "North dunes survey wreck", -479f, 142f, 128f),
             ("DuneFieldCamera", "North dunes field camera", -474.6f, 144.85f, 158f),
             ("PlateChangingChest", "North dunes changing chest", -477.55f, 147.15f, 145f),
-            ("SurveyPrintLine", "North dunes contact prints", -475.3f, 148.55f, 148f),
+            ("SurveyPrintLine", "North dunes contact prints", -475.3f, 148.55f, 338f),
             ("DryPlateCarrier", "North dunes plate carrier", -473.4f, 146.2f, 127f),
             ("SplitTubeCollar", "Ruptured Tube coupling", -432f, -109f, 47f),
             ("GoodsCapsule", "Goods carrier spill", -438f, -105f, 72f),
@@ -310,7 +310,7 @@ namespace AthenHill.Editor
             CameraAt("windpump", -301.4f, 115.8f, "Derrick windpump", 3.75f);
             CameraAt("wash", -240.9f, 26.8f, "North wash snag", 1.36f);
 
-            CameraAt("survey_plates", -470.6f, 141.3f, "North dunes contact prints", 1.47f);
+            CameraAt("survey_plates", -477.27f, 154.82f, "North dunes contact prints", 1.32f);
             CameraAt("survey_wreck", -472.7f, 136.6f, "North dunes survey wreck", 1.13f);
             CameraAt("tube_receiving", -435.2f, -105.85f, "Tube receiving shed", 1.53f);
             CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
