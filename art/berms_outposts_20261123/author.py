@@ -590,9 +590,12 @@ def export(kit, destination, *, origin=(0,0,0), mesh_names=None):
         obj=copies[0]
         obj.name=suffix
         obj.data.name=mesh_names[suffix] if mesh_names else suffix
+        ratio=kit.get("collision_ratio",1.0) if suffix=="Solid" else 1.0
         if suffix=="Far":
-            mod=obj.modifiers.new("Distance simplification","DECIMATE")
-            mod.ratio=.78 if kit.name == "TrailStandard" else .30
+            ratio=.78 if kit.name == "TrailStandard" else .30
+        if ratio < 1.0:
+            mod=obj.modifiers.new("Mesh simplification","DECIMATE")
+            mod.ratio=ratio
             bpy.ops.object.modifier_apply(modifier=mod.name)
             obj.data.validate(clean_customdata=False)
         exports.append(obj)

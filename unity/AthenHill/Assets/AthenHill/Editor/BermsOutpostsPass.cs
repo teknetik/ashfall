@@ -89,6 +89,10 @@ namespace AthenHill.Editor
             ("TransferHopper", "North wash transfer hopper", -251.6f, 159.15f, 21f),
             ("RelayOilCooler", "Knoll oil cooler", -334f, 25f, -34f),
             ("WindWindow", "South ridge wind window", -346f, -195f, 23f),
+            ("CarbonFrondLedge", "South ridge frond bed", -346.95f, -204.15f, 340f),
+            ("SplitFanLeaf", "South ridge split fan", -351.9f, -208.1f, 323f),
+            ("AncientRippleSteps", "South ridge ripple casts", -341.78f, -201.91f, 355f),
+            ("BurrowCast", "South ridge burrow traces", -342.75f, -207.9f, 316f),
             ("FansCampGalley", "Fans camp galley", -480f, -120.7f, 169f),
             ("EnamelRack", "Fans camp drying rack", -477.5f, -124.2f, -55f),
             ("SurveyOffice", "Waystation chart room", -257f, 66f, 210f),
@@ -318,6 +322,7 @@ namespace AthenHill.Editor
             CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
+            CameraAt("ridge_shore", -345.25f, -197.35f, "South ridge frond bed", .63f);
             CameraAt("ridge_window", -339.5f, -182.4f, "South ridge wind window", 2.38f);
             CameraAt("camp_galley", -478.9f, -128.6f, "Fans camp galley", 1.44f);
             CameraAt("survey_office", -263.6f, 59.6f, "Waystation chart room", 1.94f);
@@ -340,7 +345,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 32)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 33)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)

@@ -19,7 +19,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Mesa roost | Damaged folding solar collector and an accessible survey terrace with a long ramp, a compass rose and folding sights |
 | Reaper den | Conveyor with a parted return belt and transfer hopper with spilled aggregate |
 | Relay knoll | Oil-filled transformer with pressed cooling fins and ceramic bushings |
-| South ridge | Eroded sandstone window with an open passage through the rock |
+| South ridge | Eroded sandstone arch with a former shoreline beyond it. Follow the ripple casts to a carbon frond, a fan imprint divided by a rock fracture and a branching burrow cast |
 | Northgate yard | Tipped ore wagon on rails, buffer stop and a partly buried continuation of the spur |
 | Wash scrapyard | Rotary screen with an open drum and drive, concentrate caught in a riffled launder |
 | Fans camp | Galley made from a cut-open pressure vessel, enamelware and a draining rack |
@@ -40,6 +40,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
+| [SouthRidgeShore.blend](SouthRidgeShore.blend) | 4 | Frond ledge, split fan leaf, ripple steps and burrow trace |
 | [TubeReceiving.blend](TubeReceiving.blend) | 4 | Walk-in receiving shed, unloading rollers, freight barrow and aquifer filter crate |
 | [DunePhotography.blend](DunePhotography.blend) | 4 | Field camera, changing chest, contact prints and dry-plate carrier |
 | [PostReturns.blend](PostReturns.blend) | 3 | Parcel returns counter, stapled blue cup in an open carton, folding courier pannier stand |
@@ -72,6 +73,8 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/p
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/survey_prints.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/dune_photography.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/tube_receiving.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/shore_impressions.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/south_ridge_shore.py"
 python3 unity/tools/compile_check.py
 ```
 
@@ -80,6 +83,8 @@ The GLB exports have a near model, a simplified distance model and a separate co
 Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The chart-room reading light and the inspection lamp under the West Fans roof work throughout the day. The West Fans lamp clamps to the first crossbeam and illuminates the hull on its cradles. At the Post relay, the hooded counter lamp lights the signed parcel slip throughout the day. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
+
+The South Ridge shale has one four-panel colour and normal atlas. The split fan uses continuous UVs across the joint. Each collection stores its collision simplification ratio. The shallow relief on the ripple steps also exists in the mesh.
 
 The dune survey prints use photographs of the installed landmarks from the West Fans native review. The print texture ships with the art. To rebake it, place the three corresponding 13:00 captures under the review directory referenced by `survey_prints.py`.
 

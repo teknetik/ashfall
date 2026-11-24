@@ -1,8 +1,8 @@
 """Walk from the North dunes landmark to the field photographer's camp."""
 import asyncio
 
-from desktop_input import focus, key
-from visit_views import inspect
+from desktop_input import focus
+from visit_views import inspect, photograph
 
 
 async def visit(run, command, walk_to, results):
@@ -18,26 +18,6 @@ async def visit(run, command, walk_to, results):
     await command("view", camera="follow")
     await command("cameraBoom", boom=0)
     display = focus()
-
-    async def photograph(name):
-        await command("photoMode", open=True)
-        try:
-            await asyncio.sleep(.25)
-            key(display, "h", True)
-            try:
-                await asyncio.sleep(.12)
-            finally:
-                key(display, "h", False)
-            for _ in range(18):
-                await asyncio.sleep(.1)
-                photo = run.read("snapshot.json")["showcase"]["photo"]
-                if photo["active"] and not photo["hudVisible"] and not photo["panelShown"]:
-                    break
-            else:
-                raise RuntimeError("The photo controls remained visible")
-            await run.capture(name+"-photo")
-        finally:
-            await command("photoMode", open=False)
 
     steps = [
         ("dune approach", -460, 133.0), ("wreck approach", -470, 138.6),
@@ -65,7 +45,7 @@ async def visit(run, command, walk_to, results):
             tx, tz, height = targets[name]
             await inspect(run, command, name.replace(" ","-"), (tx, pos[1]+height, tz))
             if name in ("camp view", "prints", "changing chest", "camera"):
-                await photograph(name.replace(" ","-"))
+                await photograph(run, command, display, name.replace(" ","-"))
             if name=="prints":
                 await command("timeSet", hour=20.5)
                 await inspect(run, command, "prints-dusk", (tx, pos[1]+height, tz))
