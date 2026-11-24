@@ -349,12 +349,22 @@ def progression():
           combat["health"] > vitality + 20 and combat["Nano"] < charge, combat)
     qa.tap("5")
     check("the immediate retry is refused on cooldown", "Cooling down" in qa.snap()["session"]["notice"])
+    scan_loaded = False
     if device():
-        hardware_capacity()
-        charge = qa.snap()["combat"]["Nano"]
-        qa.tap("7")
-        check("Scan without a machine consumes no charge",
-              "No active machine" in qa.snap()["session"]["notice"] and qa.snap()["combat"]["Nano"] >= charge)
+        try:
+            hardware_capacity()
+            scan_loaded = True
+            charge = qa.snap()["combat"]["Nano"]
+            qa.tap("7")
+            check("Scan without a machine consumes no charge",
+                  "No active machine" in qa.snap()["session"]["notice"] and qa.snap()["combat"]["Nano"] >= charge)
+        except (AssertionError, TimeoutError):
+            check("hardware and program capacity journey", False, traceback.format_exc(), fatal=False)
+            for _ in range(3):
+                if state() == "Play":
+                    break
+                qa.tap("Escape")
+            wait_state("Play")
 
     qa.cmd("cameraBoom", boom=0)
     qa.wait(lambda: qa.snap()["camera"]["firstPerson"], 4, what="first person")
@@ -381,7 +391,7 @@ def progression():
         qa.wait(lambda: qa.snap()["combat"][visible_key], 4, what=label + " resumes")
         qa.tap(slot, settle=.5)
 
-    if device():
+    if scan_loaded:
         qa.goto("ironclad_camp")
         qa.view("follow")
         qa.wait(lambda: any(enemy.get("alive") and qa.dist_xz(qa.pos(), enemy["position"]) < 28
@@ -391,7 +401,7 @@ def progression():
         check("Field Scan records a nearby machine profile", "Machine profiles recorded" in qa.snap()["session"]["notice"])
 
     persisted = save_data(folder)
-    if device():
+    if scan_loaded:
         check("machine scans persist with device software", any(record.startswith("scan:") for record in persisted["lattice"]["scannedIds"]))
     check("save retains typed program binding and active Cartography",
           any(row.get("slot") == 5 and row.get("programId") == "nano_repair" for row in persisted["hotbar"])
