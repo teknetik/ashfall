@@ -10,7 +10,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import author as kit
-from author import bar, box, part, path, pipe, lathe, steel, rust, stone, teal, ivory, TAU
+from author import bar, box, part, path, pipe, steel, rust, teal, TAU
 from exploration import wood, madder
 
 crust = "BO_MineralCrust"
