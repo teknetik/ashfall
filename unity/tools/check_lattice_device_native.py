@@ -52,12 +52,20 @@ def click(name, scroll=None):
         x, y, width, height = element["bounds"]
         centre_x, centre_y = x + width * .5, y + height * .5
         sx, sy = layout["width"] / 1920, layout["height"] / 1080
-        viewport = qa.el(layout, scroll) if scroll else None
-        if viewport:
+        ancestors = (scroll, "character-scroll", "modal-scroll") if scroll else ()
+        scrolled = False
+        for ancestor in ancestors:
+            viewport = qa.el(layout, ancestor)
+            if viewport is None:
+                continue
             vx, vy, vw, vh = viewport["bounds"]
             if not vy + 4 <= centre_y <= vy + vh - 4:
-                qa.click_at((vx + vw * .5) * sx, (vy + vh * .5) * sy, 4 if centre_y < vy else 5)
-                continue
+                mouse_x = vx + 9 if ancestor != scroll else vx + vw * .5
+                qa.click_at(mouse_x * sx, (vy + vh * .5) * sy, 4 if centre_y < vy else 5)
+                scrolled = True
+                break
+        if scrolled:
+            continue
         qa.click_at(centre_x * sx, centre_y * sy)
         return
     raise AssertionError(f"Could not scroll {name} into view")
@@ -209,8 +217,10 @@ def wrist_check(name, first_person):
     check(name + " enters right camera ownership", data["active"] and data["firstPerson"] == first_person, data)
     fast_capture(name)
     if first_person:
-        x, y, depth = data["viewport"]
-        check(name + " sits below and left of centre", data["overlay"] and data["checkMounted"] and 0 < x < .5 and 0 < y < .65 and depth > 0, data, fatal=False)
+        phosphor = lower_left_phosphor(qa.RUN / (name + ".png"))
+        check(name + " displays the processor face at lower left",
+              data["overlay"] and data["checkMounted"] and phosphor >= 100,
+              {"phosphorPixels": phosphor, "wrist": data}, fatal=False)
     close_device()
     qa.wait(lambda: not wrist().get("active"), 2, step=.05, what="wrist check hands back")
     qa.cmd("profileStop", settle=0)
@@ -218,6 +228,21 @@ def wrist_check(name, first_person):
     (OUT / (name + "-frames.json")).write_text(json.dumps(frames, indent=1))
     REPORT.setdefault("wristProfiles", {})[name] = summarize_frames(
         [frame for frame in frames if frame["state"] == "Lattice"])
+
+
+def lower_left_phosphor(path):
+    from PIL import Image
+    for _ in range(30):
+        try:
+            with Image.open(path) as raw:
+                width, height = raw.size
+                strip = raw.convert("RGB").crop(
+                    (int(width * .1), int(height * .59), int(width * .245), int(height * .9)))
+                return sum(g >= 65 and g-r >= 24 and g-b >= 8
+                           for r, g, b in strip.get_flattened_data())
+        except (FileNotFoundError, OSError):
+            time.sleep(.03)
+    raise TimeoutError(f"No completed wrist capture at {path}")
 
 
 def profile(label):
@@ -341,12 +366,22 @@ def progression():
           combat["health"] > vitality + 20 and combat["Nano"] < charge, combat)
     qa.tap("5")
     check("the immediate retry is refused on cooldown", "Cooling down" in qa.snap()["session"]["notice"])
+    scan_loaded = False
     if device():
-        hardware_capacity()
-        charge = qa.snap()["combat"]["Nano"]
-        qa.tap("7")
-        check("Scan without a machine consumes no charge",
-              "No active machine" in qa.snap()["session"]["notice"] and qa.snap()["combat"]["Nano"] >= charge)
+        try:
+            hardware_capacity()
+            scan_loaded = True
+            charge = qa.snap()["combat"]["Nano"]
+            qa.tap("7")
+            check("Scan without a machine consumes no charge",
+                  "No active machine" in qa.snap()["session"]["notice"] and qa.snap()["combat"]["Nano"] >= charge)
+        except (AssertionError, TimeoutError):
+            check("hardware and program capacity journey", False, traceback.format_exc(), fatal=False)
+            for _ in range(3):
+                if state() == "Play":
+                    break
+                qa.tap("Escape")
+            wait_state("Play")
 
     qa.cmd("cameraBoom", boom=0)
     qa.wait(lambda: qa.snap()["camera"]["firstPerson"], 4, what="first person")
@@ -361,8 +396,8 @@ def progression():
     qa.view("follow")
     qa.cmd("cameraBoom", boom=0)
     qa.tap("g", settle=.25)
-    check("Pack sets down without affecting the installed wrist processor",
-          "Pack set down" in qa.snap()["session"]["notice"] and (not wrist() or wrist()["bodyMounted"]))
+    qa.wait(lambda: "Pick up your pack" in qa.snap()["interaction"]["prompt"], 3, what="set-down pack prompt")
+    check("Pack sets down without affecting the installed wrist processor", wrist()["bodyMounted"], wrist())
     qa.tap("g", settle=.25)
     for label, slot, visible_key in (("pistol", "2", "viewModelVisible"), ("rifle", "1", "rifleViewModelVisible")):
         qa.tap(slot, settle=.5)
@@ -373,7 +408,7 @@ def progression():
         qa.wait(lambda: qa.snap()["combat"][visible_key], 4, what=label + " resumes")
         qa.tap(slot, settle=.5)
 
-    if device():
+    if scan_loaded:
         qa.goto("ironclad_camp")
         qa.view("follow")
         qa.wait(lambda: any(enemy.get("alive") and qa.dist_xz(qa.pos(), enemy["position"]) < 28
@@ -383,7 +418,7 @@ def progression():
         check("Field Scan records a nearby machine profile", "Machine profiles recorded" in qa.snap()["session"]["notice"])
 
     persisted = save_data(folder)
-    if device():
+    if scan_loaded:
         check("machine scans persist with device software", any(record.startswith("scan:") for record in persisted["lattice"]["scannedIds"]))
     check("save retains typed program binding and active Cartography",
           any(row.get("slot") == 5 and row.get("programId") == "nano_repair" for row in persisted["hotbar"])
