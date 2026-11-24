@@ -52,12 +52,20 @@ def click(name, scroll=None):
         x, y, width, height = element["bounds"]
         centre_x, centre_y = x + width * .5, y + height * .5
         sx, sy = layout["width"] / 1920, layout["height"] / 1080
-        viewport = qa.el(layout, scroll) if scroll else None
-        if viewport:
+        ancestors = ("modal-scroll", "character-scroll", scroll) if scroll else ()
+        scrolled = False
+        for ancestor in ancestors:
+            viewport = qa.el(layout, ancestor)
+            if viewport is None:
+                continue
             vx, vy, vw, vh = viewport["bounds"]
             if not vy + 4 <= centre_y <= vy + vh - 4:
-                qa.click_at((vx + vw * .5) * sx, (vy + vh * .5) * sy, 4 if centre_y < vy else 5)
-                continue
+                mouse_x = vx + 9 if ancestor != scroll else vx + vw * .5
+                qa.click_at(mouse_x * sx, (vy + vh * .5) * sy, 4 if centre_y < vy else 5)
+                scrolled = True
+                break
+        if scrolled:
+            continue
         qa.click_at(centre_x * sx, centre_y * sy)
         return
     raise AssertionError(f"Could not scroll {name} into view")
