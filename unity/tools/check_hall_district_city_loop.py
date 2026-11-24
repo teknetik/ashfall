@@ -18,6 +18,7 @@ from pathlib import Path
 from native_client import Client, select_merchant_item
 from desktop_input import focus, focus_window, key
 from Xlib import X
+from Xlib.ext import xtest
 
 OUT = Path(os.environ['ATHEN_NATIVE_DIR'])
 
@@ -95,19 +96,26 @@ async def main():
 
     focus_trace = []
 
-    async def focus_and_press(name):
+    async def focus_control(name):
         for attempt in range(40):
             current = await c.snapshot()
             focused = current['session']['focused']
             focus_trace.append(dict(target=name, attempt=attempt, frame=current['frame'], focused=focused))
             (OUT / 'city-loop-focus.json').write_text(json.dumps(focus_trace, indent=1))
             if focused == name:
-                await tap('Return')
                 return
             await tap('Tab', settle=.2)
         raise RuntimeError('could not keyboard-focus %s; observed %s' % (name, [x['focused'] for x in focus_trace[-40:]]))
 
-    async def capture(name):
+    async def focus_and_press(name):
+        await focus_control(name)
+        await tap('Return')
+
+    async def capture(name, layout=False):
+        if layout:
+            await c.command({'action': 'uiSnapshot'})
+            await asyncio.sleep(.15)
+            (OUT / (name + '-layout.json')).write_bytes((OUT / 'ui-layout.json').read_bytes())
         await c.command({'action': 'capture', 'name': name}); await asyncio.sleep(1.0)
 
     async def talk(npc, who):
@@ -151,7 +159,7 @@ async def main():
     stop, s = await talk('npc_mira', 'Mira')
     assert s['session']['state'] == 'Shop', 'Mira choice0 should open the shop: %s' % s['session']['state']
     before = dict(credits=s['session']['credits'], q=dict(s['session']['quantities']))
-    await capture('shop_open')
+    await capture('shop_open', layout=True)
     await focus_and_press('merchant-tab-buy')
     await focus_and_press('merchant-filter-supplies')
     await select_merchant_item(c, 'water_flask', tap)
@@ -169,13 +177,68 @@ async def main():
     assert after_sell['credits'] == after_buy['credits'] + 1, (after_buy, after_sell)
     assert after_sell['q'] == dict(after_buy['q'], scrap_coil=after_buy['q'].get('scrap_coil', 0) - 1), (after_buy, after_sell)
     assert s['session']['boughtFlask'] and s['session']['soldScrap'], s['session']
-    await capture('shop_after_trade')
+    await capture('shop_after_trade', layout=True)
     stop.update(before=before, afterBuy=after_buy, afterSell=after_sell, boughtFlask=s['session'].get('boughtFlask'), soldScrap=s['session'].get('soldScrap'))
     rec['stops']['mira'] = stop
     await tap('Escape'); await asyncio.sleep(.3)
     if snap()['session']['state'] != 'Play': await tap('Escape')
     assert snap()['session']['state'] == 'Play', snap()['session']
-    await capture('basic_general_sign_after_trade')
+    await capture('basic_general_sign_after_trade', layout=True)
+    await tap('Tab', settle=.65)
+    assert snap()['session']['state'] == 'Inventory', snap()['session']
+    await focus_and_press('pack-view-browse')
+    await focus_and_press('inv-water_flask')
+    await capture('pack_purchased_flask_1080', layout=True)
+    layout = json.loads((OUT / 'pack_purchased_flask_1080-layout.json').read_text())
+    get_ui = lambda data, name: next((item for item in data['elements'] if item.get('name') == name), {})
+    def physical_size(data, name):
+        hud_width, hud_height = get_ui(data, 'hud')['bounds'][2:]
+        width, height = get_ui(data, name)['bounds'][2:]
+        return width * data['width'] / hud_width, height * data['height'] / hud_height
+
+    inspector = get_ui(layout, 'details-title')
+    assert inspector.get('visible') and inspector.get('text') == 'Water Flask', inspector
+    pack_size = physical_size(layout, 'modal')
+    assert abs(pack_size[0] - 1000) < 70 and abs(pack_size[1] - 512) < 75, pack_size
+    shop_size = physical_size(json.loads((OUT / 'shop_open-layout.json').read_text()), 'modal')
+    assert abs(shop_size[0] - 860) < 70 and abs(shop_size[1] - 440) < 60, shop_size
+    await c.command({'action':'resize','width':1280,'height':720}); await asyncio.sleep(1.1)
+    await focus_and_press('pack-view-stats')
+    await focus_and_press('character-stat-group-derived')
+    await tap('Tab', settle=.2)
+    for _ in range(20):
+        if snap()['session']['focused'] == 'breakdown-movementSpeed':
+            break
+        await tap('Down', settle=.15)
+    assert snap()['session']['focused'] == 'breakdown-movementSpeed', snap()['session']['focused']
+    await tap('Return', settle=.2)
+    await capture('pack_stats_720', layout=True)
+    stats_layout = json.loads((OUT / 'pack_stats_720-layout.json').read_text())
+    details = get_ui(stats_layout, 'character-stat-details')
+    stats_size = physical_size(stats_layout, 'modal')
+    assert abs(stats_size[0] - 784) < 65 and abs(stats_size[1] - 432) < 55, stats_size
+    assert details.get('visible') and all(word in details.get('text', '') for word in ('Movement', 'Base', 'Growth', 'Dependencies', 'Agility', '%')), details
+    await tap('Escape')
+    assert snap()['session']['state'] == 'Play' and not snap()['cursor']['visible'], snap()
+    start = snap()['player']['position']
+    await walk_to('leave_basic_general', ROUTES['west_row'][0][1])
+    assert math.dist(start, snap()['player']['position']) > 1, 'movement stayed blocked after closing Stats'
+    yaw = snap()['camera']['yaw']
+    for _ in range(5):
+        xtest.fake_input(d, X.MotionNotify, detail=1, x=14, y=0)
+        d.sync()
+        await asyncio.sleep(.06)
+    await asyncio.sleep(.25)
+    turned = abs((snap()['camera']['yaw'] - yaw + 180) % 360 - 180)
+    assert turned > 1, 'real mouse input did not turn the camera after Stats closed'
+    stop['pack'] = {'item': inspector['text'], 'stat': details['text'], 'mouseLookChange': turned,
+                   'packSize': pack_size, 'statsSize': stats_size, 'merchantSize': shop_size}
+    if os.environ.get('ATHEN_LATTICE_MILESTONE_ONLY') == '1':
+        rec.update(complete=True, log=log)
+        (OUT / 'lattice-trade.json').write_text(json.dumps(rec, indent=1))
+        print('LATTICE TRADE PASS', flush=True)
+        return
+    await c.command({'action': 'resize', 'width': 1920, 'height': 1080}); await asyncio.sleep(.6)
     # West row: Tool Exchange display and door, Air + Water door, Relay Works porch
     await route('west_row'); await capture('relay_leg')
     # Lattice travel
