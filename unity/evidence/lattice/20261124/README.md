@@ -32,3 +32,9 @@ The earlier playable build and the final candidate each ran the same route twice
 Frame times include development-player instrumentation. The final field report contains allocation and layout samples. Those counters were unavailable in the earlier player. The native OpenGL draw-call counter returned zero, so the wrist's draw-call cost could not be measured. [Wrist and weapon captures](device-r3/README.md)
 
 Earlier iterations also retained a native baseline with 22 passing interface checks and 38 focused managed checks. [Baseline interface report](baseline-interface.json) · [Earlier managed checks](managed-logic.txt)
+
+## Installed player
+
+The canonical Linux player at `/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261124` was replaced on 2026-11-24T13:51:17+00:00. The installed SHA-256 hashes match the staged player for all 344 files. An independent launch from that directory continued an isolated legacy save, opened the Lattice with F1, showed both starter programs within capacity, and returned to play with Escape. The player logged no runtime exceptions. All three installed checks passed. [Release verification](release-verification.json) · [Installed player run](native-final/installed-smoke.json)
+
+All 849 Edit Mode tests passed. During qualification, an optional Editor integration attempted to contact its local server during a bench test. The Editor bootstrap now requires explicit opt-in for that connection in batch mode. This change only affects the Unity Editor. [Full Edit Mode results](editmode.xml)

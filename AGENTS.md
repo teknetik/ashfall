@@ -9,16 +9,13 @@ Updated 28 September 2026; rows and notes added through 23 November 2026. This r
   The side worktrees (`ao2-integrate`, `ao2-packs`, `ao2-burnzones*`) are gone; uncommitted leftovers from
   them are in `~/code/ao2-archive-20261123/`, old snapshots are `archive/*` tags. Start new work on a branch
   from `main` in `~/code/ao2`; nothing is pushed unless Carl asks.
-- **One build only (Carl, 24 Nov 2026: "we have too many builds").** The single playable build is
-  `unity/AthenHill/Builds/batch-final-20261124`, rebuilt at 09:30 from `main` d7fc1e85c: everything up to freight,
-  food and water, the Outer Berms outposts, the 24 Nov playtest fixes, the Field Slate, made-goods prices and the
-  crafting-depth bench jobs (four short jobs at Brann's bench, the fabrication bench with Bore It True, the Field Helmet
-  at Torr's). Edit Mode 826/827 on that tree (the known bench test); no native checks run on it. A new build replaces it
-  (move `LinuxDevelopment` into place and delete the old one); do not keep extra `batch-*` folders. Older build
-  records stay under `unity/evidence/`.
-- **Known failures, not regressions:** Edit Mode `AssemblyBenchTests.APartHeldInPlaceWillNotComeAndShowsWhatHoldsIt`;
-  `WardArmouryPass20261122 verify` ("Torr's session wiring changed", written before phase 3 gave Torr a bench);
-  next-level enemies' `ironclad_camp` pickup and the gunner separation check are flaky.
+- **One build only (Carl, 24 Nov 2026).** The playable Linux build is
+  `unity/AthenHill/Builds/batch-final-20261124`. The Lattice player at `5b22eccb2` includes the wrist device,
+  programs and upgrades, navigation and compact terminal screens. All 849 Edit Mode tests and 264 native
+  checks passed, followed by three checks launched from the installed path. Replace the previous player for each
+  new build and keep verification records under `unity/evidence/`. [Lattice verification](unity/evidence/lattice/20261124/README.md)
+- **Known issues from earlier checks.** `WardArmouryPass20261122 verify` reports Torr's session wiring changed
+  after phase 3 gave him a bench. The next-level enemies' `ironclad_camp` pickup and gunner separation checks are flaky.
 - **Run wrappers.** Each programme keeps memory-capped wrappers on the shared Unity lock in
   `~/.local/state/ward-programme/<programme>/`: `pass.sh CLASS STEPS TAG` (an Editor pass's `RunBatch --steps`,
   `-nographics`, scene copied first), `editmode.sh N`, `build_to.sh NAME` (copies the result to
