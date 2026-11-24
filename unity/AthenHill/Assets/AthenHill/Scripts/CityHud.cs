@@ -287,7 +287,8 @@ namespace AthenHill
    worldCamera.cullingMask=enabled?0:gameplayCullingMask;
    worldCamera.clearFlags=enabled?CameraClearFlags.SolidColor:gameplayClearFlags;
   }
-  bool PopupOpen()=>root?.panel?.visualTree.Q(className:"unity-base-dropdown__container-outer")!=null;
+  // Settings owns the dropdown fields. Avoid walking the full HUD tree during ordinary play.
+  bool PopupOpen()=>session&&session.State==CityState.Settings&&root?.panel?.visualTree.Q(className:"unity-base-dropdown__container-outer")!=null;
   bool PointerOverControls()
   {
    if(root?.panel==null||Mouse.current==null)return false;
