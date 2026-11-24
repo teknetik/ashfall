@@ -206,6 +206,7 @@ namespace AthenHill.Tests
   {
    using var rig=new Rig();
    rig.Give("scrap_alloy",4);rig.Give("medkit",1);
+   ArmourTraining.Train(rig.character);
    if(rig.character.Equipped("armour_head")==null)Assert.That(rig.character.TryGrantEquipped("field_helmet","armour_head",out var why),why);
    int credits=rig.pack.Credits;
    var death=rig.expedition.OnDowned(Out);

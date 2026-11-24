@@ -33,6 +33,10 @@ namespace AthenHill
   Image anatomyImage;
   readonly System.Collections.Generic.List<(string id,AnatomyLayout.Anchor anchor,VisualElement cell,VisualElement node)> anatomySlots=new System.Collections.Generic.List<(string,AnatomyLayout.Anchor,VisualElement,VisualElement)>();
   AnatomyLayout.Result anatomy;
+  /// The colonist picture (PackPanel's CharacterPreview). The ARMOUR page draws it as its body map, worn kit and all, with
+  /// the dots on the colonist's bones (Carl, 24 Nov 2026: no x-ray figure; one 3D colonist instead of two pictures).
+  public Func<CharacterPreview> Preview;
+  bool liveFigure;
   CharacterModel Character=>session.Character;
   CraftingModel Craft=>crafting?crafting.Model:null;
   /// A carried item was dropped on a cell of the field pack's HOTBAR strip (item, hotbar slot 1–10).
@@ -248,13 +252,15 @@ namespace AthenHill
    ArrangeAnatomy();
   }
   /// Places the figure, the slot boxes, the dots and the leader lines for the current size (AnatomyLayout.Arrange).
-  void ArrangeAnatomy()
+  void ArrangeAnatomy(bool force=false)
   {
    if(anatomyLayout==null||anatomyMap==null||anatomyLayout.panel==null&&anatomy!=null)return;
    float width=scroll.contentViewport.layout.width,height=anatomyLayout.resolvedStyle.height;
    if(float.IsNaN(height)||height<=0)height=anatomyLayout.style.height.value.value;
-   var next=AnatomyLayout.Arrange(anatomySlots.Select(s=>(s.id,s.anchor)).ToList(),width,height);
-   if(anatomy!=null&&Mathf.Abs(anatomy.mapWidth-next.mapWidth)<.25f&&Mathf.Abs(anatomy.mapHeight-next.mapHeight)<.25f)return;
+   var preview=liveFigure?Preview?.Invoke():null;
+   var next=preview?AnatomyLayout.Arrange(anatomySlots.Select(s=>(s.id,s.anchor)).ToList(),width,height,preview.Aspect,AnatomyLayout.PreviewFigureLeft,AnatomyLayout.PreviewFigureRight)
+    :AnatomyLayout.Arrange(anatomySlots.Select(s=>(s.id,s.anchor)).ToList(),width,height);
+   if(!force&&anatomy!=null&&Mathf.Abs(anatomy.mapWidth-next.mapWidth)<.25f&&Mathf.Abs(anatomy.mapHeight-next.mapHeight)<.25f)return;
    anatomy=next;
    anatomyMap.style.width=next.mapWidth;anatomyMap.style.minWidth=next.mapWidth;anatomyMap.style.maxWidth=next.mapWidth;
    var r=next.image;
@@ -266,6 +272,26 @@ namespace AthenHill
     node.style.left=p.node.x;node.style.top=p.node.y;
    }
    anatomyLeaders.MarkDirtyRepaint();
+  }
+  /// ARMOUR page: shows the colonist picture and moves each dot onto its body part as the colonist breathes or turns.
+  void UpdateLiveFigure()
+  {
+   if(!liveFigure||anatomyImage==null)return;
+   var preview=Preview?.Invoke();if(!preview)return;
+   if(anatomyImage.image!=preview.Texture)anatomyImage.image=preview.Texture;
+   bool moved=false;
+   for(int i=0;i<anatomySlots.Count;i++)
+   {
+    var s=anatomySlots[i];
+    if(!preview.TryPartPoint(s.anchor.part,out var uv))continue;
+    // limbs change column when the colonist is turned round; the head and chest keep theirs
+    bool centre=s.anchor.part=="head"||s.anchor.part=="chest";
+    bool right=centre?s.anchor.right:Mathf.Abs(uv.x-.5f)<.04f?s.anchor.right:uv.x>.5f;
+    var px=new Vector2(uv.x*1024f,uv.y*1536f);
+    if(anatomy!=null&&(s.anchor.uv-uv).sqrMagnitude<1e-6f&&right==s.anchor.right)continue;
+    anatomySlots[i]=(s.id,new AnatomyLayout.Anchor(s.anchor.part,px.x,px.y,right),s.cell,s.node);moved=true;
+   }
+   if(moved||anatomy==null)ArrangeAnatomy(true);
   }
   void DrawLeaders(MeshGenerationContext context)
   {
@@ -285,8 +311,21 @@ namespace AthenHill
    var layout=new VisualElement{name="anatomy-layout"};layout.AddToClassList("anatomy-layout");body.Add(layout);
    anatomyLayout=layout;anatomy=null;anatomySlots.Clear();FitAnatomyViewport();
    var map=new VisualElement{name=implants?"implant-body-map":"armour-body-map"};map.AddToClassList("anatomy-map");layout.Add(map);anatomyMap=map;
-   var image=new Image{name="anatomy-image",pickingMode=PickingMode.Ignore,scaleMode=ScaleMode.ScaleToFit,image=Resources.Load<Texture2D>("UI/ImplantBody")};
-   image.AddToClassList("anatomy-image");if(!implants)image.AddToClassList("armour-anatomy-image");map.Add(image);anatomyImage=image;
+   liveFigure=!implants&&Preview?.Invoke()!=null;
+   var image=new Image{name="anatomy-image",pickingMode=PickingMode.Ignore,scaleMode=ScaleMode.ScaleToFit,image=liveFigure?null:Resources.Load<Texture2D>("UI/ImplantBody")};
+   image.AddToClassList("anatomy-image");if(!implants)image.AddToClassList(liveFigure?"armour-live-figure":"armour-anatomy-image");map.Add(image);anatomyImage=image;
+   if(liveFigure)
+   {
+    // drag the colonist round as in the preview column; the dots follow his bones
+    image.pickingMode=PickingMode.Position;image.tooltip="Drag to turn · double-click to face";
+    int pointerId=-1;float lastX=0;
+    image.RegisterCallback<PointerDownEvent>(e=>{if(e.button!=0)return;pointerId=e.pointerId;lastX=e.position.x;image.CapturePointer(e.pointerId);});
+    image.RegisterCallback<PointerMoveEvent>(e=>{if(e.pointerId!=pointerId)return;Preview?.Invoke()?.Drag(e.position.x-lastX);lastX=e.position.x;});
+    image.RegisterCallback<PointerUpEvent>(e=>{if(e.pointerId!=pointerId)return;image.ReleasePointer(e.pointerId);pointerId=-1;});
+    image.RegisterCallback<PointerCaptureOutEvent>(_=>pointerId=-1);
+    image.RegisterCallback<ClickEvent>(e=>{if(e.clickCount==2){var p=Preview?.Invoke();if(p)p.Yaw=0;}});
+    layout.schedule.Execute(UpdateLiveFigure).Every(33);
+   }
    // Leaders are drawn over the figure and under the boxes and dots.
    var leaders=new VisualElement{name="anatomy-leaders",pickingMode=PickingMode.Ignore};leaders.AddToClassList("anatomy-leaders");leaders.generateVisualContent+=DrawLeaders;map.Add(leaders);anatomyLeaders=leaders;
    var all=Character.Data.slots.Where(s=>s.section==section||section=="ARMOUR"&&s.section=="STORAGE").ToArray();

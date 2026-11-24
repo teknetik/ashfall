@@ -167,6 +167,45 @@ namespace AthenHill
    }
    previewCamera.enabled=active;
   }
+  // ---- body-map anchors (ARMOUR page, 24 Nov 2026: the x-ray figure is replaced by this live colonist)
+  // Each part is the mean of these bones (Meshy rig names), plus a world offset in metres.
+  static readonly Dictionary<string,(string[] bones,Vector3 offset)> PartBones=new Dictionary<string,(string[],Vector3)>
+  {
+   {"head",(new[]{"Head"},new Vector3(0,.09f,0))},
+   {"chest",(new[]{"Spine02","Spine01"},Vector3.zero)},
+   {"arms",(new[]{"LeftArm","LeftForeArm"},Vector3.zero)},
+   {"hands",(new[]{"LeftHand"},Vector3.zero)},
+   {"storage",(new[]{"LeftShoulder","LeftArm"},new Vector3(0,.04f,0))},
+   {"sling",(new[]{"RightShoulder","RightArm"},new Vector3(0,.04f,0))},
+   {"belt",(new[]{"Hips","LeftUpLeg"},Vector3.zero)},
+   {"legs",(new[]{"RightUpLeg","RightLeg"},Vector3.zero)},
+   {"feet",(new[]{"LeftFoot"},Vector3.zero)},
+  };
+  readonly Dictionary<string,Transform> boneCache=new Dictionary<string,Transform>();
+  Transform bonesRoot;
+  Transform Bone(string name)
+  {
+   var root=player?(player.visual?player.visual:player.transform):null;if(!root)return null;
+   if(root!=bonesRoot){boneCache.Clear();bonesRoot=root;}
+   if(boneCache.TryGetValue(name,out var t)&&t)return t;
+   t=null;foreach(var c in root.GetComponentsInChildren<Transform>(true))if(c.name==name){t=c;break;}
+   boneCache[name]=t;return t;
+  }
+  /// Width / height of the colonist picture.
+  public float Aspect=>Texture?Texture.width/(float)Texture.height:resolution.x/(float)Mathf.Max(1,resolution.y);
+  /// Where a body part (AnatomyLayout part name) is in the colonist picture: u right, v down, 0…1. False while the
+  /// colonist is not shown or the rig lacks the bones.
+  public bool TryPartPoint(string part,out Vector2 uv)
+  {
+   uv=default;
+   if(!Active||ShowingWeapon||!previewCamera||!PartBones.TryGetValue(part??"",out var spec))return false;
+   Vector3 sum=Vector3.zero;int n=0;
+   foreach(var name in spec.bones){var b=Bone(name);if(b){sum+=b.position;n++;}}
+   if(n==0)return false;
+   var v=previewCamera.WorldToViewportPoint(sum/n+spec.offset);
+   if(v.z<=0)return false;
+   uv=new Vector2(Mathf.Clamp01(v.x),Mathf.Clamp01(1-v.y));return true;
+  }
   public void Drag(float referencePixels){Yaw=Mathf.Repeat(Yaw+referencePixels*dragDegreesPerPixel+180,360)-180;}
 
   void LateUpdate(){if(Active)Frame();}

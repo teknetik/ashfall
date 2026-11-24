@@ -111,7 +111,7 @@ namespace AthenHill.Tests
    Assert.That(run.orders.NoteReport("npc_mira"),Is.False,"only the named colonist counts");
    Assert.That(run.orders.NoteReport("npc_brann"));Assert.That(run.orders.NoteReport("npc_brann"),Is.False,"once");
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Gather));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("depot"));
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Stabilised Pistol Grip: Scavenger's Broken Pistol 1/1 · Any servo 0/1 · Scrap Alloy 0/2 · Any tier-one nanites 0/2"));
+   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Collect for the Stabilised Pistol Grip:\n<color=#8C877A>\u2022 Scavenger's Broken Pistol 1/1</color>\n\u2022 Any servo 0/1\n\u2022 Scrap Alloy 0/2\n\u2022 Any tier-one nanites 0/2"));
    Give(run.pack,("droid_servo_damaged",1),("scrap_alloy",2),("nanite_residue",2));
    Assert.That(run.model.NeedsIdentifying("droid_servo_damaged"),Is.False,"nobody has to identify the servo any more");
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Fabricate),"already reported");
@@ -151,7 +151,7 @@ namespace AthenHill.Tests
   static void KeepCharge(Run run)
   {
    Assert.That(run.orders.Current.id,Is.EqualTo("order_keep_charge"));run.model.OrderStarted(run.orders.Current.id);
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Salvaged Capacitor Cell: Any capacitor 0/2 · Scrap Alloy 0/2"));
+   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Salvaged Capacitor Cell:\n\u2022 Any capacitor 0/2\n\u2022 Scrap Alloy 0/2"));
    Give(run.pack,("micro_capacitor",2),("scrap_alloy",2));
    run.Craft("recipe_cell_salvaged_capacitor");
    Assert.That(run.Advance(),Is.Empty,"carried is not fitted");
@@ -161,7 +161,7 @@ namespace AthenHill.Tests
   static void BoreTrue(Run run)
   {
    Assert.That(run.orders.Current.id,Is.EqualTo("order_bore_true"));run.model.OrderStarted(run.orders.Current.id);
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Bored Alloy Barrel: Refined Alloy Plate 0/1 · Scrap Alloy 0/2"));
+   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Bored Alloy Barrel:\n\u2022 Refined Alloy Plate 0/1\n\u2022 Scrap Alloy 0/2"));
    Give(run.pack,("scrap_alloy",5),("nanite_residue",2));
    run.Craft("recipe_alloy_plate");run.Craft("recipe_barrel_bored_alloy");
    run.model.TryFit("barrel_bored_alloy",out _);
@@ -316,7 +316,7 @@ namespace AthenHill.Tests
    {
     set.gatherFormat="GATHER[{brief}|{recipe}|{inputs}]";set.inputFormat="{need}x{name}";set.inputSeparator="+";
     var run=new Run();var orders=new FieldOrderProgress(set);orders.Begin();orders.NoteReport("npc_brann");
-    Assert.That(orders.Objective(run.model,run.pack),Is.EqualTo("GATHER["+FieldOrderProgress.Fill(set.orders[0].brief,("item","Stabilised Pistol Grip"))+"|Stabilised Pistol Grip|1xScavenger's Broken Pistol+1xAny servo+2xScrap Alloy+2xAny tier-one nanites]"));
+    Assert.That(orders.Objective(run.model,run.pack),Is.EqualTo("GATHER["+FieldOrderProgress.NotesLine(FieldOrderProgress.Fill(set.orders[0].brief,("item","Stabilised Pistol Grip")))+"|Stabilised Pistol Grip|1xScavenger's Broken Pistol+1xAny servo+2xScrap Alloy+2xAny tier-one nanites]"));
    }
    finally{Object.DestroyImmediate(set);}
   }

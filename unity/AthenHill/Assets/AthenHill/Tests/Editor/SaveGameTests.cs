@@ -132,6 +132,7 @@ namespace AthenHill.Tests
     Assert.That(rig.pack.Grant(item,1,0,out var give),give);
    for(int i=0;i<4;i++)Assert.That(character.TryRaiseSkill("rifle",out var trained),trained);
    Assert.That(character.TryEquip("field_rifle","primary",out var reason),reason);
+   ArmourTraining.Train(character);
    Assert.That(character.TryEquip("warden_plate_carrier","armour_chest",out reason),reason);
    var sockets=character.ModificationSockets("armour_chest");
    int plate=System.Array.FindIndex(sockets.ToArray(),s=>s.type=="armour_plate");

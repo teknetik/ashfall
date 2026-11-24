@@ -25,6 +25,8 @@ namespace AthenHill
   [Min(0)]public int rewardCredits=15,rewardScrap=2;
   [Tooltip("Once the primer is complete the depot nest re-forms this many seconds after each clear, once the player has been at least After Primer Clearance away for After Primer Away Seconds.")]
   [Min(1)]public float depotRespawnSeconds=120;
+  [Tooltip("24 Nov 2026 (Carl: clearing the West Gate nests again every time is annoying; after the tutorial they should never respawn): once the primer is complete the first-contact pair and the depot nest are gone for good. Overrides Repeat After Primer and Depot Respawn Seconds. The depot's servo is also sold by Mira and Brann.")]
+  public bool retireAfterPrimer=true;
   [Tooltip("After the primer (23 Nov 2026 playtest: the gate nest never came back): the depot nest and the first-contact spot on the service road both re-form on this rule. The first-contact pair (easy drones) is spawned again once the primer is done.")]
   public bool repeatAfterPrimer=true;
   [Tooltip("First-contact spot after the primer: seconds after a clear before it re-forms.")]
@@ -127,7 +129,7 @@ namespace AthenHill
    foreach(var t in targets)if(t)t.Raise();
    if(step==BermsStep.FirstContact&&firstContact)firstContact.Activate();
    if(step==BermsStep.Depot&&depot)depot.Activate();
-   if(step==BermsStep.Complete){ApplyRepeatRule();if(depot)depot.Activate();if(repeatAfterPrimer&&firstContact)firstContact.Activate();}
+   if(step==BermsStep.Complete){ApplyRepeatRule();if(!retireAfterPrimer){if(depot)depot.Activate();if(repeatAfterPrimer&&firstContact)firstContact.Activate();}}
    Changed?.Invoke();
   }
   /// Equips the tutorial kit on the colonist (TryGrantEquipped never replaces worn gear); a piece whose slot is taken
@@ -150,7 +152,7 @@ namespace AthenHill
    Step=BermsStep.Complete;
    session.Reward(rewardCredits,rewardItem,rewardScrap,radioSpeaker,lineComplete);
    GrantKit();
-   // Plates go back up for practice; the depot re-forms while the player is away.
+   // Plates go back up for practice. The primer's nests stay cleared (retireAfterPrimer).
    foreach(var t in targets)if(t)t.Raise();
    ApplyRepeatRule();
    Changed?.Invoke();
@@ -158,6 +160,11 @@ namespace AthenHill
   /// The after-primer re-form rule (also applied when a save with a finished primer loads, so older saves get it).
   public void ApplyRepeatRule()
   {
+   if(retireAfterPrimer)
+   {
+    foreach(var e in new[]{depot,firstContact})if(e)e.respawnSeconds=0;
+    return;
+   }
    if(depot)
    {
     if(repeatAfterPrimer||depot.respawnSeconds<=0)depot.respawnSeconds=depotRespawnSeconds;
