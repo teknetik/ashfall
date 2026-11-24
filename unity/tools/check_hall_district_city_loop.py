@@ -210,8 +210,12 @@ async def main():
     assert inspector.get('visible') and inspector.get('text') == 'Water Flask', inspector
     pack_size = physical_size(layout, 'modal')
     assert abs(pack_size[0] - 1000) < 70 and abs(pack_size[1] - 512) < 75, pack_size
-    shop_size = physical_size(json.loads((OUT / 'shop_open-layout.json').read_text()), 'modal')
+    shop_layout = json.loads((OUT / 'shop_open-layout.json').read_text())
+    shop_size = physical_size(shop_layout, 'modal')
     assert abs(shop_size[0] - 860) < 70 and abs(shop_size[1] - 440) < 60, shop_size
+    assert physical_size(shop_layout, 'merchant-scroll')[1] >= 100, 'The merchant stock rows are clipped'
+    assert physical_size(shop_layout, 'merchant-detail-scroll')[1] >= 90, 'The merchant inspector is clipped'
+    assert physical_size(layout, 'inventory-scroll')[1] >= 75, 'The pack list is clipped'
     await c.command({'action':'resize','width':1280,'height':720}); await asyncio.sleep(1.1)
     await focus_and_press('pack-view-stats')
     await focus_and_press('character-stat-group-derived')

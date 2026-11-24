@@ -55,6 +55,7 @@ namespace AthenHill
   {
    ItemFacts.Use(session,crafting);
    this.session=session;this.crafting=crafting;root=hud.Q("shop-panel");root.Clear();root.AddToClassList("merchant");
+   LatticePanelLayout.FillModalViewport(hud,root);
    var toolbar=Element(root,"merchant-toolbar","merchant-toolbar");
    buyTab=Button(toolbar,"merchant-tab-buy","BUY",()=>SetMode(false),"merchant-tab");
    sellTab=Button(toolbar,"merchant-tab-sell","SELL",()=>SetMode(true),"merchant-tab");

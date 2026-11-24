@@ -61,6 +61,7 @@ namespace AthenHill
    this.root=root;this.session=session;this.crafting=crafting;this.preview=preview;this.iconClasses=iconClasses;
    clock=UnityEngine.Object.FindAnyObjectByType<CityTimeOfDay>();
    inventory=root.Q("inventory-panel");
+   LatticePanelLayout.FillModalViewport(root,inventory);
    grid=root.Q("inventory-grid");ledgerHead=root.Q("pack-ledger-header");
    tabBrowse=root.Q<Button>("pack-view-browse");tabFit=root.Q<Button>("pack-view-fit");tabStats=root.Q<Button>("pack-view-stats");
    tabDetails=root.Q<Button>("pack-view-detail");
