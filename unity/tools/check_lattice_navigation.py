@@ -120,15 +120,19 @@ def field_settings(mode, orientation, zoom):
         qa.cmd('settingsSnapshot')
         return qa.read('settings.json')
 
+    def video_previewing(expected):
+        settings = video()
+        return settings if settings['previewing'] == expected else None
+
     original = video()['frameLimit']
     preview = 60 if original == 30 else 30
     frame_limits = element('frame-limit')['choices']
     choose('frame-limit', frame_limits.index(f'{preview} fps'))
     qa.activate('apply-video')
-    active = qa.wait(lambda: video()['previewing'] and video(), what='video apply preview')
+    active = qa.wait(lambda: video_previewing(True), what='video apply preview')
     check(active['frameLimit'] == preview, 'Video preview applies the chosen limit while settings stays open', active)
     cap('video-preview')
-    restored = qa.wait(lambda: not video()['previewing'] and video(), 22, what='video preview timeout')
+    restored = qa.wait(lambda: video_previewing(False), 22, what='video preview timeout')
     check(restored['frameLimit'] == original and qa.state() == 'Settings',
           'Unconfirmed video preview restores the previous setting', restored)
     qa.tap('Escape')
@@ -278,6 +282,10 @@ def body():
     qa.wait(lambda: not S.show()['photo']['active'], what='returned from photo')
 
     home()
+    if S.snap()['lattice']['used'] == 2:
+        qa.activate('lattice-action-emp_pulse')
+        qa.activate('lattice-action-nano_overcharge')
+    check(S.snap()['lattice']['used'] == 4, 'Cartography and both starter programs reserve four NCU')
     qa.activate('lattice-action-' + TACTICAL)
     qa.activate('lattice-action-' + TACTICAL)
     check(navigation()['tier'] == 1, 'Tactical sensor waits when all six starter NCU are committed')
