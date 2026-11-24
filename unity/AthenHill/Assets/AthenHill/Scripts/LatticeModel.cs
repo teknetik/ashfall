@@ -179,6 +179,9 @@ namespace AthenHill
   public void Restore(LatticeState state,bool continuing)
   {
    BootSeen=continuing||state?.bootSeen==true;
+   // JsonUtility can materialize an empty nested object for a v4 save without Lattice data.
+   // Captures from this model always record the installed starter program IDs.
+   bool legacy=state?.unlockedModules==null||state.unlockedModules.Length==0;
    RestoreIds(installed,state?.unlockedModules);
    RestoreIds(enabled,state?.activeModules);
    RestoreIds(programs,state?.loadedPrograms);
@@ -187,7 +190,7 @@ namespace AthenHill
     if(module.starter)
     {
      installed.Add(module.id);
-     if(state==null)
+     if(legacy)
      {
       var requested=module.kind==LatticeModuleKind.Program?programs:enabled;
       requested.Add(module.id);

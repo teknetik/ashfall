@@ -56,6 +56,21 @@ namespace AthenHill.Tests
    Assert.That(device.Online(repair.id),Is.False);
   }
 
+  [Test] public void MissingLegacySoftwareRestoresDefaultVerbsWhileExplicitUnloadSurvives()
+  {
+   var emp=new LatticeModule{id=LatticeModel.EmpPulse,kind=LatticeModuleKind.Program,starter=true,capacityCost=1};
+   using var device=new LatticeModel(new[]{emp},null,()=>6);
+   const string legacyJson="{\"version\":4,\"credits\":10,\"bermsStep\":\"Complete\"}";
+   Assert.That(WardSaveFile.TryParse(legacyJson,out var legacy,out var error),error);
+   device.Restore(legacy.lattice,true);
+   Assert.That(device.BootSeen,Is.True);
+   Assert.That(device.Online(emp.id),Is.True);
+   Assert.That(device.TrySetEnabled(emp.id,false,out _),Is.True);
+   device.Restore(device.Capture(),true);
+   Assert.That(device.Installed(emp.id),Is.True);
+   Assert.That(device.Online(emp.id),Is.False);
+  }
+
   [Test] public void StorySoftwareRequiresTheDiscoveredSignalAndIsGrantedOnlyOnce()
   {
    var module=new LatticeModule{id="legacy",requiredDiscovery="signal:identity_conflict",capability=LatticeCapability.LegacySignal,tier=3};
