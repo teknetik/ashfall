@@ -51,3 +51,17 @@ def field_board():
         bar("Folded specimen keeper",at(.448,y,.006),at(.465,y,.038),.009,.009,brass)
         bar("Folded specimen keeper",at(.465,y,.038),at(.497,y,.038),.009,.009,brass)
         bar("Folded specimen keeper",at(.497,y,.038),at(.511,y,.006),.009,.009,brass)
+
+    # A pair of brass goose-necks carries a small hood above the card. The old rail shoe holds its battery case.
+    bulb="SS_FestoonBulb"
+    if bulb not in kit.mats:
+        kit.mats[bulb]=bpy.data.materials.new(bulb)
+        kit.mats[bulb].diffuse_color=(.92,.79,.53,1)
+    for x in (-.275,.275):
+        kit.path("Bent brass lamp arm",[(x,.269,1.19),(x,.289,1.47),(x,.227,1.60),
+                                        (x,-.106,1.60),(x,-.159,1.556)],.014,brass)
+    box("Hood over the map",(0,-.162,1.554),(.66,.095,.042),steel,collision=True)
+    box("Opal strip",(0,-.158,1.528),(.57,.068,.014),bulb)
+    bar("Rain lip",(-.33,-.208,1.548),(.33,-.208,1.548),.022,.045,steel)
+    box("Lamp battery case",(-.338,.215,.62),(.206,.133,.303),rust)
+    kit.path("Lamp flex",[(-.323,.236,.75),(-.304,.212,.91),(-.274,.235,1.12),(-.276,.264,1.26)],.008,"WG_Rubber")

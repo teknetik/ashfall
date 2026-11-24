@@ -77,6 +77,16 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_SLIPWARE_ONLY")=="1":
+            from visit_slipware import visit
+            display=focus()
+            await visit(run,cmd,walk_to,display,results)
+            return
+        if os.environ.get("ATHEN_TRUMPETS_ONLY")=="1":
+            from visit_trumpets import visit
+            display=focus()
+            await visit(run,cmd,walk_to,display,results)
+            return
         if os.environ.get("ATHEN_PILLAR_ONLY")=="1":
             from visit_pillar import visit
             display=focus()
@@ -196,6 +206,10 @@ async def main():
             results["passed"]=True
             return
         cameras=dict(CAMERAS)
+        if os.environ.get("ATHEN_SLIPWARE")=="1":
+            cameras["cam_bo_karaveen_ware"]="berms_caravan"
+        if os.environ.get("ATHEN_TRUMPETS")=="1":
+            cameras["cam_bo_south_wash_flowers"]="nextlevel_southern_cache"
         if os.environ.get("ATHEN_PILLAR")=="1":
             cameras["cam_bo_pillar_alcove"]="berms_first_contact"
         if os.environ.get("ATHEN_BAKEHOUSE")=="1":

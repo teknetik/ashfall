@@ -74,6 +74,40 @@ def spur():
              (-4.10,-.31,-.69,1.38,1.17),(-4.09,-.23,-.61,1.43,1.22),
              (-3.88,-.09,-.36,1.16,.98),(-3.80,.09,-.21,.99,.85)],104)
 
+    # Fit overlapping, broken beds to the slope beneath the lip. Heights below are samples from
+    # the game's ground mesh, on a half-metre grid around the pocket. The leading stones taper into sand.
+    heights=[[-1.22,-1.04,-1.09,-1.10,-.81,-.95,-.95,-.57,-.83],
+             [-1.01,-.82,-.70,-.56,-.43,-.34,-.25,-.14,-.24],
+             [-.69,-.47,-.26,-.10,0,.18,.29,.30,.36],
+             [-.32,-.09,.13,.30,.41,.59,.71,.72,.79],
+             [.08,.30,.47,.63,.79,.92,1.03,1.14,1.14],
+             [.50,.64,.74,.88,1.19,1.28,1.37,1.63,1.48],
+             [.81,.93,1.03,1.29,1.61,1.71,1.89,2.12,1.97]]
+    def hillside(x,y):
+        gx=max(0,min(7.999,2*(x+2)));gy=max(0,min(5.999,2*(y+1)))
+        i,j=int(gx),int(gy);u,v=gx-i,gy-j
+        return ((1-u)*heights[j][i]+u*heights[j][i+1])*(1-v)+((1-u)*heights[j+1][i]+u*heights[j+1][i+1])*v
+    rng=random.Random(316)
+    for row in range(4):
+        # Cross joints stagger from bed to bed. Small overlaps hide the grid at the contact face.
+        cuts=[-2.04]+sorted(rng.uniform(i-.22,i+.22) for i in (-.98,.18,1.16))+[2.04]
+        for left,right in zip(cuts,cuts[1:]):
+            vs=[];faces=[];cols=13
+            front=-.79+row*.57+rng.uniform(-.12,.08)
+            for cross,relief in [(-.05,-.19),(-.02,.08),(0,.18),(.12,.20),(.45,.15),(.74,-.10)]:
+                for j in range(cols):
+                    t=j/(cols-1)
+                    x=left-.02+(right-left+.04)*t+.04*math.sin(cross*4+left)
+                    y=front+cross+.13*math.sin(2.8*x+.8*row)+.036*math.cos(9*x)
+                    wear=.065*math.sin(11*x+row)*(.45+.55*math.sin(math.pi*t))
+                    vs.append((x,y,hillside(x,y)+relief+wear))
+            for k in range(5):
+                for j in range(cols-1):
+                    a=k*cols+j
+                    faces.append((a,a+1,a+1+cols,a+cols))
+            faces.extend([tuple(k*cols for k in range(6)),tuple(k*cols+cols-1 for k in reversed(range(6)))])
+            part("Jointed sandstone pavement",vs,faces,rock,collision=True)
+
 
 
 def gypsum():

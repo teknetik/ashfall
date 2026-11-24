@@ -6,7 +6,7 @@ from visit_views import inspect,photograph,photograph_baseline
 
 async def visit(run,command,walk_to,display,results):
     await command("timePause",paused=True)
-    await command("timeSet",hour=8.25)
+    await command("timeSet",hour=12.25)
     await command("goto",landmark="berms_first_contact")
     await command("view",camera="follow")
     await command("cameraBoom",boom=0)
@@ -21,7 +21,7 @@ async def visit(run,command,walk_to,display,results):
            ("west of the fragment",-155.42,94.66),("past the second stone",-157.48,96.77),
            ("in front of the shelter",-158.51,99.78),("mouth of the alcove",-160.46,100.25),
            ("under the overhang",-161.69,101.19),("at the gypsum twins",-161.99,101.35),
-           ("looking out through the mouth",-161.89,101.72),("out of the alcove",-160.42,100.27),
+           ("looking out through the mouth",-161.77,101.45),("out of the alcove",-160.42,100.27),
            ("along the windward face",-157.99,101.25),("weather pits",-157.64,102.21),
            ("open wash again",-156.66,99.91)]
     for name,x,z in route:

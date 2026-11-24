@@ -15,7 +15,7 @@ async def inspect(run, command, name, target):
     await run.capture(name)
 
 
-async def photograph(run, command, display, name, zoom_steps=0):
+async def photograph(run, command, display, name, zoom_steps=0, hide_prefix=None):
     await command("photoMode", open=True)
     try:
         await asyncio.sleep(.25)
@@ -43,6 +43,14 @@ async def photograph(run, command, display, name, zoom_steps=0):
         else:
             raise RuntimeError("The photo controls remained visible")
         await run.capture(name+"-photo")
+        if hide_prefix:
+            await command("setActive",prefix=hide_prefix,active=False)
+            try:
+                assert run.read("set-active.json")["changed"]>0,hide_prefix
+                await asyncio.sleep(.45)
+                await run.capture(name+"-without-subject")
+            finally:
+                await command("setActive",prefix=hide_prefix,active=True)
     finally:
         await command("photoMode", open=False)
 

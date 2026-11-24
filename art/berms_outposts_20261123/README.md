@@ -7,10 +7,10 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | West Gate post | Inspection awning and counter, twin dust separators on a skid, spare filter cartridges, a night inspection lamp and a striped wind sleeve on a hinged mast |
 | Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level, a lit flat-file cabinet, a bound South Ridge field folio and a specimen under a folding loupe |
 | West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig and a swivel inspection lamp on the roof beam |
-| Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
+| Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame and a shaving horse with a half-cut replacement spoke. Behind the wagon, an unpacking fly shades two water jars and four nested bowls. A woven pannier and the pieces of a third jar lie beside the trestle. |
 | Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins under recovered cooling louvres and a rack of porcelain suspension strings |
 | Post relay | Dead-letter pigeonholes, route semaphore, returns counter with a hand press and reading lamp, parcel 17 with a repaired cobalt cup and Nell’s letter, and a courier pannier |
-| Southern cache | Bypass line and shut-offs, silted flume and staff gauge, scalloped mineral pools below the fractured outlet and a drying bed with a hand sieve and rake |
+| Southern cache | Bypass line and shut-offs, silted flume and staff gauge, scalloped mineral pools below the fractured outlet and a drying bed with a hand sieve and rake. Wash trumpets above the pools open at dusk. Split fruit and small rosettes grow at the edge of the screens. |
 | Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
 | Aquifer derrick | Weather-driven windwheel, exposed rear crank, moving crosshead and pump rod, a sheltered rack of bore cores, and an oval header trough with a delivery riser and graduated enamel pail |
 | North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage. A pair of fruiting fan palms stands behind the north culvert, with seedlings and split windfall fruit at its feet |
@@ -43,6 +43,8 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [Reclamation.blend](Reclamation.blend) | 6 | Conveyor and hopper, galley and draining rack, transformer, sandstone window |
 | [SurveyOffice.blend](SurveyOffice.blend) | 3 | Survey office, optical level, aquifer core archive |
 | [FansBakehouse.blend](FansBakehouse.blend) | 5 | Lime-rendered bake oven, rotary hand quern with a flour bowl, peel and ash rake, a sliced seed loaf and an enamel serving lamp |
+| [KaraveenPottery.blend](KaraveenPottery.blend) | 5 | Striped unloading fly, pair of handled water jars, four nested bowls, broken jar and willow freight pannier |
+| [WashTrumpets.blend](WashTrumpets.blend) | 3 | Dusk-opening trumpet, split seed capsules and a seedling bed |
 | [WashPillar.blend](WashPillar.blend) | 5 | Sandstone overhang, gypsum twins, broken vein blocks, honeycomb shelf and the weigh office’s contour card |
 | [NorthgateScales.blend](NorthgateScales.blend) | 5 | Rail weighbridge, scale house with an open service hatch, beam scale, ticket press and cast check weights |
 | [SortingYards.blend](SortingYards.blend) | 4 | Northgate tram wagon and stop, rotary screen and launder |
@@ -77,6 +79,10 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/w
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/gypsum_surface.py
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/pillar_chart.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/pillar_alcove.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/dusk_corolla.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_trumpet.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/caravan_slipware.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/caravan_ceramics.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/galley_crust.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/galley_bakehouse.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_crossing.py"
@@ -126,6 +132,10 @@ The waystation folio draws the South Ridge arch from the first North Dunes print
 The dune survey prints use photographs of the installed landmarks from the West Fans native review. The print texture ships with the art. To rebake it, place the three corresponding 13:00 captures under the review directory referenced by `survey_prints.py`.
 
 The two south-wash materials share a tangent normal map. Their colour textures are a baked, seeded pattern of mineral cells and fine grains. The loose encrustation in the trays uses the same chalk surface as the deposit rims. The runoff mesh follows the actual ground tile at the southern cache. When moving it to different terrain, refit the outer skirt and the three pool floors in Blender.
+
+The wash trumpet has a five-lobed corolla, two buds and five anthers. The collection stores the base and axis of its flower tube. Move the **Daytime bud** shape key to preview the fold on an editable petal. The exporter calculates the fold for the assembled near mesh and its simplified far mesh from the same base, axis and open geometry. In the game the flowers open between 15:00 and 17:15, then close between 05:00 and 08:00.
+
+The Karaveen jars, bowls and loose sherds share a fired-clay and coloured-slip atlas. The painted fan band follows the thrown profiles. Both wall surfaces and the chipped edge belong to the jar mesh, including the open neck and the broken pieces. The near and far packing meshes use separate levels of detail on the braided rush. The table goods use the trestle as their placement reference.
 
 ## Editing in Blender
 

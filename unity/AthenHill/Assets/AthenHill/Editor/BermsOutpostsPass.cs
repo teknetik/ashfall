@@ -42,6 +42,11 @@ namespace AthenHill.Editor
             ("FeederReel", "West Fans feeder reel", -502.5f, -23.4f, 38f),
             ("KaraveenCarriage", "Karaveen goods carriage", -211f, 87f, 117f),
             ("GoodsScale", "Caravan weighing frame", -206f, 85f, 138f),
+            ("CaravanUnpackingFly", "Karaveen unpacking trestle", -216.00f, 89.55f, 117f),
+            ("SlipwareJarPair", "Karaveen water jars", -216.34f, 88.88f, 117f),
+            ("NestedSlipBowls", "Karaveen nested bowls", -215.63f, 90.27f, 117f),
+            ("RushFreightHamper", "Karaveen rush pannier", -216.93f, 87.50f, 102f),
+            ("BrokenFreightJar", "Karaveen broken cargo jar", -218.08f, 87.54f, 4f),
             ("WheelTruingFrame", "Caravan wheel repair", -209.1f, 82.6f, 133f),
             ("SpokeShavingHorse", "Caravan spoke bench", -205.8f, 81.4f, -27f),
             ("StatorHoist", "Scrapper stator hoist", -217f, -51f, 22f),
@@ -57,6 +62,12 @@ namespace AthenHill.Editor
             ("FlumeGauge", "South wash flume", -264f, -145f, 122f),
             ("MineralRunoff", "South wash mineral pools", -257.15f, -135.4f, 180f),
             ("SaltDryingRack", "South wash drying screens", -260.8f, -134.5f, 76f),
+            ("WashTrumpet", "South wash trumpet by the rack", -262.32f, -132.87f, 37f),
+            ("WashTrumpet", "South wash trumpet above the pool", -254.60f, -131.58f, 138f),
+            ("WashTrumpet", "South wash trumpet at the bend", -265.12f, -136.10f, -42f),
+            ("WashSeedCapsules", "South wash split capsules", -261.15f, -131.94f, -71f),
+            ("WashSeedlings", "South wash young rosettes", -260.02f, -132.17f, 113f),
+            ("WashSeedlings", "South wash gravel rosettes", -255.60f, -131.25f, 41f),
             ("AquiferWindpump", "Derrick windpump", -310f, 126f, 131f),
             ("WashSnag", "North wash snag", -247f, 32f, 17f),
             ("WashSnag", "Western wash snag", -394f, 56f, 143f),
@@ -191,6 +202,7 @@ namespace AthenHill.Editor
                     var renderers = new List<Renderer>();
                     string[] moving = kit switch
                     {
+                        "WashTrumpet" => new[] { "Corolla" },
                         "GateWindSleeve" => new[] { "Sleeve" },
                         "AquiferWindpump" => new[] { "Wheel", "Link", "Slide" },
                         "FlyingRidgeBird" => new[] { "WingPort", "WingStarboard" },
@@ -216,6 +228,33 @@ namespace AthenHill.Editor
                         var renderer = go.AddComponent<MeshRenderer>();
                         renderer.sharedMaterials = filter.GetComponent<MeshRenderer>().sharedMaterials.Select(Surface).ToArray();
                         renderers.Add(renderer);
+                    }
+                    if (kit == "WashTrumpet" && group != "Solid")
+                    {
+                        var corolla = nodes.Single(t => t.name == "Corolla" + group);
+                        foreach (var source in corolla.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                        {
+                            if (source.sharedMesh.blendShapeCount != 1 ||
+                                source.sharedMesh.GetBlendShapeName(0) != "Daytime bud")
+                                throw new InvalidOperationException("Missing folded bud in " + corolla.name);
+                            // The source is open by default. A pre-folded basis also has a named shape
+                            // but would leave the daytime and evening poses indistinguishable.
+                            if (source.sharedMesh.bounds.size.x < .40f || source.sharedMesh.bounds.size.z < .40f)
+                                throw new InvalidOperationException("Wash trumpet was exported with the bud folded");
+                            var go = new GameObject(corolla.name);
+                            go.transform.SetParent(prefab.transform, false);
+                            go.transform.localPosition = model.transform.InverseTransformPoint(source.transform.position);
+                            go.transform.localRotation = Quaternion.Inverse(model.transform.rotation) * source.transform.rotation;
+                            go.transform.localScale = source.transform.lossyScale;
+                            var skin = go.AddComponent<SkinnedMeshRenderer>();
+                            skin.sharedMesh = source.sharedMesh;
+                            skin.sharedMaterials = source.sharedMaterials.Select(Surface).ToArray();
+                            var bounds = source.sharedMesh.bounds;
+                            bounds.Expand(.5f);
+                            skin.localBounds = bounds;
+                            skin.SetBlendShapeWeight(0, skin.sharedMesh.GetBlendShapeFrameWeight(0, 0));
+                            renderers.Add(skin);
+                        }
                     }
                     if (group != "Solid")
                         levels.Add(new LOD(group == "Near" ? .14f : .008f, renderers.ToArray()));
@@ -262,6 +301,9 @@ namespace AthenHill.Editor
                     var direction = new Vector3(0f, -.58f, -.27f);
                     FitSpot(prefab, "Folio reading lamp", lens, direction, 108f, 85f, .58f, 1.65f);
                 }
+                if (kit == "PillarFieldBoard")
+                    FitSpot(prefab, "Pillar map light", new Vector3(0f, 1.511f, .158f),
+                        new Vector3(0f, -.48f, -.135f), 115f, 98f, .52f, 1.4f);
                 if (kit == "GalleyServingLamp")
                     FitSpot(prefab, "Galley counter lamp", new Vector3(0f, -.648f, 0f),
                         Vector3.down, 118f, 98f, 1.33f, 2.35f);
@@ -309,6 +351,8 @@ namespace AthenHill.Editor
                     return pivot;
                 }
                 if (kit == "GateWindSleeve") GateWindSleeveRig.Fit(prefab, levels, Art);
+                if (kit == "WashTrumpet")
+                    prefab.AddComponent<WashTrumpetBloom>().flowers = prefab.GetComponentsInChildren<SkinnedMeshRenderer>();
                 var lod = prefab.AddComponent<LODGroup>();
                 lod.SetLODs(levels.ToArray());
                 lod.RecalculateBounds();
@@ -385,6 +429,8 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "SlipwareJarPair" => ("Karaveen unpacking trestle", new Vector3(.75f, 1.012f, .015f), 0f),
+                    "NestedSlipBowls" => ("Karaveen unpacking trestle", new Vector3(-.81f, 1.012f, -.018f), -12f),
                     "GypsumRosette" => ("Wash pillar alcove", new Vector3(1.518f, .403f, .805f), -61.5f),
                     "GalleyServingLamp" => ("Fans camp galley", new Vector3(-1.31f, 2.582f, .61f), 0f),
                     "GalleySeedLoaf" => ("Fans camp galley", new Vector3(-.84f, 1.1265f, .20f), 0f),
@@ -438,6 +484,7 @@ namespace AthenHill.Editor
             CameraAt("sailer", -495.65f, -31.3f, "West Fans sailer in cradles", 1.13f);
             CameraAt("berths", -264.0f, 61.8f, "Waystation field berths", 1.35f);
             CameraAt("receiver", -487.7f, -46.8f, "West Fans damaged receiver", 3.0f);
+            CameraAt("karaveen_ware", -219.81f, 91.21f, "Karaveen water jars", .27f, .31f);
             CameraAt("carriage", -210f, 78.5f, "Karaveen goods carriage", 1.55f);
             CameraAt("wheelwright", -205.4f, 78.7f, "Caravan wheel repair", 1.28f);
             CameraAt("scrappers", -211f, -44.5f, "Scrapper stator hoist", 1.6f);
@@ -470,6 +517,7 @@ namespace AthenHill.Editor
             CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
             CameraAt("aquifer_draw", -310.3f, 132.15f, "Aquifer header trough", .73f);
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
+            CameraAt("south_wash_flowers", -259.63f, -130.39f, "South wash trumpet by the rack", .70f);
             CameraAt("pillar_alcove", -153.75f, 95.54f, "Wash pillar alcove", 1.18f);
             CameraAt("weigh_house", -130.75f, 73.42f, "Northgate weigh house", 1.64f, -.48f);
             CameraAt("northgate_tram", -133.6f, 66.5f, "Northgate tipping wagon", 1.16f);
@@ -490,7 +538,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 44)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 46)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -522,6 +570,10 @@ namespace AthenHill.Editor
                             throw new InvalidOperationException(row.name + " too near " + point.name);
                     }
             }
+            foreach (var flower in root.GetComponentsInChildren<WashTrumpetBloom>(true))
+                if (flower.flowers.Length != 2 || flower.flowers.Any(f =>
+                    !f || f.sharedMesh.blendShapeCount != 1 || f.sharedMesh.GetBlendShapeName(0) != "Daytime bud"))
+                    throw new InvalidOperationException("Flower lost its daytime bud at " + flower.name);
             var wagon = root.Find("Northgate tipping wagon");
             var weighDeck = root.Find("Northgate rail weighbridge");
             var window = root.Find("Northgate weigh house");
@@ -600,6 +652,10 @@ namespace AthenHill.Editor
             if (!relayLamp.enabled || Vector3.Distance(bridge.TransformPoint(new Vector3(-.70f, 1.44f, -.20f)), recorder.position) > .005f
                 || Vector3.Angle(relayLamp.transform.forward, chart - relayLamp.transform.position) > relayLamp.innerSpotAngle * .5f)
                 throw new InvalidOperationException("Relay recorder has left its shelf or reading light");
+            var mapLamp = lamps.Single(l => l.name == "Pillar map light");
+            var mapCentre = root.Find("Northgate wash field card").TransformPoint(new Vector3(0f, 1.036f, 0f));
+            if (!mapLamp.enabled || Vector3.Angle(mapLamp.transform.forward, mapCentre - mapLamp.transform.position) > mapLamp.innerSpotAngle * .5f)
+                throw new InvalidOperationException("Northgate field card is outside its lamp beam");
             var counterLamp = lamps.Single(l => l.name == "Weigh office reading lamp");
             var slip = ticket.TransformPoint(new Vector3(-.167f, .097f, -.025f));
             var loaf = root.Find("Fans galley seed loaf");
@@ -609,7 +665,7 @@ namespace AthenHill.Editor
             if (!counterLamp.enabled || Vector3.Angle(counterLamp.transform.forward, slip - counterLamp.transform.position) > counterLamp.innerSpotAngle * .5f
                 || Vector3.Distance(galley.TransformPoint(new Vector3(-.84f, 1.1265f, .20f)), loaf.position) > .005f)
                 throw new InvalidOperationException("Weigh ticket lighting or galley board placement is incorrect");
-            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 10 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
+            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 11 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
                 || circuit.practicalLights.Contains(l) != (l.name == "Lamp light")) || !reading.enabled || !inspection.enabled
                 || Vector3.Angle(inspection.transform.forward, hull - inspection.transform.position) > inspection.innerSpotAngle * .5f
                 || Vector3.Distance(inspection.transform.position, hull) >= inspection.range)

@@ -604,6 +604,9 @@ def export(kit, destination, *, origin=(0,0,0), mesh_names=None):
             mod.ratio=ratio
             bpy.ops.object.modifier_apply(modifier=mod.name)
             obj.data.validate(clean_customdata=False)
+        if suffix in ("CorollaNear","CorollaFar"):
+            from trumpet_fold import folded_bud
+            folded_bud(obj,kit["corolla_base"],kit["corolla_axis"])
         exports.append(obj)
     bpy.ops.object.select_all(action='DESELECT')
     for obj in exports: obj.select_set(True)
