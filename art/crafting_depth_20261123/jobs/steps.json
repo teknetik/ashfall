@@ -2013,5 +2013,406 @@
     ]
    }
   ]
+ },
+ {
+  "id": "assembly_field_helmet",
+  "craftRecipeId": "recipe_field_helmet",
+  "modItemId": "field_helmet",
+  "weaponId": "",
+  "quality": {
+   "rough": 0.55,
+   "fine": 0.85,
+   "faultPenalty": 0.02,
+   "maxPenalty": 0.5,
+   "replacedPrecision": 0.35
+  },
+  "byproducts": [],
+  "stages": [
+   {
+    "id": "h0",
+    "label": "Dome the crown",
+    "shot": "forge",
+    "steps": [
+     {
+      "id": "h0.heat",
+      "label": "Plate into the forge with the pliers, pump the bellows to cherry",
+      "actions": [
+       {
+        "key": "in",
+        "verb": "Seat",
+        "part": "helm.crown_flat",
+        "tool": "tool:pliers",
+        "target": "armourfix.forge/seat_helm",
+        "weight": 0.25
+       },
+       {
+        "key": "heat",
+        "verb": "Window",
+        "part": "armourfix.bellows",
+        "from": 0,
+        "to": 1,
+        "weight": 1.5,
+        "faults": [
+         {
+          "kind": "cold",
+          "when": "under",
+          "penalty": 0.04,
+          "recovery": "h0.reheat"
+         },
+         {
+          "kind": "burnt",
+          "penalty": 0.03
+         }
+        ],
+        "mode": "hold",
+        "lo": 0.55,
+        "hi": 0.8,
+        "rate": 0.5,
+        "drive": "armourfix.heat",
+        "loop": "asm.press.lever",
+        "done": "asm.press.vent"
+       }
+      ]
+     },
+     {
+      "id": "h0.reheat",
+      "label": "Too cold: pump it again",
+      "recovery": true,
+      "replaces": [
+       "h0.heat:heat"
+      ],
+      "shot": "forge",
+      "actions": [
+       {
+        "key": "heat",
+        "verb": "Window",
+        "part": "armourfix.bellows",
+        "from": 0,
+        "to": 1,
+        "weight": 1,
+        "faults": [
+         {
+          "kind": "burnt",
+          "penalty": 0.03
+         }
+        ],
+        "mode": "hold",
+        "lo": 0.55,
+        "hi": 0.8,
+        "rate": 0.5,
+        "drive": "armourfix.heat",
+        "loop": "asm.press.lever",
+        "done": "asm.press.vent"
+       }
+      ]
+     },
+     {
+      "id": "h0.dome",
+      "label": "Onto the stake and dome it with the mallet, then quench it",
+      "requires": [
+       "h0.heat",
+       "h0.reheat"
+      ],
+      "spends": [
+       "alloy_plate"
+      ],
+      "actions": [
+       {
+        "key": "stake",
+        "verb": "Seat",
+        "part": "helm.crown_flat",
+        "tool": "tool:pliers",
+        "target": "armourfix.stake/seat_helm",
+        "effects": [
+         "armourfix.heat=0"
+        ],
+        "weight": 0.25,
+        "shot": "stake"
+       },
+       {
+        "key": "dome",
+        "verb": "Window",
+        "part": "helm.crown_flat",
+        "from": 0,
+        "to": 0,
+        "mode": "strike",
+        "tool": "tool:mallet",
+        "count": 4,
+        "lo": 0.3,
+        "hi": 0.75,
+        "audio": "asm.tap",
+        "done": "asm.bend.yield",
+        "effects": [
+         "helm.crown_flat>gone",
+         "helm.crown>armourfix.stake/seat_helm"
+        ],
+        "faults": [
+         {
+          "kind": "miss",
+          "penalty": 0.02
+         }
+        ],
+        "weight": 1.5,
+        "shot": "stake"
+       },
+       {
+        "key": "quench",
+        "verb": "Seat",
+        "part": "helm.crown",
+        "tool": "tool:pliers",
+        "target": "armourfix.quench/dip_helm",
+        "done": "asm.quench.sizzle",
+        "weight": 0.5,
+        "shot": "quench"
+       },
+       {
+        "key": "out",
+        "verb": "Seat",
+        "part": "helm.crown",
+        "target": "place.mat.helm.crown",
+        "weight": 0.25,
+        "shot": "mat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "h1",
+    "label": "Bend the brow band",
+    "shot": "vise",
+    "steps": [
+     {
+      "id": "h1.band",
+      "label": "Strip in the vise, bend it round, out onto the mat",
+      "actions": [
+       {
+        "key": "clamp",
+        "verb": "Seat",
+        "part": "helm.band_flat",
+        "target": "fixtures.vise/seat_work#helm",
+        "weight": 0.25
+       },
+       {
+        "key": "snug",
+        "verb": "Turn",
+        "part": "fixtures.vise_screw",
+        "from": 0,
+        "to": 0.97,
+        "mode": "stop",
+        "turns": 3,
+        "gain": 0.8,
+        "lo": 0,
+        "hi": 0.5,
+        "drive": "fixtures.vise_jaw",
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.bite",
+        "faults": [
+         {
+          "kind": "overtight",
+          "penalty": 0.03
+         }
+        ],
+        "weight": 0.25
+       },
+       {
+        "key": "bend",
+        "verb": "Window",
+        "part": "helm.band_flat",
+        "mode": "hold",
+        "lo": 0.55,
+        "hi": 0.8,
+        "rate": 0.7,
+        "done": "asm.bend.yield",
+        "faults": [
+         {
+          "kind": "over_bend",
+          "penalty": 0.02
+         }
+        ]
+       },
+       {
+        "key": "open",
+        "verb": "Turn",
+        "part": "fixtures.vise_screw",
+        "from": 0.97,
+        "to": 0,
+        "turns": -3,
+        "gain": 1,
+        "drive": "fixtures.vise_jaw",
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.release",
+        "effects": [
+         "helm.band_flat>gone",
+         "helm.band>place.mat.helm.band"
+        ],
+        "weight": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "h2",
+    "label": "Rivet the band on",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "h2.band",
+      "label": "Band onto the crown",
+      "actions": [
+       {
+        "key": "band",
+        "verb": "Seat",
+        "part": "helm.band",
+        "target": "helm.crown/seat_band",
+        "weight": 0.5
+       }
+      ]
+     },
+     {
+      "id": "h2.rivets",
+      "label": "Two rivets through band and crown, struck on the stake",
+      "free": true,
+      "requires": [
+       "h2.band"
+      ],
+      "spends": [
+       "rivet_stock"
+      ],
+      "actions": [
+       {
+        "key": "set_1",
+        "verb": "Seat",
+        "part": "helm.rivet_1",
+        "target": "helm.crown/rivet_1",
+        "audio": "asm.seat.tiny_steel",
+        "weight": 0.1,
+        "after": []
+       },
+       {
+        "key": "set_2",
+        "verb": "Seat",
+        "part": "helm.rivet_2",
+        "target": "helm.crown/rivet_2",
+        "audio": "asm.seat.tiny_steel",
+        "weight": 0.1,
+        "after": []
+       },
+       {
+        "key": "strike_1",
+        "verb": "Window",
+        "part": "helm.rivet_1",
+        "from": 0,
+        "to": 0,
+        "after": [
+         "set_1"
+        ],
+        "mode": "strike",
+        "tool": "tool:mallet",
+        "count": 1,
+        "lo": 0.3,
+        "hi": 0.7,
+        "audio": "asm.tap",
+        "done": "asm.tap.pin_flush",
+        "weight": 0.3,
+        "faults": [
+         {
+          "kind": "proud",
+          "penalty": 0.01
+         }
+        ]
+       },
+       {
+        "key": "strike_2",
+        "verb": "Window",
+        "part": "helm.rivet_2",
+        "from": 0,
+        "to": 0,
+        "after": [
+         "set_2"
+        ],
+        "mode": "strike",
+        "tool": "tool:mallet",
+        "count": 1,
+        "lo": 0.3,
+        "hi": 0.7,
+        "audio": "asm.tap",
+        "done": "asm.tap.pin_flush",
+        "weight": 0.3,
+        "faults": [
+         {
+          "kind": "proud",
+          "penalty": 0.01
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "h3",
+    "label": "Line and strap it",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "h3.fit",
+      "label": "Padded liner in, a chin strap each side",
+      "free": true,
+      "spends": [
+       "padded_liner",
+       "strap_webbing"
+      ],
+      "actions": [
+       {
+        "key": "liner",
+        "verb": "Seat",
+        "part": "helm.liner",
+        "target": "helm.crown/seat_liner",
+        "weight": 0.5,
+        "after": []
+       },
+       {
+        "key": "strap_l",
+        "verb": "Seat",
+        "part": "helm.strap_l",
+        "target": "helm.crown/seat_strap_l",
+        "weight": 0.25,
+        "after": []
+       },
+       {
+        "key": "strap_r",
+        "verb": "Seat",
+        "part": "helm.strap_r",
+        "target": "helm.crown/seat_strap_r",
+        "weight": 0.25,
+        "after": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "h4",
+    "label": "On the stand",
+    "shot": "stand",
+    "steps": [
+     {
+      "id": "h4.stand",
+      "label": "Hang the helmet on the fitting form",
+      "actions": [
+       {
+        "key": "hang",
+        "verb": "Seat",
+        "part": "helm.crown",
+        "target": "armourfix.stand/seat_helm",
+        "weight": 0.5
+       }
+      ]
+     }
+    ]
+   }
+  ]
  }
 ]

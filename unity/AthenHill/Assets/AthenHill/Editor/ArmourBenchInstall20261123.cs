@@ -451,7 +451,8 @@ namespace AthenHill.Editor
             // ---- Steady Hands unchanged: Brann's bench the only live station_field_fabricator and the only primary session
             var liveBrann = markers.Where(m => m.stationId == BrannStation && m.enabled && m.gameObject.activeInHierarchy).ToArray();
             Check(liveBrann.Length == 1, $"{liveBrann.Length} live {BrannStation} stations (want Brann's alone)");
-            var allSessions = All(scene).Select(t => t.GetComponent<AssemblySession>()).Where(s => s).ToArray();
+            // (24 Nov 2026, crafting depth: the job benches of BrannJobsPass20261124 are other passes' own sessions and are left out)
+            var allSessions = All(scene).Select(t => t.GetComponent<AssemblySession>()).Where(s => s && !new[] { "Brann bench jobs", "Fabrication bench", "Torr bench jobs" }.Contains(s.transform.root.name)).ToArray();
             r["sessions"] = allSessions.Select(s => PathOf(s.transform) + (s.secondary ? " (secondary)" : "")).ToArray();
             Check(allSessions.Length == 3, allSessions.Length + " bench sessions in the scene (want Brann's and Torr's two)");
             Check(allSessions.Count(s => !s.secondary) == 1 && allSessions.Single(s => !s.secondary).transform == c.steady, "Brann's bench is not the only primary session");

@@ -1,6 +1,6 @@
 {
   "failed": 0,
-  "scenarios": 26,
+  "scenarios": 31,
   "results": [
     {
       "job": "assembly_alloy_plate",
@@ -66,12 +66,12 @@
     },
     {
       "job": "assembly_alloy_plate",
-      "name": "Rough: first stage by hand, the rest at 0.15",
+      "name": "Rough: first stage by hand, the rest at 0.05",
       "byHand": 3,
       "ok": true,
       "result": {
         "quality": "Rough",
-        "score": 0.4555256,
+        "score": 0.391889334,
         "faults": 0,
         "seconds": 4.45000267
       }
@@ -148,12 +148,12 @@
     },
     {
       "job": "assembly_wound_coil",
-      "name": "Rough: first stage by hand, the rest at 0.15",
+      "name": "Rough: first stage by hand, the rest at 0.05",
       "byHand": 3,
       "ok": true,
       "result": {
         "quality": "Rough",
-        "score": 0.25625,
+        "score": 0.168749988,
         "faults": 0,
         "seconds": 1.09999967
       }
@@ -235,12 +235,12 @@
     },
     {
       "job": "assembly_charge_cell_core",
-      "name": "Rough: first stage by hand, the rest at 0.15",
+      "name": "Rough: first stage by hand, the rest at 0.05",
       "byHand": 4,
       "ok": true,
       "result": {
         "quality": "Rough",
-        "score": 0.2530303,
+        "score": 0.165151492,
         "faults": 0,
         "seconds": 1.59999919
       }
@@ -320,12 +320,12 @@
     },
     {
       "job": "assembly_cell_salvaged_capacitor",
-      "name": "Rough: first stage by hand, the rest at 0.15",
+      "name": "Rough: first stage by hand, the rest at 0.05",
       "byHand": 3,
       "ok": true,
       "result": {
         "quality": "Rough",
-        "score": 0.219672173,
+        "score": 0.127868831,
         "faults": 0,
         "seconds": 1.23333287
       }
@@ -407,12 +407,12 @@
     },
     {
       "job": "assembly_barrel_bored_alloy",
-      "name": "Rough: first stage by hand, the rest at 0.15",
+      "name": "Rough: first stage by hand, the rest at 0.05",
       "byHand": 6,
       "ok": true,
       "result": {
         "quality": "Rough",
-        "score": 0.298412651,
+        "score": 0.215873018,
         "faults": 0,
         "seconds": 6.533364
       }
@@ -426,6 +426,91 @@
         "score": 0.8460608,
         "faults": 2,
         "seconds": 19.8832016
+      }
+    },
+    {
+      "job": "assembly_field_helmet",
+      "name": "Fine: whole job, mouse",
+      "frames": 838,
+      "actions": 19,
+      "gameSeconds": 14.0,
+      "log": [
+        "h3.fit:strap_l Seat mouse 26 frames, helm.strap_l at helm.crown/seat_strap_l, precision 1.00 for the step",
+        "h3.fit:strap_r Seat mouse 26 frames, helm.strap_r at helm.crown/seat_strap_r, precision 1.00 for the step",
+        "h4.stand:hang Seat mouse 33 frames, helm.crown at armourfix.stand/seat_helm, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_field_helmet_0",
+        "assembly_field_helmet_1",
+        "assembly_field_helmet_3",
+        "assembly_field_helmet_4"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9913559,
+        "faults": 0,
+        "seconds": 13.9666252
+      }
+    },
+    {
+      "job": "assembly_field_helmet",
+      "name": "Fine: whole job, keyboard",
+      "frames": 1044,
+      "actions": 19,
+      "gameSeconds": 17.4,
+      "log": [
+        "h3.fit:strap_l Seat keys 26 frames, helm.strap_l at helm.crown/seat_strap_l, precision 1.00 for the step",
+        "h3.fit:strap_r Seat keys 25 frames, helm.strap_r at helm.crown/seat_strap_r, precision 1.00 for the step",
+        "h4.stand:hang Seat keys 32 frames, helm.crown at armourfix.stand/seat_helm, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_field_helmet_0",
+        "assembly_field_helmet_1",
+        "assembly_field_helmet_3",
+        "assembly_field_helmet_4"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.990899861,
+        "faults": 0,
+        "seconds": 17.3999062
+      }
+    },
+    {
+      "job": "assembly_field_helmet",
+      "name": "Standard: first stage by hand, the rest at 0.70",
+      "byHand": 6,
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.8409421,
+        "faults": 0,
+        "seconds": 5.633352
+      }
+    },
+    {
+      "job": "assembly_field_helmet",
+      "name": "Rough: first stage by hand, the rest at 0.05",
+      "byHand": 6,
+      "ok": true,
+      "result": {
+        "quality": "Rough",
+        "score": 0.504862368,
+        "faults": 0,
+        "seconds": 5.633352
+      }
+    },
+    {
+      "job": "assembly_field_helmet",
+      "name": "a cold opens h0.reheat, then the job finishes",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.853428543,
+        "faults": 1,
+        "seconds": 13.9666252
       }
     },
     {

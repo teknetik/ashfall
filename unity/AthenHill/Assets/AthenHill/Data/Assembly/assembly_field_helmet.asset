@@ -1,0 +1,907 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d65ac5fc5042f24d6841b0b3dc812128, type: 3}
+  m_Name: assembly_field_helmet
+  m_EditorClassIdentifier: AthenHill.Runtime::AthenHill.AssemblyRecipe
+  data:
+    id: assembly_field_helmet
+    craftRecipeId: recipe_field_helmet
+    modItemId: field_helmet
+    weaponId: 
+    testReach: 0
+    testSide: 0
+    testLow: 0
+    stages:
+    - id: h0
+      label: Dome the crown
+      shot: forge
+      steps:
+      - id: h0.heat
+        label: Plate into the forge with the pliers, pump the bellows to cherry
+        optional: 0
+        recovery: 0
+        free: 0
+        requires: []
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: in
+          verb: 0
+          mode: 
+          part: helm.crown_flat
+          tool: tool:pliers
+          toolMode: 
+          target: armourfix.forge/seat_helm
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: heat
+          verb: 3
+          mode: hold
+          part: armourfix.bellows
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.55
+          hi: 0.8
+          rate: 0.5
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: armourfix.heat
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 1.5
+          after:
+          - in
+          effects: []
+          faults:
+          - kind: cold
+            when: under
+            penalty: 0.04
+            after: 1
+            recovery: h0.reheat
+            effects: []
+            blocks: 0
+          - kind: burnt
+            when: 
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.press.lever
+          done: asm.press.vent
+      - id: h0.reheat
+        label: 'Too cold: pump it again'
+        optional: 0
+        recovery: 1
+        free: 0
+        requires: []
+        replaces:
+        - h0.heat:heat
+        spends: []
+        shot: forge
+        effects: []
+        onLeave: 0
+        actions:
+        - key: heat
+          verb: 3
+          mode: hold
+          part: armourfix.bellows
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.55
+          hi: 0.8
+          rate: 0.5
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: armourfix.heat
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 1
+          after: []
+          effects: []
+          faults:
+          - kind: burnt
+            when: 
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.press.lever
+          done: asm.press.vent
+      - id: h0.dome
+        label: Onto the stake and dome it with the mallet, then quench it
+        optional: 0
+        recovery: 0
+        free: 0
+        requires:
+        - h0.heat
+        - h0.reheat
+        replaces: []
+        spends:
+        - alloy_plate
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: stake
+          verb: 0
+          mode: 
+          part: helm.crown_flat
+          tool: tool:pliers
+          toolMode: 
+          target: armourfix.stake/seat_helm
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: stake
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects:
+          - armourfix.heat=0
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: dome
+          verb: 3
+          mode: strike
+          part: helm.crown_flat
+          tool: tool:mallet
+          toolMode: 
+          target: 
+          targets: []
+          count: 4
+          turns: 0
+          gain: 1
+          lo: 0.3
+          hi: 0.75
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: stake
+          through: []
+          line: 
+          weight: 1.5
+          after:
+          - stake
+          effects:
+          - helm.crown_flat>gone
+          - helm.crown>armourfix.stake/seat_helm
+          faults:
+          - kind: miss
+            when: 
+            penalty: 0.02
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: asm.tap
+          loop: 
+          done: asm.bend.yield
+        - key: quench
+          verb: 0
+          mode: 
+          part: helm.crown
+          tool: tool:pliers
+          toolMode: 
+          target: armourfix.quench/dip_helm
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: quench
+          through: []
+          line: 
+          weight: 0.5
+          after:
+          - dome
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: asm.quench.sizzle
+        - key: out
+          verb: 0
+          mode: 
+          part: helm.crown
+          tool: 
+          toolMode: 
+          target: place.mat.helm.crown
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: mat
+          through: []
+          line: 
+          weight: 0.25
+          after:
+          - quench
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+    - id: h1
+      label: Bend the brow band
+      shot: vise
+      steps:
+      - id: h1.band
+        label: Strip in the vise, bend it round, out onto the mat
+        optional: 0
+        recovery: 0
+        free: 0
+        requires: []
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: clamp
+          verb: 0
+          mode: 
+          part: helm.band_flat
+          tool: 
+          toolMode: 
+          target: fixtures.vise/seat_work#helm
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: snug
+          verb: 1
+          mode: stop
+          part: fixtures.vise_screw
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 3
+          gain: 0.8
+          lo: 0
+          hi: 0.5
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fixtures.vise_jaw
+          from: 0
+          to: 0.97
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after:
+          - clamp
+          effects: []
+          faults:
+          - kind: overtight
+            when: 
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.vise.thread
+          done: asm.vise.bite
+        - key: bend
+          verb: 3
+          mode: hold
+          part: helm.band_flat
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.55
+          hi: 0.8
+          rate: 0.7
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 1
+          after:
+          - snug
+          effects: []
+          faults:
+          - kind: over_bend
+            when: 
+            penalty: 0.02
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: 
+          done: asm.bend.yield
+        - key: open
+          verb: 1
+          mode: 
+          part: fixtures.vise_screw
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: -3
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fixtures.vise_jaw
+          from: 0.97
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after:
+          - bend
+          effects:
+          - helm.band_flat>gone
+          - helm.band>place.mat.helm.band
+          faults: []
+          audio: 
+          loop: asm.vise.thread
+          done: asm.vise.release
+    - id: h2
+      label: Rivet the band on
+      shot: mat
+      steps:
+      - id: h2.band
+        label: Band onto the crown
+        optional: 0
+        recovery: 0
+        free: 0
+        requires: []
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: band
+          verb: 0
+          mode: 
+          part: helm.band
+          tool: 
+          toolMode: 
+          target: helm.crown/seat_band
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+      - id: h2.rivets
+        label: Two rivets through band and crown, struck on the stake
+        optional: 0
+        recovery: 0
+        free: 1
+        requires:
+        - h2.band
+        replaces: []
+        spends:
+        - rivet_stock
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: set_1
+          verb: 0
+          mode: 
+          part: helm.rivet_1
+          tool: 
+          toolMode: 
+          target: helm.crown/rivet_1
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.1
+          after: []
+          effects: []
+          faults: []
+          audio: asm.seat.tiny_steel
+          loop: 
+          done: 
+        - key: set_2
+          verb: 0
+          mode: 
+          part: helm.rivet_2
+          tool: 
+          toolMode: 
+          target: helm.crown/rivet_2
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.1
+          after: []
+          effects: []
+          faults: []
+          audio: asm.seat.tiny_steel
+          loop: 
+          done: 
+        - key: strike_1
+          verb: 3
+          mode: strike
+          part: helm.rivet_1
+          tool: tool:mallet
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.3
+          hi: 0.7
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.3
+          after:
+          - set_1
+          effects: []
+          faults:
+          - kind: proud
+            when: 
+            penalty: 0.01
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: asm.tap
+          loop: 
+          done: asm.tap.pin_flush
+        - key: strike_2
+          verb: 3
+          mode: strike
+          part: helm.rivet_2
+          tool: tool:mallet
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.3
+          hi: 0.7
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.3
+          after:
+          - set_2
+          effects: []
+          faults:
+          - kind: proud
+            when: 
+            penalty: 0.01
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: asm.tap
+          loop: 
+          done: asm.tap.pin_flush
+    - id: h3
+      label: Line and strap it
+      shot: mat
+      steps:
+      - id: h3.fit
+        label: Padded liner in, a chin strap each side
+        optional: 0
+        recovery: 0
+        free: 1
+        requires: []
+        replaces: []
+        spends:
+        - padded_liner
+        - strap_webbing
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: liner
+          verb: 0
+          mode: 
+          part: helm.liner
+          tool: 
+          toolMode: 
+          target: helm.crown/seat_liner
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: strap_l
+          verb: 0
+          mode: 
+          part: helm.strap_l
+          tool: 
+          toolMode: 
+          target: helm.crown/seat_strap_l
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: strap_r
+          verb: 0
+          mode: 
+          part: helm.strap_r
+          tool: 
+          toolMode: 
+          target: helm.crown/seat_strap_r
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+    - id: h4
+      label: On the stand
+      shot: stand
+      steps:
+      - id: h4.stand
+        label: Hang the helmet on the fitting form
+        optional: 0
+        recovery: 0
+        free: 0
+        requires: []
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: hang
+          verb: 0
+          mode: 
+          part: helm.crown
+          tool: 
+          toolMode: 
+          target: armourfix.stand/seat_helm
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.5
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+    quality:
+      rough: 0.55
+      fine: 0.85
+      faultPenalty: 0.02
+      maxPenalty: 0.5
+      replacedPrecision: 0.35
+    byproducts: []
+    waits: []
+    firstBuild: []
+  sourceHash: 81c4ccdbbd7af7112daaf43b06629245ed3cc1d8

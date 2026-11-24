@@ -17,8 +17,9 @@ namespace AthenHill.Tests
             ("recipe_charge_cell_core", "assembly_charge_cell_core", "ChargeCellCoreBench", Brann),
             ("recipe_barrel_bored_alloy", "assembly_barrel_bored_alloy", "FabricationBenchBarrel", Fab), // Carl, 24 Nov: on the new fabrication bench
             ("recipe_cell_salvaged_capacitor", "assembly_cell_salvaged_capacitor", "CapacitorCellBench", Brann),
+            ("recipe_field_helmet", "assembly_field_helmet", "FieldHelmetBench", Torr), // 24 Nov: a combine-parts job at Torr's bench, like the vest
         };
-        const string Dir = "Assets/AthenHill/Data/Assembly/", Brann = "station_field_fabricator", Fab = "station_fabrication_bench";
+        const string Dir = "Assets/AthenHill/Data/Assembly/", Brann = "station_field_fabricator", Fab = "station_fabrication_bench", Torr = "station_armour_bench";
         static CraftingCatalog Data() => AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
         static CityCatalog City() => AssetDatabase.LoadAssetAtPath<CityCatalog>("Assets/AthenHill/Data/CityCatalog.asset");
         static GameObject Prefab(string path) { var p = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (!p) Assert.Ignore(path + " is not built (BrannJobsPass20261124 prefabs)."); return p; }
@@ -72,7 +73,7 @@ namespace AthenHill.Tests
                 Assert.That(bench.stationId, Is.EqualTo(station));
                 Assert.That(bench.audioTable.lines.All(l => l.clip == null), "Brann's lines at a short job are captions only");
                 bench.Index(true);
-                if (station == Brann) Assert.That(bench.Part("fixtures.vise"), Is.Not.Null, assembly + " brings its own copy of the fixtures");
+                if (station != Fab) Assert.That(bench.Part("fixtures.vise"), Is.Not.Null, assembly + " brings its own copy of the fixtures");
                 else Assert.That(bench.Part("fab.drillpress") && bench.Part("fab.lathe") && !bench.Part("fixtures.vise"), assembly + " brings its own machines to a bench that starts blank");
             }
         }
@@ -150,6 +151,28 @@ namespace AthenHill.Tests
             Assert.That(fab.LastResult.quality, Is.EqualTo(CraftQuality.Fine));
             Assert.That(fab.bench.Part("fab.barrel").place, Is.EqualTo("pistol.frame/seat_barrel_fab"), "the new barrel is in the pistol");
             Assert.That(fab.bench.Part("pistol.barrel").place, Is.EqualTo("fab.bin/seat"), "the old one is in the bin");
+        }
+    
+        [Test] public void TheHelmetJobCoversTorrsVestBenchAndLeavesItsRepairAlone()
+        {
+            var vest = Make(Dir + "VestBenchStandIns.prefab").GetComponent<AssemblySession>();
+            var repair = Make(Dir + "VestServiceBenchStandIns.prefab").GetComponent<AssemblySession>();
+            var helm = Make(Dir + "Jobs/FieldHelmetBench.prefab").GetComponent<AssemblySession>();
+            vest.secondary = repair.secondary = helm.secondary = true; repair.partsOnlyWhenOpen = helm.partsOnlyWhenOpen = true;
+            vest.sharesTable = repair; repair.sharesTable = vest; helm.covers = vest;
+            void Tick(AssemblySession want) { foreach (var s in new[] { vest, repair, helm }) s.UpdateTable(s == want); }
+            Tick(null);
+            Assert.That(vest.PartsHidden, Is.False); Assert.That(repair.PartsHidden && helm.PartsHidden);
+            Assert.That(helm.Open(true), "the helmet job opens (detached)");
+            Tick(helm);
+            Assert.That(vest.PartsHidden && repair.PartsHidden, "Torr's own jobs are off the table while the helmet is on it");
+            Assert.That(helm.PartsHidden, Is.False);
+            var bot = new AssemblyBot(helm, false);
+            Assert.That(bot.PlayJob(), bot.Error + "\n" + string.Join("\n", bot.Log.Skip(Math.Max(0, bot.Log.Count - 8))));
+            Assert.That(helm.LastResult.quality, Is.EqualTo(CraftQuality.Fine));
+            Tick(null);
+            Assert.That(vest.PartsHidden, Is.False, "the vest bench is back once the helmet job is closed");
+            Assert.That(helm.PartsHidden);
         }
     }
 }

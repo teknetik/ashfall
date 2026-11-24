@@ -50,7 +50,7 @@ namespace AthenHill.Editor
         const string CatalogPath = "Assets/AthenHill/Data/Crafting/WardCrafting.asset";
         const string ArtDir = "Assets/AthenHill/Art/Bench/";
 
-        public sealed class JobRow { public string recipe, assembly, family, prefab, bench = "brann", station = Station; public bool pistol; public bool Fab => bench == "fab"; public string[] families; public int actions, stages; }
+        public sealed class JobRow { public string recipe, assembly, family, prefab, bench = "brann", station = Station; public bool pistol; public bool Fab => bench == "fab"; public bool Torr => bench == "torr"; public bool Brann => bench == "brann"; public string[] families; public int actions, stages; }
         public static List<JobRow> Jobs() => JsonConvert.DeserializeObject<List<JobRow>>(File.ReadAllText(Path.Combine(Src, "jobs.json")));
         public static string RecipePath(string assembly) => AssemblyKitBuilder.DataDir + assembly + ".asset";
         public static string PrefabPath(JobRow j) => JobsDir + j.prefab + ".prefab";
@@ -136,6 +136,8 @@ namespace AthenHill.Editor
         {
             var path = Path.Combine(Repo, "art/steady_hands_bench_20261120/data/sources.json");
             var said = File.Exists(path) ? (string)JObject.Parse(File.ReadAllText(path))[family] : null;
+            // a family Brann's bench does not list (Torr's armourfix) is its art when the art is installed, as Torr's benches have it
+            if (said == null) return File.Exists(ArtGlb(family)) ? ArtGlb(family) : "greybox";
             return said == "real" && File.Exists(ArtGlb(family)) ? ArtGlb(family) : "greybox";
         }
         static AssemblyKitBuilder.BenchSpec Spec(JobRow j)
@@ -231,7 +233,7 @@ namespace AthenHill.Editor
             {
                 var spec = Spec(j); var go = AssemblyKitBuilder.BuildBench(spec);
                 go.name = j.prefab;
-                if (j.Fab) FabRoles(go.GetComponent<AssemblyBench>());
+                if (j.Fab) FabRoles(go.GetComponent<AssemblyBench>()); else go.GetComponent<AssemblyBench>().stationId = j.station;
                 JObject dress, fit;
                 try
                 {
@@ -258,6 +260,7 @@ namespace AthenHill.Editor
             ["assembly_wound_coil"] = (new[] { "c0" }, "c1.wind:wind", "c1.wind", "snap", "c1.splice"),
             ["assembly_charge_cell_core"] = (new[] { "k0", "k1", "k2", "k3" }, "k4.probe:probe", "k4.probe", "cold_joint", "k4.reflow"),
             ["assembly_barrel_bored_alloy"] = (new[] { "f0" }, "f1.bore:bore", "f1.bore", "bind", "f1.clear"),
+            ["assembly_field_helmet"] = (new string[0], "h0.heat:heat", "h0.heat", "cold", "h0.reheat"),
             ["assembly_cell_salvaged_capacitor"] = (new[] { "e0", "e1", "e2", "e3", "e4", "e5" }, "e6.probe:probe", "e6.probe", "cold_joint", "e6.reflow"),
         };
 
@@ -303,8 +306,8 @@ namespace AthenHill.Editor
                 Run(j, "Fine: whole job, keyboard", (s, o) => Whole(s, o, true));
                 Run(j, "Standard: first stage by hand, the rest at 0.70", (s, o) => Settled(s, o, .70f, CraftQuality.Standard));
                 // a short job's first stage is a large share of it (the plate's three strikes are 3 of 8.25), so the rest is settled lower than
-                // the vest's 0.30 for a Rough
-                Run(j, "Rough: first stage by hand, the rest at 0.15", (s, o) => Settled(s, o, .15f, CraftQuality.Rough));
+                // the vest's 0.30 for a Rough (the helmet's dome is half of it: 0.05)
+                Run(j, "Rough: first stage by hand, the rest at 0.05", (s, o) => Settled(s, o, .05f, CraftQuality.Rough));
                 if (Recoveries.TryGetValue(j.assembly, out var rec))
                     Run(j, $"a {rec.fault} opens {rec.recovery}, then the job finishes", (s, o) =>
                     {
@@ -394,7 +397,7 @@ namespace AthenHill.Editor
             var root = new GameObject(RootName).transform;
             root.SetPositionAndRotation(c.steadyRoot.transform.position, c.steadyRoot.transform.rotation);
             var made = new JArray();
-            foreach (var j in Jobs().Where(x => !x.Fab))
+            foreach (var j in Jobs().Where(x => x.Brann))
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(j)) ?? throw new Exception("no " + PrefabPath(j));
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
@@ -408,10 +411,10 @@ namespace AthenHill.Editor
             }
             c.light.interiorRoots = c.light.interiorRoots.Where(t => t).Append(root).Distinct().ToArray(); EditorUtility.SetDirty(c.light);
             state["installed"] = true; state["when"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm"); state["interiorLighting"] = PathOf(c.light.transform);
-            var fab = InstallFab(scene, c, state);
+            var fab = InstallFab(scene, c, state); var torr = InstallTorr(scene, state);
             File.WriteAllText(StatePath, state.ToString(Formatting.Indented));
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
-            return new JObject { ["root"] = RootName, ["benches"] = made, ["interiorLighting"] = PathOf(c.light.transform), ["fabrication"] = fab };
+            return new JObject { ["root"] = RootName, ["benches"] = made, ["interiorLighting"] = PathOf(c.light.transform), ["fabrication"] = fab, ["torr"] = torr };
         }
         static void Moved(UnityEngine.Object o) { EditorUtility.SetDirty(o); if (PrefabUtility.IsPartOfPrefabInstance(o)) PrefabUtility.RecordPrefabInstancePropertyModifications(o); }
 
@@ -424,7 +427,7 @@ namespace AthenHill.Editor
             else
             {
                 if (c.light && !c.light.interiorRoots.Contains(c.root.transform)) problems.Add(RootName + " is not lit as the salvage shop's interior");
-                foreach (var j in Jobs().Where(x => !x.Fab))
+                foreach (var j in Jobs().Where(x => x.Brann))
                 {
                     var t = c.root.transform.Find(j.prefab); var row = new JObject { ["job"] = j.assembly };
                     if (!t) { problems.Add("no bench " + j.prefab); continue; }
@@ -449,6 +452,7 @@ namespace AthenHill.Editor
                 if (all.Count > 0) problems.Add("more than one bench for " + string.Join(", ", all));
             }
             rows.Add(VerifyFab(scene, c, problems, catalog));
+            rows.Add(VerifyTorr(scene, problems, catalog));
             var sessions = UnityEngine.Object.FindObjectsByType<AssemblySession>(FindObjectsInactive.Include);
             if (sessions.Count(x => !x.secondary) != 1) problems.Add("Brann's Steady Hands bench is not the only primary bench session");
             var report = new JObject { ["problems"] = new JArray(problems), ["benches"] = rows };
@@ -469,6 +473,10 @@ namespace AthenHill.Editor
             foreach (var il in UnityEngine.Object.FindObjectsByType<InteriorLighting>(FindObjectsInactive.Include))
                 if (fabRoot && il.interiorRoots.Contains(fabRoot.transform)) { il.interiorRoots = il.interiorRoots.Where(t => t && t != fabRoot.transform).ToArray(); EditorUtility.SetDirty(il); lit++; }
             if (fabRoot) UnityEngine.Object.DestroyImmediate(fabRoot);
+            var torrRoot = scene.GetRootGameObjects().FirstOrDefault(g => g.name == TorrRoot);
+            foreach (var il in UnityEngine.Object.FindObjectsByType<InteriorLighting>(FindObjectsInactive.Include))
+                if (torrRoot && il.interiorRoots.Contains(torrRoot.transform)) { il.interiorRoots = il.interiorRoots.Where(t => t && t != torrRoot.transform).ToArray(); EditorUtility.SetDirty(il); lit++; }
+            if (torrRoot) UnityEngine.Object.DestroyImmediate(torrRoot);
             RemoveLandmark();
             var state = LoadState(); state["installed"] = false; state["rolledBack"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
             File.WriteAllText(StatePath, state.ToString(Formatting.Indented));
@@ -632,6 +640,64 @@ namespace AthenHill.Editor
                 if (clear.Count > 0) problems.Add("fabrication bench: " + string.Join("; ", clear));
             }
             row["shopLocal"] = c.light ? new JArray(c.light.transform.InverseTransformPoint(root.transform.position).x, c.light.transform.InverseTransformPoint(root.transform.position).z) : null;
+            return row;
+        }
+
+        // ------------------------------------------------------------------ Torr's bench: the Field Helmet (24 Nov 2026)
+        public const string TorrRoot = "Torr bench jobs";
+        const string VestBenchPath = "Repairs armoury interior/Armour bench (vest)";
+        const string TorrStation = "station_armour_bench";
+        static AssemblySession VestBench(UnityEngine.SceneManagement.Scene scene)
+        {
+            var parts = VestBenchPath.Split('/'); var r = scene.GetRootGameObjects().FirstOrDefault(g => g.name == parts[0]);
+            var t = r ? r.transform.Find(parts[1]) : null; return t ? t.GetComponent<AssemblySession>() : null;
+        }
+        static JObject InstallTorr(UnityEngine.SceneManagement.Scene scene, JObject state)
+        {
+            var vest = VestBench(scene) ?? throw new Exception("refused: no " + VestBenchPath + " (ArmourBenchInstall20261123 install)");
+            if (vest.bench.stationId != TorrStation) throw new Exception("refused: the vest bench is not at " + TorrStation);
+            var light = UnityEngine.Object.FindObjectsByType<InteriorLighting>(FindObjectsInactive.Include).FirstOrDefault(i => i.interiorRoots.Contains(vest.transform))
+                ?? throw new Exception("refused: no InteriorLighting holds Torr's vest bench");
+            var old = scene.GetRootGameObjects().FirstOrDefault(g => g.name == TorrRoot);
+            if (old)
+            {
+                if (state["torr"] == null) throw new Exception("refused: " + TorrRoot + " is in the scene but state.json does not say this pass put it there");
+                light.interiorRoots = light.interiorRoots.Where(t => t && t != old.transform).ToArray(); UnityEngine.Object.DestroyImmediate(old);
+            }
+            var root = new GameObject(TorrRoot).transform; root.SetPositionAndRotation(vest.transform.position, vest.transform.rotation);
+            var made = new JArray();
+            foreach (var j in Jobs().Where(x => x.Torr))
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(j)) ?? throw new Exception("no " + PrefabPath(j));
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene); go.name = j.prefab;
+                go.transform.SetParent(root, false); go.transform.SetPositionAndRotation(vest.transform.position, vest.transform.rotation);
+                go.transform.localScale = vest.transform.lossyScale;
+                var ab = go.GetComponent<AssemblyBench>(); var s = go.GetComponent<AssemblySession>();
+                ab.stationId = TorrStation; ab.roles = vest.bench.roles; Moved(ab);
+                s.secondary = true; s.partsOnlyWhenOpen = true; s.covers = vest; s.session = vest.session; Moved(s); Moved(go.transform);
+                made.Add(new JObject { ["job"] = j.assembly, ["path"] = PathOf(go.transform) });
+            }
+            light.interiorRoots = light.interiorRoots.Where(t => t).Append(root).Distinct().ToArray(); EditorUtility.SetDirty(light);
+            state["torr"] = new JObject { ["covers"] = VestBenchPath, ["interiorLighting"] = PathOf(light.transform) };
+            return new JObject { ["root"] = TorrRoot, ["benches"] = made };
+        }
+        static JObject VerifyTorr(UnityEngine.SceneManagement.Scene scene, List<string> problems, CraftingCatalog catalog)
+        {
+            var row = new JObject { ["bench"] = TorrRoot };
+            var vest = VestBench(scene); var root = scene.GetRootGameObjects().FirstOrDefault(g => g.name == TorrRoot);
+            if (!vest || !root) { problems.Add("no " + (vest ? TorrRoot : VestBenchPath)); return row; }
+            foreach (var j in Jobs().Where(x => x.Torr))
+            {
+                var t = root.transform.Find(j.prefab); var ab = t ? t.GetComponent<AssemblyBench>() : null; var s = t ? t.GetComponent<AssemblySession>() : null;
+                if (!ab || !ab.recipe || ab.recipe.Id != j.assembly) { problems.Add(TorrRoot + " has no bench for " + j.assembly); continue; }
+                if (ab.stationId != TorrStation || !s.secondary || !s.partsOnlyWhenOpen || s.covers != vest || s.sharesTable) problems.Add(j.prefab + ": station or session fields not as installed");
+                if (Vector3.Distance(t.position, vest.transform.position) > .001f || Quaternion.Angle(t.rotation, vest.transform.rotation) > .1f) problems.Add(j.prefab + " is not at the vest bench's pose");
+                var r = catalog ? catalog.recipes.FirstOrDefault(x => x.id == j.recipe) : null;
+                if (r == null || r.stationId != TorrStation || r.assembly != j.assembly) problems.Add(j.recipe + " is not made at Torr's bench (jobs/apply_assembly.py)");
+                var v = ab.recipe.data.Validate(); if (v.Count > 0) problems.Add(j.assembly + ": " + string.Join("; ", v));
+                row[j.assembly] = ab.recipe.data.Steps.Where(x => !x.recovery).Sum(x => x.actions.Length);
+            }
+            if (!UnityEngine.Object.FindObjectsByType<InteriorLighting>(FindObjectsInactive.Include).Any(i => i.interiorRoots.Contains(root.transform))) problems.Add(TorrRoot + " is not lit as the armoury's interior");
             return row;
         }
 

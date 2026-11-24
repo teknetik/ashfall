@@ -52,7 +52,7 @@ namespace AthenHill.Tests
    {
     var recipe=Data().recipes.Single(r=>r.outputItemId==Kit[i]);
     Assert.That(recipe.group,Is.EqualTo(RecipeGroup.Armour),recipe.id);Assert.That(recipe.knownByDefault,Is.False,recipe.id);
-    Assert.That(recipe.stationId,Is.EqualTo("station_field_fabricator"),recipe.id);Assert.That(recipe.requirements,Is.Empty,recipe.id);
+    Assert.That(recipe.stationId,Is.EqualTo(recipe.id=="recipe_field_helmet"?"station_armour_bench":"station_field_fabricator"),recipe.id); /* 24 Nov 2026: the helmet is a bench job at Torr's (crafting depth) */Assert.That(recipe.requirements,Is.Empty,recipe.id);
     Assert.That(recipe.unlocks.Select(u=>u.type+":"+u.id),Is.EqualTo(new[]{"orderStart:"+KitOrders[i]}),recipe.id);
     Assert.That(model.Knows(recipe.id),Is.False,recipe.id);
     Assert.That(model.OrderStarted(KitOrders[i]).Select(r=>r.id),Does.Contain(recipe.id));

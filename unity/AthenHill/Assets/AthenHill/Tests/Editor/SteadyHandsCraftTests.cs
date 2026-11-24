@@ -61,7 +61,7 @@ namespace AthenHill.Tests
   {
    var data=Data();
    Assert.That(data.recipes.Single(r=>r.id==Grip).assembly,Is.EqualTo("assembly_grip_stabilised_pistol"));
-   Assert.That(data.recipes.Where(r=>!string.IsNullOrEmpty(r.assembly)).Select(r=>r.id),Is.EquivalentTo(new[]{Grip,"recipe_field_vest","recipe_field_vest_service","recipe_alloy_plate","recipe_wound_coil","recipe_charge_cell_core","recipe_barrel_bored_alloy","recipe_cell_salvaged_capacitor"}),"the grip, the vest and its plate repair, and since crafting depth phase 3 (24 Nov 2026) the five short jobs, have bench jobs");
+   Assert.That(data.recipes.Where(r=>!string.IsNullOrEmpty(r.assembly)).Select(r=>r.id),Is.EquivalentTo(new[]{Grip,"recipe_field_vest","recipe_field_vest_service","recipe_alloy_plate","recipe_wound_coil","recipe_charge_cell_core","recipe_barrel_bored_alloy","recipe_cell_salvaged_capacitor","recipe_field_helmet"}),"the grip, the vest and its plate repair, and since crafting depth phase 3 (24 Nov 2026) the five short jobs and the helmet, have bench jobs");
    var pistol=data.weapons.Single(w=>w.id==Pistol).stats;
    Assert.That(pistol.sway,Is.GreaterThan(0));Assert.That(pistol.sideKick,Is.GreaterThan(0));Assert.That(pistol.recovery,Is.GreaterThan(WeaponHandlingRules.DefaultRecoverySeconds));Assert.That(pistol.scatterGrowth,Is.GreaterThan(0));
    var rifle=data.weapons.Single(w=>w.id=="weapon_field_rifle").stats;

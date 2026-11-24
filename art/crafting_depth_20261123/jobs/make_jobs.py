@@ -861,6 +861,122 @@ def fab_barrel():
             family(F, P, params), lay, lines)
 
 
+# ================================================================================================= the Field Helmet at Torr's bench
+# Lead, 24 Nov 2026 (after Carl's playtest): the Field Helmet as a 3D combine-parts job at Torr's armour bench, like the vest
+# (art/armour_crafting_20261122/phase3). Its bench object is laid over Torr's vest bench (AssemblySession.covers) with the
+# same Steady Hands fixtures and tools and Torr's real armourfix fixtures; the helmet's parts are stand-ins.
+VEST = ROOT / 'art/armour_crafting_20261122/phase3/data'
+TORR_STATION = 'station_armour_bench'
+
+
+def field_helmet():
+    F = 'helm'
+    vest = json.loads((VEST / 'layout.json').read_text())['assembly_field_vest']
+    STEEL_A = [0.5, 0.52, 0.54]
+    P = [
+        part(f'{F}.crown_flat', 'Alloy plate for the crown', 'part', 'alloy', 'light', (0, TOP, 0), [box(0, 0.002, 0, 0.15, 0.004, 0.15)],
+             item='alloy_plate', color=[0.72, 0.74, 0.74]),
+        part(f'{F}.crown', 'Helmet crown', 'part', 'steel', 'medium', (0, TOP, 0),
+             [box(0, 0.008, 0, 0.17, 0.016, 0.19), box(0, 0.026, 0, 0.13, 0.02, 0.15), box(0, 0.042, 0, 0.08, 0.014, 0.10)], color=STEEL_A),
+        part(f'{F}.band_flat', 'Alloy strip for the brow band', 'part', 'alloy', 'light', (0, TOP, 0), [box(0, 0.002, 0, 0.2, 0.004, 0.03)],
+             item='alloy_plate', color=[0.72, 0.74, 0.74]),
+        part(f'{F}.band', 'Brow band', 'part', 'steel', 'light', (0, TOP, 0),
+             [box(0, 0.006, 0.098, 0.17, 0.012, 0.006), box(-0.088, 0.006, 0.03, 0.006, 0.012, 0.13)], color=[0.4, 0.42, 0.44]),
+        part(f'{F}.rivet_1', 'Rivet', 'part', 'steel', 'tiny', (0, TOP, 0), [cyl(0, 0.003, 0, 0.003, 0.006, 'y')], item='rivet_stock', color=STEEL),
+        part(f'{F}.rivet_2', 'Rivet', 'part', 'steel', 'tiny', (0, TOP, 0), [cyl(0, 0.003, 0, 0.003, 0.006, 'y')], item='rivet_stock', color=STEEL),
+        part(f'{F}.liner', 'Padded liner', 'part', 'canvas', 'light', (0, TOP, 0), [box(0, 0.006, 0, 0.13, 0.012, 0.15)], item='padded_liner',
+             color=[0.44, 0.39, 0.27]),
+        part(f'{F}.strap_l', 'Chin strap', 'part', 'canvas', 'light', (0, TOP, 0), [box(0, 0.002, 0, 0.02, 0.004, 0.12)], item='strap_webbing', color=[0.3, 0.3, 0.22]),
+        part(f'{F}.strap_r', 'Chin strap', 'part', 'canvas', 'light', (0, TOP, 0), [box(0, 0.002, 0, 0.02, 0.004, 0.12)], item='strap_webbing', color=[0.3, 0.3, 0.22]),
+    ]
+    places = [
+        entry(f'place.entry.{F}.crown', -0.64, 0.004, 0.04, [f'{F}.crown_flat']),
+        entry(f'place.entry.{F}.band', -0.64, 0.004, 0.16, [f'{F}.band_flat']),
+        entry(f'place.entry.{F}.liner', 0.06, 0.006, 0.40, [f'{F}.liner']),
+        entry(f'place.entry.{F}.strap_l', 0.52, 0.003, -0.28, [f'{F}.strap_l']),
+        entry(f'place.entry.{F}.strap_r', 0.56, 0.003, -0.28, [f'{F}.strap_r']),
+        place(f'armourfix.forge/seat_{F}', 'armourfix.forge', (0, 0.086, 0), [f'{F}.crown_flat'], material='ceramic', symmetry=2, radius=0.08, tol_mm=30),
+        place(f'armourfix.stake/seat_{F}', 'armourfix.stake', (0, 0.09, 0), [f'{F}.crown_flat', f'{F}.crown'], material='steel', symmetry=0, radius=0.08, tol_mm=30, tol_deg=40),
+        place(f'armourfix.quench/dip_{F}', 'armourfix.quench', (0, 0.06, 0), [f'{F}.crown'], rot=(90, 0, 0), material='steel', radius=0.07, tol_mm=40, tol_deg=40),
+        place(f'armourfix.stand/seat_{F}', 'armourfix.stand', (0, 0.42, 0.0), [f'{F}.crown'], material='wood', radius=0.1, tol_mm=30, tol_deg=35, symmetry=0),
+        variant('fixtures.vise/seat_work', F, 'fixtures.vise', (0, 0.156, -0.0461), [f'{F}.band_flat'], rot=(90, 0, 0), material='steel',
+                held_by='fixtures.vise_jaw', hold_above=0.85, symmetry=2, tol_mm=16, tol_deg=0),
+        on_mat(f'place.mat.{F}.crown', -0.08, 0.004, 0.0, [f'{F}.crown'], radius=0.1),
+        on_mat(f'place.mat.{F}.band', 0.10, 0.004, 0.0, [f'{F}.band']),
+        place(f'{F}.crown/seat_band', f'{F}.crown', (0, 0.0, -0.005), [f'{F}.band'], material='steel', radius=0.08, tol_mm=20, symmetry=0),
+        place(f'{F}.crown/rivet_1', f'{F}.crown', (-0.083, 0.012, 0.09), [f'{F}.rivet_1'], material='steel', radius=0.012, tol_mm=6),
+        place(f'{F}.crown/rivet_2', f'{F}.crown', (0.083, 0.012, 0.09), [f'{F}.rivet_2'], material='steel', radius=0.012, tol_mm=6),
+        place(f'{F}.crown/seat_liner', f'{F}.crown', (0, 0.017, 0), [f'{F}.liner'], material='canvas', radius=0.06, tol_mm=25, symmetry=0),
+        place(f'{F}.crown/seat_strap_l', f'{F}.crown', (-0.07, -0.004, 0.0), [f'{F}.strap_l'], material='canvas', radius=0.04, tol_mm=20, symmetry=0),
+        place(f'{F}.crown/seat_strap_r', f'{F}.crown', (0.07, -0.004, 0.0), [f'{F}.strap_r'], material='canvas', radius=0.04, tol_mm=20, symmetry=0),
+    ] + [place(f'armourfix.tin/slot_h{k}', 'armourfix.tin', (-0.036 + 0.024 * (k - 1), 0.012, -0.036), [f'{F}.rivet_{k}'], material='steel', radius=0.012, tol_mm=8)
+         for k in (1, 2)]
+    home = {f'{F}.crown_flat': f'place.entry.{F}.crown', f'{F}.band_flat': f'place.entry.{F}.band', f'{F}.liner': f'place.entry.{F}.liner',
+            f'{F}.strap_l': f'place.entry.{F}.strap_l', f'{F}.strap_r': f'place.entry.{F}.strap_r', f'{F}.crown': 'gone', f'{F}.band': 'gone',
+            f'{F}.rivet_1': 'armourfix.tin/slot_h1', f'{F}.rivet_2': 'armourfix.tin/slot_h2'}
+    heat = dict(mode='hold', lo=0.55, hi=0.8, rate=0.5, drive='armourfix.heat', from_=0, to=1, loop='asm.press.lever', done='asm.press.vent')
+    strike = dict(mode='strike', tool='tool:mallet', count=1, lo=0.3, hi=0.7, from_=0, to=0, audio='asm.tap', done='asm.tap.pin_flush', weight=0.3,
+                  faults=[{'kind': 'proud', 'penalty': 0.01}])
+    stages = [
+        stage('h0', 'Dome the crown', 'forge', [
+            step('h0.heat', 'Plate into the forge with the pliers, pump the bellows to cherry', [
+                A('in', 'Seat', f'{F}.crown_flat', tool='tool:pliers', target=f'armourfix.forge/seat_{F}', weight=0.25),
+                A('heat', 'Window', 'armourfix.bellows', weight=1.5,
+                  faults=[{'kind': 'cold', 'when': 'under', 'penalty': 0.04, 'recovery': 'h0.reheat'}, {'kind': 'burnt', 'penalty': 0.03}], **heat)]),
+            step('h0.reheat', 'Too cold: pump it again', [
+                A('heat', 'Window', 'armourfix.bellows', weight=1, faults=[{'kind': 'burnt', 'penalty': 0.03}], **heat)],
+                 recovery=True, replaces=['h0.heat:heat'], shot='forge'),
+            step('h0.dome', 'Onto the stake and dome it with the mallet, then quench it', [
+                A('stake', 'Seat', f'{F}.crown_flat', tool='tool:pliers', target=f'armourfix.stake/seat_{F}', effects=['armourfix.heat=0'], weight=0.25, shot='stake'),
+                A('dome', 'Window', f'{F}.crown_flat', mode='strike', tool='tool:mallet', count=4, lo=0.3, hi=0.75, from_=0, to=0, audio='asm.tap', done='asm.bend.yield',
+                  effects=[f'{F}.crown_flat>gone', f'{F}.crown>armourfix.stake/seat_{F}'], faults=[{'kind': 'miss', 'penalty': 0.02}], weight=1.5, shot='stake'),
+                A('quench', 'Seat', f'{F}.crown', tool='tool:pliers', target=f'armourfix.quench/dip_{F}', done='asm.quench.sizzle', weight=0.5, shot='quench'),
+                A('out', 'Seat', f'{F}.crown', target=f'place.mat.{F}.crown', weight=0.25, shot='mat')],
+                 requires=['h0.heat', 'h0.reheat'], spends=['alloy_plate'])]),
+        stage('h1', 'Bend the brow band', 'vise', [
+            step('h1.band', 'Strip in the vise, bend it round, out onto the mat', [
+                A('clamp', 'Seat', f'{F}.band_flat', target='fixtures.vise/seat_work#' + F, weight=0.25),
+                A('snug', 'Turn', 'fixtures.vise_screw', mode='stop', turns=3, gain=0.8, lo=0, hi=0.5, drive='fixtures.vise_jaw', from_=0, to=0.97,
+                  loop='asm.vise.thread', done='asm.vise.bite', faults=[{'kind': 'overtight', 'penalty': 0.03}], weight=0.25),
+                A('bend', 'Window', f'{F}.band_flat', mode='hold', lo=0.55, hi=0.8, rate=0.7, done='asm.bend.yield', faults=[{'kind': 'over_bend', 'penalty': 0.02}]),
+                A('open', 'Turn', 'fixtures.vise_screw', turns=-3, gain=1, drive='fixtures.vise_jaw', from_=0.97, to=0, loop='asm.vise.thread', done='asm.vise.release',
+                  effects=[f'{F}.band_flat>gone', f'{F}.band>place.mat.{F}.band'], weight=0.25)])]),
+        stage('h2', 'Rivet the band on', 'mat', [
+            step('h2.band', 'Band onto the crown', [A('band', 'Seat', f'{F}.band', target=f'{F}.crown/seat_band', weight=0.5)]),
+            step('h2.rivets', 'Two rivets through band and crown, struck on the stake', [
+                A('set_1', 'Seat', f'{F}.rivet_1', target=f'{F}.crown/rivet_1', audio='asm.seat.tiny_steel', weight=0.1, after=[]),
+                A('set_2', 'Seat', f'{F}.rivet_2', target=f'{F}.crown/rivet_2', audio='asm.seat.tiny_steel', weight=0.1, after=[]),
+                A('strike_1', 'Window', f'{F}.rivet_1', after=['set_1'], **strike),
+                A('strike_2', 'Window', f'{F}.rivet_2', after=['set_2'], **strike)], free=True, requires=['h2.band'], spends=['rivet_stock'])]),
+        stage('h3', 'Line and strap it', 'mat', [
+            step('h3.fit', 'Padded liner in, a chin strap each side', [
+                A('liner', 'Seat', f'{F}.liner', target=f'{F}.crown/seat_liner', weight=0.5, after=[]),
+                A('strap_l', 'Seat', f'{F}.strap_l', target=f'{F}.crown/seat_strap_l', weight=0.25, after=[]),
+                A('strap_r', 'Seat', f'{F}.strap_r', target=f'{F}.crown/seat_strap_r', weight=0.25, after=[])], free=True,
+                 spends=['padded_liner', 'strap_webbing'])]),
+        stage('h4', 'On the stand', 'stand', [
+            step('h4.stand', 'Hang the helmet on the fitting form', [A('hang', 'Seat', f'{F}.crown', target=f'armourfix.stand/seat_{F}', weight=0.5)])]),
+    ]
+    lay = json.loads(json.dumps(vest))
+    lay['note'] = ("Crafting depth (24 Nov 2026): the Field Helmet at Torr's bench, laid over his vest bench: the vest bench's fixtures, tools "
+                   "and armourfix with the toolkit open, plus the helmet's stand-ins (art/crafting_depth_20261123/jobs/make_jobs.py).")
+    lay['families'].pop('vest', None); add_family(lay, F)
+    lay['places'] = [p for p in lay['places'] if not any(a.startswith('vest.') for a in p['accepts']) and not (p['on'] or '').startswith('vest.')] + places
+    lay['home'] = {k: v for k, v in lay['home'].items() if not k.startswith('vest.')}
+    lay['home']['tools.roll'] = 'place.roll'
+    lay['params']['tools.roll_unroll'] = dict(lay['params'].get('tools.roll_unroll', {}), as_found=1)
+    lay['params']['tools.roll_strap'] = {'as_found': 1}
+    lay['home'].update(home)
+    lines = [
+        ('session.enter.first', "A helmet's quicker than a vest. Dome the crown, band it, rivet it, line it."),
+        ('stage.start:1', "Strip in the vise and bend it round for the brow."),
+        ('fault.first:cold', "That's gone cold. Back on the bellows."),
+        ('stage.start:2', "Two rivets. Strike them flat on the stake."),
+        ('step.done:h4.stand', "Fits. That'll take a knock better than your skull."),
+    ]
+    return job('assembly_field_helmet', 'recipe_field_helmet', 'field_helmet', '', stages), family(F, P), lay, lines
+
+
 JOBS = [
     # builder, family, uses the pistol, prefab name
     (alloy_plate, 'plate', False, 'AlloyPlateBench'),
@@ -885,6 +1001,8 @@ def check(jobs, layouts, families):
         files = [steady_fams[f] for f in ('fixtures', 'tools') if f in fams] + [families[f] for f in fams if f in families]
         if 'pistol' in fams:
             files.append(pistol)
+        if 'armourfix' in fams:
+            files.append(json.loads((ROOT / 'unity/AthenHill/Assets/AthenHill/Art/Bench/Armourfix/armourfix.parts.json').read_text()))
         for fl in files:
             for p in fl['parts']:
                 ids.add(p['id'])
@@ -899,6 +1017,10 @@ def check(jobs, layouts, families):
                     paths.add(p['id'] + '/' + (m if isinstance(m, str) else m.get('id')))
             for q in fl.get('params') or []:
                 params.add(q['id'])
+        for f in ('fixtures', 'tools'):   # what a real family lacks is filled with its stand-ins (the schematic rows)
+            if f in fams:
+                for p in json.loads((ROOT / f'unity/AthenHill/Assets/AthenHill/Data/Assembly/Greybox/{f}.parts.json').read_text())['parts']:
+                    ids.add(p['id'])
         places = {p['id'] for p in lay['places']}
         for p in lay['places']:
             if p['on'] and p['on'] not in ids:
@@ -980,6 +1102,12 @@ def main():
     actions, stages = count(j)
     listing.append({'recipe': j['craftRecipeId'], 'assembly': j['id'], 'family': 'fab', 'pistol': True, 'prefab': 'FabricationBenchBarrel', 'bench': 'fab',
                     'station': FAB_STATION, 'families': list(lay['families']), 'actions': actions, 'stages': stages})
+    j, f, lay, said = field_helmet()
+    jobs.append(j); layouts[j['id']] = lay; families['helm'] = f
+    lines[j['id']] = [{'trigger': t, 'text': x, 'speaker': 'npc_torr'} for t, x in said]
+    actions, stages = count(j)
+    listing.append({'recipe': j['craftRecipeId'], 'assembly': j['id'], 'family': 'helm', 'pistol': False, 'prefab': 'FieldHelmetBench', 'bench': 'torr',
+                    'station': TORR_STATION, 'families': list(lay['families']), 'actions': actions, 'stages': stages})
     problems = check(jobs, layouts, families)
     out = {'steps.json': jobs, 'layout.json': layouts, 'lines.json': lines, 'jobs.json': listing}
     out.update({f'{k}.parts.json': v for k, v in families.items()})

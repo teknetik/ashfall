@@ -96,3 +96,20 @@ Nothing committed or pushed yet.
   the barrel at Brann's station now use the recipe's own station; SalvageShopTests expects the third station.
 - Other four jobs stay on Brann's bench: Alloy Plate is a press job he already has the press for, so the bar is fused on
   the new bench from the finished plate rather than moving the plate job.
+
+## The Field Helmet at Torr's bench (24 Nov, lower priority after the five; done, not played)
+- `assembly_field_helmet`, a combine-parts job like the vest, on its own bench object laid over Torr's vest bench
+  (`covers`; scene root **Torr bench jobs**, at the vest bench's pose, `station_armour_bench`, parts only while open). The
+  vest and its plate repair keep their shared table; with the helmet open both are off the table.
+  `recipe_field_helmet` moves to Torr's station with its job (inputs unchanged); Field Notes use the armour bench's guidance.
+- 5 stages, 19 actions: dome the crown (plate into the forge with the pliers, bellows to cherry [cold -> reheat], onto the
+  stake, dome it with four mallet strikes, quench, out onto the mat); bend the brow band in the vise (clamp, snug, bend,
+  open); rivet it (band on, two rivets set and struck); line and strap it (liner, two chin straps); hang it on the form.
+  Stand-ins on Torr's real fixtures (forge, stake, quench, stand, tin); Torr's lines are captions only.
+- Checks: selftest 31/31 over all six jobs (helmet: Fine mouse 19 actions, Fine keyboard, Standard, Rough at 0.05 after
+  the dome by hand, cold -> reheat); vest selftest 11/11; Steady Hands selftest 17/17; `ArmourBenchInstall20261123 verify`
+  passes (its session count now leaves out this programme's job roots: Editor/ArmourBenchInstall20261123.cs); Edit Mode
+  826/827 (known failure only), incl. a bot test of the helmet covering the vest bench.
+- Not done: nobody has played it; Torr's dialogue lines for the helmet order were not rewritten (the Warden Kit order still
+  sends the player the way it did; the bench opens from Torr's fabricator choice when the order is current); the worn
+  helmet does not change look by quality; stand-in positions on the real stake and stand are unseen.
