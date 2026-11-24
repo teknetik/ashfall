@@ -2,12 +2,19 @@
 import asyncio
 import importlib
 import os
+import uuid
 
 import showcase_qa as S
+from check_inventory_redesign import launch
 
 
 def body():
-    run_dir = S.launch()
+    save = S.OUT / 'save'
+    save.mkdir()
+    # Use the same named QA scope as the inventory runner so the native wrapper
+    # can clean up the player if the harness itself is interrupted.
+    launch(S.OUT, save, S.qa.EXE, 'ashfall-lattice-trade-' + uuid.uuid4().hex[:10])
+    run_dir = S.OUT / 'run'
     S.start()
     os.environ['ATHEN_NATIVE_DIR'] = str(run_dir)
     os.environ['ATHEN_NATIVE_PID'] = (run_dir / 'pid').read_text().strip()
