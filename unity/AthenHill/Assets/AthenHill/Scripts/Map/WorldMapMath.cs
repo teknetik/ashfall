@@ -96,6 +96,16 @@ namespace AthenHill
    foreach(var m in new[]{1f,2f,5f,10f})if(m*p>=wanted-1e-4f)return m*p;
    return 10*p;
   }
+  public static Vector2 RotatePanel(Vector2 offset,float degrees)
+  {
+   float angle=degrees*Mathf.Deg2Rad;
+   float cos=Mathf.Cos(angle),sin=Mathf.Sin(angle);
+   return new Vector2(offset.x*cos-offset.y*sin,offset.x*sin+offset.y*cos);
+  }
+  public static string Cardinal(float degrees)=>((Mathf.RoundToInt(Mathf.Repeat(degrees,360)/45))%8) switch
+  {
+   1=>"NE",2=>"E",3=>"SE",4=>"S",5=>"SW",6=>"W",7=>"NW",_=>"N"
+  };
   public static string MetresText(float metres)=>metres>=1000?$"{metres/1000:0.#} km":$"{metres:0} m";
 
   /// A stable id from a display name: "Fallen Tube pylon" -> "fallen_tube_pylon".

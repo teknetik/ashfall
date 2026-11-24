@@ -63,6 +63,27 @@ namespace AthenHill
   public bool reducedMotion;
  }
 
+ /// Timing for the optional field survey. It has its own activity cues, so a change on a quiet HUD panel
+ /// does not wake navigation. Ineligible views disappear immediately; only quiet-time transitions fade.
+ public sealed class MinimapPresentation
+ {
+  const float QuietSeconds=6f;
+  float lastWake=float.NegativeInfinity,alpha;
+
+  public float Step(InterfaceMode mode,bool changed,bool held,bool reducedMotion,float now,float dt)
+  {
+   if(changed||held)lastWake=now;
+   float target=mode==InterfaceMode.Full||now-lastWake<QuietSeconds?1f:0f;
+   alpha=reducedMotion?target:Mathf.MoveTowards(alpha,target,Mathf.Max(0,dt)/(target>alpha ? .2f : .6f));
+   return alpha;
+  }
+  public void Reset()
+  {
+   alpha=0f;
+   lastWake=float.NegativeInfinity;
+  }
+ }
+
  /// Adaptive HUD timing (pure). Each adaptive panel stays up for <see cref="quietSeconds"/> after it last had something
  /// to say (<see cref="Wake"/>), then fades out; windows, combat and Left Alt hold every panel up. Full mode keeps every
  /// panel at full opacity. Fades are linear opacity steps; Reduced Motion cuts. Times are unscaled seconds.

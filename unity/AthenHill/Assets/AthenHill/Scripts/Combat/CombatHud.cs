@@ -38,6 +38,7 @@ namespace AthenHill
   public float LowVitality {get;private set;}
   public int TicksPlayed {get;private set;}
   readonly HitMarkerState markers=new HitMarkerState();
+  Label signalDiagnostic;
   VisualElement lowVitality;GameSettings settings;float lastTick=-99;
   VisualElement root,hud,vitalBar,nanoBar,crosshair,hitMarker,flash,aimHint,verbsHint,ammoHint,exposedBadge;
   Label vitalValue,nanoValue,guidance,verbsLabel,ammoLabel,exposedLabel;
@@ -124,6 +125,8 @@ namespace AthenHill
    exposedLabel.style.color=new Color(.97f,.64f,.58f,1f);
    exposedBadge.Add(exposedLabel);
    Show(exposedBadge,false);
+   signalDiagnostic=new Label{name="lattice-signal-diagnostic",pickingMode=PickingMode.Ignore};
+   signalDiagnostic.AddToClassList("terminal-mono");hud.Add(signalDiagnostic);Show(signalDiagnostic,false);
    guidance=new Label{pickingMode=PickingMode.Ignore};guidance.AddToClassList("checkpoint-guidance");hud.Add(guidance);
    // Salvage pickup toast (rarity-coloured lines) and the scrap-heap search progress.
    toast=Element("panel loot-toast",hud);
@@ -215,6 +218,9 @@ namespace AthenHill
    if(play&&heap){searchLabel.text=string.IsNullOrEmpty(heap.progressLabel)?$"Searching the {heap.displayName.ToLowerInvariant()}…":heap.progressLabel;searchFill.style.width=Length.Percent(heap.Progress*100);}
    UpdateGuidance(play);
    UpdateBars(play);
+   string diagnostic=play&&!PhotoMode.Active&&session.Map?session.Map.Sensors.Diagnostic(Time.unscaledTime):null;
+   Show(signalDiagnostic,diagnostic!=null);
+   if(signalDiagnostic.text!=diagnostic)signalDiagnostic.text=diagnostic;
    UpdateDamageDirections();
    UpdateCompassPoints(play);
   }
@@ -455,6 +461,7 @@ namespace AthenHill
    {
     var bar=Element("enemy-bar",hud);Element("enemy-bar-fill",bar);
     var name=new Label(d.displayName){pickingMode=PickingMode.Ignore};name.AddToClassList("enemy-bar-name");bar.Add(name);
+    var threat=new Label{pickingMode=PickingMode.Ignore};threat.AddToClassList("lattice-threat");bar.Add(threat);Show(threat,false);
     bars[d]=bar;
    }
    List<FeralDroid> gone=null;
@@ -480,10 +487,23 @@ namespace AthenHill
     bar.style.left=p.x-56;bar.style.top=p.y-14;
     bar[0].style.width=Length.Percent(d.Health.Fraction*100);
     var nameLabel=bar.Q<Label>(className:"enemy-bar-name");
-    if(nameLabel!=null)nameLabel.text=d.EmpDisrupted?d.displayName+" · EMP":d.displayName;
+    if(nameLabel!=null)
+    {
+     string name=d.EmpDisrupted?d.displayName+" · EMP":d.displayName;
+     if(nameLabel.text!=name)nameLabel.text=name;
+    }
+    var threatLabel=bar.Q<Label>(className:"lattice-threat");
+    bool analysis=session.Device?.Has(LatticeCapability.ThreatAnalysis)==true;
+    Show(threatLabel,analysis);
+    if(analysis)
+    {
+     string threat=ThreatLabel(TierShown(d));
+     if(threatLabel.text!=threat)threatLabel.text=threat;
+    }
    }
    if(gone!=null)foreach(var d in gone){bars[d].RemoveFromHierarchy();bars.Remove(d);tiers.Remove(d);}
   }
+  static string ThreatLabel(ThreatTier tier)=>tier switch { ThreatTier.Easy=>"LOW THREAT",ThreatTier.Danger=>"HIGH THREAT",_=>"MODERATE THREAT" };
   public ThreatTier TierShown(FeralDroid d)=>d&&tiers.TryGetValue(d,out var t)?t:ThreatTier.Normal;
   static void Tint(VisualElement bar,ThreatTier tier)
   {

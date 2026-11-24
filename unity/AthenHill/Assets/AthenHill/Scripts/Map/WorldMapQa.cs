@@ -20,6 +20,20 @@ namespace AthenHill
    return new
    {
     installed=true,
+    navigation=new
+    {
+     tier=session.Device?.Tier(LatticeCapability.Minimap)??0,
+     threat=session.Device?.Has(LatticeCapability.ThreatAnalysis)??false,
+     legacy=session.Device?.Has(LatticeCapability.LegacySignal)??false,
+     headingUp=session.Settings.Interface.minimapHeadingUp,
+     widthMetres=session.Settings.Interface.MinimapWidthMetres,
+     identitySeen=session.Device?.HasDiscovery(LatticeSensors.IdentityDiscovery)??false,
+     diagnostic=map.Sensors.Diagnostic(Time.unscaledTime),
+     contacts=panel!=null&&panel.MinimapShown?map.Sensors.Contacts.Select(c=>new
+     {
+      kind=c.kind.ToString(),world=XZ(c.position),c.radius,threat=c.threat.ToString()
+     }).ToArray():null
+    },
     open=session.State==CityState.Map,
     discovered=map.DiscoveredIds.OrderBy(x=>x).ToArray(),
     places=map.Places.Select(p=>new{p.id,p.name,kind=p.kind.ToString(),shown=map.Shown(p),discovered=map.Discovered(p.id),cleared=map.Cleared(p),position=XZ(p.Position)}).ToArray(),
