@@ -20,6 +20,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Reaper den | Conveyor with a parted return belt and a transfer hopper. A sheet-metal hood connects the hopper to a tall dust cyclone with a wheeled fines skip below the discharge |
 | Relay knoll | Oil-filled transformer and a walk-in line test house with north-facing roof lights, a two-meter bridge bench, a circular paper chart recorder and a three-head cable frame |
 | South ridge | Eroded sandstone arch with five mud nests under its eave, a perched bird, a circling bird and a fallen chamber with an exposed lining. A former shoreline lies beyond the arch. Follow the ripple casts to a carbon frond, a fan imprint divided by a rock fracture and a branching burrow cast |
+| Northgate wash pillar | A field card outside the weigh office plots a 34-metre bearing to a mineral seam. Broken stone leads to a walk-in sandstone overhang, a gypsum rosette and a honeycomb-weathered shelf. |
 | Northgate yard | The original NG 12 ore wagon shares a spur with a weighbridge and a walk-in scale house. The beam holds its last gross load of 3,860 kg, also stamped on the ticket at the service window. Three cast check weights sit outside. |
 | Wash scrapyard | Rotary screen with an open drum and drive, concentrate caught in a riffled launder |
 | Fans camp | A stone hand mill and a domed bake oven beside the pressure-vessel galley. A bread peel and ash rake stand by the oven. An enamel serving lamp hangs above the galley’s old chopping block, where a cut seed loaf and two slices sit. |
@@ -42,6 +43,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [Reclamation.blend](Reclamation.blend) | 6 | Conveyor and hopper, galley and draining rack, transformer, sandstone window |
 | [SurveyOffice.blend](SurveyOffice.blend) | 3 | Survey office, optical level, aquifer core archive |
 | [FansBakehouse.blend](FansBakehouse.blend) | 5 | Lime-rendered bake oven, rotary hand quern with a flour bowl, peel and ash rake, a sliced seed loaf and an enamel serving lamp |
+| [WashPillar.blend](WashPillar.blend) | 5 | Sandstone overhang, gypsum twins, broken vein blocks, honeycomb shelf and the weigh office’s contour card |
 | [NorthgateScales.blend](NorthgateScales.blend) | 5 | Rail weighbridge, scale house with an open service hatch, beam scale, ticket press and cast check weights |
 | [SortingYards.blend](SortingYards.blend) | 4 | Northgate tram wagon and stop, rotary screen and launder |
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
@@ -72,6 +74,9 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/r
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/sorting_yards.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/weigh_ticket.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/northgate_weigh.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/gypsum_surface.py
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/pillar_chart.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/pillar_alcove.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/galley_crust.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/galley_bakehouse.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_crossing.py"

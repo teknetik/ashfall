@@ -109,7 +109,7 @@ namespace AthenHill.Editor
             ("CampBakeOven", "Fans camp bread oven", -485.70f, -122.90f, 167f),
             ("RotaryHandQuern", "Fans camp hand mill", -482.75f, -124.00f, 186f),
             ("GalleySeedLoaf", "Fans galley seed loaf", -479.137f, -120.736f, 169f),
-            ("GalleyServingLamp", "Fans galley serving lamp", -479.307f, -120.931f, 169f),
+            ("GalleyServingLamp", "Fans galley serving lamp", -478.598f, -121.049f, 169f),
             ("BakePeelStand", "Fans bake peel rest", -487.48f, -122.64f, 151f),
             ("EnamelRack", "Fans camp drying rack", -477.5f, -124.2f, -55f),
             ("SurveyOffice", "Waystation chart room", -257f, 66f, 210f),
@@ -123,6 +123,11 @@ namespace AthenHill.Editor
             ("DrawPail", "Aquifer graduation pail", -307.10f, 130.75f, 311f),
             ("CoreArchive", "Derrick core archive", -307.8f, 120.5f, 145f),
             ("TipperWagon", "Northgate tipping wagon", -140f, 73f, -23f),
+            ("PillarFieldBoard", "Northgate wash field card", -139.50f, 82.95f, 130f),
+            ("WashPillarOverhang", "Wash pillar alcove", -162.40f, 102.25f, 135f),
+            ("GypsumRosette", "Wash pillar gypsum twins", -162.904f, 100.607f, 73.5f),
+            ("FracturedVeinBlock", "Wash pillar split vein", -154.51f, 96.39f, 108f),
+            ("TafoniShelf", "Wash pillar honeycomb shelf", -158.30f, 103.05f, 127f),
             ("NorthgateWeighDeck", "Northgate rail weighbridge", -133.998f, 75.548f, -23f),
             ("NorthgateScaleHouse", "Northgate weigh house", -136.046f, 80.371f, 157f),
             ("TramBeamScale", "Northgate weigh beam", -136.578f, 80.677f, 157f),
@@ -380,7 +385,8 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
-                    "GalleyServingLamp" => ("Fans camp galley", new Vector3(-.64f, 2.658f, .36f), 0f),
+                    "GypsumRosette" => ("Wash pillar alcove", new Vector3(1.518f, .403f, .805f), -61.5f),
+                    "GalleyServingLamp" => ("Fans camp galley", new Vector3(-1.31f, 2.582f, .61f), 0f),
                     "GalleySeedLoaf" => ("Fans camp galley", new Vector3(-.84f, 1.1265f, .20f), 0f),
                     "NorthgateWeighDeck" => ("Northgate tipping wagon", new Vector3(6.52f, 0f, 0f), 0f),
                     "TramBeamScale" => ("Northgate weigh house", new Vector3(.37f, .276f, -.49f), 0f),
@@ -464,6 +470,7 @@ namespace AthenHill.Editor
             CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
             CameraAt("aquifer_draw", -310.3f, 132.15f, "Aquifer header trough", .73f);
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
+            CameraAt("pillar_alcove", -153.75f, 95.54f, "Wash pillar alcove", 1.18f);
             CameraAt("weigh_house", -130.75f, 73.42f, "Northgate weigh house", 1.64f, -.48f);
             CameraAt("northgate_tram", -133.6f, 66.5f, "Northgate tipping wagon", 1.16f);
             CameraAt("wash_screen", -279.4f, -117.0f, "Wash rotary screen", 1.57f);
@@ -483,7 +490,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 43)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 44)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)

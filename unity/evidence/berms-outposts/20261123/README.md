@@ -218,3 +218,13 @@ The first galley visit revealed a back-facing polygon at the end of the oven and
 On the [22-stop serving-line walk](native/galley-serving-light/review.json), the player came past the loading peel, looked into the oven, inspected the mill and flour bowl, rounded the boulder and saw the sliced loaf from the serving hatch at noon and 20:30. The original walls remain visible from the south approach. The [galley photographs](fans-bakehouse-in-game.jpg) show the oven, mill and chopping block. The [same-camera comparisons](outposts-in-the-landscape.jpg) show the Northgate and Fans camp approaches with the outpost art off and on. At the Fans camp viewpoint, a single three-second sample per condition measured a median frame time of 3.83 ms with the art disabled and 4.19 ms enabled.
 
 The [105-kit Linux expansion regression](native/galley-serving-expanse/report.json) passed all eight checks, including the original waystation, encounters and recovery, and found no exceptions in the player log. The [two-site gallery](northgate-and-fans-in-game.jpg) pairs each outpost with a detail seen from the player’s route.
+
+## Northgate wash pillar
+
+A field card beside the weigh office sends the player 34 metres northwest to a pale gypsum seam. Its half-metre contours come from the shipping terrain triangles. The card sketches the forked crystals and marks a fallen vein block en route. The [25-stop first-person walk](native/pillar-field-walk/review.json) passed the block, entered the overhang, inspected the gypsum twins, looked back at the weigh office and walked out past the honeycomb shelf.
+
+The first visit exposed a flat patch of terrain at the back of the alcove. The revised Blender model has a recessed, dipping bed, an eroded shelf against its base and fallen rock against the outside shoulder. All five collections re-exported from the editable file with matching mesh names, bounds, materials and triangle counts. The saved scene verified 110 distinct Blender kits, 131 placements, 44 disabled review cameras and ten lights.
+
+The Fans galley lamp also moved forward on its bracket. In the [22-stop galley walk](native/pillar-galley-light/review.json) the light now reaches the crumb on both cut slices. The [first 110-kit Linux build](build/build-berms-pillar-field.result) passed [all eight Outer Berms expansion checks](native/pillar-expanse/report.json).
+
+The [second 25-stop walk](native/pillar-inner-bed-walk/review.json) reached the seam after the rear bed was installed and photographed the route at 08:15 and 16:30. The [four in-game views](northgate-wash-pillar-in-game.jpg) include the contour card, the walk across the fan, the exposed mineral and the view back to the yard.
