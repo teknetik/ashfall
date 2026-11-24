@@ -1,11 +1,34 @@
 # Lattice verification on Dawn
 
-The [managed test record](managed-logic.txt) contains the tested revision and each executed case. All 38 checks passed using the game and test assemblies compiled from the integration tree. These cover software installation and suspension, typed hotbar bindings, navigation, the wrist animation curve, archive redaction the Archivist, dialogue layout, Adaptive HUD and settings defaults.
-
-The [baseline interface run](baseline-interface.json) passed 22 checks on the existing Linux development player in `batch-final-20261124`. The [quiet field capture](baseline-quiet-1080.png) shows its Adaptive HUD at 1920 × 1080. The compass and hotbar bounding rectangles occupied 4.35% of that frame. This measurement describes the previous UI.
-
-The first staged binary was built before 46 Git LFS models had been materialized in the integration worktree. The [local checkout record](worktree-assets.txt) verifies all 46 models were restored before retrying. The source [wrist model preview](../../../../art/lattice_wrist_20261124/processor-preview.png) shows the original prop.
+The Linux development player was packaged from `5b22eccb2` with Unity 6000.6.0f1. Unity reported zero build errors and 347 warnings. The build contains all 46 materialized Git LFS models, including the player and NPCs. The managed game assembly matches the preceding candidate byte for byte. The final change set the width of Brann's tutor panel before its labels measured their wrapped text. [Build report](build-report.json) · [SHA-256 manifest](player-files.sha256) · [Asset checkout record](worktree-assets.txt)
 
 ## Native acceptance
 
-On 24 November, the Dawn watchdog stopped packaging at 10:44 when host swap reached 29,457 MB. It also stopped the headless Edit Mode attempt at 10:58 under host memory pressure. Unity exited with code 137 before writing test results. The warmed build and player checks are queued behind the running game. Candidate screenshots, end-to-end results and comparative timings are pending.
+Eight suites exercised the packaged game on a private 1920 × 1080 display using isolated saves. Tests resized the actual player for smaller and wider layouts. All 264 native checks passed.
+
+| Route | Passed | What the run exercised |
+| --- | ---: | --- |
+| [Device progression](native-final/lattice-device-r4.json) | 51 | Boot and Reduced Motion, migration, chip purchases, capacity expansion, suspension and resumption, Repair, Scan, typed hotbar saves and wrist handoffs to both weapons |
+| [Mira at Basic General](native-final/lattice-trade.json) | 2 | Walk and talk, buy a flask, sell a coil, inspect a stat and return to movement and mouse look. Credits went from 25 to 21 to 22. |
+| [Inventory](native-final/inventory-verified-r4.json) | 48 | Pointer and keyboard focus, filters, table and font measurements, scroll, fitting, armour drag and both live weapon previews |
+| [Navigation](native-final/navigation-r4.json) | 34 | Three sensor tiers, map independence, settings, draggable minimap, waypoint and risk label clearance at 720p, discovery and Continue |
+| [Field and Assistant](field-final.json) | 10 | Equipment advice against actual character stats, undiscovered records, app switches and three window shapes |
+| [Interface](native-final/interface-r4.json) | 22 | Adaptive HUD, dialogue, photo mode, Reduced Motion and persisted settings |
+| [Crafting bench](bench-r4/README.md) | 58 | Real mouse interaction through stages 0 and 1, recipe pinning, tutor text clearance at both sizes and return to the exact next step at stage 2 |
+| [Home locker](native-final/locker-r4.json) | 39 | A legacy hotbar binding, transfers, healing hotkeys, typed bindings and locker quantities across Save and Continue |
+
+The 1080p pack measured 1000 × 512 physical pixels and the merchant 860 × 440. Stats measured 784 × 432 at 720p. In quiet play, backed HUD elements covered 2.73% of the 1080p frame and 1.85% at 720p. The 720p Stats headers and values measured 11.33 and 12.67 physical pixels respectively. [Quiet HUD](native-final/hud-1080.png) · [Merchant](native-final/shop-1080.png) · [Stats](native-final/stats-720.png) · [Device home](home-720.png) · [Assistant](assistant-rifle.png)
+
+## Frame timings
+
+The earlier playable build and the final candidate each ran the same route twice at 1920 × 1080 on Dawn's RTX 3060 with OpenGL Core. Each entry lists median / 95th-percentile frame time in milliseconds. The walking route had the installed Cartography module on the new player. [Earlier player samples](field-baseline.json) · [Final player samples](field-final.json)
+
+| Activity | Earlier run 1 | Earlier run 2 | Final run 1 | Final run 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Quiet field | 20.2 / 26.7 | 20.6 / 27.0 | 20.7 / 24.9 | 20.7 / 24.4 |
+| Scrolling pack | 20.6 / 27.3 | 20.5 / 27.7 | 20.5 / 25.6 | 20.7 / 25.7 |
+| Walking | 19.1 / 29.1 | 21.8 / 43.2 | 19.5 / 27.8 | 19.8 / 28.2 |
+
+Frame times include development-player instrumentation. The final field report contains allocation and layout samples. Those counters were unavailable in the earlier player. The native OpenGL draw-call counter returned zero, so the wrist's draw-call cost could not be measured. [Wrist and weapon captures](device-r3/README.md)
+
+Earlier iterations also retained a native baseline with 22 passing interface checks and 38 focused managed checks. [Baseline interface report](baseline-interface.json) · [Earlier managed checks](managed-logic.txt)

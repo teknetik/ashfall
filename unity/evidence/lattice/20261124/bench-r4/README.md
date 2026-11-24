@@ -1,6 +1,6 @@
 # R4 native bench
 
-The Linux player packaged from `9f41a532c` passed all 58 checks in the real-input bench route. The route opens the bench through Build by hand, pins and unpins the recipe with K, and plays the first two stages by mouse. At Open the servo, Esc and re-entry preserve stage `s2` and the next action `s2.swap:open`.
+The Linux player packaged from `5b22eccb2` passed all 58 checks in the real-input bench route. The route opens the bench through Build by hand, pins and unpins the recipe with K, and plays the first two stages by mouse. At Open the servo, Esc and re-entry preserve stage `s2` and the next action `s2.swap:open`.
 
 | Player resolution | Gap between instruction labels | Inset under the keyboard label |
 |---|---:|---:|
