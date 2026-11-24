@@ -21,10 +21,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 REPORT = {"checks": [], "captures": [], "passed": False}
 
 
-def check(name, condition, details=None):
+def check(name, condition, details=None, *, fatal=True):
     REPORT["checks"].append({"name": name, "passed": bool(condition), "details": details})
     print(("PASS " if condition else "FAIL ") + name, flush=True)
-    if not condition:
+    if not condition and fatal:
         raise AssertionError((name, details))
 
 
@@ -307,6 +307,12 @@ def progression():
     wrist_check("04-third-person-wrist", False)
 
     open_device()
+    starter_budget = device()["used"]
+    check("legacy Continue starts with EMP and Overcharge loaded", starter_budget == 2, device(), fatal=False)
+    if starter_budget == 0:
+        # Preserve the rest of the native evidence on a candidate with this migration defect.
+        module_action("emp_pulse")
+        module_action("nano_overcharge")
     module_action("cartography_mk1")
     check("physical chip consumed on installation", qa.qty("cartography_chip_mk1") in (None, 0))
     if device():
@@ -427,7 +433,8 @@ for phase in selected:
         qa.stop()
         (OUT / "report.json").write_text(json.dumps(REPORT, indent=2))
 
-REPORT["passed"] = all(value == "passed" for value in REPORT["phases"].values())
+REPORT["passed"] = (all(value == "passed" for value in REPORT["phases"].values())
+                    and all(row["passed"] for row in REPORT["checks"]))
 (OUT / "report.json").write_text(json.dumps(REPORT, indent=2))
 if REPORT["passed"]:
     print(f'PASS Lattice acceptance {len(REPORT["checks"])} checks passed', flush=True)
