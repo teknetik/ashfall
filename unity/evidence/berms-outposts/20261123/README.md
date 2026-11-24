@@ -114,3 +114,9 @@ Parcel 17 pairs Nell’s handwritten letter with a mended cobalt-blue cup in an 
 The [native first-person visit](native/post-visit/review.json) walked nine stops from the Post relay landmark to the letter, parcel and pannier, then back to the existing courier cache. Its original search prompt appeared. The counter lamp keeps the entire letter legible in both afternoon sun and dusk. The cup’s small brass repair is subtle at ordinary viewing distance. See the [four player views](post-returns-in-game.jpg).
 
 The same build passed the [native city loop](native/post-city/city-loop.json), including four conversations, a flask purchase, a scrap sale and the Lattice transition.
+
+## North dunes photographic survey · 24 November
+
+The wreck now has a field photographer’s station. A folding bellows camera, a hooded changing chest with two arm sleeves, a line of three contact prints and a spare plate carrier stand beside the existing crawler. The photographs show the South Ridge rock window, the aquifer windpump and the Northgate wagon as they appear in the native game. Each has its own exposure number and location caption.
+
+The four collections in [DunePhotography.blend](../../../../art/berms_outposts_20261123/DunePhotography.blend) contain 102 editable components. Re-exporting all four reproduced the original mesh names, material slots, bounds and triangle counts. The saved Unity scene passed the editor checks with 65 distinct kits across 86 placements. All 65 source collections have embedded Asset Browser thumbnails.

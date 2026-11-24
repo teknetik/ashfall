@@ -77,6 +77,11 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_DUNES_VISIT_ONLY")=="1":
+            from visit_dunes import visit
+            display=focus()
+            await visit(run,cmd,walk_to,results)
+            return
         if os.environ.get("ATHEN_POST_VISIT_ONLY")=="1":
             from visit_post import visit
             display=focus()
@@ -131,6 +136,8 @@ async def main():
             results["passed"]=True
             return
         cameras=dict(CAMERAS)
+        if os.environ.get("ATHEN_DUNE_PHOTOS")=="1":
+            cameras["cam_bo_survey_plates"]="berms_north_dunes"
         if os.environ.get("ATHEN_SURVEY_OFFICE")=="1":
             cameras.update(RECLAMATION_CAMERAS)
             cameras.update({"cam_bo_survey_office":"berms_waystation",

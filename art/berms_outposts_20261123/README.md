@@ -14,7 +14,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
 | Aquifer derrick | Missing-vane windpump with exposed crank and connecting rod, plus a sheltered rack of bore cores |
 | North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage |
-| North dunes wreck | Canted survey crawler with segmented tracks and a broken windscreen |
+| North dunes wreck | Canted survey crawler, a bellows field camera, a hooded plate-changing chest, a case of spare plates and three drying prints showing the South Ridge, the aquifer windpump and Northgate yard |
 | Fallen Tube pylon | Ruptured coupling and an open freight capsule with strapped goods |
 | Mesa roost | Damaged folding solar collector and an accessible survey terrace with a long ramp, a compass rose and folding sights |
 | Reaper den | Conveyor with a parted return belt and transfer hopper with spilled aggregate |
@@ -40,6 +40,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
+| [DunePhotography.blend](DunePhotography.blend) | 4 | Field camera, changing chest, contact prints and dry-plate carrier |
 | [PostReturns.blend](PostReturns.blend) | 3 | Parcel returns counter, stapled blue cup in an open carton, folding courier pannier stand |
 | [FansSailer.blend](FansSailer.blend) | 3 | Wind-sailer, detached steering runner, and a beam-mounted work light |
 | [SaltWorks.blend](SaltWorks.blend) | 2 | Mineral runoff, drying trays and hand sieve at the south wash |
@@ -67,6 +68,8 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/m
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/fans_sailer.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/post_letter.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/post_returns.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/survey_prints.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/dune_photography.py"
 python3 unity/tools/compile_check.py
 ```
 
@@ -75,6 +78,8 @@ The GLB exports have a near model, a simplified distance model and a separate co
 Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The chart-room reading light and the inspection lamp under the West Fans roof work throughout the day. The West Fans lamp clamps to the first crossbeam and illuminates the hull on its cradles. At the Post relay, the hooded counter lamp lights the signed parcel slip throughout the day. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
+
+The dune survey prints use photographs of the installed landmarks from the West Fans native review. The print texture ships with the art. To rebake it, place the three corresponding 13:00 captures under the review directory referenced by `survey_prints.py`.
 
 The two south-wash materials share a tangent normal map. Their colour textures are a baked, seeded pattern of mineral cells and fine grains. The loose encrustation in the trays uses the same chalk surface as the deposit rims. The runoff mesh follows the actual ground tile at the southern cache. When moving it to different terrain, refit the outer skirt and the three pool floors in Blender.
 

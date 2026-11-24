@@ -72,6 +72,10 @@ namespace AthenHill.Editor
             ("FieldLamp", "Gate inspection lamp", -66.2f, -10.4f, 26f),
             ("FieldLamp", "Field berth lamp", -273.7f, 64.4f, 142f),
             ("DuneSurveyCrawler", "North dunes survey wreck", -479f, 142f, 128f),
+            ("DuneFieldCamera", "North dunes field camera", -474.6f, 144.85f, 158f),
+            ("PlateChangingChest", "North dunes changing chest", -477.55f, 147.15f, 145f),
+            ("SurveyPrintLine", "North dunes contact prints", -475.3f, 148.55f, 148f),
+            ("DryPlateCarrier", "North dunes plate carrier", -473.4f, 146.2f, 127f),
             ("SplitTubeCollar", "Ruptured Tube coupling", -432f, -109f, 47f),
             ("GoodsCapsule", "Goods carrier spill", -438f, -105f, 72f),
             ("MesaCollector", "Mesa folding collector", -377f, 95f, 83f),
@@ -302,6 +306,7 @@ namespace AthenHill.Editor
             CameraAt("windpump", -301.4f, 115.8f, "Derrick windpump", 3.75f);
             CameraAt("wash", -240.9f, 26.8f, "North wash snag", 1.36f);
 
+            CameraAt("survey_plates", -470.6f, 141.3f, "North dunes contact prints", 1.47f);
             CameraAt("survey_wreck", -472.7f, 136.6f, "North dunes survey wreck", 1.13f);
             CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
             CameraAt("terrace", -344.7f, 92.9f, "Mesa survey terrace", 1.56f);
@@ -330,7 +335,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 30)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 31)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
