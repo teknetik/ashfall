@@ -409,6 +409,9 @@ def progression():
             check(label + " view model carries the wearable", wrist()[label], wrist())
         wrist_check("07-" + label + "-handoff", True)
         qa.wait(lambda: qa.snap()["combat"][visible_key], 4, what=label + " resumes")
+        check(label + " resumes its weapon overlay after the wrist check",
+              qa.snap()["combat"][visible_key] and wrist()[label] and not wrist()["firstPerson"])
+        capture("07-" + label + "-resumed")
         qa.tap(slot, settle=.5)
 
     if scan_loaded:
