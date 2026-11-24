@@ -543,6 +543,44 @@ def wipe(act):
 VERBS = {'Seat': seat, 'Turn': turn, 'Window': window, 'Point': point, 'Flick': flick, 'Path': path, 'Wipe': wipe}
 
 
+def check_prompt_geometry():
+    """Check wrapped MOUSE and KEYS instructions before the first step, with the bench still live."""
+    original = S.snap()
+    original_size = original['width'], original['height']
+
+    def resize(width, height):
+        if (S.snap()['width'], S.snap()['height']) != (width, height):
+            qa.cmd('resize', width=width, height=height)
+            qa.wait(lambda: (S.snap()['width'], S.snap()['height']) == (width, height),
+                    what=f'{width} × {height} bench window')
+            qa.focus(center=False)
+
+    def prompt():
+        layout = qa.ui()
+        box = qa.el(layout, 'bench-tutor-prompt') or {}
+        labels = {kind: next((item for item in layout['elements'] if item['visible']
+                             and f'bench-tutor-{kind}' in item['classes']), None)
+                  for kind in ('mouse', 'keys')}
+        return (box, labels['mouse'], labels['keys']) if box.get('visible') and all(labels.values()) else None
+
+    try:
+        for width, height in ((1920, 1080), (1280, 720)):
+            resize(width, height)
+            box, mouse, keys = qa.wait(prompt, what='the visible wrapped tutor prompt')
+            mouse_bottom = mouse['bounds'][1] + mouse['bounds'][3]
+            keys_bottom = keys['bounds'][1] + keys['bounds'][3]
+            gap = keys['bounds'][1] - mouse_bottom
+            bottom_inset = box['bounds'][1] + box['bounds'][3] - keys_bottom
+            clearance = min(mouse['fontSize'], keys['fontSize']) * .5
+            ok(gap >= clearance and bottom_inset >= clearance,
+               f'Tutor rows leave space for wrapped glyphs at {width} × {height}',
+               {'gap': gap, 'bottomInset': bottom_inset, 'clearance': clearance,
+                'mouse': mouse['bounds'], 'keys': keys['bounds']})
+            cap(f'tutor-wrapped-{height}')
+    finally:
+        resize(*original_size)
+
+
 def play():
     stop = os.environ.get('BENCH_STOP')
     seen_stage = None
@@ -557,6 +595,8 @@ def play():
             nxt = a.get('next')
             if TUTOR and stage in ('s0', 's1', 's2', 's3', 's4') and stage not in GRANT and nxt:
                 tutor_wait(tutor_id(nxt.split(':')[0]), 'the first step of stage %s is spoken (%s)' % (stage, nxt))
+                if stage == 's0':
+                    check_prompt_geometry()
             if stop and stage and stage > stop:
                 return True
         if stage in GRANT:
