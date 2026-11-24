@@ -10,7 +10,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
 | Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins under recovered cooling louvres and a rack of porcelain suspension strings |
 | Post relay | Dead-letter pigeonholes and a two-arm route semaphore |
-| Southern cache | Bypass line and shut-offs, silted flume and staff gauge |
+| Southern cache | Bypass line and shut-offs, silted flume and staff gauge, scalloped mineral pools below the fractured outlet and a drying bed with a hand sieve and rake |
 | Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
 | Aquifer derrick | Missing-vane windpump with exposed crank and connecting rod, plus a sheltered rack of bore cores |
 | North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage |
@@ -40,6 +40,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
+| [SaltWorks.blend](SaltWorks.blend) | 2 | Mineral runoff, drying trays and hand sieve at the south wash |
 | [MesaTerrace.blend](MesaTerrace.blend) | 2 | Walk-up terrace and sighting table |
 
 Each collection is one asset. Individual members include separate frames, curved pipes, fabric, castings, ceramic/metal shells, lettering and hardware. Collections are spaced apart in the source file. The generated GLBs are centred on their own terrain pivot, in metres.
@@ -59,6 +60,8 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/r
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wheelwright.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/scrap_shelter.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/mesa_terrace.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/mineral_surface.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/salt_works.py"
 python3 unity/tools/compile_check.py
 ```
 

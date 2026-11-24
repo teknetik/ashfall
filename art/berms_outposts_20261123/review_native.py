@@ -83,6 +83,8 @@ async def main():
             cameras["cam_bo_sorting_shade"]="berms_scrapper_camp"
         if os.environ.get("ATHEN_MESA_TERRACE")=="1":
             cameras["cam_bo_terrace"]="berms_mesa_roost"
+        if os.environ.get("ATHEN_SALT_WORKS")=="1":
+            cameras["cam_bo_mineral_pools"]="nextlevel_southern_cache"
         results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)
@@ -188,6 +190,26 @@ async def main():
             await cmd("heal")
             for name,x,z in reversed(route[:-1]):
                 results["mesaWalk"]["return "+name]=await walk_to(x,z)
+        if os.environ.get("ATHEN_SALT_WORKS")=="1":
+            await cmd("heal")
+            await cmd("goto",landmark="nextlevel_southern_cache")
+            await cmd("view",camera="follow")
+            await cmd("cameraBoom",boom=0)
+            await cmd("cameraPitch",pitch=4)
+            results["saltWalk"]={}
+            for name,x,z in [("cache perimeter",-245,-134),("wash approach",-252.4,-133.2),
+                             ("crust rim",-256.6,-134.0),("dry pool",-257.05,-135.37),
+                             ("drying bed",-259.37,-136.14)]:
+                pos=await walk_to(x,z)
+                results["saltWalk"][name]=pos
+                if name=="wash approach":
+                    await cmd("heal")
+                if name in ("dry pool","drying bed"):
+                    tx,tz,pitch=(-257.46,-137.18,39) if name=="dry pool" else (-260.8,-134.5,16)
+                    await cmd("cameraYaw",yaw=math.degrees(math.atan2(tx-pos[0],tz-pos[2])))
+                    await cmd("cameraPitch",pitch=pitch)
+                    await asyncio.sleep(.6)
+                    await run.capture("salt-"+name.replace(" ","-"))
         if os.environ.get("ATHEN_STATIONARY_AB")=="1":
             results["stationaryComparisons"]=[]
             for hour in [13,20.5]:

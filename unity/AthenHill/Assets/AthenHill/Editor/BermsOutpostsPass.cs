@@ -48,6 +48,8 @@ namespace AthenHill.Editor
             ("PostSemaphore", "Post route semaphore", -431f, 35f, 125f),
             ("PumpBypass", "South wash bypass", -258f, -141f, 102f),
             ("FlumeGauge", "South wash flume", -264f, -145f, 122f),
+            ("MineralRunoff", "South wash mineral pools", -257.15f, -135.4f, 180f),
+            ("SaltDryingRack", "South wash drying screens", -260.8f, -134.5f, 159f),
             ("AquiferWindpump", "Derrick windpump", -310f, 126f, 131f),
             ("WashSnag", "North wash snag", -247f, 32f, 17f),
             ("WashSnag", "Western wash snag", -394f, 56f, 143f),
@@ -246,6 +248,7 @@ namespace AthenHill.Editor
             CameraAt("sorting_shade", -207.5f, -44.9f, "Scrapper sorting shade", 1.49f);
             CameraAt("dispatch", -432.6f, 31.7f, "Post dispatch shelves", 1.7f);
             CameraAt("flume", -253.5f, -136.5f, "South wash bypass", 1.15f);
+            CameraAt("mineral_pools", -254.2f, -130.8f, "South wash mineral pools", .68f, -1.13f);
             CameraAt("windpump", -301.4f, 115.8f, "Derrick windpump", 3.75f);
             CameraAt("wash", -240.9f, 26.8f, "North wash snag", 1.36f);
 
@@ -278,7 +281,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 27)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 28)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
