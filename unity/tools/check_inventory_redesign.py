@@ -107,6 +107,12 @@ def launch(out, save, exe, unit):
     return proc
 
 
+
+def font_pixels(layout, css):
+    scale = layout['height'] / panel_bounds(layout)[3]
+    return [el['fontSize'] * scale for el in layout['elements']
+            if el.get('visible') and el.get('text') and css in (el.get('classes') or ())]
+
 def centre(bounds):
     return bounds[0] + bounds[2] / 2, bounds[1] + bounds[3] / 2
 
@@ -263,13 +269,15 @@ def visible_ids(prefix, layout=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('out', type=Path)
+    parser.add_argument('out', nargs='?', type=Path, default=Path(os.environ['ATHEN_OUT']) if 'ATHEN_OUT' in os.environ else None)
     parser.add_argument('--save', type=Path, default=SEED)
-    parser.add_argument('--exe', type=Path, default=qa.EXE)
+    parser.add_argument('--exe', type=Path, default=Path(os.environ.get('ATHEN_EXE', qa.EXE)))
     parser.add_argument('--prepare-only', action='store_true')
     parser.add_argument('--profile-seconds', type=float, default=0)
     parser.add_argument('--city-loop', action='store_true', help='Walk the existing city dialogue, trade and Lattice regression before stopping this player')
     args = parser.parse_args()
+    if args.out is None:
+        parser.error('provide OUT or ATHEN_OUT')
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     save = prepare_save(out, args.save)
@@ -335,6 +343,8 @@ def main():
         size = (physical[0] - origin[0], physical[1] - origin[1])
         expect('Compact pack is close to its 1000 × 512 px target', 930 <= size[0] <= 1070 and 450 <= size[1] <= 590, size)
         expect('The pack list has no idle turntable', not dev()['preview']['active'])
+        pack_fonts = font_pixels(layout, 'pack-ledger-mass')
+        expect('1080p pack values use 12–14 physical px', len(pack_fonts) > 1 and all(12 <= px <= 14 for px in pack_fonts[1:]), pack_fonts)
         capture('01-pack-details-1080')
         previous = qa.focused()
         qa.tap('Right', settle=.3)
@@ -518,6 +528,8 @@ def main():
         origin = pixels(modal[:2], stats_layout)
         size = (physical[0] - origin[0], physical[1] - origin[1])
         expect('Compact stats are close to the 784 × 432 px target', 730 <= size[0] <= 840 and 380 <= size[1] <= 482, size)
+        stats_fonts = font_pixels(stats_layout, 'character-stat-number')
+        expect('720p stat values are at least 12 physical px', len(stats_fonts) > 5 and all(12 <= px <= 15 for px in stats_fonts[5:]), stats_fonts)
         capture('08-stats-1280x720')
         click('pack-view-fit')
         click('character-tab-implants')
