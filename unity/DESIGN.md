@@ -2,20 +2,20 @@
 name: Athen Hill field interface
 description: Worn colony equipment framing an open view of the city.
 colors:
-  primary: '#58d5d7'
-  brass: '#a48a62'
-  surface: '#161e1e'
-  text: '#eee9dc'
-  muted: '#bcbcad'
+  primary: '#9ad8ab'
+  brass: '#77644a'
+  surface: '#0c1511'
+  text: '#e7ebdf'
+  muted: '#a8b9ac'
   vitality: '#c65c4f'
 typography:
   body:
     fontFamily: Liberation Sans Narrow
-    fontSize: 18px
+    fontSize: 13px
     fontWeight: 400
   title:
-    fontFamily: Liberation Sans Narrow
-    fontSize: 30px
+    fontFamily: Liberation Mono
+    fontSize: 16px
     fontWeight: 400
 spacing:
   small: 8px
@@ -25,10 +25,10 @@ spacing:
 
 ## Overview
 
-The supplied reference is the visual authority. The interface reads as worn colony equipment: bronze rails, clipped corners, inset charcoal enamel and restrained cyan indicators. This applies to every HUD element and every modal.
+The player wears a Lattice wrist processor linked to neural and ocular implants. Its green terminal readouts share the field with Ward’s streets and people. Each backed instrument uses a thin bronze edge, a dark reading surface and small native text. The shared dock groups the personal apps. Counters, conversations, benches and other world interactions retain their own controls. See the [compact Lattice layouts and concept images](../docs/plans/lattice-ui-20261124/README.md).
 
 The startup menu uses original Ward arrival artwork with an ivory Athen Hill title,
-bronze controls and restrained cyan focus. **Start Game** enters the existing West
+bronze controls and restrained cyan focus. **Start Game** enters the East
 Gate spawn; **Settings** opens the shared sound/video panel, including reduced
 motion, and returns to the startup menu. The city HUD stays hidden and gameplay
 stays blocked until Start Game. Escape cannot bypass this screen. Music remains
@@ -38,11 +38,11 @@ the original artwork and generation prompt are in **UI/MenuArt**.
 
 ## Colors
 
-Cyan identifies focus, interaction and lattice energy. Bronze belongs to structural edges. Warm white carries text; muted text remains readable on opaque dark surfaces. Red and cyan differentiate vitality and nano.
+Phosphor green identifies controls and active links. Pale green marks keyboard focus, ivory carries dialogue and descriptions, and amber picks out tracked or warning states. Vitality, nano and immediate danger retain their gameplay colours.
 
 ## Typography
 
-Compact humanist sans lettering follows the reference. At 1080p, small HUD labels are 14–16 reference pixels, ordinary text 18, dialogue 22, modal titles 30. Below 1500 pixels wide or 900 pixels high, HUD labels increase to 20 reference pixels, including when resizing without changing aspect ratio. Text stays native and selectable by UI bindings; illustrations contain no words.
+Liberation Mono sets keys, prices, values and instrument titles. Narrow sans carries prose and longer item names. Aim for 13 physical pixels for table values at both 1080p and 720p. Collapse secondary columns into the selected item’s inspector when space is limited. Larger Text increases type and lets tables scroll.
 
 ## Layout
 

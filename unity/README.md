@@ -57,14 +57,17 @@ See [terrain evidence](evidence/terrain/20260908/acceptance.md) and the
 | E | Talk / use nearby terminal, workbench, salvage cache, scrap heap, the home door, locker or bunk |
 | 1 | Draw / holster the primary weapon (field rifle) once equipped (Outer Berms only; hold fire for bursts) |
 | 2 | Draw / holster the sidearm (scrap pistol) (Outer Berms only) |
-| 3–9, 0 | Use the item on that hotbar slot (medkit on 3 and nano recharge cell on 4 by default) |
+| 3–9, 0 | Use the assigned item or run the loaded Lattice nano program on that slot |
 | Left mouse · F | Fire a drawn weapon (aiming or not) |
 | Hold right mouse | Aim over the shoulder |
 | C | Directional dodge / sidestep dash (brief evasion i-frames; costs 12 nano while armed in the Berms) |
 | V | Close-quarters shove (knocks back and staggers nearby droids while armed) |
 | Q | Nano EMP Disruptor pulse (30 nano; stuns nearby droids and strips 50 % flat armour for 8 s) |
 | X | Nano Overcharge (25 nano; boosts fire rate, damage and armour penetration; extended by an Eye implant) |
-| Tab | Field pack |
+| F1 | Open or close the wrist processor. Select hardware to inspect its implant and sockets. Install chips, load programs and bind them to hotbar keys here |
+| Tab in play | Open the Field Pack. Tab again closes it. Use Browse for the item ledger, Fit for equipment and Stats for numeric breakdowns |
+| L | Open the Lattice Assistant and Ward Archive. Enter submits the address or question. On a focused pack item L locks the item |
+| Ctrl + Left / Right | Switch directly between personal Lattice apps |
 | J | Journal (missions, tracking, Ward notes); T tracks the selected mission |
 | M | World map (Ward and the Outer Berms, north up; Berms sites appear once you have been near them). M or Escape closes it |
 | On the map | Drag or arrows / WASD pan (Shift faster) · wheel or + / − zoom (double-click zooms in) · C centre on you · T centre on the tracked target · F whole sheet · Tab reaches the place list (Enter centres on a place) |
@@ -80,7 +83,14 @@ See [terrain evidence](evidence/terrain/20260908/acceptance.md) and the
 
 The [native controls checks](evidence/controls/20260908/acceptance.md) cover first-person
 zoom, the old left-drag look (replaced by always-on mouse look on 5 October 2026), jumping and HUD/modal input handling.
-Settings → Controls sets look sensitivity and inverted look.
+Settings → Controls includes look sensitivity, inverted look, larger text and minimap orientation and zoom.
+
+The compass and full survey work from the start. Tamsin at Field Supply sells Cartography Mk I.
+Open the processor, install the chip, then choose **Load**. It reserves two NCU while online.
+Higher-priority software keeps its allocation if capacity falls. A suspended selection can resume
+when capacity returns. For a nano program, choose **Bind** and a key from 3 through 0, or drag
+Bind to a slot. In the Assistant, ask “What would let me equip my field rifle?” for a fitting report
+using your current character and known schematics.
 
 **The container home (5 October 2026).** Once the Outer Berms primer is done, Linn on the hill offers the housing roll:
 40 credits leases the rust-red container home on the south wall, behind the Nanofab yard. Its door opens for the tenant;
