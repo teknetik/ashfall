@@ -207,10 +207,10 @@ def wrist_check(name, first_person):
     qa.wait(lambda: wrist().get("blend", 0) >= .97, 2, step=.015, what=name + " reaches peak")
     data = wrist()
     check(name + " enters right camera ownership", data["active"] and data["firstPerson"] == first_person, data)
+    fast_capture(name)
     if first_person:
         x, y, depth = data["viewport"]
         check(name + " sits below and left of centre", data["overlay"] and data["checkMounted"] and 0 < x < .5 and 0 < y < .65 and depth > 0, data)
-    fast_capture(name)
     close_device()
     qa.wait(lambda: not wrist().get("active"), 2, step=.05, what="wrist check hands back")
     qa.cmd("profileStop", settle=0)
