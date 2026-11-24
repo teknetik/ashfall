@@ -118,10 +118,7 @@ def initial_boot():
     check("fresh core occupies all three slots", {
         row["slot"] for row in fresh["character"]["equipped"]
     } >= {"implant_head", "implant_eye", "implant_wrist"})
-    if not device():
-        print("Device diagnostics require the next native candidate", flush=True)
-    else:
-        check("starter keeps baseline HUD and leaves minimap offline", device()["max"] == 6 and not device()["minimap"], device())
+    check("starter keeps baseline HUD and leaves minimap offline", device().get("max") == 6 and not device().get("minimap"), device())
     capture("02-baseline-hud")
     qa.cmd("cameraBoom", boom=0)
     qa.wait(lambda: qa.snap()["camera"]["firstPerson"], 4, what="fresh first person")
@@ -201,16 +198,12 @@ def shop_item(item, query, cost):
 
 
 def wrist_check(name, first_person):
-    if wrist():
-        qa.cmd("profileStart", settle=0)
+    assert wrist(), "The native wrist diagnostics are missing"
+    qa.cmd("profileStart", settle=0)
     qa.key("F1", True)
     time.sleep(.06)
     qa.key("F1", False)
     wait_state("Lattice")
-    if not wrist():
-        print("SKIP pose instrumentation absent from this build", flush=True)
-        close_device()
-        return
     qa.wait(lambda: wrist().get("blend", 0) >= .97, 2, step=.015, what=name + " reaches peak")
     data = wrist()
     check(name + " enters right camera ownership", data["active"] and data["firstPerson"] == first_person, data)
