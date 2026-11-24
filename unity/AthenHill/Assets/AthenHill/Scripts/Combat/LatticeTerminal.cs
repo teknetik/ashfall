@@ -238,6 +238,8 @@ namespace AthenHill
   public LatticeTerminalLogic.InteractionOutcome Interact()
   {
    var outcome=LatticeTerminalLogic.EvaluateInteraction(Unlocked,HasKey,LatticeTerminalLogic.AnyDroidEngaged(),out var message);
+   if(outcome!=LatticeTerminalLogic.InteractionOutcome.CombatBlocked&&!string.IsNullOrEmpty(terminalId))
+    session?.Device?.Discover("terminal:"+terminalId);
    switch(outcome)
    {
     case LatticeTerminalLogic.InteractionOutcome.CombatBlocked:

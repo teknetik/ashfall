@@ -45,7 +45,12 @@ namespace AthenHill
   public Func<string,bool> Gate;
   public SlateManifest Manifest {get;}
   public string Home=>string.IsNullOrEmpty(Manifest.home)?"index":Manifest.home;
-  public IEnumerable<SlatePageInfo> Pages=>Manifest.pages;
+  public IEnumerable<SlatePageInfo> Pages=>Manifest.pages.Where(Listed);
+  bool Listed(SlatePageInfo page)
+  {
+   if(IsOpen(page))return true;
+   return page.gate.StartsWith("recipe:",StringComparison.Ordinal)||page.gate.StartsWith("place:",StringComparison.Ordinal);
+  }
 
   public SlateArchive(string manifestJson,Func<string,string> loadResource)
   {
@@ -68,7 +73,7 @@ namespace AthenHill
   }
   public static string Address(string path)=>Scheme+path;
 
-  public SlatePageInfo Find(string address)=>byPath.TryGetValue(Normalise(address),out var p)?p:null;
+  public SlatePageInfo Find(string address)=>byPath.TryGetValue(Normalise(address),out var p)&&Listed(p)?p:null;
   /// Forget page text read so far (the archive files do not change in play; this is for a fresh open).
   public void ClearCaches(){plainCache.Clear();}
   public bool IsOpen(SlatePageInfo page)=>page!=null&&(string.IsNullOrEmpty(page.gate)||Gate==null||Gate(page.gate));
@@ -91,7 +96,7 @@ namespace AthenHill
   /// The page as plain text (for search and the assistant). Locked pages give only their title and hint.
   public string PlainText(SlatePageInfo page)
   {
-   if(page==null)return "";
+   if(page==null||!Listed(page))return "";
    if(!IsOpen(page))return page.title+". No schematic on file. "+page.lockedHint;
    if(plainCache.TryGetValue(page.path,out var s))return s;
    var raw=Raw(page);
@@ -132,15 +137,16 @@ namespace AthenHill
    var terms=Tokens(query).Distinct().ToList();
    var hits=new List<Hit>();
    if(terms.Count==0)return hits;
-   int docs=Math.Max(1,Manifest.pages.Length);
+   var visible=Pages.ToList();
+   int docs=Math.Max(1,visible.Count);
    var df=new Dictionary<string,int>();
    var bodies=new Dictionary<SlatePageInfo,List<string>>();
-   foreach(var p in Manifest.pages)
+   foreach(var p in visible)
    {
     var words=Tokens(PlainText(p));bodies[p]=words;
     foreach(var t in terms)if(words.Contains(t)||Tokens(p.title).Contains(t))df[t]=(df.TryGetValue(t,out var c)?c:0)+1;
    }
-   foreach(var p in Manifest.pages)
+   foreach(var p in visible)
    {
     if(p.kind=="index")continue;
     var title=Tokens(p.title);var keys=p.keywords.SelectMany(Tokens).ToList();var body=bodies[p];
@@ -150,7 +156,7 @@ namespace AthenHill
      float idf=(float)Math.Log(1+docs/(1.0+(df.TryGetValue(t,out var c)?c:0)));
      float s=0;
      if(title.Contains(t))s+=4;
-     if(keys.Contains(t))s+=2.5f;
+     if(open&&keys.Contains(t))s+=2.5f;
      if(open){int tf=body.Count(w=>w==t);if(tf>0)s+=1+(float)Math.Log(tf);}
      if(s>0)matched++;
      score+=s*idf;

@@ -20,7 +20,12 @@ namespace AthenHill
   public const string DefaultModel="claude-opus-5-5";
   const string Endpoint="https://api.anthropic.com/v1/messages";
   readonly SlateArchive archive;
-  public SlateAssistant(SlateArchive archive){this.archive=archive;}
+  readonly Func<string,string> fittingAdvice;
+  public SlateAssistant(SlateArchive archive,Func<string,string> fittingAdvice=null)
+  {
+   this.archive=archive;
+   this.fittingAdvice=fittingAdvice;
+  }
 
   public sealed class Answer
   {
@@ -38,6 +43,12 @@ namespace AthenHill
   public Answer AskOffline(string question)
   {
    var a=new Answer();
+   string fitting=fittingAdvice?.Invoke(question);
+   if(fitting!=null)
+   {
+    a.html="<p>"+E(fitting).Replace("\n","</p><p>")+"</p>";
+    return a;
+   }
    var hits=archive.Search(question,5);
    if(hits.Count==0)
    {
@@ -84,9 +95,11 @@ namespace AthenHill
     pages.Append("<page path=\"").Append(p.path).Append("\" title=\"").Append(p.title).Append("\">\n").Append(text).Append("\n</page>\n");
    }
    if(used.Count==0)pages.Append("(no matching pages)\n");
+   string fitting=fittingAdvice?.Invoke(question);
+   if(fitting!=null)pages.Append("<fitting-report>").Append(E(fitting)).Append("</fitting-report>\n");
    string system="You are the Archivist, a small reference program on a Warden field slate in Ward, an oasis city on the planet Tir. "+
     "You help a salvager plan crafting: what a schematic needs, where its parts are found, which bench makes it and what it sells for. "+
-    "Answer only from the archive pages given with the question. If they do not say, reply that the archive does not hold it; never invent recipes, parts, places, prices or history. "+
+    "Answer only from the fitting report and archive pages given with the question. If they do not say, reply that the archive does not hold it; never invent recipes, parts, places, prices or history. "+
     "Nobody in Ward knows why Tir is cut off; do not suggest an answer. Plain prose, at most four short sentences, no markdown, no lists. "+
     "When you rely on a page, end with 'See: ' and the page titles.";
    var body=new JObject

@@ -40,7 +40,7 @@ namespace AthenHill
    var manifest=Resources.Load<TextAsset>(ManifestPath);
    if(!manifest)Debug.LogWarning("Slate archive missing: Resources/"+ManifestPath+".json (run art/crafting_depth_20261123/wiki/build_wiki.py)");
    Archive=new SlateArchive(manifest?manifest.text:null,res=>{var t=string.IsNullOrEmpty(res)?null:Resources.Load<TextAsset>(res);return t?t.text:null;}){Gate=GateOpen};
-   Assistant=new SlateAssistant(Archive);
+   Assistant=new SlateAssistant(Archive,q=>LatticeRequirementAdvisor.Answer(q,session.Character,session.Shop,session.GetComponent<CraftingSession>()?.Model));
 
    modal=root.Q("modal");modalScroll=root.Q("modal-scroll");
    panel=new VisualElement{name="slate-panel"};panel.AddToClassList("slate-panel");panel.style.display=DisplayStyle.None;
@@ -88,14 +88,19 @@ namespace AthenHill
   /// The gates of the archive, read from the live game (CraftingModel.Knows, WorldMap.Discovered).
   bool GateOpen(string gate)
   {
-   if(string.IsNullOrEmpty(gate)||!session)return true;
-   int colon=gate.IndexOf(':');if(colon<0)return true;
+   if(string.IsNullOrEmpty(gate))return true;
+   if(!session)return false;
+   int colon=gate.IndexOf(':');if(colon<=0||colon==gate.Length-1)return false;
    string kind=gate.Substring(0,colon),id=gate.Substring(colon+1);
    switch(kind)
    {
-    case "recipe":{var craft=session.GetComponent<CraftingSession>();return craft==null||craft.Model==null||craft.Model.Knows(id);}
-    case "place":return session.Map==null||session.Map.Discovered(id);
-    default:return true;
+    case "recipe":{var craft=session.GetComponent<CraftingSession>();return craft?.Model?.Knows(id)==true;}
+    case "place":return session.Map?.Discovered(id)==true;
+    case "npc":return session.Spoken.Contains(id)||session.Device?.HasDiscovery(gate)==true;
+    case "terminal":
+    case "scan":
+    case "signal":return session.Device?.HasDiscovery(gate)==true;
+    default:return false;
    }
   }
 
@@ -151,7 +156,17 @@ namespace AthenHill
   {
    string html;
    if(path.StartsWith("search?"))html=SearchPage(path.Substring(7));
-   else html=Archive.Html(path,out _);
+   else
+   {
+    html=Archive.Html(path,out _);
+    if(path==Archive.Home)
+    {
+     var records=new StringBuilder();
+     foreach(var record in Archive.Pages.Where(p=>p.kind=="record"))
+      records.Append("<li><a href=\"").Append(E(record.path)).Append("\">").Append(E(record.title)).Append("</a></li>");
+     if(records.Length>0)html=html.Replace("<h2>Guides</h2>","<h2>Field records</h2><ul>"+records+"</ul><h2>Guides</h2>");
+    }
+   }
    address.SetValueWithoutNotify(path.StartsWith("search?")?path.Substring(7):SlateArchive.Address(path));
    Render(pageBody,html);
    if(scrollTop)pageScroll.scrollOffset=Vector2.zero;

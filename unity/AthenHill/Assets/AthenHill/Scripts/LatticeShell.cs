@@ -70,7 +70,7 @@ namespace AthenHill
             var hardware = Box("lattice-hardware");
             body.Add(hardware);
             LabelOf(hardware, "HARDWARE LINK").AddToClassList("lattice-signal");
-            var scan = new Image { name = "lattice-scan", image = Resources.Load<Texture2D>("UI/ImplantBody"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var scan = new Image { name = "lattice-scan", tintColor = new Color32(166,232,182,255), image = Resources.Load<Texture2D>("UI/ImplantBody"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             hardware.Add(scan);
             var filament = Box("lattice-filament");
             filament.pickingMode = PickingMode.Ignore;

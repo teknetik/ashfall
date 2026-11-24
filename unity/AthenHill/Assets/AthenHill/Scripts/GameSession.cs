@@ -79,7 +79,7 @@ namespace AthenHill
   public bool Complete=>visitedHill&&Spoken.Count==4&&boughtFlask&&soldScrap&&linked;
   public string Objective=>!visitedHill?"Reach the Hill Tree.":Spoken.Count<4?$"Meet the colonists · {Spoken.Count}/4 conversations":!boughtFlask||!soldScrap?"Buy a flask and sell your scrap at Basic General.":!linked?"Use the Lattice Jack in the north court.":"A place on the hill. City visit complete.";
   public DialogueNode Dialogue=>ActiveNpc?ActiveNpc.definition.nodes.First(x=>x.id==dialogueNode):null;
-  public const int MaxChoices=3;
+  public const int MaxChoices=4;
   /// The current node's choices whose conditions hold (at most MaxChoices; the HUD shows one button each).
   public DialogueChoice[] Choices=>DialogueFlow.Choices(Dialogue,this,MaxChoices);
   /// The node a colonist opens with: the first entry whose condition holds, else "greeting".

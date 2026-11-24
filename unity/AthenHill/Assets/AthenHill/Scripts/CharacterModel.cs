@@ -189,8 +189,14 @@ namespace AthenHill
    if(!Accepts(itemId,slot)){reason="This item is incompatible with that slot.";return false;}
    if(Equipped(slot)==itemId){reason="That item is already equipped.";return false;}
    if(pack.Quantity(itemId)<1){reason="This item is not in your inventory.";return false;}
-   var next=new Dictionary<string,string>(equipped);next.Remove(slot);
-   return CanInstall(Equipment(itemId),slot,Calculate(next),out reason);
+   return CanInstall(Equipment(itemId),slot,StatsBeforeFit(slot),out reason);
+  }
+
+  internal Dictionary<string,CharacterStatBreakdown> StatsBeforeFit(string slot)
+  {
+   var next = new Dictionary<string,string>(equipped);
+   next.Remove(slot);
+   return Calculate(next);
   }
   bool CanInstall(CharacterEquipment item,string slot,Dictionary<string,CharacterStatBreakdown> values,out string reason)
   {

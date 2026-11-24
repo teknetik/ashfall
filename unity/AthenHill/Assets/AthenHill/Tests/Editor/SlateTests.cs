@@ -114,6 +114,60 @@ namespace AthenHill.Tests
     Assert.That(archive.Pages.Any(p=>p.gate=="recipe:"+r.id),r.id+" has a schematic page (re-run build_wiki.py after changing recipes)");
   }
 
+  [TestCase("scan:walker")]
+  [TestCase("npc:npc_mira")]
+  [TestCase("terminal:berms_mid")]
+  [TestCase("signal:identity_conflict")]
+  [TestCase("bad:future")]
+  public void HiddenFieldRecordsCannotReachAnyReader(string gate)
+  {
+   bool found=false;
+   var manifest=new SlateManifest{pages=new[]{new SlatePageInfo{
+    title="Violet transponder",path="records/unknown",resource="r",gate=gate,kind="record",summary="Secret witness report."
+   }}};
+   var archive=new SlateArchive(Newtonsoft.Json.JsonConvert.SerializeObject(manifest),_=>"<p>Secret witness report.</p>"){Gate=_=>found};
+   var assistant=new SlateAssistant(archive);
+   Assert.That(archive.Find("records/unknown"),Is.Null);
+   Assert.That(archive.Pages,Is.Empty);
+   Assert.That(archive.PlainText(manifest.pages[0]),Is.Empty);
+   StringAssert.DoesNotContain("Violet",archive.Html("records/unknown",out _));
+   Assert.That(archive.Search("transponder"),Is.Empty);
+   Assert.That(assistant.AskOffline("transponder").sources,Is.Empty);
+   StringAssert.DoesNotContain("Secret witness",assistant.BuildRequest("transponder","local-test",out _));
+   found=true;
+   Assert.That(archive.Find("records/unknown"),Is.Not.Null);
+   StringAssert.Contains("Secret witness",assistant.AskOffline("transponder").html);
+   StringAssert.Contains("Secret witness",assistant.BuildRequest("transponder","local-test",out _));
+   found=false;
+   Assert.That(archive.PlainText(manifest.pages[0]),Is.Empty,"A cached record must respect a newly loaded character.");
+  }
+
+  [Test] public void RifleAdviceUsesCurrentSkillsAndOnlyDisclosesKnownEquipment()
+  {
+   var data=ScriptableObject.CreateInstance<CharacterCatalog>();
+   try
+   {
+    data.skills=new[]{new CharacterSkill{id="rifle",label="Rifle",initial=7,trainingStep=5,cost=1}};
+    data.slots=new[]{new CharacterSlot{id="primary"},new CharacterSlot{id="head"}};
+    data.equipment=new[]{
+     new CharacterEquipment{itemId="field_rifle",slots=new[]{"primary"},requirements=new[]{new CharacterRequirement{stat="rifle",minimum=20}}},
+     new CharacterEquipment{itemId="scope",slots=new[]{"head"},modifiers=new[]{new CharacterModifier{stat="rifle",flat=8}}}
+    };
+    var pack=new ShopModel(new[]{new ItemSpec{id="field_rifle",name="Field Rifle",startingQuantity=1},new ItemSpec{id="scope",name="Copper optic"}});
+    var character=new CharacterModel(data,pack);
+    string Ask()=>LatticeRequirementAdvisor.Answer("What would let me equip this rifle?",character,pack,null);
+    StringAssert.Contains("Need 13 more",Ask());
+    StringAssert.Contains("Train Rifle",Ask());
+    StringAssert.DoesNotContain("Copper optic",Ask());
+    Assert.That(pack.TryApply(new[]{new KeyValuePair<string,int>("scope",1)},0,out _),Is.True);
+    StringAssert.Contains("Copper optic (in pack)",Ask());
+    character.SetEffects("test",new[]{new CharacterModifier{stat="rifle",flat=13}});
+    StringAssert.Contains("Ready to fit",Ask());
+    Assert.That(character.Equipped("primary"),Is.Null,"Advice must never equip the item.");
+   }
+   finally{UnityEngine.Object.DestroyImmediate(data);}
+  }
+
   [Test] public void MadeGoodsSellOnlyToTheirTrader()
   {
    var grip=new ItemSpec{id="grip",name="Grip",sellPrice=120,tags=new[]{"weapon_mod","made","made:weapon"}};

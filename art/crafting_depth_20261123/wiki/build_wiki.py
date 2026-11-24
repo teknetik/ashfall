@@ -313,6 +313,16 @@ class Archive:
 
     def build(self):
         self.guides()
+        records = [
+            ("walker", "Walker contact", "scan:walker", "The field scan logged a machine moving on legs."),
+            ("hover", "Hover contact", "scan:hover", "The field scan logged a machine travelling above the ground."),
+            ("wheeled", "Wheeled contact", "scan:wheeled", "The field scan logged a wheeled machine."),
+            ("basic-general", "Mira at Basic General", "npc:npc_mira", "Mira keeps the Basic General counter in Ward. Speak with her to trade."),
+            ("waystation", "Waystation relay", "terminal:berms_mid", "The waystation relay can save a field position once a Warden Relay Key brings it online."),
+            ("identity", "Identity conflict", "signal:identity_conflict", "The Lattice recorded a conflicting identity response in the Outer Berms. Its source is unresolved."),
+        ]
+        for slug, title, gate, note in records:
+            self.add("records/" + slug, title, "record", "<h1>%s</h1><p>%s</p>" % (E(title), E(note)), gate=gate, summary=note)
         for r in self.recipes:
             self.recipe_page(r)
         for iid in sorted(self.item_pages):

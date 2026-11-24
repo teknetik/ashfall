@@ -40,6 +40,8 @@ namespace AthenHill
   WorldMapPanel worldMap;
   SlatePanel slate;
   LatticeShell latticeShell;
+  LatticeWristVisuals latticeWrist;
+  int bootHudStage=-1;
   public SlatePanel Slate=>slate;
   StashPanel stashPanel;
   LootPanel lootPanel;
@@ -113,6 +115,8 @@ namespace AthenHill
    worldMap=new WorldMapPanel(root,session);
    worldMap.AttachMinimap(windowLayout);
    slate=new SlatePanel(root,session);
+   latticeWrist=session.GetComponent<LatticeWristVisuals>()??session.gameObject.AddComponent<LatticeWristVisuals>();
+   latticeWrist.Bind(session);
    latticeShell=new LatticeShell(root,session,slot=>{
     session.SwitchPersonalApp(CityState.Inventory);
     pack.InspectImplant(slot);
@@ -328,7 +332,7 @@ namespace AthenHill
    bool startup=!session.HasStarted;
    SetMenuCamera(startup);
    bool atBench=session.State==CityState.Assembly; // no window: AssemblyHud draws what little the bench shows
-   root.Q("hud")?.SetEnabled(!isModal||atBench);Show("hud",!startup&&!booting);
+   root.Q("hud")?.SetEnabled(!isModal||atBench);Show("hud",!startup);
    Show("startup-screen",startup);Show("startup-content",session.State==CityState.MainMenu);
    root.Q("startup-content")?.SetEnabled(session.State==CityState.MainMenu);
    root.EnableInClassList("startup-settings",startup&&session.State==CityState.Settings);
@@ -422,6 +426,8 @@ namespace AthenHill
    }
    if(previous!=session.State)
    {
+    if(previous==CityState.Play&&GameSession.IsPersonalApp(session.State))latticeWrist?.BeginCheck();
+    if(GameSession.IsPersonalApp(previous)&&!GameSession.IsPersonalApp(session.State))latticeWrist?.CancelCheck();
     if(previous==CityState.Inventory)pack.Closed();
     previous=session.State;HudUnfocusable();
     var modalScroll=root.Q<ScrollView>("modal-scroll");if(modalScroll!=null)modalScroll.scrollOffset=Vector2.zero;
@@ -526,6 +532,30 @@ namespace AthenHill
   void UpdatePanels(bool prompt)
   {
    float now=Time.unscaledTime;
+   if(session.State==CityState.LatticeBoot)
+   {
+    int stage=session.reducedMotion?4:Mathf.Clamp(Mathf.FloorToInt((session.BootElapsed-1.35f)/.48f)+1,0,4);
+    if(stage==bootHudStage)return;
+    bootHudStage=stage;
+    foreach(var panel in AdaptiveHudModel.Panels)
+    {
+     bool visible=panel==HudPanel.Identity&&stage>=1||panel==HudPanel.Compass&&stage>=2||
+      panel==HudPanel.FieldNotes&&stage>=3||panel==HudPanel.Hotbar&&stage>=4;
+     foreach(var element in panelElements[(int)panel])
+     {
+      if(element==null)continue;
+      element.style.visibility=visible&&element.name!="top-actions"?Visibility.Visible:Visibility.Hidden;
+      element.style.opacity=1;
+     }
+    }
+    return;
+   }
+   if(bootHudStage>=0)
+   {
+    panelsApplied=false;
+    bootHudStage=-1;
+    adaptive.WakeAll(now);
+   }
    var combat=Combat();
    bool overcharge=combat&&combat.OverchargeActive;
    bool overclock=combat&&combat.Overclocked;
