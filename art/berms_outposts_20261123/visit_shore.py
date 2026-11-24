@@ -21,10 +21,12 @@ async def visit(run, command, walk_to, results):
     steps=[
         ("ridge approach",-338.6,-177.8),("arch approach",-341.0,-185.2),
         ("wind window",-344.72,-191.33),("through the arch",-345.06,-196.17),
-        ("beyond the arch",-346.63,-198.92),("carbon frond",-347.50,-202.35),
-        ("around the shale",-349.6,-204.35),("fan leaf",-352.50,-206.50),
+        ("beyond the arch",-346.63,-198.92),("carbon frond",-347.68,-201.78),
+        ("around the shale",-349.6,-204.35),("fan leaf",-352.78,-205.83),
         ("behind the frond bed",-348.86,-207.34),("burrow cast",-344.01,-206.56),
-        ("ripple hollow",-343.23,-204.34),("ripple crest",-342.1,-201.79),
+        ("ripple hollow",-343.23,-204.34),("east of the ripples",-338.64,-204.62),
+        ("around the ledge",-338.66,-200.10),("low northern edge",-341.35,-199.42),
+        ("ripple toe",-341.85,-200.73),("ripple crest",-342.1,-201.79),
         ("off the ripples",-342.0,-199.91),("return under the arch",-345.06,-196.17),
         ("back at the entrance",-344.72,-191.33)
     ]

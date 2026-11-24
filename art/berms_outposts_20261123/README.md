@@ -84,7 +84,7 @@ Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated U
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
 
-The South Ridge shale has one four-panel colour and normal atlas. The split fan uses continuous UVs across the joint. Each collection stores its collision simplification ratio. The shallow relief on the ripple steps also exists in the mesh.
+The South Ridge shale has one four-panel colour and normal atlas. Fine flake and joint detail comes from the same CC0 Poly Haven Cliff Side scan used by the stone arch. The split fan uses continuous UVs across the joint. Each collection stores its collision simplification ratio. The shallow relief on the ripple steps also exists in the mesh.
 
 The dune survey prints use photographs of the installed landmarks from the West Fans native review. The print texture ships with the art. To rebake it, place the three corresponding 13:00 captures under the review directory referenced by `survey_prints.py`.
 

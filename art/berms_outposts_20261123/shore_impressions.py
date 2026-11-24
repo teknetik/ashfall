@@ -90,6 +90,10 @@ def build_masks(rng):
 def bake():
     rng=np.random.default_rng(40479)
     v,u=(np.indices((SIZE,SIZE))+.5)/SIZE
+    # Reuse local mineral detail from the same CC0 Cliff Side scan as the arch.
+    cliff = ART.parent / "BermsVariety/Rock/BV_CliffSide_BaseMap.jpg"
+    with Image.open(cliff) as original:
+        grain_source = original.convert("L").resize((SIZE*2,SIZE*2),Image.Resampling.LANCZOS)
     colour=Image.new('RGB',(SIZE*2,SIZE*2))
     normals=colour.copy()
     outlines=random.Random(19037)
@@ -99,9 +103,15 @@ def bake():
         sand=periodic_noise(rng,u,v,105)
         grain=rng.normal(0,1.9,u.shape)
         band=np.sin(83*v+16*u+3.4*coarse+2*veins)
+        left,upper=(i%2)*SIZE,(i//2)*SIZE
+        sample=grain_source.crop((left,upper,left+SIZE,upper+SIZE))
+        # Remove the large shadow bands of the cliff face and retain the flakes and joints.
+        raw=np.asarray(sample,dtype=float)
+        local=raw-np.asarray(sample.filter(ImageFilter.GaussianBlur(15)),dtype=float)
+        mineral=raw-np.asarray(sample.filter(ImageFilter.GaussianBlur(92)),dtype=float)
         level=.55*coarse+.27*veins+.18*sand
         base=np.array([121,98,75])+(level[:,:,None])*np.array([94,89,80])
-        base+=(grain+2.5*band)[:,:,None]
+        base+=(grain+2.5*band+.83*local+.36*mineral-13)[:,:,None]
         # Splitting a shale bed leaves angular flakes, thin oxidised margins and exposed grey chips.
         flakes=Image.new('L',(SIZE,SIZE),128)
         spalls=ImageDraw.Draw(flakes)
@@ -118,7 +128,9 @@ def bake():
         # Mineral breaks remove little sections of the carbon film, leaving the relief below it.
         film=np.asarray(mask.filter(ImageFilter.GaussianBlur(.6)),dtype=float)/255
         film*=np.clip(1.26-.62*sand+(veins-.5)*1.0,0,1)
-        h=.17*veins+.21*sand+.035*band+.013*grain+.10*flake-.045*stone_seam
+        # Pale mineral breaks cross both the matrix and the preserved frond.
+        film*=np.clip(.94+.58*(sand-.50)+.012*local, .16,1)
+        h=.004*local+.17*veins+.21*sand+.035*band+.013*grain+.10*flake-.045*stone_seam
         if i==3:
             phase=math.tau*(v*9.7+1.1*u+.68*np.sin(5*u+v)+.49*coarse+.12*veins)
             ridges=((1+np.cos(phase))*.5)**2.1

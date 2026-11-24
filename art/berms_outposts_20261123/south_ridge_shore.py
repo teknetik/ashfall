@@ -9,7 +9,7 @@ import bpy
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import author as kit
-from author import part, TAU
+from author import part, rock, TAU
 
 shale="BO_ShoreShale"
 kit.mats[shale]=bpy.data.materials.new(shale)
@@ -48,11 +48,12 @@ def bedding(name, center, radii, top, dip, yaw, tile, seed, *, portion=0, displa
         for i in range(nx):
             k=j*(nx+1)+i
             faces.extend([(k,k+1,k+nx+2),(k,k+nx+2,k+nx+1)])
-    surf=part(name+' exposed face',verts,faces,shale,collision=True,smooth=True)
-    for l in surf.data.loops:
-        u,v=uvs[l.vertex_index]
-        surf.data.uv_layers.active.data[l.index].uv=((tile%2+.008+.984*u)/2,
-                                                    ((1-tile//2)+.008+.984*v)/2)
+    surf=part(name+' exposed face',verts,faces,rock if tile is None else shale,collision=True,smooth=True)
+    if tile is not None:
+        for l in surf.data.loops:
+            u,v=uvs[l.vertex_index]
+            surf.data.uv_layers.active.data[l.index].uv=((tile%2+.008+.984*u)/2,
+                                                        ((1-tile//2)+.008+.984*v)/2)
     # Perimeter ordered counterclockwise on the bedding face, with alternate courses set back.
     boundary=(list(range(nx+1))+[j*(nx+1)+nx for j in range(1,ny+1)]
               +[ny*(nx+1)+i for i in range(nx-1,-1,-1)]+[j*(nx+1) for j in range(ny-1,0,-1)])
@@ -79,9 +80,13 @@ def bedding(name, center, radii, top, dip, yaw, tile, seed, *, portion=0, displa
     sidefaces=[(level*n+j,(level+1)*n+j,(level+1)*n+(j+1)%n,level*n+(j+1)%n)
                for level in range(len(profiles)-1) for j in range(n)]
     sides=part(name+' laminated edge',rings,sidefaces,shale,collision=True)
+    sides.data.materials.append(kit.mats[rock])
     # Map the exposed edges to barren stone at the margin of the fan impression.
     for poly in sides.data.polygons:
         row,k=divmod(poly.index,n)
+        if row>=6 or tile is None:
+            poly.material_index=1
+            continue
         x0=.507+.103*(k%11)/11
         x1=x0+.103/11
         v0=.938-row*.012;v1=v0-.012
@@ -111,9 +116,9 @@ def chipped_edges(cx,cy,length,width,seed):
 
 
 def frond_ledge():
-    bedding('Undercut backing',(-.47,.97),(2.21,.86),.72,.48,-.13,3,2.02)
+    bedding('Undercut backing',(-.47,.97),(2.21,.86),.58,.38,-.13,None,2.02)
     bedding('Carbon frond',(0,-.10),(1.56,1.15),.74,.48,-.11,0,1.53)
-    bedding('Low toe',(-1.21,-.81),(.85,.47),.21,.12,-.18,3,3.77)
+    bedding('Low toe',(-1.21,-.81),(.85,.47),.14,.10,-.18,None,3.77)
     chipped_edges(.16,-1.32,3.5,.58,144)
 
 
@@ -128,13 +133,13 @@ def ripple_steps():
     # The beds descend toward the walk through the arch.
     bedding('Upper rippled ledge',(-.57,1.18),(2.13,.79),.57,.23,-.19,3,4.29)
     bedding('Middle ripple cast',(.01,.06),(2.27,.96),.35,.16,-.23,3,2.36)
-    bedding('Lower ripple tongue',(.58,-1.06),(1.76,.66),.15,.105,-.18,3,1.27)
+    bedding('Lower ripple tongue',(.58,-1.06),(1.76,.72),.115,.13,-.18,3,1.27)
     chipped_edges(.32,-1.76,3.11,.62,827)
 
 
 def burrow_cast():
     bedding('Channelled siltstone',(.12,0),(1.21,.82),.44,.38,.16,2,5.63)
-    bedding('Detached toe',(-.88,-.47),(.57,.34),.14,.16,.21,3,1.83)
+    bedding('Detached toe',(-.88,-.47),(.57,.34),.10,.14,.21,None,1.83)
     chipped_edges(-.09,-.95,1.88,.76,661)
 
 
