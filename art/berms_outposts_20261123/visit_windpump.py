@@ -75,18 +75,25 @@ async def visit(run, command, walk_to, record, display, results):
     assert clip.wait(timeout=8)==0
     if os.environ.get("ATHEN_DRAW_POINT")=="1":
         for name,x,z in [("north of the tower",-313.5,131.1),("outside the header",-310.7,132.5),
-                         ("delivery head",-309.45,130.46),("past the north rim",-307.5,132.0),
-                         ("east of the rim",-304.47,130.63),("beside the pail",-304.50,128.52),
-                         ("draw point approach",-303.4,127.2)]:
+                         ("delivery head",-309.45,130.46),("past the north rim",-309.1,132.5),
+                         ("pail approach",-307.6,132.8),("beside the pail",-308.15,131.72),
+                         ("draw point approach",-310.3,132.15)]:
             pos=await walk_to(x,z)
             results["walk"][name]=pos
             if name=="delivery head":
                 await inspect(run,command,"delivery-head",(-307.75,pos[1]+1.03,128.66))
                 await photograph(run,command,display,"delivery-head")
             if name=="beside the pail":
-                await inspect(run,command,"water-measure",(-305.72,pos[1]+.53,129.58))
+                await inspect(run,command,"water-measure",(-307.10,pos[1]+.57,130.75))
                 await photograph(run,command,display,"water-measure")
+                await command("timeSet",hour=8)
+                await asyncio.sleep(1)
+                await photograph(run,command,display,"water-measure-morning")
+                await command("timeSet",hour=13)
             if name=="draw point approach":
                 await inspect(run,command,"draw-point",(-307.05,pos[1]+.80,129.40))
                 await photograph(run,command,display,"draw-point")
+                await command("timeSet",hour=8)
+                await asyncio.sleep(1)
+                await photograph(run,command,display,"draw-point-morning")
     results["passed"]=True

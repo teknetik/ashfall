@@ -74,12 +74,14 @@ def trough():
                 by=y*(.58+.065*(z-.17)/.576)
                 pipe("Clamp bolt",(x,by,z),(x,by+y*.036,z),.028,steel,6,fine=True)
     for i in range(3):
-        box("Pail stand course",(.99+(i-1)*.23,-.92,.094),(.225,.44,.35),stone,collision=True)
+        box("Pail stand course",(.99+(i-1)*.23,.92,.094),(.225,.44,.35),stone,collision=True)
     # A runner polished along the spot where heavy pails are set down.
     for x in (.81,1.16):
-        box("Oak runner",(x,-.92,.289),(.10,.40,.044),wood,collision=True)
+        box("Oak runner",(x,.92,.289),(.10,.40,.044),wood,collision=True)
     box("Cast number plate",(0,-.631,.53),(.75,.031,.135),teal)
     label("HEADER  03",(0,-.651,.53),.61,bone)
+    box("Draw side plate",(0,.631,.53),(.75,.031,.135),teal)
+    label("HEADER  03",(0,.651,.53),.61,bone).rotation_euler.z=math.pi
 
 
 def delivery():
