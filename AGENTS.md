@@ -9,9 +9,10 @@ Updated 28 September 2026; rows and notes added through 23 November 2026. This r
   The side worktrees (`ao2-integrate`, `ao2-packs`, `ao2-burnzones*`) are gone; uncommitted leftovers from
   them are in `~/code/ao2-archive-20261123/`, old snapshots are `archive/*` tags. Start new work on a branch
   from `main` in `~/code/ao2`; nothing is pushed unless Carl asks.
-- **Current build:** `unity/AthenHill/Builds/batch-main-20261123` (city loop PASS, rifle quest 41/41, burn
-  zones 67/67; record `unity/evidence/main/20261123/`, integration record
-  `unity/evidence/integrate/20261123/README.md`). Use it as the A/B baseline.
+- **Current build:** `unity/AthenHill/Builds/batch-main-20261124` (24 Nov 2026, `main` at 6f7d18a17: freight chapters
+  plus food and water; Edit Mode 807/809, the two failures known or flaky; no native checks run on it). Use it as the
+  A/B baseline. The 23 Nov builds were deleted to free disk; their records stay in `unity/evidence/main/20261123/`
+  and `unity/evidence/integrate/20261123/README.md`.
 - **Known failures, not regressions:** Edit Mode `AssemblyBenchTests.APartHeldInPlaceWillNotComeAndShowsWhatHoldsIt`;
   `WardArmouryPass20261122 verify` ("Torr's session wiring changed", written before phase 3 gave Torr a bench);
   next-level enemies' `ironclad_camp` pickup and the gunner separation check are flaky.
