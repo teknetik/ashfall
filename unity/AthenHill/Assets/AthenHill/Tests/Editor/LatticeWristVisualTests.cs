@@ -18,6 +18,13 @@ namespace AthenHill.Tests
    Assert.That(asset.GetComponentsInChildren<Collider>(true),Is.Empty);
   }
 
+  [Test] public void ThirdPersonShellRevealsDuringWristHold()
+  {
+   Assert.That(LatticeWristVisuals.ThirdPersonRevealOpacity(.17f),Is.LessThan(.1f));
+   Assert.That(LatticeWristVisuals.ThirdPersonRevealOpacity(.32f),Is.InRange(.4f,.6f));
+   Assert.That(LatticeWristVisuals.ThirdPersonRevealOpacity(.42f),Is.EqualTo(1));
+  }
+
   [Test] public void WristCheckRisesHoldsAndReturnsInOneShot()
   {
    Assert.That(LatticeWristVisuals.CheckWeight(-.01f),Is.Zero);

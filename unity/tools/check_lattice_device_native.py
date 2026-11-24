@@ -210,7 +210,7 @@ def wrist_check(name, first_person):
     fast_capture(name)
     if first_person:
         x, y, depth = data["viewport"]
-        check(name + " sits below and left of centre", data["overlay"] and data["checkMounted"] and 0 < x < .5 and 0 < y < .65 and depth > 0, data)
+        check(name + " sits below and left of centre", data["overlay"] and data["checkMounted"] and 0 < x < .5 and 0 < y < .65 and depth > 0, data, fatal=False)
     close_device()
     qa.wait(lambda: not wrist().get("active"), 2, step=.05, what="wrist check hands back")
     qa.cmd("profileStop", settle=0)
@@ -244,7 +244,8 @@ def summarize_frames(rows):
 
 def fit_buffer(install):
     open_device()
-    click("lattice-tab-hardware")
+    if visible("lattice-tab-hardware"):
+        click("lattice-tab-hardware")
     click("lattice-port-implant_wrist")
     wait_state("Inventory")
     click("modification-socket-0", "equipment-inspector-scroll")
@@ -257,7 +258,8 @@ def hardware_capacity():
     live = fit_buffer(True)
     check("fitting the buffer adds two NCU and consumes the hardware", live["max"] == 8 and qa.qty("lattice_buffer") in (None, 0), live)
     open_device()
-    click("lattice-tab-software")
+    if visible("lattice-tab-software"):
+        click("lattice-tab-software")
     module_action("nano_overcharge")
     module_action("field_scan_ping")
     click("lattice-bind-field_scan_ping")

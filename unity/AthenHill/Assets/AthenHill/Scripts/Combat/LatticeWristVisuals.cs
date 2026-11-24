@@ -16,6 +16,9 @@ namespace AthenHill
   static readonly Vector3 Dorsal=new Vector3(.864f,0,.503f).normalized;
   const float WristFraction=.79f;
   GameSession session;
+  Action<float> shellReveal;
+  bool revealComplete=true;
+  float shellOpacity=1;
   PlayerCombat combat;
   PlayerWeaponPose weaponPose;
   FirstPersonViewModel pistol,rifle;
@@ -48,9 +51,10 @@ namespace AthenHill
    };
   }
 
-  public void Bind(GameSession owner)
+  public void Bind(GameSession owner,Action<float> setShellOpacity=null)
   {
    session=owner;
+   shellReveal=setShellOpacity;
    combat=owner&&owner.player?owner.player.GetComponent<PlayerCombat>():null;
    weaponPose=combat?combat.GetComponentInChildren<PlayerWeaponPose>(true):null;
   }
@@ -61,14 +65,29 @@ namespace AthenHill
    startedAt=Time.unscaledTime;
    poseStartedAt=-1;
    pending=true;
+   revealComplete=session.follow&&session.follow.FirstPerson;
   }
 
   public void CancelCheck()
   {
    pending=false;
    poseStartedAt=-1;
+   FinishShellReveal();
    RestoreBody();
    ShowCheck(false);
+  }
+
+  public void FinishShellReveal()
+  {
+   revealComplete=true;
+   SetShellOpacity(1);
+  }
+
+  void SetShellOpacity(float opacity)
+  {
+   if(Mathf.Approximately(shellOpacity,opacity))return;
+   shellOpacity=opacity;
+   shellReveal?.Invoke(opacity);
   }
 
   void Update()=>RestoreBody();
@@ -95,6 +114,7 @@ namespace AthenHill
    bool handsBusy=first?weaponVisible:combat.Armed&&weaponPose&&weaponPose.Weight>.12f;
    if(handsBusy)
    {
+    FinishShellReveal();
     if(poseStartedAt>=0||Time.unscaledTime-startedAt>MaxWeaponWait)CancelCheck();
     return;
    }
@@ -104,12 +124,18 @@ namespace AthenHill
    float blend=CheckWeight(elapsed);
    if(first)
    {
+    FinishShellReveal();
     if(!PoseFirstPerson(blend))CancelCheck();
    }
    else
    {
     ShowCheck(false);
     PoseBody(blend);
+    if(!revealComplete)
+    {
+     SetShellOpacity(ThirdPersonRevealOpacity(elapsed));
+     if(elapsed>=HoldUntil)FinishShellReveal();
+    }
    }
   }
 
@@ -274,6 +300,12 @@ namespace AthenHill
    if(pistolProcessor)Destroy(pistolProcessor);
    if(rifleProcessor)Destroy(rifleProcessor);
    if(checkRoot)Destroy(checkRoot);
+  }
+
+  public static float ThirdPersonRevealOpacity(float elapsed)
+  {
+   float progress=Mathf.InverseLerp(.22f,HoldUntil,elapsed);
+   return Mathf.Lerp(.08f,1,progress*progress*(3-2*progress));
   }
 
   public static float CheckWeight(float elapsed)
