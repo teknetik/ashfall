@@ -581,6 +581,19 @@ def check_prompt_geometry():
         resize(*original_size)
 
 
+def check_step_back(a):
+    stage = (a.get('stage') or {}).get('id')
+    next_action = a.get('next')
+    qa.tap('Escape')
+    qa.wait(lambda: qa.state() == 'Play' and not asm().get('open'), what='stepped back from the bench')
+    open_by_hand()
+    resumed = qa.wait(lambda: qa.state() == 'Assembly' and settled(), what='resumed bench')
+    ok((resumed.get('stage') or {}).get('id') == stage and resumed.get('next') == next_action,
+       'Stepping back and returning keeps the stage and next action',
+       {'stage': stage, 'next': next_action, 'resumedStage': resumed.get('stage'), 'resumedNext': resumed.get('next')})
+    return resumed
+
+
 def play():
     stop = os.environ.get('BENCH_STOP')
     seen_stage = None
@@ -597,6 +610,8 @@ def play():
                 tutor_wait(tutor_id(nxt.split(':')[0]), 'the first step of stage %s is spoken (%s)' % (stage, nxt))
                 if stage == 's0':
                     check_prompt_geometry()
+            if stage == 's2' and os.environ.get('BENCH_REAL') == '1':
+                a = check_step_back(a)
             if stop and stage and stage > stop:
                 return True
         if stage in GRANT:
@@ -729,16 +744,6 @@ def body():
     finished = play()
     a = asm()
     if os.environ.get('BENCH_STOP'):
-        if real and finished and a.get('open'):
-            stage = (a.get('stage') or {}).get('id')
-            next_action = a.get('next')
-            qa.tap('Escape')
-            qa.wait(lambda: qa.state() == 'Play' and not asm().get('open'), what='stepped back from the bench')
-            open_by_hand()
-            resumed = qa.wait(lambda: qa.state() == 'Assembly' and settled(), what='resumed bench')
-            ok((resumed.get('stage') or {}).get('id') == stage and resumed.get('next') == next_action,
-               'Stepping back and returning keeps the stage and next action',
-               {'stage': stage, 'next': next_action, 'resumedStage': resumed.get('stage'), 'resumedNext': resumed.get('next')})
         note('stopped early as asked', a.get('stage'))
         return
     S.wait_for(lambda: qa.state() == 'Play', 8, what='back in play')
