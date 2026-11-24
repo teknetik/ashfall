@@ -86,3 +86,9 @@ The same run captured 36 camera positions at noon and dusk, timed eight walked a
 On the two repeated moving approaches in this build, the mean of the two median frame times rose from 5.54 to 5.68 ms at the waystation and from 4.83 to 4.86 ms at West Fans when the art was enabled. West Fans' mean p95 rose from 9.56 to 11.26 ms. The [city-loop test](native/terrace-city/city-loop.json) also passed on this player, including four conversations, buying a flask, selling scrap and using the Lattice Jack.
 
 The existing [Outer Berms expansion test](native/terrace-expanse/report.json) passed all eight checks on the same build. The route found the waystation, triggered the caravan and relay encounters, returned the player to the waystation after a knockdown and reached the fallen Tube pylon. The run recorded no player-log exceptions.
+
+## Southern cache salt works · 24 November
+
+The runoff below the fractured bypass and the nearby drying bed bring the district pass to 55 distinct kits across 76 placements. A seeded colour and normal bake gives the salt terraces polygonal cracks. Pale mineral grains in the trays match those in the deposit. The long-handled rake and the inclined wire sieve make the drying bed recognisable from the trail. Both source collections are editable in [SaltWorks.blend](../../../../art/berms_outposts_20261123/SaltWorks.blend).
+
+The [first native review](native/saltworks-review/review.json) walked from the Southern cache perimeter onto the deposit and around to the drying bed. At standing height the three broad rims appeared as separate raised slabs. For the revision we sampled the saved high-detail ground mesh on a one-metre grid, fitted the floors and outer skirts to it, lowered the lips and broke up the chalk bands. The drying screen now faces the open approach. Both revised models re-exported from the saved Blender source with matching mesh names, triangle counts, bounds and material slots.

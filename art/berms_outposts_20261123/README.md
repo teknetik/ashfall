@@ -71,6 +71,8 @@ Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated U
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
 
+The two south-wash materials share a tangent normal map. Their colour textures are a baked, seeded pattern of mineral cells and fine grains. The loose encrustation in the trays uses the same chalk surface as the deposit rims. The runoff mesh follows the actual ground tile at the southern cache. When moving it to different terrain, refit the outer skirt and the three pool floors in Blender.
+
 ## Editing in Blender
 
 Each collection is a Blender Asset Browser asset with a ground pivot and embedded thumbnail. For a hand edit, open the source scene, edit the collection and save the blend. New mesh pieces appear in both visual levels by default. Set the object's boolean custom property `near_only` for small details or `solid` for collision geometry. Keep the Ward material names on the faces. Export one edited collection with its original Unity mesh identifiers, for example

@@ -21,24 +21,45 @@ for name,rgb in [(crust,(.74,.66,.54)),(lip,(.88,.82,.67)),(sand,(.48,.34,.22))]
     kit.mats[name].diffuse_color = (*rgb,1)
 
 
+# Ground LOD0 sampled at metre intervals in the installed plot, relative to its Unity pivot.
+# Columns span Blender x=-3..3, rows y=-4..4. At yaw 180 these coincide with game X and Z.
+BED = [
+    (.091,.079,.045,.011,-.021,-.070,-.111),
+    (.048,.042,.026,-.006,-.036,-.089,-.143),
+    (.004,-.002,.005,-.003,-.033,-.087,-.152),
+    (-.039,-.029,-.002,-.005,-.019,-.080,-.155),
+    (-.025,-.024,.003,.000,-.019,-.096,-.171),
+    (.014,.009,.016,.003,-.029,-.109,-.195),
+    (.053,.048,.032,-.004,-.036,-.120,-.212),
+    (.092,.070,.033,-.004,-.040,-.117,-.196),
+    (.108,.063,.025,-.012,-.050,-.110,-.171),
+]
+
+
+def ground(x,y):
+    i,j=math.floor(x)+3,math.floor(y)+4
+    u,v=x-math.floor(x),y-math.floor(y)
+    return ((1-u)*BED[j][i]+u*BED[j][i+1])*(1-v)+((1-u)*BED[j+1][i]+u*BED[j+1][i+1])*v
+
+
 def basin(name, center, radii, angle, seed):
     """Broad shelves with a dry interior. The last course disappears below grade."""
     rng = random.Random(seed)
     count = 58
     phases = [rng.uniform(0,TAU) for _ in range(4)]
     heights = [rng.uniform(-.014,.014) for _ in range(count)]
-    vertices = [(center[0],center[1],.092)]
-    courses = [(.26,.091),(.51,.096),(.61,.136),(.67,.141),(.75,.183),
-               (.83,.180),(.88,.208),(.92,.207),(.97,.105),(1.05,.068),(1.16,-.085)]
+    vertices = [(center[0],center[1],ground(*center)+.024)]
+    courses = [(.26,.024),(.51,.029),(.61,.045),(.65,.048),(.75,.057),
+               (.83,.056),(.88,.080),(.901,.077),(.97,.047),(1.10,.014),(1.26,-.048)]
     for radius, height in courses:
         for i in range(count):
             t = TAU*i/count
-            wobble = 1+sum(k*math.sin(n*t+p) for n,k,p in zip((2,3,5,9),(.07,.117,.051,.027),phases))
+            wobble = 1+sum(k*math.sin(n*t+p) for n,k,p in zip((2,3,5,9),(.08,.147,.071,.039),phases))+.017*math.sin(17*t+phases[1])
             a = radii[0]*radius*wobble*math.cos(t)
             b = radii[1]*radius*wobble*math.sin(t)
             x = center[0]+a*math.cos(angle)-b*math.sin(angle)
             y = center[1]+a*math.sin(angle)+b*math.cos(angle)
-            h = height+.022*(1-center[1])*(1-radius)+heights[i]*radius-.026*math.cos(t+phases[1])*radius
+            h = ground(x,y)+height+heights[i]*radius+.023*math.sin(t+phases[1])*radius
             vertices.append((x,y,h))
     faces = [(0,i+1,1+(i+1)%count) for i in range(count)]
     for row in range(len(courses)-1):
@@ -46,7 +67,7 @@ def basin(name, center, radii, angle, seed):
             a = 1+row*count+i
             b = 1+row*count+(i+1)%count
             faces.append((a,a+count,b+count,b))
-    obj = part(name,vertices,faces,crust,collision=True)
+    obj = part(name,vertices,faces,crust,collision=True,smooth=True)
     obj.data.materials.append(kit.mats[lip])
     obj.data.materials.append(kit.mats[sand])
     for row in range(len(courses)-1):
@@ -55,18 +76,18 @@ def basin(name, center, radii, angle, seed):
             poly=obj.data.polygons[count*(row+1)+i]
             if row == len(courses)-2:
                 poly.material_index=2
-            elif row in (2,4,6) and math.sin(2*t+phases[1])+.64*math.cos(5*t+phases[2])>-.44:
+            elif row in (2,6) and math.sin(2*t+phases[1])+.64*math.cos(5*t+phases[2])>.06:
                 poly.material_index=1
     # Broad scale variation around the pan keeps adjacent shelves from sharing a repeated stamp.
     for loop in obj.data.uv_layers.active.data:
         loop.uv = loop.uv*.49 + Vector((seed*.17,seed*.08))
 
 
-def crystal_cluster(rng, x, y, z, pieces):
+def crystal_cluster(rng, x, y, z, pieces, scale=1):
     verts, faces = [], []
     for _ in range(pieces):
         cx,cy = x+rng.uniform(-.16,.16),y+rng.uniform(-.12,.12)
-        size = rng.uniform(.021,.068)
+        size = rng.uniform(.021,.068)*scale
         yaw = rng.uniform(-.8,.8)
         base = len(verts)
         for tier,w,dz in [(0,.80,0),(1,1,.57),(2,.72,.88)]:
@@ -87,8 +108,8 @@ def runoff():
     basin("Middle evaporation shelf",(.18,.16),(1.25,1.11),.42,81)
     basin("Fan at the dry spillway",(-.50,1.71),(1.39,.86),-.25,52)
     rng=random.Random(493)
-    for x,y,h in [(-.31,-1.39,.149),(-.08,.10,.117),(.28,.38,.112),(-.47,1.74,.078)]:
-        crystal_cluster(rng,x,y,h,12)
+    for x,y in [(-.31,-1.39),(-.08,.10),(.28,.38),(-.47,1.74)]:
+        crystal_cluster(rng,x,y,ground(x,y)+.027,18,.63)
 
 
 def drain_tray(x, y, z, width, length):
