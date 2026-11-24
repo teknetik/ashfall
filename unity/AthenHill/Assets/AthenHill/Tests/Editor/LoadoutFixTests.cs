@@ -150,7 +150,13 @@ namespace AthenHill.Tests
     typeof(CharacterLoadoutPanel).GetField("selectedSlot",Any).SetValue(panel,"implant_eye");
     typeof(CharacterLoadoutPanel).GetField("section",Any).SetValue(panel,"IMPLANTS");typeof(CharacterLoadoutPanel).GetField("signature",Any).SetValue(panel,null);panel.Refresh();
     var copy=string.Join("\n",root.Q("equipment-inspector").Query<Label>().ToList().Select(l=>l.text));
-    Assert.That(copy,Does.Contain("EYE").And.Contain("fits the eye slot"),"the empty eye slot says what goes there");
+    Assert.That(copy,Does.Contain("EYE").And.Contain("Salvaged Ocular Display").And.Contain("AUGMENTATION SLOTS  3"),
+     "a fresh eye slot shows the baseline display and its sockets");
+    typeof(CharacterLoadoutPanel).GetField("selectedSlot",Any).SetValue(panel,"implant_arms");
+    typeof(CharacterLoadoutPanel).GetField("signature",Any).SetValue(panel,null);panel.Refresh();
+    copy=string.Join("\n",root.Q("equipment-inspector").Query<Label>().ToList().Select(l=>l.text));
+    Assert.That(copy,Does.Contain("ARMS").And.Contain("No implant installed").And.Contain("the arms slot"),
+     "an empty implant slot explains what can fit");
     typeof(CharacterLoadoutPanel).GetField("section",Any).SetValue(panel,"SECONDARY");typeof(CharacterLoadoutPanel).GetField("signature",Any).SetValue(panel,null);panel.Refresh();
     Assert.That(root.Q<Label>("equipment-selection").text,Does.Contain(" · "),"the weapon page's selection line names the slot and its contents");
    }
