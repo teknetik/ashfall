@@ -116,7 +116,7 @@ namespace AthenHill
    worldMap.AttachMinimap(windowLayout);
    slate=new SlatePanel(root,session);
    latticeWrist=session.GetComponent<LatticeWristVisuals>()??session.gameObject.AddComponent<LatticeWristVisuals>();
-   latticeWrist.Bind(session);
+   latticeWrist.Bind(session,opacity=>{if(modal!=null)modal.style.opacity=opacity;});
    latticeShell=new LatticeShell(root,session,slot=>{
     session.SwitchPersonalApp(CityState.Inventory);
     pack.InspectImplant(slot);
@@ -427,7 +427,11 @@ namespace AthenHill
    if(previous!=session.State)
    {
     if(previous==CityState.Play&&GameSession.IsPersonalApp(session.State))latticeWrist?.BeginCheck();
-    if(GameSession.IsPersonalApp(previous)&&!GameSession.IsPersonalApp(session.State))latticeWrist?.CancelCheck();
+    if(GameSession.IsPersonalApp(previous))
+    {
+     if(GameSession.IsPersonalApp(session.State))latticeWrist?.FinishShellReveal();
+     else latticeWrist?.CancelCheck();
+    }
     if(previous==CityState.Inventory)pack.Closed();
     previous=session.State;HudUnfocusable();
     var modalScroll=root.Q<ScrollView>("modal-scroll");if(modalScroll!=null)modalScroll.scrollOffset=Vector2.zero;
