@@ -507,6 +507,7 @@ namespace AthenHill
     count++;bool can=Character.CanInstallModification(slot,index,item,out string why);
     var option=EquipmentButton("install-augmentation-"+item,"INSTALL",item,()=>{bool ok=Character.TryInstallModification(slot,index,item,out string reason);Result(ok,reason,"Augmentation installed.");});
     option.tooltip=can?ModificationDescription(item):HumanReason(why);option.SetEnabled(can);pane.Add(option);
+    if(!can)Copy(pane,HumanReason(why),"equipment-description character-result rejected");
    }
    if(count==0)Copy(pane,"No compatible augmentation carried. Merchant stock and the workbench list available parts.");
   }

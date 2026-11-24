@@ -71,7 +71,7 @@ def prepare_save(out, source):
     attributes.update(strength=20, endurance=12, intellect=12, agility=10, perception=10, resolve=10)
     character['attributes'] = [{'id': key, 'count': value} for key, value in attributes.items()]
     skills = {row['id']: row['count'] for row in character.get('skills', [])}
-    skills.update(rifle=20, pistol=20, engineering=20)
+    skills.update(rifle=20, pistol=20, engineering=20, armourHandling=24)
     character['skills'] = [{'id': key, 'count': value} for key, value in skills.items()]
     data.setdefault('crafting', {}).update(fitted=[], weapons=[{'weaponId': 'weapon_field_rifle', 'fitted': []}, {'weaponId': 'weapon_scrap_pistol', 'fitted': []}])
     # The seed already completed Berms and started Steady Hands. Record its
