@@ -44,12 +44,23 @@ def visible(name):
     return (qa.el(qa.ui(), name) or {}).get("visible", False)
 
 
-def click(name):
-    layout = qa.ui()
-    element = qa.el(layout, name)
-    assert element and element["visible"] and element["enabled"], (name, element)
-    x, y, width, height = element["bounds"]
-    qa.click_at((x + width * .5) * layout["width"] / 1920, (y + height * .5) * layout["height"] / 1080)
+def click(name, scroll=None):
+    for _ in range(12):
+        layout = qa.ui()
+        element = qa.el(layout, name)
+        assert element and element["visible"] and element["enabled"], (name, element)
+        x, y, width, height = element["bounds"]
+        centre_x, centre_y = x + width * .5, y + height * .5
+        sx, sy = layout["width"] / 1920, layout["height"] / 1080
+        viewport = qa.el(layout, scroll) if scroll else None
+        if viewport:
+            vx, vy, vw, vh = viewport["bounds"]
+            if not vy + 4 <= centre_y <= vy + vh - 4:
+                qa.click_at((vx + vw * .5) * sx, (vy + vh * .5) * sy, 4 if centre_y < vy else 5)
+                continue
+        qa.click_at(centre_x * sx, centre_y * sy)
+        return
+    raise AssertionError(f"Could not scroll {name} into view")
 
 
 def capture(name):
@@ -200,7 +211,7 @@ def wrist_check(name, first_person):
         print("SKIP pose instrumentation absent from this build", flush=True)
         close_device()
         return
-    qa.wait(lambda: wrist().get("blend", 0) >= .7, 2, step=.015, what=name + " reaches peak")
+    qa.wait(lambda: wrist().get("blend", 0) >= .97, 2, step=.015, what=name + " reaches peak")
     data = wrist()
     check(name + " enters right camera ownership", data["active"] and data["firstPerson"] == first_person, data)
     if first_person:
@@ -238,6 +249,37 @@ def summarize_frames(rows):
     }
 
 
+def fit_buffer(install):
+    open_device()
+    click("lattice-tab-hardware")
+    click("lattice-port-implant_wrist")
+    wait_state("Inventory")
+    click("modification-socket-0", "equipment-inspector-scroll")
+    click("install-augmentation-lattice_buffer" if install else "remove-augmentation", "equipment-inspector-scroll")
+    close_device()
+    return device()
+
+
+def hardware_capacity():
+    live = fit_buffer(True)
+    check("fitting the buffer adds two NCU and consumes the hardware", live["max"] == 8 and qa.qty("lattice_buffer") in (None, 0), live)
+    open_device()
+    click("lattice-tab-software")
+    module_action("nano_overcharge")
+    module_action("field_scan_ping")
+    click("lattice-bind-field_scan_ping")
+    click("lattice-hotbar-7")
+    check("scan and repair can both load at the expanded budget", device()["used"] == 8)
+    close_device()
+    live = fit_buffer(False)
+    check("removing the buffer suspends lowest-priority Repair while leaving Cartography",
+          live["max"] == 6 and live["used"] == 6 and live["minimap"] and qa.qty("lattice_buffer") == 1, live)
+    qa.tap("5")
+    check("the saved hotbar binding reports suspension", "more capacity" in qa.snap()["session"]["notice"])
+    live = fit_buffer(True)
+    check("refitting the buffer automatically resumes requested Repair", live["max"] == 8 and live["used"] == 8, live)
+
+
 def progression():
     folder = OUT / "legacy-save"
     fixture(folder)
@@ -258,6 +300,7 @@ def progression():
     shop_item("cartography_chip_mk1", "cartography", 16)
     shop_item("nano_repair_chip", "nano repair", 32)
     shop_item("field_scan_chip", "field scan ping", 25)
+    shop_item("lattice_buffer", "neural buffer", 34)
     capture("03-field-supply-chips")
     qa.tap("Escape")
     wait_state("Play")
@@ -297,6 +340,8 @@ def progression():
           combat["health"] > vitality + 20 and combat["Nano"] < charge, combat)
     qa.tap("5")
     check("the immediate retry is refused on cooldown", "Cooling down" in qa.snap()["session"]["notice"])
+    if device():
+        hardware_capacity()
 
     qa.cmd("cameraBoom", boom=0)
     qa.wait(lambda: qa.snap()["camera"]["firstPerson"], 4, what="first person")

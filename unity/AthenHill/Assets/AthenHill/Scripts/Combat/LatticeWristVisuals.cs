@@ -176,11 +176,11 @@ namespace AthenHill
   static void Fit(GameObject wearable,int fit)
   {
    if(!wearable)return;
-   float strapScale=fit==2?1.29f:fit==1?1.08f:1;
+   float strapScale=fit==2?1.31f:fit==1?1.08f:1;
    var strap=Find(wearable.transform,"Wrist strap");
    if(strap)strap.localScale=new Vector3(strapScale,strapScale,1);
    var housing=Find(wearable.transform,"Controller housing");
-   if(housing)housing.localPosition=Vector3.up*(fit==2?.014f:fit==1?.003f:0);
+   if(housing)housing.localPosition=Vector3.up*(fit==2?.018f:fit==1?.003f:0);
   }
 
   void BuildCheckRig()
@@ -226,7 +226,7 @@ namespace AthenHill
     rightArm.PointAway(-lens.up-lens.forward*.28f);
    }
    var low=lens.TransformPoint(new Vector3(-.25f,-.42f,.41f));
-   var high=lens.TransformPoint(new Vector3(-.17f,-.16f,.46f));
+   var high=lens.TransformPoint(new Vector3(-.20f,-.11f,.47f));
    var target=Vector3.Lerp(low,high,blend);
    var elbow=-lens.right*.88f-lens.up*.47f;
    viewArm.Pose(target,elbow,lens.position-target,1);

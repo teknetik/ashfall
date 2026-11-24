@@ -78,9 +78,9 @@ def band(mesh, material, inner_x, inner_y, thickness, z, width):
 
 def device():
     strap, housing = {}, {}
-    band(strap, 3, .043, .036, .003, 0, .041)
+    band(strap, 3, .0485, .0395, .003, 0, .041)
     for z in (-.017, .017):
-        band(strap, 7, .046, .039, .00065, z, .0012)
+        band(strap, 7, .0515, .0425, .00065, z, .0012)
     # Raised backing, bolted bronze shell and a separate bezel over the lens.
     case(housing, 2, 0, 0, .081, .090, .036, .055, .012, .003)
     case(housing, 0, 0, .001, .087, .086, .049, .064, .010, .005)
