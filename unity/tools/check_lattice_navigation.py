@@ -5,6 +5,7 @@ The bridge only places the test near known locations, reads back state, and capt
 """
 import json
 import math
+import shutil
 import time
 
 import showcase_qa as S
@@ -118,6 +119,43 @@ def field_settings(mode, orientation, zoom):
     qa.wait(lambda: qa.state() == 'Play', what='return to play')
 
 
+def drag_minimap():
+    from Xlib import X
+    from Xlib.ext import xtest
+
+    layout = qa.ui()
+    initial = qa.el(layout, 'minimap')['bounds']
+    title = qa.el(layout, 'minimap-title')['bounds']
+    hud = qa.el(layout, 'hud')['bounds']
+    sx = layout['width'] / hud[2]
+    sy = layout['height'] / hud[3]
+    display = qa.focus(center=False)
+    origin = display.screen().root.translate_coords(qa.window(), 0, 0)
+    x = origin.x + (title[0] - hud[0] + title[2] * .5) * sx
+    y = origin.y + (title[1] - hud[1] + title[3] * .5) * sy
+
+    def move(px, py):
+        xtest.fake_input(display, X.MotionNotify, x=round(px), y=round(py))
+        display.sync()
+        time.sleep(.07)
+
+    qa.key('Alt_L', True)
+    try:
+        move(x, y)
+        qa.button(1, True)
+        try:
+            for step in range(1, 9):
+                move(x - 56 * step / 8, y - 44 * step / 8)
+        finally:
+            qa.button(1, False)
+    finally:
+        qa.key('Alt_L', False)
+    moved = element('minimap')['bounds']
+    check(initial[0] - moved[0] > 30 and initial[1] - moved[1] > 20,
+          'Field survey moves by dragging its header with Left Alt', [initial, moved])
+    return moved
+
+
 def open_separate_map():
     qa.tap('m')
     qa.wait(lambda: qa.state() == 'Map', what='M opened survey')
@@ -206,6 +244,14 @@ def body():
     new_full_view = open_separate_map()
     check(math.isclose(old_full_view['scale'], new_full_view['scale'], abs_tol=.01), 'Minimap zoom leaves full survey scale intact')
     qa.tap('Escape')
+    moved = drag_minimap()
+    qa.tap('m')
+    qa.wait(lambda: qa.state() == 'Map', what='show full map after minimap drag')
+    qa.tap('m')
+    qa.wait(lambda: qa.state() == 'Play' and shown('minimap'), what='return to moved minimap')
+    resumed = element('minimap')['bounds']
+    check(all(math.isclose(a, b, abs_tol=1) for a, b in zip(moved, resumed)),
+          'Minimap retains dragged placement across full map', [moved, resumed])
     qa.tap('p')
     qa.wait(lambda: S.show()['photo']['active'], what='photo mode')
     check(not shown('minimap'), 'Hidden photo interface suppresses field survey')
@@ -239,12 +285,22 @@ def body():
             what='the persistent signal discovery')
     S.stop()
 
-    S.launch(run='720p', save=save)
+    restart = S.OUT / '720p'
+    shutil.copytree(S.OUT / '1080p' / 'config', restart / 'config')
+    qa.launch(restart, save_dir=save)
     S.start()
+    before_resize = element('minimap')['bounds']
+    check(all(math.isclose(a, b, abs_tol=1) for a, b in zip(moved, before_resize)),
+          'Dragged field survey placement restores across Continue', [moved, before_resize])
     qa.cmd('resize', width=1280, height=720)
     qa.wait(lambda: (S.snap()['width'], S.snap()['height']) == (1280, 720), what='1280 × 720 player window')
     qa.focus()
     qa.wait(lambda: shown('minimap'), what='restored minimap')
+    layout = qa.ui()
+    panel = qa.el(layout, 'minimap')['bounds']
+    hud = qa.el(layout, 'hud')['bounds']
+    check(panel[0] >= hud[0] and panel[1] >= hud[1] and panel[0] + panel[2] <= hud[0] + hud[2]
+          and panel[1] + panel[3] <= hud[1] + hud[3], 'Moved survey is clamped inside the 720p HUD', [panel, hud])
     check(navigation()['tier'] == 2 and navigation()['legacy'] and navigation()['identitySeen'],
           'Continue restores the tactical map, legacy sensor and diagnostic record', navigation())
     qa.goto('depot_approach')
