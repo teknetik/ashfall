@@ -147,9 +147,15 @@ namespace AthenHill.Tests
             Assert.That(session.HeldPart, Is.Null, "the cell does not come out while the latch holds it"); Assert.That(session.Refusals, Is.EqualTo(refusals + 1));
             Assert.That(session.Fx.Log, Does.Contain("shudder:pistol.cell")); Assert.That(session.Fx.Log, Does.Contain("glint:pistol.cell_latch"), "the latch glints");
             Assert.That(session.AudioHeard.Contains("asm.latch.stuck"), Is.True); Assert.That(session.Job.Faults, Is.EqualTo(0), "being refused is not a fault");
-            Assert.That(bot.PlayUntil("s1.bind:snip_a"), Is.True, Tail(bot));
-            bot.FreeHands(); bot.PressAt(bench.Part("pistol.scale_l").transform.TransformPoint(new Vector3(0, -.045f, 0)));   // the scale's lower end, clear of the wire marks
-            Assert.That(session.HeldPart, Is.Null); Assert.That(session.Fx.Log.Any(x => x == "glint:pistol.screw_grip_a" || x == "glint:pistol.wrap"), Is.True, "the scale shows what still holds it");
+            // Peel the wrap before aiming for the exposed scale. Both screws are still seated.
+            Assert.That(bot.PlayUntil("s1.screw_a:turn"), Is.True, Tail(bot));
+            bot.FreeHands();
+            refusals = session.Refusals;
+            Assert.That(bot.Press("pistol.scale_l"), Is.True, Tail(bot));
+            Assert.That(session.HeldPart, Is.Null, "the scale stays seated");
+            Assert.That(session.Refusals, Is.EqualTo(refusals + 1), Tail(bot));
+            Assert.That(session.Fx.Log, Does.Contain("shudder:pistol.scale_l"));
+            Assert.That(session.Fx.Log, Does.Contain("glint:pistol.screw_grip_a"), "the seated screw glints");
         }
 
         [Test] public void CarriedThingsHaveWeightAndASeatPullsIn()
