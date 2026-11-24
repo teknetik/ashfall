@@ -1,0 +1,304 @@
+{
+  "pass": true,
+  "failed": 0,
+  "only": null,
+  "scenarios": [
+    {
+      "name": "whole job, mouse",
+      "viseBaseMovedMm": 0.0,
+      "viseBaseTurnedDeg": 0.0,
+      "drillCrankTurns": 14.4,
+      "frames": 11717,
+      "actions": 197,
+      "log": [
+        "s7.shake:shake Flick mouse 29 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.inspect:look Seat mouse 69 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.card_after:pulses Point mouse 63 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.leave:holster Seat mouse 19 frames, pistol.frame at place.holster, precision 1.00 for the step"
+      ],
+      "events": 32,
+      "lines": [
+        "take_bench",
+        "card_before",
+        "stage1",
+        "cracked_tang",
+        "stage2",
+        "stage3",
+        "spin_good",
+        "stage4",
+        "press",
+        "stage5",
+        "damper_bad",
+        "damper_good",
+        "stage6",
+        "stage7"
+      ],
+      "asked": [
+        "stage.start:1",
+        "stage.start:2",
+        "stage.start:3",
+        "step.done:s3.spin:Fine",
+        "step.done:s3.spin",
+        "stage.start:4",
+        "step.start:s4.press",
+        "step.start:s4.pressfit",
+        "stage.start:5",
+        "step.done:s5.damp.r:Fine",
+        "step.done:s5.damp.r",
+        "step.done:s5.damp:Fine",
+        "step.done:s5.damp",
+        "stage.start:6",
+        "stage.start:7"
+      ],
+      "stepsDoneBelow085": [
+        "s5.loop 0.55",
+        "s5.seam 0.79",
+        "s5.damp.r 0.55"
+      ],
+      "faultLog": [
+        "s5.damp:tilt put off by its own fault: recovery:s5.damp.r"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9446644,
+        "faults": 1,
+        "seconds": 195.27977
+      }
+    },
+    {
+      "name": "whole job, keyboard",
+      "viseBaseMovedMm": 0.0,
+      "viseBaseTurnedDeg": 0.0,
+      "drillCrankTurns": 14.34,
+      "frames": 17805,
+      "actions": 194,
+      "log": [
+        "s7.shake:shake Flick keys 46 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.inspect:look Seat keys 108 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.card_after:pulses Point keys 63 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.leave:holster Seat keys 44 frames, pistol.frame at place.holster, precision 1.00 for the step"
+      ],
+      "events": 33,
+      "lines": [
+        "take_bench",
+        "card_before",
+        "stage1",
+        "cracked_tang",
+        "stage2",
+        "stage3",
+        "spin_good",
+        "stage4",
+        "press",
+        "stage5",
+        "damper_good",
+        "stage6",
+        "stage7",
+        "card_after_fine"
+      ],
+      "asked": [
+        "stage.start:1",
+        "stage.start:2",
+        "stage.start:3",
+        "step.done:s3.spin:Fine",
+        "step.done:s3.spin",
+        "stage.start:4",
+        "step.start:s4.press",
+        "step.start:s4.pressfit",
+        "stage.start:5",
+        "step.done:s5.damp:Fine",
+        "step.done:s5.damp",
+        "stage.start:6",
+        "stage.start:7"
+      ],
+      "stepsDoneBelow085": [
+        "s1.scales 0.80"
+      ],
+      "faultLog": [],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.964921355,
+        "faults": 0,
+        "seconds": 296.72168
+      }
+    },
+    {
+      "name": "slice, mouse",
+      "frames": 2383,
+      "actions": 50,
+      "log": [
+        "s7.shake:shake Flick mouse 29 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.inspect:look Seat mouse 69 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.card_after:pulses Point mouse 63 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.leave:holster Seat mouse 19 frames, pistol.frame at place.holster, precision 1.00 for the step"
+      ],
+      "events": 29,
+      "lines": [
+        "take_bench",
+        "card_before",
+        "stage1",
+        "cracked_tang",
+        "stage2",
+        "stage6",
+        "stage7"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9198785,
+        "faults": 0,
+        "seconds": 39.7162323
+      }
+    },
+    {
+      "name": "slice, keyboard",
+      "frames": 4821,
+      "actions": 50,
+      "log": [
+        "s7.shake:shake Flick keys 46 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.inspect:look Seat keys 108 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.card_after:pulses Point keys 63 frames, pistol.frame at held, precision 1.00 for the step",
+        "s7.leave:holster Seat keys 44 frames, pistol.frame at place.holster, precision 1.00 for the step"
+      ],
+      "events": 29,
+      "lines": [
+        "take_bench",
+        "card_before",
+        "stage1",
+        "cracked_tang",
+        "stage2",
+        "stage6",
+        "stage7",
+        "card_after_fine"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.91314435,
+        "faults": 0,
+        "seconds": 80.352684
+      }
+    },
+    {
+      "name": "leave and return",
+      "doneSteps": 8,
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9198785,
+        "faults": 0,
+        "seconds": 39.7329
+      }
+    },
+    {
+      "name": "leave and return after the grant",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9194634,
+        "faults": 0,
+        "seconds": 54.2493439
+      }
+    },
+    {
+      "name": "wrong bit cams out",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.8998785,
+        "faults": 1,
+        "seconds": 39.81623
+      }
+    },
+    {
+      "name": "forcing the seized screw",
+      "ok": true,
+      "reaims": [
+        "pistol.screw_grip_b 3 mm",
+        "pistol.screw_grip_b 3 mm"
+      ],
+      "result": {
+        "quality": "Fine",
+        "score": 0.868727565,
+        "faults": 2,
+        "seconds": 41.966198
+      }
+    },
+    {
+      "name": "letting go of the housing",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.8986099,
+        "faults": 1,
+        "seconds": 40.0328941
+      }
+    },
+    {
+      "name": "a part rolls off",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9100568,
+        "faults": 1,
+        "seconds": 40.0828934
+      }
+    },
+    {
+      "name": "stage 2: the circlip flies, a lead is cut short",
+      "ok": true
+    },
+    {
+      "name": "stage 3: a careless brush grinds, a cold joint shows at the tester",
+      "ok": true
+    },
+    {
+      "name": "stage 3: the strip cracks on the second over-bend",
+      "ok": true
+    },
+    {
+      "name": "stage 5: a stripped head, a soft seam, a pinched lead",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.8537767,
+        "faults": 3,
+        "seconds": 66.4330444
+      }
+    },
+    {
+      "name": "stage 1: the lead pulled by its wire, a bent pin",
+      "note": "the lead cannot be reached by its wire on this art; fault raised by the dev path",
+      "ok": true,
+      "reaims": [
+        "pistol.lead never under the pointer; found instead: pistol.housing_pin x25, pistol.housing x14, pistol.lead_plug x22"
+      ],
+      "result": {
+        "quality": "Standard",
+        "score": 0.840780139,
+        "faults": 3,
+        "seconds": 43.6161728
+      }
+    },
+    {
+      "name": "stage 6: the plug upside down, a proud pin",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.92638123,
+        "faults": 2,
+        "seconds": 35.8829575
+      }
+    },
+    {
+      "name": "hints",
+      "feedback": [
+        "glint:pistol.frame",
+        "ghost:pistol.frame"
+      ],
+      "ok": true
+    }
+  ],
+  "prefab": "Assets/AthenHill/Data/Assembly/SteadyHandsBench.prefab"
+}

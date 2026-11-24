@@ -42,7 +42,7 @@ namespace AthenHill.Tests
     typeof(QuestJournal).GetMethod("Awake",Any).Invoke(journal,null);
     // Edit mode runs no Awake: health starts full and the combat rig binds to it as in play.
     foreach(var c in new MonoBehaviour[]{combat.GetComponent<Health>(),combat})c.GetType().GetMethod("Awake",Any)?.Invoke(c,null);
-    pack=new ShopModel(City().items,credits);model=new CraftingModel(Data(),City().items,pack,()=>combat.hasPistol);
+    pack=new ShopModel(City().items,credits);model=new CraftingModel(Data(),City().items,pack,()=>combat.hasPistol);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */
     Set(session,"Shop",pack);Set(session,"State",CityState.MainMenu);Set(session,"Journal",journal);
     Set(crafting,"Model",model);Set(crafting,"Session",session);Set(crafting,"Loot",new LootBook(1729));
     combat.BindLoadout(model.Loadout);
@@ -139,7 +139,7 @@ namespace AthenHill.Tests
   {
    var city=City();var pack=new ShopModel(city.items,0);
    pack.Restore(0,0,0,new[]{new System.Collections.Generic.KeyValuePair<string,int>("scrap_alloy",1),new System.Collections.Generic.KeyValuePair<string,int>("nanite_residue",2)});
-   var model=new CraftingModel(Data(),city.items,pack,()=>true);var stash=new StashModel();
+   var model=new CraftingModel(Data(),city.items,pack,()=>true);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */var stash=new StashModel();
    Assert.That(model.Unlock("recipe_alloy_plate"));
    var alloy=Data().recipes.First(r=>r.id=="recipe_alloy_plate").inputs.First(i=>i.id=="scrap_alloy");
    Assert.That(model.CanCraft("recipe_alloy_plate","station_field_fabricator",out var reason),Is.False,"one alloy in the pack is not three");

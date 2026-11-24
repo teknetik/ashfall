@@ -1,0 +1,420 @@
+{
+ "family": "barrel",
+ "glb": null,
+ "greybox": true,
+ "blender": null,
+ "generated": "2026-11-24",
+ "parts": [
+  {
+   "id": "barrel.blank",
+   "node": "barrel_blank",
+   "label": "Alloy barrel blank",
+   "kind": "part",
+   "parent": null,
+   "item": "alloy_plate",
+   "material": "alloy",
+   "mass": "light",
+   "held_by": [],
+   "seat": {
+    "symmetry": 0,
+    "tol_mm": 18,
+    "tol_deg": 25
+   },
+   "grey": {
+    "pos": [
+     0.0,
+     0.8717,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "shapes": [
+     {
+      "box": [
+       0.018,
+       0.0,
+       0.0,
+       0.036,
+       0.02,
+       0.02
+      ]
+     }
+    ],
+    "color": [
+     0.72,
+     0.74,
+     0.74
+    ],
+    "marks": {
+     "muzzle": [
+      0.036,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.01
+     ]
+    }
+   }
+  },
+  {
+   "id": "barrel.bore",
+   "node": "barrel_bore",
+   "label": "Bore core",
+   "kind": "consumable",
+   "parent": "barrel.blank",
+   "item": null,
+   "material": "alloy",
+   "mass": "tiny",
+   "held_by": [],
+   "seat": {
+    "symmetry": 0,
+    "tol_mm": 18,
+    "tol_deg": 25
+   },
+   "grey": {
+    "pos": [
+     0.018,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "shapes": [
+     {
+      "cyl": [
+       0,
+       0,
+       0,
+       0.0042,
+       0.0365,
+       "x"
+      ]
+     }
+    ],
+    "color": [
+     0.5,
+     0.5,
+     0.48
+    ]
+   }
+  },
+  {
+   "id": "barrel.shroud",
+   "node": "barrel_shroud",
+   "label": "Pressed shroud",
+   "kind": "part",
+   "parent": null,
+   "item": null,
+   "material": "alloy",
+   "mass": "light",
+   "held_by": [],
+   "seat": {
+    "symmetry": 0,
+    "tol_mm": 18,
+    "tol_deg": 25
+   },
+   "grey": {
+    "pos": [
+     0.0,
+     0.8717,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "shapes": [
+     {
+      "box": [
+       0.018,
+       0.0115,
+       0.0,
+       0.03,
+       0.003,
+       0.026
+      ]
+     },
+     {
+      "box": [
+       0.018,
+       -0.0115,
+       0.0,
+       0.03,
+       0.003,
+       0.026
+      ]
+     },
+     {
+      "box": [
+       0.018,
+       0.0,
+       0.0115,
+       0.03,
+       0.026,
+       0.003
+      ]
+     },
+     {
+      "box": [
+       0.018,
+       0.0,
+       -0.0115,
+       0.03,
+       0.026,
+       0.003
+      ]
+     }
+    ],
+    "color": [
+     0.55,
+     0.55,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "barrel.scrap_1",
+   "node": "barrel_scrap_1",
+   "label": "Scrap alloy",
+   "kind": "part",
+   "parent": null,
+   "item": "scrap_alloy",
+   "material": "alloy",
+   "mass": "light",
+   "held_by": [],
+   "seat": {
+    "symmetry": 0,
+    "tol_mm": 18,
+    "tol_deg": 25
+   },
+   "grey": {
+    "pos": [
+     0.0,
+     0.8717,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "shapes": [
+     {
+      "box": [
+       0.0,
+       0.002,
+       0.0,
+       0.05,
+       0.004,
+       0.035
+      ]
+     }
+    ],
+    "color": [
+     0.52,
+     0.5,
+     0.46
+    ]
+   }
+  },
+  {
+   "id": "barrel.scrap_2",
+   "node": "barrel_scrap_2",
+   "label": "Scrap alloy",
+   "kind": "part",
+   "parent": null,
+   "item": "scrap_alloy",
+   "material": "alloy",
+   "mass": "light",
+   "held_by": [],
+   "seat": {
+    "symmetry": 0,
+    "tol_mm": 18,
+    "tol_deg": 25
+   },
+   "grey": {
+    "pos": [
+     0.0,
+     0.8717,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "shapes": [
+     {
+      "box": [
+       0.0,
+       0.002,
+       0.0,
+       0.05,
+       0.004,
+       0.035
+      ]
+     }
+    ],
+    "color": [
+     0.5,
+     0.49,
+     0.45
+    ]
+   }
+  },
+  {
+   "id": "barrel.mould",
+   "node": "barrel_mould",
+   "label": "Shroud mould",
+   "kind": "fixture",
+   "parent": null,
+   "item": null,
+   "material": "steel",
+   "mass": "heavy",
+   "held_by": [],
+   "seat": {
+    "symmetry": 0,
+    "tol_mm": 18,
+    "tol_deg": 25
+   },
+   "grey": {
+    "pos": [
+     0.0,
+     0.8717,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "shapes": [
+     {
+      "box": [
+       0.0,
+       0.004,
+       0.0,
+       0.1,
+       0.008,
+       0.07
+      ]
+     },
+     {
+      "box": [
+       -0.045,
+       0.015,
+       0.0,
+       0.01,
+       0.022,
+       0.07
+      ]
+     },
+     {
+      "box": [
+       0.045,
+       0.015,
+       0.0,
+       0.01,
+       0.022,
+       0.07
+      ]
+     },
+     {
+      "box": [
+       0.0,
+       0.015,
+       -0.03,
+       0.08,
+       0.022,
+       0.01
+      ]
+     },
+     {
+      "box": [
+       0.0,
+       0.015,
+       0.03,
+       0.08,
+       0.022,
+       0.01
+      ]
+     }
+    ],
+    "color": [
+     0.22,
+     0.22,
+     0.23
+    ]
+   }
+  },
+  {
+   "id": "barrel.nut",
+   "node": "barrel_nut",
+   "label": "Muzzle nut",
+   "kind": "fastener",
+   "parent": "pistol.frame",
+   "item": null,
+   "material": "steel",
+   "mass": "tiny",
+   "held_by": [],
+   "seat": {
+    "symmetry": 0,
+    "tol_mm": 6,
+    "tol_deg": 30,
+    "clear": "barrel_nut__clear"
+   },
+   "grey": {
+    "pos": [
+     0.1336,
+     0.0588,
+     -0.0008
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "shapes": [
+     {
+      "cyl": [
+       0,
+       0,
+       0,
+       0.0095,
+       0.007,
+       "x"
+      ]
+     }
+    ],
+    "color": [
+     0.42,
+     0.44,
+     0.46
+    ],
+    "clear": [
+     0.014,
+     0,
+     0
+    ],
+    "in_parent_frame": true
+   },
+   "fastener": {
+    "bit": "",
+    "turns": 3,
+    "holds": [
+     "pistol.barrel"
+    ]
+   }
+  }
+ ],
+ "params": []
+}

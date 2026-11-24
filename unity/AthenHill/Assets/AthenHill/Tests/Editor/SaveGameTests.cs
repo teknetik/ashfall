@@ -38,7 +38,7 @@ namespace AthenHill.Tests
     save=go.AddComponent<WardSaveGame>();save.directoryOverride=folder;
     go.SetActive(true);
     typeof(GameInput).GetMethod("OnEnable",Any).Invoke(input,null);
-    pack=new ShopModel(City().items,City().startingCredits);model=new CraftingModel(Data(),City().items,pack,()=>combat.hasPistol);
+    pack=new ShopModel(City().items,City().startingCredits);model=new CraftingModel(Data(),City().items,pack,()=>combat.hasPistol);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */
     Set(session,"Shop",pack);Set(session,"State",CityState.MainMenu);
     Set(crafting,"Model",model);Set(crafting,"Session",session);Set(crafting,"Loot",new LootBook(1729));
     combat.BindLoadout(model.Loadout);

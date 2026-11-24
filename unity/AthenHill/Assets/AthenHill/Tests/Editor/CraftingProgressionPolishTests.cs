@@ -30,7 +30,7 @@ namespace AthenHill.Tests
     data.weapons=new[]{new CraftWeapon{id="weapon_scrap_pistol",name="Scrap Pistol"}};
     data.modifiers=Array.Empty<CraftModifier>();
     data.recipes=new[]{new CraftRecipe{id="r_heavy",name="Heavy Module",knownByDefault=true,outputItemId="heavy",craftSeconds=5,inputs=new[]{new CraftIngredient{kind="item",id="part",quantity=1}}}};
-    var model=new CraftingModel(data,items,pack,()=>true,character:character);
+    var model=new CraftingModel(data,items,pack,()=>true,character:character);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */
     Assert.That(model.CanCraft("r_heavy",null,out var reason),Is.False);
     Assert.That(reason,Does.Contain("capacity"));
     Assert.That(model.BeginCraft("r_heavy",null,0,out reason),Is.False);
@@ -43,7 +43,7 @@ namespace AthenHill.Tests
   {
    var pack=new ShopModel(City().items);
    var character=new CharacterModel(Chars(),pack);
-   var model=new CraftingModel(Data(),City().items,pack,()=>true,character:character);
+   var model=new CraftingModel(Data(),City().items,pack,()=>true,character:character);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */
    // Merge review (21 Nov 2026): Gemini used the stabilised grip here, which is built by hand at the bench every time
    // (no timed or instant route: hand_made_first). A schematic with no bench job tests the same thing.
    Assert.That(model.Unlock("recipe_wound_coil"),Is.True);
@@ -66,7 +66,7 @@ namespace AthenHill.Tests
   [Test] public void CraftingTextNamesMissingPrerequisiteWeaponAndModTools()
   {
    var pack=new ShopModel(City().items);
-   var model=new CraftingModel(Data(),City().items,pack,()=>false);
+   var model=new CraftingModel(Data(),City().items,pack,()=>false);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */
    var rifleMod=Data().recipes.First(r=>r.requiresWeaponId=="weapon_field_rifle");
    Assert.That(CraftingText.Reason("missing_weapon",model,rifleMod),Does.Contain("Field Rifle"));
    var synthetic=new CraftRecipe{id="r_dep",requiredSchematics=new[]{"recipe_grip_stabilised_pistol"}};
@@ -97,7 +97,7 @@ namespace AthenHill.Tests
     };
     data.modifiers=new[]{new CraftModifier{id="m_scope",itemId="scope",slot="optic",weaponIds=new[]{"weapon_field_rifle"}}};
     data.recipes=Array.Empty<CraftRecipe>();
-    var model=new CraftingModel(data,items,pack,()=>true);
+    var model=new CraftingModel(data,items,pack,()=>true);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */
     orders.orders=new[]{new FieldOrder{id="ord_scope",title="Scope",goal=FieldOrderGoal.FitMod,targetItemId="scope"}};
     var progress=new FieldOrderProgress(orders);progress.Begin();
     Assert.That(progress.Advance(model,_=>false),Is.Empty);

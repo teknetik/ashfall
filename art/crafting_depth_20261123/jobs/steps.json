@@ -1,0 +1,2057 @@
+[
+ {
+  "id": "assembly_alloy_plate",
+  "craftRecipeId": "recipe_alloy_plate",
+  "modItemId": "alloy_plate",
+  "weaponId": "",
+  "quality": {
+   "rough": 0.55,
+   "fine": 0.85,
+   "faultPenalty": 0.02,
+   "maxPenalty": 0.5,
+   "replacedPrecision": 0.35
+  },
+  "byproducts": [],
+  "stages": [
+   {
+    "id": "p0",
+    "label": "Flatten the scrap",
+    "shot": "work",
+    "steps": [
+     {
+      "id": "p0.flatten",
+      "label": "Beat each bent piece of scrap flat with the mallet",
+      "free": true,
+      "actions": [
+       {
+        "key": "strike_1",
+        "verb": "Window",
+        "part": "plate.scrap_1",
+        "from": 0,
+        "to": 0,
+        "mode": "strike",
+        "tool": "tool:mallet",
+        "target": "plate.scrap_1/strike",
+        "count": 3,
+        "lo": 0.3,
+        "hi": 0.75,
+        "audio": "asm.tap",
+        "done": "asm.bend.yield",
+        "after": [],
+        "effects": [
+         "plate.scrap_1>gone",
+         "plate.flat_1>place.mat.plate.flat_1"
+        ],
+        "faults": [
+         {
+          "kind": "miss",
+          "penalty": 0.02
+         }
+        ]
+       },
+       {
+        "key": "strike_2",
+        "verb": "Window",
+        "part": "plate.scrap_2",
+        "from": 0,
+        "to": 0,
+        "mode": "strike",
+        "tool": "tool:mallet",
+        "target": "plate.scrap_2/strike",
+        "count": 3,
+        "lo": 0.3,
+        "hi": 0.75,
+        "audio": "asm.tap",
+        "done": "asm.bend.yield",
+        "after": [],
+        "effects": [
+         "plate.scrap_2>gone",
+         "plate.flat_2>place.mat.plate.flat_2"
+        ],
+        "faults": [
+         {
+          "kind": "miss",
+          "penalty": 0.02
+         }
+        ]
+       },
+       {
+        "key": "strike_3",
+        "verb": "Window",
+        "part": "plate.scrap_3",
+        "from": 0,
+        "to": 0,
+        "mode": "strike",
+        "tool": "tool:mallet",
+        "target": "plate.scrap_3/strike",
+        "count": 3,
+        "lo": 0.3,
+        "hi": 0.75,
+        "audio": "asm.tap",
+        "done": "asm.bend.yield",
+        "after": [],
+        "effects": [
+         "plate.scrap_3>gone",
+         "plate.flat_3>place.mat.plate.flat_3"
+        ],
+        "faults": [
+         {
+          "kind": "miss",
+          "penalty": 0.02
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p1",
+    "label": "Charge the mould",
+    "shot": "press",
+    "steps": [
+     {
+      "id": "p1.lay",
+      "label": "Lay the three flats in the mould, one on another",
+      "actions": [
+       {
+        "key": "lay_1",
+        "verb": "Seat",
+        "part": "plate.flat_1",
+        "target": "plate.mould/seat_1",
+        "weight": 0.25,
+        "shot": "press_low"
+       },
+       {
+        "key": "lay_2",
+        "verb": "Seat",
+        "part": "plate.flat_2",
+        "target": "plate.mould/seat_2",
+        "weight": 0.25,
+        "shot": "press_low"
+       },
+       {
+        "key": "lay_3",
+        "verb": "Seat",
+        "part": "plate.flat_3",
+        "target": "plate.mould/seat_3",
+        "weight": 0.25,
+        "shot": "press_low"
+       }
+      ]
+     },
+     {
+      "id": "p1.pour",
+      "label": "Pour the nanites to the line",
+      "requires": [
+       "p1.lay"
+      ],
+      "spends": [
+       "scrap_alloy",
+       "nanite:tier1"
+      ],
+      "actions": [
+       {
+        "key": "raise",
+        "verb": "Seat",
+        "part": "plate.vial",
+        "target": "fixtures.press/seat_pour#plate",
+        "weight": 0.25
+       },
+       {
+        "key": "pour",
+        "verb": "Window",
+        "part": "plate.vial",
+        "mode": "hold",
+        "lo": 0.55,
+        "hi": 0.78,
+        "rate": 0.4,
+        "loop": "asm.press.pour",
+        "effects": [
+         "plate.vial_fluid>gone",
+         "plate.vial>place.entry.plate.vial",
+         "plate.flat_1>gone",
+         "plate.flat_2>gone",
+         "plate.flat_3>gone",
+         "plate.charge>seat"
+        ],
+        "faults": [
+         {
+          "kind": "over_pour",
+          "penalty": 0.02
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p2",
+    "label": "Press it",
+    "shot": "press",
+    "steps": [
+     {
+      "id": "p2.press",
+      "label": "Close the press, pump to the green band and hold while the nanites knit",
+      "actions": [
+       {
+        "key": "close",
+        "verb": "Turn",
+        "part": "fixtures.press_lever",
+        "from": 0,
+        "to": 1,
+        "turns": 0.5,
+        "gain": 0.5,
+        "drive": "fixtures.press_lever",
+        "noSpin": true,
+        "loop": "asm.press.lever",
+        "weight": 0.25
+       },
+       {
+        "key": "knit",
+        "verb": "Window",
+        "part": "fixtures.press_lever",
+        "weight": 2,
+        "faults": [
+         {
+          "kind": "void",
+          "penalty": 0.03,
+          "recovery": "p2.repress"
+         }
+        ],
+        "mode": "sustain",
+        "lo": 0.55,
+        "hi": 0.8,
+        "rate": 0.5,
+        "seconds": 5,
+        "drive": "fixtures.press_vents",
+        "loop": "asm.press.knit",
+        "done": "asm.press.hiss",
+        "effects": [
+         "fixtures.press_vents=0.4"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "p2.repress",
+      "label": "A void in the plate: pump again and hold it longer",
+      "recovery": true,
+      "replaces": [
+       "p2.press:knit"
+      ],
+      "actions": [
+       {
+        "key": "knit",
+        "verb": "Window",
+        "part": "fixtures.press_lever",
+        "faults": [
+         {
+          "kind": "void",
+          "penalty": 0.03
+         }
+        ],
+        "mode": "sustain",
+        "lo": 0.55,
+        "hi": 0.8,
+        "rate": 0.5,
+        "seconds": 7,
+        "drive": "fixtures.press_vents",
+        "loop": "asm.press.knit",
+        "done": "asm.press.hiss",
+        "effects": [
+         "fixtures.press_vents=0.4"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p3",
+    "label": "Vent and quench",
+    "shot": "press",
+    "steps": [
+     {
+      "id": "p3.open",
+      "label": "Vent the press, open it and quench the plate with the pliers",
+      "actions": [
+       {
+        "key": "vent",
+        "verb": "Window",
+        "part": "fixtures.press_vents",
+        "mode": "hold",
+        "lo": 0.4,
+        "hi": 0.9,
+        "rate": 0.9,
+        "done": "asm.press.vent",
+        "effects": [
+         "fixtures.press_vents=0"
+        ],
+        "weight": 0.25
+       },
+       {
+        "key": "open",
+        "verb": "Turn",
+        "part": "fixtures.press_lever",
+        "from": 1,
+        "to": 0,
+        "effects": [
+         "plate.charge>gone",
+         "plate.plate>plate.mould/seat_out"
+        ],
+        "turns": -0.5,
+        "gain": 0.6,
+        "drive": "fixtures.press_lever",
+        "noSpin": true,
+        "loop": "asm.press.lever",
+        "weight": 0.25
+       },
+       {
+        "key": "quench",
+        "verb": "Seat",
+        "part": "plate.plate",
+        "tool": "tool:pliers",
+        "target": "fixtures.jar/seat_swirl#plate",
+        "done": "asm.quench.sizzle",
+        "weight": 0.5,
+        "shot": "press_low"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "assembly_wound_coil",
+  "craftRecipeId": "recipe_wound_coil",
+  "modItemId": "wound_coil",
+  "weaponId": "",
+  "quality": {
+   "rough": 0.55,
+   "fine": 0.85,
+   "faultPenalty": 0.02,
+   "maxPenalty": 0.5,
+   "replacedPrecision": 0.35
+  },
+  "byproducts": [],
+  "stages": [
+   {
+    "id": "c0",
+    "label": "Load the winder",
+    "shot": "winder",
+    "steps": [
+     {
+      "id": "c0.load",
+      "label": "Core rod into the bobbin, bobbin onto the spindle, filament spool on its pin",
+      "actions": [
+       {
+        "key": "core",
+        "verb": "Seat",
+        "part": "coil.core",
+        "target": "coil.bobbin/seat_core",
+        "weight": 0.25
+       },
+       {
+        "key": "bobbin",
+        "verb": "Seat",
+        "part": "coil.bobbin",
+        "target": "coil.winder/spindle",
+        "weight": 0.25
+       },
+       {
+        "key": "spool",
+        "verb": "Seat",
+        "part": "coil.spool",
+        "target": "coil.winder/spool_pin",
+        "weight": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c1",
+    "label": "Wind it",
+    "shot": "winder",
+    "steps": [
+     {
+      "id": "c1.wind",
+      "label": "Crank the winder steadily: too fast and the filament snaps",
+      "spends": [
+       "copper_filament",
+       "material:conductive"
+      ],
+      "actions": [
+       {
+        "key": "wind",
+        "verb": "Turn",
+        "part": "coil.crank",
+        "from": 0,
+        "to": 1,
+        "weight": 2,
+        "faults": [
+         {
+          "kind": "snap",
+          "when": "fast",
+          "penalty": 0.03,
+          "recovery": "c1.splice"
+         }
+        ],
+        "turns": 6,
+        "gain": 1,
+        "drive": "coil.wind",
+        "noSpin": true,
+        "loop": "asm.vise.thread",
+        "done": "asm.wire.slide",
+        "effects": [
+         "coil.winding>seat"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "c1.splice",
+      "label": "The filament snapped: twist the ends together and wind on, slower",
+      "recovery": true,
+      "replaces": [
+       "c1.wind:wind"
+      ],
+      "actions": [
+       {
+        "key": "twist",
+        "verb": "Window",
+        "part": "coil.spool",
+        "mode": "hold",
+        "tool": "tool:pliers",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.6,
+        "weight": 0.5
+       },
+       {
+        "key": "rewind",
+        "verb": "Turn",
+        "part": "coil.crank",
+        "from": 0,
+        "to": 1,
+        "faults": [
+         {
+          "kind": "snap",
+          "when": "fast",
+          "penalty": 0.03
+         }
+        ],
+        "turns": 6,
+        "gain": 0.8,
+        "drive": "coil.wind",
+        "noSpin": true,
+        "loop": "asm.vise.thread",
+        "done": "asm.wire.slide",
+        "effects": [
+         "coil.winding>seat"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c2",
+    "label": "Tin the tails",
+    "shot": "winder",
+    "steps": [
+     {
+      "id": "c2.tin",
+      "label": "Tin both tails of the winding with the iron",
+      "free": true,
+      "actions": [
+       {
+        "key": "tail_a",
+        "verb": "Window",
+        "part": "coil.winding",
+        "target": "coil.winding/tail_a",
+        "after": [],
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       },
+       {
+        "key": "tail_b",
+        "verb": "Window",
+        "part": "coil.winding",
+        "target": "coil.winding/tail_b",
+        "after": [],
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c3",
+    "label": "Test it",
+    "shot": "winder",
+    "steps": [
+     {
+      "id": "c3.probe",
+      "label": "Put the tester's probes on the two tails",
+      "actions": [
+       {
+        "key": "probe",
+        "verb": "Point",
+        "targets": [
+         "coil.winding/tail_a",
+         "coil.winding/tail_b"
+        ],
+        "faults": [
+         {
+          "kind": "cold_joint",
+          "when": "poor:c2.tin",
+          "penalty": 0.02,
+          "recovery": "c3.reflow",
+          "blocks": true
+         }
+        ],
+        "tool": "tool:probe",
+        "audio": "asm.tester.probe",
+        "done": "asm.tester.lamp",
+        "effects": [
+         "fixtures.tester_lamp=1"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "c3.reflow",
+      "label": "No lamp: reflow the dull tail",
+      "recovery": true,
+      "actions": [
+       {
+        "key": "reflow",
+        "verb": "Window",
+        "part": "coil.winding",
+        "target": "coil.winding/tail_a",
+        "weight": 0.5,
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "c3.off",
+      "label": "Lift the coil off the winder onto the mat",
+      "requires": [
+       "c3.probe"
+      ],
+      "actions": [
+       {
+        "key": "off",
+        "verb": "Seat",
+        "part": "coil.bobbin",
+        "target": "place.mat.coil",
+        "effects": [
+         "fixtures.tester_lamp=0"
+        ],
+        "weight": 0.25,
+        "shot": "mat"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "assembly_charge_cell_core",
+  "craftRecipeId": "recipe_charge_cell_core",
+  "modItemId": "charge_cell_core",
+  "weaponId": "",
+  "quality": {
+   "rough": 0.55,
+   "fine": 0.85,
+   "faultPenalty": 0.02,
+   "maxPenalty": 0.5,
+   "replacedPrecision": 0.35
+  },
+  "byproducts": [],
+  "stages": [
+   {
+    "id": "k0",
+    "label": "Load the shell",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "k0.shell",
+      "label": "Stand the cell shell on the work mat",
+      "actions": [
+       {
+        "key": "shell",
+        "verb": "Seat",
+        "part": "cellcore.shell",
+        "target": "fixtures.workmat/seat_grip#cellcore",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "id": "k0.load",
+      "label": "Two capacitors into the shell, the coil onto its post",
+      "free": true,
+      "requires": [
+       "k0.shell"
+      ],
+      "actions": [
+       {
+        "key": "cap_1",
+        "verb": "Seat",
+        "part": "cellcore.cap_1",
+        "target": "cellcore.shell/seat_cap_1",
+        "weight": 0.25,
+        "after": []
+       },
+       {
+        "key": "cap_2",
+        "verb": "Seat",
+        "part": "cellcore.cap_2",
+        "target": "cellcore.shell/seat_cap_2",
+        "weight": 0.25,
+        "after": []
+       },
+       {
+        "key": "coil",
+        "verb": "Seat",
+        "part": "cellcore.coil",
+        "target": "cellcore.shell/post",
+        "weight": 0.25,
+        "after": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "k1",
+    "label": "Solder the joints",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "k1.joints",
+      "label": "Solder the four joints: capacitor legs to the coil tails and the bus",
+      "free": true,
+      "actions": [
+       {
+        "key": "joint_1",
+        "verb": "Window",
+        "part": "cellcore.shell",
+        "target": "cellcore.shell/joint_1",
+        "after": [],
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       },
+       {
+        "key": "joint_2",
+        "verb": "Window",
+        "part": "cellcore.shell",
+        "target": "cellcore.shell/joint_2",
+        "after": [],
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       },
+       {
+        "key": "joint_3",
+        "verb": "Window",
+        "part": "cellcore.shell",
+        "target": "cellcore.shell/joint_3",
+        "after": [],
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       },
+       {
+        "key": "joint_4",
+        "verb": "Window",
+        "part": "cellcore.shell",
+        "target": "cellcore.shell/joint_4",
+        "after": [],
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "k2",
+    "label": "Pot it",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "k2.pot",
+      "label": "Pour the nanites into the shell to the rim",
+      "spends": [
+       "component:capacitor",
+       "wound_coil",
+       "nanite:tier1"
+      ],
+      "actions": [
+       {
+        "key": "raise",
+        "verb": "Seat",
+        "part": "cellcore.vial",
+        "target": "cellcore.shell/pour",
+        "weight": 0.25
+       },
+       {
+        "key": "pour",
+        "verb": "Window",
+        "part": "cellcore.vial",
+        "mode": "hold",
+        "lo": 0.55,
+        "hi": 0.78,
+        "rate": 0.4,
+        "loop": "asm.press.pour",
+        "effects": [
+         "cellcore.vial_fluid>gone",
+         "cellcore.potting>seat",
+         "cellcore.vial>place.entry.cellcore.vial"
+        ],
+        "faults": [
+         {
+          "kind": "over_pour",
+          "penalty": 0.02
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "k3",
+    "label": "Cure it",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "k3.cure",
+      "label": "Swing the cure lamp over and wait",
+      "actions": [
+       {
+        "key": "swing",
+        "verb": "Turn",
+        "part": "fixtures.lamp_head",
+        "from": 0,
+        "to": 1,
+        "turns": 0.25,
+        "gain": 0.7,
+        "drive": "fixtures.lamp_arm",
+        "noSpin": true,
+        "loop": "asm.cure.arm",
+        "done": "asm.cure.switch",
+        "effects": [
+         "fixtures.lamp_head=1"
+        ],
+        "weight": 0.25
+       },
+       {
+        "key": "wait",
+        "verb": "Window",
+        "part": "cellcore.shell",
+        "mode": "wait",
+        "seconds": 8,
+        "loop": "asm.cure.hum",
+        "effects": [
+         "fixtures.lamp_head=0"
+        ],
+        "faults": [
+         {
+          "kind": "soft_pot",
+          "penalty": 0.03
+         }
+        ],
+        "weight": 0.5
+       },
+       {
+        "key": "away",
+        "verb": "Turn",
+        "part": "fixtures.lamp_head",
+        "from": 1,
+        "to": 0,
+        "turns": -0.25,
+        "gain": 0.7,
+        "drive": "fixtures.lamp_arm",
+        "noSpin": true,
+        "loop": "asm.cure.arm",
+        "weight": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "k4",
+    "label": "Test it",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "k4.probe",
+      "label": "Put the tester's probes on the two terminals",
+      "actions": [
+       {
+        "key": "probe",
+        "verb": "Point",
+        "targets": [
+         "cellcore.shell/term_a",
+         "cellcore.shell/term_b"
+        ],
+        "faults": [
+         {
+          "kind": "cold_joint",
+          "when": "poor:k1.joints",
+          "penalty": 0.02,
+          "recovery": "k4.reflow",
+          "blocks": true
+         }
+        ],
+        "tool": "tool:probe",
+        "audio": "asm.tester.probe",
+        "done": "asm.tester.lamp",
+        "effects": [
+         "fixtures.tester_lamp=1"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "k4.reflow",
+      "label": "No lamp: reflow the dull joint",
+      "recovery": true,
+      "actions": [
+       {
+        "key": "reflow",
+        "verb": "Window",
+        "part": "cellcore.shell",
+        "target": "cellcore.shell/joint_1",
+        "weight": 0.5,
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "assembly_barrel_bored_alloy",
+  "craftRecipeId": "recipe_barrel_bored_alloy",
+  "modItemId": "barrel_bored_alloy",
+  "weaponId": "weapon_scrap_pistol",
+  "quality": {
+   "rough": 0.55,
+   "fine": 0.85,
+   "faultPenalty": 0.02,
+   "maxPenalty": 0.5,
+   "replacedPrecision": 0.35
+  },
+  "byproducts": [],
+  "stages": [
+   {
+    "id": "b0",
+    "label": "Bore the blank",
+    "shot": "vise",
+    "steps": [
+     {
+      "id": "b0.clamp",
+      "label": "Set the alloy blank in the vise and close it snug",
+      "actions": [
+       {
+        "key": "set",
+        "verb": "Seat",
+        "part": "barrel.blank",
+        "target": "fixtures.vise/seat_work#barrel"
+       },
+       {
+        "key": "snug",
+        "verb": "Turn",
+        "part": "fixtures.vise_screw",
+        "from": 0,
+        "to": 0.6,
+        "mode": "stop",
+        "turns": 3,
+        "gain": 0.8,
+        "lo": 0,
+        "hi": 0.5,
+        "drive": "fixtures.vise_jaw",
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.bite",
+        "faults": [
+         {
+          "kind": "overtight",
+          "penalty": 0.03
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "b0.drill",
+      "label": "Drill the bore through, letting the bit do the work",
+      "requires": [
+       "b0.clamp"
+      ],
+      "spends": [
+       "alloy_plate"
+      ],
+      "actions": [
+       {
+        "key": "drill",
+        "verb": "Turn",
+        "part": "barrel.bore",
+        "tool": "tool:drill",
+        "turns": 8,
+        "gain": 1.2,
+        "loop": "asm.drill.turn",
+        "done": "asm.drill.through",
+        "effects": [
+         "barrel.bore>gone"
+        ],
+        "weight": 2,
+        "faults": [
+         {
+          "kind": "bind",
+          "when": "fast",
+          "penalty": 0.02,
+          "after": 2,
+          "recovery": "b0.clear"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "b0.clear",
+      "label": "The bit bound: run the round file through to clear the swarf and finish the bore, slower",
+      "recovery": true,
+      "replaces": [
+       "b0.drill:drill"
+      ],
+      "actions": [
+       {
+        "key": "swarf",
+        "verb": "Window",
+        "part": "barrel.blank",
+        "mode": "hold",
+        "tool": "tool:file_round",
+        "lo": 0.45,
+        "hi": 0.8,
+        "rate": 1,
+        "loop": "asm.file.round",
+        "weight": 0.5
+       },
+       {
+        "key": "drill",
+        "verb": "Turn",
+        "part": "barrel.bore",
+        "tool": "tool:drill",
+        "turns": 8,
+        "gain": 1.0,
+        "loop": "asm.drill.turn",
+        "done": "asm.drill.through",
+        "effects": [
+         "barrel.bore>gone"
+        ],
+        "faults": [
+         {
+          "kind": "bind",
+          "when": "fast",
+          "penalty": 0.02
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "b0.crown",
+      "label": "Crown the muzzle with the file: even strokes",
+      "requires": [
+       "b0.drill",
+       "b0.clear"
+      ],
+      "actions": [
+       {
+        "key": "file",
+        "verb": "Window",
+        "part": "barrel.blank",
+        "mode": "hold",
+        "tool": "tool:file",
+        "target": "barrel.blank/muzzle",
+        "count": 3,
+        "lo": 0.45,
+        "hi": 0.8,
+        "rate": 1.2,
+        "loop": "asm.file.stroke",
+        "faults": [
+         {
+          "kind": "past_line",
+          "penalty": 0.03
+         }
+        ],
+        "weight": 1.5
+       }
+      ]
+     },
+     {
+      "id": "b0.out",
+      "label": "Open the vise and lay the bored barrel on the mat",
+      "requires": [
+       "b0.crown"
+      ],
+      "actions": [
+       {
+        "key": "open",
+        "verb": "Turn",
+        "part": "fixtures.vise_screw",
+        "from": 0.6,
+        "to": 0,
+        "turns": -3,
+        "gain": 1,
+        "drive": "fixtures.vise_jaw",
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.release",
+        "weight": 0.25
+       },
+       {
+        "key": "out",
+        "verb": "Seat",
+        "part": "barrel.blank",
+        "target": "place.mat.barrel.blank",
+        "weight": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b1",
+    "label": "Press the shroud",
+    "shot": "press",
+    "steps": [
+     {
+      "id": "b1.charge",
+      "label": "Lay the two scraps in the shroud mould",
+      "actions": [
+       {
+        "key": "scrap_1",
+        "verb": "Seat",
+        "part": "barrel.scrap_1",
+        "target": "barrel.mould/seat_1",
+        "weight": 0.25,
+        "shot": "press_low"
+       },
+       {
+        "key": "scrap_2",
+        "verb": "Seat",
+        "part": "barrel.scrap_2",
+        "target": "barrel.mould/seat_2",
+        "weight": 0.25,
+        "shot": "press_low"
+       }
+      ]
+     },
+     {
+      "id": "b1.press",
+      "label": "Close the press, hold it in the band, open it",
+      "requires": [
+       "b1.charge"
+      ],
+      "spends": [
+       "scrap_alloy"
+      ],
+      "actions": [
+       {
+        "key": "close",
+        "verb": "Turn",
+        "part": "fixtures.press_lever",
+        "from": 0,
+        "to": 1,
+        "turns": 0.5,
+        "gain": 0.5,
+        "drive": "fixtures.press_lever",
+        "noSpin": true,
+        "loop": "asm.press.lever",
+        "weight": 0.25
+       },
+       {
+        "key": "knit",
+        "verb": "Window",
+        "part": "fixtures.press_lever",
+        "weight": 1.5,
+        "faults": [
+         {
+          "kind": "void",
+          "penalty": 0.03
+         }
+        ],
+        "mode": "sustain",
+        "lo": 0.55,
+        "hi": 0.8,
+        "rate": 0.5,
+        "seconds": 5,
+        "drive": "fixtures.press_vents",
+        "loop": "asm.press.knit",
+        "done": "asm.press.hiss",
+        "effects": [
+         "fixtures.press_vents=0.4"
+        ]
+       },
+       {
+        "key": "open",
+        "verb": "Turn",
+        "part": "fixtures.press_lever",
+        "from": 1,
+        "to": 0,
+        "effects": [
+         "barrel.scrap_1>gone",
+         "barrel.scrap_2>gone",
+         "barrel.shroud>barrel.mould/seat_out",
+         "fixtures.press_vents=0"
+        ],
+        "turns": -0.5,
+        "gain": 0.6,
+        "drive": "fixtures.press_lever",
+        "noSpin": true,
+        "loop": "asm.press.lever",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "id": "b1.fit",
+      "label": "Slide the shroud over the barrel",
+      "requires": [
+       "b1.press"
+      ],
+      "actions": [
+       {
+        "key": "shroud",
+        "verb": "Seat",
+        "part": "barrel.shroud",
+        "target": "barrel.blank/seat_shroud",
+        "tolMm": 9,
+        "done": "asm.seat.dovetail",
+        "weight": 1,
+        "shot": "mat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b2",
+    "label": "Swap the barrel",
+    "shot": "vise",
+    "steps": [
+     {
+      "id": "b2.clamp",
+      "label": "Set the pistol in the vise and close it snug",
+      "actions": [
+       {
+        "key": "set",
+        "verb": "Seat",
+        "part": "pistol.frame",
+        "target": "fixtures.vise/seat_work",
+        "weight": 0.5
+       },
+       {
+        "key": "snug",
+        "verb": "Turn",
+        "part": "fixtures.vise_screw",
+        "from": 0,
+        "to": 0.6,
+        "weight": 0.5,
+        "mode": "stop",
+        "turns": 3,
+        "gain": 0.8,
+        "lo": 0,
+        "hi": 0.5,
+        "drive": "fixtures.vise_jaw",
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.bite",
+        "faults": [
+         {
+          "kind": "overtight",
+          "penalty": 0.03
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "b2.nut",
+      "label": "Muzzle nut off with the pliers, into the dish",
+      "requires": [
+       "b2.clamp"
+      ],
+      "actions": [
+       {
+        "key": "off",
+        "verb": "Turn",
+        "part": "barrel.nut",
+        "tool": "tool:pliers",
+        "turns": -3,
+        "gain": 1,
+        "loop": "asm.screw.pliers"
+       },
+       {
+        "key": "dish",
+        "verb": "Seat",
+        "part": "barrel.nut",
+        "tool": "*",
+        "target": "fixtures.dish/slot_00",
+        "done": "asm.screw.dish",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "id": "b2.old",
+      "label": "Work the old barrel loose with the pliers and bin it",
+      "requires": [
+       "b2.nut"
+      ],
+      "actions": [
+       {
+        "key": "old",
+        "verb": "Window",
+        "part": "pistol.barrel",
+        "mode": "hold",
+        "tool": "tool:pliers",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.7,
+        "loop": "asm.screw.pliers",
+        "done": "asm.part.bin",
+        "effects": [
+         "pistol.barrel>fixtures.bin/seat_scrap"
+        ],
+        "weight": 0.5
+       }
+      ]
+     },
+     {
+      "id": "b2.new",
+      "label": "Seat the new barrel in the frame",
+      "requires": [
+       "b2.old"
+      ],
+      "actions": [
+       {
+        "key": "new",
+        "verb": "Seat",
+        "part": "barrel.blank",
+        "target": "pistol.frame/seat_barrel_barrel",
+        "tolMm": 9,
+        "tolDeg": 12,
+        "done": "asm.seat.dovetail",
+        "weight": 2
+       }
+      ]
+     },
+     {
+      "id": "b2.nut_on",
+      "label": "Nut back on and pull it to torque",
+      "requires": [
+       "b2.new"
+      ],
+      "actions": [
+       {
+        "key": "start",
+        "verb": "Seat",
+        "part": "barrel.nut",
+        "target": "start",
+        "done": "asm.screw.start",
+        "weight": 0.25
+       },
+       {
+        "key": "turn",
+        "verb": "Turn",
+        "part": "barrel.nut",
+        "tool": "tool:pliers",
+        "turns": 3,
+        "gain": 1,
+        "loop": "asm.screw.pliers"
+       },
+       {
+        "key": "torque",
+        "verb": "Window",
+        "part": "barrel.nut",
+        "mode": "hold",
+        "tool": "tool:pliers",
+        "lo": 0.55,
+        "hi": 0.8,
+        "rate": 0.6,
+        "audio": "asm.screw",
+        "loop": "asm.screw.pliers",
+        "faults": [
+         {
+          "kind": "stripped",
+          "penalty": 0.04
+         }
+        ],
+        "weight": 1.5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b3",
+    "label": "Test it",
+    "shot": "card",
+    "steps": [
+     {
+      "id": "b3.open",
+      "label": "Open the vise",
+      "actions": [
+       {
+        "key": "open",
+        "verb": "Turn",
+        "part": "fixtures.vise_screw",
+        "from": 0.6,
+        "to": 0,
+        "shot": "vise",
+        "turns": -3,
+        "gain": 1,
+        "drive": "fixtures.vise_jaw",
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.release",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "id": "b3.card",
+      "label": "Three test pulses at the card",
+      "requires": [
+       "b3.open"
+      ],
+      "actions": [
+       {
+        "key": "pulses",
+        "verb": "Point",
+        "part": "pistol.frame",
+        "mode": "aim",
+        "target": "pistol.card_b/centre",
+        "count": 3,
+        "shot": "card",
+        "weight": 0,
+        "done": "asm.card.clip",
+        "line": "Fire three test pulses at the card: aim at the rings and click"
+       }
+      ]
+     },
+     {
+      "id": "b3.leave",
+      "label": "Holster and step back",
+      "requires": [
+       "b3.card"
+      ],
+      "onLeave": true,
+      "actions": [
+       {
+        "key": "holster",
+        "verb": "Seat",
+        "part": "pistol.frame",
+        "target": "place.holster",
+        "weight": 0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "assembly_cell_salvaged_capacitor",
+  "craftRecipeId": "recipe_cell_salvaged_capacitor",
+  "modItemId": "cell_salvaged_capacitor",
+  "weaponId": "weapon_scrap_pistol",
+  "quality": {
+   "rough": 0.55,
+   "fine": 0.85,
+   "faultPenalty": 0.02,
+   "maxPenalty": 0.5,
+   "replacedPrecision": 0.35
+  },
+  "byproducts": [],
+  "stages": [
+   {
+    "id": "e0",
+    "label": "Cell out",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "e0.pistol",
+      "label": "Lay the pistol on the work mat",
+      "actions": [
+       {
+        "key": "lay",
+        "verb": "Seat",
+        "part": "pistol.frame",
+        "target": "fixtures.workmat/seat_pistol",
+        "weight": 0.5
+       }
+      ]
+     },
+     {
+      "id": "e0.cell",
+      "label": "Thumb the latch and pull the charge cell onto its pad",
+      "requires": [
+       "e0.pistol"
+      ],
+      "actions": [
+       {
+        "key": "latch",
+        "verb": "Turn",
+        "part": "pistol.cell_latch",
+        "from": 0,
+        "to": 1,
+        "turns": 0.25,
+        "drive": "pistol.cell_latch",
+        "noSpin": true,
+        "done": "asm.latch.snap",
+        "weight": 0.25
+       },
+       {
+        "key": "cell",
+        "verb": "Seat",
+        "part": "pistol.cell",
+        "target": "fixtures.pad/seat_cell",
+        "effects": [
+         "pistol.status_lamp=0"
+        ],
+        "done": "asm.cell.pop",
+        "weight": 0.5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e1",
+    "label": "Open the can",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "e1.screws",
+      "label": "Two can screws out, cross bit",
+      "free": true,
+      "actions": [
+       {
+        "key": "a",
+        "verb": "Turn",
+        "part": "capcell.screw_a",
+        "turns": -4,
+        "after": [],
+        "tool": "tool:screwdriver",
+        "toolMode": "cross",
+        "gain": 1,
+        "loop": "asm.screw.turn",
+        "faults": [
+         {
+          "kind": "camout",
+          "when": "mode",
+          "penalty": 0.02
+         }
+        ]
+       },
+       {
+        "key": "b",
+        "verb": "Turn",
+        "part": "capcell.screw_b",
+        "turns": -4,
+        "after": [],
+        "tool": "tool:screwdriver",
+        "toolMode": "cross",
+        "gain": 1,
+        "loop": "asm.screw.turn",
+        "faults": [
+         {
+          "kind": "camout",
+          "when": "mode",
+          "penalty": 0.02
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "e1.cap",
+      "label": "Lift the end cap off onto the parts mat",
+      "requires": [
+       "e1.screws"
+      ],
+      "actions": [
+       {
+        "key": "off",
+        "verb": "Seat",
+        "part": "capcell.end_cap",
+        "target": "place.parts.capcell.cap",
+        "weight": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "label": "Old capacitor out",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "e2.old",
+      "label": "Desolder the burnt capacitor and bin it",
+      "actions": [
+       {
+        "key": "desolder",
+        "verb": "Window",
+        "part": "capcell.cap_old",
+        "target": "capcell.cap_old/joint",
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       },
+       {
+        "key": "out",
+        "verb": "Seat",
+        "part": "capcell.cap_old",
+        "target": "fixtures.bin/seat_scrap",
+        "done": "asm.part.bin",
+        "weight": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e3",
+    "label": "Two new capacitors",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "e3.seat",
+      "label": "Seat the two new capacitors in the can",
+      "free": true,
+      "actions": [
+       {
+        "key": "c1",
+        "verb": "Seat",
+        "part": "capcell.cap_1",
+        "target": "pistol.cell/seat_capcell_1",
+        "after": [],
+        "weight": 0.5
+       },
+       {
+        "key": "c2",
+        "verb": "Seat",
+        "part": "capcell.cap_2",
+        "target": "pistol.cell/seat_capcell_2",
+        "after": [],
+        "weight": 0.5
+       }
+      ]
+     },
+     {
+      "id": "e3.solder",
+      "label": "Solder both in",
+      "free": true,
+      "requires": [
+       "e3.seat"
+      ],
+      "spends": [
+       "component:capacitor"
+      ],
+      "actions": [
+       {
+        "key": "j1",
+        "verb": "Window",
+        "part": "capcell.cap_1",
+        "target": "capcell.cap_1/joint",
+        "after": [],
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       },
+       {
+        "key": "j2",
+        "verb": "Window",
+        "part": "capcell.cap_2",
+        "target": "capcell.cap_2/joint",
+        "after": [],
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e4",
+    "label": "The shield",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "e4.cut",
+      "label": "Cut a shield strip from the scrap with the snips",
+      "spends": [
+       "scrap_alloy"
+      ],
+      "actions": [
+       {
+        "key": "cut",
+        "verb": "Path",
+        "part": "capcell.sheet",
+        "tool": "tool:snips",
+        "target": "capcell.sheet/cut",
+        "loop": "asm.shear.bite",
+        "done": "asm.shear.offcut",
+        "effects": [
+         "capcell.sheet>gone",
+         "capcell.shield_flat>place.mat.capcell.shield"
+        ],
+        "faults": [
+         {
+          "kind": "wander",
+          "penalty": 0.02
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "e4.bend",
+      "label": "Bend it round on the anvil",
+      "requires": [
+       "e4.cut"
+      ],
+      "actions": [
+       {
+        "key": "anvil",
+        "verb": "Seat",
+        "part": "capcell.shield_flat",
+        "target": "fixtures.vise/anvil#capcell",
+        "weight": 0.25,
+        "shot": "vise"
+       },
+       {
+        "key": "strike",
+        "verb": "Window",
+        "part": "capcell.shield_flat",
+        "from": 0,
+        "to": 0,
+        "mode": "strike",
+        "tool": "tool:mallet",
+        "target": "capcell.shield_flat/strike",
+        "count": 2,
+        "lo": 0.3,
+        "hi": 0.7,
+        "audio": "asm.tap",
+        "done": "asm.bend.yield",
+        "shot": "vise",
+        "effects": [
+         "capcell.shield_flat>gone",
+         "capcell.shield>fixtures.vise/anvil#capcell_band"
+        ],
+        "faults": [
+         {
+          "kind": "miss",
+          "penalty": 0.02
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "e4.fit",
+      "label": "Slide the shield over the cell",
+      "requires": [
+       "e4.bend"
+      ],
+      "actions": [
+       {
+        "key": "fit",
+        "verb": "Seat",
+        "part": "capcell.shield",
+        "target": "pistol.cell/seat_capcell_shield",
+        "done": "asm.seat.dovetail",
+        "weight": 0.5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e5",
+    "label": "Close it",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "e5.cap",
+      "label": "End cap back on",
+      "actions": [
+       {
+        "key": "on",
+        "verb": "Seat",
+        "part": "capcell.end_cap",
+        "target": "seat",
+        "tolMm": 6,
+        "weight": 0.5
+       }
+      ]
+     },
+     {
+      "id": "e5.screws",
+      "label": "Both screws home",
+      "free": true,
+      "requires": [
+       "e5.cap"
+      ],
+      "actions": [
+       {
+        "key": "a",
+        "verb": "Turn",
+        "part": "capcell.screw_a",
+        "turns": 4,
+        "after": [],
+        "tool": "tool:screwdriver",
+        "toolMode": "cross",
+        "gain": 1,
+        "loop": "asm.screw.turn",
+        "faults": [
+         {
+          "kind": "camout",
+          "when": "mode",
+          "penalty": 0.02
+         }
+        ]
+       },
+       {
+        "key": "b",
+        "verb": "Turn",
+        "part": "capcell.screw_b",
+        "turns": 4,
+        "after": [],
+        "tool": "tool:screwdriver",
+        "toolMode": "cross",
+        "gain": 1,
+        "loop": "asm.screw.turn",
+        "faults": [
+         {
+          "kind": "camout",
+          "when": "mode",
+          "penalty": 0.02
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e6",
+    "label": "Test and refit",
+    "shot": "mat",
+    "steps": [
+     {
+      "id": "e6.probe",
+      "label": "Put the tester's probes on the cell's terminals",
+      "actions": [
+       {
+        "key": "probe",
+        "verb": "Point",
+        "targets": [
+         "capcell.end_cap/term_a",
+         "capcell.end_cap/term_b"
+        ],
+        "faults": [
+         {
+          "kind": "cold_joint",
+          "when": "poor:e3.solder",
+          "penalty": 0.02,
+          "recovery": "e6.reflow",
+          "blocks": true
+         }
+        ],
+        "tool": "tool:probe",
+        "audio": "asm.tester.probe",
+        "done": "asm.tester.lamp",
+        "effects": [
+         "fixtures.tester_lamp=1"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "e6.reflow",
+      "label": "No lamp: reflow the dull joint",
+      "recovery": true,
+      "actions": [
+       {
+        "key": "reflow",
+        "verb": "Window",
+        "part": "capcell.cap_1",
+        "target": "capcell.cap_1/joint",
+        "weight": 0.5,
+        "mode": "hold",
+        "tool": "tool:solder",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "loop": "asm.solder.hiss",
+        "done": "asm.solder.flow",
+        "faults": [
+         {
+          "kind": "scorched",
+          "penalty": 0.02
+         },
+         {
+          "kind": "cold_joint",
+          "when": "under",
+          "penalty": 0.01
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "e6.cell",
+      "label": "Cell back in the pistol, latch home",
+      "requires": [
+       "e6.probe"
+      ],
+      "actions": [
+       {
+        "key": "cell",
+        "verb": "Seat",
+        "part": "pistol.cell",
+        "target": "seat",
+        "effects": [
+         "fixtures.tester_lamp=0"
+        ],
+        "done": "asm.cell.pop"
+       },
+       {
+        "key": "latch",
+        "verb": "Turn",
+        "part": "pistol.cell_latch",
+        "from": 1,
+        "to": 0,
+        "turns": -0.25,
+        "drive": "pistol.cell_latch",
+        "noSpin": true,
+        "effects": [
+         "pistol.status_lamp=1"
+        ],
+        "done": "asm.cell.power_up",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "id": "e6.leave",
+      "label": "Holster and step back",
+      "requires": [
+       "e6.cell"
+      ],
+      "onLeave": true,
+      "actions": [
+       {
+        "key": "holster",
+        "verb": "Seat",
+        "part": "pistol.frame",
+        "target": "place.holster",
+        "weight": 0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

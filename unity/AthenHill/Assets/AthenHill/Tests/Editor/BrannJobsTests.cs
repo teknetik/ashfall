@@ -1,0 +1,141 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+namespace AthenHill.Tests
+{
+    /// Crafting depth phases 2-3 (24 Nov 2026): many short jobs at Brann's bench. Each job is its own bench object laid over
+    /// the Steady Hands bench (AssemblySession.covers), its parts shown only while it is open; Torr's two jobs keep their
+    /// shared table. Needs the prefabs of BrannJobsPass20261124 (prefabs step) and the Steady Hands / vest stand-in prefabs.
+    public class BrannJobsTests
+    {
+        static readonly (string recipe, string assembly, string prefab)[] Jobs =
+        {
+            ("recipe_alloy_plate", "assembly_alloy_plate", "AlloyPlateBench"),
+            ("recipe_wound_coil", "assembly_wound_coil", "WoundCoilBench"),
+            ("recipe_charge_cell_core", "assembly_charge_cell_core", "ChargeCellCoreBench"),
+            ("recipe_barrel_bored_alloy", "assembly_barrel_bored_alloy", "BoredBarrelBench"),
+            ("recipe_cell_salvaged_capacitor", "assembly_cell_salvaged_capacitor", "CapacitorCellBench"),
+        };
+        const string Dir = "Assets/AthenHill/Data/Assembly/";
+        static CraftingCatalog Data() => AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
+        static CityCatalog City() => AssetDatabase.LoadAssetAtPath<CityCatalog>("Assets/AthenHill/Data/CityCatalog.asset");
+        static GameObject Prefab(string path) { var p = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (!p) Assert.Ignore(path + " is not built (BrannJobsPass20261124 prefabs)."); return p; }
+
+        GameObject[] made = new GameObject[0];
+        GameObject Make(string path) { var g = UnityEngine.Object.Instantiate(Prefab(path)); made = made.Append(g).ToArray(); return g; }
+        [TearDown] public void TearDown()
+        {
+            foreach (var g in made) if (g) { var s = g.GetComponent<AssemblySession>(); if (s) s.Close(false); UnityEngine.Object.DestroyImmediate(g); }
+            made = new GameObject[0]; AssemblyCraftLink.ForgetDetached();
+        }
+
+        [Test] public void EveryShortJobIsSoundDataAndItsRecipeIsMadeByHandAtBrannsBench()
+        {
+            var data = Data();
+            foreach (var (recipe, assembly, _) in Jobs)
+            {
+                var job = AssetDatabase.LoadAssetAtPath<AssemblyRecipe>(Dir + assembly + ".asset");
+                Assert.That(job, Is.Not.Null, assembly + " asset");
+                Assert.That(job.data.Validate(), Is.Empty, assembly + " validates");
+                Assert.That(job.data.craftRecipeId, Is.EqualTo(recipe));
+                var r = data.recipes.Single(x => x.id == recipe);
+                Assert.That(r.assembly, Is.EqualTo(assembly), recipe + ".assembly (jobs/apply_assembly.py)");
+                Assert.That(r.stationId, Is.EqualTo("station_field_fabricator"), recipe + " is made at Brann's bench");
+                Assert.That(job.data.modItemId, Is.EqualTo(r.outputItemId));
+            }
+        }
+
+        [Test] public void NoTimedCraftForAShortJobWhileItsBenchIsThere()
+        {
+            var pack = new ShopModel(City().items); var model = new CraftingModel(Data(), City().items, pack, () => true);
+            model.HandsOnAvailable = _ => true;
+            foreach (var (recipe, _, _) in Jobs)
+            {
+                Assert.That(model.HasAssembly(recipe), recipe);
+                Assert.That(model.NeedsHandMade(recipe), Is.True, recipe + " is built by hand, every time");
+                Assert.That(model.TryCraft(recipe, "station_field_fabricator", out var why), Is.False, recipe);
+            }
+            // without the bench system the timer may make it, so the game is never stuck (unchanged rule)
+            model.HandsOnAvailable = _ => false;
+            foreach (var (recipe, _, _) in Jobs) Assert.That(model.NeedsHandMade(recipe), Is.False, recipe);
+        }
+
+        [Test] public void EachJobHasItsOwnBenchAtBrannsStation()
+        {
+            foreach (var (_, assembly, prefab) in Jobs)
+            {
+                var g = Prefab(Dir + "Jobs/" + prefab + ".prefab");
+                var bench = g.GetComponent<AssemblyBench>();
+                Assert.That(bench.recipe.Id, Is.EqualTo(assembly));
+                Assert.That(bench.stationId, Is.EqualTo("station_field_fabricator"));
+                Assert.That(bench.audioTable.lines.All(l => l.clip == null), "Brann's lines at a short job are captions only");
+                bench.Index(true);
+                Assert.That(bench.Part("fixtures.vise"), Is.Not.Null, assembly + " brings its own copy of the fixtures");
+            }
+        }
+
+        [Test] public void AJobOpenOverBrannsBenchHidesHisPartsAndClosedShowsThemAgain()
+        {
+            var brann = Make(Dir + "SteadyHandsBenchStandIns.prefab").GetComponent<AssemblySession>();
+            var plate = Make(Dir + "Jobs/AlloyPlateBench.prefab").GetComponent<AssemblySession>();
+            var coil = Make(Dir + "Jobs/WoundCoilBench.prefab").GetComponent<AssemblySession>();
+            foreach (var j in new[] { plate, coil }) { j.secondary = true; j.partsOnlyWhenOpen = true; j.covers = brann; }
+            void Tick(AssemblySession want) { foreach (var s in new[] { brann, plate, coil }) s.UpdateTable(s == want); }
+
+            Tick(null);
+            Assert.That(brann.PartsHidden, Is.False, "nothing open: Brann's bench as it was");
+            Assert.That(plate.PartsHidden && coil.PartsHidden, "nothing open: the jobs' kits are not on the bench");
+            Assert.That(brann.bench.Part("fixtures.vise").gameObject.activeInHierarchy, "Brann's own vise is drawn");
+
+            Assert.That(plate.Open(true), "the plate job opens (detached)");
+            Tick(plate);
+            Assert.That(brann.PartsHidden, "the plate job's copy of the bench stands in for Brann's");
+            Assert.That(plate.PartsHidden, Is.False);
+            Assert.That(coil.PartsHidden, "another job's kit stays off the bench");
+            Assert.That(plate.bench.Part("plate.scrap_1").gameObject.activeInHierarchy, "the plate job's scrap is on the bench");
+            Assert.That(brann.bench.Part("fixtures.vise").gameObject.activeInHierarchy, Is.False, "Brann's vise is not drawn twice");
+
+            plate.Close(true); Tick(null);
+            Assert.That(brann.PartsHidden, Is.False, "closed: Brann's bench is back");
+            Assert.That(plate.PartsHidden, "closed: the plate job's kit is off the bench again");
+            Assert.That(brann.bench.Part("fixtures.vise").gameObject.activeInHierarchy, "Brann's vise is drawn again");
+        }
+
+        [Test] public void ABenchNobodyCoversIsLeftAlone()
+        {
+            var brann = Make(Dir + "SteadyHandsBenchStandIns.prefab").GetComponent<AssemblySession>();
+            var vise = brann.bench.Part("fixtures.vise").gameObject;
+            for (int i = 0; i < 3; i++) brann.UpdateTable(false);
+            Assert.That(brann.PartsHidden, Is.False); Assert.That(vise.activeInHierarchy);
+        }
+
+        [Test] public void TorrsTwoJobsStillShareTheirTable()
+        {
+            var vest = Make(Dir + "VestBenchStandIns.prefab").GetComponent<AssemblySession>();
+            var repair = Make(Dir + "VestServiceBenchStandIns.prefab").GetComponent<AssemblySession>();
+            vest.secondary = repair.secondary = true; repair.partsOnlyWhenOpen = true; vest.sharesTable = repair; repair.sharesTable = vest;
+            vest.UpdateTable(false); repair.UpdateTable(false);
+            Assert.That(vest.PartsHidden, Is.False, "the vest job's table is shown between visits");
+            Assert.That(repair.PartsHidden, "the repair's parts only while it is open");
+            Assert.That(repair.Open(true), "the repair opens (detached)");
+            vest.UpdateTable(false); repair.UpdateTable(true);
+            Assert.That(vest.PartsHidden, "the vest job's table gives way to the open repair");
+            Assert.That(repair.PartsHidden, Is.False);
+            repair.Close(false); vest.UpdateTable(false); repair.UpdateTable(false);
+            Assert.That(vest.PartsHidden, Is.False); Assert.That(repair.PartsHidden);
+        }
+
+        [Test] public void TheWoundCoilIsPlayedByHandToAFineCoil()
+        {
+            var coil = Make(Dir + "Jobs/WoundCoilBench.prefab").GetComponent<AssemblySession>();
+            AssemblyCraftLink.ForgetDetached();
+            Assert.That(coil.Open(true), "the coil job opens (detached)");
+            var bot = new AssemblyBot(coil, false);
+            Assert.That(bot.PlayJob(), bot.Error + "\n" + string.Join("\n", bot.Log.Skip(Math.Max(0, bot.Log.Count - 8))));
+            Assert.That(coil.LastResult, Is.Not.Null);
+            Assert.That(coil.LastResult.quality, Is.EqualTo(CraftQuality.Fine));
+        }
+    }
+}

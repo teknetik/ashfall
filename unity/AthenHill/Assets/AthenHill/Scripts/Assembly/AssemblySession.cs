@@ -24,7 +24,7 @@ namespace AthenHill
         public static AssemblySession Current { get; private set; }
         /// QA: the next sitting may run without a crafting ticket (nothing reserved, nothing granted).
         public static bool AllowDetached;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Current = null; AllowDetached = false; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Current = null; AllowDetached = false; Live.Clear(); }
 
         public AssemblyBench bench;
         [Tooltip("Found in the scene when empty.")] public GameSession session;
@@ -37,6 +37,13 @@ namespace AthenHill
         [Tooltip("Another job laid out on the same table: its parts are hidden while this one is open.")] public AssemblySession sharesTable;
         [Tooltip("This job's parts are shown only while it is open (the second job on a shared table).")] public bool partsOnlyWhenOpen;
         bool partsHidden; readonly List<GameObject> hiddenParts = new List<GameObject>();
+        // crafting depth (24 Nov 2026): many short jobs at Brann's station, each its own bench object laid over his
+        [Tooltip("The bench this job is laid out over (Brann's Steady Hands bench): while this job is open, that bench's own parts are hidden (this job brings its own copies of the fixtures and tools). Leave empty for a bench of its own.")] public AssemblySession covers;
+        static readonly List<AssemblySession> Live = new List<AssemblySession>();
+        /// A job laid out over this bench (its `covers` names this one) is open: this bench's own parts are hidden meanwhile.
+        public bool Covered { get { foreach (var s in Live) if (s && s != this && s.covers == this && s.State != Phase.Closed) return true; return false; } }
+        /// This bench's own parts are hidden (by a shared table, a covering job, or because it shows them only while open).
+        public bool PartsHidden => partsHidden;
 
         public Phase State { get; private set; }
         public AssemblyJob Job { get; private set; }
@@ -80,8 +87,8 @@ namespace AthenHill
         /// Raised with (step id, action key) when an action is done, and with (step id, fault kind) on a mistake.
         public event Action<string, string> ActionDone, Faulted;
 
-        void OnEnable() { if (!secondary || !Current) Current = this; }
-        void OnDisable() { if (State != Phase.Closed) Shut(false); if (Current == this) Current = null; }
+        void OnEnable() { if (!secondary || !Current) Current = this; if (!Live.Contains(this)) Live.Add(this); }
+        void OnDisable() { if (State != Phase.Closed) Shut(false); if (Current == this) Current = null; Live.Remove(this); }
         void Awake() { if (!bench) bench = GetComponent<AssemblyBench>(); if (!session) session = FindAnyObjectByType<GameSession>(); }
         /// The crafting system opens the bench job through this (E at the bench, Brann's "Use the bench", Build by hand).
         void Start()
@@ -108,7 +115,7 @@ namespace AthenHill
             // armour phase 3: two jobs share Torr's station, so the job opens only for the recipe the game asked for
             bool want = session.State == CityState.Assembly && session.ActiveStationId == bench.stationId
                 && (!bench.recipe || string.IsNullOrEmpty(session.ActiveAssemblyRecipe) || session.ActiveAssemblyRecipe == Recipe.craftRecipeId);
-            if (partsOnlyWhenOpen || sharesTable) ShowParts((!partsOnlyWhenOpen || want || State != Phase.Closed) && !(sharesTable && sharesTable.State != Phase.Closed));
+            UpdateTable(want);
             // between visits the bench shows only what is on it: parts of inputs not brought yet stay hidden
             if (State == Phase.Closed && (waitPoll -= Time.deltaTime) <= 0) { waitPoll = .25f; RefreshWaitingParts(); }
             if (want && State == Phase.Closed) Open(AllowDetached);
@@ -129,6 +136,16 @@ namespace AthenHill
             Rig.Tick(Time.deltaTime, last, HeldPart == null && HeldTool == null && verb == null && !swivelling, session && session.reducedMotion);
             ShowTarget();
             Hud?.Tick(Time.deltaTime);
+        }
+
+        /// What of this bench is on the table this frame: a job shown only while open, a shared table, or a bench covered by an
+        /// open job laid out over it (crafting depth, 24 Nov 2026). `want`: the game asks for this bench's job now. A bench
+        /// with none of these is left alone, as before.
+        public void UpdateTable(bool want)
+        {
+            bool covered = Covered;
+            if (partsOnlyWhenOpen || sharesTable || covered || partsHidden)
+                ShowParts((!partsOnlyWhenOpen || want || State != Phase.Closed) && !(sharesTable && sharesTable.State != Phase.Closed) && !covered);
         }
 
         /// A second job on a shared table: hides or shows the bench's children (not its cameras or its surface point).
@@ -183,7 +200,7 @@ namespace AthenHill
             idle = 0; hintLevel = 0; abandonHeld = 0; Focus = default; shotNow = "";
             bench.Rebuild(Job); RestoreCards(); UpdateSchematic(); bitFittedUntil = -1;
             vise = new AssemblyViseSwivel(bench); swivelling = squaring = false; revealFaced = 0; revealId = "";
-            State = Phase.Working;
+            State = Phase.Working; if (!Live.Contains(this)) Live.Add(this);   // (OnEnable does not run in Edit Mode tests)
             if (session)
             {
                 input = new AssemblyInput(session.input); session.input.SetBench(true);

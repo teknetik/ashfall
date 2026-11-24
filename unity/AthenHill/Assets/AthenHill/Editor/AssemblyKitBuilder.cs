@@ -157,6 +157,9 @@ namespace AthenHill.Editor
             Matrix4x4 PoseOf(JObject e)
             {
                 var g = (JObject)e["grey"]; var local = Matrix4x4.TRS(V(g["pos"]), Quaternion.Euler(V(g["rot"])), Vector3.one);
+                // crafting depth (24 Nov 2026): a stand-in laid out in its parent's own frame (a muzzle nut on the real pistol's frame)
+                // keeps its numbers as they are; Settle puts it there
+                if (InParentFrame(e)) return local;
                 string parent = (string)e["parent"];
                 return !string.IsNullOrEmpty(parent) && all.TryGetValue(parent, out var pe) ? PoseOf(pe) * local : local;
             }
@@ -188,7 +191,7 @@ namespace AthenHill.Editor
                 if (g["clear"] != null)
                 {
                     string parent = (string)e["parent"];
-                    var parentPose = !string.IsNullOrEmpty(parent) && all.TryGetValue(parent, out var pe) ? PoseOf(pe) : Matrix4x4.identity;
+                    var parentPose = !InParentFrame(e) && !string.IsNullOrEmpty(parent) && all.TryGetValue(parent, out var pe) ? PoseOf(pe) : Matrix4x4.identity;
                     var t = Empty(node + "__clear", Vector3.zero, Quaternion.identity, root.transform);
                     t.SetPositionAndRotation((Vector3)pose.GetColumn(3) + parentPose.rotation * V(g["clear"]), pose.rotation);
                 }
@@ -216,6 +219,9 @@ namespace AthenHill.Editor
         static BindReport report = new BindReport();
         public static BindReport LastReport => report;
 
+        /// A stand-in whose `grey.pos` is in its parent's own frame, whatever family the parent is in (crafting depth, 24 Nov 2026:
+        /// the barrel and cell jobs' stand-ins on the real pistol). Every stand-in under such a part says so too.
+        static bool InParentFrame(JObject e) => e?["grey"] is JObject g && g["in_parent_frame"] != null && (bool)g["in_parent_frame"];
         static bool Fixed(JObject e) => e["fixed"] != null && (bool)e["fixed"] || ((string)e["note"] ?? "").StartsWith("fixed sub-part");
 
         /// Adds AssemblyPart and AssemblyParam components to a family hierarchy from its parts.json. Works the same on an
@@ -342,8 +348,8 @@ namespace AthenHill.Editor
                 // stands in its family (21 Nov: the gimbal's leads 20 mm down through the work mat). Its own clear empty, a sibling
                 // that stays behind in its family, is carried along with it.
                 string fam = p.id.Contains(".") ? p.id.Substring(0, p.id.IndexOf('.')) : "", parentFam = parent.id.Contains(".") ? parent.id.Substring(0, parent.id.IndexOf('.')) : "";
-                bool real = entries.TryGetValue(p.id, out var pe) && pe["grey"] == null;
-                if (real && fam != parentFam)
+                bool real = entries.TryGetValue(p.id, out var pe) && pe["grey"] == null, inFrame = InParentFrame(pe);
+                if (real && fam != parentFam || inFrame)
                 {
                     var root = p.transform; while (root.parent && root.parent != familiesRoot) root = root.parent;
                     var before = Matrix4x4.TRS(p.transform.position, p.transform.rotation, Vector3.one);

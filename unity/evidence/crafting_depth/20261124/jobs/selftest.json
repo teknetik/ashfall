@@ -1,0 +1,434 @@
+{
+  "failed": 0,
+  "scenarios": 26,
+  "results": [
+    {
+      "job": "assembly_alloy_plate",
+      "name": "Fine: whole job, mouse",
+      "frames": 998,
+      "actions": 13,
+      "gameSeconds": 16.6,
+      "log": [
+        "p3.open:vent Window mouse 67 frames, fixtures.press_vents at seat, precision 0.99 for the step",
+        "p3.open:open Turn mouse 20 frames, fixtures.press_lever at seat, precision 1.00 for the step",
+        "p3.open:quench Seat mouse 30 frames, plate.plate at fixtures.jar/seat_swirl#plate, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_alloy_plate_0",
+        "assembly_alloy_plate_1",
+        "assembly_alloy_plate_2",
+        "assembly_alloy_plate_5"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.994916856,
+        "faults": 0,
+        "seconds": 16.6332512
+      }
+    },
+    {
+      "job": "assembly_alloy_plate",
+      "name": "Fine: whole job, keyboard",
+      "frames": 1046,
+      "actions": 13,
+      "gameSeconds": 17.4,
+      "log": [
+        "p3.open:vent Window keys 67 frames, fixtures.press_vents at seat, precision 0.99 for the step",
+        "p3.open:open Turn keys 46 frames, fixtures.press_lever at seat, precision 1.00 for the step",
+        "p3.open:quench Seat keys 29 frames, plate.plate at fixtures.jar/seat_swirl#plate, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_alloy_plate_0",
+        "assembly_alloy_plate_1",
+        "assembly_alloy_plate_2",
+        "assembly_alloy_plate_5"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.994917,
+        "faults": 0,
+        "seconds": 17.433239
+      }
+    },
+    {
+      "job": "assembly_alloy_plate",
+      "name": "Standard: first stage by hand, the rest at 0.70",
+      "byHand": 3,
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.8055257,
+        "faults": 0,
+        "seconds": 4.45000267
+      }
+    },
+    {
+      "job": "assembly_alloy_plate",
+      "name": "Rough: first stage by hand, the rest at 0.15",
+      "byHand": 3,
+      "ok": true,
+      "result": {
+        "quality": "Rough",
+        "score": 0.4555256,
+        "faults": 0,
+        "seconds": 4.45000267
+      }
+    },
+    {
+      "job": "assembly_alloy_plate",
+      "name": "a void opens p2.repress, then the job finishes",
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.8021756,
+        "faults": 1,
+        "seconds": 10.483345
+      }
+    },
+    {
+      "job": "assembly_wound_coil",
+      "name": "Fine: whole job, mouse",
+      "frames": 429,
+      "actions": 8,
+      "gameSeconds": 7.2,
+      "log": [
+        "c2.tin:tail_b Window mouse 102 frames, coil.winding at seat, precision 1.00 for the step",
+        "c3.probe:probe Point mouse 9 frames, precision 1.00 for the step",
+        "c3.off:off Seat mouse 23 frames, coil.bobbin at place.mat.coil, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_wound_coil_0",
+        "assembly_wound_coil_1"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.999072969,
+        "faults": 0,
+        "seconds": 7.15003872
+      }
+    },
+    {
+      "job": "assembly_wound_coil",
+      "name": "Fine: whole job, keyboard",
+      "frames": 618,
+      "actions": 8,
+      "gameSeconds": 10.3,
+      "log": [
+        "c2.tin:tail_b Window keys 101 frames, coil.winding at seat, precision 1.00 for the step",
+        "c3.probe:probe Point keys 9 frames, precision 0.92 for the step",
+        "c3.off:off Seat keys 23 frames, coil.bobbin at place.mat.coil, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_wound_coil_0",
+        "assembly_wound_coil_1",
+        "assembly_wound_coil_3"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.985739768,
+        "faults": 0,
+        "seconds": 10.3000145
+      }
+    },
+    {
+      "job": "assembly_wound_coil",
+      "name": "Standard: first stage by hand, the rest at 0.70",
+      "byHand": 3,
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.7375,
+        "faults": 0,
+        "seconds": 1.09999967
+      }
+    },
+    {
+      "job": "assembly_wound_coil",
+      "name": "Rough: first stage by hand, the rest at 0.15",
+      "byHand": 3,
+      "ok": true,
+      "result": {
+        "quality": "Rough",
+        "score": 0.25625,
+        "faults": 0,
+        "seconds": 1.09999967
+      }
+    },
+    {
+      "job": "assembly_wound_coil",
+      "name": "a snap opens c1.splice, then the job finishes",
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.7900364,
+        "faults": 1,
+        "seconds": 8.033382
+      }
+    },
+    {
+      "job": "assembly_charge_cell_core",
+      "name": "Fine: whole job, mouse",
+      "frames": 1167,
+      "actions": 14,
+      "gameSeconds": 19.5,
+      "log": [
+        "k3.cure:wait Window mouse 479 frames, cellcore.shell at fixtures.workmat/seat_grip#cellcore, precision 1.00 for the step",
+        "k3.cure:away Turn mouse 11 frames, fixtures.lamp_head at seat, precision 1.00 for the step",
+        "k4.probe:probe Point mouse 9 frames, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_charge_cell_core_0",
+        "assembly_charge_cell_core_1",
+        "assembly_charge_cell_core_2",
+        "assembly_charge_cell_core_3",
+        "assembly_charge_cell_core_5"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.997421741,
+        "faults": 0,
+        "seconds": 19.4332085
+      }
+    },
+    {
+      "job": "assembly_charge_cell_core",
+      "name": "Fine: whole job, keyboard",
+      "frames": 1180,
+      "actions": 14,
+      "gameSeconds": 19.7,
+      "log": [
+        "k3.cure:wait Window keys 479 frames, cellcore.shell at fixtures.workmat/seat_grip#cellcore, precision 1.00 for the step",
+        "k3.cure:away Turn keys 20 frames, fixtures.lamp_head at seat, precision 1.00 for the step",
+        "k4.probe:probe Point keys 9 frames, precision 0.92 for the step"
+      ],
+      "lines": [
+        "assembly_charge_cell_core_0",
+        "assembly_charge_cell_core_1",
+        "assembly_charge_cell_core_2",
+        "assembly_charge_cell_core_3",
+        "assembly_charge_cell_core_5"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9877249,
+        "faults": 0,
+        "seconds": 19.6498718
+      }
+    },
+    {
+      "job": "assembly_charge_cell_core",
+      "name": "Standard: first stage by hand, the rest at 0.70",
+      "byHand": 4,
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.736363649,
+        "faults": 0,
+        "seconds": 1.59999919
+      }
+    },
+    {
+      "job": "assembly_charge_cell_core",
+      "name": "Rough: first stage by hand, the rest at 0.15",
+      "byHand": 4,
+      "ok": true,
+      "result": {
+        "quality": "Rough",
+        "score": 0.2530303,
+        "faults": 0,
+        "seconds": 1.59999919
+      }
+    },
+    {
+      "job": "assembly_charge_cell_core",
+      "name": "a cold_joint opens k4.reflow, then the job finishes",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9384125,
+        "faults": 1,
+        "seconds": 1.88333225
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "Fine: whole job, mouse",
+      "frames": 1606,
+      "actions": 24,
+      "gameSeconds": 26.8,
+      "log": [
+        "b3.open:open Turn mouse 64 frames, fixtures.vise_screw at seat, precision 1.00 for the step",
+        "b3.card:pulses Point mouse 66 frames, pistol.frame at held, precision 1.00 for the step",
+        "b3.leave:holster Seat mouse 19 frames, pistol.frame at place.holster, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_barrel_bored_alloy_0",
+        "assembly_barrel_bored_alloy_2",
+        "assembly_barrel_bored_alloy_3",
+        "assembly_barrel_bored_alloy_5"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.988860667,
+        "faults": 0,
+        "seconds": 26.76643
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "Fine: whole job, keyboard",
+      "frames": 2513,
+      "actions": 24,
+      "gameSeconds": 41.9,
+      "log": [
+        "b3.open:open Turn keys 160 frames, fixtures.vise_screw at seat, precision 1.00 for the step",
+        "b3.card:pulses Point keys 66 frames, pistol.frame at held, precision 1.00 for the step",
+        "b3.leave:holster Seat keys 44 frames, pistol.frame at place.holster, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_barrel_bored_alloy_0",
+        "assembly_barrel_bored_alloy_2",
+        "assembly_barrel_bored_alloy_3",
+        "assembly_barrel_bored_alloy_5"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9871715,
+        "faults": 0,
+        "seconds": 41.8828659
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "Standard: first stage by hand, the rest at 0.70",
+      "byHand": 6,
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.7971406,
+        "faults": 0,
+        "seconds": 8.050049
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "Rough: first stage by hand, the rest at 0.15",
+      "byHand": 6,
+      "ok": true,
+      "result": {
+        "quality": "Rough",
+        "score": 0.438444763,
+        "faults": 0,
+        "seconds": 8.050049
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "a bind opens b0.clear, then the job finishes",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.8800374,
+        "faults": 2,
+        "seconds": 28.1497421
+      }
+    },
+    {
+      "job": "assembly_cell_salvaged_capacitor",
+      "name": "Fine: whole job, mouse",
+      "frames": 1068,
+      "actions": 23,
+      "gameSeconds": 17.8,
+      "log": [
+        "e6.cell:cell Seat mouse 29 frames, pistol.cell at seat, precision 0.89 for the step",
+        "e6.cell:latch Turn mouse 8 frames, pistol.cell_latch at seat, precision 0.95 for the step",
+        "e6.leave:holster Seat mouse 22 frames, pistol.frame at place.holster, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_cell_salvaged_capacitor_0",
+        "assembly_cell_salvaged_capacitor_1",
+        "assembly_cell_salvaged_capacitor_2",
+        "assembly_cell_salvaged_capacitor_5"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9818155,
+        "faults": 0,
+        "seconds": 17.7999
+      }
+    },
+    {
+      "job": "assembly_cell_salvaged_capacitor",
+      "name": "Fine: whole job, keyboard",
+      "frames": 1678,
+      "actions": 23,
+      "gameSeconds": 28.0,
+      "log": [
+        "e6.cell:cell Seat keys 28 frames, pistol.cell at seat, precision 0.89 for the step",
+        "e6.cell:latch Turn keys 16 frames, pistol.cell_latch at seat, precision 0.95 for the step",
+        "e6.leave:holster Seat keys 44 frames, pistol.frame at place.holster, precision 0.99 for the step"
+      ],
+      "lines": [
+        "assembly_cell_salvaged_capacitor_0",
+        "assembly_cell_salvaged_capacitor_1",
+        "assembly_cell_salvaged_capacitor_2",
+        "assembly_cell_salvaged_capacitor_5"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.968764961,
+        "faults": 0,
+        "seconds": 27.9664116
+      }
+    },
+    {
+      "job": "assembly_cell_salvaged_capacitor",
+      "name": "Standard: first stage by hand, the rest at 0.70",
+      "byHand": 3,
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.7245901,
+        "faults": 0,
+        "seconds": 1.23333287
+      }
+    },
+    {
+      "job": "assembly_cell_salvaged_capacitor",
+      "name": "Rough: first stage by hand, the rest at 0.15",
+      "byHand": 3,
+      "ok": true,
+      "result": {
+        "quality": "Rough",
+        "score": 0.219672173,
+        "faults": 0,
+        "seconds": 1.23333287
+      }
+    },
+    {
+      "job": "assembly_cell_salvaged_capacitor",
+      "name": "a cold_joint opens e6.reflow, then the job finishes",
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9317151,
+        "faults": 1,
+        "seconds": 2.8833313
+      }
+    },
+    {
+      "name": "cover: a job open over Brann's bench hides his parts, closed shows them again",
+      "ok": true
+    }
+  ]
+}

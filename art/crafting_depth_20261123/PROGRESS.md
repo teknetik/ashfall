@@ -41,3 +41,32 @@ Nothing committed or pushed yet.
   worktree has no Library: either do them in `~/code/ao2` once the survival session is finished, or give the worktree
   its own Library (a full import). For a compile check here: `ln -s ~/code/ao2/unity/AthenHill/Library
   unity/AthenHill/Library`, run `python3 unity/tools/compile_check.py`, then remove the link (never open Unity on it).
+
+## Phases 2-3 (first part): many jobs at Brann's bench, five short jobs on stand-ins (24 Nov, done, not played)
+- **Mechanism** (reuses Torr's: one bench object per job, parts shown only while open). New `AssemblySession.covers`: a job
+  bench laid over Brann's Steady Hands bench hides that bench's own parts while the job is open and shows them again after;
+  `UpdateTable(want)` is the per-frame visibility rule (shared table, covered, parts-only-when-open), unchanged for a bench
+  with none of these. Each job bench carries its own copy of the Steady Hands fixtures and tools (real art), its kit, and
+  for the two pistol jobs the real pistol. The toolkit lies open on a job bench (no untie). Kit builder: stand-ins may be
+  laid out in a real parent's own frame (`grey.in_parent_frame`: the muzzle nut on the pistol frame, the cell's end cap).
+- **Choosing the job**: unchanged Fabricator window. A recipe with an `assembly` shows only Build by hand (no timed craft)
+  while its bench is in the scene; keyboard focus goes to Build by hand as for the grip.
+- **Data**: `jobs/make_jobs.py` (steps, layout, five stand-in families, caption lines, `--check`), `jobs/apply_assembly.py`
+  (sets `assembly` on the five recipes; inputs and prices untouched). Editor pass `BrannJobsPass20261124` (greybox, recipes,
+  audio, prefabs, selftest, install, verify, rollback); scene root **Brann bench jobs** (5 benches at the Steady Hands
+  bench's pose, lit by the Salvage shop's InteriorLighting). Brann's lines are captions only (no voice takes).
+- Jobs (main path, recoveries extra): Alloy Plate 4 stages/13 actions (flatten x3, flats into the press mould, pour, press,
+  vent, open, quench; void -> repress); Wound Coil 4/8 (core, bobbin, spool, crank; snap -> splice; tin x2; probe; off);
+  Charge Cell Core 5/14 (shell, 2 caps, coil, 4 joints, pour, lamp, cure, lamp away, probe; cold joint -> reflow); Bored
+  Alloy Barrel 4/24 (blank in vise, snug, drill, crown, out; 2 scraps in mould, press, open, shroud on; pistol in vise,
+  nut off, nut to dish, old barrel out, new barrel in, nut start/turn/torque; open vise, test card, holster; bind x2 -> clear);
+  Salvaged Capacitor Cell 7/23 (pistol on mat, latch, cell out; 2 screws, cap off; desolder, bin; 2 caps in, 2 joints; cut,
+  anvil, bend, shield on; cap on, 2 screws; probe, cell in, latch, holster; cold joint -> reflow).
+- **Checks run**: Validate empty for all five; selftest 26/26 (each job Fine by mouse and by keyboard, Standard at 0.70,
+  Rough at 0.15 after the first stage by hand, one recovery each, the cover check); vest selftest 11/11, Steady Hands
+  selftest 17/17; install + verify clean; Edit Mode 824/825 (the known `APartHeldInPlace...` failure), incl. 7 new
+  `BrannJobsTests`. Tests that crafted these recipes on the timer now say they use the timer route (`HandsOnAvailable`).
+- **Not done / unverified**: nobody has played them, no native check, no frames looked at (stand-in placement on the real
+  bench is unseen); Brann's tutor (BenchTutor) also binds to a short job's first build at his station (generic verb hints);
+  the pistol jobs show the pistol with its old grip as found; Carl's 24 Nov playtest moves the Bored Alloy Barrel to a new
+  fabrication bench (next entry).

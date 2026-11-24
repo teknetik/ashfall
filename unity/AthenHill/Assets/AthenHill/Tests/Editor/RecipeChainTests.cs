@@ -11,7 +11,7 @@ namespace AthenHill.Tests
   static CityCatalog City()=>AssetDatabase.LoadAssetAtPath<CityCatalog>("Assets/AthenHill/Data/CityCatalog.asset");
   static CraftingCatalog Data()=>AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
   static KeyValuePair<string,int> Delta(string id,int n)=>new KeyValuePair<string,int>(id,n);
-  static (ShopModel pack,CraftingModel model) Model(){var pack=new ShopModel(City().items);var model=new CraftingModel(Data(),City().items,pack,()=>true);foreach(var r in Data().recipes)model.Unlock(r.id);return (pack,model);}
+  static (ShopModel pack,CraftingModel model) Model(){var pack=new ShopModel(City().items);var model=new CraftingModel(Data(),City().items,pack,()=>true);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */foreach(var r in Data().recipes)model.Unlock(r.id);return (pack,model);}
   static void Give(ShopModel pack,params (string id,int n)[] items)=>Assert.That(pack.TryApply(items.Select(x=>Delta(x.id,x.n)),0,out var r),Is.True,r);
   static void Craft(CraftingModel model,string recipe,int times=1){for(int i=0;i<times;i++)Assert.That(model.TryCraft(recipe,Station,out var r),Is.True,recipe+": "+r);}
 
@@ -89,7 +89,7 @@ namespace AthenHill.Tests
 
   [Test] public void SchematicsUnlockByOrderAndByAcquisition()
   {
-   var pack=new ShopModel(City().items);var model=new CraftingModel(Data(),City().items,pack,()=>true);
+   var pack=new ShopModel(City().items);var model=new CraftingModel(Data(),City().items,pack,()=>true);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */
    Assert.That(model.KnownRecipes,Is.EquivalentTo(new[]{"recipe_field_rifle","recipe_rifle_precision_barrel"}));
    // 23 Nov 2026 (opening pacing): Steady Hands' start teaches the grip (Brann names the part); the servo teaches nothing
    Assert.That(model.Acquire("droid_servo_damaged"),Is.Empty);
@@ -125,7 +125,7 @@ namespace AthenHill.Tests
     Assert.That(model.Acquire("raw_"+raw).Select(r=>r.id),Is.EqualTo(new[]{"recipe_process_"+raw}));
    Assert.That(model.KnownRecipes.Count,Is.EqualTo(Data().recipes.Length));
    // Locked schematics explain themselves in words.
-   var fresh=new CraftingModel(Data(),City().items,pack,()=>true);
+   var fresh=new CraftingModel(Data(),City().items,pack,()=>true);fresh.HandsOnAvailable=_=>false;
    Assert.That(fresh.TryCraft("recipe_grip_gyro_braced",Station,out var r),Is.False);
    Assert.That(CraftingText.Reason(r,fresh,fresh.Recipe("recipe_grip_gyro_braced")),Does.StartWith("Schematic not yet known.").And.Contain("foreman"));
   }
@@ -133,7 +133,7 @@ namespace AthenHill.Tests
   [Test] public void ComponentsNeedNoPistolButModsDo()
   {
    var pack=new ShopModel(City().items);bool pistol=false;
-   var model=new CraftingModel(Data(),City().items,pack,()=>pistol);foreach(var r in Data().recipes)model.Unlock(r.id);
+   var model=new CraftingModel(Data(),City().items,pack,()=>pistol);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */foreach(var r in Data().recipes)model.Unlock(r.id);
    Give(pack,("scrap_alloy",8),("nanite_residue",4),("copper_filament",2));
    Craft(model,"recipe_alloy_plate",2);Craft(model,"recipe_wound_coil");
    Assert.That(model.TryCraft("recipe_barrel_bored_alloy",Station,out var reason),Is.False);Assert.That(reason,Is.EqualTo("missing_weapon"));

@@ -61,7 +61,7 @@ namespace AthenHill.Tests
   {
    var data=Data();
    Assert.That(data.recipes.Single(r=>r.id==Grip).assembly,Is.EqualTo("assembly_grip_stabilised_pistol"));
-   Assert.That(data.recipes.Where(r=>!string.IsNullOrEmpty(r.assembly)).Select(r=>r.id),Is.EquivalentTo(new[]{Grip,"recipe_field_vest","recipe_field_vest_service"}),"the grip, and since armour phase 3 the vest and its plate repair, have bench jobs");
+   Assert.That(data.recipes.Where(r=>!string.IsNullOrEmpty(r.assembly)).Select(r=>r.id),Is.EquivalentTo(new[]{Grip,"recipe_field_vest","recipe_field_vest_service","recipe_alloy_plate","recipe_wound_coil","recipe_charge_cell_core","recipe_barrel_bored_alloy","recipe_cell_salvaged_capacitor"}),"the grip, the vest and its plate repair, and since crafting depth phase 3 (24 Nov 2026) the five short jobs, have bench jobs");
    var pistol=data.weapons.Single(w=>w.id==Pistol).stats;
    Assert.That(pistol.sway,Is.GreaterThan(0));Assert.That(pistol.sideKick,Is.GreaterThan(0));Assert.That(pistol.recovery,Is.GreaterThan(WeaponHandlingRules.DefaultRecoverySeconds));Assert.That(pistol.scatterGrowth,Is.GreaterThan(0));
    var rifle=data.weapons.Single(w=>w.id=="weapon_field_rifle").stats;
@@ -193,7 +193,8 @@ namespace AthenHill.Tests
    run.hasPistol=true;
    Give(run.pack,("field_toolkit",-run.pack.Quantity("field_toolkit")));
    Assert.That(run.model.CanBeginAssembly(Grip,Station,out why),Is.False);Assert.That(why,Is.EqualTo("missing_tool"));
-   Assert.That(run.model.CanBeginAssembly("recipe_charge_cell_core",Station,out why),Is.False);Assert.That(why,Is.EqualTo("no_assembly"));
+   var none=Data().recipes.First(r=>string.IsNullOrEmpty(r.assembly)).id; /* 24 Nov 2026: the charge cell core is a bench job now */
+   Assert.That(run.model.CanBeginAssembly(none,Station,out why),Is.False);Assert.That(why,Is.EqualTo("no_assembly"));
   }
 
   [Test] public void SaveRoundTripWithAnOpenTicketAndOlderSaves()
@@ -503,7 +504,8 @@ namespace AthenHill.Tests
    Assert.That(root.Q<Label>("fab-reason").text,Does.Contain("by hand"));
    Assert.That(panel.ActionFocus,Is.SameAs(build));
    // a schematic without a job: no button, Fabricate as before
-   panel.Select("recipe_charge_cell_core");panel.Refresh();
+   var none=rig.model.Data.recipes.First(r=>string.IsNullOrEmpty(r.assembly)&&r.stationId=="station_field_fabricator").id; /* 24 Nov 2026: the charge cell core is a bench job now */
+   panel.Select(none);panel.Refresh();
    Assert.That(build.style.display.value,Is.EqualTo(DisplayStyle.None));Assert.That(build.focusable,Is.False);
    Assert.That(craft.style.display.value,Is.EqualTo(DisplayStyle.Flex),"a schematic without a job keeps its timed Fabricate");
    // made by hand once: still only Build by hand, no timer button (Carl, 21 Nov: "no auto assemble for anything ever")
