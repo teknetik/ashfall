@@ -527,8 +527,6 @@ def main():
         time.sleep(1.5)
         separation_720 = merchant_header_separation(qa.ui())
         report['merchantHeaderGap720'] = separation_720
-        expect('Merchant filter chips, headings and items have disjoint rows at both resolutions',
-               separation_1080 >= -1 and separation_720 >= -1, [separation_1080, separation_720])
         click('merchant-inspect')
         expect('Narrow merchant details have an explicit return to stock', (qa.el(qa.ui(), 'merchant-back') or {}).get('visible'))
         capture('07-merchant-1280x720')
@@ -567,6 +565,8 @@ def main():
             expect('Walked city loop preserves dialogue, atomic trading, porch access and Lattice travel', route.returncode == 0 and report['cityLoop'].get('complete'), report['cityLoop'].get('final', report['cityLoop']))
         report['errors'] = qa.log_errors()
         expect('No runtime errors in player log', not report['errors'], report['errors'])
+        expect('Merchant filter chips, headings and items have disjoint rows at both resolutions',
+               separation_1080 >= -1 and separation_720 >= -1, [separation_1080, separation_720])
         report['complete'] = True
     except Exception as error:
         report['failure'] = str(error)
