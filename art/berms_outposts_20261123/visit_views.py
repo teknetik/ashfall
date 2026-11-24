@@ -14,10 +14,21 @@ async def inspect(run, command, name, target):
     await run.capture(name)
 
 
-async def photograph(run, command, display, name):
+async def photograph(run, command, display, name, zoom_steps=0):
     await command("photoMode", open=True)
     try:
         await asyncio.sleep(.25)
+        if zoom_steps:
+            key(display,"Shift_L",True)
+            try:
+                for _ in range(zoom_steps):
+                    key(display,"Left",True)
+                    await asyncio.sleep(.08)
+                    key(display,"Left",False)
+                    await asyncio.sleep(.08)
+            finally:
+                key(display,"Left",False)
+                key(display,"Shift_L",False)
         key(display, "h", True)
         try:
             await asyncio.sleep(.12)

@@ -89,6 +89,10 @@ namespace AthenHill.Editor
             ("TransferHopper", "North wash transfer hopper", -251.6f, 159.15f, 21f),
             ("RelayOilCooler", "Knoll oil cooler", -334f, 25f, -34f),
             ("WindWindow", "South ridge wind window", -346f, -195f, 23f),
+            ("MudNestColony", "South ridge mud nests", -344.30f, -195.61f, 23f),
+            ("PerchedRidgeBird", "South ridge nesting bird", -343.61f, -195.57f, 47f),
+            ("FlyingRidgeBird", "South ridge circling bird", -347f, -193f, 23f),
+            ("FallenNestShell", "South ridge fallen nest", -343.12f, -193.66f, 193f),
             ("CarbonFrondLedge", "South ridge frond bed", -346.95f, -204.15f, 340f),
             ("SplitFanLeaf", "South ridge split fan", -351.9f, -208.1f, 323f),
             ("AncientRippleSteps", "South ridge ripple casts", -341.78f, -201.91f, 355f),
@@ -159,9 +163,15 @@ namespace AthenHill.Editor
                 foreach (var group in new[] { "Near", "Far", "Solid" })
                 {
                     var renderers = new List<Renderer>();
-                    var groups = nodes.Where(t => t.name == group ||
-                        (kit == "AquiferWindpump" && (t.name == "Wheel" + group ||
-                        t.name == "Link" + group || t.name == "Slide" + group)));
+                    string[] moving = kit switch
+                    {
+                        "AquiferWindpump" => new[] { "Wheel", "Link", "Slide" },
+                        "FlyingRidgeBird" => new[] { "WingPort", "WingStarboard" },
+                        "PerchedRidgeBird" => new[] { "Head" },
+                        _ => Array.Empty<string>()
+                    };
+                    var groups = nodes.Where(t => t.name == group || moving.Any(prefix => t.name == prefix + group));
+                    if (group == "Solid" && (kit == "PerchedRidgeBird" || kit == "FlyingRidgeBird")) continue;
                     foreach (var node in groups)
                     foreach (var filter in node.GetComponentsInChildren<MeshFilter>(true))
                     {
@@ -233,6 +243,17 @@ namespace AthenHill.Editor
                     drive.slide = FitPivot("Slide", drive.link.localPosition);
                 }
 
+                if (kit == "PerchedRidgeBird" || kit == "FlyingRidgeBird")
+                {
+                    var bird = prefab.AddComponent<RidgeBirdMotion>();
+                    if (kit == "PerchedRidgeBird")
+                        bird.head = FitPivot("Head", new Vector3(0, .080f, .030f));
+                    else
+                    {
+                        bird.port = FitPivot("WingPort", new Vector3(-.019f, .079f, .014f));
+                        bird.starboard = FitPivot("WingStarboard", new Vector3(.019f, .079f, .014f));
+                    }
+                }
                 Transform FitPivot(string name, Vector3 position)
                 {
                     var pivot = new GameObject(name).transform;
@@ -241,7 +262,7 @@ namespace AthenHill.Editor
                     var parts = levels.SelectMany(level => level.renderers)
                         .Where(r => r.name == name + "Near" || r.name == name + "Far").ToArray();
                     if (!parts.Any(r => r.name == name + "Near") || !parts.Any(r => r.name == name + "Far"))
-                        throw new InvalidOperationException("Missing windpump mesh at " + name);
+                        throw new InvalidOperationException("Missing moving mesh at " + kit + "/" + name);
                     foreach (var part in parts) part.transform.SetParent(pivot, true);
                     return pivot;
                 }
@@ -317,6 +338,9 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "MudNestColony" => ("South ridge wind window", new Vector3(1.8f, 2.60f, .10f), 0f),
+                    "PerchedRidgeBird" => ("South ridge mud nests", new Vector3(.674f, .261f, .309f), 42f),
+                    "FlyingRidgeBird" => ("South ridge wind window", new Vector3(-1.5f, 6.9f, 1.6f), 0f),
                     "DeliveryHead" => ("Aquifer header trough", new Vector3(1.56f, 0f, 0f), 0f),
                     "DrawPail" => ("Aquifer header trough", new Vector3(-.985f, .311f, -.92f), 180f),
                     "SpecimenCabinet" => ("Waystation chart room", new Vector3(-2.42f, .23f, .50f), 90f),
@@ -375,6 +399,7 @@ namespace AthenHill.Editor
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
             CameraAt("waystation_folio", -256.82f, 65.32f, "Waystation field folio", .32f);
+            CameraAt("ridge_colony", -343.32f, -193.89f, "South ridge nesting bird", .075f);
             CameraAt("ridge_shore", -345.25f, -197.35f, "South ridge frond bed", .63f);
             CameraAt("ridge_window", -339.5f, -182.4f, "South ridge wind window", 2.38f);
             CameraAt("camp_galley", -478.9f, -128.6f, "Fans camp galley", 1.44f);
@@ -399,7 +424,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 35)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 36)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -419,7 +444,7 @@ namespace AthenHill.Editor
                         !m || !AssetDatabase.GetAssetPath(m).EndsWith(".mat", StringComparison.Ordinal)))))
                     throw new InvalidOperationException("Invalid LOD or surface at " + row.name);
                 var colliders = item.GetComponentsInChildren<MeshCollider>();
-                if (colliders.Length == 0 || colliders.Any(c => !c.sharedMesh))
+                if ((item.GetComponent<RidgeBirdMotion>() ? colliders.Length != 0 : colliders.Length == 0) || colliders.Any(c => !c.sharedMesh))
                     throw new InvalidOperationException("Missing collision at " + row.name);
                 foreach (var point in protectedPoints)
                     foreach (var col in colliders)
@@ -431,6 +456,12 @@ namespace AthenHill.Editor
                             throw new InvalidOperationException(row.name + " too near " + point.name);
                     }
             }
+            var nests = root.Find("South ridge mud nests");
+            var nesting = root.Find("South ridge nesting bird").GetComponent<RidgeBirdMotion>();
+            var circling = root.Find("South ridge circling bird").GetComponent<RidgeBirdMotion>();
+            if (!nesting || !nesting.head || !circling || !circling.port || !circling.starboard
+                || Vector3.Distance(nests.TransformPoint(new Vector3(.674f, .261f, .309f)), nesting.transform.position) > .005f)
+                throw new InvalidOperationException("Ridge bird or nest mouth is misplaced");
             var drive = root.Find("Derrick windpump").GetComponent<AquiferWindDrive>();
             if (!drive || !drive.wheel || !drive.slide || !drive.link
                 || drive.link.localPosition != drive.slide.localPosition

@@ -142,5 +142,7 @@ def fallen():
 
 if __name__=="__main__":
     destination=Path(sys.argv[-1]) if "--" in sys.argv else kit.OUT
-    kit.build_collection([("MudNestColony",colony),("FallenNestShell",fallen)],
+    from ridge_birds import bird
+    kit.build_collection([("MudNestColony",colony),("FallenNestShell",fallen),
+                          ("PerchedRidgeBird",bird),("FlyingRidgeBird",lambda:bird(True))],
                          HERE/"RidgeColony.blend",destination)

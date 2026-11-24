@@ -19,7 +19,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Mesa roost | Damaged folding solar collector and an accessible survey terrace with a long ramp, a compass rose and folding sights |
 | Reaper den | Conveyor with a parted return belt and transfer hopper with spilled aggregate |
 | Relay knoll | Oil-filled transformer with pressed cooling fins and ceramic bushings |
-| South ridge | Eroded sandstone arch with a former shoreline beyond it. Follow the ripple casts to a carbon frond, a fan imprint divided by a rock fracture and a branching burrow cast |
+| South ridge | Eroded sandstone arch with five mud nests under its eave, a perched bird, a circling bird and a fallen chamber with an exposed lining. A former shoreline lies beyond the arch. Follow the ripple casts to a carbon frond, a fan imprint divided by a rock fracture and a branching burrow cast |
 | Northgate yard | Tipped ore wagon on rails, buffer stop and a partly buried continuation of the spur |
 | Wash scrapyard | Rotary screen with an open drum and drive, concentrate caught in a riffled launder |
 | Fans camp | Galley made from a cut-open pressure vessel, enamelware and a draining rack |
@@ -42,6 +42,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
 | [WaystationFolio.blend](WaystationFolio.blend) | 4 | Flat-file cabinet, illustrated field folio, paired specimen and folding field loupe |
+| [RidgeColony.blend](RidgeColony.blend) | 4 | Mud nest colony, broken shell and the folded- and open-wing ridge birds |
 | [SouthRidgeShore.blend](SouthRidgeShore.blend) | 4 | Frond ledge, split fan leaf, ripple steps and burrow trace |
 | [TubeReceiving.blend](TubeReceiving.blend) | 4 | Walk-in receiving shed, unloading rollers, freight barrow and aquifer filter crate |
 | [DunePhotography.blend](DunePhotography.blend) | 4 | Field camera, changing chest, contact prints and dry-plate carrier |
@@ -77,6 +78,8 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/s
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/tube_receiving.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/shore_impressions.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/south_ridge_shore.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/ridge_plumage.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/ridge_colony.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/field_folio_pages.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/waystation_folio.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/aquifer_draw.py"
@@ -90,6 +93,8 @@ Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated U
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
 
 The windpump has three moving assemblies in both visual levels. The `motion_group` property on the editable meshes is `Wheel`, `Link` or `Slide`. The original tower, tail and wellhead are fixed. The shaft sits 6.48 m above the pump pivot. Both pitman eyes follow their pins through the full revolution. The 0.24 m crank throw gives a 0.48 m pump stroke. The game eases the wheel toward the local wind speed and holds the current pose while paused or in Reduced Motion.
+
+The five nest positions come from upward ray casts into the original WindWindow mesh. Each chamber has a hollow entrance. The larger, short-necked opening and the split chamber on the ground expose the inside layer. The birds share an original 1024 px plumage atlas. The perched head and each extended wing have their own near and distant meshes and pivots. The bird colliders are omitted in the game. Reduced Motion holds both birds in place.
 
 The South Ridge shale has one four-panel colour and normal atlas. Fine flake and joint detail comes from the same CC0 Poly Haven Cliff Side scan used by the stone arch. The split fan uses continuous UVs across the joint. Each collection stores its collision simplification ratio. The shallow relief on the ripple steps also exists in the mesh.
 
