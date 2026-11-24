@@ -1,0 +1,113 @@
+{
+ "name": "check_freight_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-freight-review2/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 23 13:29:30 2026",
+ "started": "2026-11-23 22:30:11",
+ "checks": [
+  {
+   "check": "normal: Foreman probe uses the expected weapon and armour",
+   "passed": true,
+   "detail": {
+    "weapon": "weapon_field_rifle",
+    "armour": [
+     "field_helmet",
+     "field_armguards",
+     "field_gloves",
+     "field_leggings",
+     "field_boots",
+     "warden_plate_carrier"
+    ],
+    "gear": {
+     "storage": "field_backpack",
+     "belt": "webbing_belt",
+     "chest": "warden_plate_carrier",
+     "storageMods": [],
+     "beltMods": [
+      "belt_holster@holster",
+      "belt_med_pouch@pouch",
+      "belt_cell_pouch@pouch_2"
+     ]
+    },
+    "grip": "grip_stabilised_pistol"
+   }
+  },
+  {
+   "check": "normal: a live Foreman deployed",
+   "passed": true,
+   "detail": {
+    "displayName": "Depot Foreman",
+    "state": "Idle",
+    "alive": true,
+    "health": 1400.0,
+    "bolts": 0,
+    "position": [
+     -80.67339,
+     0.7687219,
+     -46.1941643
+    ]
+   }
+  },
+  {
+   "check": "normal: real weapon fire put down the Foreman",
+   "passed": false,
+   "detail": {
+    "elapsed": 23.771038284998212,
+    "firstDamage": null,
+    "killSeconds": null,
+    "shots": 22,
+    "downs": 1,
+    "loadout": {
+     "weapon": "weapon_field_rifle",
+     "armour": [
+      "field_helmet",
+      "field_armguards",
+      "field_gloves",
+      "field_leggings",
+      "field_boots",
+      "warden_plate_carrier"
+     ],
+     "gear": {
+      "storage": "field_backpack",
+      "belt": "webbing_belt",
+      "chest": "warden_plate_carrier",
+      "storageMods": [],
+      "beltMods": [
+       "belt_holster@holster",
+       "belt_med_pouch@pouch",
+       "belt_cell_pouch@pouch_2"
+      ]
+     },
+     "grip": "grip_stabilised_pistol"
+    },
+    "finished": {
+     "displayName": "Depot Foreman",
+     "state": "Idle",
+     "alive": true,
+     "health": 1400.0,
+     "bolts": 0,
+     "position": [
+      -81.0,
+      0.754506052,
+      -45.8
+     ]
+    }
+   }
+  },
+  {
+   "check": "normal: script completed",
+   "passed": false,
+   "detail": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 628, in main\n    actions[PHASE]()\n    ~~~~~~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 621, in <lambda>\n    'normal': lambda: (start(PHASE, fixture(PHASE, active=FOREMAN, geared=True)), foreman(geared=True)),\n                                                                                  ~~~~~~~^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 261, in foreman\n    check(target and not target['alive'], 'real weapon fire put down the Foreman', {k: v for k, v in evidence.items() if k != 'samples'})\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 27, in check\n    raise AssertionError(what)\nAssertionError: real weapon fire put down the Foreman\n"
+  },
+  {
+   "check": "normal: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/foreman-geared-review2/normal/foreman-start.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/foreman-geared-review2/normal/failure.png"
+ ],
+ "notes": [],
+ "passed": false
+}

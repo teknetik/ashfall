@@ -119,7 +119,8 @@ namespace AthenHill
     unlockedTerminals=Session.CaptureUnlockedTerminals(),
     lastTerminalId=Session.LastTerminalId,
     expedition=Session.Expedition?Session.Expedition.Capture():null,
-    lockedItems=Session.Locks.Capture()
+    lockedItems=Session.Locks.Capture(),
+    survival=Session.Survival?Session.Survival.Model.Capture():null
    };
   }
   public bool SaveNow(string reason)
@@ -168,6 +169,8 @@ namespace AthenHill
     if(Session.Expedition)Session.Expedition.Restore(data.expedition);
     // 23 Nov 2026: item locks (null in older saves = nothing locked)
     skipped.AddRange(Session.Locks.Restore(data.lockedItems,known.Contains).Select(id=>"lock on "+id));
+    // 23 Nov 2026: food and water (null in older saves = the start values)
+    if(Session.Survival)Session.Survival.Restore(data.survival);
    }
    finally{applying=false;dirty=false;}
    return skipped;
@@ -233,7 +236,7 @@ namespace AthenHill
    else if(set!=null&&set.orders!=null&&index>=set.orders.Length)progress="Free hunting in the Outer Berms";
    else progress=Enum.TryParse(data.bermsStep,out BermsStep s)&&s>BermsStep.Approach?"Outer Berms primer":"Arrived at East Gate";
    string when=DateTime.TryParse(data.savedUtc,null,System.Globalization.DateTimeStyles.RoundtripKind,out var t)?" · saved "+t.ToLocalTime().ToString("d MMM HH:mm"):"";
-   return progress+$" · {data.credits} cr"+when;
+   return FreightFieldNotes.Resume(data,progress+$" · {data.credits} cr"+when);
   }
  }
 }

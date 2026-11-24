@@ -415,7 +415,7 @@ namespace AthenHill
   public CraftingState Capture(){var state=CaptureCore();CaptureAssembly(state);return state;}
   CraftingState CaptureCore()=>new CraftingState
   {
-   known=known.OrderBy(x=>x).ToArray(),crafted=crafted.Select(x=>new CountEntry{id=x.Key,count=x.Value}).OrderBy(x=>x.id).ToArray(),crafts=Crafts,
+   pinnedRecipe=PinnedRecipeId,known=known.OrderBy(x=>x).ToArray(),crafted=crafted.Select(x=>new CountEntry{id=x.Key,count=x.Value}).OrderBy(x=>x.id).ToArray(),crafts=Crafts,
    fitted=CaptureSlots(Loadout),weapons=loadouts.Values.OrderBy(x=>x.WeaponId).Select(x=>new WeaponLoadoutState{weaponId=x.WeaponId,fitted=CaptureSlots(x),conditionVersion=x.HasCondition?1:0,durability=x.Durability,maxDurability=x.MaxDurability,repairs=x.Repairs}).ToArray()
   };
   /// Save-game restore. Unknown recipe IDs and unfit mods are skipped and returned for the load notice.
@@ -448,6 +448,8 @@ namespace AthenHill
     }
     else skipped.AddRange(Loadout.Replace(state.fitted?.Where(x=>x!=null).Select(x=>new KeyValuePair<string,string>(x.slot,x.itemId)),SlotQualities(state.fitted)));
    }
+   PinnedRecipeId=Knows(state?.pinnedRecipe)?state.pinnedRecipe:null;
+   if(!string.IsNullOrEmpty(state?.pinnedRecipe)&&PinnedRecipeId==null)skipped.Add(state.pinnedRecipe);
    RestoreAssembly(state,skipped);
    Changed?.Invoke();
    return skipped;
@@ -481,6 +483,7 @@ namespace AthenHill
  [Serializable] public class CraftingState
  {
   public string[] known;
+  public string pinnedRecipe;
   public CountEntry[] crafted;
   public int crafts;
   public SlotEntry[] fitted;

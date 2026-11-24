@@ -32,6 +32,10 @@ namespace AthenHill
   [Min(0)]public float overclockSeconds;
   [Tooltip("Extra nano regeneration while overclocked (0.5 = +50 %).")]
   [Min(0)]public float overclockRegen;
+  [Tooltip("Food meter restored (survival, 23 Nov 2026). Refused when the food meter is full and nothing else applies.")]
+  [Min(0)]public float restoreFood;
+  [Tooltip("Water meter restored (survival, 23 Nov 2026).")]
+  [Min(0)]public float restoreWater;
   [Tooltip("Short label under the hotbar slot (5 Oct 2026). Empty = the item name's first word.")]
   public string hotbarLabel;
  }
@@ -45,6 +49,8 @@ namespace AthenHill
   public ConsumableSpec[] consumables=new ConsumableSpec[0];
   [Min(0),Tooltip("Seconds between two uses of any consumable.")]
   public float consumableCooldown=1f;
+  [Tooltip("Food and water meters (23 Nov 2026): drain, thresholds and effects. Sources: Nadje's caravan market stall.")]
+  public SurvivalRules survival=new SurvivalRules();
   public TravelNode[] destinations;
   [Min(.01f)]public float transitionSeconds=1.25f;
   [TextArea(3,12)]public string notes="Meet the colonists, trade at Basic General, and establish a Lattice link. WASD or arrows move; Shift runs; right-drag turns the camera. E interacts. Esc closes a panel or pauses. R returns to East Gate.";

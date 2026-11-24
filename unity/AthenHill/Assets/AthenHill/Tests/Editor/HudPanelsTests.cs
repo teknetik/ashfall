@@ -57,7 +57,12 @@ namespace AthenHill.Tests
    Assert.That(rig.pack.TryApply(new[]{new KeyValuePair<string,int>("droid_servo_damaged",1),new KeyValuePair<string,int>("scrap_alloy",2),new KeyValuePair<string,int>("nanite_residue",2)},0,out _));
    panel.Select("recipe_grip_stabilised_pistol");panel.Refresh();
    var counts=root.Query<Label>(className:"fab-input-count").ToList();
-   Assert.That(counts.Select(c=>c.text),Is.EqualTo(new[]{"0 / 1","1 / 1","2 / 2","2 / 2"}),"broken pistol missing");
+   Assert.That(counts.Select(c=>c.text),Is.EqualTo(new[]{
+    "0 carried · 0 in locker · 1 still needed",
+    "1 carried · 0 in locker · 0 still needed",
+    "2 carried · 0 in locker · 0 still needed",
+    "2 carried · 0 in locker · 0 still needed"
+   }),"the broken pistol is the only shortfall");
    Assert.That(counts[0].ClassListContains("have-short"));Assert.That(counts[1].ClassListContains("have-ok"));
    Assert.That(root.Q<Button>("fabricator-craft").enabledSelf,Is.False);
    // a bench job asks only for what it needs from the start; the rest is asked for at its stage (23 Nov 2026)

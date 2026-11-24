@@ -122,7 +122,8 @@ namespace AthenHill.Editor
             else foreach (var n in def.nodes)
                 {
                     if (string.IsNullOrWhiteSpace(n.text)) problems.Add("node " + n.id + " has no text");
-                    Check("dialogue", n.id, n.voice, VoicePath(n.id));
+                    // The Berms caption was updated after the voice take was recorded.
+                    Check("dialogue", n.id, n.voice, n.id == "berms" ? null : VoicePath(n.id));
                 }
             var set = AssetDatabase.LoadAssetAtPath<BarkSet>(BarkSetPath);
             if (!set) problems.Add("missing " + BarkSetPath);

@@ -16,12 +16,13 @@ MonoBehaviour:
   items:
   - id: water_flask
     name: Water Flask
-    description: A dented field flask with a fresh seal and clean water.
+    description: A dented field flask with a fresh seal and clean water. Drink it from your hotbar.
     buyPrice: 4
     sellPrice: 2
     startingQuantity: 0
     tags:
     - consumable
+    - provisions
     maxStack: 0
     excludeFromTrade: 0
     rarity: 0
@@ -170,6 +171,21 @@ MonoBehaviour:
     icon: magazine-packcraft-icon
     partsPrice: 0
     weightKg: 0.2
+  - id: freight_pump_seals
+    name: Freight Pump Seals
+    description: One consignment of matched pump seals for the ration court or the Karaveen.
+    buyPrice: 0
+    sellPrice: 0
+    startingQuantity: 0
+    tags:
+    - quest
+    maxStack: 1
+    excludeFromTrade: 1
+    rarity: 1
+    sellOnly: 0
+    icon: magazine-packcraft-icon
+    partsPrice: 0
+    weightKg: 0.3
   - id: scrap_alloy
     name: Scrap Alloy
     description: Cleaned structural alloy recovered from feral machines.
@@ -2072,38 +2088,174 @@ MonoBehaviour:
     icon: alloy-plate-icon
     partsPrice: 0
     weightKg: 0
+  - id: clay_water_jug
+    name: Karaveen Water Jug
+    description: 'A stoppered clay jug from the south kilns, wrapped in wet cord to keep it cool. Two days'' drinking for a careful walker. Drink it from your hotbar.'
+    buyPrice: 7
+    sellPrice: 3
+    startingQuantity: 0
+    tags:
+    - consumable
+    - provisions
+    - provisions_only
+    maxStack: 5
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: water-jug-icon
+    partsPrice: 0
+    weightKg: 1.6
+  - id: date_well_dates
+    name: Date-Well Dates
+    description: 'A twist of cloth full of dried dates from the date wells. Sweet, light and slow to spoil. Eat them from your hotbar.'
+    buyPrice: 2
+    sellPrice: 1
+    startingQuantity: 0
+    tags:
+    - consumable
+    - provisions
+    - provisions_only
+    maxStack: 20
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: dates-icon
+    partsPrice: 0
+    weightKg: 0.2
+  - id: karaveen_flatbread
+    name: Karaveen Flatbread
+    description: 'Two rounds of caravan flatbread, baked on hot stones and folded in paper. Eat it from your hotbar.'
+    buyPrice: 4
+    sellPrice: 1
+    startingQuantity: 0
+    tags:
+    - consumable
+    - provisions
+    - provisions_only
+    maxStack: 10
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: flatbread-icon
+    partsPrice: 0
+    weightKg: 0.3
+  - id: trail_ration
+    name: Caravan Trail Ration
+    description: 'A pressed brick of grain, dried fruit and fat, wrapped in waxed cloth. What the Karaveen eat on the long loops. Eat it from your hotbar.'
+    buyPrice: 8
+    sellPrice: 3
+    startingQuantity: 0
+    tags:
+    - consumable
+    - provisions
+    - provisions_only
+    maxStack: 10
+    excludeFromTrade: 0
+    rarity: 0
+    sellOnly: 0
+    icon: trail-ration-icon
+    partsPrice: 0
+    weightKg: 0.5
   consumables:
   - itemId: medkit
     restoreHealth: 40
     restoreNano: 0
     overclockSeconds: 0
     overclockRegen: 0
+    restoreFood: 0
+    restoreWater: 0
     hotbarLabel: Medkit
   - itemId: trauma_kit
     restoreHealth: 90
     restoreNano: 0
     overclockSeconds: 0
     overclockRegen: 0
+    restoreFood: 0
+    restoreWater: 0
     hotbarLabel: Trauma
   - itemId: nano_cell
     restoreHealth: 0
     restoreNano: 100
     overclockSeconds: 15
     overclockRegen: 0.5
+    restoreFood: 0
+    restoreWater: 0
     hotbarLabel: Nano
   - itemId: nano_surge_pack
     restoreHealth: 0
     restoreNano: 100
     overclockSeconds: 40
     overclockRegen: 1
+    restoreFood: 0
+    restoreWater: 0
     hotbarLabel: Surge
   - itemId: field_bandage
     restoreHealth: 30
     restoreNano: 0
     overclockSeconds: 0
     overclockRegen: 0
+    restoreFood: 0
+    restoreWater: 0
     hotbarLabel: Bandage
+  - itemId: water_flask
+    restoreHealth: 0
+    restoreNano: 0
+    overclockSeconds: 0
+    overclockRegen: 0
+    restoreFood: 0
+    restoreWater: 35
+    hotbarLabel: Flask
+  - itemId: clay_water_jug
+    restoreHealth: 0
+    restoreNano: 0
+    overclockSeconds: 0
+    overclockRegen: 0
+    restoreFood: 0
+    restoreWater: 70
+    hotbarLabel: Jug
+  - itemId: date_well_dates
+    restoreHealth: 0
+    restoreNano: 0
+    overclockSeconds: 0
+    overclockRegen: 0
+    restoreFood: 15
+    restoreWater: 3
+    hotbarLabel: Dates
+  - itemId: karaveen_flatbread
+    restoreHealth: 0
+    restoreNano: 0
+    overclockSeconds: 0
+    overclockRegen: 0
+    restoreFood: 30
+    restoreWater: 0
+    hotbarLabel: Bread
+  - itemId: trail_ration
+    restoreHealth: 0
+    restoreNano: 0
+    overclockSeconds: 0
+    overclockRegen: 0
+    restoreFood: 55
+    restoreWater: 0
+    hotbarLabel: Ration
   consumableCooldown: 1
+  survival:
+    enabled: 1
+    foodMinutesToEmpty: 90
+    waterMinutesToEmpty: 60
+    startFood: 85
+    startWater: 85
+    runFoodScale: 1.25
+    runWaterScale: 1.6
+    outsideWaterScale: 1.5
+    foodPerSleptHour: 1.5
+    waterPerSleptHour: 2
+    lowThreshold: 25
+    lowRegenScale: 0.5
+    starvingHealthPerSecond: 0.25
+    dehydratedHealthPerSecond: 0.5
+    healthFloor: 0.15
+    dehydrationStopsSprint: 1
+    downedMinimum: 30
   destinations:
   - id: crosswind_reach
     name: Crosswind Reach

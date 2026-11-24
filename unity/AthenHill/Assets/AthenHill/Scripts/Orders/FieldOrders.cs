@@ -222,15 +222,42 @@ namespace AthenHill
   /// leader turns on the player.
   void EngageWarning()
   {
-   var o=Progress.Current;if(o==null||string.IsNullOrEmpty(o.engageLine)||engageSpoken.Contains(Progress.Index))return;
+   var o=FreightHunt??Progress.Current;
+   if(o==null||string.IsNullOrEmpty(o.engageLine))return;
+   int index=Array.IndexOf(data.orders,o);
+   if(engageSpoken.Contains(index))return;
    var binding=encounters.FirstOrDefault(x=>x!=null&&x.key==o.activateEncounter);
    var leader=binding!=null&&binding.encounter?binding.encounter.Leader:null;
    if(!leader||!leader.Health.Alive||!leader.Engaged)return;
-   engageSpoken.Add(Progress.Index);
-   session.Radio(o.engageLine,o.speaker,0,RadioTag(Progress.Index,"engage"),true);
+   engageSpoken.Add(index);
+   session.Radio(o.engageLine,o.speaker,0,RadioTag(index,"engage"),true);
   }
+  public const string ForemanId="order_depot_foreman";
+  public FieldOrder FreightHunt => Ready&&Progress.Started&&session&&session.HasFlag(FreightInvestigation.Conflict)&&
+   !Progress.Completed(ForemanId)&&Progress.Current?.id!=ForemanId
+   ?Array.Find(data.orders,order=>order?.id==ForemanId):null;
+
+  public DroidEncounter EncounterFor(FieldOrder order)
+   =>order==null?null:encounters?.FirstOrDefault(binding=>binding!=null&&binding.key==order.activateEncounter)?.encounter;
   void Evaluate()
   {
+   var hunt=FreightHunt;
+   if(hunt!=null)
+   {
+    var encounter=EncounterFor(hunt);
+    if(encounter&&!encounter.Spawned)
+    {
+     BeginOrder(hunt,false,false);
+     session.Radio("That loading rail answers to the depot Foreman. Watch for the red flare, dodge the slam, then fire while its arm resets. You can finish your kit before you go.","Warden Ossa");
+    }
+    if(Progress.CompleteParallelHunt(hunt,crafting.Model,Collected))
+    {
+     var payment=Reward(hunt);
+     session.Radio(hunt.completeLine,hunt.speaker);
+     if(!string.IsNullOrEmpty(payment))session.Notify(payment,"Field Orders");
+     Completed?.Invoke(hunt);
+    }
+   }
    var done=Progress.Advance(crafting.Model,Collected);
    foreach(var order in done)
    {
@@ -241,6 +268,7 @@ namespace AthenHill
    }
    // Lines queued while the player was busy (the radio clock stops in the fabricator) must not replay late.
    if(done.Count>0){session.RadioLine.Drop();BeginOrder(Progress.Current,false);}
+   if(Progress.Completed(ForemanId))session.SetFlag(FreightInvestigation.ForemanReviewed);
    OpenErrands(true);
    Refresh();
   }

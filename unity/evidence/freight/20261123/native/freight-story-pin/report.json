@@ -1,0 +1,385 @@
+{
+ "name": "check_freight_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-freight-investigation/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 23 13:29:30 2026",
+ "started": "2026-11-23 21:40:51",
+ "checks": [
+  {
+   "check": "pin: the fabricator now has a pinned recipe",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "pin: script completed",
+   "passed": false,
+   "detail": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 468, in main\n    actions[PHASE]()\n    ~~~~~~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 391, in pin\n    qa.wait(lambda: qa.state() == 'Loot', 6, what='test salvage cache')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 227, in wait\n    raise TimeoutError('timed out waiting for ' + what)\nTimeoutError: timed out waiting for test salvage cache\n"
+  },
+  {
+   "check": "pin: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: gate shows equipment risk, treatments, pack-down readiness and clear freight lane",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: gate forecast reports the active dust front",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: captured matched taps view (dry)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: captured matched dock view (waiting)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: page recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: the cairn asks the player to face the spar",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: sketch recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: live worker discloses the identity conflict",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: Foreman is available before the first shipment",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: Foreman and equipment orders are both active",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: Foreman probe uses the expected weapon and armour",
+   "passed": true,
+   "detail": {
+    "weapon": "weapon_scrap_pistol",
+    "armour": [],
+    "gear": {
+     "storage": "field_backpack",
+     "belt": "webbing_belt",
+     "chest": null,
+     "storageMods": [],
+     "beltMods": [
+      "belt_holster@holster",
+      "belt_med_pouch@pouch",
+      "belt_cell_pouch@pouch_2"
+     ]
+    },
+    "grip": "grip_stabilised_pistol"
+   }
+  },
+  {
+   "check": "worker: a live Foreman deployed",
+   "passed": true,
+   "detail": {
+    "displayName": "Depot Foreman",
+    "state": "Alert",
+    "alive": true,
+    "health": 1400.0,
+    "bolts": 0,
+    "position": [
+     -81.0,
+     0.754506052,
+     -45.8
+    ]
+   }
+  },
+  {
+   "check": "worker: real weapon fire put down the Foreman",
+   "passed": false,
+   "detail": {
+    "elapsed": 13.722060179003165,
+    "firstDamage": null,
+    "killSeconds": null,
+    "shots": 4,
+    "downs": 1,
+    "loadout": {
+     "weapon": "weapon_scrap_pistol",
+     "armour": [],
+     "gear": {
+      "storage": "field_backpack",
+      "belt": "webbing_belt",
+      "chest": null,
+      "storageMods": [],
+      "beltMods": [
+       "belt_holster@holster",
+       "belt_med_pouch@pouch",
+       "belt_cell_pouch@pouch_2"
+      ]
+     },
+     "grip": "grip_stabilised_pistol"
+    },
+    "finished": {
+     "displayName": "Depot Foreman",
+     "state": "Idle",
+     "alive": true,
+     "health": 1400.0,
+     "bolts": 0,
+     "position": [
+      -81.0,
+      0.754506052,
+      -45.8
+     ]
+    }
+   }
+  },
+  {
+   "check": "worker: script completed",
+   "passed": false,
+   "detail": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 468, in main\n    'normal': lambda: (start(PHASE, fixture(PHASE, active=FOREMAN, geared=True)), foreman(geared=True)),\n    ^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 461, in <lambda>\n    break\n    \n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 298, in freight_route\n    foreman(geared=False)\n    ~~~~~~~^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 244, in foreman\n    check(target and not target['alive'], 'real weapon fire put down the Foreman', {k: v for k, v in evidence.items() if k != 'samples'})\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 27, in check\n    raise AssertionError(what)\nAssertionError: real weapon fire put down the Foreman\n"
+  },
+  {
+   "check": "worker: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: captured matched taps view (dry)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: captured matched dock view (waiting)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: page recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: the cairn asks the player to face the spar",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: sketch recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: talked to Pell",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: Pell evidence recorded",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: conflict recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: seals recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: first crate gives exactly one set of pump seals",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest: script completed",
+   "passed": false,
+   "detail": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 468, in main\n    break\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 461, in <lambda>\n    qa.focus_ui(current)\n    \n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 302, in freight_route\n    check(qa.qty(SEALS) == 1, 'first crate gives exactly one set of pump seals')\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 119, in talk\n    qa.wait(lambda: qa.state() == 'Dialogue', 5, what=f'conversation at {landmark}, prompt {prompt()}')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 227, in wait\n    raise TimeoutError('timed out waiting for ' + what)\nTimeoutError: timed out waiting for conversation at freight_oren, prompt \n"
+  },
+  {
+   "check": "manifest: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: maintain recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: relay releases exactly one second set of seals",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: caravan recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: second delivery goes to the outstanding recipient and consumes the set",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: captured matched dock view (loading)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: captured matched dock view (departed)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: both freight chapters are complete in the journal",
+   "passed": true,
+   "detail": {
+    "freight": {
+     "id": "freight",
+     "title": "A Receiver Unlisted",
+     "status": "Complete",
+     "done": 7,
+     "steps": 7,
+     "current": null
+    },
+    "freight:second": {
+     "id": "freight:second",
+     "title": "The Return Pulse",
+     "status": "Complete",
+     "done": 2,
+     "steps": 2,
+     "current": null
+    }
+   }
+  },
+  {
+   "check": "maintenance: Ward Notes records the chosen method and both deliveries",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: the Lattice stamp question uses the discovered evidence",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "maintenance: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "listening: listen recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "listening: relay releases exactly one second set of seals",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "listening: water recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "listening: second delivery goes to the outstanding recipient and consumes the set",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "listening: captured matched taps view (running)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "listening: both freight chapters are complete in the journal",
+   "passed": true,
+   "detail": {
+    "freight": {
+     "id": "freight",
+     "title": "A Receiver Unlisted",
+     "status": "Complete",
+     "done": 7,
+     "steps": 7,
+     "current": null
+    },
+    "freight:second": {
+     "id": "freight:second",
+     "title": "The Return Pulse",
+     "status": "Complete",
+     "done": 2,
+     "steps": 2,
+     "current": null
+    }
+   }
+  },
+  {
+   "check": "listening: Ward Notes records the chosen method and both deliveries",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "listening: the Lattice stamp question uses the discovered evidence",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "listening: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "loading: script completed",
+   "passed": false,
+   "detail": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 468, in main\n    for direction in ('Up', 'Down'):\n            ^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 358, in loading_job\n    return\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 227, in wait\n    raise TimeoutError('timed out waiting for ' + what)\nTimeoutError: timed out waiting for loading winch in reach\n"
+  },
+  {
+   "check": "loading: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/pin/bench-pinned.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/pin/failure.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/gate-clear.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/gate-dust.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/taps-dry.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/dock-waiting.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/scavenger-notebook.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/survey-cairn.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/sketch-ward-notes.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/freight-live-worker.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/foreman-start.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/worker/failure.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/manifest/taps-dry.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/manifest/dock-waiting.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/manifest/scavenger-notebook.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/manifest/survey-cairn.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/manifest/sketch-ward-notes.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/manifest/failure.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/maintenance/dock-loading.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/maintenance/dock-departed.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/maintenance/freight-result.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/listening/taps-running.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/listening/freight-result.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-pin/loading/failure.png"
+ ],
+ "notes": [],
+ "passed": false
+}

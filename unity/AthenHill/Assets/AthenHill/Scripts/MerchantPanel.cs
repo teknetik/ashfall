@@ -40,8 +40,8 @@ namespace AthenHill
   readonly CraftingSession crafting;
   readonly VisualElement root,list,detail,art,facts,effects,filters;
   readonly ScrollView scroll;
-  readonly Label balance,count,name,rarity,description,empty,price,balanceAfter,reason,capacity;
-  readonly Button buyTab,sellTab,shelfTab,trade,sellAll;
+  readonly Label balance,count,name,rarity,description,empty,price,balanceAfter,reason,capacity,pinnedProgress;
+  readonly Button buyTab,sellTab,shelfTab,trade,sellAll,lockPart;
   readonly TextField search;
   readonly Dictionary<string,Button> rows=new Dictionary<string,Button>();
   readonly Dictionary<string,Button> chips=new Dictionary<string,Button>();
@@ -75,6 +75,9 @@ namespace AthenHill
    var detailScroll=new ScrollView(ScrollViewMode.Vertical){name="merchant-detail-scroll",horizontalScrollerVisibility=ScrollerVisibility.Hidden};detailScroll.AddToClassList("merchant-detail-scroll");detail.Add(detailScroll);UiNavigation.KeepFocusVisible(detailScroll);
    rarity=Label(detailScroll,"merchant-rarity","","merchant-rarity");name=Label(detailScroll,"merchant-name","","merchant-title");
    art=Element(detailScroll,"merchant-art","merchant-art");description=Label(detailScroll,"merchant-description","","merchant-description");
+   var pinnedRow=Element(detailScroll,"merchant-pinned-part","recipe-pin-row");
+   pinnedProgress=Label(pinnedRow,"merchant-pinned-progress","","recipe-pin-progress");
+   lockPart=Button(pinnedRow,"merchant-lock-part","Lock",()=>session.ToggleLock(selected),"merchant-secondary");
    facts=Element(detailScroll,"merchant-facts","merchant-facts");effects=Element(detailScroll,"merchant-effects","merchant-effects");
    var checkout=Element(detail,"merchant-checkout","merchant-checkout");price=Label(checkout,"merchant-price","","merchant-price");
    balanceAfter=Label(checkout,"merchant-after","","merchant-after");
@@ -158,6 +161,10 @@ namespace AthenHill
   void UpdateDetail()
   {
    var item=session.Shop.Spec(selected);detail.style.display=item==null?DisplayStyle.None:DisplayStyle.Flex;if(item==null)return;
+   string progress=shelf?"":RecipePinView.Progress(Model,item);
+   pinnedProgress.text=progress;
+   pinnedProgress.parent.style.display=progress.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+   RecipePinView.UpdateLock(lockPart,session,item.id,progress.Length>0);
    if(shelf){UpdateMagazineDetail(item);return;}
    var profile=session.ActiveShop;int cost=MerchantStock.Price(item,profile,selling),quantity=session.Shop.Quantity(item.id);
    name.text=item.name;rarity.text=$"{item.rarity.ToString().ToUpperInvariant()}  /  {MerchantStock.Category(item).ToUpperInvariant()}";
@@ -183,12 +190,14 @@ namespace AthenHill
     }
    price.text=$"{(selling?"SELL VALUE":"PURCHASE")}   {cost:N0} cr";long after=(long)session.Shop.Credits+(selling?cost:-cost);balanceAfter.text=$"Balance after trade  {after:N0} cr";
    bool valid=session.Shop.CanApply(new[]{new KeyValuePair<string,int>(item.id,selling?-1:1)},selling?cost:-cost,out var failure);
+   bool locked=selling&&session.Locks.IsLocked(item.id);
+   valid=valid&&!locked;
    trade.text=selling?$"Sell one · {cost:N0} cr":$"Buy one · {cost:N0} cr";trade.SetEnabled(valid);
-   reason.text=valid?(selling?"Items and credits transfer together.":"One item per purchase. Select equipment in your pack to fit it."):FriendlyReason(failure);
+   reason.text=locked?"This item is locked. Unlock it to sell it.":valid?(selling?"Items and credits transfer together.":"One item per purchase. Select equipment in your pack to fit it."):FriendlyReason(failure);
    reason.EnableInClassList("rejected",!valid);
    sellAll.style.display=selling&&ShopModel.BuysAsSalvage(item)?DisplayStyle.Flex:DisplayStyle.None;
    sellAll.text=$"Sell {quantity} · {(long)quantity*item.sellPrice:N0} cr";
-   bool stackOk=quantity>0&&(long)quantity*item.sellPrice<=int.MaxValue&&session.Shop.CanApply(new[]{new KeyValuePair<string,int>(item.id,-quantity)},quantity*item.sellPrice,out _);sellAll.SetEnabled(stackOk);
+   bool stackOk=!locked&&quantity>0&&(long)quantity*item.sellPrice<=int.MaxValue&&session.Shop.CanApply(new[]{new KeyValuePair<string,int>(item.id,-quantity)},quantity*item.sellPrice,out _);sellAll.SetEnabled(stackOk);
   }
   string Modifier(CharacterModifier m)=>session.Character.Data.Label(m.stat)+"  "+(m.flat!=0?$"{m.flat:+0.##;-0.##;0}":"")+(m.percent!=0?$" {m.percent*100:+0.#;-0.#;0}%":"");
   void Heading(string text)=>Label(effects,null,text,"merchant-stats-heading");

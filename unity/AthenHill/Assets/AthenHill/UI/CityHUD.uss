@@ -7,7 +7,7 @@ Label { margin: 0; padding: 0; }
 .title { font-size: 30px; color: #eee9dc; }
 .muted { color: #bcbcad; }
 .small { font-size: 16px; }
-#identity { position: absolute; top: 20px; left: 20px; width: 344px; height: 236px; padding: 20px 28px; }
+#identity { position: absolute; top: 20px; left: 20px; width: 344px; height: 257px; padding: 20px 28px; }
 .identity-heading { flex-direction: row; align-items: center; height: 65px; margin-bottom: 8px; }
 .insignia { background-image: url("Art/insignia.png"); width: 71px; height: 64px; -unity-background-scale-mode: scale-to-fit; margin-right: 26px; }
 .identity-title { font-size: 20px; margin-bottom: 3px; }
@@ -21,6 +21,7 @@ Label { margin: 0; padding: 0; }
 /* Nano recharge overclock (Field Supply, 5 Oct 2026): brighter fill with a pale top edge while the regulator runs hot. */
 .nano-bar.overclocked { background-color: #8ef0ec; border-top-color: #eafffd; }
 .vital-value { font-size: 16px; }
+
 .district-title { font-size: 20px; }
 .district-subtitle { font-size: 16px; }
 #compass { position: absolute; top: 20px; left: 50%; margin-left: -300px; width: 600px; height: 47px; padding: 7px 18px; }
@@ -463,7 +464,7 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .compact #identity .insignia { margin-right: 18px; }
 .compact #identity .vital-label { width: 69px; }
 .compact #identity .meter { width: 110px; margin-right: 8px; }
-.small-window #identity { height: 266px; }
+.small-window #identity { height: 292px; }
 .small-window .small, .small-window .vital-label, .small-window .vital-value, .small-window .district-subtitle { font-size: 20px; }
 .small-window #top-actions .utility, .small-window .credit-readout, .small-window #log, .small-window .nametag-copy { font-size: 20px; }
 .small-window .compass-label, .small-window .compass-label.minor { font-size: 20px; }
@@ -584,6 +585,10 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .servo-lifter-icon { background-image: url("Art/servo-lifter.png"); }
 .trauma-kit-icon { background-image: url("Art/trauma-kit.png"); }
 .nano-cell-icon { background-image: url("Art/nano-cell.png"); }
+.water-jug-icon { background-image: url("Art/water-jug.png"); }
+.dates-icon { background-image: url("Art/dates.png"); }
+.flatbread-icon { background-image: url("Art/flatbread.png"); }
+.trail-ration-icon { background-image: url("Art/trail-ration.png"); }
 .nano-surge-icon { background-image: url("Art/nano-surge.png"); }
 .magazine-packcraft-icon { background-image: url("Art/magazine-packcraft.png"); }
 .magazine-freight-icon { background-image: url("Art/magazine-freight.png"); }
@@ -656,9 +661,13 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .fab-title { font-size: 24px; color: #eee9dc; margin-bottom: 4px; white-space: normal; }
 .fab-description { font-size: 17px; white-space: normal; margin-bottom: 10px; }
 .fab-inputs { margin-bottom: 8px; }
-.fab-input { flex-direction: row; justify-content: space-between; border-bottom-width: 1px; border-bottom-color: #3f4a45; padding: 4px 2px; }
+.fab-input { flex-direction: row; flex-wrap: wrap; justify-content: space-between; border-bottom-width: 1px; border-bottom-color: #3f4a45; padding: 4px 2px; }
 .fab-input-name { font-size: 18px; flex-shrink: 1; white-space: normal; }
-.fab-input-count { font-size: 18px; margin-left: 12px; flex-shrink: 0; }
+.fab-input-count { font-size: 17px; white-space: normal; }
+.fab-input-copy { min-width: 0; flex-shrink: 1; }
+.fab-input-locks { flex-direction: row; flex-wrap: wrap; }
+.fab-input-locks Button, .recipe-pin { min-height: 35px; align-self: flex-start; }
+.recipe-pin-progress { white-space: normal; font-size: 16px; color: #d4dfd1; }
 .have-ok { color: #8fcf8a; }
 .have-short { color: #db7d6b; }
 .fab-actions { flex-direction: row; flex-wrap: wrap; }
@@ -769,6 +778,10 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .journal-step.current .journal-step-text { color: #eee9dc; }
 .journal-track { margin-top: 16px; align-self: flex-start; min-width: 280px; }
 .journal-empty { font-size: 18px; color: #bcbcad; }
+.freight-sketch { height: 126px; max-width: 500px; flex-shrink: 0; margin-bottom: 10px; background-color: #292a24; border-left-width: 2px; border-left-color: #998360; }
+.freight-sketch-label { position: absolute; color: #e4d2a9; font-size: 16px; }
+#journal-freight-stamp { align-self: flex-start; margin-bottom: 6px; }
+#journal-freight-answer { white-space: normal; margin-bottom: 10px; }
 .journal-notes { padding: 4px 6px; }
 .small-window .journal-mission-area, .small-window .journal-meta, .small-window .journal-heading { font-size: 18px; }
 
@@ -937,3 +950,25 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .nametag--quest .nametag-marker { background-color: #e8b54a; }
 .nametag--quest .nametag-copy { border-left-width: 3px; border-left-color: #e8b54a; }
 .checkpoint-guidance.guidance--edge { background-color: rgba(12, 20, 19, 0.85); border-width: 1px; border-color: #e8b54a; }
+
+/* Survival, 23 Nov 2026 (PlayerSurvival, CombatHud): FOOD and WATER side by side on a thin row under nano; #identity grew
+   by the row. Food amber, water blue; .low turns a bar orange and its label amber, .empty turns both red. Hidden when
+   CityCatalog.survival is off. */
+.survival-row { flex-direction: row; align-items: center; height: 19px; margin-top: 2px; }
+.survival-label { width: 52px; font-size: 13px; letter-spacing: 1px; color: #bcbcad; }
+#water-label { margin-left: 10px; }
+.survival-meter { width: 76px; height: 7px; margin-right: 0; }
+.food-bar { height: 100%; background-color: #c99a45; border-top-width: 1px; border-top-color: #e5bf6f; }
+.water-bar { height: 100%; background-color: #4f86c9; border-top-width: 1px; border-top-color: #84b2e6; }
+.food-bar.low, .water-bar.low { background-color: #d07a3c; border-top-color: #eba066; }
+.food-bar.empty, .water-bar.empty { background-color: #a8453b; border-top-color: #c65c4f; }
+.survival-label.low { color: #e5b45a; }
+.survival-label.empty { color: #e2725f; }
+.compact #identity .survival-label { width: 46px; }
+.compact #identity .survival-meter { width: 72px; }
+.small-window .survival-row { height: 24px; }
+.small-window .survival-label { font-size: 17px; width: 64px; }
+.small-window #identity .survival-meter { width: 64px; }
+.recipe-pin-row { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 3px 0; }
+.recipe-pin-row .recipe-pin-progress { flex-grow: 1; flex-shrink: 1; }
+.recipe-pin-row Button { min-height: 35px; }

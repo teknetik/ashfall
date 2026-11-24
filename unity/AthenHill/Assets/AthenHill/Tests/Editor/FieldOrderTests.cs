@@ -36,6 +36,24 @@ namespace AthenHill.Tests
    }
   }
 
+  [Test] public void EarlyForemanCompletionPreservesPendingCraftAndPaysOnce()
+  {
+   var r=new Run();
+   var data=Orders();
+   var hunt=data.orders.Single(o=>o.id==FieldOrders.ForemanId);
+   r.orders.Restore(new FieldOrderState{index=2,completed=new[]{"order_steady_hands","order_scavenger_camp"}});
+   Assert.That(r.orders.CompleteParallelHunt(hunt,r.model,_=>false),Is.False);
+   Assert.That(r.orders.CompleteParallelHunt(hunt,r.model,id=>id=="foreman_control_core"),Is.True);
+   Assert.That(r.orders.Current.id,Is.EqualTo("order_keep_charge"));
+   var saved=r.orders.Capture();
+   r.orders.Restore(saved);
+   Assert.That(r.orders.Current.id,Is.EqualTo("order_keep_charge"));
+   Assert.That(r.orders.CompleteParallelHunt(hunt,r.model,_=>true),Is.False);
+   saved.completed=saved.completed.Concat(new[]{"order_keep_charge","order_kit_helmet","order_bore_true","order_nothing_off_the_shelf"}).ToArray();
+   r.orders.Restore(saved);
+   Assert.That(r.orders.Current.id,Is.EqualTo("order_kit_arms"));
+  }
+
   [Test] public void OrderDataIsCompleteAndMatchesTheArc()
   {
    var set=Orders();Assert.That(set,Is.Not.Null);
