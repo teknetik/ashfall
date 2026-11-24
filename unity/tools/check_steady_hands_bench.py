@@ -636,9 +636,11 @@ def open_by_hand():
         lay = qa.ui(); cap('00-fabricator', layout=True)
         for name in ('fab-recipe-recipe_grip_stabilised_pistol', 'fabricator-build'):
             e = qa.el(lay, name) or {}
-            ok(bool(e.get('visible')), 'the Fabricator shows ' + name, e)
-            if not e.get('visible'):
-                return
+            ready = bool(e.get('visible') and e.get('enabled'))
+            ok(ready, 'the Fabricator enables ' + name, e)
+            if not ready:
+                reason = (qa.el(lay, 'fab-reason') or {}).get('text')
+                raise RuntimeError(f'Cannot use {name}: {reason or "control unavailable"}')
             x, y, w, h = e['bounds']; qa.click_at(x + w / 2, y + h / 2); time.sleep(1.0); lay = qa.ui()
     note('opened the bench through ' + ('Build by hand' if qa.state() == 'Assembly' else 'nothing (state %s)' % qa.state()), {'notice': (S.snap().get('session') or {}).get('notice')})
 
