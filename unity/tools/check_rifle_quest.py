@@ -174,8 +174,16 @@ def equip(item, slot, tab):
     return {'tab': tab, 'result': result, 'before': before, 'left': qa.qty(item), 'slot': slot, 'equipped': installed}
 
 
-LONG_ARM = 6   # 3 Oct 2026: Long Arm's order index after the four Warden Kit orders (was 1); 23 Nov 2026: 6, armour
-               # crafting phase 2 put order_nothing_off_the_shelf second in WardFieldOrders
+# This fixture represents a returning player who reached the rifle on the current order chain.
+def main_order_ids():
+    import re
+    catalog = ROOT / 'unity/AthenHill/Assets/AthenHill/Data/Crafting/WardFieldOrders.asset'
+    main = catalog.read_text().split('  errands:', 1)[0]
+    return re.findall(r'^  - id: (order_\w+)$', main, re.MULTILINE)
+
+
+ORDER_IDS = main_order_ids()
+LONG_ARM = ORDER_IDS.index('order_long_arm')
 
 
 def fixture_save(folder):
@@ -192,7 +200,8 @@ def fixture_save(folder):
                       'weapons': [{'weaponId': 'weapon_scrap_pistol', 'fitted': [{'slot': 'grip', 'itemId': 'grip_stabilised_pistol'}]}]},
          'loot': {'rng': 'bc1721a626f0570d', 'rolls': 8, 'misses': [], 'collected': ['scrap_alloy', 'copper_filament', 'nanite_residue', 'droid_servo_damaged', 'rifle_receiver']},
          'bermsStep': 'Complete', 'hasPistol': True,
-         'orders': {'index': 6, 'id': 'order_long_arm', 'completed': ['order_steady_hands', 'order_nothing_off_the_shelf', 'order_kit_helmet', 'order_kit_arms', 'order_kit_hands', 'order_kit_legs'], 'testFired': ['order_steady_hands'], 'reported': ['order_steady_hands', 'order_kit_helmet']},   # 3 Oct 2026: Long Arm follows the four Warden Kit orders
+         'orders': {'index': LONG_ARM, 'id': 'order_long_arm', 'completed': ORDER_IDS[:LONG_ARM],
+                    'testFired': ['order_steady_hands'], 'reported': ['order_steady_hands', 'order_kit_helmet']},
          'city': {'visitedHill': True, 'boughtFlask': False, 'soldScrap': False, 'linked': False, 'spoken': [], 'selectedDestination': '', 'flags': ['brann_met']},
          'character': {'version': 1, 'level': 1, 'experience': 0, 'attributePoints': 4, 'skillPoints': 12,
                        'attributes': [{'id': a, 'count': 10} for a in ['agility', 'endurance', 'intellect', 'perception', 'resolve', 'strength']],
@@ -315,13 +324,17 @@ def phase_b():
         # equip the rifle (primary) and draw it at the range
         r['equipRifle'] = equip('field_rifle', 'primary', 'character-tab-primary')
         ok(r['equipRifle']['equipped'] == 'field_rifle' and (r['equipRifle']['left'] or 0) == r['equipRifle']['before'] - 1, 'B: the rifle is equipped in the primary slot by drag', r['equipRifle'])
-        qa.goto('rifle_stand'); qa.view('follow'); time.sleep(.5); qa.yaw(270)
+        # A completed-primer save can wake nearby encounters. Use the cleared range's gate-side recess
+        # for handling and sight placement, leaving the caravan phase as the live-combat check.
+        qa.goto('checkpoint_range_reset'); qa.view('follow'); time.sleep(.5); qa.yaw(270)
+        downs_at_range = qa.snap()['combat']['downs']
         qa.tap('1', settle=.8); s = qa.snap(); w = weapon()
         ok(s['combat']['Armed'] and w == 'weapon_field_rifle' and s['combat'].get('rifleShown') and not s['combat'].get('pistolShown'), 'B: 1 draws the field rifle (rifle model shown, pistol hidden)', {'armed': s['combat']['Armed'], 'weapon': w, 'rifleShown': s['combat'].get('rifleShown'), 'notice': s['session']['notice']})
         ok('rifle' in (s['session']['notice'] or '').lower(), 'B: draw notice names the rifle', s['session']['notice'])
         lay = qa.ui(); slot8 = qa.el(lay, 'slot1'); ok(slot8 and slot8.get('enabled', True) and not any('empty-slot' == c for c in slot8['classes']), 'B: hotbar slot 1 shows the rifle', slot8 and {'classes': slot8['classes'], 'tooltip': slot8.get('tooltip')})
         time.sleep(1.0)
-        for cam, name in [('cam_rifle_carry', 'b-rifle-carry-quarter'), ('cam_rifle_side', 'b-rifle-carry-side')]: qa.view(cam); time.sleep(.6); cap(name)
+        for angle, name in [(132, 'b-rifle-carry-quarter'), (172, 'b-rifle-carry-side')]:
+            qa.yaw(angle); time.sleep(.6); cap(name)
         qa.view('follow'); qa.cmd('cameraBoom', boom=2.4); qa.yaw(110); qa.pitch(6); time.sleep(.8); cap('b-rifle-carry-follow')
         # held fire: a burst
         shots0 = qa.snap()['combat']['ShotsFired']; qa.focus(); qa.yaw(270); qa.pitch(0); time.sleep(.3)
@@ -329,7 +342,10 @@ def phase_b():
         shots = qa.snap()['combat']['ShotsFired'] - shots0
         ok(shots >= 3, 'B: holding F fires a burst from the rifle', {'shots': shots})
         # aim: raised two-hand hold
-        qa.yaw(90); time.sleep(.4); qa.button(3, True); time.sleep(.9); cap('b-rifle-aim-follow'); qa.view('cam_rifle_aim'); time.sleep(.5); cap('b-rifle-aim-cam'); qa.view('cam_rifle_side'); time.sleep(.4); cap('b-rifle-aim-side'); qa.button(3, False); qa.view('follow'); time.sleep(.5)
+        qa.yaw(90); time.sleep(.4); qa.button(3, True); time.sleep(.9); cap('b-rifle-aim-follow')
+        for angle, name in [(126, 'b-rifle-aim-cam'), (168, 'b-rifle-aim-side')]:
+            qa.yaw(angle); time.sleep(.5); cap(name)
+        qa.button(3, False); qa.view('follow'); time.sleep(.5)
         # switch: 2 holsters the rifle and draws the pistol; 1 switches back
         qa.tap('2', settle=.7); s = qa.snap(); w = weapon(); ok(s['combat']['Armed'] and w == 'weapon_scrap_pistol', 'B: 2 switches to the pistol while armed', {'armed': s['combat']['Armed'], 'weapon': w})
         qa.tap('1', settle=.7); s = qa.snap(); w = weapon(); ok(s['combat']['Armed'] and w == 'weapon_field_rifle', 'B: 1 switches back to the rifle', {'weapon': w})
@@ -346,10 +362,13 @@ def phase_b():
         else:
             print('  (no combat.rifleHands read-out in this build: rifle hand placement not checked)')
         qa.button(3, True); time.sleep(1.0); s = qa.snap(); cap('b-rifle-first-person-aim')
-        ok(s['combat'].get('rifleViewModelVisible', False), 'B: the rifle view model stays up while aiming in first person', s['combat'].get('rifleViewModelVisible'))
+        ok(s['combat']['downs'] == downs_at_range, 'B: the rifle range handling was uninterrupted by a downing', {'downs': s['combat']['downs'], 'position': s['player']['position']})
+        ok(s['combat'].get('rifleViewModelVisible', False) and s['combat'].get('Aiming'), 'B: the rifle view model stays up while aiming in first person', s['combat'].get('rifleViewModelVisible'))
         rh = s['combat'].get('rifleHands') or {}
         if rh.get('available'): ok(0 <= rh.get('rightErrCm', -1) <= 2.0 and 0 <= rh.get('leftErrCm', -1) <= 2.0, 'B: first-person rifle hands within 2 cm of their grip points (aiming)', rh)
         qa.button(3, False); time.sleep(.4)
+        if s['combat']['downs'] != downs_at_range:
+            raise RuntimeError("The handling fixture lost its rifle at the range. Caravan results would use the wrong loadout.")
         qa.cmd('cameraBoom', boom=2.4); qa.tap('1', settle=.5)
         # plate carrier: the caravan scavengers and the strongbox
         qa.goto('caravan_approach'); qa.view('follow'); time.sleep(.6); qa.face(-205, 74); time.sleep(.4)
@@ -367,17 +386,17 @@ def phase_b():
         r['strongboxPrompt'] = inter()['prompt']
         ok((inter()['prompt'] or '').startswith('E · '), 'B: the caravan strongbox offers its search prompt', inter()['prompt'])
         q0 = qa.snap()['session']['quantities']; qa.tap('e', settle=.3); cap('b-strongbox-search')
-        # 23 Nov 2026 loot window: the search ends in the window; real T takes everything, Esc leaves any rest
+        # 23 Nov 2026 loot window: the search ends in the window; real R takes everything, Esc leaves any rest
         t0 = time.monotonic()
         while time.monotonic() - t0 < 8 and qa.state() != 'Loot': time.sleep(.1)
         r['strongboxWindow'] = qa.state() == 'Loot'
         if r['strongboxWindow']:
-            cap('b-strongbox-loot-window'); qa.tap('t', settle=.4)
+            cap('b-strongbox-loot-window'); qa.tap('r', settle=.4)
             if qa.state() == 'Loot': qa.tap('Escape', settle=.4)
         qa.wait(lambda: (qa.qty('warden_plate_carrier') or 0) >= 1, 8, what='plate carrier from the strongbox')
         ok((qa.qty('warden_plate_carrier') or 0) >= 1, 'B: the Warden plate carrier comes out of the strongbox', {'got': {k: v - q0.get(k, 0) for k, v in qa.snap()['session']['quantities'].items() if v != q0.get(k, 0)}})
         qa.wait(lambda: qa.craft().get('fieldOrder') == LONG_ARM + 2, 6, what='Plate Carrier order completion')   # the order evaluates on the next frame after the pickup
-        c = qa.craft(); ok(c.get('fieldOrder') == LONG_ARM + 2, 'B: Plate Carrier complete, the Depot Foreman order is next', {k: c.get(k) for k in ('fieldOrder', 'orderStage')})
+        c = qa.craft(); ok(c.get('fieldOrder') == LONG_ARM + 2, 'B: Plate Carrier complete, the Mark II order is next', {k: c.get(k) for k in ('fieldOrder', 'orderStage')})
         r['equipVest'] = equip('warden_plate_carrier', 'armour_chest', 'character-tab-armour')
         ok(r['equipVest']['equipped'] == 'warden_plate_carrier' and (r['equipVest']['left'] or 0) == r['equipVest']['before'] - 1, 'B: the plate carrier is equipped in the chest slot by drag', r['equipVest'])
         qa.goto('rifle_stand'); qa.view('follow'); time.sleep(.6)

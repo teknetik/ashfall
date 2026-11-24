@@ -16,6 +16,10 @@ namespace AthenHill
   public Camera worldCamera;
   [Min(1)]public float deathSeconds=14,tagRange=18;
   Expedition expedition;
+  Transform departureGate;
+  Label departureText;
+  VisualElement departureCard;
+  float nextDepartureRefresh;
   VisualElement root,hud,status,heatRow,heatFill,doseRow,doseFill,card,work,workFill,death,reticle,reticleFill;
   Label zoneLine,loadLine,treatLine,cardTitle,cardState,cardRead,workLabel,deathBody,reticleText;
   readonly Dictionary<BurnHazard,Label> tags=new Dictionary<BurnHazard,Label>();
@@ -48,6 +52,12 @@ namespace AthenHill
    if(hud==null||!session){enabled=false;return;}
    expedition=session.Expedition;
    if(!player&&session.player)player=session.player.GetComponent<PlayerCombat>();
+   var tutorial=session.GetComponent<FieldOrders>()?.tutorial;
+   departureGate=tutorial?tutorial.gateMarker:null;
+   departureCard=Box("panel burn-status",hud);
+   Text("burn-zone",departureCard,"WEST GATE · EXPEDITION");
+   departureText=Text("burn-card-read",departureCard);
+   Show(departureCard,false);
    status=Box("panel burn-status",hud);
    zoneLine=Text("burn-zone",status);loadLine=Text("burn-line",status);treatLine=Text("burn-line",status);
    heatRow=Box("burn-gauge",status);Text("burn-gauge-name",heatRow,"HEAT");heatFill=Box("burn-fill heat",Box("burn-track",heatRow));
@@ -64,6 +74,14 @@ namespace AthenHill
    bool play=session.State==CityState.Play;
    bool outside=play&&expedition&&player.InBerms&&expedition.Outside;
    Show(status,outside);
+   bool atGate=play&&expedition&&!player.InBerms&&departureGate&&
+    (player.transform.position-departureGate.position).sqrMagnitude<12f*12f;
+   Show(departureCard,atGate);
+   if(atGate&&Time.unscaledTime>=nextDepartureRefresh)
+   {
+    nextDepartureRefresh=Time.unscaledTime+1;
+    departureText.text=DepartureBrief();
+   }
    if(outside&&Time.unscaledTime>=nextText)
    {
     nextText=Time.unscaledTime+.15f;
@@ -102,6 +120,44 @@ namespace AthenHill
    bool dead=play&&expedition&&expedition.LastDeath!=null&&Time.unscaledTime-expedition.LastDeathAt<deathSeconds;
    if(dead&&!DeathShown)deathBody.text=Describe(expedition.LastDeath);
    Show(death,dead);
+  }
+  string DepartureBrief()
+  {
+   var pack=session.Shop;
+   if(pack==null)return "";
+   var character=session.Character;
+   var model=session.GetComponent<CraftingSession>()?.Model;
+   bool primerDone=((IQuestState)session).PrimerComplete;
+   int loose=pack.Carried.Sum(pair=>pair.Value-ExpeditionLoss.KeepFromPack(pack.Spec(pair.Key),pair.Value,session.soldScrap,primerDone));
+   string Name(string id)=>pack.Spec(id)?.name??id;
+   var worn=new List<string>();
+   if(character!=null)
+   {
+    foreach(var pair in character.EquippedItems)
+    {
+     var weapon=model?.FindWeapon(pair.Value);
+     if(!ExpeditionLoss.KeepEquipped(pair.Key,pair.Value,weapon!=null&&model.OnBench(weapon.id)))
+      worn.Add(Name(pair.Value));
+    }
+    foreach(var mod in character.InstalledModifications)
+     if(!mod.slot.StartsWith("implant",System.StringComparison.Ordinal)&&!ExpeditionLoss.KeepModule(mod.slot,mod.itemId))
+      worn.Add(Name(mod.itemId));
+   }
+   var carry=CarryMounts.Evaluate(character,session.Quickbar.Item,slot=>slot=="storage");
+   var ready=new List<string>();
+   for(int slot=1;slot<=HotbarModel.Slots;slot++)
+   {
+    string weaponSlot=HotbarModel.WeaponSlot(slot);
+    string item=weaponSlot==null?session.Quickbar.Item(slot):character?.Equipped(weaponSlot);
+    bool available=weaponSlot==null?carry.HotbarReady(slot)&&pack.Quantity(item??"")>0:
+     carry.WeaponReady(weaponSlot)&&model?.OnBench(model.FindWeapon(item)?.id)!=true;
+    if(item!=null&&available)ready.Add(HotbarModel.Key(slot)+" "+Name(item));
+   }
+   string wornSummary=worn.Count==0?"none":string.Join(", ",worn.Take(3))+(worn.Count>3?$" (+{worn.Count-3})":"");
+   string brief=$"At risk · {loose} loose in pack\nWorn gear · {wornSummary}\nField treatments · {expedition.rules.treatments} on gate departure"+
+    "\nReady with pack down · "+(ready.Count==0?"none":string.Join(", ",ready));
+   string forecast=FreightInvestigation.LaneForecast(session);
+   return string.IsNullOrEmpty(forecast)?brief:brief+"\n"+forecast;
   }
   void UpdateTags(bool play)
   {

@@ -17,39 +17,97 @@ MonoBehaviour:
   role: water carrier
   entries:
   - node: water_give
-    requires: 'errand:errand_water_run:Pickup'
+    requires: errand:errand_water_run:Pickup
   - node: water_wait
-    requires: 'errand:errand_water_run:Deliver'
+    requires: errand:errand_water_run:Deliver
   nodes:
   - id: greeting
-    title: 'Ration taps'
-    text: 'Forty years carrying water. The Wardens fill the cans, I carry them. The aquifer''s the only reason any of us are here, so mind you don''t waste it.'
+    title: Ration taps
+    text: Forty years carrying water. The Wardens fill the cans, I carry them. The aquifer's the only reason any of us are here, so mind you don't waste it.
     voice: {fileID: 8300000, guid: a6b27fd123b14849b504e107b2503117, type: 3}
     choices:
+    - id: freight_remaining
+      label: Can the ration court hold out?
+      next: freight_remaining
+      action: 
+      requires: flag:freight:first_caravan, !flag:freight:second_delivery
+      setFlag: 
+    - id: freight_water
+      label: What would pump seals do here?
+      next: freight_water
+      action: 
+      requires: flag:freight:seals, !flag:freight:oren
+      setFlag: freight:oren
     - id: close
-      label: 'Take care.'
+      label: Take care.
       next: 
       action: close
       requires: 
       setFlag: 
   - id: water_give
-    title: 'Water for the Dock'
-    text: 'My back''s not what it was. Pell at the Node 07 dock needs two cans and I''ve three more rounds before dark. Would you take them?'
+    title: Water for the Dock
+    text: My back's not what it was. Pell at the Node 07 dock needs two cans and I've three more rounds before dark. Would you take them?
     voice: {fileID: 8300000, guid: 486e8bbefd6f48b5a77376f107d60042, type: 3}
     choices:
+    - id: freight_remaining
+      label: Can the ration court hold out?
+      next: freight_remaining
+      action: 
+      requires: flag:freight:first_caravan, !flag:freight:second_delivery
+      setFlag: 
+    - id: freight_water
+      label: What would pump seals do here?
+      next: freight_water
+      action: 
+      requires: flag:freight:seals, !flag:freight:oren
+      setFlag: freight:oren
     - id: ok
-      label: 'I''ll carry them.'
+      label: I'll carry them.
       next: 
       action: close
       requires: 
       setFlag: 
   - id: water_wait
-    title: 'Water for the Dock'
-    text: 'The dock''s east of the big ring, past the Lattice. Pell''s at the tally desk.'
+    title: Water for the Dock
+    text: The dock's east of the big ring, past the Lattice. Pell's at the tally desk.
     voice: {fileID: 8300000, guid: dd56a72e83604106b478d1df25d51a9a, type: 3}
     choices:
+    - id: freight_remaining
+      label: Can the ration court hold out?
+      next: freight_remaining
+      action: 
+      requires: flag:freight:first_caravan, !flag:freight:second_delivery
+      setFlag: 
+    - id: freight_water
+      label: What would pump seals do here?
+      next: freight_water
+      action: 
+      requires: flag:freight:seals, !flag:freight:oren
+      setFlag: freight:oren
     - id: close
-      label: 'Take care.'
+      label: Take care.
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  - id: freight_water
+    title: water carrier
+    text: Header tank's full, but the manifold won't hold pressure. One set of seals would put four taps back in service. I can keep carrying cans until you choose.
+    voice: {fileID: 0}
+    choices:
+    - id: close
+      label: Take care.
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  - id: freight_remaining
+    title: water carrier
+    text: I'll keep the cans moving for now. Save the next seals for us. One set and these taps run.
+    voice: {fileID: 0}
+    choices:
+    - id: close
+      label: Take care.
       next: 
       action: close
       requires: 
@@ -63,3 +121,5 @@ MonoBehaviour:
     stockTags: []
     excludeTags: []
     magazines: 0
+  firstVisitGift: 
+  firstVisitGiftCount: 1

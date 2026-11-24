@@ -20,7 +20,7 @@ namespace AthenHill
   readonly CraftingSession crafting;
   readonly VisualElement list,inputs,slots,stats;
   readonly Label title,description,reason,pistolTitle;
-  readonly Button craft,fit,remove,cancel,overhaul,build;
+  readonly Button craft,fit,remove,cancel,overhaul,build,pin;
   readonly VisualElement progress,progressFill;
   readonly Label progressLabel;
   string progressText;float progressShown=-1;
@@ -47,6 +47,9 @@ namespace AthenHill
    list=root.Q("fab-recipe-list");inputs=root.Q("fabricator-ingredients");slots=root.Q("fab-slots");stats=root.Q("fab-stats");
    title=root.Q<Label>("fabricator-recipe");description=root.Q<Label>("fab-description");reason=root.Q<Label>("fab-reason");pistolTitle=root.Q<Label>("fabricator-stat");
    craft=root.Q<Button>("fabricator-craft");fit=root.Q<Button>("fabricator-fit");remove=root.Q<Button>("fabricator-remove");
+   pin=new Button(TogglePin){name="fab-pin",text="Pin recipe"};
+   title.parent.Insert(title.parent.IndexOf(title)+1,pin);
+   pin.AddToClassList("recipe-pin");
    craft.clicked+=Craft;fit.clicked+=Fit;remove.clicked+=Remove;
    // 20 Nov 2026 (Phase 3): the placeholder weapon overhaul sits beside the other bench actions (no UXML change).
    overhaul=new Button(Overhaul){name="fabricator-overhaul",text="Overhaul weapon"};overhaul.AddToClassList(remove.GetClasses().FirstOrDefault(c=>c!="unity-button")??"unity-button");
@@ -116,7 +119,7 @@ namespace AthenHill
    Build();if(Model==null)return;
    var orders=session.GetComponent<FieldOrders>();
    var target=orders&&orders.Ready?orders.Progress.RecipeFor(Model,orders.Progress.Current):null;
-   string pick=target!=null&&Model.Knows(target.id)?target.id:Selected!=null&&recipeButtons.ContainsKey(Selected)?Selected:order.FirstOrDefault(Model.Knows)??order.FirstOrDefault();
+   string pick=Model.PinnedRecipeId is string pinnedId&&recipeButtons.ContainsKey(pinnedId)?pinnedId:target!=null&&Model.Knows(target.id)?target.id:Selected!=null&&recipeButtons.ContainsKey(Selected)?Selected:order.FirstOrDefault(Model.Knows)??order.FirstOrDefault();
    if(pick!=null){Selected=null;Select(pick);}
    // Ready to act on the current order's part: Enter fabricates (then fits) straight away, as before v2.
    // Otherwise focus the schematic list (↑/↓ browse).
@@ -217,6 +220,13 @@ namespace AthenHill
    FocusAfterAction=target;
    if(target!=null)craft.schedule.Execute(target.Focus);
   }
+  void TogglePin()
+  {
+   if(Recipe==null)return;
+   bool pinned=Model.PinnedRecipeId==Recipe.id;
+   if(Model.SetPinnedRecipe(pinned?null:Recipe.id))Refresh();
+  }
+
   public void Refresh()
   {
    var model=Model;
@@ -239,7 +249,7 @@ namespace AthenHill
     pair.Value.focusable=selected;
     bool working=busy&&job.recipeId==r.id;
     pair.Value.EnableInClassList("working",working);
-    pair.Value.Q<Label>(className:"fab-recipe-state").text=working?"Working":onBench?"On the bench":!known?"Locked":isFitted?"Fitted":ready?(model.NeedsHandMade(r.id)?"By hand":"Ready"):carried>0?$"×{carried}":"";
+    pair.Value.Q<Label>(className:"fab-recipe-state").text=model.PinnedRecipeId==r.id?"Pinned":working?"Working":onBench?"On the bench":!known?"Locked":isFitted?"Fitted":ready?(model.NeedsHandMade(r.id)?"By hand":"Ready"):carried>0?$"×{carried}":"";
     float seconds=model.CraftSeconds(r.id);
     pair.Value.tooltip=!known?CraftingText.Reason("recipe_locked",model,r):r.name+(seconds>0?$" · {CraftingText.Duration(seconds)} at the bench":"");
    }
@@ -259,11 +269,18 @@ namespace AthenHill
     overhaul.tooltip=loadout.HasCondition?$"Restores the {loadout.WeaponName}'s condition and best condition. Costs {CraftingText.OverhaulCost(model)}.":"";
    }
    var recipe=Recipe;var selectedMod=Mod;
+   var focused=inputs.focusController?.focusedElement as VisualElement;
+   string focusedLock=focused!=null&&inputs.Contains(focused)?focused.name:null;
    inputs.Clear();
+   pin.focusable=recipe!=null&&model.Knows(recipe.id);
+   pin.style.display=pin.focusable?DisplayStyle.Flex:DisplayStyle.None;
    if(recipe==null){title.text="Choose a schematic.";description.text="";reason.text="";craft.SetEnabled(false);fit.SetEnabled(false);remove.SetEnabled(false);ShowBuild(false,false);FillStats(model,null);return;}
    float craftSeconds=model.CraftSeconds(recipe.id);
    var output=model.Item(recipe.outputItemId);
    bool knownRecipe=model.Knows(recipe.id);
+   bool pinned=model.PinnedRecipeId==recipe.id;
+   pin.text=pinned?"Unpin recipe":model.PinnedRecipeId!=null?"Pin instead":"Pin recipe";
+   pin.tooltip=pinned?"Clear this recipe's parts from loot and shops.":"Show this recipe's parts in loot and shops.";
    title.text=recipe.name+(recipe.outputQuantity>1?$" ×{recipe.outputQuantity}":"");
    description.text=(output!=null?output.description:"")+(selectedMod!=null?"\n"+ModSummary(model,selectedMod):"");
    var conditions=new List<string>();
@@ -278,16 +295,30 @@ namespace AthenHill
    if(craftSeconds>0)conditions.Add($"Bench time: {CraftingText.Duration(craftSeconds)}");
    if(!string.IsNullOrEmpty(recipe.skill)&&(recipe.craftXp>0||recipe.skillUse>0))conditions.Add($"Exercises {session.Character?.Data.Label(recipe.skill)??recipe.skill}"+(recipe.craftXp>0?$" · +{recipe.craftXp} XP":""));
    if(conditions.Count>0)description.text+="\n"+string.Join("\n",conditions);
-   foreach(var input in recipe.inputs??Array.Empty<CraftIngredient>())
+   var parts=model.PartsFor(recipe);
+   for(int i=0;i<parts.Count;i++)
    {
-    if(input==null)continue;
-    int have=model.Available(input);bool ok=have>=input.quantity;
-    var row=new VisualElement{pickingMode=PickingMode.Ignore};row.AddToClassList("fab-input");row.EnableInClassList("short",!ok);
-    var name=new Label(CraftingText.InputName(model,input)){pickingMode=PickingMode.Ignore};name.AddToClassList("fab-input-name");
-    int stored=model.FromReserve(input);
-    var count=new Label(stored>0?$"{have} / {input.quantity}  ({stored} in your locker)":$"{have} / {input.quantity}"){pickingMode=PickingMode.Ignore};count.AddToClassList("fab-input-count");count.AddToClassList(ok?"have-ok":"have-short");
-    row.Add(name);row.Add(count);inputs.Add(row);
+    var part=parts[i];
+    var row=new VisualElement();row.AddToClassList("fab-input");row.EnableInClassList("short",part.Needed>0);
+    var copy=new VisualElement();copy.AddToClassList("fab-input-copy");row.Add(copy);
+    var name=new Label($"{CraftingText.InputName(model,part.Input)} ×{part.Input.quantity}"){pickingMode=PickingMode.Ignore};
+    name.AddToClassList("fab-input-name");copy.Add(name);
+    var count=new Label(part.Counts){pickingMode=PickingMode.Ignore};count.AddToClassList("fab-input-count");count.AddToClassList(part.Needed>0?"have-short":"have-ok");copy.Add(count);
+    if(pinned)
+    {
+     var controls=new VisualElement();controls.AddToClassList("fab-input-locks");row.Add(controls);
+     foreach(var item in model.MatchingItems(part.Input).Where(item=>part.Input.kind=="item"||pack.Quantity(item.id)>0||session.Locks.IsLocked(item.id)))
+     {
+      string label=part.Input.kind=="item"?"":" "+item.name;
+      var button=new Button(()=>session.ToggleLock(item.id)){name=$"fab-lock-{i}-{item.id}"};
+      RecipePinView.UpdateLock(button,session,item.id,true,label);
+      controls.Add(button);
+     }
+    }
+    inputs.Add(row);
    }
+   if(parts.Count==0&&model.OnBenchRecipe(recipe.id))inputs.Add(new Label("All parts are on the bench."));
+   if(focusedLock!=null)inputs.schedule.Execute(()=>inputs.Q<Button>(focusedLock)?.Focus());
    // 20 Nov 2026 (Steady Hands bench); 21 Nov (Carl: "no auto assemble for anything ever"): a hands-on schematic is built by
    // hand at the bench every time. Its timer button is not shown; Build by hand (or Back to the bench) is the only way.
    bool hands=model.HasAssembly(recipe.id)&&(crafting==null||crafting.BenchPresent(recipe.id)||model.OnBenchRecipe(recipe.id));

@@ -8150,7 +8150,11 @@ MonoBehaviour:
             penalty: 0.02
             after: 1
             recovery: s5.damp.r
-            effects: []
+            effects:
+            - grip.core>fixtures.workmat/seat_grip
+            - servo.screw_case_a>fixtures.dish/slot_02
+            - servo.screw_case_b>fixtures.dish/slot_03
+            - materials.sheet_a_plate>place.mat.plate_l
             blocks: 1
           audio: asm.damper.tick
           loop: 
@@ -8196,7 +8200,10 @@ MonoBehaviour:
           line: 
           weight: 0.5
           after: []
-          effects: []
+          effects:
+          - materials.sheet_a_plate>grip.core/seat_plate_l
+          - servo.screw_case_a>grip.core/seat_plate_screw_lc
+          - servo.screw_case_b>grip.core/seat_plate_screw_ld
           faults: []
           audio: 
           loop: asm.wire.slide
@@ -9250,4 +9257,4 @@ MonoBehaviour:
       caption: I'll clear the vise and put the cell back.
     - step: s7.shake
       caption: Gave it a shake. Nothing rattles.
-  sourceHash: ef1a524a891525bb665dfd6a701e8fbfd6ef8e39
+  sourceHash: 54419cefc24f2b70863e70ac830879fc395e2a75

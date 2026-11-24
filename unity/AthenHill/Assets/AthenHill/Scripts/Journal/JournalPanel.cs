@@ -9,7 +9,9 @@ namespace AthenHill
  public sealed class JournalPanel
  {
   readonly VisualElement panel,missionsPage,notesPage,list,steps;
-  readonly Button tabMissions,tabNotes,track;
+  readonly Button tabMissions,tabNotes,track,stampQuestion;
+  readonly Label stampAnswer;
+  readonly FreightSketch sketch;
   readonly Label title,meta,status,summary,now,nowHeading,reward,rewardHeading,notesText,empty;
   readonly GameSession session;
   readonly QuestJournal journal;
@@ -40,7 +42,11 @@ namespace AthenHill
    reward=Text(detail,"journal-reward","journal-reward");
    track=new Button(Track){name="journal-track",text="Track this mission · T"};track.AddToClassList("journal-track");detail.Add(track);
    empty=Text(detail,"journal-empty","journal-empty");empty.text="No missions yet. Linn is waiting on the hill.";
-   notesPage=new VisualElement{name="journal-notes"};notesPage.AddToClassList("journal-notes");panel.Add(notesPage);
+   notesPage=new ScrollView(ScrollViewMode.Vertical){name="journal-notes"};notesPage.AddToClassList("journal-notes");panel.Add(notesPage);
+   sketch=new FreightSketch();notesPage.Add(sketch);
+   stampQuestion=new Button(()=>{stampAnswer.text=FreightFieldNotes.StampAnswer(session.Flags);stampAnswer.style.display=DisplayStyle.Flex;}){name="journal-freight-stamp",text="Lattice · Where have I seen this stamp?"};
+   notesPage.Add(stampQuestion);
+   stampAnswer=Text(notesPage,"journal-freight-answer","body-copy");
    notesText=Text(notesPage,"journal-notes-text","body-copy");
    panel.RegisterCallback<KeyDownEvent>(e=>{if(e.keyCode==KeyCode.T&&!notes){Track();e.StopPropagation();}},TrickleDown.TrickleDown);
    panel.RegisterCallback<NavigationMoveEvent>(Navigate,TrickleDown.TrickleDown);
@@ -101,7 +107,18 @@ namespace AthenHill
    if(panel==null||journal==null)return;
    tabMissions.EnableInClassList("active-tab",!notes);tabNotes.EnableInClassList("active-tab",notes);
    missionsPage.style.display=notes?DisplayStyle.None:DisplayStyle.Flex;notesPage.style.display=notes?DisplayStyle.Flex:DisplayStyle.None;
-   notesText.text=session?.catalog!=null&&!string.IsNullOrWhiteSpace(session.catalog.notes)?session.catalog.notes:"No Ward notes recorded yet.";
+   if(notes)
+   {
+    string wardNotes=session?.catalog!=null&&!string.IsNullOrWhiteSpace(session.catalog.notes)?session.catalog.notes:"No Ward notes recorded yet.";
+    string evidence=FreightFieldNotes.Entries(session?.Flags);
+    notesText.text=string.IsNullOrEmpty(evidence)?wardNotes:evidence+"\n\n"+wardNotes;
+    sketch.style.display=session&&session.HasFlag(FreightInvestigation.Notebook)?DisplayStyle.Flex:DisplayStyle.None;
+    bool knowsStamp=session&&session.HasFlag(FreightInvestigation.Sketch);
+    stampQuestion.style.display=knowsStamp?DisplayStyle.Flex:DisplayStyle.None;
+    if(!string.IsNullOrEmpty(stampAnswer.text))stampAnswer.text=FreightFieldNotes.StampAnswer(session?.Flags);
+    stampAnswer.style.display=knowsStamp&&!string.IsNullOrEmpty(stampAnswer.text)?DisplayStyle.Flex:DisplayStyle.None;
+    return;
+   }
    var missions=journal.Missions;
    if(selected==null||journal.Find(selected)==null)selected=missions.FirstOrDefault(m=>m.Active)?.id??missions.FirstOrDefault()?.id;
    string sig=string.Join(";",missions.Select(m=>m.id+":"+m.status+":"+m.title))+"|"+journal.TrackedId;

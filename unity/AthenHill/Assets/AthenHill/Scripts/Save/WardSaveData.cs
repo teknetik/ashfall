@@ -4,7 +4,7 @@ using UnityEngine;
 namespace AthenHill
 {
  /// flags (1 Oct 2026): story flags set by dialogue choices; absent in older saves (none set).
- [Serializable] public class CityVisitState {public bool visitedHill,boughtFlask,soldScrap,linked;public string[] spoken;public string selectedDestination;public string[] flags;}
+ [Serializable] public class CityVisitState {public bool visitedHill,boughtFlask,soldScrap,linked;public string[] spoken;public string selectedDestination,lastDiscovery;public string[] flags;}
  /// Everything a Ward save restores. JsonUtility-friendly (arrays of plain records, no dictionaries).
  /// Version 4 (5 Oct 2026) adds the hotbar assignments, the home locker and the tracked journal mission; v3 saves load
  /// with the default hotbar (3 medkit, 4 nano cell), an empty locker and an automatically tracked mission. Earlier

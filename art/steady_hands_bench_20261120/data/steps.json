@@ -277,9 +277,9 @@
     {"key": "wait", "verb": "Window", "mode": "wait", "part": "grip.core", "seconds": 10, "loop": "asm.cure.hum", "effects": ["fixtures.lamp_head=0", "~grip.seam_l/seam", "~grip.seam_r/seam"], "faults": [{"kind": "soft_seam", "penalty": 0.03}], "weight": 0.5},
     {"key": "away", "verb": "Turn", "part": "fixtures.lamp_head", "turns": -0.25, "gain": 0.7, "drive": "fixtures.lamp_arm", "from": 1, "to": 0, "noSpin": true, "loop": "asm.cure.arm", "weight": 0.25}]},
    {"id": "s5.damp", "label": "Hold the grip and tilt it sharply", "requires": ["s5.cure"], "actions": [
-    {"key": "tilt", "verb": "Flick", "part": "grip.core", "audio": "asm.damper.tick", "done": "asm.damper.settle", "weight": 0, "faults": [{"kind": "pinched", "when": "poor:s5.loop", "penalty": 0.02, "recovery": "s5.damp.r", "blocks": true}]}]},
+    {"key": "tilt", "verb": "Flick", "part": "grip.core", "audio": "asm.damper.tick", "done": "asm.damper.settle", "weight": 0, "faults": [{"kind": "pinched", "when": "poor:s5.loop", "penalty": 0.02, "recovery": "s5.damp.r", "blocks": true, "effects": ["grip.core>fixtures.workmat/seat_grip", "servo.screw_case_a>fixtures.dish/slot_02", "servo.screw_case_b>fixtures.dish/slot_03", "materials.sheet_a_plate>place.mat.plate_l"]}]}]},
    {"id": "s5.damp.r", "label": "A lead is pinched: ease it back along its channel", "recovery": true, "actions": [
-    {"key": "ease", "verb": "Path", "part": "grip.core", "target": "grip.core/loop", "loop": "asm.wire.slide", "done": "asm.seat.spring_click", "weight": 0.5}]}
+    {"key": "ease", "verb": "Path", "part": "grip.core", "target": "grip.core/loop", "loop": "asm.wire.slide", "done": "asm.seat.spring_click", "weight": 0.5, "effects": ["materials.sheet_a_plate>grip.core/seat_plate_l", "servo.screw_case_a>grip.core/seat_plate_screw_lc", "servo.screw_case_b>grip.core/seat_plate_screw_ld"]}]}
   ]},
   {"id": "s6", "label": "Fit the grip", "shot": "vise", "steps": [
    {"id": "s6.slide", "label": "Slide the grip up onto the frame tang", "actions": [

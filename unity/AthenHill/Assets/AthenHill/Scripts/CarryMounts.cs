@@ -51,11 +51,11 @@ namespace AthenHill
   /// A slot whose gear is not on the colonist right now (PackDrop, 23 Nov 2026: the pack set down on the ground). Its
   /// mounts, and those of the modules fitted to it, carry nothing until it is back on. Null = every worn slot counts.
   public static Func<string,bool> SlotSetDown;
-  public static List<CarryMount> Collect(CharacterModel character)
+  public static List<CarryMount> Collect(CharacterModel character, Func<string,bool> excludedSlot=null)
   {
    var list=new List<CarryMount>();
    if(character==null)return list;
-   var down=SlotSetDown;
+   var down=excludedSlot??SlotSetDown;
    foreach(var slot in character.Data.slots??Array.Empty<CharacterSlot>())
    {
     if(slot==null||down!=null&&down(slot.id))continue;var id=character.Equipped(slot.id);if(id==null)continue;
@@ -68,7 +68,7 @@ namespace AthenHill
    return list;
   }
   /// Evaluates the equipped weapons and the hotbar (hotbarItem(slot) for slots 3–10; null = empty).
-  public static CarryReport Evaluate(CharacterModel character,Func<int,string> hotbarItem)
+  public static CarryReport Evaluate(CharacterModel character,Func<int,string> hotbarItem,Func<string,bool> excludedSlot=null)
   {
    var demands=new List<(string key,string itemId)>();
    if(character!=null)
@@ -76,7 +76,7 @@ namespace AthenHill
     foreach(var w in new[]{"secondary","primary"}){var id=character.Equipped(w);if(id!=null)demands.Add((w,id));}
    }
    if(hotbarItem!=null)for(int s=HotbarModel.FirstItemSlot;s<=HotbarModel.Slots;s++){var id=hotbarItem(s);if(id!=null)demands.Add((CarryReport.HotbarKey(s),id));}
-   return Match(character,demands);
+   return Match(character,demands,excludedSlot);
   }
   /// Whether itemId could go on hotbar slot (moving it there if it is on another slot) and still be ready to use.
   public static bool CanAssign(CharacterModel character,Func<int,string> hotbarItem,int slot,string itemId,out string reason)
@@ -90,9 +90,9 @@ namespace AthenHill
    return false;
   }
   static bool Accepts(CharacterCatalog data,string itemId,string type)=>data?.CarryItem(itemId)?.mounts?.Contains(type)==true;
-  static CarryReport Match(CharacterModel character,List<(string key,string itemId)> demands)
+  static CarryReport Match(CharacterModel character,List<(string key,string itemId)> demands,Func<string,bool> excludedSlot)
   {
-   var mounts=Collect(character);var report=new CarryReport{Mounts=mounts};
+   var mounts=Collect(character,excludedSlot);var report=new CarryReport{Mounts=mounts};
    var owner=new int[mounts.Count];for(int i=0;i<owner.Length;i++)owner[i]=-1;
    var needing=new List<int>();
    for(int d=0;d<demands.Count;d++)

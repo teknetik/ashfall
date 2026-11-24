@@ -17,69 +17,192 @@ MonoBehaviour:
   role: Node 07 tally clerk
   entries:
   - node: water_take
-    requires: 'errand:errand_water_run:Deliver, carry:ration_water_can'
+    requires: errand:errand_water_run:Deliver, carry:ration_water_can
   - node: manifest_give
-    requires: 'errand:errand_dock_manifest:Pickup'
+    requires: errand:errand_dock_manifest:Pickup
   - node: manifest_wait
-    requires: 'errand:errand_dock_manifest:Deliver'
+    requires: errand:errand_dock_manifest:Deliver
   nodes:
   - id: greeting
-    title: 'Node 07 dock'
-    text: 'Goods only, before you ask. Canisters up from the Tube, tallied, weighed, carted. Nobody rides a goods node and lives to complain about it. What came up today is on the slate.'
+    title: Node 07 dock
+    text: Goods only, before you ask. Canisters up from the Tube, tallied, weighed, carted. Nobody rides a goods node and lives to complain about it. What came up today is on the slate.
     voice: {fileID: 8300000, guid: 8dfb00f8142f4326a94369f363f6dcfe, type: 3}
     choices:
+    - id: freight_road_word
+      label: Any word from the south road?
+      next: freight_road_word
+      action: 
+      requires: flag:freight:first_caravan
+      setFlag: 
+    - id: freight_water_result
+      label: What of the shipment?
+      next: freight_water_result
+      action: 
+      requires: flag:freight:first_water, !flag:freight:second_delivery
+      setFlag: 
+    - id: freight_manifest
+      label: Can you check this freight mark?
+      next: freight_manifest
+      action: 
+      requires: flag:freight:sketch, !flag:freight:conflict
+      setFlag: freight:manifest
     - id: tube
-      label: 'What comes up the Tube?'
+      label: What comes up the Tube?
       next: tube
       action: 
       requires: 
       setFlag: 
     - id: close
-      label: 'Take care.'
+      label: Take care.
       next: 
       action: close
       requires: 
       setFlag: 
   - id: tube
-    title: 'Node 07 dock'
-    text: 'Fabricator feedstock, sealed seed, the odd crate of parts nobody ordered. Ward sends water and finished work down. The network still runs; where it all goes past the next node, nobody''s told me.'
+    title: Node 07 dock
+    text: Fabricator feedstock, sealed seed, the odd crate of parts nobody ordered. Ward sends water and finished work down. The network still runs; where it all goes past the next node, nobody's told me.
     voice: {fileID: 8300000, guid: 7840434e26d24b9dba598a8b2a77ccb2, type: 3}
     choices:
+    - id: freight_road_word
+      label: Any word from the south road?
+      next: freight_road_word
+      action: 
+      requires: flag:freight:first_caravan
+      setFlag: 
+    - id: freight_water_result
+      label: What of the shipment?
+      next: freight_water_result
+      action: 
+      requires: flag:freight:first_water, !flag:freight:second_delivery
+      setFlag: 
+    - id: freight_manifest
+      label: Can you check this freight mark?
+      next: freight_manifest
+      action: 
+      requires: flag:freight:sketch, !flag:freight:conflict
+      setFlag: freight:manifest
     - id: close
-      label: 'Take care.'
+      label: Take care.
       next: 
       action: close
       requires: 
       setFlag: 
   - id: water_take
-    title: 'Water for the Dock'
-    text: 'Oren''s cans? You''re a saint. The dock pump''s been dry since the dust came through.'
+    title: Water for the Dock
+    text: Oren's cans? You're a saint. The dock pump's been dry since the dust came through.
     voice: {fileID: 8300000, guid: 19b74cf5efd74df59317cfed450b7fe4, type: 3}
     choices:
+    - id: freight_road_word
+      label: Any word from the south road?
+      next: freight_road_word
+      action: 
+      requires: flag:freight:first_caravan
+      setFlag: 
+    - id: freight_water_result
+      label: What of the shipment?
+      next: freight_water_result
+      action: 
+      requires: flag:freight:first_water, !flag:freight:second_delivery
+      setFlag: 
+    - id: freight_manifest
+      label: Can you check this freight mark?
+      next: freight_manifest
+      action: 
+      requires: flag:freight:sketch, !flag:freight:conflict
+      setFlag: freight:manifest
     - id: ok
-      label: 'Here you are.'
+      label: Here you are.
       next: 
       action: close
       requires: 
       setFlag: 
   - id: manifest_give
-    title: 'Node 07 Manifest'
-    text: 'You again. Good. Mira wants this week''s tally before the haulers get to her. Take the slate to Basic General?'
+    title: Node 07 Manifest
+    text: You again. Good. Mira wants this week's tally before the haulers get to her. Take the slate to Basic General?
     voice: {fileID: 8300000, guid: 8335235f29da4505a6ac949b68e55ad6, type: 3}
     choices:
+    - id: freight_road_word
+      label: Any word from the south road?
+      next: freight_road_word
+      action: 
+      requires: flag:freight:first_caravan
+      setFlag: 
+    - id: freight_water_result
+      label: What of the shipment?
+      next: freight_water_result
+      action: 
+      requires: flag:freight:first_water, !flag:freight:second_delivery
+      setFlag: 
+    - id: freight_manifest
+      label: Can you check this freight mark?
+      next: freight_manifest
+      action: 
+      requires: flag:freight:sketch, !flag:freight:conflict
+      setFlag: freight:manifest
     - id: ok
-      label: 'I''ll take it.'
+      label: I'll take it.
       next: 
       action: close
       requires: 
       setFlag: 
   - id: manifest_wait
-    title: 'Node 07 Manifest'
-    text: 'Basic General, on the market avenue. Mira''s the one with the flasks.'
+    title: Node 07 Manifest
+    text: Basic General, on the market avenue. Mira's the one with the flasks.
     voice: {fileID: 8300000, guid: 88e24efc56294fa59e20c942857c0a93, type: 3}
     choices:
+    - id: freight_road_word
+      label: Any word from the south road?
+      next: freight_road_word
+      action: 
+      requires: flag:freight:first_caravan
+      setFlag: 
+    - id: freight_water_result
+      label: What of the shipment?
+      next: freight_water_result
+      action: 
+      requires: flag:freight:first_water, !flag:freight:second_delivery
+      setFlag: 
+    - id: freight_manifest
+      label: Can you check this freight mark?
+      next: freight_manifest
+      action: 
+      requires: flag:freight:sketch, !flag:freight:conflict
+      setFlag: freight:manifest
     - id: close
-      label: 'Take care.'
+      label: Take care.
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  - id: freight_manifest
+    title: Node 07 tally clerk
+    text: That's freight lot seven. Had a receiver down once, name's rubbed right through. The copy says manual release at the loading rail. Take this and read what the rail has cached.
+    voice: {fileID: 0}
+    choices:
+    - id: close
+      label: Take care.
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  - id: freight_water_result
+    title: Node 07 tally clerk
+    text: Put it in the tally. Ration taps are running. I'll keep the Karaveen line open for the next shipment.
+    voice: {fileID: 0}
+    choices:
+    - id: close
+      label: Take care.
+      next: 
+      action: close
+      requires: 
+      setFlag: 
+  - id: freight_road_word
+    title: Node 07 tally clerk
+    text: Daro sent word from the first cistern. The pump held and they unloaded the jugs and grain. The consignment was worth the trip.
+    voice: {fileID: 0}
+    choices:
+    - id: close
+      label: Take care.
       next: 
       action: close
       requires: 
@@ -93,3 +216,5 @@ MonoBehaviour:
     stockTags: []
     excludeTags: []
     magazines: 0
+  firstVisitGift: 
+  firstVisitGiftCount: 1

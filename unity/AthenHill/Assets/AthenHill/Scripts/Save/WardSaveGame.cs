@@ -236,7 +236,7 @@ namespace AthenHill
    else if(set!=null&&set.orders!=null&&index>=set.orders.Length)progress="Free hunting in the Outer Berms";
    else progress=Enum.TryParse(data.bermsStep,out BermsStep s)&&s>BermsStep.Approach?"Outer Berms primer":"Arrived at East Gate";
    string when=DateTime.TryParse(data.savedUtc,null,System.Globalization.DateTimeStyles.RoundtripKind,out var t)?" · saved "+t.ToLocalTime().ToString("d MMM HH:mm"):"";
-   return progress+$" · {data.credits} cr"+when;
+   return FreightFieldNotes.Resume(data,progress+$" · {data.credits} cr"+when);
   }
  }
 }

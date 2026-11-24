@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Linn's dialogue, 22 Nov 2026 (Carl: "its very borning. it should introduce so lore").
 
-This file is the source of her words. It rewrites the nodes and entries of Data/npc_linn.asset, idempotently, and keeps
+This file is the source of Linn's lore dialogue. It rewrites its own nodes and entries in Data/npc_linn.asset and keeps
 what other systems read: the node ids greeting, hill, housing and housing_leased, the choice ids tree, housing and lease,
 the lease_home action, the housing requirement and its flag. The first greeting choice always leads on into dialogue
 (the city loop check presses it).
@@ -21,6 +21,8 @@ VOICE = A / 'Audio/ElevenLabs/NpcVoices'
 
 HOUSING = 'primer, !flag:home_leased'
 MET = 'linn_met'
+# The recorded Berms take predates the move to crafted armour.
+UNVOICED = {'berms'}
 
 def c(id, label, next='', action='', requires='', flag=''):
     return dict(id=id, label=label, next=next, action=action, requires=requires, setFlag=flag)
@@ -78,7 +80,7 @@ NODES = [
  ('berms', 'The Outer Berms',
   "The Outer Berms. Factories to the horizon, once. Now it's their bones, and whatever still walks about inside them. "
   "There are secrets under that scrap. Few go looking, and fewer come home. So don't go out in just a shirt. "
-  "Mira sells a vest and boots. Better plate, you build.",
+  "Talk to Torr at Repairs. He can show you how to make a vest from salvage.",
   [c('ready', "I'll remember that.", action='close', flag=MET), back]),
 
  ('housing', 'The housing roll',
@@ -105,6 +107,8 @@ def line(key, v, indent):
 
 
 def voice_ref(id, bind):
+    if id in UNVOICED:
+        return '{fileID: 0}'
     wav = VOICE / f'npc_linn-{id}.wav'; meta = Path(str(wav) + '.meta')
     if bind and wav.exists() and not meta.exists():
         t = (VOICE / 'npc_linn-greeting.wav.meta').read_text()
@@ -124,12 +128,20 @@ def main():
         for x in choices:
             assert x['action'] == 'close' or x['next'] in ids, (id, x)
     s = ASSET.read_text()
-    out = '  entries:\n' + ''.join(f'  - node: {n}\n    requires: {q(r)}\n' for n, r in ENTRIES) + '  nodes:\n'
+    a, b = s.index('  entries:'), s.index('  shop:')
+    entries, nodes = s[a:b].split('  nodes:\n')
+    # Other content passes can add dialogue such as the Karaveen letter handoff.
+    def added_blocks(section, key):
+        blocks = re.split(r'(?m)(?=^  - ' + key + r': )', section)[1:]
+        return ''.join(block for block in blocks if block.splitlines()[0].split(': ', 1)[1] not in ids)
+
+    out = '  entries:\n' + added_blocks(entries, 'node')
+    out += ''.join(f'  - node: {n}\n    requires: {q(r)}\n' for n, r in ENTRIES)
+    out += '  nodes:\n' + added_blocks(nodes, 'id')
     for id, title, text, choices in NODES:
         out += f'  - id: {id}\n' + line('title', title, 4) + line('text', text, 4) + f'    voice: {voice_ref(id, bind)}\n    choices:\n'
         for x in choices:
             out += f"    - id: {x['id']}\n" + ''.join(line(k, x[k], 6) for k in ('label', 'next', 'action', 'requires', 'setFlag'))
-    a, b = s.index('  entries:'), s.index('  shop:')
     s = s[:a] + out + s[b:]
     s = re.sub(r'(?m)^  role: .*$', '  role: Elder of the hill', s)
     ASSET.write_text(s)

@@ -1,0 +1,64 @@
+{
+ "name": "check_freight_resume_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-freight-review2/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 23 13:29:30 2026",
+ "started": "2026-11-23 22:29:23",
+ "checks": [
+  {
+   "check": "seals-in-locker shows the saved lead on Continue",
+   "passed": true,
+   "detail": "Freight box \u00b7 Retrieve the seals from your locker."
+  },
+  {
+   "check": "seals-missing shows the saved lead on Continue",
+   "passed": true,
+   "detail": "Freight box \u00b7 Recover the seals at the loading rail."
+  },
+  {
+   "check": "worker-wreck shows the saved lead on Continue",
+   "passed": true,
+   "detail": "Survey cairn \u00b7 Read the worker\u2019s cached report at the rail."
+  },
+  {
+   "check": "Continue loads the wreck with the cached report still unread",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "E at the loading rail reads the cached report",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the cached report records the identity conflict and sidearm connection",
+   "passed": true,
+   "detail": "IDENTITY CONFLICT. Consignment accepted. Receiver name rejected. Awaiting acknowledgement. The worker logged a loose sidearm as return freight and took it to the depot while its old shift was still running. Manual release at the seal box."
+  },
+  {
+   "check": "the cached report opens the seal box and a real E takes one set",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the cached report discovery is saved",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-resume-wreck/seals-in-locker/seals-in-locker-continue.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-resume-wreck/seals-missing/seals-missing-continue.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-resume-wreck/worker-wreck/worker-wreck-continue.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-resume-wreck/worker-wreck/worker-wreck-report.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-resume-wreck/worker-wreck/worker-wreck-seals.png"
+ ],
+ "notes": [],
+ "passed": true,
+ "summary": "9/9 passed",
+ "finished": "2026-11-23 22:30:10"
+}

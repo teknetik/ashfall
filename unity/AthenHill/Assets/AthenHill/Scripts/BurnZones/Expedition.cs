@@ -49,6 +49,7 @@ namespace AthenHill
   public float Heat {get;private set;}
   public float Dose {get;private set;}
   public int TreatmentsUsed {get;private set;}
+  public bool WillRenewOnDeparture=>sinceSortie>=rules.sortieCooldown;
   public int TreatmentsLeft=>Mathf.Max(0,rules.treatments-TreatmentsUsed);
   public float HealCeiling=>Outside?BurnMath.HealCeiling(Dose,rules):1;
   public float CarriedKg {get;private set;}
@@ -184,7 +185,7 @@ namespace AthenHill
   {
    Outside=true;crumbs.Clear();rescueUntil=0;
    if(AtGate)TreatmentsUsed=0;
-   if(sinceSortie>=rules.sortieCooldown)
+   if(WillRenewOnDeparture)
    {
     sinceSortie=0;Sortie++;Seed=unchecked(Seed*31+Sortie*7919);
     taken.Clear();fallen.Clear();cleared.Clear();

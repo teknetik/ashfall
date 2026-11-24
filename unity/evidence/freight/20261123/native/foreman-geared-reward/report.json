@@ -1,0 +1,77 @@
+{
+ "name": "check_freight_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-freight-review2/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 23 13:29:30 2026",
+ "started": "2026-11-23 23:04:47",
+ "checks": [
+  {
+   "check": "normal-walk: started at the safe side of the West Gate before the depot approach",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "normal-walk: set the pack down by the post and kept the belt kit",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "normal-walk: expected weapon and armour ready with pack down",
+   "passed": true,
+   "detail": "weapon_field_rifle"
+  },
+  {
+   "check": "normal-walk: the walking approach defeated the Foreman",
+   "passed": true,
+   "detail": {
+    "killSecondsFromFirstHit": 15.554523195998627,
+    "foremanKilled": true,
+    "downs": 0,
+    "shots": 154,
+    "packAt": [
+     -63.4815,
+     -0.742159367,
+     1.0
+    ],
+    "approach": [
+     [
+      -66,
+      -9
+     ],
+     [
+      -69,
+      -18
+     ],
+     [
+      -73,
+      -24
+     ],
+     [
+      -77,
+      -31
+     ],
+     [
+      -80,
+      -39
+     ]
+    ]
+   }
+  },
+  {
+   "check": "normal-walk: script completed",
+   "passed": false,
+   "detail": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 687, in main\n    actions[PHASE]()\n    ~~~~~~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 682, in <lambda>\n    'loading': loading_job, 'early-tactical': walking_foreman, 'normal-walk': lambda: walking_foreman(geared=True),\n                                                                                      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 447, in walking_foreman\n    collect_foreman_reward(before)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 273, in collect_foreman_reward\n    qa.wait(lambda: 'freight:foreman_reviewed' in flags(), 9, what='Foreman reviewed after taking core')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 227, in wait\n    raise TimeoutError('timed out waiting for ' + what)\nTimeoutError: timed out waiting for Foreman reviewed after taking core\n"
+  },
+  {
+   "check": "normal-walk: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/foreman-geared-reward/normal-walk/walking-foreman-start.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/foreman-geared-reward/normal-walk/walking-foreman-result.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/foreman-geared-reward/normal-walk/failure.png"
+ ],
+ "notes": [],
+ "passed": false
+}

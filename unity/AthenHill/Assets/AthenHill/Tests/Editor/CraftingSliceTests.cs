@@ -60,6 +60,57 @@ namespace AthenHill.Tests
    Assert.That(shop.TryApply(new[]{Delta("copper",-1)},0,out _));
    Assert.That(IngredientAllocator.TryAllocate(input,items,shop,out _),Is.False);
   }
+  [Test] public void RecipePinReplacesRoundTripsAndClearsOnOldOrUnknownSave()
+  {
+   var model=new CraftingModel(Data(),City().items,new ShopModel(City().items),()=>true);
+   var first=model.KnownRecipes.First();
+   var second=Grip().id;
+   Assert.That(model.SetPinnedRecipe(first),Is.True);
+   Assert.That(model.SetPinnedRecipe(second),Is.False);
+   model.OrderStarted("order_steady_hands");
+   Assert.That(model.SetPinnedRecipe(second),Is.True);
+   var json=WardSaveFile.Serialize(new WardSaveData{version=WardSaveData.CurrentVersion,crafting=model.Capture()});
+   Assert.That(WardSaveFile.TryParse(json,out var save,out var error),Is.True,error);
+   Assert.That(model.SetPinnedRecipe(null),Is.True);
+   Assert.That(model.Restore(save.crafting),Is.Empty);
+   Assert.That(model.PinnedRecipeId,Is.EqualTo(second));
+   save.crafting.pinnedRecipe="removed_recipe";
+   Assert.That(model.Restore(save.crafting),Does.Contain("removed_recipe"));
+   Assert.That(model.PinnedRecipeId,Is.Null);
+   save.crafting.pinnedRecipe=null;
+   Assert.That(model.Restore(save.crafting),Is.Empty);
+   Assert.That(model.PinnedRecipeId,Is.Null);
+  }
+
+  [Test] public void PinnedPartsTrackPackLockerAndOverlappingRequirements()
+  {
+   var catalog=ScriptableObject.CreateInstance<CraftingCatalog>();
+   try
+   {
+    var items=new[]{new ItemSpec{id="coil",tags=new[]{"metal"}},new ItemSpec{id="alloy",tags=new[]{"metal"}}};
+    catalog.weapons=new[]{new CraftWeapon{id="weapon"}};
+    catalog.modifiers=Array.Empty<CraftModifier>();
+    var recipe=new CraftRecipe{id="example",name="Test recipe",knownByDefault=true,inputs=new[]
+     {new CraftIngredient{kind="tag",id="metal",quantity=1},new CraftIngredient{kind="item",id="coil",quantity=1}}};
+    catalog.recipes=new[]{recipe};
+    var pack=new ShopModel(items);
+    Assert.That(pack.TryApply(new[]{Delta("coil",1),Delta("alloy",1)},0,out _),Is.True);
+    var stash=new StashModel();
+    Assert.That(stash.Store(pack,"alloy",1,out _),Is.True);
+    bool open=false;
+    var model=new CraftingModel(catalog,items,pack,()=>true){Reserve=stash,ReserveOpen=()=>open};
+    Assert.That(model.SetPinnedRecipe(recipe.id),Is.True);
+    var parts=model.PartsFor(model.PinnedRecipe);
+    Assert.That((parts[0].Carried,parts[0].Locker,parts[0].Needed),Is.EqualTo((1,0,1)));
+    Assert.That(parts[1].Needed,Is.Zero);
+    open=true;
+    parts=model.PartsFor(model.PinnedRecipe);
+    Assert.That((parts[0].Carried,parts[0].Locker,parts[0].Needed),Is.EqualTo((1,1,0)));
+    Assert.That(parts[1].Needed,Is.Zero);
+   }
+   finally{UnityEngine.Object.DestroyImmediate(catalog);}
+  }
+
   [Test] public void CraftAndFitAreSeparateAtomicTransactions()
   {
    var pack=new ShopModel(City().items);
