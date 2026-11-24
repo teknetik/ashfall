@@ -122,8 +122,8 @@ namespace AthenHill.Tests
    typeof(CharacterLoadoutPanel).GetField("section",Any).SetValue(panel,"IMPLANTS");
    typeof(CharacterLoadoutPanel).GetField("selectedSlot",Any).SetValue(panel,"implant_eye");
    panel.Refresh();
-   var emptyCopy=string.Join("\n",root.Q("equipment-inspector").Query<Label>().ToList().Select(l=>l.text));
-   Assert.That(emptyCopy,Does.Contain("EYE").And.Contain("Warden Optic Suite Mk I").And.Not.Contain("Nothing made or sold in Ward"));
+   var baselineCopy=string.Join("\n",root.Q("equipment-inspector").Query<Label>().ToList().Select(l=>l.text));
+   Assert.That(baselineCopy,Does.Contain("EYE").And.Contain("Salvaged Ocular Display").And.Contain("AUGMENTATION SLOTS  3"));
 
    // Equip Warden Optic Suite Mk I and confirm the equipped inspector copy is clean.
    Assert.That(rig.pack.Grant("optic_suite_mk1",1,0,out var grantErr),grantErr);

@@ -29,14 +29,14 @@ namespace AthenHill.Tests
    Assert.That(c.Equipment("targeting_implant_mk1").slots,Is.EqualTo(new[]{"implant_head"}),"the neural targeting implant stays in the head");
   }
 
-  [Test] public void ASaveFromBeforeTheEyeSlotLoadsWithTheEyeEmpty()
+  [Test] public void ASaveFromBeforeTheEyeSlotGetsTheFallbackDisplay()
   {
    var pack=new ShopModel(City().items);var model=new CharacterModel(Character(),pack);
    var old=new CharacterState{version=2,level=2,equipped=new[]{new SlotEntry{slot="implant_head",itemId="targeting_implant_mk1"},new SlotEntry{slot="armour_chest",itemId="field_vest"}}};
    var skipped=model.Restore(old);
    Assert.That(skipped,Is.Empty);
    Assert.That(model.Equipped("implant_head"),Is.EqualTo("targeting_implant_mk1"));Assert.That(model.Equipped("armour_chest"),Is.EqualTo("field_vest"));
-   Assert.That(model.Equipped("implant_eye"),Is.Null);
+   Assert.That(model.Equipped("implant_eye"),Is.EqualTo("lattice_ocular_display"));
    const string json="{\"version\":4,\"savedUtc\":\"2026-11-19T12:00:00Z\",\"build\":\"qa\",\"credits\":10,\"character\":{\"version\":2,\"level\":1,\"equipped\":[{\"slot\":\"implant_head\",\"itemId\":\"targeting_implant_mk1\"}]},\"hotbar\":[{\"slot\":5,\"itemId\":\"medkit\"},{\"slot\":3,\"itemId\":\"nano_cell\"}]}";
    Assert.That(WardSaveFile.TryParse(json,out var data,out var error),error);
    Assert.That(data.version,Is.EqualTo(4));

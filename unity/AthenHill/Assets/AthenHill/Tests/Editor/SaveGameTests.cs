@@ -296,6 +296,8 @@ namespace AthenHill.Tests
    Assert.That(rig.pack.Grant("aug_cognition",1,0,out give),give);
    Assert.That(character.TryEquip("optic_suite_mk1","implant_eye",out var reason),reason);
    Assert.That(character.Equipped("implant_eye"),Is.EqualTo("optic_suite_mk1"));
+   rig.combat.BindCharacter(character);
+   Assert.That(rig.combat.HasEyeImplant,Is.True);
    Assert.That(character.Attribute("perception"),Is.EqualTo(basePerception+3).Within(.001f));
    // Merge review (21 Nov 2026): accuracy and critical chance also follow perception (derived stats), so the optic's
    // own +6 and +0.03 are floors; the round trip below checks the exact values.
@@ -308,7 +310,7 @@ namespace AthenHill.Tests
    var data=rig.save.Capture();
    Assert.That(WardSaveFile.TryParse(WardSaveFile.Serialize(data),out var parsed,out reason),reason);
    character.Restore(null);
-   Assert.That(character.Equipped("implant_eye"),Is.Null);
+   Assert.That(character.Equipped("implant_eye"),Is.EqualTo("lattice_ocular_display"));
    Assert.That(rig.save.Apply(parsed),Is.Empty);
    Assert.That(character.Equipped("implant_eye"),Is.EqualTo("optic_suite_mk1"));
    Assert.That(character.InstalledModification("implant_eye",0),Is.EqualTo("aug_cognition"));
@@ -319,10 +321,72 @@ namespace AthenHill.Tests
    Assert.That(character.CarryWeight,Is.EqualTo(equippedMass).Within(.0001f));
    Assert.That(rig.pack.Quantity("optic_suite_mk1"),Is.Zero);
    Assert.That(rig.pack.Quantity("aug_cognition"),Is.Zero);
-   Assert.That(character.TryUnequip("implant_eye",out reason),reason);
-   Assert.That(character.Equipped("implant_eye"),Is.Null);
+   Assert.That(character.TryUnequip("implant_eye",out reason),Is.False);
+   Assert.That(character.TryEquip("lattice_ocular_display","implant_eye",out reason),reason);
+   Assert.That(character.Equipped("implant_eye"),Is.EqualTo("lattice_ocular_display"));
    Assert.That(rig.pack.Quantity("optic_suite_mk1"),Is.EqualTo(1));
    Assert.That(rig.pack.Quantity("aug_cognition"),Is.EqualTo(1));
+  }
+
+  [Test] public void LatticeLoadsLegacySlotsAndRoundTripsDesiredSoftwareAndTypedHotbar()
+  {
+   using var rig=new Rig(folder);
+   var catalog=Resources.Load<CharacterCatalog>("CharacterCatalog");
+   var character=new CharacterModel(catalog,rig.pack);
+   var device=new LatticeModel(character,rig.pack,Resources.Load<LatticeCatalog>("LatticeCatalog"));
+   Set(rig.session,"Character",character);
+   Set(rig.session,"Device",device);
+   rig.pack.CapacityFailure=character.CapacityFailure;
+   var legacy=rig.save.Capture();
+   legacy.character=new CharacterState
+   {
+    equipped=new[]{new SlotEntry{slot="implant_head",itemId="targeting_implant_mk1",quality="Fine"}},
+    modifications=new[]{new CharacterModificationEntry{slot="implant_head",itemId="aug_cognition",socketIndex=0}}
+   };
+   legacy.lattice=null;
+   legacy.hotbar=new[]{new HotbarEntry{slot=3,itemId="medkit"}};
+   Assert.That(rig.save.Apply(legacy),Is.Empty);
+   Assert.That(device.BootSeen,Is.True);
+   Assert.That(device.Has(LatticeCapability.Minimap),Is.False);
+   Assert.That(character.Equipped("implant_head"),Is.EqualTo("targeting_implant_mk1"));
+   Assert.That(character.EquippedQuality("implant_head"),Is.EqualTo(CraftQuality.Fine));
+   Assert.That(character.InstalledModification("implant_head",0),Is.EqualTo("aug_cognition"));
+   Assert.That(character.Equipped("implant_eye"),Is.EqualTo("lattice_ocular_display"));
+   Assert.That(character.Equipped("implant_wrist"),Is.EqualTo("lattice_wrist_processor"));
+   Assert.That(device.CapacityMax,Is.EqualTo(6));
+   Assert.That(rig.session.Quickbar.Item(3),Is.EqualTo("medkit"));
+   rig.combat.BindCharacter(character);
+   Assert.That(rig.combat.HasEyeImplant,Is.False,"a display must not grant Optic Suite combat effects");
+
+   var tamsin=AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/AthenHill/Data/npc_tamsin.asset");
+   var mira=AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/AthenHill/Data/npc_mira.asset");
+   var chip=rig.pack.Spec("cartography_chip_mk1");
+   Assert.That(MerchantStock.CanBuy(chip,tamsin.shop),Is.True);
+   Assert.That(MerchantStock.CanBuy(chip,mira.shop),Is.False);
+   int credits=rig.pack.Credits;
+   Assert.That(rig.pack.Trade(chip.id,true,out var reason),reason);
+   Assert.That(device.TryInstall("cartography_mk1",out reason),reason);
+   Assert.That(device.TrySetEnabled("cartography_mk1",true,out reason),reason);
+   Assert.That(rig.pack.Credits,Is.EqualTo(credits-chip.buyPrice));
+   Assert.That(rig.pack.Quantity(chip.id),Is.Zero);
+   Assert.That(device.Has(LatticeCapability.Minimap),Is.True);
+
+   Assert.That(rig.session.Quickbar.AssignProgram(5,LatticeModel.EmpPulse,out reason),reason);
+   Assert.That(device.TrySetEnabled(LatticeModel.EmpPulse,false,out reason),reason);
+   Assert.That(device.Discover("scan:walker"),Is.True);
+   var captured=rig.save.Capture();
+   Assert.That(WardSaveFile.TryParse(WardSaveFile.Serialize(captured),out var decoded,out reason),reason);
+   for(int i=0;i<2;i++)
+   {
+    Assert.That(rig.save.Apply(decoded),Is.Empty);
+    Assert.That(device.Has(LatticeCapability.Minimap),Is.True);
+    Assert.That(device.Online(LatticeModel.EmpPulse),Is.False);
+    Assert.That(device.HasDiscovery("scan:walker"),Is.True);
+    Assert.That(rig.session.Quickbar.Program(5),Is.EqualTo(LatticeModel.EmpPulse));
+    Assert.That(rig.session.Quickbar.Item(5),Is.Null);
+    Assert.That(rig.pack.Credits,Is.EqualTo(credits-chip.buyPrice));
+    Assert.That(rig.pack.Quantity(chip.id),Is.Zero);
+   }
   }
 
   [Test] public void ApplyNullSaveIsSafeAndLegacyFieldRifleWithdrawsViaTryApply()

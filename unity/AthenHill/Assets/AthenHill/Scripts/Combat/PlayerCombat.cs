@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 namespace AthenHill
 {
@@ -154,7 +155,7 @@ namespace AthenHill
   public event Action Dodged,Shoved,EmpTriggered,OverchargeTriggered;
   /// Field Rifle ammunition selection changed (Milestone 4).
   public event Action<RifleAmmoKind> AmmoChanged;
-  public bool HasEyeImplant=>Character!=null&&!string.IsNullOrEmpty(Character.Equipped("implant_eye"));
+  public bool HasEyeImplant=>Character?.Equipment(Character.Equipped("implant_eye"))?.opticCombatLink==true&&Character.IsOperating("implant_eye",out _);
   public bool OverchargeActive=>Time.time<overchargeUntil;
   public float OverchargeRemaining=>Mathf.Max(0,overchargeUntil-Time.time);
   public float OverchargeCooldownRemaining=>Mathf.Max(0,overchargeReadyAt-Time.time);
@@ -176,6 +177,8 @@ namespace AthenHill
   public int AmmoCount(RifleAmmoKind kind)=>session!=null&&session.Shop!=null?session.Shop.Quantity(BermsBallistics.ItemIdFor(kind)):0;
   public float EffectiveArmourPenetration=>Stats.armourPenetration+(OverchargeActive?CombatVerbs.OverchargeArmourPenBonus:0)+(ActiveWeaponUsesAmmo&&ActiveAmmoCount>0?BermsBallistics.ArmourPenBonusFor(ActiveAmmo):0);
   float nextFire,faceUntil,tracerOff,emptyNotice,jamNotice,shoveReadyAt=-99,empReadyAt=-99,overchargeReadyAt=-99,overchargeUntil=-99;
+  float scanReadyAt=-99,repairReadyAt=-99;
+  const float ScanCharge=12,RepairCharge=22,ScanCooldown=10,RepairCooldown=28,RepairVitality=26;
   bool incomingRangedBallistic,band2UnarmouredWarned;
   // ---- Handling (Steady Hands bench, 20 Nov 2026): rapid-fire heat, side kick and the rattle/damper cues. See WeaponFeel.
   float heat,heatShot=-99,nextRattle,damperAt=-1;int lastRattle=-1,lastDamper=-1;
@@ -462,14 +465,15 @@ namespace AthenHill
   }
   public bool TryNanoEmp()
   {
-   if(!Armed||!InBerms||!Health.Alive||Time.time<empReadyAt)return false;
-   if(Nano<CombatVerbs.EmpNanoCost)
+   if(!Armed||!InBerms||!Health.Alive||Time.time<empReadyAt||!ProgramOnline(LatticeModel.EmpPulse))return false;
+   float cost=ProgramCharge(CombatVerbs.EmpNanoCost);
+   if(Nano<cost)
    {
-    if(Time.time>emptyNotice){emptyNotice=Time.time+2;session.Notify("Need 30 nano charge for EMP Disruptor.");}
+    if(Time.time>emptyNotice){emptyNotice=Time.time+2;session.Notify($"Need {cost:0.#} nano charge for EMP Disruptor.");}
     return false;
    }
    WeaponHandled?.Invoke();
-   Nano-=CombatVerbs.EmpNanoCost;LastShotTime=Time.time;empReadyAt=Time.time+CombatVerbs.EmpCooldown;
+   SpendProgramCharge(cost);empReadyAt=Time.time+ProgramCooldown(CombatVerbs.EmpCooldown);
    int affected=0;
    foreach(var d in FeralDroid.Active)
    {
@@ -487,22 +491,96 @@ namespace AthenHill
   }
   public bool TryNanoOvercharge()
   {
-   if(!Armed||!InBerms||!Health.Alive||Time.time<overchargeReadyAt)return false;
-   if(Nano<CombatVerbs.OverchargeNanoCost)
+   if(!Armed||!InBerms||!Health.Alive||Time.time<overchargeReadyAt||!ProgramOnline(LatticeModel.NanoOvercharge))return false;
+   float cost=ProgramCharge(CombatVerbs.OverchargeNanoCost);
+   if(Nano<cost)
    {
-    if(Time.time>emptyNotice){emptyNotice=Time.time+2;session.Notify("Need 25 nano charge for Nano Overcharge.");}
+    if(Time.time>emptyNotice){emptyNotice=Time.time+2;session.Notify($"Need {cost:0.#} nano charge for Nano Overcharge.");}
     return false;
    }
    WeaponHandled?.Invoke();
-   Nano-=CombatVerbs.OverchargeNanoCost;LastShotTime=Time.time;
+   SpendProgramCharge(cost);
    float dur=CombatVerbs.OverchargeSeconds(HasEyeImplant);
    overchargeUntil=Time.time+dur;
-   overchargeReadyAt=Time.time+CombatVerbs.OverchargeCooldown;
+   overchargeReadyAt=Time.time+ProgramCooldown(CombatVerbs.OverchargeCooldown);
    if(audioSource&&drawClip)audioSource.PlayOneShot(drawClip,.75f);
    session.Notify(HasEyeImplant?$"Nano Overcharge + Optic Suite active ({dur:0} s): +armour pen, +fire rate, wider optic lock.":"Nano Overcharge active (6 s): +armour pen, +fire rate, +20% damage.");
    OverchargeTriggered?.Invoke();
    return true;
   }
+  bool ProgramOnline(string id)=>session?.Device?.Online(id)??true;
+  float ProgramCharge(float charge)=>charge*(1-Mathf.Clamp(Character?.Stat("nanoCostReduction")??0,0,.75f));
+  float ProgramCooldown(float duration)=>duration/Mathf.Max(1,Character?.Stat("latticeCpuSpeed")??1);
+  void SpendProgramCharge(float charge)
+  {
+   Nano-=charge;
+   LastShotTime=Time.time;
+  }
+
+  public string LatticeProgramStatus(string id)
+  {
+   var device=session?.Device;
+   if(device==null||device.Definition(id)?.kind!=LatticeModuleKind.Program)return "Program unavailable.";
+   if(!device.Online(id))return device.Status(id);
+   if(!Health||!Health.Alive)return "Vitality link unavailable.";
+   switch(id)
+   {
+    case LatticeModel.EmpPulse:
+     return Armed&&InBerms?ProgramReadiness(empReadyAt,CombatVerbs.EmpNanoCost):"Draw a weapon in the Outer Berms.";
+    case LatticeModel.NanoOvercharge:
+     return Armed&&InBerms?ProgramReadiness(overchargeReadyAt,CombatVerbs.OverchargeNanoCost):"Draw a weapon in the Outer Berms.";
+    case LatticeModel.FieldScan:
+     return ProgramReadiness(scanReadyAt,ScanCharge);
+    case LatticeModel.NanoRepair:
+     return Health.Current<Health.max?ProgramReadiness(repairReadyAt,RepairCharge):"Vitality full.";
+    default:return "Program unavailable.";
+   }
+  }
+
+  string ProgramReadiness(float readyAt,float baseCharge)
+  {
+   if(Time.time<readyAt)return $"Cooling down · {Mathf.CeilToInt(readyAt-Time.time)} s.";
+   float required=ProgramCharge(baseCharge);
+   return Nano>=required?"Ready.":$"Needs {required:0.#} nano charge.";
+  }
+
+  public bool TryRunLatticeProgram(string id,out string reason)
+  {
+   reason=LatticeProgramStatus(id);
+   if(session?.State!=CityState.Play||reason!="Ready.")return false;
+   switch(id)
+   {
+    case LatticeModel.EmpPulse:return TryNanoEmp();
+    case LatticeModel.NanoOvercharge:return TryNanoOvercharge();
+    case LatticeModel.FieldScan:return TryFieldScan(out reason);
+    case LatticeModel.NanoRepair:
+     SpendProgramCharge(ProgramCharge(RepairCharge));
+     repairReadyAt=Time.time+ProgramCooldown(RepairCooldown);
+     Health.Heal(RepairVitality);
+     session.Notify("Nano Repair restored vitality.","Lattice");
+     return true;
+    default:return false;
+   }
+  }
+
+  bool TryFieldScan(out string reason)
+  {
+   var device=session.Device;
+   float rangeSquared=device.SensorRange*device.SensorRange;
+   var found=new HashSet<DroidKind>();
+   foreach(var droid in FeralDroid.Active)
+    if(droid&&!droid.organic&&droid.Health&&droid.Health.Alive&&
+       (droid.transform.position-transform.position).sqrMagnitude<=rangeSquared)
+     found.Add(droid.kind);
+   if(found.Count==0){reason="No active machine in scan range.";return false;}
+   SpendProgramCharge(ProgramCharge(ScanCharge));
+   scanReadyAt=Time.time+ProgramCooldown(ScanCooldown);
+   foreach(var kind in found)device.Discover($"scan:{kind.ToString().ToLowerInvariant()}");
+   reason="Machine profiles recorded in the archive.";
+   session.Notify(reason,"Lattice");
+   return true;
+  }
+
   public void Fire()
   {
    if(!Armed||Time.time<nextFire||!Health.Alive)return;

@@ -116,9 +116,9 @@ namespace AthenHill
     cell.AddToClassList("hotbar-slot");cell.AddToClassList("packbar-slot");
     // 1 and 2 are fixed to the weapon slots: set apart from 3–0 by a gap and a plain frame.
     cell.EnableInClassList("packbar-fixed",HotbarModel.IsWeaponSlot(slot));cell.EnableInClassList("packbar-fixed-last",slot==2);
-    cell.RegisterCallback<PointerDownEvent>(e=>{if(e.button==1&&HotbarModel.IsItemSlot(slot)&&session.Quickbar?.Item(slot)!=null){ClearHotbar(slot);e.StopPropagation();}},TrickleDown.TrickleDown);
+    cell.RegisterCallback<PointerDownEvent>(e=>{if(e.button==1&&HotbarModel.IsItemSlot(slot)&&session.Quickbar?.Occupied(slot)==true){ClearHotbar(slot);e.StopPropagation();}},TrickleDown.TrickleDown);
     cell.RegisterCallback<KeyDownEvent>(e=>{if(e.keyCode==KeyCode.Delete||e.keyCode==KeyCode.Backspace){ClearHotbar(slot);e.StopPropagation();}});
-    characterPanel.BindHotbarCell(cell,slot,()=>session.Quickbar?.Item(slot));
+    characterPanel.BindHotbarCell(cell,slot,()=>session.Quickbar?.BindingId(slot));
     row.Add(cell);barCells.Add(cell);
    }
    // Number keys: with a strip cell focused, send its item to that number; otherwise assign the selected pack item
@@ -132,7 +132,7 @@ namespace AthenHill
     if(from>0)
     {
      if(HotbarModel.IsWeaponSlot(from))session.Notify("Hotbar 1 and 2 follow your primary weapon and sidearm and stay where they are.","Field Pack");
-     else if(session.Quickbar?.Item(from)==null)session.Notify($"Hotbar {HotbarModel.Key(from)} is empty. Select a pack item and press a number to put it on the bar.","Field Pack");
+     else if(session.Quickbar?.Occupied(from)!=true)session.Notify($"Hotbar {HotbarModel.Key(from)} is empty. Select a pack item and press a number to put it on the bar.","Field Pack");
      else if(slot!=from&&MoveHotbar(from,slot))barCells[slot-1].Focus();
      e.StopPropagation();return;
     }
@@ -150,9 +150,9 @@ namespace AthenHill
    {
     session.Notify("Hotbar 1 and 2 follow your primary weapon and sidearm. Items go on 3–0.","Field Pack");return false;
    }
-   string moving=bar.Item(from),other=bar.Item(to);
+   string moving=bar.BindingId(from),other=bar.BindingId(to);
    if(moving==null||!bar.Swap(from,to))return false;
-   string name=session.Shop.Spec(moving)?.name??moving;
+   string name=session.Shop.Spec(moving)?.name??session.Device?.Definition(moving)?.label??moving;
    session.Notify(other==null?$"{name} moved to hotbar {HotbarModel.Key(to)}.":$"Hotbar {HotbarModel.Key(from)} and {HotbarModel.Key(to)} swapped.","Field Pack");
    Refresh();return true;
   }
@@ -176,7 +176,7 @@ namespace AthenHill
     var badge=b.Q<Label>(className:"slot-count");
     if(count>=0){if(badge==null){badge=new Label{pickingMode=PickingMode.Ignore};badge.AddToClassList("slot-count");b.Add(badge);}badge.text=count.ToString();badge.EnableInClassList("slot-count-empty",count<=0);}
     else badge?.RemoveFromHierarchy();
-    b.EnableInClassList("slot-depleted",count==0);
+    b.EnableInClassList("slot-depleted",count==0||HotbarView.ProgramUnavailable(session,Combat,i));
    }
   }
   /// Slots, facts and stat rows come from the crafting data, which the crafting session loads after the HUD starts.

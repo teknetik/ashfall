@@ -635,8 +635,8 @@ namespace AthenHill
     // the cursor when I drag it")
     ghost=new VisualElement{name="equipment-drag-ghost",pickingMode=PickingMode.Ignore};ghost.AddToClassList("equipment-drag-ghost");
     var art=new VisualElement{name="equipment-drag-ghost-icon",pickingMode=PickingMode.Ignore};art.AddToClassList("equipment-drag-ghost-icon");
-    var iconClass=session.Shop?.Spec(dragItem)?.icon;art.AddToClassList(string.IsNullOrEmpty(iconClass)?"pack-icon":iconClass);ghost.Add(art);
-    var caption=new Label(ItemName(dragItem)){pickingMode=PickingMode.Ignore};caption.AddToClassList("equipment-drag-ghost-name");ghost.Add(caption);
+    var iconClass=session.Shop?.Spec(dragItem)?.icon??(session.Device?.Definition(dragItem)?.kind==LatticeModuleKind.Program?"sentinel-optic-icon":null);art.AddToClassList(string.IsNullOrEmpty(iconClass)?"pack-icon":iconClass);ghost.Add(art);
+    var caption=new Label(session.Device?.Definition(dragItem)?.label??ItemName(dragItem)){pickingMode=PickingMode.Ignore};caption.AddToClassList("equipment-drag-ghost-name");ghost.Add(caption);
     root.Add(ghost);
     source.AddToClassList("drag-source");
     if(dragSlot==null&&dragSocket==null&&dragBar==0)ShowWhereItGoes(dragItem);
