@@ -56,15 +56,22 @@ ROUTES = {
 async def main():
     d = focus(); c = Client(); log = []; t0 = time.time(); rec = dict(utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), legs={}, stops={})
 
-    async def tap(name, seconds=.1, settle=.35):
+    async def tap(name, seconds=.1, settle=.35, shift=False):
         # Match the inventory harness: input always targets this run's exact PID.
         nonlocal d
         d, window = focus_window()
         window.set_input_focus(X.RevertToParent, X.CurrentTime)
         d.sync()
+        if shift:
+            key(d, 'Shift_L', True)
+            await asyncio.sleep(.045)
         key(d, name, True)
-        try: await asyncio.sleep(seconds)
-        finally: key(d, name, False)
+        try:
+            await asyncio.sleep(seconds)
+        finally:
+            key(d, name, False)
+            if shift:
+                key(d, 'Shift_L', False)
         await asyncio.sleep(settle)
 
     def note(label, **extra):
@@ -104,7 +111,7 @@ async def main():
             (OUT / 'city-loop-focus.json').write_text(json.dumps(focus_trace, indent=1))
             if focused == name:
                 return
-            await tap('Tab', settle=.2)
+            await tap('Tab', settle=.2, shift=current['session']['state'] == 'Inventory')
         raise RuntimeError('could not keyboard-focus %s; observed %s' % (name, [x['focused'] for x in focus_trace[-40:]]))
 
     async def focus_and_press(name):
@@ -208,7 +215,10 @@ async def main():
     await c.command({'action':'resize','width':1280,'height':720}); await asyncio.sleep(1.1)
     await focus_and_press('pack-view-stats')
     await focus_and_press('character-stat-group-derived')
-    await tap('Tab', settle=.2)
+    await c.command({'action': 'uiSnapshot'})
+    tab_stops = json.loads((OUT / 'ui-layout.json').read_text())['modalTabStops']
+    selected_stat = next(name for name in tab_stops if (name or '').startswith('breakdown-'))
+    await focus_control(selected_stat)
     for _ in range(20):
         if snap()['session']['focused'] == 'breakdown-movementSpeed':
             break
@@ -258,7 +268,9 @@ async def main():
             union = sum((x2 - x1) * (y2 - y1)
                         for x1, x2 in zip(xs, xs[1:]) for y1, y2 in zip(ys, ys[1:])
                         if any(a <= x1 and x2 <= c and b <= y1 and y2 <= d for a, b, c, d in rectangles))
-            rec['quietHudCoverage'][width] = union / (bounds[2] * bounds[3])
+            coverage = union / (bounds[2] * bounds[3])
+            rec['quietHudCoverage'][width] = coverage
+            assert coverage < .05, f'Quiet HUD at {width}p covered {coverage:.1%}'
         rec.update(complete=True, log=log)
         (OUT / 'lattice-trade.json').write_text(json.dumps(rec, indent=1))
         print('LATTICE TRADE PASS', flush=True)
