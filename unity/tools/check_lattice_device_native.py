@@ -190,6 +190,8 @@ def shop_item(item, query, cost):
 
 
 def wrist_check(name, first_person):
+    if wrist():
+        qa.cmd("profileStart", settle=0)
     qa.key("F1", True)
     time.sleep(.06)
     qa.key("F1", False)
@@ -207,6 +209,11 @@ def wrist_check(name, first_person):
     fast_capture(name)
     close_device()
     qa.wait(lambda: not wrist().get("active"), 2, step=.05, what="wrist check hands back")
+    qa.cmd("profileStop", settle=0)
+    frames = json.loads((qa.RUN / "profile.json").read_text())
+    (OUT / (name + "-frames.json")).write_text(json.dumps(frames, indent=1))
+    REPORT.setdefault("wristProfiles", {})[name] = summarize_frames(
+        [frame for frame in frames if frame["state"] == "Lattice"])
 
 
 def profile(label):
@@ -215,9 +222,20 @@ def profile(label):
     qa.cmd("profileStop")
     rows = json.loads((qa.RUN / "profile.json").read_text())
     (OUT / (label + ".json")).write_text(json.dumps(rows, indent=1))
-    return {"frames": len(rows), "medianFrameMs": round(statistics.median(r["dt"] for r in rows)*1000, 2),
-            "medianDraws": statistics.median(r["draws"] for r in rows),
-            "peakDraws": max(r["draws"] for r in rows)}
+    return summarize_frames(rows)
+
+
+def summarize_frames(rows):
+    if not rows:
+        return {"frames": 0}
+    frame_times = sorted(row["dt"] * 1000 for row in rows)
+    return {
+        "frames": len(rows),
+        "medianFrameMs": round(statistics.median(frame_times), 2),
+        "p95FrameMs": round(frame_times[int(.95 * (len(rows)-1))], 2),
+        "medianDraws": statistics.median(row["draws"] for row in rows),
+        "peakDraws": max(row["draws"] for row in rows),
+    }
 
 
 def progression():
@@ -249,6 +267,7 @@ def progression():
     if wrist():
         check("processor model is mounted on all three left forearms",
               all(wrist()[key] for key in ("bodyMounted", "pistolMounted", "rifleMounted")), wrist())
+    REPORT["idleThirdPerson"] = profile("idle-third-person")
     wrist_check("04-third-person-wrist", False)
 
     open_device()
