@@ -113,6 +113,9 @@ namespace AthenHill.Tests
    Assert.That(packFacts.Find(r=>r.label=="Configuration").value,Does.Contain("MOLLE ×2").And.Contain("Frame"));
    var table=new VisualElement();ItemFacts.Render(table,implant);
    Assert.That(table.Query(className:"item-fact--bad").ToList().Count,Is.EqualTo(1));
+   Assert.That(table.Query<Label>(className:"item-fact-number").ToList().ConvertAll(label=>label.text),
+    Is.EqualTo(new[]{"HAVE","NEED","10","10","10","14"}));
+   Assert.That(table.Q(className:"item-fact--bad").Q<Label>(className:"item-fact-label").text,Does.Contain("unmet"));
   }
  }
 }
