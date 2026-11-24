@@ -106,6 +106,10 @@ namespace AthenHill.Editor
             ("AncientRippleSteps", "South ridge ripple casts", -341.78f, -201.91f, 355f),
             ("BurrowCast", "South ridge burrow traces", -342.75f, -207.9f, 316f),
             ("FansCampGalley", "Fans camp galley", -480f, -120.7f, 169f),
+            ("CampBakeOven", "Fans camp bread oven", -485.70f, -122.90f, 167f),
+            ("RotaryHandQuern", "Fans camp hand mill", -482.75f, -124.00f, 186f),
+            ("GalleySeedLoaf", "Fans galley seed loaf", -479.137f, -120.736f, 169f),
+            ("BakePeelStand", "Fans bake peel rest", -487.48f, -122.64f, 151f),
             ("EnamelRack", "Fans camp drying rack", -477.5f, -124.2f, -55f),
             ("SurveyOffice", "Waystation chart room", -257f, 66f, 210f),
             ("SpecimenCabinet", "Waystation specimen cabinet", -255.154f, 64.357f, 300f),
@@ -252,6 +256,12 @@ namespace AthenHill.Editor
                     var direction = new Vector3(0f, -.58f, -.27f);
                     FitSpot(prefab, "Folio reading lamp", lens, direction, 108f, 85f, .58f, 1.65f);
                 }
+                if (kit == "NorthgateScaleHouse")
+                {
+                    var direction = new Vector3(.39f, -.98f, -.78f).normalized;
+                    var lens = new Vector3(-.68f, 2.35f, 1.97f) + direction * .19f;
+                    FitSpot(prefab, "Weigh office reading lamp", lens, direction, 112f, 93f, 2.1f, 4f);
+                }
                 if (kit == "RelayTestHouse")
                 {
                     var direction = new Vector3(-.10f, -.483f, -.870f).normalized;
@@ -330,7 +340,9 @@ namespace AthenHill.Editor
             foreach (var row in Layout)
             {
                 var existing = root.Find(row.name);
-                if (existing && row.name != reposition) continue;
+                var trackMovesWithWagon = reposition == "Northgate tipping wagon" &&
+                    (row.kit == "NorthgateWeighDeck" || row.kit == "TramStop");
+                if (existing && row.name != reposition && !trackMovesWithWagon) continue;
                 var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Art + row.kit + ".prefab");
                 var inst = existing ? existing.gameObject : (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
                 inst.name = row.name;
@@ -348,6 +360,8 @@ namespace AthenHill.Editor
                     support = root.Find("Mesa survey terrace").GetComponentsInChildren<MeshCollider>();
                 }
                 var position = new Vector3(row.x, Ground(support, row.x, row.z), row.z);
+                if (row.kit == "TipperWagon" || row.kit == "TramStop")
+                    position += Vector3.up * .115f;
                 if (row.kit == "BlueCupParcel")
                 {
                     var counter = root.Find("Post parcel return counter");
@@ -362,6 +376,7 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "GalleySeedLoaf" => ("Fans camp galley", new Vector3(-.84f, 1.1265f, .20f), 0f),
                     "NorthgateWeighDeck" => ("Northgate tipping wagon", new Vector3(6.52f, 0f, 0f), 0f),
                     "TramBeamScale" => ("Northgate weigh house", new Vector3(.37f, .276f, -.49f), 0f),
                     "WagonTicketPress" => ("Northgate weigh house", new Vector3(-.58f, 1.2815f, 1.54f), 0f),
@@ -438,6 +453,7 @@ namespace AthenHill.Editor
             CameraAt("ridge_colony", -343.32f, -193.89f, "South ridge nesting bird", .075f);
             CameraAt("ridge_shore", -345.25f, -197.35f, "South ridge frond bed", .63f);
             CameraAt("ridge_window", -339.5f, -182.4f, "South ridge wind window", 2.38f);
+            CameraAt("camp_bakehouse", -482.23f, -129.10f, "Fans camp bread oven", 1.08f, 1.14f);
             CameraAt("camp_galley", -478.9f, -128.6f, "Fans camp galley", 1.44f);
             CameraAt("survey_office", -263.6f, 59.6f, "Waystation chart room", 1.94f);
             CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
@@ -462,7 +478,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 42)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 43)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -572,7 +588,13 @@ namespace AthenHill.Editor
             if (!relayLamp.enabled || Vector3.Distance(bridge.TransformPoint(new Vector3(-.70f, 1.44f, -.20f)), recorder.position) > .005f
                 || Vector3.Angle(relayLamp.transform.forward, chart - relayLamp.transform.position) > relayLamp.innerSpotAngle * .5f)
                 throw new InvalidOperationException("Relay recorder has left its shelf or reading light");
-            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 8 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
+            var counterLamp = lamps.Single(l => l.name == "Weigh office reading lamp");
+            var slip = ticket.TransformPoint(new Vector3(-.167f, .097f, -.025f));
+            var loaf = root.Find("Fans galley seed loaf");
+            if (!counterLamp.enabled || Vector3.Angle(counterLamp.transform.forward, slip - counterLamp.transform.position) > counterLamp.innerSpotAngle * .5f
+                || Vector3.Distance(galley.TransformPoint(new Vector3(-.84f, 1.1265f, .20f)), loaf.position) > .005f)
+                throw new InvalidOperationException("Weigh ticket lighting or galley board placement is incorrect");
+            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 9 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
                 || circuit.practicalLights.Contains(l) != (l.name == "Lamp light")) || !reading.enabled || !inspection.enabled
                 || Vector3.Angle(inspection.transform.forward, hull - inspection.transform.position) > inspection.innerSpotAngle * .5f
                 || Vector3.Distance(inspection.transform.position, hull) >= inspection.range)

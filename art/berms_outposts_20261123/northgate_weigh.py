@@ -66,6 +66,9 @@ def hip(name,lower,top,z0,z1,material):
     for j in range(n):
         k=(j+1)%n
         part(name,pts,[(j,k,n+k,n+j)],material,collision=True)
+        underside=[(x,y,z-.062) for x,y,z in (pts[j],pts[k],pts[n+k],pts[n+j])]
+        part("Roof lining",underside,[(3,2,1,0)],wood)
+        bar("Hip rafter",underside[0],underside[3],.074,.097,ochre)
         bar("Standing roof seam",pts[j],pts[j+n],.034,.049,steel)
     sheet("Top cap",top,z1-.045,z1+.012,material)
 
@@ -134,6 +137,15 @@ def house():
             bar("Vent slat",(*a,3.57+j*.091),(*b,3.57+j*.091),.071,.050,teal)
     hip("Lantern cap",[(x*1.17,y*1.19) for x,y in top],[(x*.16,y*.14) for x,y in top],3.958,4.26,roof)
     lathe("Ridge acorn",(0,0,4.263),(0,0,1),[(0,.078),(.037,.105),(.089,.104),(.174,.038),(.194,.024)],brass,24)
+    # The clerk can read the ticket in the shade of the raised shutter.
+    bulb="SS_FestoonBulb"
+    kit.mats[bulb]=bpy.data.materials.new(bulb)
+    kit.mats[bulb].diffuse_color=(.93,.83,.68,1)
+    path("Counter light arm",[(.68,-1.65,2.61),(.68,-1.92,2.56),(.68,-1.97,2.48),(.68,-1.97,2.35)],.023,steel)
+    aim=(-.39,.78,-.98)
+    lathe("Brass lamp socket",(.68,-1.97,2.35),aim,[(0,.037),(.072,.054)],brass,24)
+    lathe("Enamel shade",(.68,-1.97,2.35),aim,[(.053,.049),(.096,.092),(.158,.147),(.168,.149)],teal,32)
+    lathe("Clerk's lamp lens",(.68,-1.97,2.35),aim,[(.167,.135),(.178,.125),(.189,.082)],bulb,32)
     for x in (-1.32,-.28):
         pipe("Latch eye",(x,-1.641,1.542),(x,-1.69,1.542),.026,brass,10,fine=True)
 

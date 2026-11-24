@@ -2,6 +2,7 @@
 import asyncio
 import math
 from desktop_input import key
+from lookbook import summarize
 
 
 async def inspect(run, command, name, target):
@@ -44,3 +45,24 @@ async def photograph(run, command, display, name, zoom_steps=0):
         await run.capture(name+"-photo")
     finally:
         await command("photoMode", open=False)
+
+
+async def photograph_baseline(run,command,display,name,zoom_steps=0):
+    """Hold the player's eye position and lens while hiding the outpost art for comparison."""
+    async def sample():
+        await command("profileStart")
+        await asyncio.sleep(3.0)
+        await command("profileStop")
+        return summarize(run.read("profile.json"))
+    enabled=await sample()
+    await command("setActive",prefix="Outpost extensions",active=False)
+    try:
+        assert run.read("set-active.json")["changed"]==1
+        await asyncio.sleep(.4)
+        disabled=await sample()
+        await photograph(run,command,display,name,zoom_steps)
+    finally:
+        await command("setActive",prefix="Outpost extensions",active=True)
+        assert run.read("set-active.json")["changed"]==1
+        await asyncio.sleep(.4)
+    return {"enabled":enabled,"disabled":disabled}

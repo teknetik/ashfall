@@ -1,7 +1,7 @@
 """Walk the rails, visit the scale house and read the ticket for the stranded wagon."""
 import asyncio
 from desktop_input import key
-from visit_views import inspect,photograph
+from visit_views import inspect,photograph,photograph_baseline
 
 
 async def visit(run,command,walk_to,display,results):
@@ -26,6 +26,14 @@ async def visit(run,command,walk_to,display,results):
         await command("heal")
         pos=await walk_to(x,z)
         results["walk"][name]=pos
+        if name=="yard approach":
+            await inspect(run,command,"northgate-yard",(-137.8,.53,76.75))
+            await photograph(run,command,display,"northgate-yard",2)
+            results["outpostArtComparison"]=await photograph_baseline(run,command,display,"northgate-yard-baseline",2)
+            await command("timeSet",hour=8.25)
+            await asyncio.sleep(.65)
+            await photograph(run,command,display,"northgate-yard-morning",2)
+            await command("timeSet",hour=13)
         if name=="trackside":
             await inspect(run,command,"scales-and-wagon",(-136.41,.54,77.35))
             await photograph(run,command,display,"scales-and-wagon")
@@ -38,6 +46,10 @@ async def visit(run,command,walk_to,display,results):
         if name=="by the ticket":
             await inspect(run,command,"wagon-twelve-ticket",(-134.75,.31,79.26))
             await photograph(run,command,display,"wagon-twelve-ticket",7)
+            await command("timeSet",hour=20.5)
+            await asyncio.sleep(.65)
+            await photograph(run,command,display,"ticket-under-lamp",7)
+            await command("timeSet",hour=13)
         if name=="ramp toe":
             await inspect(run,command,"scale-house-entry",(-136.046,.84,80.371))
             await photograph(run,command,display,"scale-house-entry")
