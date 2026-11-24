@@ -77,6 +77,11 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_FOLIO_ONLY")=="1":
+            from visit_folio import visit
+            display=focus()
+            await visit(run,cmd,walk_to,results)
+            return
         if os.environ.get("ATHEN_SHORE_ONLY")=="1":
             from visit_shore import visit
             display=focus()
@@ -146,6 +151,8 @@ async def main():
             results["passed"]=True
             return
         cameras=dict(CAMERAS)
+        if os.environ.get("ATHEN_WAYSTATION_FOLIO")=="1":
+            cameras["cam_bo_waystation_folio"]="berms_waystation"
         if os.environ.get("ATHEN_SOUTH_SHORE")=="1":
             cameras["cam_bo_ridge_shore"]="berms_south_ridge"
         if os.environ.get("ATHEN_TUBE_RECEIVING")=="1":

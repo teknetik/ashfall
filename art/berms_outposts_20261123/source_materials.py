@@ -21,6 +21,13 @@ def link_surfaces(art, blend_dir, materials):
         tint = re.search(r"_BaseColor: \{r: ([^,]+), g: ([^,]+), b: ([^,]+)",source)
         rgba = (*map(float,tint.groups()),1)
         bsdf.inputs["Base Color"].default_value = rgba
+        if re.search(r"^    - _Surface: 1$",source,re.M):
+            alpha=re.search(r"_BaseColor: [^}]*a: ([^}]+)",source)
+            smoothness=re.search(r"^    - _Smoothness: ([^\n]+)",source,re.M)
+            if alpha:
+                bsdf.inputs["Alpha"].default_value=float(alpha[1])
+            if smoothness:
+                bsdf.inputs["Roughness"].default_value=1-float(smoothness[1])
         uv = nodes.new("ShaderNodeTexCoord")
         tile = nodes.new("ShaderNodeVectorMath")
         tile.operation = "MULTIPLY"

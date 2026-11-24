@@ -96,6 +96,10 @@ namespace AthenHill.Editor
             ("FansCampGalley", "Fans camp galley", -480f, -120.7f, 169f),
             ("EnamelRack", "Fans camp drying rack", -477.5f, -124.2f, -55f),
             ("SurveyOffice", "Waystation chart room", -257f, 66f, 210f),
+            ("SpecimenCabinet", "Waystation specimen cabinet", -255.154f, 64.357f, 300f),
+            ("RidgeFieldFolio", "Waystation field folio", -254.967f, 64.711f, 300f),
+            ("FanSpecimenTray", "Waystation fan specimen", -255.422f, 63.877f, 300f),
+            ("FoldingFieldLoupe", "Waystation field loupe", -255.475f, 63.820f, 300f),
             ("OpticalLevel", "Waystation survey level", -253.0f, 61.5f, 103f),
             ("CoreArchive", "Derrick core archive", -307.8f, 120.5f, 145f),
             ("TipperWagon", "Northgate tipping wagon", -140f, 73f, -23f),
@@ -209,6 +213,12 @@ namespace AthenHill.Editor
                     var lens = new Vector3(.45f, 1.991f, .51f) + direction * .225f;
                     FitSpot(prefab, "Return counter lamp", lens, direction, 102f, 81f, .68f, 2.25f);
                 }
+                if (kit == "SpecimenCabinet")
+                {
+                    var lens = new Vector3(.405f, 1.706f, .264f);
+                    var direction = new Vector3(0f, -.58f, -.27f);
+                    FitSpot(prefab, "Folio reading lamp", lens, direction, 108f, 85f, .58f, 1.65f);
+                }
                 var lod = prefab.AddComponent<LODGroup>();
                 lod.SetLODs(levels.ToArray());
                 lod.RecalculateBounds();
@@ -279,6 +289,20 @@ namespace AthenHill.Editor
                     position = arch.TransformPoint(new Vector3(-.54f, 2.55f - .57f, 4.5f));
                     rotation = arch.rotation;
                 }
+                (string parent, Vector3 local, float yaw) display = row.kit switch
+                {
+                    "SpecimenCabinet" => ("Waystation chart room", new Vector3(-2.42f, .23f, .50f), 90f),
+                    "RidgeFieldFolio" => ("Waystation specimen cabinet", new Vector3(.40f, .9565f, .015f), 0f),
+                    "FanSpecimenTray" => ("Waystation specimen cabinet", new Vector3(-.55f, .9565f, -.008f), 0f),
+                    "FoldingFieldLoupe" => ("Waystation fan specimen", new Vector3(-.075f, .134f, .017f), 0f),
+                    _ => (null, Vector3.zero, 0f)
+                };
+                if (display.parent != null)
+                {
+                    var parent = root.Find(display.parent);
+                    position = parent.TransformPoint(display.local);
+                    rotation = parent.rotation * Quaternion.Euler(0, display.yaw, 0);
+                }
                 inst.transform.SetPositionAndRotation(position, rotation);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst.transform);
@@ -322,6 +346,7 @@ namespace AthenHill.Editor
             CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
+            CameraAt("waystation_folio", -256.82f, 65.32f, "Waystation field folio", .32f);
             CameraAt("ridge_shore", -345.25f, -197.35f, "South ridge frond bed", .63f);
             CameraAt("ridge_window", -339.5f, -182.4f, "South ridge wind window", 2.38f);
             CameraAt("camp_galley", -478.9f, -128.6f, "Fans camp galley", 1.44f);
@@ -345,7 +370,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 33)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 34)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -405,7 +430,15 @@ namespace AthenHill.Editor
             if (Vector3.Distance(parcelSocket, root.Find("Post parcel seventeen").position) > .012f
                 || Vector3.Angle(returnLamp.transform.forward, page - returnLamp.transform.position) > returnLamp.innerSpotAngle * .5f)
                 throw new InvalidOperationException("Post parcel or writing lamp is misplaced");
-            if (!circuit || !returnLamp.enabled || lamps.Length != 6 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
+            var folioLamp = lamps.Single(l => l.name == "Folio reading lamp");
+            var folio = root.Find("Waystation field folio");
+            var folioCentre = folio.TransformPoint(new Vector3(0f, .31f, .07f));
+            var sample = root.Find("Waystation fan specimen");
+            var loupe = root.Find("Waystation field loupe");
+            if (Vector3.Distance(sample.TransformPoint(new Vector3(-.075f, .134f, .017f)), loupe.position) > .012f
+                || Vector3.Angle(folioLamp.transform.forward, folioCentre - folioLamp.transform.position) > folioLamp.innerSpotAngle * .5f)
+                throw new InvalidOperationException("Folio or lens is misplaced at the waystation");
+            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 7 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
                 || circuit.practicalLights.Contains(l) != (l.name == "Lamp light")) || !reading.enabled || !inspection.enabled
                 || Vector3.Angle(inspection.transform.forward, hull - inspection.transform.position) > inspection.innerSpotAngle * .5f
                 || Vector3.Distance(inspection.transform.position, hull) >= inspection.range)

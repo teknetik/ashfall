@@ -5,7 +5,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Existing location | New dressing |
 | --- | --- |
 | West Gate post | Inspection awning and counter, twin dust separators on a skid, spare filter cartridges and a night inspection lamp |
-| Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level |
+| Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level, a lit flat-file cabinet, a bound South Ridge field folio and a specimen under a folding loupe |
 | West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig and a swivel inspection lamp on the roof beam |
 | Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
 | Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins under recovered cooling louvres and a rack of porcelain suspension strings |
@@ -40,6 +40,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
+| [WaystationFolio.blend](WaystationFolio.blend) | 4 | Flat-file cabinet, illustrated field folio, paired specimen and folding field loupe |
 | [SouthRidgeShore.blend](SouthRidgeShore.blend) | 4 | Frond ledge, split fan leaf, ripple steps and burrow trace |
 | [TubeReceiving.blend](TubeReceiving.blend) | 4 | Walk-in receiving shed, unloading rollers, freight barrow and aquifer filter crate |
 | [DunePhotography.blend](DunePhotography.blend) | 4 | Field camera, changing chest, contact prints and dry-plate carrier |
@@ -75,6 +76,8 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/s
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/tube_receiving.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/shore_impressions.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/south_ridge_shore.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/field_folio_pages.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/waystation_folio.py"
 python3 unity/tools/compile_check.py
 ```
 
@@ -85,6 +88,8 @@ Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated U
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
 
 The South Ridge shale has one four-panel colour and normal atlas. Fine flake and joint detail comes from the same CC0 Poly Haven Cliff Side scan used by the stone arch. The split fan uses continuous UVs across the joint. Each collection stores its collision simplification ratio. The shallow relief on the ripple steps also exists in the mesh.
+
+The waystation folio draws the South Ridge arch from the first North Dunes print. The right-hand drawing uses the real fan imprint and its fracture coordinates. Both pages and the specimen can be edited independently.
 
 The dune survey prints use photographs of the installed landmarks from the West Fans native review. The print texture ships with the art. To rebake it, place the three corresponding 13:00 captures under the review directory referenced by `survey_prints.py`.
 
