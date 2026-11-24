@@ -32,6 +32,22 @@ namespace AthenHill
   public bool CheckActive=>pending;
   public bool FirstPersonCheckVisible=>checkRoot&&checkRoot.activeSelf;
 
+  public object NativeSnapshot()
+  {
+   bool Visible(GameObject item)=>item&&item.activeInHierarchy;
+   bool Mounted(GameObject item)=>item&&item.transform.parent&&item.transform.parent.name=="LeftForeArm";
+   var camera=pistol?pistol.viewCamera:rifle?rifle.viewCamera:null;
+   var screen=camera&&checkProcessor?camera.WorldToViewportPoint(checkProcessor.transform.position):Vector3.zero;
+   return new
+   {
+    active=CheckActive,firstPerson=FirstPersonCheckVisible,overlay=overlay&&overlay.enabled,
+    body=Visible(bodyProcessor),pistol=Visible(pistolProcessor),rifle=Visible(rifleProcessor),
+    bodyMounted=Mounted(bodyProcessor),pistolMounted=Mounted(pistolProcessor),rifleMounted=Mounted(rifleProcessor),
+    checkMounted=Mounted(checkProcessor),armourFit=lastFit,blend=pending&&poseStartedAt>=0?CheckWeight(Time.unscaledTime-poseStartedAt):0,
+    viewport=new[]{screen.x,screen.y,screen.z}
+   };
+  }
+
   public void Bind(GameSession owner)
   {
    session=owner;
