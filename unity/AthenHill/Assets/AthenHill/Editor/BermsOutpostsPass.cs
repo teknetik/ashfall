@@ -16,6 +16,7 @@ namespace AthenHill.Editor
         const string Root = "Outpost extensions";
         // World X/Z. The first three extend existing sites. The standards stand beside the two Warden trails.
         static readonly (string kit, string name, float x, float z, float yaw)[] Layout = {
+            ("GateWindSleeve", "West Gate wind sleeve", -78.35f, -16.15f, 162f),
             ("GateIntake", "West Gate dust intake", -72f, -12.2f, 8f),
             ("WaystationWater", "Waystation water fly", -277f, 60.7f, 141f),
             ("FansService", "West Fans service arch", -502f, -31f, 77f),
@@ -175,6 +176,7 @@ namespace AthenHill.Editor
                     var renderers = new List<Renderer>();
                     string[] moving = kit switch
                     {
+                        "GateWindSleeve" => new[] { "Sleeve" },
                         "AquiferWindpump" => new[] { "Wheel", "Link", "Slide" },
                         "FlyingRidgeBird" => new[] { "WingPort", "WingStarboard" },
                         "PerchedRidgeBird" => new[] { "Head" },
@@ -282,6 +284,7 @@ namespace AthenHill.Editor
                     foreach (var part in parts) part.transform.SetParent(pivot, true);
                     return pivot;
                 }
+                if (kit == "GateWindSleeve") GateWindSleeveRig.Fit(prefab, levels, Art);
                 var lod = prefab.AddComponent<LODGroup>();
                 lod.SetLODs(levels.ToArray());
                 lod.RecalculateBounds();
@@ -394,6 +397,7 @@ namespace AthenHill.Editor
                 cam.nearClipPlane = .05f;
                 cam.farClipPlane = 1600;
             }
+            CameraAt("gate_wind", -82.9f, -21.3f, "West Gate wind sleeve", 5.46f, .90f, .25f);
             CameraAt("gate_intake", -64.8f, -6.9f, "West Gate dust intake", 2.35f);
             CameraAt("water_stop", -263f, 61.4f, "Waystation water fly", 1.8f);
             CameraAt("fans_service", -486.4f, -26.3f, "West Fans service arch", 1.95f);
@@ -419,7 +423,7 @@ namespace AthenHill.Editor
             CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
             CameraAt("dust_line", -249.3f, 148.5f, "North wash dust cyclone", 3.20f, .95f, .67f);
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
-            CameraAt("knoll_test_house", -333.1f, 21.9f, "Relay Knoll line test house", 1.97f);
+            CameraAt("knoll_test_house", -341.7f, 23.1f, "Relay Knoll line test house", 1.97f);
             CameraAt("knoll_bench", -336.78f, 32.25f, "Knoll chart recorder", .39f, -.33f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
             CameraAt("waystation_folio", -256.82f, 65.32f, "Waystation field folio", .32f);
@@ -449,7 +453,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 40)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 41)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -465,7 +469,7 @@ namespace AthenHill.Editor
                     throw new InvalidOperationException("Broken prefab link at " + row.name);
                 var lod = item.GetComponent<LODGroup>().GetLODs();
                 if (lod.Length != 2 || lod.Any(l => l.renderers.Length == 0 || l.renderers.Any(r =>
-                    !r || !r.GetComponent<MeshFilter>().sharedMesh || r.sharedMaterials.Any(m =>
+                    !r || !(r is SkinnedMeshRenderer skin ? skin.sharedMesh : r.GetComponent<MeshFilter>().sharedMesh) || r.sharedMaterials.Any(m =>
                         !m || !AssetDatabase.GetAssetPath(m).EndsWith(".mat", StringComparison.Ordinal)))))
                     throw new InvalidOperationException("Invalid LOD or surface at " + row.name);
                 var colliders = item.GetComponentsInChildren<MeshCollider>();
@@ -481,6 +485,11 @@ namespace AthenHill.Editor
                             throw new InvalidOperationException(row.name + " too near " + point.name);
                     }
             }
+            var sleeve = root.Find("West Gate wind sleeve").GetComponent<GateWindSleeve>();
+            var skins = sleeve.GetComponentsInChildren<SkinnedMeshRenderer>();
+            if (!sleeve.spindle || sleeve.cloth.Length != 4 || skins.Length != 2 ||
+                System.Array.Exists(skins, skin => skin.bones.Length != 5 || skin.sharedMesh.bindposes.Length != 5))
+                throw new InvalidOperationException("Missing cloth rig at the checkpoint wind sleeve");
             var nests = root.Find("South ridge mud nests");
             var nesting = root.Find("South ridge nesting bird").GetComponent<RidgeBirdMotion>();
             var circling = root.Find("South ridge circling bird").GetComponent<RidgeBirdMotion>();
@@ -505,6 +514,12 @@ namespace AthenHill.Editor
                 if (extensions.Any(c => c.Raycast(sightline, out _, 6f)))
                     throw new InvalidOperationException("New geometry obscures the approach at " + cameraName);
             }
+            var houseCamera = root.Find("cam_bo_knoll_test_house");
+            var cooler = root.Find("Knoll oil cooler");
+            var houseView = root.Find("Relay Knoll line test house").position + Vector3.up * 1.97f - houseCamera.position;
+            var houseRay = new Ray(houseCamera.position, houseView.normalized);
+            if (cooler.GetComponentsInChildren<MeshCollider>().Any(c => c.Raycast(houseRay, out _, houseView.magnitude)))
+                throw new InvalidOperationException("The transformer obscures the test house review camera");
             var galley = root.Find("Fans camp galley");
             var counter = galley.position + 1.44f * Vector3.up;
             var cameraEye = root.Find("cam_bo_camp_galley").position;

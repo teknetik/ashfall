@@ -4,7 +4,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 
 | Existing location | New dressing |
 | --- | --- |
-| West Gate post | Inspection awning and counter, twin dust separators on a skid, spare filter cartridges and a night inspection lamp |
+| West Gate post | Inspection awning and counter, twin dust separators on a skid, spare filter cartridges, a night inspection lamp and a striped wind sleeve on a hinged mast |
 | Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level, a lit flat-file cabinet, a bound South Ridge field folio and a specimen under a folding loupe |
 | West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig and a swivel inspection lamp on the roof beam |
 | Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
@@ -31,6 +31,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | Blender file | Assets | Contents |
 | --- | ---: | --- |
 | [Outposts.blend](Outposts.blend) | 12 | West Gate inspection, waystation water and berths, West Fans repair bay, signage and windstones |
+| [GateWeather.blend](GateWeather.blend) | 1 | Repaired madder and undyed cloth sleeve, swivelling bridle and hinged winch mast |
 | [FieldSites.blend](FieldSites.blend) | 8 | Caravan, scrappers, Post dispatch and southern cache |
 | [AquiferDraw.blend](AquiferDraw.blend) | 3 | Oval water trough with mineral tide lines, copper spout with a stopcock, and a 25-litre pail |
 | [WashFans.blend](WashFans.blend) | 3 | Twin fan palms with fruit and old leaf bases, a small nursery and split fruit beneath a fallen frond |
@@ -81,6 +82,7 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/s
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/tube_receiving.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/shore_impressions.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/south_ridge_shore.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/gate_weather.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/den_dust_collector.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/wash_fan_surface.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_fans.py"
@@ -99,6 +101,8 @@ The GLB exports have a near model, a simplified distance model and a separate co
 Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The chart-room reading light and the inspection lamp under the West Fans roof work throughout the day. The West Fans lamp clamps to the first crossbeam and illuminates the hull on its cradles. At the Post relay, the hooded counter lamp lights the signed parcel slip throughout the day. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
+
+The checkpoint wind sleeve uses the `Sleeve` motion group on the bridle, mouth hoop and cloth. The Unity prefab builder binds both visual levels to the same spindle and four flexing sections. The sleeve follows world wind direction and lifts as wind increases. Its current pose holds while paused or in Reduced Motion.
 
 The windpump has three moving assemblies in both visual levels. The `motion_group` property on the editable meshes is `Wheel`, `Link` or `Slide`. The original tower, tail and wellhead are fixed. The shaft sits 6.48 m above the pump pivot. Both pitman eyes follow their pins through the full revolution. The 0.24 m crank throw gives a 0.48 m pump stroke. The game eases the wheel toward the local wind speed and holds the current pose while paused or in Reduced Motion.
 

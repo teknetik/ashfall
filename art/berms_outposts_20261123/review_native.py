@@ -77,6 +77,11 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_GATE_WIND_ONLY")=="1":
+            from visit_gate_wind import visit
+            display=focus()
+            await visit(run,cmd,walk_to,record_walk,display,results)
+            return
         if os.environ.get("ATHEN_DUST_ONLY")=="1":
             from visit_dust_line import visit
             display=focus()
@@ -176,6 +181,8 @@ async def main():
             results["passed"]=True
             return
         cameras=dict(CAMERAS)
+        if os.environ.get("ATHEN_GATE_WIND")=="1":
+            cameras["cam_bo_gate_wind"]="checkpoint_road"
         if os.environ.get("ATHEN_WASH_PALMS")=="1":
             cameras["cam_bo_wash_palms"]="berms_waystation"
         if os.environ.get("ATHEN_TEST_HOUSE")=="1":
