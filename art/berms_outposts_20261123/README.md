@@ -12,7 +12,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Post relay | Dead-letter pigeonholes, route semaphore, returns counter with a hand press and reading lamp, parcel 17 with a repaired cobalt cup and Nell’s letter, and a courier pannier |
 | Southern cache | Bypass line and shut-offs, silted flume and staff gauge, scalloped mineral pools below the fractured outlet and a drying bed with a hand sieve and rake |
 | Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
-| Aquifer derrick | Missing-vane windpump with exposed crank and connecting rod, plus a sheltered rack of bore cores |
+| Aquifer derrick | Weather-driven windwheel, exposed rear crank, moving crosshead and pump rod, plus a sheltered rack of bore cores |
 | North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage |
 | North dunes wreck | Canted survey crawler, a bellows field camera, a hooded plate-changing chest, a case of spare plates and three drying prints showing the South Ridge, the aquifer windpump and Northgate yard |
 | Fallen Tube pylon | Ruptured coupling, open freight capsule, a walk-through receiving shed made of salvaged Tube jackets, unloading rollers, a sack barrow and an open crate of aquifer membranes |
@@ -86,6 +86,8 @@ The GLB exports have a near model, a simplified distance model and a separate co
 Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The chart-room reading light and the inspection lamp under the West Fans roof work throughout the day. The West Fans lamp clamps to the first crossbeam and illuminates the hull on its cradles. At the Post relay, the hooded counter lamp lights the signed parcel slip throughout the day. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
+
+The windpump has three moving assemblies in both visual levels. The `motion_group` property on the editable meshes is `Wheel`, `Link` or `Slide`. The original tower, tail and wellhead are fixed. The shaft sits 6.48 m above the pump pivot. Both pitman eyes follow their pins through the full revolution. The 0.24 m crank throw gives a 0.48 m pump stroke. The game eases the wheel toward the local wind speed and holds the current pose while paused or in Reduced Motion.
 
 The South Ridge shale has one four-panel colour and normal atlas. Fine flake and joint detail comes from the same CC0 Poly Haven Cliff Side scan used by the stone arch. The split fan uses continuous UVs across the joint. Each collection stores its collision simplification ratio. The shallow relief on the ripple steps also exists in the mesh.
 

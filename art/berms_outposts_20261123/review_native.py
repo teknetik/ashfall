@@ -77,6 +77,11 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_WINDPUMP_ONLY")=="1":
+            from visit_windpump import visit
+            display=focus()
+            await visit(run,cmd,walk_to,record_walk,display,results)
+            return
         if os.environ.get("ATHEN_FOLIO_ONLY")=="1":
             from visit_folio import visit
             display=focus()

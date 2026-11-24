@@ -572,8 +572,14 @@ def export(kit, destination, *, origin=(0,0,0), mesh_names=None):
     to_local=Matrix.Translation(-Vector(origin))
     deps=bpy.context.evaluated_depsgraph_get()
     exports=[]
-    for suffix, pieces in [("Near",originals),("Far",[o for o in originals if not o.get("near_only",False)]),
-                           ("Solid",[o for o in originals if o.get("solid",False)])]:
+    motion_groups=sorted({o["motion_group"] for o in originals if "motion_group" in o})
+    batches=[]
+    for group in ["", *motion_groups]:
+        members=[o for o in originals if o.get("motion_group","")==group]
+        batches.append((group+"Near",members))
+        batches.append((group+"Far",[o for o in members if not o.get("near_only",False)]))
+    batches.append(("Solid",[o for o in originals if o.get("solid",False)]))
+    for suffix,pieces in batches:
         if not pieces:
             raise ValueError(f"{kit.name} has no geometry for {suffix}")
         copies=[]
@@ -589,9 +595,9 @@ def export(kit, destination, *, origin=(0,0,0), mesh_names=None):
         bpy.ops.object.join()
         obj=copies[0]
         obj.name=suffix
-        obj.data.name=mesh_names[suffix] if mesh_names else suffix
+        obj.data.name=mesh_names.get(suffix,suffix) if mesh_names else suffix
         ratio=kit.get("collision_ratio",1.0) if suffix=="Solid" else 1.0
-        if suffix=="Far":
+        if suffix.endswith("Far"):
             ratio=.78 if kit.name == "TrailStandard" else .30
         if ratio < 1.0:
             mod=obj.modifiers.new("Mesh simplification","DECIMATE")

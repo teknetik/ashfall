@@ -155,11 +155,14 @@ namespace AthenHill.Editor
                 var nodes = model.GetComponentsInChildren<Transform>(true);
                 foreach (var group in new[] { "Near", "Far", "Solid" })
                 {
-                    var node = nodes.Single(t => t.name == group);
                     var renderers = new List<Renderer>();
+                    var groups = nodes.Where(t => t.name == group ||
+                        (kit == "AquiferWindpump" && (t.name == "Wheel" + group ||
+                        t.name == "Link" + group || t.name == "Slide" + group)));
+                    foreach (var node in groups)
                     foreach (var filter in node.GetComponentsInChildren<MeshFilter>(true))
                     {
-                        var go = new GameObject(group);
+                        var go = new GameObject(node.name);
                         go.transform.SetParent(prefab.transform, false);
                         go.transform.localPosition = model.transform.InverseTransformPoint(filter.transform.position);
                         go.transform.localRotation = Quaternion.Inverse(model.transform.rotation) * filter.transform.rotation;
@@ -218,6 +221,26 @@ namespace AthenHill.Editor
                     var lens = new Vector3(.405f, 1.706f, .264f);
                     var direction = new Vector3(0f, -.58f, -.27f);
                     FitSpot(prefab, "Folio reading lamp", lens, direction, 108f, 85f, .58f, 1.65f);
+                }
+                if (kit == "AquiferWindpump")
+                {
+                    var drive = prefab.AddComponent<AquiferWindDrive>();
+                    drive.wheel = FitPivot("Wheel", new Vector3(0, 6.48f, -.635f));
+                    drive.link = FitPivot("Link", new Vector3(0, 5.52f, -.635f));
+                    drive.slide = FitPivot("Slide", drive.link.localPosition);
+                }
+
+                Transform FitPivot(string name, Vector3 position)
+                {
+                    var pivot = new GameObject(name).transform;
+                    pivot.SetParent(prefab.transform, false);
+                    pivot.localPosition = position;
+                    var parts = levels.SelectMany(level => level.renderers)
+                        .Where(r => r.name == name + "Near" || r.name == name + "Far").ToArray();
+                    if (!parts.Any(r => r.name == name + "Near") || !parts.Any(r => r.name == name + "Far"))
+                        throw new InvalidOperationException("Missing windpump mesh at " + name);
+                    foreach (var part in parts) part.transform.SetParent(pivot, true);
+                    return pivot;
                 }
                 var lod = prefab.AddComponent<LODGroup>();
                 lod.SetLODs(levels.ToArray());
@@ -402,6 +425,11 @@ namespace AthenHill.Editor
                             throw new InvalidOperationException(row.name + " too near " + point.name);
                     }
             }
+            var drive = root.Find("Derrick windpump").GetComponent<AquiferWindDrive>();
+            if (!drive || !drive.wheel || !drive.slide || !drive.link
+                || drive.link.localPosition != drive.slide.localPosition
+                || Mathf.Abs(drive.wheel.localPosition.y - drive.link.localPosition.y - .96f) > .001f)
+                throw new InvalidOperationException("Invalid windpump shaft or wrist placement");
             var extensions = root.GetComponentsInChildren<MeshCollider>();
             foreach (var cameraName in new[] { "cam_westgate_post", "cam_bx_waystation", "cam_bx_west_outpost" })
             {

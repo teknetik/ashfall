@@ -159,6 +159,7 @@ def windpump():
     z=6.48
     lathe("Gear head",(0,0,5.86),(0,0,1),[(0,.31),(.19,.31),(.22,.41),(.55,.41),(.75,.28)],teal)
     pipe("Rotor shaft",(0,.18,z),(0,-.71,z),.139,steel)
+    fixed=set(kit.kit.objects)
     for radius in [.66,1.98]:
         path("Windwheel tie ring",[(radius*cos(a*TAU/60),-.54,z+radius*sin(a*TAU/60)) for a in range(61)],.030,rust)
     for j in range(18):
@@ -175,10 +176,34 @@ def windpump():
         mat=bone if j%5 else oxide
         part("Cupped windwheel vane",vs,faces,mat)
         part("Vane reverse",vs,[tuple(reversed(f)) for f in faces],mat)
+    # The hub, rear crank and wheel share a shaft through the fixed gear head.
+    lathe("Front hub cap",(0,-.54,z),(0,-1,0),[(0,.25),(.17,.25),(.22,.20),(.25,.11)],oxide)
+    pipe("Rear spindle",(0,.22,z),(0,.53,z),.11,steel)
+    lathe("Crank boss",(0,.47,z),(0,1,0),[(0,.17),(.09,.17),(.12,.13)],oxide)
+    bar("Crank throw",(0,.53,z-.078),(0,.53,z+.25),.115,.088,oxide)
+    pipe("Crank pin",(0,.51,z+.24),(0,.72,z+.24),.065,bone)
+    for obj in set(kit.kit.objects)-fixed:obj["motion_group"]="Wheel"
+    fixed=set(kit.kit.objects)
+    # 240 mm throw, 1.20 m eye-to-eye. The lower wrist runs in a fixed guide.
+    wrist=z+.24-1.20
+    bar("Forged pitman",(0,.635,wrist+.05),(0,.635,z+.19),.078,.076,bone)
+    for h in (wrist,z+.24):
+        lathe("Rod eye",(0,.575,h),(0,1,0),[(0,.078),(.014,.106),(.111,.106),(.124,.079)],oxide,24)
+        pipe("Eye keeper",(0,.697,h),(0,.721,h),.058,steel,16)
+    for obj in set(kit.kit.objects)-fixed:obj["motion_group"]="Link"
+    fixed=set(kit.kit.objects)
+    pipe("Polished pump stem",(0,0,.09),(0,0,wrist),.055,bone)
+    bar("Crosshead bridge",(0,0,wrist),(0,.635,wrist),.096,.105,teal)
+    lathe("Rod collar",(0,0,wrist-.22),(0,0,1),[(0,.077),(.054,.077),(.067,.064)],oxide,24)
+    pipe("Wrist pin",(0,.547,wrist),(0,.725,wrist),.048,steel,16)
+    for obj in set(kit.kit.objects)-fixed:obj["motion_group"]="Slide"
+    for h in (1.30,4.90):
+        lathe("Guide bushing",(0,0,h),(0,0,1),[(0,.099),(.04,.14),(.10,.14),(.13,.099)],steel,24)
+        span=1.12*(1-(h-.24)/5.72*.78)
+        bar("Guide stay",(-span,span,h),(0,0,h+.06),.054,.064,olive)
     for x in [-.10,.10]:bar("Tail boom",(x,.10,z-.12),(x*.40,2.35,z+.12),.065,.085,rust)
     vv=[(0,1.63,z+.02),(0,2.19,z+.73),(0,2.95,z+.88),(0,2.74,z-.18),(0,2.08,z-.27)]
     part("Tail rudder",vv,[(0,1,2,3,4)],teal);part("Tail reverse",vv,[(4,3,2,1,0)],teal)
-    pipe("Pump rod",(0,0,.43),(0,0,5.94),.055,bone)
     lathe("Wellhead",(0,0,-.62),(0,0,1),[(0,.57),(.88,.57),(.91,.65),(1.03,.65),(1.07,.38),(1.32,.38)],oxide,32,collision=True)
     path("Delivery elbow",[(0,0,.37),(.54,0,.37),(.79,0,.34),(.93,0,.21),(1.03,0,-.2)],.15,teal)
 
