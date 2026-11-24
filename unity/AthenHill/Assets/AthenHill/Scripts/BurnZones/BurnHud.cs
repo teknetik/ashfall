@@ -20,7 +20,7 @@ namespace AthenHill
   Label departureText;
   VisualElement departureCard;
   float nextDepartureRefresh;
-  VisualElement root,hud,status,heatRow,heatFill,doseRow,doseFill,card,work,workFill,death,reticle,reticleFill;
+  VisualElement root,hud,identity,status,heatRow,heatFill,doseRow,doseFill,card,work,workFill,death,reticle,reticleFill;
   Label zoneLine,loadLine,treatLine,cardTitle,cardState,cardRead,workLabel,deathBody,reticleText;
   readonly Dictionary<BurnHazard,Label> tags=new Dictionary<BurnHazard,Label>();
 
@@ -54,11 +54,17 @@ namespace AthenHill
    if(!player&&session.player)player=session.player.GetComponent<PlayerCombat>();
    var tutorial=session.GetComponent<FieldOrders>()?.tutorial;
    departureGate=tutorial?tutorial.gateMarker:null;
-   departureCard=Box("panel burn-status",hud);
+   departureCard=Box("panel burn-status",hud);departureCard.name="burn-departure";
    Text("burn-zone",departureCard,"WEST GATE · EXPEDITION");
    departureText=Text("burn-card-read",departureCard);
    Show(departureCard,false);
-   status=Box("panel burn-status",hud);
+   status=Box("panel burn-status",hud);status.name="burn-risk";
+   identity=root.Q("identity");
+   if(identity!=null)
+   {
+    identity.RegisterCallback<GeometryChangedEvent>(PlaceRiskBelowIdentity);
+    PlaceRiskBelowIdentity(identity.layout);
+   }
    zoneLine=Text("burn-zone",status);loadLine=Text("burn-line",status);treatLine=Text("burn-line",status);
    heatRow=Box("burn-gauge",status);Text("burn-gauge-name",heatRow,"HEAT");heatFill=Box("burn-fill heat",Box("burn-track",heatRow));
    doseRow=Box("burn-gauge",status);Text("burn-gauge-name",doseRow,"NANITE DOSE");doseFill=Box("burn-fill dose",Box("burn-track",doseRow));
@@ -67,6 +73,17 @@ namespace AthenHill
    reticle=Box("burn-reticle",hud);reticleText=Text("burn-reticle-text",reticle);reticleFill=Box("burn-fill work",Box("burn-track",reticle));
    death=Box("panel burn-death",hud);Text("burn-death-title",death,"LOST IN THE BERMS");deathBody=Text("burn-card-read",death);
    foreach(var e in new[]{status,card,work,reticle,death})Show(e,false);
+  }
+  void PlaceRiskBelowIdentity(GeometryChangedEvent change)=>PlaceRiskBelowIdentity(change.newRect);
+  void PlaceRiskBelowIdentity(Rect bounds)
+  {
+   if(float.IsNaN(bounds.yMax)||bounds.height<=0)return;
+   status.style.top=bounds.yMax+8;
+   departureCard.style.top=bounds.yMax+8;
+  }
+  void OnDestroy()
+  {
+   identity?.UnregisterCallback<GeometryChangedEvent>(PlaceRiskBelowIdentity);
   }
   void LateUpdate()
   {
