@@ -31,6 +31,7 @@ save = out / 'save'; save.mkdir(exist_ok=True)
 SALVAGE = [('scrap_alloy', 4), ('copper_filament', 3), ('droid_servo_damaged', 2), ('scrap_coil', 2)]
 (save / 'ward-save.json').write_text(json.dumps({
     'version': 3, 'savedUtc': '2026-10-05T04:00:00Z', 'build': 'qa', 'credits': 120, 'purchases': 0, 'sales': 0,
+    'hotbar': [{'slot': 6, 'itemId': 'medkit'}, {'slot': 4, 'itemId': 'nano_cell'}],
     'items': [{'itemId': i, 'quantity': q} for i, q in SALVAGE] + [{'itemId': 'medkit', 'quantity': 1}, {'itemId': 'trauma_kit', 'quantity': 1},
                                                                      {'itemId': 'field_toolkit', 'quantity': 1}],
     'crafting': {'known': ['recipe_grip_stabilised_pistol'], 'crafted': [], 'crafts': 0, 'fitted': []},  # servo already identified by Ossa (phase 1): the pickup no longer teaches the grip
@@ -93,6 +94,23 @@ def move(x, y):
     d.sync(); time.sleep(.12)
 
 
+def inventory_row_centre(name):
+    for _ in range(30):
+        layout = qa.ui()
+        point = centre(layout, name)
+        viewport = qa.el(layout, 'inventory-scroll')['bounds']
+        top, bottom = viewport[1], viewport[1] + viewport[3]
+        if top + 3 <= point[1] <= bottom - 3:
+            return point
+        qa.focus(center=False)
+        move(*centre(layout, 'inventory-scroll'))
+        button = 4 if point[1] < top else 5
+        qa.button(button, True)
+        qa.button(button, False)
+        time.sleep(.15)
+    raise AssertionError(f'could not scroll {name} into the inventory viewport')
+
+
 def drag(start, end):
     qa.focus(center=False); move(*start); qa.button(1, True)
     try:
@@ -120,6 +138,8 @@ try:
     qa.wait_menu(); qa.focus(); qa.tap('Return')
     qa.wait(lambda: qa.state() == 'Play', 40, what='Play after Continue')
     qa.release_all()
+    ok(hotbar().get(6, {}).get('item') == 'medkit' and hotbar().get(4, {}).get('item') == 'nano_cell',
+       'Continue reads legacy item-only hotbar bindings without a kind', hotbar())
     qa.cmd('timeSet', hour=13); qa.cmd('timePause', paused=True)
 
     # ---- 1. mouse look
@@ -135,19 +155,22 @@ try:
     ok(qa.el(lay, 'pack-hotbar') is not None and all(qa.el(lay, f'packbar-slot{i}') for i in range(1, 11)), 'the field pack shows the HOTBAR strip with ten cells')
     # 22 Nov 2026 back loadout: a trauma kit needs an IFAK pouch on a MOLLE pack. Refused first, then the patrol pack
     # with an IFAK on its first MOLLE point (socket 2: pouch, frame, molle_1...) is fitted through the loadout rules.
-    drag(centre(lay, 'inv-trauma_kit'), centre(lay, 'packbar-slot10'))
+    start = inventory_row_centre('inv-trauma_kit')
+    drag(start, centre(qa.ui(), 'packbar-slot10'))
     ok(hotbar().get(10, {}).get('item') is None and 'IFAK' in (snap()['session'].get('notice') or ''), 'with no IFAK pouch the trauma kit is refused', {'slot10': hotbar().get(10), 'notice': snap()['session'].get('notice')})
     for item in ('warden_patrol_pack', 'molle_ifak_pouch'):
         qa.cmd('dev.item.grant', itemId=item, quantity=1)
     qa.cmd('dev.carry.equip', itemId='warden_patrol_pack', slot='storage')
     qa.cmd('dev.carry.fit', itemId='molle_ifak_pouch', slot='storage', socketIndex=2)
     time.sleep(.6); lay = qa.ui()
-    drag(centre(lay, 'inv-trauma_kit'), centre(lay, 'packbar-slot10'))
+    start = inventory_row_centre('inv-trauma_kit')
+    drag(start, centre(qa.ui(), 'packbar-slot10'))
     ok(hotbar().get(10, {}).get('item') == 'trauma_kit', 'with an IFAK pouch fitted, dragging the trauma kit onto strip cell 0 puts it on hotbar 0', hotbar().get(10))
-    lay = qa.ui(); qa.click_at(*centre(lay, 'inv-medkit')); time.sleep(.3)
+    qa.click_at(*inventory_row_centre('inv-medkit')); time.sleep(.3)
     qa.tap('7', settle=.5)
-    hb = hotbar(); ok(hb.get(7, {}).get('item') == 'medkit' and hb.get(3, {}).get('item') is None, 'selecting the medkit and pressing 7 moves it to hotbar 7', {k: v.get('item') for k, v in hb.items()})
-    drag(centre(qa.ui(), 'inv-scrap_alloy'), centre(qa.ui(), 'packbar-slot5'))
+    hb = hotbar(); ok(hb.get(7, {}).get('item') == 'medkit' and hb.get(6, {}).get('item') is None, 'selecting the medkit and pressing 7 moves it to hotbar 7', {k: v.get('item') for k, v in hb.items()})
+    start = inventory_row_centre('inv-scrap_alloy')
+    drag(start, centre(qa.ui(), 'packbar-slot5'))
     ok(hotbar().get(5, {}).get('item') is None, 'salvage dropped on the strip is refused', {'notice': snap()['session']['notice']})
     qa.capture('pack-hotbar-assigned')
     qa.tap('Escape', settle=.6); recentre(); c = cursor()
@@ -266,8 +289,11 @@ finally:
 
 saved = json.loads((save / 'ward-save.json').read_text())
 report['saved'] = {k: saved.get(k) for k in ('version', 'hotbar', 'stash', 'journal')}
-ok(saved.get('version') == 4 and {'slot': 10, 'itemId': 'trauma_kit'} in (saved.get('hotbar') or []) and any(s['itemId'] == 'copper_filament' for s in saved.get('stash') or []),
-   'the save (v4) keeps the hotbar and the locker', report['saved'])
+saved_items = {entry['slot']: entry['itemId'] for entry in saved.get('hotbar') or []
+               if entry.get('kind') == 0 and not entry.get('programId')}
+ok(saved.get('version') == 4 and saved_items == {4: 'nano_cell', 7: 'medkit', 10: 'trauma_kit'}
+   and any(s['itemId'] == 'copper_filament' for s in saved.get('stash') or []),
+   'the save (v4) writes typed physical hotbar bindings and locker contents', report['saved'])
 
 # ---- 7. Continue wakes at the bunk with everything kept
 qa.launch(out / 'run2', save_dir=save)
@@ -278,7 +304,9 @@ try:
     p = qa.pos()
     ok(report.get('wake') and qa.dist_xz(p, report['wake']) < 1.0 and 'container home' in (snap()['session']['notice'] or ''), 'Continue wakes the colonist at the bunk', {'pos': p, 'wake': report.get('wake'), 'notice': snap()['session']['notice']})
     st = {s['item']: s['quantity'] for s in (home().get('stash') or [])}
-    ok(st.get('copper_filament') == 3 and hotbar().get(10, {}).get('item') == 'trauma_kit', 'the locker and the hotbar survive the restart', {'stash': st, 'hotbar': {k: v.get('item') for k, v in hotbar().items()}})
+    bindings = {slot: entry.get('item') for slot, entry in hotbar().items() if slot >= 3 and entry.get('item')}
+    ok(st.get('copper_filament') == 3 and bindings == saved_items, 'the locker and typed hotbar survive the restart',
+       {'stash': st, 'hotbar': bindings})
     qa.capture('continue-at-home', layout=False)
     report['errors2'] = qa.log_errors()
     ok(not report['errors2'], 'no exceptions in Player.log after Continue', report['errors2'][:3])
