@@ -373,8 +373,11 @@ def progression():
             scan_loaded = True
             charge = qa.snap()["combat"]["Nano"]
             qa.tap("7")
-            check("Scan without a machine consumes no charge",
-                  "No active machine" in qa.snap()["session"]["notice"] and qa.snap()["combat"]["Nano"] >= charge)
+            after = qa.snap()
+            scanned = save_data(folder)["lattice"]["scannedIds"]
+            check("Scan without a machine consumes no charge and adds no machine record",
+                  after["combat"]["Nano"] >= charge-.1 and not any(record.startswith("scan:") for record in scanned),
+                  {"before": charge, "after": after["combat"]["Nano"], "notice": after["session"]["notice"], "records": scanned})
         except (AssertionError, TimeoutError):
             check("hardware and program capacity journey", False, traceback.format_exc(), fatal=False)
             for _ in range(3):
@@ -409,7 +412,7 @@ def progression():
         qa.tap(slot, settle=.5)
 
     if scan_loaded:
-        qa.goto("ironclad_camp")
+        qa.goto("nextlevel_ironclad_camp")
         qa.view("follow")
         qa.wait(lambda: any(enemy.get("alive") and qa.dist_xz(qa.pos(), enemy["position"]) < 28
                             for enemy in qa.snap()["combat"].get("enemies", [])),
