@@ -9,8 +9,6 @@ import showcase_qa as S
 def body():
     run_dir = S.launch()
     S.start()
-    # A new save shows the wrist boot. The first key clears it with input still owned.
-    S.qa.tap('space', settle=.5)
     os.environ['ATHEN_NATIVE_DIR'] = str(run_dir)
     os.environ['ATHEN_NATIVE_PID'] = (run_dir / 'pid').read_text().strip()
     os.environ['ATHEN_LATTICE_MILESTONE_ONLY'] = '1'

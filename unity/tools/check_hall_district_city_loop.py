@@ -143,6 +143,9 @@ async def main():
     await c.command({'action': 'timeReset'}); await c.command({'action': 'timePause', 'paused': True})
     await c.command({'action': 'view', 'camera': 'follow'}); await c.command({'action': 'cameraBoom', 'boom': 4}); await c.command({'action': 'reset'}); await asyncio.sleep(1)
     s0 = note('start'); rec['start'] = dict(credits=s0['session']['credits'], quantities=s0['session']['quantities'])
+    if os.environ.get('ATHEN_LATTICE_MILESTONE_ONLY') == '1':
+        await asyncio.sleep(7)
+        await capture('hud_quiet_1080', layout=True)
 
     # Vex at the gate
     rec['stops']['vex'], s = await talk('npc_vex', 'Vex'); await tap('Escape'); assert snap()['session']['state'] == 'Play'
@@ -234,6 +237,28 @@ async def main():
     stop['pack'] = {'item': inspector['text'], 'stat': details['text'], 'mouseLookChange': turned,
                    'packSize': pack_size, 'statsSize': stats_size, 'merchantSize': shop_size}
     if os.environ.get('ATHEN_LATTICE_MILESTONE_ONLY') == '1':
+        await asyncio.sleep(7)
+        await capture('hud_quiet_720', layout=True)
+        rec['quietHudCoverage'] = {}
+        for width in (1080, 720):
+            data = json.loads((OUT / f'hud_quiet_{width}-layout.json').read_text())
+            bounds = get_ui(data, 'hud')['bounds']
+            names = ('identity', 'compass', 'objective-box', 'top-actions', 'radio', 'chat',
+                     'hotbar', 'notice', 'interaction', 'key-hints')
+            rectangles = []
+            for name in names:
+                node = get_ui(data, name)
+                if not node.get('visible'):
+                    continue
+                x, y, w, h = node['bounds']
+                rectangles.append((max(0, x), max(0, y), min(bounds[2], x + w), min(bounds[3], y + h)))
+            # Sum disjoint cells in the grid of rectangle edges so overlaps count once.
+            xs = sorted({x for x1, _, x2, _ in rectangles for x in (x1, x2)})
+            ys = sorted({y for _, y1, _, y2 in rectangles for y in (y1, y2)})
+            union = sum((x2 - x1) * (y2 - y1)
+                        for x1, x2 in zip(xs, xs[1:]) for y1, y2 in zip(ys, ys[1:])
+                        if any(a <= x1 and x2 <= c and b <= y1 and y2 <= d for a, b, c, d in rectangles))
+            rec['quietHudCoverage'][width] = union / (bounds[2] * bounds[3])
         rec.update(complete=True, log=log)
         (OUT / 'lattice-trade.json').write_text(json.dumps(rec, indent=1))
         print('LATTICE TRADE PASS', flush=True)
