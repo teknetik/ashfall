@@ -744,21 +744,6 @@ MonoBehaviour:
     label: Sling
     section: STORAGE
   equipment:
-  - itemId: lattice_wrist_processor
-    slots:
-    - implant_wrist
-    tier: 0
-    weight: 0.05
-  - itemId: lattice_ocular_display
-    slots:
-    - implant_eye
-    tier: 0
-    weight: 0.05
-  - itemId: lattice_neural_link
-    slots:
-    - implant_head
-    tier: 0
-    weight: 0.05
   - itemId: scrap_pistol
     slots:
     - secondary
@@ -1528,46 +1513,22 @@ MonoBehaviour:
     movementPenalty: 0
     staminaPenalty: 0
     carryMounts: []
-  modifications:
-  - itemId: lattice_amplifier
+  - itemId: lattice_wrist_processor
+    slots:
+    - implant_wrist
+    tier: 0
+    weight: 0.05
+  - itemId: lattice_ocular_display
     slots:
     - implant_eye
-    - implant_wrist
-    socketTypes:
-    - implant
-    modifiers:
-    - stat: latticeSignalRange
-      flat: 24
-      percent: 0
-  - itemId: lattice_regulator
+    tier: 0
+    weight: 0.05
+  - itemId: lattice_neural_link
     slots:
     - implant_head
-    - implant_wrist
-    socketTypes:
-    - implant
-    modifiers:
-    - stat: nanoCostReduction
-      flat: 0.15
-      percent: 0
-  - itemId: lattice_accelerator
-    slots:
-    - implant_wrist
-    socketTypes:
-    - implant
-    modifiers:
-    - stat: latticeCpuSpeed
-      flat: 0.25
-      percent: 0
-  - itemId: lattice_buffer
-    slots:
-    - implant_head
-    - implant_wrist
-    socketTypes:
-    - implant
-    modifiers:
-    - stat: latticeCapacity
-      flat: 2
-      percent: 0
+    tier: 0
+    weight: 0.05
+  modifications:
   - itemId: aug_cognition
     slots: []
     socketTypes:
@@ -1828,6 +1789,45 @@ MonoBehaviour:
     carryMounts:
     - type: long_gun
       count: 1
+  - itemId: lattice_amplifier
+    slots:
+    - implant_eye
+    - implant_wrist
+    socketTypes:
+    - implant
+    modifiers:
+    - stat: latticeSignalRange
+      flat: 24
+      percent: 0
+  - itemId: lattice_regulator
+    slots:
+    - implant_head
+    - implant_wrist
+    socketTypes:
+    - implant
+    modifiers:
+    - stat: nanoCostReduction
+      flat: 0.15
+      percent: 0
+  - itemId: lattice_accelerator
+    slots:
+    - implant_wrist
+    socketTypes:
+    - implant
+    modifiers:
+    - stat: latticeCpuSpeed
+      flat: 0.25
+      percent: 0
+  - itemId: lattice_buffer
+    slots:
+    - implant_head
+    - implant_wrist
+    socketTypes:
+    - implant
+    modifiers:
+    - stat: latticeCapacity
+      flat: 2
+      percent: 0
   basePackSlots: 24
   itemWeights: []
   initialEquipment:
