@@ -87,6 +87,10 @@ namespace AthenHill.Editor
             ("SightingTable", "Mesa sighting table", -356.95f, 96.05f, 180f),
             ("ReaperConveyor", "North wash conveyor line", -246f, 157f, 21f),
             ("TransferHopper", "North wash transfer hopper", -251.6f, 159.15f, 21f),
+            ("RelayTestHouse", "Relay Knoll line test house", -336.90f, 31.60f, 180f),
+            ("BridgeTestBench", "Knoll bridge bench", -337.02f, 34.25f, 180f),
+            ("RoundChartRecorder", "Knoll chart recorder", -336.32f, 34.45f, 180f),
+            ("CableHeadFrame", "Knoll cable heads", -339.06f, 31.68f, 90f),
             ("RelayOilCooler", "Knoll oil cooler", -334f, 25f, -34f),
             ("WindWindow", "South ridge wind window", -346f, -195f, 23f),
             ("MudNestColony", "South ridge mud nests", -344.30f, -195.61f, 23f),
@@ -235,6 +239,12 @@ namespace AthenHill.Editor
                     var direction = new Vector3(0f, -.58f, -.27f);
                     FitSpot(prefab, "Folio reading lamp", lens, direction, 108f, 85f, .58f, 1.65f);
                 }
+                if (kit == "RelayTestHouse")
+                {
+                    var direction = new Vector3(0f, -.380f, -.925f).normalized;
+                    var lens = new Vector3(-.67f, 2.66f, -1.86f) + direction * .18f;
+                    FitSpot(prefab, "Relay bench lamp", lens, direction, 108f, 86f, 1.65f, 3.0f);
+                }
                 if (kit == "AquiferWindpump")
                 {
                     var drive = prefab.AddComponent<AquiferWindDrive>();
@@ -338,6 +348,9 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "BridgeTestBench" => ("Relay Knoll line test house", new Vector3(.12f, .48f, -2.65f), 0f),
+                    "RoundChartRecorder" => ("Knoll bridge bench", new Vector3(-.70f, 1.44f, -.20f), 0f),
+                    "CableHeadFrame" => ("Relay Knoll line test house", new Vector3(2.16f, .48f, -.08f), -90f),
                     "MudNestColony" => ("South ridge wind window", new Vector3(1.8f, 2.60f, .10f), 0f),
                     "PerchedRidgeBird" => ("South ridge mud nests", new Vector3(.678f, .269f, .428f), 64f),
                     "FlyingRidgeBird" => ("South ridge wind window", new Vector3(-1.5f, 6.9f, 1.6f), 0f),
@@ -397,6 +410,8 @@ namespace AthenHill.Editor
             CameraAt("terrace", -344.7f, 92.9f, "Mesa survey terrace", 1.56f);
             CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
+            CameraAt("knoll_test_house", -333.1f, 21.9f, "Relay Knoll line test house", 1.97f);
+            CameraAt("knoll_bench", -336.78f, 32.25f, "Knoll chart recorder", .39f, -.33f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
             CameraAt("waystation_folio", -256.82f, 65.32f, "Waystation field folio", .32f);
             CameraAt("ridge_colony", -343.32f, -193.89f, "South ridge nesting bird", .075f);
@@ -424,7 +439,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 36)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 38)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -508,7 +523,14 @@ namespace AthenHill.Editor
             if (Vector3.Distance(sample.TransformPoint(new Vector3(-.075f, .134f, .017f)), loupe.position) > .012f
                 || Vector3.Angle(folioLamp.transform.forward, folioCentre - folioLamp.transform.position) > folioLamp.innerSpotAngle * .5f)
                 throw new InvalidOperationException("Folio or lens is misplaced at the waystation");
-            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 7 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
+            var relayLamp = lamps.Single(l => l.name == "Relay bench lamp");
+            var bridge = root.Find("Knoll bridge bench");
+            var recorder = root.Find("Knoll chart recorder");
+            var chart = recorder.TransformPoint(new Vector3(0f, .398f, .154f));
+            if (!relayLamp.enabled || Vector3.Distance(bridge.TransformPoint(new Vector3(-.70f, 1.44f, -.20f)), recorder.position) > .005f
+                || Vector3.Angle(relayLamp.transform.forward, chart - relayLamp.transform.position) > relayLamp.innerSpotAngle * .5f)
+                throw new InvalidOperationException("Relay recorder has left its shelf or reading light");
+            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 8 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
                 || circuit.practicalLights.Contains(l) != (l.name == "Lamp light")) || !reading.enabled || !inspection.enabled
                 || Vector3.Angle(inspection.transform.forward, hull - inspection.transform.position) > inspection.innerSpotAngle * .5f
                 || Vector3.Distance(inspection.transform.position, hull) >= inspection.range)

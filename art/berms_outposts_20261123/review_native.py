@@ -77,6 +77,11 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_KNOLL_ONLY")=="1":
+            from visit_knoll import visit
+            display=focus()
+            await visit(run,cmd,walk_to,display,results)
+            return
         if os.environ.get("ATHEN_COLONY_ONLY")=="1":
             from visit_colony import visit
             display=focus()

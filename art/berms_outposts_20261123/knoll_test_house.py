@@ -130,7 +130,17 @@ def house():
     for x,z in [(-1.83,1.28),(-1.58,1.37),(-1.44,1.48)]:
         path("Mended cast seam",[(x,-3.674,z),(x+.074,-3.674,z+.08),(x+.151,-3.674,z+.047)],.0071,rust,True)
 
+    # A high task light clears the operator's eye-line and picks up both instruments.
+    from knoll_instruments import bulb
+    path("Lamp conduit",[(.67,3.35,2.36),(.67,3.13,2.70),(.67,2.33,2.77),(.67,1.86,2.66)],.022,steel)
+    aim=(0,.925,-.380)
+    kit.lathe("Lamp shade",(.67,1.86,2.66),aim,[(0,.040),(.037,.061),(.139,.151),(.153,.154)],teal,36)
+    kit.lathe("Opal lens",(.67,1.86,2.66),aim,[(.151,.139),(.167,.134),(.179,.084)],bulb,36)
+
 
 if __name__=="__main__":
     destination=Path(sys.argv[-1]) if "--" in sys.argv else kit.OUT
-    kit.build_collection([("RelayTestHouse",house)],HERE/"KnollTestHouse.blend",destination)
+    from knoll_instruments import bridge,recorder,cable_frame
+    kit.build_collection([("RelayTestHouse",house),("BridgeTestBench",bridge),
+                          ("RoundChartRecorder",recorder),("CableHeadFrame",cable_frame)],
+                         HERE/"KnollTestHouse.blend",destination)
