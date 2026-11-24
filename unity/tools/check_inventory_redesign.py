@@ -483,7 +483,7 @@ def main():
         def choose_filter(name):
             # The staged r2 overlap is checked at the end. Continue by keyboard
             # on that build to exercise its remaining transactions and narrow views.
-            if separation_1080 < -1:
+            if separation_1080 < -1 and os.environ.get('ATHEN_LATTICE_FINAL_LAYOUT') != '1':
                 qa.activate(name)
             else:
                 click(name)
@@ -491,6 +491,7 @@ def main():
         browser, details = qa.el(layout, 'merchant-browser')['bounds'], qa.el(layout, 'merchant-detail')['bounds']
         expect('Merchant has expanded scrollable stock left and detailed inspector right', len(offers) >= 20 and details[0] >= browser[0] + browser[2] - 3, {'offers': len(offers), 'browser': browser, 'details': details})
         choose_filter('merchant-filter-all')
+        expect('The All chip takes focus when selected', qa.focused() == 'merchant-filter-all', qa.focused())
         qa.key('Shift_L', True)
         try:
             time.sleep(.12)
