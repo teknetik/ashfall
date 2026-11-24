@@ -232,6 +232,8 @@ async def main():
     await capture('pack_stats_720', layout=True)
     stats_layout = json.loads((OUT / 'pack_stats_720-layout.json').read_text())
     details = get_ui(stats_layout, 'character-stat-details')
+    viewport = get_ui(stats_layout, 'modal-scroll')['bounds']
+    assert details['bounds'][1] + details['bounds'][3] <= viewport[1] + viewport[3] + 2, 'The selected stat explanation is clipped'
     stats_size = physical_size(stats_layout, 'modal')
     assert abs(stats_size[0] - 784) < 65 and abs(stats_size[1] - 432) < 55, stats_size
     assert details.get('visible') and all(word in details.get('text', '') for word in ('Movement', 'Base', 'Growth', 'Dependencies', 'Agility', '%')), details
