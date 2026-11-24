@@ -112,3 +112,5 @@ A [separate real-input visit](native/fans-crates-final/review.json) walked from 
 Parcel 17 pairs Nell’s handwritten letter with a mended cobalt-blue cup in an open carton. A cast cancellation press sits on the counter and a dispatch pannier hangs over a folding stand. The three kits comprise 93 editable parts. All three re-exported from the saved Blender scene with matching mesh names, triangle counts, bounds and material slots. The editor verified 61 distinct kits in 82 placements.
 
 The [native first-person visit](native/post-visit/review.json) walked nine stops from the Post relay landmark to the letter, parcel and pannier, then back to the existing courier cache. Its original search prompt appeared. The counter lamp keeps the entire letter legible in both afternoon sun and dusk. The cup’s small brass repair is subtle at ordinary viewing distance. See the [four player views](post-returns-in-game.jpg).
+
+The same build passed the [native city loop](native/post-city/city-loop.json), including four conversations, a flask purchase, a scrap sale and the Lattice transition.
