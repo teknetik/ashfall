@@ -9,6 +9,7 @@ import os
 import statistics
 import sys
 import time
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -329,12 +330,23 @@ def reduced_motion():
     qa.stop()
 
 
-try:
-    initial_boot()
-    progression()
-    reduced_motion()
-    REPORT["passed"] = True
+PHASES = {"boot": initial_boot, "progression": progression, "reduced": reduced_motion}
+selected = os.environ.get("ATHEN_LATTICE_QA_PHASES", ",".join(PHASES)).split(",")
+REPORT["phases"] = {}
+for phase in selected:
+    try:
+        PHASES[phase]()
+        REPORT["phases"][phase] = "passed"
+    except Exception:
+        REPORT["phases"][phase] = traceback.format_exc()
+        print("FAIL " + phase + "\n" + REPORT["phases"][phase], flush=True)
+    finally:
+        qa.stop()
+        (OUT / "report.json").write_text(json.dumps(REPORT, indent=2))
+
+REPORT["passed"] = all(value == "passed" for value in REPORT["phases"].values())
+(OUT / "report.json").write_text(json.dumps(REPORT, indent=2))
+if REPORT["passed"]:
     print(f'PASS Lattice acceptance {len(REPORT["checks"])} checks passed', flush=True)
-finally:
-    qa.stop()
-    (OUT / "report.json").write_text(json.dumps(REPORT, indent=2))
+else:
+    sys.exit(1)
