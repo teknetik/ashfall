@@ -77,6 +77,11 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_POST_VISIT_ONLY")=="1":
+            from visit_post import visit
+            display=focus()
+            await visit(run,cmd,walk_to,results)
+            return
         if os.environ.get("ATHEN_FANS_SALVAGE_ONLY")=="1":
             await cmd("timeSet",hour=13)
             await cmd("timePause",paused=True)
@@ -141,6 +146,8 @@ async def main():
             cameras["cam_bo_mineral_pools"]="nextlevel_southern_cache"
         if os.environ.get("ATHEN_FANS_SAILER")=="1":
             cameras["cam_bo_sailer"]="berms_west_outpost"
+        if os.environ.get("ATHEN_POST_RETURNS")=="1":
+            cameras["cam_bo_post_returns"]="nextlevel_post_relay"
         results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)

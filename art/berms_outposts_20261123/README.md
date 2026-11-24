@@ -9,7 +9,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig and a swivel inspection lamp on the roof beam |
 | Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
 | Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins under recovered cooling louvres and a rack of porcelain suspension strings |
-| Post relay | Dead-letter pigeonholes and a two-arm route semaphore |
+| Post relay | Dead-letter pigeonholes, route semaphore, returns counter with a hand press and reading lamp, parcel 17 with a repaired cobalt cup and Nell’s letter, and a courier pannier |
 | Southern cache | Bypass line and shut-offs, silted flume and staff gauge, scalloped mineral pools below the fractured outlet and a drying bed with a hand sieve and rake |
 | Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
 | Aquifer derrick | Missing-vane windpump with exposed crank and connecting rod, plus a sheltered rack of bore cores |
@@ -40,6 +40,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
+| [PostReturns.blend](PostReturns.blend) | 3 | Parcel returns counter, stapled blue cup in an open carton, folding courier pannier stand |
 | [FansSailer.blend](FansSailer.blend) | 3 | Wind-sailer, detached steering runner, and a beam-mounted work light |
 | [SaltWorks.blend](SaltWorks.blend) | 2 | Mineral runoff, drying trays and hand sieve at the south wash |
 | [MesaTerrace.blend](MesaTerrace.blend) | 2 | Walk-up terrace and sighting table |
@@ -64,12 +65,14 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/r
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/mineral_surface.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/salt_works.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/fans_sailer.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/post_letter.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/post_returns.py"
 python3 unity/tools/compile_check.py
 ```
 
 The GLB exports have a near model, a simplified distance model and a separate collision mesh. The editor pass binds the original Ward materials by name, including the weathered tank steel, patched market sail, Karaveen cloth colours and Poly Haven Cliff Side rock already in the project. Texture paths in the Blender sources are relative to the project. The chart room carries a north-up printed sheet derived from the saved World Map survey and actual trail cairns. Its dashed lines use the same world-coordinate transform as the terrain relief.
 
-Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The chart-room reading light and the inspection lamp under the West Fans roof work throughout the day. The latter clamps to the first crossbeam and illuminates the hull on its cradles. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
+Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The chart-room reading light and the inspection lamp under the West Fans roof work throughout the day. The West Fans lamp clamps to the first crossbeam and illuminates the hull on its cradles. At the Post relay, the hooded counter lamp lights the signed parcel slip throughout the day. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
 

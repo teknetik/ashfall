@@ -48,6 +48,9 @@ namespace AthenHill.Editor
             ("ScrapperLouvre", "Scrapper sorting shade", -212f, -51f, 14f),
             ("PorcelainRecovery", "Scrapper porcelain rack", -208.3f, -52.4f, -20f),
             ("DeadLetterOffice", "Post dispatch shelves", -438f, 35f, 141f),
+            ("ReturnsCounter", "Post parcel return counter", -435.18f, 36.27f, 141f),
+            ("BlueCupParcel", "Post parcel seventeen", -434.54f, 36.70f, 141f),
+            ("CourierPannier", "Post courier pannier", -433.41f, 37.58f, 147f),
             ("PostSemaphore", "Post route semaphore", -431f, 35f, 125f),
             ("PumpBypass", "South wash bypass", -258f, -141f, 102f),
             ("FlumeGauge", "South wash flume", -264f, -145f, 122f),
@@ -106,6 +109,23 @@ namespace AthenHill.Editor
                 .Select(AssetDatabase.GUIDToAssetPath).Where(p => Path.GetFileName(p) == name + ".mat").ToArray();
             if (paths.Length != 1) throw new InvalidOperationException("Expected one Ward material for " + name);
             return AssetDatabase.LoadAssetAtPath<Material>(paths[0]);
+        }
+
+        static void FitSpot(GameObject prefab, string name, Vector3 position, Vector3 direction,
+            float outerAngle, float innerAngle, float intensity, float range)
+        {
+            var lens = new GameObject(name);
+            lens.transform.SetParent(prefab.transform, false);
+            lens.transform.localPosition = position;
+            lens.transform.localRotation = Quaternion.LookRotation(direction);
+            var light = lens.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = new Color(1f, .91f, .79f);
+            light.spotAngle = outerAngle;
+            light.innerSpotAngle = innerAngle;
+            light.intensity = intensity;
+            light.range = range;
+            light.shadows = LightShadows.None;
         }
 
         static void MakePrefab(string kit)
@@ -167,19 +187,15 @@ namespace AthenHill.Editor
                 }
                 if (kit == "BeamInspectionLamp")
                 {
-                    var lens = new GameObject("Sailer inspection light");
-                    lens.transform.SetParent(prefab.transform, false);
                     var direction = new Vector3(-1.41f, -1.10f, -3.25f).normalized;
-                    lens.transform.localPosition = Vector3.up * .135f + direction * .274f;
-                    lens.transform.localRotation = Quaternion.LookRotation(direction);
-                    var light = lens.AddComponent<Light>();
-                    light.type = LightType.Spot;
-                    light.color = new Color(1f, .91f, .79f);
-                    light.spotAngle = 76f;
-                    light.innerSpotAngle = 48f;
-                    light.intensity = 7f;
-                    light.range = 6.9f;
-                    light.shadows = LightShadows.None;
+                    FitSpot(prefab, "Sailer inspection light", Vector3.up * .135f + direction * .274f,
+                        direction, 76f, 48f, 7f, 6.9f);
+                }
+                if (kit == "ReturnsCounter")
+                {
+                    var direction = new Vector3(-.29f, -.73f, -.21f).normalized;
+                    var lens = new Vector3(.45f, 1.991f, .51f) + direction * .225f;
+                    FitSpot(prefab, "Return counter lamp", lens, direction, 102f, 81f, .68f, 2.25f);
                 }
                 var lod = prefab.AddComponent<LODGroup>();
                 lod.SetLODs(levels.ToArray());
@@ -239,6 +255,12 @@ namespace AthenHill.Editor
                     support = root.Find("Mesa survey terrace").GetComponentsInChildren<MeshCollider>();
                 }
                 var position = new Vector3(row.x, Ground(support, row.x, row.z), row.z);
+                if (row.kit == "BlueCupParcel")
+                {
+                    var counter = root.Find("Post parcel return counter");
+                    position = counter.TransformPoint(new Vector3(-.77f, 1.015f, .065f));
+                    rotation = counter.rotation;
+                }
                 if (row.kit == "BeamInspectionLamp")
                 {
                     var arch = root.Find("West Fans service arch");
@@ -274,6 +296,7 @@ namespace AthenHill.Editor
             CameraAt("scrappers", -211f, -44.5f, "Scrapper stator hoist", 1.6f);
             CameraAt("sorting_shade", -207.5f, -44.9f, "Scrapper sorting shade", 1.49f);
             CameraAt("dispatch", -432.6f, 31.7f, "Post dispatch shelves", 1.7f);
+            CameraAt("post_returns", -431.47f, 31.43f, "Post parcel return counter", 1.22f, -.53f, .20f);
             CameraAt("flume", -253.5f, -136.5f, "South wash bypass", 1.15f);
             CameraAt("mineral_pools", -251.3f, -133.2f, "South wash mineral pools", .64f, -1.35f);
             CameraAt("windpump", -301.4f, 115.8f, "Derrick windpump", 3.75f);
@@ -307,7 +330,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 29)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 30)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -360,7 +383,14 @@ namespace AthenHill.Editor
             var reading = lamps.Single(l => l.name == "Chart reading light");
             var inspection = lamps.Single(l => l.name == "Sailer inspection light");
             var hull = root.Find("West Fans sailer in cradles").position + Vector3.up * 1.12f;
-            if (!circuit || lamps.Length != 5 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
+            var returnLamp = lamps.Single(l => l.name == "Return counter lamp");
+            var returnCounter = root.Find("Post parcel return counter");
+            var page = returnCounter.TransformPoint(new Vector3(.14f, 1.28f, .32f));
+            var parcelSocket = returnCounter.TransformPoint(new Vector3(-.77f, 1.015f, .065f));
+            if (Vector3.Distance(parcelSocket, root.Find("Post parcel seventeen").position) > .012f
+                || Vector3.Angle(returnLamp.transform.forward, page - returnLamp.transform.position) > returnLamp.innerSpotAngle * .5f)
+                throw new InvalidOperationException("Post parcel or writing lamp is misplaced");
+            if (!circuit || !returnLamp.enabled || lamps.Length != 6 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
                 || circuit.practicalLights.Contains(l) != (l.name == "Lamp light")) || !reading.enabled || !inspection.enabled
                 || Vector3.Angle(inspection.transform.forward, hull - inspection.transform.position) > inspection.innerSpotAngle * .5f
                 || Vector3.Distance(inspection.transform.position, hull) >= inspection.range)
