@@ -39,6 +39,7 @@ namespace AthenHill
   JournalPanel journalPanel;
   WorldMapPanel worldMap;
   SlatePanel slate;
+  LatticeShell latticeShell;
   public SlatePanel Slate=>slate;
   StashPanel stashPanel;
   LootPanel lootPanel;
@@ -110,7 +111,15 @@ namespace AthenHill
    journal=session.Journal;
    journalPanel=new JournalPanel(root.Q("journal-panel"),session,journal);
    worldMap=new WorldMapPanel(root,session);
+   worldMap.AttachMinimap(windowLayout);
    slate=new SlatePanel(root,session);
+   latticeShell=new LatticeShell(root,session,slot=>{
+    session.SwitchPersonalApp(CityState.Inventory);
+    pack.InspectImplant(slot);
+   });
+   session.AppKeyboardBusy=AppKeyboardBusy;
+   session.LockKeyOwned=()=>session.State==CityState.Inventory&&
+    (root.focusController?.focusedElement as VisualElement)?.name?.StartsWith("inv-",StringComparison.Ordinal)==true;
    stashPanel=new StashPanel(root.Q("stash-panel"),session,crafting,pack.DescribeItem,iconClasses);
    var lootHost=root.Q("loot-panel");if(lootHost!=null)lootPanel=new LootPanel(lootHost,session,crafting,pack.DescribeItem,iconClasses);
    restPanel=new RestPanel(root.Q("rest-panel"),session);
@@ -258,7 +267,13 @@ namespace AthenHill
    bool radioUp=radio.resolvedStyle.display==DisplayStyle.Flex&&radio.layout.height>0;
    notice.style.top=radioUp?radio.layout.yMax+8:new StyleLength(StyleKeyword.Null);
   }
-  void OnDestroy(){if(journal)journal.Changed-=Refresh;pack?.Closed();SetMenuCamera(false);settingsPanel?.Dispose();windowLayout?.Dispose();if(session){session.Changed-=Refresh;session.input.PointerOverUi=null;session.input.MenuPopupOpen=null;}}
+  bool AppKeyboardBusy()
+  {
+   if(windowLayout.IsDragging||root.panel.GetCapturingElement(PointerId.mousePointerId)!=null)return true;
+   var focus=root.focusController?.focusedElement as VisualElement;
+   return focus is TextField || focus?.GetFirstAncestorOfType<TextField>()!=null;
+  }
+  void OnDestroy(){worldMap?.DisposeMinimap();latticeShell?.Dispose();if(session){session.AppKeyboardBusy=null;session.LockKeyOwned=null;}if(journal)journal.Changed-=Refresh;pack?.Closed();SetMenuCamera(false);settingsPanel?.Dispose();windowLayout?.Dispose();if(session){session.Changed-=Refresh;session.input.PointerOverUi=null;session.input.MenuPopupOpen=null;}}
   // The opaque arrival artwork needs no city draw/shadow passes behind it.
   // Keep the saved world loaded, and restore its camera before entering gameplay.
   void SetMenuCamera(bool enabled)
@@ -307,15 +322,17 @@ namespace AthenHill
   {
    if(root==null||session==null||session.Shop==null)return;
    bool isModal=session.State!=CityState.Play;
+   root.EnableInClassList("lattice-large-text",session.Settings&&session.Settings.Interface.largeText);
+   bool booting=session.State==CityState.LatticeBoot;
    if(previous!=session.State)windowLayout.CancelDrag();
    bool startup=!session.HasStarted;
    SetMenuCamera(startup);
    bool atBench=session.State==CityState.Assembly; // no window: AssemblyHud draws what little the bench shows
-   root.Q("hud")?.SetEnabled(!isModal||atBench);Show("hud",!startup);
+   root.Q("hud")?.SetEnabled(!isModal||atBench);Show("hud",!startup&&!booting);
    Show("startup-screen",startup);Show("startup-content",session.State==CityState.MainMenu);
    root.Q("startup-content")?.SetEnabled(session.State==CityState.MainMenu);
    root.EnableInClassList("startup-settings",startup&&session.State==CityState.Settings);
-   Show("shade",isModal&&session.State!=CityState.MainMenu&&!atBench);Show("notice",!isModal&&!string.IsNullOrEmpty(session.notice));Text("notice",session.notice);Text("modal-notice",session.notice);
+   Show("shade",isModal&&session.State!=CityState.MainMenu&&!atBench&&!booting);Show("notice",!isModal&&!string.IsNullOrEmpty(session.notice));Text("notice",session.notice);Text("modal-notice",session.notice);
    bool radioUp=session.HasStarted&&session.RadioLine.Showing;
    Show("radio",radioUp);
    if(radioUp){Text("radio-text",session.RadioLine.Text);Text("radio-speaker",(session.RadioLine.Speaker??"Radio").ToUpperInvariant()+" · RADIO");}
@@ -397,6 +414,12 @@ namespace AthenHill
    }
    if(session.State==CityState.Rest){Text("modal-title","Bunk");Text("modal-subtitle","Rest and save");}
    if(session.State==CityState.Credits){Text("modal-title","Credits and licences");Text("modal-subtitle","Athen Hill · An original colony city homage");Text("panel-text",session.catalog.credits?session.catalog.credits.text:"Credits unavailable.");}
+   latticeShell?.Refresh();
+   if(session.State==CityState.Lattice)
+   {
+    Text("modal-title","Processor");Text("modal-subtitle","");
+    if(footerRight!=null)footerRight.text="Ctrl + arrows · Switch app     Esc · Close";
+   }
    if(previous!=session.State)
    {
     if(previous==CityState.Inventory)pack.Closed();
@@ -438,6 +461,7 @@ namespace AthenHill
   void LateUpdate()
   {
    if(root==null||root.panel==null||session==null)return;
+   latticeShell?.Tick();
    if(PopupOpen())lastPopupFrame=Time.frameCount;
    if(hasSave&&session.State==CityState.MainMenu){var c=root.Q<Button>("continue-game");bool ready=saveGame&&saveGame.Ready;if(c!=null&&c.enabledSelf!=ready)c.SetEnabled(ready);}
    if(windowWidth!=Screen.width||windowHeight!=Screen.height)UpdateWindowSize();

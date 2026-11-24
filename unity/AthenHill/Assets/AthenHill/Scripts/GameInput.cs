@@ -44,6 +44,7 @@ namespace AthenHill
   /// World map key (M, 19 Nov 2026). It lives in the always-on UI map so the same key closes the map window, where
   /// gameplay input is off.
   public bool MapPressed => ui!=null&&!PhotoEnabled&&ui.FindAction("Map",false)?.WasPressedThisFrame()==true&&!(MenuPopupOpen?.Invoke()??false);
+  public bool DeviceHomePressed => ui != null && !PhotoEnabled && ui.FindAction("DeviceHome", false)?.WasPressedThisFrame() == true;
   // ---- Photo mode map (PhotoMode drives it; nothing else reads it).
   public bool PhotoHeld(string action) => PhotoEnabled&&photo.FindAction(action,false)?.IsPressed()==true;
   public bool PhotoPressed(string action) => PhotoEnabled&&photo.FindAction(action,false)?.WasPressedThisFrame()==true;

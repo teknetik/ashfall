@@ -10,7 +10,7 @@ namespace AthenHill
  /// are appended. Map (the world map window, 19 Nov 2026) is appended too.
  /// Assembly (the hands-on bench job, 20 Nov 2026) is appended: no window, the bench camera and the Bench input map.
  /// Loot (the loot transfer window at a salvage cache, 23 Nov 2026) is appended.
- public enum CityState { Boot,Play,Dialogue,Shop,Grid,Paused,Inventory,Journal,Credits,Error,Settings,MainMenu,Fabricator,Stash,Rest,Map,Assembly,Loot,Slate }
+ public enum CityState { Boot,Play,Dialogue,Shop,Grid,Paused,Inventory,Journal,Credits,Error,Settings,MainMenu,Fabricator,Stash,Rest,Map,Assembly,Loot,Slate,Lattice,LatticeBoot }
  public class GameSession:MonoBehaviour,IQuestState
  {
   public CityCatalog catalog;
@@ -143,10 +143,12 @@ namespace AthenHill
    // Photo mode (19 Nov 2026) owns the keyboard and freezes play: no pack, journal, pause or notice timers meanwhile.
    if(PhotoMode.Active)return;
    var keyboard=UnityEngine.InputSystem.Keyboard.current;
-   if(keyboard?.tabKey.wasPressedThisFrame==true)ToggleInventory();
-   else if(keyboard?.jKey.wasPressedThisFrame==true)ToggleJournal();
-   else if(input.MapPressed)ToggleMap();
-   else if(keyboard?.lKey.wasPressedThisFrame==true&&!SlatePanel.Typing)ToggleSlate();
+   if(State==CityState.LatticeBoot)
+   {
+    UpdateLatticeBoot(keyboard);
+    return;
+   }
+   if(HandleDeviceShortcut(keyboard))return;
    if(input.Cancel){if(State==CityState.Play)SetState(CityState.Paused);else Close();}
    if(State==CityState.Play)
    {
@@ -175,7 +177,7 @@ namespace AthenHill
   {
    if(State!=CityState.Play)return;
    var n=Nearest;
-   if(n){ActiveNpc=n;dialogueNode=StartNode(n.definition);n.talking=true;if(n.countsForCityVisit&&Spoken.Add(n.definition.id))FirstVisitGift(n.definition);SetState(CityState.Dialogue);AddLog(n.definition.displayName,Dialogue.text);SpeakDialogue();Talked?.Invoke(n);}
+   if(n){Device?.Discover("npc:"+n.definition.id);ActiveNpc=n;dialogueNode=StartNode(n.definition);n.talking=true;if(n.countsForCityVisit&&Spoken.Add(n.definition.id))FirstVisitGift(n.definition);SetState(CityState.Dialogue);AddLog(n.definition.displayName,Dialogue.text);SpeakDialogue();Talked?.Invoke(n);}
    else if(NearLattice){GridProgress=0;selectedDestination="";SetState(CityState.Grid);AddLog("Lattice Jack","Signal acquired. Opening the sector lattice.");SoundRequested?.Invoke(CitySoundCue.LatticeOpen);}
    else if(!NearRing&&NearWorld)NearWorld.Use();
    else {Notify(NearRing?"Destination offline. The far ring has gone quiet.":"Move closer to a colonist or terminal.",NearRing?"Ring Gate":"System");SoundRequested?.Invoke(CitySoundCue.Unavailable);}
@@ -619,7 +621,37 @@ namespace AthenHill
    SoundRequested?.Invoke(ok?CitySoundCue.Trade:CitySoundCue.Unavailable);
    return ok;
   }
-  public void StartGame(){if(State!=CityState.MainMenu)return;HasStarted=true;SetState(CityState.Play);}
+  float bootStarted;
+  bool bootSkipRequested;
+  public float BootElapsed=>Mathf.Max(0,Time.unscaledTime-bootStarted);
+  public void StartGame()
+  {
+   if(State!=CityState.MainMenu)return;
+   HasStarted=true;
+   var args=Environment.GetCommandLineArgs();
+   bool qa=Debug.isDebugBuild&&Array.IndexOf(args,"--athen-qa")>=0&&Array.IndexOf(args,"--athen-lattice-boot")<0;
+   if(Device!=null&&!Device.BootSeen&&Application.isPlaying&&!qa)
+   {
+    bootStarted=Time.unscaledTime;bootSkipRequested=false;
+    SetState(CityState.LatticeBoot);
+   }
+   else
+   {
+    if(qa)Device?.MarkBootSeen();
+    SetState(CityState.Play);
+   }
+  }
+
+  void UpdateLatticeBoot(UnityEngine.InputSystem.Keyboard keyboard)
+  {
+   if(BootElapsed<.18f)return;
+   var mouse=UnityEngine.InputSystem.Mouse.current;
+   bool held=keyboard?.anyKey.isPressed==true||mouse?.leftButton.isPressed==true;
+   bootSkipRequested|=keyboard?.anyKey.wasPressedThisFrame==true||mouse?.leftButton.wasPressedThisFrame==true;
+   if(held||(!bootSkipRequested&&BootElapsed<(reducedMotion?1f:3.8f)))return;
+   Device?.MarkBootSeen();
+   SetState(CityState.Play);
+  }
   public CityVisitState CaptureCityVisit()=>new CityVisitState{visitedHill=visitedHill,boughtFlask=boughtFlask,soldScrap=soldScrap,linked=linked,spoken=Spoken.OrderBy(x=>x).ToArray(),selectedDestination=selectedDestination,lastDiscovery=lastDiscovery,flags=Flags.OrderBy(x=>x,StringComparer.Ordinal).ToArray()};
   /// Save restore of the city-visit checklist (conversations, flask, scrap sale, lattice link).
   public void RestoreCityVisit(CityVisitState city)
@@ -650,29 +682,52 @@ namespace AthenHill
    DevChanged("City visit and dialogue flags reset; inventory and tutorial unchanged.");return true;
   }
 #endif
-  /// J: the journal opens from play and closes back to it.
-  public void ToggleJournal()
+  public static bool IsPersonalApp(CityState state) =>
+   state==CityState.Lattice || state==CityState.Inventory || state==CityState.Journal ||
+   state==CityState.Map || state==CityState.Slate;
+
+  public Func<bool> AppKeyboardBusy;
+  public Func<bool> LockKeyOwned;
+  public void SwitchPersonalApp(CityState app)
   {
-   if(State==CityState.Play)Open(CityState.Journal);
-   else if(State==CityState.Journal)Close();
+   if(!IsPersonalApp(app) || (State!=CityState.Play && !IsPersonalApp(State)) || State==app)return;
+   bool entering=State==CityState.Play;
+   DetailItemId=null;
+   SetState(app);
+   if(entering)Cue(CitySoundCue.LatticeOpen);
   }
-  /// M: the world map opens from play and closes back to it (19 Nov 2026).
-  public void ToggleMap()
+
+  bool HandleDeviceShortcut(UnityEngine.InputSystem.Keyboard keyboard)
   {
-   if(State==CityState.Play)Open(CityState.Map);
-   else if(State==CityState.Map)Close();
+   if(keyboard==null || State!=CityState.Play&&!IsPersonalApp(State) ||
+      (input.MenuPopupOpen?.Invoke()??false) || (AppKeyboardBusy?.Invoke()??false))return false;
+   CityState target;
+   if(input.DeviceHomePressed)target=CityState.Lattice;
+   else if(keyboard.ctrlKey.isPressed && IsPersonalApp(State) &&
+           (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame))
+   {
+    SwitchPersonalApp(LatticeShell.Adjacent(State,keyboard.rightArrowKey.wasPressedThisFrame?1:-1));
+    return true;
+   }
+   else if(keyboard.tabKey.wasPressedThisFrame && !keyboard.shiftKey.isPressed &&
+           (State==CityState.Play||State==CityState.Inventory))target=CityState.Inventory;
+   else if(keyboard.jKey.wasPressedThisFrame)target=CityState.Journal;
+   else if(input.MapPressed)target=CityState.Map;
+   else if(keyboard.lKey.wasPressedThisFrame && !(LockKeyOwned?.Invoke()??false))target=CityState.Slate;
+   else return false;
+   TogglePersonalApp(target);
+   return true;
   }
-  /// L: the Field Slate (Ward Archive browser, crafting depth 23 Nov 2026) opens from play and closes back to it.
-  public void ToggleSlate()
+
+  void TogglePersonalApp(CityState app)
   {
-   if(State==CityState.Play)Open(CityState.Slate);
-   else if(State==CityState.Slate)Close();
+   if(State==app){DetailItemId=null;Close();}
+   else SwitchPersonalApp(app);
   }
-  public void ToggleInventory()
-  {
-   if(State==CityState.Play)Open(CityState.Inventory);
-   else if(State==CityState.Inventory){DetailItemId=null;Close();}
-  }
+  public void ToggleJournal()=>TogglePersonalApp(CityState.Journal);
+  public void ToggleMap()=>TogglePersonalApp(CityState.Map);
+  public void ToggleSlate()=>TogglePersonalApp(CityState.Slate);
+  public void ToggleInventory()=>TogglePersonalApp(CityState.Inventory);
   public void OpenItemDetails(string id)
   {
    if(State!=CityState.Inventory||Shop==null||Shop.Quantity(id)<=0)return;
@@ -699,7 +754,7 @@ namespace AthenHill
    if(State==CityState.MainMenu){if(state!=CityState.Settings)return;settingsReturn=CityState.MainMenu;Settings.BeginEdit();SetState(state);return;}
    if(State==CityState.Play||State==CityState.Paused){if(state==CityState.Settings){settingsReturn=CityState.Paused;Settings.BeginEdit();}SetState(state);}
   }
-  public void Close(){if(State==CityState.Settings){if(Settings.Previewing){Settings.RevertVideo();return;}Settings.EndEdit();SetState(settingsReturn);return;}if(State==CityState.MainMenu||State==CityState.Boot)return;if(State==CityState.Inventory&&DetailItemId!=null){CloseItemDetails();return;}DetailItemId=null;ActiveStationId=null;ActiveStation=null;ActiveAssemblyRecipe=null;ActiveHome=null;ActiveLoot=null;if(ActiveNpc){ActiveNpc.StopSpeaking();ActiveNpc.talking=false;}ActiveNpc=null;GridProgress=0;SetState(CityState.Play);}
+  public void Close(){if(State==CityState.Settings){if(Settings.Previewing){Settings.RevertVideo();return;}Settings.EndEdit();SetState(settingsReturn);return;}if(State==CityState.MainMenu||State==CityState.Boot||State==CityState.LatticeBoot)return;if(State==CityState.Inventory&&DetailItemId!=null){CloseItemDetails();return;}DetailItemId=null;ActiveStationId=null;ActiveStation=null;ActiveAssemblyRecipe=null;ActiveHome=null;ActiveLoot=null;if(ActiveNpc){ActiveNpc.StopSpeaking();ActiveNpc.talking=false;}ActiveNpc=null;GridProgress=0;SetState(CityState.Play);}
   public const float ResetHoldSeconds=1;float resetHeld;
   public void ResetPlayer(){if(!HasStarted)return;Close();if(Expedition&&Expedition.StepBack())return;player.ReturnToGate();follow.yaw=-90;follow.pitch=17;follow.FixedView=false;}
   public void ToggleMute(){Settings.Sound.muted=!Settings.Sound.muted;Settings.SaveSound();Settings.Flush();}
