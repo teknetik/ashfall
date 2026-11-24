@@ -6,7 +6,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | --- | --- |
 | West Gate post | Inspection awning and counter, twin dust separators on a skid, spare filter cartridges and a night inspection lamp |
 | Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level |
-| West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel and clock-controlled repair light |
+| West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig |
 | Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
 | Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins under recovered cooling louvres and a rack of porcelain suspension strings |
 | Post relay | Dead-letter pigeonholes and a two-arm route semaphore |
@@ -40,6 +40,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
+| [FansSailer.blend](FansSailer.blend) | 2 | Wind-sailer under repair and its detached steering runner |
 | [SaltWorks.blend](SaltWorks.blend) | 2 | Mineral runoff, drying trays and hand sieve at the south wash |
 | [MesaTerrace.blend](MesaTerrace.blend) | 2 | Walk-up terrace and sighting table |
 
@@ -62,6 +63,7 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/r
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/mesa_terrace.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/mineral_surface.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/salt_works.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/fans_sailer.py"
 python3 unity/tools/compile_check.py
 ```
 

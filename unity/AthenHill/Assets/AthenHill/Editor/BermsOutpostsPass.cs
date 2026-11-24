@@ -19,6 +19,8 @@ namespace AthenHill.Editor
             ("GateIntake", "West Gate dust intake", -72f, -12.2f, 8f),
             ("WaystationWater", "Waystation water fly", -277f, 60.7f, 141f),
             ("FansService", "West Fans service arch", -502f, -31f, 77f),
+            ("FansWindSailer", "West Fans sailer in cradles", -501.22f, -28.82f, 77f),
+            ("SteeringRunnerJig", "West Fans runner jig", -497.01f, -27.01f, 101f),
             ("TrailStandard", "Depot trail standard", -134f, 38f, 21f),
             ("TrailStandard", "Eastern trail standard", -192f, 52f, 8f),
             ("TrailStandard", "Waystation trail standard", -253f, 56f, 17f),
@@ -240,6 +242,7 @@ namespace AthenHill.Editor
             CameraAt("gate_intake", -64.8f, -6.9f, "West Gate dust intake", 2.35f);
             CameraAt("water_stop", -263f, 61.4f, "Waystation water fly", 1.8f);
             CameraAt("fans_service", -486.4f, -26.3f, "West Fans service arch", 1.95f);
+            CameraAt("sailer", -495.65f, -31.3f, "West Fans sailer in cradles", 1.13f);
             CameraAt("berths", -264.0f, 61.8f, "Waystation field berths", 1.35f);
             CameraAt("receiver", -487.7f, -46.8f, "West Fans damaged receiver", 3.0f);
             CameraAt("carriage", -210f, 78.5f, "Karaveen goods carriage", 1.55f);
@@ -281,7 +284,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 28)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 29)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)

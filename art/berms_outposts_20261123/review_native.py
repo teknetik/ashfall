@@ -85,6 +85,8 @@ async def main():
             cameras["cam_bo_terrace"]="berms_mesa_roost"
         if os.environ.get("ATHEN_SALT_WORKS")=="1":
             cameras["cam_bo_mineral_pools"]="nextlevel_southern_cache"
+        if os.environ.get("ATHEN_FANS_SAILER")=="1":
+            cameras["cam_bo_sailer"]="berms_west_outpost"
         results["reviewCameras"]=list(cameras)
         for hour in [13,20.5]:
             await cmd("timeSet",hour=hour)
@@ -210,6 +212,31 @@ async def main():
                     await cmd("cameraPitch",pitch=pitch)
                     await asyncio.sleep(.6)
                     await run.capture("salt-"+name.replace(" ","-"))
+        if os.environ.get("ATHEN_FANS_SAILER")=="1":
+            await cmd("heal")
+            await cmd("goto",landmark="berms_west_outpost")
+            await cmd("view",camera="follow")
+            await cmd("cameraBoom",boom=0)
+            await cmd("cameraPitch",pitch=2)
+            results["sailerWalk"]={}
+            # Follow the north end of the existing wall, then pass through the yard's sandbag opening.
+            for name,x,z in [("north verge",-472.4,-12.1),("around the wall",-483.0,-12.0),
+                             ("inner yard",-487.1,-20.8),("yard turn",-487.0,-29.95),
+                             ("sandbag opening",-492.0,-29.95),("under the arch",-501.17,-30.63),
+                             ("fork and nose",-498.35,-29.2),("at the jig",-495.93,-28.42)]:
+                pos=await walk_to(x,z)
+                results["sailerWalk"][name]=pos
+                if name in ("inner yard","sandbag opening"):
+                    await cmd("heal")
+                views={"under the arch":(-501.25,-28.82,12,"sailer-cockpit"),
+                       "fork and nose":(-499.71,-28.49,30,"sailer-fork"),
+                       "at the jig":(-497.01,-27.01,20,"sailer-runner")}
+                if name in views:
+                    tx,tz,pitch,file=views[name]
+                    await cmd("cameraYaw",yaw=math.degrees(math.atan2(tx-pos[0],tz-pos[2])))
+                    await cmd("cameraPitch",pitch=pitch)
+                    await asyncio.sleep(.6)
+                    await run.capture(file)
         if os.environ.get("ATHEN_STATIONARY_AB")=="1":
             results["stationaryComparisons"]=[]
             for hour in [13,20.5]:
