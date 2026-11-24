@@ -602,12 +602,13 @@ def play():
 
 def real_save(folder):
     """BENCH_REAL=1 (21 Nov): a save as a player has it after the primer and the identify talk: the scrap pistol equipped as
-    the sidearm, the Field Toolkit, the damaged servo, alloy and nanites in the pack, the grip schematic known, the order at
-    Steady Hands. The same shape as check_crafting_flow_native.py's fixture."""
+    the sidearm, the broken scavenger pistol and Field Toolkit to start, and a damaged servo, alloy and nanites for later
+    stages. The grip schematic is known and Steady Hands is the active order. The same shape as check_crafting_flow_native.py's fixture."""
     folder.mkdir(parents=True, exist_ok=True)
     s = {'version': 2, 'savedUtc': '2026-11-21T09:00:00.0000000Z', 'build': 'qa', 'credits': 60, 'purchases': 0, 'sales': 0,
          'items': [{'itemId': 'scrap_alloy', 'quantity': 4}, {'itemId': 'nanite_residue', 'quantity': 6},
-                   {'itemId': 'droid_servo_damaged', 'quantity': 1}, {'itemId': 'field_toolkit', 'quantity': 1}, {'itemId': 'medkit', 'quantity': 1}],
+                   {'itemId': 'scavenger_pistol_broken', 'quantity': 1}, {'itemId': 'droid_servo_damaged', 'quantity': 1},
+                   {'itemId': 'field_toolkit', 'quantity': 1}, {'itemId': 'medkit', 'quantity': 1}],
          'crafting': {'known': ['recipe_grip_stabilised_pistol'], 'crafted': [], 'crafts': 0, 'fitted': []},
          'loot': {'rng': 'bc1721a626f0570d', 'rolls': 4, 'misses': [], 'collected': ['scrap_alloy', 'nanite_residue', 'droid_servo_damaged']},
          'bermsStep': 'Complete', 'hasPistol': True,
