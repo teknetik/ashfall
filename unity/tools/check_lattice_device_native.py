@@ -342,6 +342,10 @@ def progression():
     check("the immediate retry is refused on cooldown", "Cooling down" in qa.snap()["session"]["notice"])
     if device():
         hardware_capacity()
+        charge = qa.snap()["combat"]["Nano"]
+        qa.tap("7")
+        check("Scan without a machine consumes no charge",
+              "No active machine" in qa.snap()["session"]["notice"] and qa.snap()["combat"]["Nano"] >= charge)
 
     qa.cmd("cameraBoom", boom=0)
     qa.wait(lambda: qa.snap()["camera"]["firstPerson"], 4, what="first person")
@@ -368,7 +372,18 @@ def progression():
         qa.wait(lambda: qa.snap()["combat"][visible_key], 4, what=label + " resumes")
         qa.tap(slot, settle=.5)
 
+    if device():
+        qa.goto("ironclad_camp")
+        qa.view("follow")
+        qa.wait(lambda: any(enemy.get("alive") and qa.dist_xz(qa.pos(), enemy["position"]) < 28
+                            for enemy in qa.snap()["combat"].get("enemies", [])),
+                6, what="live machine in field scan range")
+        qa.tap("7")
+        check("Field Scan records a nearby machine profile", "Machine profiles recorded" in qa.snap()["session"]["notice"])
+
     persisted = save_data(folder)
+    if device():
+        check("machine scans persist with device software", any(record.startswith("scan:") for record in persisted["lattice"]["scannedIds"]))
     check("save retains typed program binding and active Cartography",
           any(row.get("slot") == 5 and row.get("programId") == "nano_repair" for row in persisted["hotbar"])
           and "cartography_mk1" in persisted["lattice"]["activeModules"], persisted["lattice"])
