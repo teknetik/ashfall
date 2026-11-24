@@ -9,7 +9,12 @@ public static class ConnectLocalMcp
     static int retries;
     static double nextAttempt;
     static void Retry(){if(EditorApplication.timeSinceStartup<nextAttempt)return;EditorApplication.update-=Retry;Connect();}
-    static ConnectLocalMcp() { EditorApplication.delayCall += Connect; }
+    static ConnectLocalMcp()
+    {
+        if (Application.isBatchMode && string.IsNullOrWhiteSpace(System.Environment.GetEnvironmentVariable("UNITY_MCP_ALLOW_BATCH")))
+            return;
+        EditorApplication.delayCall += Connect;
+    }
 
     [MenuItem("Athen Hill/Connect local MCP")]
     public static async void Connect()
