@@ -529,7 +529,7 @@ def main():
         size = (physical[0] - origin[0], physical[1] - origin[1])
         expect('Compact stats are close to the 784 × 432 px target', 730 <= size[0] <= 840 and 380 <= size[1] <= 482, size)
         stats_fonts = font_pixels(stats_layout, 'character-stat-number')
-        expect('720p stat values are at least 12 physical px', len(stats_fonts) > 5 and all(12 <= px <= 15 for px in stats_fonts[5:]), stats_fonts)
+        expect('720p stat headers and values meet their physical font targets', len(stats_fonts) > 5 and all(11 <= px <= 12 for px in stats_fonts[:5]) and all(12 <= px <= 15 for px in stats_fonts[5:]), stats_fonts)
         capture('08-stats-1280x720')
         click('pack-view-fit')
         click('character-tab-implants')
