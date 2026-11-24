@@ -66,6 +66,7 @@ namespace AthenHill
    crafting.Model.Changed+=MarkDirty;crafting.Collected+=OnCollected;Session.Traded+=MarkDirty;crafting.AssemblyChanged+=MarkDirty;
    Session.FlagSet+=OnFlag;Session.Talked+=OnTalked;Session.ItemUsed+=OnItemUsed;
    if(Session.Character!=null)Session.Character.Changed+=MarkDirty;
+   if(Session.Device!=null)Session.Device.Changed+=MarkDirty;
    if(orders)orders.Completed+=OnOrderCompleted;
    if(Session.Quickbar!=null)Session.Quickbar.Changed+=MarkDirty;
    Session.HomeChanged+=MarkDirty;
@@ -84,6 +85,7 @@ namespace AthenHill
    if(crafting){if(crafting.Model!=null)crafting.Model.Changed-=MarkDirty;crafting.Collected-=OnCollected;crafting.AssemblyChanged-=MarkDirty;}
    if(Session){Session.Traded-=MarkDirty;Session.FlagSet-=OnFlag;Session.Talked-=OnTalked;Session.ItemUsed-=OnItemUsed;}
    if(Session&&Session.Character!=null)Session.Character.Changed-=MarkDirty;
+   if(Session&&Session.Device!=null)Session.Device.Changed-=MarkDirty;
    if(orders)orders.Completed-=OnOrderCompleted;
    if(Session&&Session.Quickbar!=null)Session.Quickbar.Changed-=MarkDirty;
    if(Session&&Session.Expedition)Session.Expedition.Changed-=MarkDirty;
@@ -113,7 +115,7 @@ namespace AthenHill
     crafting=crafting.Model.Capture(),loot=crafting.Loot.Capture(),
     bermsStep=tutorial?tutorial.Step.ToString():BermsStep.Approach.ToString(),hasPistol=combat&&combat.hasPistol,
     orders=orders?orders.Capture():null,city=Session.CaptureCityVisit(),character=Session.Character?.Capture(),
-    hotbar=Session.Quickbar?.Capture(),stash=Session.Stash?.Capture(),journal=Session.Journal?Session.Journal.Capture():null,
+    lattice=Session.Device?.Capture(),hotbar=Session.Quickbar?.Capture(),stash=Session.Stash?.Capture(),journal=Session.Journal?Session.Journal.Capture():null,
     map=Session.Map?Session.Map.Capture():null,
     benchJob=crafting.Model.OpenTicket!=null&&!string.IsNullOrEmpty(crafting.Model.AssemblyBlob)?crafting.Model.AssemblyBlob:null,
     unlockedTerminals=Session.CaptureUnlockedTerminals(),
@@ -159,6 +161,7 @@ namespace AthenHill
     }
     Session.RestoreCityVisit(data.city);
     // 5 Oct 2026 (v4): hotbar (null in older saves = the defaults), home locker, tracked mission
+    Session.Device?.Restore(data.lattice,true);
     Session.Quickbar?.Restore(data.hotbar);
     if(Session.Stash!=null)skipped.AddRange(Session.Stash.Restore(data.stash,known.Contains));
     if(Session.Journal){Session.Journal.Restore(data.journal);savedTracked=Session.Journal.TrackedId+(Session.Journal.TrackedChosen?"!":"");}
