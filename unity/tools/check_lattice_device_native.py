@@ -238,6 +238,37 @@ def summarize_frames(rows):
     }
 
 
+def fit_buffer(install):
+    open_device()
+    click("lattice-tab-hardware")
+    click("lattice-port-implant_wrist")
+    wait_state("Inventory")
+    click("modification-socket-0")
+    click("install-augmentation-lattice_buffer" if install else "remove-augmentation")
+    close_device()
+    return device()
+
+
+def hardware_capacity():
+    live = fit_buffer(True)
+    check("fitting the buffer adds two NCU and consumes the hardware", live["max"] == 8 and qa.qty("lattice_buffer") in (None, 0), live)
+    open_device()
+    click("lattice-tab-software")
+    module_action("nano_overcharge")
+    module_action("field_scan_ping")
+    click("lattice-bind-field_scan_ping")
+    click("lattice-hotbar-7")
+    check("scan and repair can both load at the expanded budget", device()["used"] == 8)
+    close_device()
+    live = fit_buffer(False)
+    check("removing the buffer suspends lowest-priority Repair while leaving Cartography",
+          live["max"] == 6 and live["used"] == 6 and live["minimap"] and qa.qty("lattice_buffer") == 1, live)
+    qa.tap("5")
+    check("the saved hotbar binding reports suspension", "more capacity" in qa.snap()["session"]["notice"])
+    live = fit_buffer(True)
+    check("refitting the buffer automatically resumes requested Repair", live["max"] == 8 and live["used"] == 8, live)
+
+
 def progression():
     folder = OUT / "legacy-save"
     fixture(folder)
@@ -258,6 +289,7 @@ def progression():
     shop_item("cartography_chip_mk1", "cartography", 16)
     shop_item("nano_repair_chip", "nano repair", 32)
     shop_item("field_scan_chip", "field scan ping", 25)
+    shop_item("lattice_buffer", "neural buffer", 34)
     capture("03-field-supply-chips")
     qa.tap("Escape")
     wait_state("Play")
@@ -297,6 +329,8 @@ def progression():
           combat["health"] > vitality + 20 and combat["Nano"] < charge, combat)
     qa.tap("5")
     check("the immediate retry is refused on cooldown", "Cooling down" in qa.snap()["session"]["notice"])
+    if device():
+        hardware_capacity()
 
     qa.cmd("cameraBoom", boom=0)
     qa.wait(lambda: qa.snap()["camera"]["firstPerson"], 4, what="first person")
