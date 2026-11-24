@@ -22,7 +22,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | South ridge | Eroded sandstone arch with five mud nests under its eave, a perched bird, a circling bird and a fallen chamber with an exposed lining. A former shoreline lies beyond the arch. Follow the ripple casts to a carbon frond, a fan imprint divided by a rock fracture and a branching burrow cast |
 | Northgate yard | The original NG 12 ore wagon shares a spur with a weighbridge and a walk-in scale house. The beam holds its last gross load of 3,860 kg, also stamped on the ticket at the service window. Three cast check weights sit outside. |
 | Wash scrapyard | Rotary screen with an open drum and drive, concentrate caught in a riffled launder |
-| Fans camp | A stone hand mill and a domed bake oven beside the pressure-vessel galley. A bread peel and ash rake stand by the oven. The galley’s old chopping block now holds a slashed seed loaf and two cut slices. |
+| Fans camp | A stone hand mill and a domed bake oven beside the pressure-vessel galley. A bread peel and ash rake stand by the oven. An enamel serving lamp hangs above the galley’s old chopping block, where a cut seed loaf and two slices sit. |
 
 The carriage, bunks, pump and instruments are scenery. The existing points for salvage, the relay key, the arms locker and the respawn point provide the gameplay interactions.
 
@@ -41,7 +41,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [DenDustLine.blend](DenDustLine.blend) | 3 | Seamed cyclone with an open exhaust elbow, hopper extraction duct and a wheeled skip of fines |
 | [Reclamation.blend](Reclamation.blend) | 6 | Conveyor and hopper, galley and draining rack, transformer, sandstone window |
 | [SurveyOffice.blend](SurveyOffice.blend) | 3 | Survey office, optical level, aquifer core archive |
-| [FansBakehouse.blend](FansBakehouse.blend) | 4 | Lime-rendered bake oven, rotary hand quern with a flour bowl, peel and ash rake, and a sliced seed loaf |
+| [FansBakehouse.blend](FansBakehouse.blend) | 5 | Lime-rendered bake oven, rotary hand quern with a flour bowl, peel and ash rake, a sliced seed loaf and an enamel serving lamp |
 | [NorthgateScales.blend](NorthgateScales.blend) | 5 | Rail weighbridge, scale house with an open service hatch, beam scale, ticket press and cast check weights |
 | [SortingYards.blend](SortingYards.blend) | 4 | Northgate tram wagon and stop, rotary screen and launder |
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |

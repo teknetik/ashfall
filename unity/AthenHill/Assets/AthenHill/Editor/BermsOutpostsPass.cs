@@ -109,6 +109,7 @@ namespace AthenHill.Editor
             ("CampBakeOven", "Fans camp bread oven", -485.70f, -122.90f, 167f),
             ("RotaryHandQuern", "Fans camp hand mill", -482.75f, -124.00f, 186f),
             ("GalleySeedLoaf", "Fans galley seed loaf", -479.137f, -120.736f, 169f),
+            ("GalleyServingLamp", "Fans galley serving lamp", -479.307f, -120.931f, 169f),
             ("BakePeelStand", "Fans bake peel rest", -487.48f, -122.64f, 151f),
             ("EnamelRack", "Fans camp drying rack", -477.5f, -124.2f, -55f),
             ("SurveyOffice", "Waystation chart room", -257f, 66f, 210f),
@@ -256,6 +257,9 @@ namespace AthenHill.Editor
                     var direction = new Vector3(0f, -.58f, -.27f);
                     FitSpot(prefab, "Folio reading lamp", lens, direction, 108f, 85f, .58f, 1.65f);
                 }
+                if (kit == "GalleyServingLamp")
+                    FitSpot(prefab, "Galley counter lamp", new Vector3(0f, -.648f, 0f),
+                        Vector3.down, 118f, 98f, 1.33f, 2.35f);
                 if (kit == "NorthgateScaleHouse")
                 {
                     var direction = new Vector3(.39f, -.98f, -.78f).normalized;
@@ -376,6 +380,7 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "GalleyServingLamp" => ("Fans camp galley", new Vector3(-.64f, 2.658f, .36f), 0f),
                     "GalleySeedLoaf" => ("Fans camp galley", new Vector3(-.84f, 1.1265f, .20f), 0f),
                     "NorthgateWeighDeck" => ("Northgate tipping wagon", new Vector3(6.52f, 0f, 0f), 0f),
                     "TramBeamScale" => ("Northgate weigh house", new Vector3(.37f, .276f, -.49f), 0f),
@@ -591,10 +596,13 @@ namespace AthenHill.Editor
             var counterLamp = lamps.Single(l => l.name == "Weigh office reading lamp");
             var slip = ticket.TransformPoint(new Vector3(-.167f, .097f, -.025f));
             var loaf = root.Find("Fans galley seed loaf");
+            var galleyLamp = lamps.Single(l => l.name == "Galley counter lamp");
+            if (!galleyLamp.enabled || Vector3.Angle(galleyLamp.transform.forward, loaf.position - galleyLamp.transform.position) > galleyLamp.innerSpotAngle * .5f)
+                throw new InvalidOperationException("Galley chopping board is outside the serving light");
             if (!counterLamp.enabled || Vector3.Angle(counterLamp.transform.forward, slip - counterLamp.transform.position) > counterLamp.innerSpotAngle * .5f
                 || Vector3.Distance(galley.TransformPoint(new Vector3(-.84f, 1.1265f, .20f)), loaf.position) > .005f)
                 throw new InvalidOperationException("Weigh ticket lighting or galley board placement is incorrect");
-            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 9 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
+            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 10 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
                 || circuit.practicalLights.Contains(l) != (l.name == "Lamp light")) || !reading.enabled || !inspection.enabled
                 || Vector3.Angle(inspection.transform.forward, hull - inspection.transform.position) > inspection.innerSpotAngle * .5f
                 || Vector3.Distance(inspection.transform.position, hull) >= inspection.range)

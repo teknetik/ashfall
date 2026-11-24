@@ -78,7 +78,7 @@ def bake_oven():
     vault("Lime front apron",[throat,outer[0]],lime,True,True)
     sections=[arc(-.944,.438,.324,1.045),throat,arc(-.41,.676,.540,1.049),arc(.30,.62,.534,1.039),arc(.64,.321,.311,1.011)]
     vault("Refractory lining",sections,char,False)
-    part("Dark back of firebox",sections[-1],[tuple(range(len(throat)))],char)
+    part("Dark back of firebox",sections[-1],[tuple(reversed(range(len(throat))))],char)
     box("Firebrick floor",(0,-.19,.889),(1.35,1.65,.035),brick,collision=True)
     for side in (-1,1):
         for i in range(2):
@@ -176,6 +176,29 @@ def peel_stand():
         x=.117+i*.053
         bar("Ash rake tooth",(x,-.303,.137),(x,-.393,.067),.015,.017,steel)
 
+
+def serving_lamp():
+    bulb="SS_FestoonBulb"
+    kit.mats[bulb]=bpy.data.materials.new(bulb)
+    kit.mats[bulb].diffuse_color=(.92,.79,.53,1)
+    axis=(0,0,-1)
+    # The saddle straps attach to the inside of the pressure shell. Its salvaged cable feeds a spun dome.
+    box("Shell saddle",(0,0,-.007),(.31,.118,.041),steel,collision=True)
+    for x in (-.124,.124):
+        pipe("Saddle bolt",(x,0,.004),(x,0,-.038),.018,brass,8)
+    lathe("Suspension eye",(0,0,-.023),axis,[(0,.051),(.042,.045),(.06,.026)],rust,22)
+    pipe("Flexible drop",(0,0,-.064),(0,0,-.448),.011,rubber,14)
+    path("Braided return",[(.135,-.012,-.018),(.128,-.024,-.097),(.083,-.031,-.152),
+         (.042,-.016,-.22),(.025,0,-.368),(0,0,-.421)],.009,rubber)
+    lathe("Bayonet holder",(0,0,-.407),axis,[(0,.027),(.065,.041),(.090,.039)],brass,24)
+    lathe("Pressed enamel shade",(0,0,-.469),axis,[(0,.035),(.032,.082),(.067,.137),(.139,.190),
+          (.163,.206),(.179,.207),(.181,.195),(.154,.186),(.078,.120),(.037,.062)],"WB_TankTeal",36,collision=True)
+    lathe("Opal spreader",(0,0,-.497),axis,[(0,.036),(.041,.064),(.089,.074),(.132,.054),(.147,.021)],bulb,28)
+    for i in range(3):
+        a=i*TAU/3
+        def point(r,z):return (r*math.cos(a),r*math.sin(a),z)
+        path("Copper wire guard",[point(.198,-.639),point(.159,-.682),point(.062,-.698)],.0048,brass,True)
+
 def seed_loaf():
     bread="BO_CampLoaf"
     kit.mats[bread]=bpy.data.materials.new(bread)
@@ -232,5 +255,5 @@ def seed_loaf():
 
 if __name__=="__main__":
     destination=Path(sys.argv[-1]) if "--" in sys.argv else kit.OUT
-    kit.build_collection([("CampBakeOven",bake_oven),("RotaryHandQuern",hand_mill),("GalleySeedLoaf",seed_loaf),("BakePeelStand",peel_stand)],
+    kit.build_collection([("CampBakeOven",bake_oven),("RotaryHandQuern",hand_mill),("GalleySeedLoaf",seed_loaf),("BakePeelStand",peel_stand),("GalleyServingLamp",serving_lamp)],
                          HERE/"FansBakehouse.blend",destination)
