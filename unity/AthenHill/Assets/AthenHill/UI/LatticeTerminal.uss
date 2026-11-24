@@ -333,3 +333,12 @@ Button.selected, Button.active-tab, Button.active-chip {
 .small-window #modal .stash-grid .inventory-tile .inventory-tile-name, .small-window #modal .stash-grid .inventory-tile .inventory-tile-qty,
 .lattice-large-text #modal .stash-grid .inventory-tile .inventory-tile-name, .lattice-large-text #modal .stash-grid .inventory-tile .inventory-tile-qty { font-size: 18px; }
 .small-window #modal .loot-tooltip { width: 330px; }
+
+.item-facts-head { flex-direction: row; align-items: flex-end; }
+.item-facts-head .item-facts-heading { flex-grow: 1; margin-top: 6px; }
+.item-fact-number { width: 52px; flex-shrink: 0; -unity-text-align: middle-right; color: var(--terminal-ink); font-size: 13px; }
+.item-facts-head .item-fact-number { color: var(--terminal-muted); font-size: 11px; margin-bottom: 3px; }
+.item-fact--bad .item-fact-number { color: var(--terminal-danger); }
+.small-window .item-fact-number { width: 68px; font-size: 18px; }
+.small-window .item-facts-head .item-fact-number { font-size: 14px; }
+.lattice-large-text .item-fact-label, .lattice-large-text .item-fact-value, .lattice-large-text .item-fact-number { font-size: 20px; }

@@ -9,8 +9,14 @@ namespace AthenHill
  /// red. It should be clear what slot it goes into.")
  public struct ItemFact
  {
-  public string section,label,value;public bool bad;
-  public ItemFact(string section,string label,string value,bool bad=false){this.section=section;this.label=label;this.value=value;this.bad=bad;}
+  public string section,label,value;
+  public string have,need;
+  public bool bad;
+  public ItemFact(string section,string label,string value,bool bad=false)
+  {
+   this.section=section;this.label=label;this.value=value;this.bad=bad;
+   have=need=null;
+  }
  }
  /// The facts of an item as table rows, shared by the field pack, the home locker, the loot pop-up and the counters.
  /// Sections, in order: SLOT, STATS, CARRIES (packs and pouches, 23 Nov: "show how much they carry and in what
@@ -101,7 +107,9 @@ namespace AthenHill
     foreach(var r in reqs??Array.Empty<CharacterRequirement>())
     {
      if(r==null)continue;float have=ch!=null?ch.Stat(r.stat):0;
-     rows.Add(new ItemFact(Requires,prefix+Label(ch,r.stat),$"{Num(r.minimum)}  ·  you {Num(have)}",ch!=null&&have<r.minimum));
+     string known=ch!=null?Num(have):"—",minimum=Num(r.minimum);
+     rows.Add(new ItemFact(Requires,prefix+Label(ch,r.stat),$"{minimum}  ·  you {known}",ch!=null&&have<r.minimum)
+      {have=known,need=minimum});
     }
    }
    if(eq!=null){Req(eq.requirements,"");Req(eq.operatingRequirements,"To use: ");if(!string.IsNullOrEmpty(eq.installationFacility))rows.Add(new ItemFact(Requires,"Install at",Pretty(eq.installationFacility)));}
@@ -124,7 +132,7 @@ namespace AthenHill
   /// Any row the player does not meet (shown red; the details header says so).
   public static bool AnyUnmet(List<ItemFact> rows)=>rows.Any(r=>r.bad&&r.section==Requires);
 
-  /// Draws rows into a container as a two-column table with section headings. Unmet rows get "item-fact--bad" (red).
+  /// Draws item facts and the aligned Have/Need requirement columns. Unmet rows have an explicit warning mark.
   public static void Render(VisualElement into,List<ItemFact> rows)
   {
    if(into==null)return;into.Clear();
@@ -134,13 +142,33 @@ namespace AthenHill
    {
     if(r.section!=section)
     {
-     section=r.section;var h=new Label(section){pickingMode=PickingMode.Ignore};h.AddToClassList("item-facts-heading");into.Add(h);
+     section=r.section;
+     var heading=new VisualElement{pickingMode=PickingMode.Ignore};heading.AddToClassList("item-facts-head");
+     Cell(heading,"item-facts-heading",section);
+     if(section==Requires&&rows.Any(f=>f.section==Requires&&f.need!=null))
+     {
+      Cell(heading,"item-fact-number","HAVE");
+      Cell(heading,"item-fact-number","NEED");
+     }
+     into.Add(heading);
     }
     var row=new VisualElement{pickingMode=PickingMode.Ignore};row.AddToClassList("item-fact");if(r.bad)row.AddToClassList("item-fact--bad");
-    var l=new Label(r.label){pickingMode=PickingMode.Ignore};l.AddToClassList("item-fact-label");row.Add(l);
-    var v=new Label(r.value){pickingMode=PickingMode.Ignore};v.AddToClassList("item-fact-value");row.Add(v);
+    Cell(row,"item-fact-label",r.bad&&r.need!=null?r.label+" · unmet":r.label);
+    if(r.need!=null)
+    {
+     Cell(row,"item-fact-number",r.have);
+     Cell(row,"item-fact-number",r.need);
+    }
+    else Cell(row,"item-fact-value",r.value);
     into.Add(row);
    }
+  }
+  static void Cell(VisualElement row,string style,string value)
+  {
+   var label=new Label(value){pickingMode=PickingMode.Ignore};
+   label.AddToClassList(style);
+   if(style=="item-fact-number")label.AddToClassList("terminal-table-value");
+   row.Add(label);
   }
  }
 }
