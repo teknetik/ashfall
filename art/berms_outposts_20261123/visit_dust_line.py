@@ -42,6 +42,16 @@ async def visit(run,command,walk_to,display,results):
                      ("original cargo strongbox",-243.30,139.26)]:
         await command("heal")
         results["walk"][name]=await walk_to(x,z)
+        if name=="past the head of the line":
+            await inspect(run,command,"dust-plant-from-yard",(-254.0,3.50,156.7))
+            await photograph(run,command,display,"dust-plant-from-yard")
+        if name=="clear of the scrap piles":
+            await inspect(run,command,"whole-dust-line",(-251.4,3.36,156.8))
+            await photograph(run,command,display,"whole-dust-line",2)
+            await command("timeSet",hour=16.5)
+            await asyncio.sleep(.8)
+            await photograph(run,command,display,"dust-line-late",2)
+            await command("timeSet",hour=13)
     await inspect(run,command,"strongbox-prompt",(-242.44,.80,138.27))
     prompt=run.read("snapshot.json")["interaction"]["prompt"]
     assert "strongbox" in prompt.lower(),prompt

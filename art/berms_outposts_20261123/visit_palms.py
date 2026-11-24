@@ -30,8 +30,8 @@ async def visit(run,command,walk_to,display,results):
             await photograph(run,command,display,"palms-low-sun",2)
             await command("timeSet",hour=13)
         if name=="where the fruit fell":
-            await inspect(run,command,"windfall",(-294.72,-1.00,47.13))
-            await photograph(run,command,display,"windfall",6)
+            await inspect(run,command,"windfall",(-294.61,-1.075,47.04))
+            await photograph(run,command,display,"windfall",4)
         if name=="under the crowns":
             await inspect(run,command,"below-the-crowns",(-295.48,2.65,48.24))
             await photograph(run,command,display,"below-the-crowns")
