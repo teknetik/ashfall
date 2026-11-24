@@ -112,6 +112,11 @@ def initial_boot():
     else:
         check("starter keeps baseline HUD and leaves minimap offline", device()["max"] == 6 and not device()["minimap"], device())
     capture("02-baseline-hud")
+    qa.cmd("cameraBoom", boom=0)
+    qa.wait(lambda: qa.snap()["camera"]["firstPerson"], 4, what="fresh first person")
+    if wrist():
+        check("starter wrists use the bare-arm fit", wrist()["armourFit"] == 0, wrist())
+    wrist_check("02-first-person-bare-wrist", True)
     qa.stop()
 
     start("fresh-continue", folder)
@@ -279,11 +284,17 @@ def progression():
     if wrist():
         check("unarmed idle does not run the URP overlay camera", not wrist()["overlay"], wrist())
     REPORT["idle"] = profile("idle-first-person")
+    if wrist():
+        check("bracers use the adjusted processor fit", wrist()["armourFit"] == 2, wrist())
     wrist_check("06-first-person-guards", True)
 
     qa.goto("checkpoint_range_reset")
     qa.view("follow")
     qa.cmd("cameraBoom", boom=0)
+    qa.tap("g", settle=.25)
+    check("Pack sets down without affecting the installed wrist processor",
+          "Pack set down" in qa.snap()["session"]["notice"] and (not wrist() or wrist()["bodyMounted"]))
+    qa.tap("g", settle=.25)
     for label, slot, visible_key in (("pistol", "2", "viewModelVisible"), ("rifle", "1", "rifleViewModelVisible")):
         qa.tap(slot, settle=.5)
         qa.wait(lambda: qa.snap()["combat"][visible_key], 4, what=label + " view model")
