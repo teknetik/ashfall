@@ -89,7 +89,13 @@ namespace AthenHill.Tests
    var root=Hud();var panel=new PackPanel(root,rig.session,rig.crafting,null,Icons());
    panel.Opened();
    var carried=InventoryView.Items(City().items,rig.pack).Select(i=>"inv-"+i.id).ToList();
-   Assert.That(Tiles(root),Is.EqualTo(carried),"one cell per carried item, catalog order");
+   Assert.That(Tiles(root),Is.EqualTo(carried),"one row per carried item, catalog order");
+   Assert.That(panel.Columns(),Is.EqualTo(1),"ledger navigation has one column");
+   Assert.That(root.Q<Button>("inv-lattice_shard").Q<Label>(className:"pack-ledger-quantity").text,Is.EqualTo("×1"));
+   string selected=panel.SelectedKey;
+   panel.ToggleItemFormat();
+   Assert.That(panel.SelectedKey,Is.EqualTo(selected),"switching the layout keeps the selected item");
+   Assert.That(Tiles(root),Is.EqualTo(carried));
    int cells=root.Query(className:"pack-cell").ToList().Count+carried.Count;
    Assert.That(cells,Is.GreaterThanOrEqualTo(PackPanel.MinimumCells));Assert.That(cells%panel.Columns(),Is.Zero,"empty cells complete the last row");
    Assert.That(root.Query<Button>(className:"pack-chip").ToList().Count,Is.EqualTo(InventoryView.Categories.Length));
@@ -169,23 +175,23 @@ namespace AthenHill.Tests
    Assert.That(root.Q<Label>(className:"you-stat-note").style.display.value,Is.EqualTo(DisplayStyle.Flex));
   }
 
-  [Test] public void DetailsPreserveTheLiveGridAndLoadoutPreview()
+  [Test] public void DetailsPreserveTheLiveGridWithoutAnIdlePreview()
   {
    using var rig=new Rig();rig.Grant("lattice_shard",1);
    var root=Hud();var panel=new PackPanel(root,rig.session,rig.crafting,null,Icons());
    panel.Opened();
-   Assert.That(root.Q("preview-col").style.display.value,Is.EqualTo(DisplayStyle.Flex));
+   Assert.That(root.Q("preview-col").style.display.value,Is.EqualTo(DisplayStyle.None));
    Assert.That(root.Q("preview-fallback").style.display.value,Is.EqualTo(DisplayStyle.Flex),"no preview rig: the insignia stands in");
    rig.session.OpenItemDetails("lattice_shard");panel.Refresh();
    Assert.That(root.Q("inventory-details").style.display.value,Is.EqualTo(DisplayStyle.Flex));
-   Assert.That(root.Q("preview-col").style.display.value,Is.EqualTo(DisplayStyle.Flex));
+   Assert.That(root.Q("preview-col").style.display.value,Is.EqualTo(DisplayStyle.None));
    Assert.That(root.Q("inventory-grid").enabledInHierarchy,Is.True);
    Assert.That(root.Q<Label>("details-title").ClassListContains("rarity-rare"));
    Assert.That(root.Q<Label>("details-prices").text,Is.EqualTo("Rare part · neither Mira nor Brann will trade it"));
    rig.session.CloseItemDetails();panel.Refresh();
    Assert.That(root.Q("inventory-details").style.display.value,Is.EqualTo(DisplayStyle.Flex));
    Assert.That(root.Q<Label>("details-title").text,Is.EqualTo(rig.pack.Spec(panel.SelectedKey.Substring(4)).name));
-   Assert.That(root.Q("preview-col").style.display.value,Is.EqualTo(DisplayStyle.Flex));
+   Assert.That(root.Q("preview-col").style.display.value,Is.EqualTo(DisplayStyle.None));
   }
 
   [Test] public void SelectingAnotherGridItemImmediatelyUpdatesTheAdjacentInspector()

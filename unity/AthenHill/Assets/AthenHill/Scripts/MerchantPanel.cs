@@ -41,7 +41,7 @@ namespace AthenHill
   readonly VisualElement root,list,detail,art,facts,effects,filters;
   readonly ScrollView scroll;
   readonly Label balance,count,name,rarity,description,empty,price,balanceAfter,reason,capacity,pinnedProgress;
-  readonly Button buyTab,sellTab,shelfTab,trade,sellAll,lockPart;
+  readonly Button buyTab,sellTab,shelfTab,trade,sellAll,lockPart,inspect;
   readonly TextField search;
   readonly Dictionary<string,Button> rows=new Dictionary<string,Button>();
   readonly Dictionary<string,Button> chips=new Dictionary<string,Button>();
@@ -68,10 +68,19 @@ namespace AthenHill
    filters=Element(browser,"merchant-filters","merchant-filters");
    foreach(var title in new[]{"All","Supplies","Parts","Equipment","Implants","Mods"})
    {string c=title;chips[c]=Button(filters,"merchant-filter-"+c.ToLowerInvariant(),c,()=>{category=c;signature=null;Refresh();},"merchant-chip");}
+   var header=Element(browser,"merchant-ledger-header","merchant-ledger-header");
+   Label(header,null,"ITEM","merchant-row-copy");
+   Label(header,null,"CARRIED","merchant-row-quantity");
+   Label(header,null,"UNIT","merchant-row-price");
    scroll=new ScrollView(ScrollViewMode.Vertical){name="merchant-scroll",horizontalScrollerVisibility=ScrollerVisibility.Hidden};scroll.AddToClassList("merchant-scroll");browser.Add(scroll);list=scroll.contentContainer;
-   empty=Label(browser,"merchant-empty","","merchant-empty");count=Label(browser,"merchant-count","","merchant-count");UiNavigation.KeepFocusVisible(scroll);
+   empty=Label(browser,"merchant-empty","","merchant-empty");
+   var browserFooter=Element(browser,null,"merchant-browser-footer");
+   count=Label(browserFooter,"merchant-count","","merchant-count");
+   inspect=Button(browserFooter,"merchant-inspect","Details / trade",Inspect,"merchant-inspect");
+   UiNavigation.KeepFocusVisible(scroll);
    scroll.RegisterCallback<NavigationMoveEvent>(Navigate,TrickleDown.TrickleDown);
    detail=Element(columns,"merchant-detail","merchant-detail");
+   Button(detail,"merchant-back","Back to stock",()=>ReturnToStock(true),"merchant-back");
    var detailScroll=new ScrollView(ScrollViewMode.Vertical){name="merchant-detail-scroll",horizontalScrollerVisibility=ScrollerVisibility.Hidden};detailScroll.AddToClassList("merchant-detail-scroll");detail.Add(detailScroll);UiNavigation.KeepFocusVisible(detailScroll);
    rarity=Label(detailScroll,"merchant-rarity","","merchant-rarity");name=Label(detailScroll,"merchant-name","","merchant-title");
    art=Element(detailScroll,"merchant-art","merchant-art");description=Label(detailScroll,"merchant-description","","merchant-description");
@@ -85,9 +94,9 @@ namespace AthenHill
    sellAll=Button(actions,"merchant-sell-all","Sell stack",SellStack,"merchant-secondary");
    reason=Label(checkout,"merchant-reason","","merchant-reason");capacity=Label(root,"merchant-capacity","","merchant-capacity");
   }
-  public void Opened(){Refresh();root.schedule.Execute(()=>{if(selected!=null&&rows.TryGetValue(selected,out var row))row.Focus();else search.Focus();});}
-  public void SetMode(bool sell){selling=sell;shelf=false;signature=null;Refresh();}
-  public void ShowShelf(){if(!session.ActiveShop.magazines)return;shelf=true;selling=false;category="All";signature=null;Refresh();}
+  public void Opened(){ReturnToStock(false);Refresh();FocusStock();}
+  public void SetMode(bool sell){ReturnToStock(false);selling=sell;shelf=false;signature=null;Refresh();}
+  public void ShowShelf(){if(!session.ActiveShop.magazines)return;ReturnToStock(false);shelf=true;selling=false;category="All";signature=null;Refresh();}
   public void Select(string id){if(!rows.ContainsKey(id))return;selected=id;UpdateDetail();foreach(var p in rows){p.Value.EnableInClassList("selected",p.Key==id);p.Value.tabIndex=p.Key==id?0:-1;}}
   public void Refresh()
   {
@@ -102,6 +111,9 @@ namespace AthenHill
    var all=(shelf?MagazineStock(""):MerchantStock.Items(session.catalog,session.Shop,shop,selling)).ToList();
    foreach(var pair in chips){pair.Value.EnableInClassList("active",pair.Key==category);pair.Value.SetEnabled(pair.Key=="All"||all.Any(i=>MerchantStock.Category(i)==pair.Key));}
    if(!available.Any(i=>i.id==selected))selected=available.FirstOrDefault()?.id;
+   if(selected==null)ReturnToStock(false);
+   inspect.SetEnabled(selected!=null);
+   root.EnableInClassList("merchant-shelf-open",shelf);
    string next=profileKey+"|"+selling+"|"+shelf+"|"+category+"|"+query+"|"+string.Join(";",available.Select(i=>i.id+":"+(shelf?(Owns(i.id)?1:0):session.Shop.Quantity(i.id))));
    if(next!=signature)
    {
@@ -112,7 +124,12 @@ namespace AthenHill
      var icon=Element(row,null,"merchant-row-icon");icon.AddToClassList(string.IsNullOrEmpty(item.icon)?"pack-icon":item.icon);icon.pickingMode=PickingMode.Ignore;
      var copy=Element(row,null,"merchant-row-copy");copy.pickingMode=PickingMode.Ignore;Label(copy,null,item.name,"merchant-row-name");
      if(shelf){int n=Taught(id).Count;Label(copy,null,$"Digital magazine · {n} schematic{(n==1?"":"s")} · {(Owns(id)?"On your slate":"New")}","merchant-row-meta");row.EnableInClassList("merchant-row-owned",Owns(id));}
-     else Label(copy,null,$"{MerchantStock.Category(item)} · {item.rarity} · {session.Shop.Quantity(id)} carried","merchant-row-meta");
+     else
+     {
+      int quantity=session.Shop.Quantity(id);
+      Label(row,null,quantity.ToString("N0"),"merchant-row-quantity");
+      row.tooltip=$"{item.name} · {MerchantStock.Category(item)} · {item.rarity} · {quantity} carried";
+     }
      Label(row,null,shelf&&Owns(id)?"Owned":$"{(shelf?item.buyPrice:MerchantStock.Price(item,shop,selling)):N0} cr","merchant-row-price");
      row.RegisterCallback<FocusInEvent>(_=>Select(id));list.Add(row);rows[id]=row;
     }
@@ -183,7 +200,7 @@ namespace AthenHill
      string current=session.Character.Equipped(slot);if(current==null||current==item.id)continue;
      var existing=session.Character.Equipment(current);var stats=(equipment.modifiers??Array.Empty<CharacterModifier>()).Where(m=>m.stat!="storageCapacity"&&m.stat!="packSlots"&&m.stat!="carryCapacity").ToList();
      if(stats.Count==0)break;
-     Heading("COMPARE · "+(session.Shop.Spec(current)?.name??current));
+     Heading("DIRECT BONUSES VS "+(session.Shop.Spec(current)?.name??current));
      foreach(var m in stats)
      {var old=existing?.modifiers?.FirstOrDefault(x=>x.stat==m.stat);Effect($"{session.Character.Data.Label(m.stat)}: {m.flat:+0.##;-0.##;0} ({m.flat-(old?.flat??0):+0.##;-0.##;0}) · {m.percent*100:+0.#;-0.#;0}%");}
      break;
@@ -205,13 +222,28 @@ namespace AthenHill
   void SubEffect(string text)=>Label(effects,null,text,"merchant-effect").AddToClassList("merchant-effect-sub");
   void Fact(string label,string value){var row=Element(facts,null,"merchant-fact");Label(row,null,label,"merchant-fact-label");Label(row,null,value,"merchant-fact-value");}
   static string FriendlyReason(string reason)=>reason switch{"insufficient_credits"=>"Not enough credits for this item.","stack_full"=>"This item stack is full.","insufficient_items"=>"You no longer carry this item.","overflow"=>"This trade exceeds the inventory limit.",_=>reason??"This trade cannot be completed."};
+  void FocusStock()
+  {
+   root.schedule.Execute(()=>{if(selected!=null&&rows.TryGetValue(selected,out var row))row.Focus();else search.Focus();});
+  }
+  void Inspect()
+  {
+   if(selected==null)return;
+   root.AddToClassList("merchant-inspecting");
+   root.schedule.Execute(()=>root.Q<Button>("merchant-back")?.Focus());
+  }
+  void ReturnToStock(bool focus)
+  {
+   root.RemoveFromClassList("merchant-inspecting");
+   if(focus)FocusStock();
+  }
   void Trade()
   {
    if(selected==null)return;var item=session.Shop.Spec(selected);if(item==null)return;
    if(shelf)session.BuyMagazine(selected);
    else if(selling){if(ShopModel.BuysAsSalvage(item))session.SellSalvage(selected,1);else session.Trade(selected,false);}
    else if(MerchantStock.UsesPartsPrice(item,session.ActiveShop))session.BuyPart(selected);else session.Trade(selected,true);
-   Refresh();if(!trade.enabledSelf&&selected!=null&&rows.TryGetValue(selected,out var row))row.Focus();
+   Refresh();if(!trade.enabledSelf&&!root.ClassListContains("merchant-inspecting")&&selected!=null&&rows.TryGetValue(selected,out var row))row.Focus();
   }
   void SellStack(){if(selected!=null)session.SellSalvage(selected,session.Shop.Quantity(selected));Refresh();}
   static void RouteSearchTab(KeyDownEvent e)

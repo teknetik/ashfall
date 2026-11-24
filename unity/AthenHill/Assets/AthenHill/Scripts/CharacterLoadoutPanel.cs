@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,10 +17,16 @@ namespace AthenHill
   readonly Func<string> selectedItem;
   readonly Action changed;
   readonly ScrollView scroll;
-  string section="SECONDARY",selectedSlot,selectedSocket,selectedWeapon,signature;
+  string section="SECONDARY",fitSection="SECONDARY",selectedSlot,selectedSocket,selectedWeapon,signature;
+  string statGroup="Derived",selectedStat;
+  VisualElement statTabs,statHeader;
+  Label statDetails;
+  readonly List<Button> statRows=new List<Button>();
   int selectedModification=-1;
   public string CurrentSection=>section;
-  public bool WantsPreview=>section!="IMPLANTS";
+  public bool WantsPreview=>section=="PRIMARY"||section=="SECONDARY"||section=="ARMOUR";
+  public bool Dragging=>dragging;
+  public string FitSection=>fitSection;
   bool AnatomySection=>section=="IMPLANTS"||section=="ARMOUR";
   public string PreviewWeaponItem=>Character?.Equipped(section=="PRIMARY"?"primary":"secondary");
   string dragItem,dragSlot,dragSocket,dragWeapon;
@@ -52,12 +59,20 @@ namespace AthenHill
    tabs=new VisualElement();tabs.AddToClassList("character-tabs");host.Add(tabs);
    foreach(var name in new[]{"PRIMARY","SECONDARY","STATS","IMPLANTS","ARMOUR"})
    {
-    string value=name;var tab=new Button(()=>{CancelDrag();section=value;selectedSlot=null;selectedSocket=null;selectedWeapon=null;selectedModification=-1;signature=null;changed();}){text=name,name="character-tab-"+name.ToLowerInvariant()};
+    string value=name;var tab=new Button(()=>ShowSection(value)){text=name,name="character-tab-"+name.ToLowerInvariant()};
     tab.AddToClassList("character-tab");tabs.Add(tab);
    }
    capacity=new Label{name="character-capacity"};capacity.AddToClassList("character-capacity");host.Add(capacity);
    vitals=new Label{name="character-vitals"};vitals.AddToClassList("character-vitals");host.Add(vitals);
+   statTabs=new VisualElement{name="character-stat-groups"};statTabs.AddToClassList("character-stat-groups");host.Add(statTabs);
+   foreach(string group in new[]{"Attributes","Skills","Derived"})
+   {
+    var tab=new Button(()=>SelectStatGroup(group)){name="character-stat-group-"+group.ToLowerInvariant(),text=group};
+    tab.AddToClassList("character-stat-group");statTabs.Add(tab);
+   }
+   statHeader=new VisualElement{name="character-stat-header"};statHeader.AddToClassList("character-stat-head");host.Add(statHeader);
    scroll=new ScrollView(ScrollViewMode.Vertical){name="character-scroll"};scroll.AddToClassList("character-scroll");host.Add(scroll);body=scroll.contentContainer;
+   statDetails=new Label{name="character-stat-details"};statDetails.AddToClassList("character-stat-details");host.Add(statDetails);
    selection=new Label{name="equipment-selection"};selection.AddToClassList("character-selection");host.Add(selection);
    var actions=new VisualElement();actions.AddToClassList("character-actions");host.Add(actions);
    AddAction(actions,"Equip selected",()=>Place(selectedItem(),null,null,null,selectedSlot,selectedSocket,selectedWeapon),"character-equip");
@@ -84,6 +99,24 @@ namespace AthenHill
   }
   static void AddAction(VisualElement target,string text,Action action,string name)
   {var b=new Button(action){text=text,name=name};b.AddToClassList("character-action");target.Add(b);}
+  public void ShowSection(string next)
+  {
+   if(section==next)return;
+   CancelDrag();
+   section=next;
+   if(next!="STATS")fitSection=next;
+   selectedSlot=selectedSocket=selectedWeapon=null;
+   selectedModification=-1;
+   signature=null;
+   changed();
+  }
+  public void InspectImplant(string slot)
+  {
+   ShowSection("IMPLANTS");
+   if(Character==null||!Character.Data.slots.Any(s=>s.id==slot&&s.section=="IMPLANTS"))return;
+   ChooseSlot(slot);
+   root.schedule.Execute(()=>root.Q<Button>("equipment-"+slot)?.Focus());
+  }
   public void Refresh()
   {
    if(host==null)return;
@@ -92,6 +125,8 @@ namespace AthenHill
    root.Q("you-stats")?.EnableInClassList("character-legacy-hidden",active);
    root.Q("you-progress-fill")?.parent.parent.EnableInClassList("character-legacy-hidden",active);
    if(!active)return;
+   bool showStats=section=="STATS";
+   statTabs.style.display=statHeader.style.display=statDetails.style.display=showStats?DisplayStyle.Flex:DisplayStyle.None;
    var availableSlots=Character.Data.slots.Where(s=>s.section==section||section=="ARMOUR"&&s.section=="STORAGE").ToArray();
    if(section!="STATS"&&(selectedSlot==null||!availableSlots.Any(s=>s.id==selectedSlot))&&selectedSocket==null)selectedSlot=availableSlots.FirstOrDefault()?.id;
    if(selectedModification>=0&&(selectedSlot==null||selectedModification>=Character.ModificationSockets(selectedSlot).Count))selectedModification=-1;
@@ -498,37 +533,80 @@ namespace AthenHill
    var value=new Label(ItemName(item)){pickingMode=PickingMode.Ignore};value.AddToClassList("character-slot-value");text.Add(value);b.Add(text);
    b.EnableInClassList("empty",item==null);return b;
   }
+  void SelectStatGroup(string group)
+  {
+   if(statGroup==group)return;
+   statGroup=group;selectedStat=null;signature=null;
+   scroll.scrollOffset=Vector2.zero;
+   changed();
+  }
   void BuildStats()
   {
-   Heading($"ATTRIBUTES  /  {Character.AttributePoints} POINTS");
-   foreach(var a in Character.Data.attributes)
-   {
-    string id=a.id;StatRow(id,a.label,Character.Attribute(id),()=>Raise(id,false),$"Increase {a.label} by 1 ({a.cost} attribute points)",Character.AttributePoints>=a.cost&&Character.BaseAttribute(id)<a.maximum);
-   }
-   Heading($"SKILLS  /  {Character.SkillPoints} POINTS");
-   string category=null;
-   foreach(var s in Character.Data.skills)
-   {
-    if(category!=s.category){category=s.category;Heading(category?.ToUpperInvariant()??"GENERAL");}
-    string id=s.id;StatRow(id,s.label,Character.Skill(id),()=>Raise(id,true),$"Train {s.label} by {s.trainingStep} ({s.cost} skill points)",Character.SkillPoints>=s.cost&&Character.TrainedSkill(id)<s.maximum);
-   }
-   Heading("DERIVED STATS");
-   foreach(var stat in Character.Data.derivedStats)
-   {
-    var b=Character.Breakdown(stat.id);
-    var fold=new Foldout{text=$"{stat.label}   {b.finalValue:0.##}",value=false,name="breakdown-"+stat.id};fold.AddToClassList("character-breakdown");
-    fold.Add(new Label(BreakdownText(stat.id)));body.Add(fold);
-   }
+   statRows.Clear();
+   statHeader.Clear();
+   foreach(var tab in statTabs.Children())tab.EnableInClassList("active-tab",tab.name=="character-stat-group-"+statGroup.ToLowerInvariant());
+   bool derived=statGroup=="Derived",attributes=statGroup=="Attributes";
+   StatCell(statHeader,"STAT","character-stat-caption");
+   if(derived)
+    foreach(string text in new[]{"BASE","GROWTH","LINKED","MODIFIERS"})StatCell(statHeader,text,"character-stat-number");
+   StatCell(statHeader,"TOTAL","character-stat-number");
+   if(!derived)StatCell(statHeader,attributes?$"{Character.AttributePoints} PT":$"{Character.SkillPoints} PT","character-stat-points");
+   if(derived)
+    foreach(var stat in Character.Data.derivedStats)
+     StatRow(stat.id,stat.label,stat.unit,Character.Breakdown(stat.id),true);
+   else if(attributes)
+    foreach(var a in Character.Data.attributes)
+     StatRow(a.id,a.label,null,Character.Breakdown(a.id),false,()=>Raise(a.id,false),$"Increase {a.label} by 1 ({a.cost} attribute points)",Character.AttributePoints>=a.cost&&Character.BaseAttribute(a.id)<a.maximum);
+   else
+    foreach(var skill in Character.Data.skills)
+     StatRow(skill.id,skill.label,null,Character.Breakdown(skill.id),false,()=>Raise(skill.id,true),$"Train {skill.label} by {skill.trainingStep} ({skill.cost} skill points)",Character.SkillPoints>=skill.cost&&Character.TrainedSkill(skill.id)<skill.maximum);
+   if(!statRows.Any(row=>(string)row.userData==selectedStat))selectedStat=statRows.FirstOrDefault()?.userData as string;
+   SelectStat(selectedStat);
   }
-  string BreakdownText(string id)
+  void SelectStat(string id)
   {
-   var b=Character.Breakdown(id);return $"Base {b.baseValue:0.##}   Progression {b.progression:+0.##;-0.##;0}\nDependencies {b.dependencies:+0.##;-0.##;0}   Equipment {b.flat:+0.##;-0.##;0}\nModifier {b.percent*100:+0.##;-0.##;0}%   Total {b.finalValue:0.##}";
+   selectedStat=id;
+   foreach(var row in statRows)row.EnableInClassList("selected",(string)row.userData==id);
+   if(id==null){statDetails.text="No entries in this group.";return;}
+   var b=Character.Breakdown(id);
+   var derived=Character.Data.derivedStats.FirstOrDefault(s=>s.id==id);
+   var deps=derived?.dependencies??Character.Data.skills.FirstOrDefault(s=>s.id==id)?.dependencies;
+   string links=deps==null||deps.Length==0?"None":string.Join(" · ",deps.Select(d=>$"{Character.Data.Label(d.stat)} {Character.Stat(d.stat):0.##} × {d.factor:0.##}"));
+   string limits=derived==null?"":$"   RANGE {derived.minimum:0.##} to {derived.maximum:0.##}";
+   statDetails.text=$"{Character.Data.Label(id)}   {b.finalValue:0.##} {derived?.unit}{limits}\nBase {b.baseValue:0.##}   Growth {Signed(b.progression)}   Linked {Signed(b.dependencies)}   Flat {Signed(b.flat)}   Scale {Signed(b.percent*100)}%\nDependencies   {links}";
   }
-  void StatRow(string id,string label,float value,Action raise,string tooltip,bool enabled)
+  static string Signed(float value)=>value.ToString("+0.##;-0.##;0");
+
+  static void StatCell(VisualElement target,string text,string css)
   {
-   var row=new VisualElement();row.AddToClassList("character-stat-row");
-   var name=new Foldout{text=label,value=false};name.AddToClassList("character-stat-name");name.Add(new Label(BreakdownText(id)));row.Add(name);row.Add(new Label(value.ToString("0.##")));
-   var plus=new Button(raise){text="+",name="raise-"+id,tooltip=tooltip};plus.SetEnabled(enabled);plus.AddToClassList("character-stat-increase");row.Add(plus);body.Add(row);
+   var cell=new Label(text){pickingMode=PickingMode.Ignore};cell.AddToClassList(css);
+   if(css!="character-stat-caption")cell.AddToClassList("terminal-table-value");
+   target.Add(cell);
+  }
+  void StatRow(string id,string label,string unit,CharacterStatBreakdown values,bool derived,Action raise=null,string tooltip=null,bool enabled=false)
+  {
+   var row=new VisualElement();row.AddToClassList("character-stat-line");body.Add(row);
+   var select=new Button(()=>SelectStat(id)){name="breakdown-"+id,userData=id,tooltip=label};select.AddToClassList("character-stat-select");
+   select.RegisterCallback<FocusInEvent>(_=>SelectStat(id));
+   select.RegisterCallback<NavigationMoveEvent>(e=>
+   {
+    if(e.direction!=NavigationMoveEvent.Direction.Up&&e.direction!=NavigationMoveEvent.Direction.Down)return;
+    int next=UiNavigation.ListStep(statRows.IndexOf(select),statRows.Count,e.direction==NavigationMoveEvent.Direction.Down?1:-1);
+    if(next>=0)statRows[next].Focus();
+    UiNavigation.Consume(e,root);
+   });
+   row.Add(select);statRows.Add(select);
+   StatCell(select,string.IsNullOrEmpty(unit)?label:$"{label} ({unit})","character-stat-caption");
+   if(derived)
+   {
+    StatCell(select,values.baseValue.ToString("0.##"),"character-stat-number");
+    StatCell(select,Signed(values.progression),"character-stat-number");
+    StatCell(select,Signed(values.dependencies),"character-stat-number");
+    StatCell(select,Signed(values.flat),"character-stat-number");
+   }
+   StatCell(select,values.finalValue.ToString("0.##"),"character-stat-number");
+   if(raise==null)return;
+   var plus=new Button(raise){text="+",name="raise-"+id,tooltip=tooltip};plus.SetEnabled(enabled);plus.AddToClassList("character-stat-points");row.Add(plus);
   }
   void Raise(string id,bool skill)
   {string reason;bool ok=skill?Character.TryRaiseSkill(id,out reason):Character.TryRaiseAttribute(id,out reason);Result(ok,reason,"Improved.");}
@@ -691,7 +769,11 @@ namespace AthenHill
   {
    var def=Character?.Equipment(item);if(def==null)return;
    string page=SectionFor(item);
-   if(page!=null&&page!=section){section=page;selectedSlot=null;selectedSocket=null;selectedWeapon=null;selectedModification=-1;signature=null;changed();}
+   if(page!=null)
+   {
+    if(page!=section){section=fitSection=page;selectedSlot=null;selectedSocket=null;selectedWeapon=null;selectedModification=-1;signature=null;}
+    changed();
+   }
    root.schedule.Execute(()=>
    {
     if(!dragging||dragItem!=item)return;
@@ -705,7 +787,7 @@ namespace AthenHill
    var def=Character?.Equipment(item);
    if(def==null||def.slots==null||def.slots.Length==0){if(Character?.Modification(item)!=null||Craft?.Loadout.Modifier(item)!=null)Result(false,"Select the slot or socket it fits, then Equip selected.",null);return;}
    string slot=def.slots.FirstOrDefault(x=>Character.Equipped(x)==null)??def.slots[0];
-   string page=SectionFor(item);if(page!=null&&page!=section){section=page;selectedSocket=null;selectedWeapon=null;selectedModification=-1;signature=null;}
+   string page=SectionFor(item);if(page!=null&&page!=section){section=fitSection=page;selectedSocket=null;selectedWeapon=null;selectedModification=-1;signature=null;}
    selectedSlot=slot;
    Place(item,null,null,null,slot,null,null);
   }

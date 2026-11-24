@@ -18,10 +18,10 @@ namespace AthenHill
   static readonly string[] rarityClasses={"rarity-common","rarity-uncommon","rarity-rare"};
   static readonly Dictionary<RecipeGroup,string> groupChips=new Dictionary<RecipeGroup,string>{{RecipeGroup.Component,"Components"},{RecipeGroup.MarkI,"Mark I"},{RecipeGroup.MarkII,"Mark II"},{RecipeGroup.Weapon,"Weapons"},{RecipeGroup.WeaponMod,"Weapon mods"},{RecipeGroup.Armour,"Armour"},{RecipeGroup.Gear,"Packs"},{RecipeGroup.ArmourMod,"Armour mods"}};
 
-  readonly VisualElement root,grid,empty,overview,overviewIcon,filters,facts,stats,previewCol,previewView,previewFallback,progressFill,searchBox;
+  readonly VisualElement root,inventory,grid,ledgerHead,empty,overview,overviewIcon,filters,facts,stats,previewCol,previewView,previewFallback,progressFill,searchBox;
   readonly ScrollView scroll;
   readonly Label overviewName,overviewQuantity,overviewDescription,emptyTitle,emptySubtitle,filterName,summary,credit,progressLabel,progressValue,searchPlaceholder,previewHint;
-  readonly Button detailsClose,tabItems,tabSchematics;
+  readonly Button detailsClose,tabItems,tabSchematics,tabBrowse,tabFit,tabStats,viewButton;
   /// The item inspector beside the grid (shared with the home locker and the loot window since 23 Nov 2026).
   readonly ItemDetailsView details;
   readonly TextField search;
@@ -42,7 +42,7 @@ namespace AthenHill
   Label vitalityValue,nanoValue;
   IVisualElementScheduledItem live;
   string itemFilter="all",schematicFilter="all",searchText="",selectedItem,selectedSchematic,hoverKey,lastDetailId,signature,chipsFor;
-  bool open,built,builtWithModel;
+  bool open,built,builtWithModel,tilesView,fitView,statsView;
   int dragPointer=-1;float dragX;
 
   public Tab ActiveTab {get;private set;}
@@ -60,7 +60,10 @@ namespace AthenHill
    ItemFacts.Use(session,crafting);
    this.root=root;this.session=session;this.crafting=crafting;this.preview=preview;this.iconClasses=iconClasses;
    clock=UnityEngine.Object.FindAnyObjectByType<CityTimeOfDay>();
-   grid=root.Q("inventory-grid");empty=root.Q("inventory-empty");scroll=root.Q<ScrollView>("inventory-scroll");
+   inventory=root.Q("inventory-panel");
+   grid=root.Q("inventory-grid");ledgerHead=root.Q("pack-ledger-header");
+   tabBrowse=root.Q<Button>("pack-view-browse");tabFit=root.Q<Button>("pack-view-fit");tabStats=root.Q<Button>("pack-view-stats");
+   viewButton=root.Q<Button>("pack-view-format");empty=root.Q("inventory-empty");scroll=root.Q<ScrollView>("inventory-scroll");
    overview=root.Q("inventory-overview");overviewIcon=root.Q("inventory-overview-icon");
    overviewName=root.Q<Label>("inventory-overview-name");overviewQuantity=root.Q<Label>("inventory-overview-quantity");overviewDescription=root.Q<Label>("inventory-overview-description");
    details=ItemDetailsView.Bind(root,iconClasses);detailsClose=root.Q<Button>("details-close");
@@ -71,6 +74,10 @@ namespace AthenHill
    facts=root.Q("colonist-facts");stats=root.Q("you-stats");progressFill=root.Q("you-progress-fill");progressLabel=root.Q<Label>("you-progress-label");progressValue=root.Q<Label>("you-progress-value");
    previewCol=root.Q("preview-col");previewView=root.Q("preview-view");previewFallback=root.Q("preview-fallback");previewHint=root.Q<Label>("preview-hint");
 
+   tabBrowse.clicked+=()=>SetView(false,false);
+   tabFit.clicked+=()=>SetView(true,false);
+   tabStats.clicked+=()=>SetView(true,true);
+   viewButton.clicked+=ToggleItemFormat;
    tabItems.clicked+=()=>SetTab(Tab.Items);tabSchematics.clicked+=()=>SetTab(Tab.Schematics);
    search.RegisterValueChangedCallback(e=>ApplySearch(e.newValue));
    search.RegisterCallback<FocusInEvent>(_=>searchBox?.AddToClassList("focused"));
@@ -83,7 +90,7 @@ namespace AthenHill
    previewView.RegisterCallback<PointerUpEvent>(DragEnd);
    previewView.RegisterCallback<PointerCaptureOutEvent>(_=>dragPointer=-1);
    previewView.RegisterCallback<ClickEvent>(e=>{if(e.clickCount==2&&preview)preview.Yaw=0;});
-   characterPanel=new CharacterLoadoutPanel(root,session,crafting,()=>selectedItem,Refresh);
+   characterPanel=new CharacterLoadoutPanel(root,session,crafting,()=>selectedItem,RefreshLoadout);
    characterPanel.Preview=()=>this.preview;
    characterPanel.DroppedOnHotbar=(item,slot)=>session.AssignHotbar(slot,item);
    characterPanel.MovedOnHotbar=(from,to)=>{if(to==0)ClearHotbar(from);else MoveHotbar(from,to);};
@@ -197,7 +204,7 @@ namespace AthenHill
    open=true;signature=null;
    if(preview)preview.Yaw=0; // the colonist faces the player each time the pack opens
    Refresh();
-   root.schedule.Execute(()=>{if(!FocusSelected())root.Q<Button>("close")?.Focus();});
+   root.schedule.Execute(()=>{if(statsView)tabStats.Focus();else if(!FocusSelected())root.Q<Button>("close")?.Focus();});
    live??=root.schedule.Execute(UpdateLive).Every(200);
    live.Resume();
   }
@@ -214,6 +221,19 @@ namespace AthenHill
   {
    if(session==null||session.Shop==null||session.catalog==null)return;
    EnsureBuilt();
+   bool ledger=!tilesView&&ActiveTab==Tab.Items;
+   grid.EnableInClassList("pack-ledger",ledger);
+   ledgerHead.style.display=ledger?DisplayStyle.Flex:DisplayStyle.None;
+   viewButton.text=tilesView?"List":"Tiles";
+   viewButton.tooltip=tilesView?"Show the item ledger":"Show item tiles";
+   viewButton.style.display=ActiveTab==Tab.Items?DisplayStyle.Flex:DisplayStyle.None;
+   inventory.EnableInClassList("pack-fit-view",fitView);
+   inventory.EnableInClassList("pack-stats-view",statsView);
+   tabBrowse.EnableInClassList("active-tab",!fitView);
+   tabFit.EnableInClassList("active-tab",fitView&&!statsView);
+   tabStats.EnableInClassList("active-tab",statsView);
+   tabFit.SetEnabled(session.Character!=null||Model!=null);
+   tabStats.SetEnabled(session.Character!=null);
    credit.text=$"{session.Shop.Credits} cr";
    tabItems.EnableInClassList("active-tab",ActiveTab==Tab.Items);tabSchematics.EnableInClassList("active-tab",ActiveTab==Tab.Schematics);
    if(chipsFor!=ActiveTab.ToString())BuildChips();
@@ -227,6 +247,29 @@ namespace AthenHill
    characterPanel.Refresh();
    RefreshHotbarStrip();
    RefreshPreview();
+  }
+  public void ToggleItemFormat()
+  {
+   tilesView=!tilesView;signature=null;
+   Refresh();viewButton.Focus();
+  }
+  void RefreshLoadout()
+  {
+   if(characterPanel.Dragging){fitView=true;statsView=false;}
+   else if(fitView)statsView=characterPanel.CurrentSection=="STATS";
+   Refresh();
+  }
+  void SetView(bool fit,bool stats)
+  {
+   fitView=fit;statsView=stats;
+   if(fit)characterPanel.ShowSection(stats?"STATS":characterPanel.FitSection);
+   Refresh();
+  }
+  public void InspectImplant(string slot)
+  {
+   fitView=true;statsView=false;
+   characterPanel.InspectImplant(slot);
+   Refresh();
   }
   void BuildCapacity()
   {
@@ -257,13 +300,13 @@ namespace AthenHill
   }
   void RefreshPreview()
   {
-   bool wants=characterPanel.WantsPreview;
+   bool wants=fitView&&!statsView&&characterPanel.WantsPreview;
    bool weapon=characterPanel.CurrentSection=="PRIMARY"||characterPanel.CurrentSection=="SECONDARY";
    string item=characterPanel.PreviewWeaponItem;
    bool available=preview;
    if(preview)
    {
-    if(weapon)
+    if(wants&&weapon)
     {
      var definition=Model?.FindWeapon(item);
      GameObject source=definition?.previewPrefab;
@@ -271,7 +314,7 @@ namespace AthenHill
      if(!source&&item=="scrap_pistol"&&Combat)source=Combat.heldPistol;
      available=preview.SetWeapon(source,definition!=null?Model.GetLoadout(definition.id):null);
     }
-    else preview.ShowCharacter();
+    else if(wants)preview.ShowCharacter();
     preview.SetActive(open&&wants&&available);
     if(preview.Active&&preview.Texture)previewView.style.backgroundImage=new StyleBackground(Background.FromRenderTexture(preview.Texture));
     else previewView.style.backgroundImage=StyleKeyword.None;
@@ -306,14 +349,14 @@ namespace AthenHill
   }
 
   // ------------------------------------------------------------------ grid
-  sealed class Entry {public string key,name,icon,count;public ItemRarity rarity;public bool ready,shortParts;}
+  sealed class Entry {public string key,name,icon,count,mass;public ItemRarity rarity;public bool ready,shortParts;}
   List<Entry> Entries()
   {
    var list=new List<Entry>();
    if(ActiveTab==Tab.Items)
    {
     foreach(var item in InventoryView.Items(session.catalog.items,session.Shop,InventoryView.FindCategory(itemFilter),searchText))
-     list.Add(new Entry{key=ItemPrefix+item.id,name=item.name,icon=item.icon,count=$"×{session.Shop.Quantity(item.id)}",rarity=item.rarity});
+     list.Add(new Entry{key=ItemPrefix+item.id,name=item.name,icon=item.icon,count=$"×{session.Shop.Quantity(item.id)}",mass=$"{item.weightKg:0.##}",rarity=item.rarity});
    }
    else if(Model!=null)
    {
@@ -339,7 +382,7 @@ namespace AthenHill
    string prefix=ActiveTab==Tab.Items?ItemPrefix:SchematicPrefix;
    if(sel==null||!entries.Any(e=>e.key==prefix+sel))sel=entries.Count>0?entries[0].key.Substring(prefix.Length):null;
    if(ActiveTab==Tab.Items)selectedItem=sel;else selectedSchematic=sel;
-   string sig=ActiveTab+"|"+string.Join(";",entries.Select(e=>e.key+":"+e.count+":"+e.ready));
+   string sig=ActiveTab+"|"+tilesView+"|"+string.Join(";",entries.Select(e=>e.key+":"+e.count+":"+e.ready));
    if(sig!=signature)
    {
     signature=sig;
@@ -347,7 +390,7 @@ namespace AthenHill
     string focusKey=focused!=null&&tiles.ContainsValue(focused as Button)?focused.name:null;
     tiles.Clear();keys.Clear();grid.Clear();
     foreach(var e in entries)grid.Add(Tile(e));
-    int columns=WidthColumns(),cells=Mathf.Max(MinimumCells,Mathf.CeilToInt(entries.Count/(float)columns)*columns);
+    int columns=WidthColumns(),cells=Ledger?entries.Count:Mathf.Max(MinimumCells,Mathf.CeilToInt(entries.Count/(float)columns)*columns);
     for(int i=entries.Count;i<cells;i++){var c=new VisualElement{pickingMode=PickingMode.Ignore};c.AddToClassList("pack-cell");grid.Add(c);}
     if(focusKey!=null)root.schedule.Execute(()=>{if(!(tiles.TryGetValue(focusKey,out var b)&&Focus(b)))FocusSelected();});
    }
@@ -381,9 +424,17 @@ namespace AthenHill
    if(e.rarity!=ItemRarity.Common)tile.AddToClassList(e.rarity==ItemRarity.Rare?"tile-rare":"tile-uncommon");
    tile.EnableInClassList("ready",ActiveTab==Tab.Schematics&&e.ready);tile.EnableInClassList("short",e.shortParts);
    var icon=new VisualElement{pickingMode=PickingMode.Ignore};icon.AddToClassList("inventory-tile-icon");SetIcon(icon,e.icon);tile.Add(icon);
-   if(!string.IsNullOrEmpty(e.count)){var qty=new Label(e.count){pickingMode=PickingMode.Ignore};qty.AddToClassList("inventory-tile-qty");tile.Add(qty);}
+   if(!Ledger&&!string.IsNullOrEmpty(e.count)){var qty=new Label(e.count){pickingMode=PickingMode.Ignore};qty.AddToClassList("inventory-tile-qty");tile.Add(qty);}
    var name=new Label(e.name){pickingMode=PickingMode.Ignore};name.AddToClassList("inventory-tile-name");tile.Add(name);
-   var bar=new VisualElement{pickingMode=PickingMode.Ignore};bar.AddToClassList("inventory-tile-bar");tile.Add(bar);
+   if(Ledger)
+   {
+    var quantity=new Label(e.count){pickingMode=PickingMode.Ignore};quantity.AddToClassList("pack-ledger-quantity");quantity.AddToClassList("terminal-table-value");tile.Add(quantity);
+    var mass=new Label(e.mass){pickingMode=PickingMode.Ignore};mass.AddToClassList("pack-ledger-mass");mass.AddToClassList("terminal-table-value");tile.Add(mass);
+   }
+   else
+   {
+    var bar=new VisualElement{pickingMode=PickingMode.Ignore};bar.AddToClassList("inventory-tile-bar");tile.Add(bar);
+   }
    string key=e.key;
    tile.RegisterCallback<PointerEnterEvent>(_=>{hoverKey=key;UpdateOverview();});
    tile.RegisterCallback<PointerLeaveEvent>(_=>{if(hoverKey==key)hoverKey=null;UpdateOverview();});
@@ -429,8 +480,10 @@ namespace AthenHill
    }
   }
   /// Grid columns, read from the laid-out cells (the grid wraps to its width); from the width before layout.
+  bool Ledger=>!tilesView&&ActiveTab==Tab.Items;
   public int Columns()
   {
+   if(Ledger)return 1;
    var cells=new List<Rect>();foreach(var child in grid.Children())cells.Add(child.layout);
    bool laidOut=cells.Count>1&&!float.IsNaN(cells[0].width)&&cells[0].width>0;
    return laidOut?UiNavigation.Columns(cells):WidthColumns();
@@ -588,7 +641,7 @@ namespace AthenHill
   {
    string detailId=session.DetailItemId??(ActiveTab==Tab.Items?selectedItem:null);
    bool detailsOpen=!string.IsNullOrEmpty(detailId);
-   details.Root.style.display=DisplayStyle.Flex;
+   details.Root.style.display=fitView?DisplayStyle.None:DisplayStyle.Flex;
    detailsClose.style.display=DisplayStyle.None;
    scroll.SetEnabled(true);grid.SetEnabled(true);
    if(detailsOpen)

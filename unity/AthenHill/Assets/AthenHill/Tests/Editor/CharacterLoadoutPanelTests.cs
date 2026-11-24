@@ -26,14 +26,19 @@ namespace AthenHill.Tests
    panel=new CharacterLoadoutPanel(root,session,null,()=>"test_weapon",()=>panel.Refresh());panel.Refresh();
   }
   [TearDown] public void Cleanup(){UnityEngine.Object.DestroyImmediate(go);UnityEngine.Object.DestroyImmediate(city);UnityEngine.Object.DestroyImmediate(data);Time.timeScale=1;}
-  [Test] public void ShowsFiveSectionsRealCapacityAndExpandableStats()
+  [Test] public void ShowsFiveSectionsRealCapacityAndSelectedStatBreakdown()
   {
    foreach(var name in new[]{"primary","secondary","stats","implants","armour"})Assert.That(root.Q<Button>("character-tab-"+name),Is.Not.Null);
    Assert.That(root.Q<Label>("character-capacity").text,Does.Contain("/ 100 kg"));
    Assert.That(root.Q<Button>("equipment-secondary"),Is.Not.Null);
    typeof(CharacterLoadoutPanel).GetField("section",Private).SetValue(panel,"STATS");panel.Refresh();
+   Assert.That(root.Q<Button>("breakdown-carryCapacity").ClassListContains("selected"));
+   Assert.That(root.Q<Label>("character-stat-details").text,Does.Contain("Carry capacity").And.Contain("Base 100").And.Contain("Scale 0%"));
+   Call("SelectStat","storageCapacity");
+   Assert.That(root.Q<Button>("breakdown-storageCapacity").ClassListContains("selected"));
+   Call("SelectStatGroup","Attributes");
    Assert.That(root.Q<Button>("raise-strength"),Is.Not.Null);
-   Assert.That(root.Q<Foldout>("breakdown-carryCapacity"),Is.Not.Null);
+   Assert.That(root.Q<Label>("character-stat-details").text,Does.Contain("Strength"));
   }
   [Test] public void RejectedDropPreservesInventoryAndReportsReason()
   {
