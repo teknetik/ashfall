@@ -19,8 +19,8 @@ kit.mats[surface].diffuse_color=(.42,.52,.34,1)
 UP=Vector((0,0,1))
 
 
-def skin(name,verts,faces,uvs,region,fine=False):
-    obj=part(name,verts,faces,surface,fine=fine)
+def skin(name,verts,faces,uvs,region,fine=False,smooth=False):
+    obj=part(name,verts,faces,surface,fine=fine,smooth=smooth)
     uv=obj.data.uv_layers.active.data
     left,top=region
     for loop in obj.data.loops:
@@ -69,37 +69,72 @@ def fan(origin,heading,elevation,length,width,seed,old=False):
     return skin("Dry hanging fan" if old else "Pleated waxy fan",points,faces,uv,(int(old),0))
 
 
-def drupe(name,p,radius,seed,cut=False):
-    rng=random.Random(seed)
+def drupe(name,p,radius,seed):
     verts=[];uv=[];faces=[]
-    rings=10;steps=12
+    rings,steps=12,20
     for i in range(rings+1):
         angle=math.pi*i/rings
         z=math.cos(angle)
         for j in range(steps+1):
             a=math.tau*j/steps
-            r=radius*(.82-.11*z)*max(.015,math.sin(angle))*(1+.032*math.sin(3*a+seed))
+            r=radius*(.82-.11*z)*max(.002,math.sin(angle))*(1+.032*math.sin(3*a+seed))
             verts.append((p.x+r*math.cos(a),p.y+r*math.sin(a),p.z+radius*z))
             uv.append((j/steps,i/rings))
     for i in range(rings):
         for j in range(steps):
             a=i*(steps+1)+j
-            if not cut or j not in (7,8,9):
-                faces.append((a,a+steps+1,a+steps+2,a+1))
-    skin(name,verts,faces,uv,(0,1))
-    if cut:
-        for j in (7,10):
-            shell=[];coords=[];polys=[]
-            for i in range(rings+1):
-                at=verts[i*(steps+1)+j]
-                shell.extend([(p.x,p.y,at[2]),at])
-                coords.extend([(0,i/rings),(1,i/rings)])
-                if i:
-                    k=i*2
-                    polys.append((k-2,k-1,k+1,k))
-            skin("Fibrous flesh",shell,polys,coords,(1,1))
-        limb("Dark exposed kernel",[(*(p+Vector((0,-.014,-radius*.61))),radius*.15),
-             (*(p+Vector((0,-.024,.0))),radius*.30),(*(p+Vector((0,-.016,radius*.62))),radius*.11)],rng.randrange(99),mat=bark)
+            faces.append((a,a+steps+1,a+steps+2,a+1))
+    skin(name,verts,faces,uv,(0,1),smooth=True)
+
+
+def split_fruit(p,radius,angle,seed):
+    # The shell lies on its broad side. Its torn lip exposes a seed seated in a shallow cup.
+    p=Vector(p)
+    along=Vector((math.cos(angle),math.sin(angle),.13)).normalized()
+    side=Vector((-math.sin(angle),math.cos(angle),-.14)).normalized()
+    vertical=along.cross(side).normalized()
+    n=36
+    def point(a,r,z):
+        return p+radius*(along*(1.12*math.cos(a)*r)+side*(.80*math.sin(a)*r)+vertical*z)
+    shell=[];uv=[];faces=[]
+    for row in range(7):
+        h=row/6
+        for j in range(n+1):
+            a=j*math.tau/n
+            torn=.055*math.sin(5*a+seed)+.034*math.sin(11*a)
+            shell.append(point(a,max(.005,math.sin(h*math.pi/2)),.57-.57*math.cos(h*math.pi/2)+torn*h**4))
+            uv.append((j/n,1-h*.69))
+            if row and j:
+                k=row*(n+1)+j
+                faces.append((k-n-2,k-n-1,k,k-1))
+    skin("Split skin",shell,faces,uv,(0,1),smooth=True)
+    flesh=[];uv=[];faces=[]
+    for k,(r,h) in enumerate([(1,.57),(.92,.59),(.73,.56),(.42,.38),(.34,.33)]):
+        for j in range(n):
+            a=math.tau*j/n
+            torn=(.055*math.sin(5*a+seed)+.034*math.sin(11*a))*r**6
+            flesh.append(point(a,r,h+torn))
+            uv.append((.5+.49*r*math.cos(a),.5+.49*r*math.sin(a)))
+            if k:
+                q=(k-1)*n+j
+                nxt=(k-1)*n+(j+1)%n
+                faces.append((q,nxt,nxt+n,q+n))
+    skin("Exposed fibrous flesh",flesh,faces,uv,(1,1),smooth=True)
+    # An oval, dimpled kernel carries the longitudinal groove of the seed.
+    verts=[];faces=[]
+    for k in range(9):
+        t=k*math.pi/8
+        for j in range(16):
+            a=math.tau*j/16
+            f=max(.005,math.sin(t))
+            notch=.18*math.exp(-((math.sin(a))/.25)**2) if math.cos(a)>.5 else 0
+            v=p+radius*(along*.51*math.cos(t)+side*.245*f*math.sin(a)+vertical*(.45+(.22-notch)*f*math.cos(a)))
+            verts.append(v)
+            if k:
+                q=(k-1)*16+j;nxt=(k-1)*16+(j+1)%16
+                faces.append((q,q+16,nxt+16,nxt))
+    part("Dimpled brown kernel",verts,faces,bark,smooth=True)
+
 
 
 def bunch(base,scale,seed):
@@ -171,11 +206,11 @@ def seedlings():
 def windfall():
     pts=[(-.49,.17,-.07,.043),(-.35,.06,.12,.036),(.01,-.10,.133,.023),(.42,-.18,.042,.014)]
     limb("Broken fruit stem",pts,29,mat=dead,collision=True)
-    rng=random.Random(948)
-    for i in range(8):
-        x,y=rng.uniform(-.33,.39),rng.uniform(-.21,.07)
-        r=rng.uniform(.081,.111)
-        drupe("Bruised windfall",Vector((x,y,r*.81)),r,61+i,cut=i in (2,6))
+    for i,(x,y,r) in enumerate([(-.35,.035,.10),(-.18,-.08,.086),(.06,-.04,.101),(.29,-.14,.085),(.14,.12,.087)]):
+        drupe("Bruised windfall",Vector((x,y,r*.85)),r,i+61)
+        limb("Short fruit stalk",[(x,y,r*1.79,.010),(x+.014,y-.011,r*1.93,.007)],i,mat=dead,fine=True)
+    split_fruit((-.155,-.30,.017),.13,.36,4)
+    split_fruit((.114,-.31,.018),.105,-.48,17)
     fan((.10,.11,.032),.59,.16,.79,.91,15,True)
 
 

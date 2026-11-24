@@ -77,6 +77,11 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_DUST_ONLY")=="1":
+            from visit_dust_line import visit
+            display=focus()
+            await visit(run,cmd,walk_to,display,results)
+            return
         if os.environ.get("ATHEN_PALMS_ONLY")=="1":
             from visit_palms import visit
             display=focus()
@@ -171,6 +176,12 @@ async def main():
             results["passed"]=True
             return
         cameras=dict(CAMERAS)
+        if os.environ.get("ATHEN_WASH_PALMS")=="1":
+            cameras["cam_bo_wash_palms"]="berms_waystation"
+        if os.environ.get("ATHEN_TEST_HOUSE")=="1":
+            cameras.update({"cam_bo_knoll_test_house":"berms_relay_knoll","cam_bo_knoll_bench":"berms_relay_knoll"})
+        if os.environ.get("ATHEN_DUST_LINE")=="1":
+            cameras["cam_bo_dust_line"]="nextlevel_reaper_den"
         if os.environ.get("ATHEN_RIDGE_COLONY")=="1":
             cameras["cam_bo_ridge_colony"]="berms_south_ridge"
         if os.environ.get("ATHEN_DRAW_POINT")=="1":

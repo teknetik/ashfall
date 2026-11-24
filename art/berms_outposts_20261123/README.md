@@ -17,7 +17,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | North dunes wreck | Canted survey crawler, a bellows field camera, a hooded plate-changing chest, a case of spare plates and three drying prints showing the South Ridge, the aquifer windpump and Northgate yard |
 | Fallen Tube pylon | Ruptured coupling, open freight capsule, a walk-through receiving shed made of salvaged Tube jackets, unloading rollers, a sack barrow and an open crate of aquifer membranes |
 | Mesa roost | Damaged folding solar collector and an accessible survey terrace with a long ramp, a compass rose and folding sights |
-| Reaper den | Conveyor with a parted return belt and transfer hopper with spilled aggregate |
+| Reaper den | Conveyor with a parted return belt and a transfer hopper. A sheet-metal hood connects the hopper to a tall dust cyclone with a wheeled fines skip below the discharge |
 | Relay knoll | Oil-filled transformer and a walk-in line test house with north-facing roof lights, a two-meter bridge bench, a circular paper chart recorder and a three-head cable frame |
 | South ridge | Eroded sandstone arch with five mud nests under its eave, a perched bird, a circling bird and a fallen chamber with an exposed lining. A former shoreline lies beyond the arch. Follow the ripple casts to a carbon frond, a fan imprint divided by a rock fracture and a branching burrow cast |
 | Northgate yard | Tipped ore wagon on rails, buffer stop and a partly buried continuation of the spur |
@@ -37,6 +37,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [Washlands.blend](Washlands.blend) | 6 | Aquifer windpump, field lamp, wash vegetation and floodwood |
 | [OuterRing.blend](OuterRing.blend) | 4 | Survey crawler, Tube coupling and capsule, folding mesa collector |
 | [KnollTestHouse.blend](KnollTestHouse.blend) | 4 | Sawtooth-roof line test house, bridge bench, recorder and cable heads |
+| [DenDustLine.blend](DenDustLine.blend) | 3 | Seamed cyclone with an open exhaust elbow, hopper extraction duct and a wheeled skip of fines |
 | [Reclamation.blend](Reclamation.blend) | 6 | Conveyor and hopper, galley and draining rack, transformer, sandstone window |
 | [SurveyOffice.blend](SurveyOffice.blend) | 3 | Survey office, optical level, aquifer core archive |
 | [SortingYards.blend](SortingYards.blend) | 4 | Northgate tram wagon and stop, rotary screen and launder |
@@ -80,6 +81,7 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/s
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/tube_receiving.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/shore_impressions.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/south_ridge_shore.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/den_dust_collector.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/wash_fan_surface.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_fans.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/knoll_charts.py

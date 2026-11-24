@@ -86,6 +86,9 @@ namespace AthenHill.Editor
             ("MesaSurveyTerrace", "Mesa survey terrace", -356f, 95.5f, 90f),
             ("SightingTable", "Mesa sighting table", -356.95f, 96.05f, 180f),
             ("ReaperConveyor", "North wash conveyor line", -246f, 157f, 21f),
+            ("DenDustCyclone", "North wash dust cyclone", -256f, 156f, 180f),
+            ("HopperDustHood", "North wash hopper exhaust hood", -256f, 156f, 180f),
+            ("CollectorSkip", "North wash fines skip", -256f, 156f, 180f),
             ("TransferHopper", "North wash transfer hopper", -251.6f, 159.15f, 21f),
             ("RelayTestHouse", "Relay Knoll line test house", -336.90f, 31.60f, 180f),
             ("BridgeTestBench", "Knoll bridge bench", -337.02f, 34.25f, 180f),
@@ -351,6 +354,8 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "HopperDustHood" => ("North wash dust cyclone", Vector3.zero, 0f),
+                    "CollectorSkip" => ("North wash dust cyclone", Vector3.zero, 0f),
                     "BridgeTestBench" => ("Relay Knoll line test house", new Vector3(.12f, .48f, -2.65f), 0f),
                     "RoundChartRecorder" => ("Knoll bridge bench", new Vector3(-.70f, 1.44f, -.20f), 0f),
                     "CableHeadFrame" => ("Relay Knoll line test house", new Vector3(2.16f, .48f, -.08f), -90f),
@@ -412,6 +417,7 @@ namespace AthenHill.Editor
             CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
             CameraAt("terrace", -344.7f, 92.9f, "Mesa survey terrace", 1.56f);
             CameraAt("collector", -371.5f, 89.5f, "Mesa folding collector", 2.08f);
+            CameraAt("dust_line", -249.3f, 148.5f, "North wash dust cyclone", 3.20f, .95f, .67f);
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
             CameraAt("knoll_test_house", -333.1f, 21.9f, "Relay Knoll line test house", 1.97f);
             CameraAt("knoll_bench", -336.78f, 32.25f, "Knoll chart recorder", .39f, -.33f);
@@ -443,7 +449,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 39)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 40)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
