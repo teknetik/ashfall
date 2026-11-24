@@ -3,6 +3,7 @@ import math
 import sys
 from pathlib import Path
 
+import bpy
 from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
@@ -215,7 +216,45 @@ def runner_jig():
     pipe("Removed pivot pin",(-.36,.02,.899),(-.36,.25,.899),.029,brass,14)
 
 
+def clamp_lamp():
+    bulb="SS_FestoonBulb"
+    if bulb not in kit.mats:
+        kit.mats[bulb]=bpy.data.materials.new(bulb)
+        kit.mats[bulb].diffuse_color=(.98,.82,.61,1)
+    # The saddle straddles the 110 mm service arch tie. A short flex lies along the beam.
+    for y in (-.086,.086):
+        box("Clamp jaw",(0,y,.558),(.17,.032,.201),teal,collision=True)
+    box("Saddle bridge",(0,0,.672),(.17,.206,.036),teal,collision=True)
+    pipe("Clamp spindle",(0,-.14,.532),(0,-.040,.532),.024,steel,16)
+    bar("T handle",(-.078,-.143,.532),(.078,-.143,.532),.015,.018,brass)
+    pipe("Swivel stem",(0,0,.281),(0,0,.473),.043,steel,18)
+    center=Vector((0,0,.135))
+    axis=Vector((1.41,3.25,-1.10)).normalized()
+    horizontal=axis.cross(Vector((0,0,1))).normalized()
+    vertical=horizontal.cross(axis).normalized()
+    for side in (-1,1):
+        p=center+horizontal*side*.155
+        bar("Swivel yoke",p,(p.x,p.y,.313),.035,.047,teal)
+        pipe("Yoke boss",p-horizontal*.034,p+horizontal*.034,.044,brass,16)
+    bar("Yoke bridge",(-.147,.06,.306),(.147,-.06,.306),.046,.037,teal)
+    lathe("Pressed enamel reflector",center-axis*.149,axis,
+          [(0,.069),(.041,.095),(.12,.103),(.21,.139),(.31,.191),(.345,.193)],teal,40,collision=True)
+    for t in (.03,.06,.09):
+        p=center-axis*.149+axis*t
+        lathe("Cooling fin",p,axis,[(0,.101),(.012,.103)],steel,24)
+    face=center+axis*.202
+    lathe("Reflector rim",face,axis,[(0,.193),(.018,.197),(.026,.181)],bone,40)
+    lathe("Frosted task lens",face+axis*.029,axis,[(0,.158),(.015,.143),(.031,.069)],bulb,36)
+    for offset in (-.082,0,.082):
+        span=math.sqrt(.18**2-offset**2)
+        for u,v in [(horizontal,vertical),(vertical,horizontal)]:
+            path("Wire lens guard",[face+u*offset-v*span+axis*.024,
+                 face+u*offset+axis*.071,face+u*offset+v*span+axis*.024],.0065,steel)
+    path("Lamp flex",[center-axis*.148,(-.124,-.139,.225),(-.22,-.128,.343),
+         (-.20,-.06,.497),(-.17,.035,.63),(-.29,.011,.621),(-.69,.011,.617)],.013,rubber)
+
 if __name__=="__main__":
     destination=Path(sys.argv[-1]) if "--" in sys.argv else kit.OUT
-    kit.build_collection([("FansWindSailer",sailer),("SteeringRunnerJig",runner_jig)],
+    kit.build_collection([("FansWindSailer",sailer),("SteeringRunnerJig",runner_jig),
+                          ("BeamInspectionLamp",clamp_lamp)],
                          HERE/"FansSailer.blend",destination)

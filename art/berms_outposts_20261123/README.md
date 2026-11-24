@@ -6,7 +6,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | --- | --- |
 | West Gate post | Inspection awning and counter, twin dust separators on a skid, spare filter cartridges and a night inspection lamp |
 | Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level |
-| West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig |
+| West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig and a swivel inspection lamp on the roof beam |
 | Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame, and a shaving horse with a half-cut replacement spoke |
 | Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins under recovered cooling louvres and a rack of porcelain suspension strings |
 | Post relay | Dead-letter pigeonholes and a two-arm route semaphore |
@@ -40,7 +40,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
-| [FansSailer.blend](FansSailer.blend) | 2 | Wind-sailer under repair and its detached steering runner |
+| [FansSailer.blend](FansSailer.blend) | 3 | Wind-sailer, detached steering runner, and a beam-mounted work light |
 | [SaltWorks.blend](SaltWorks.blend) | 2 | Mineral runoff, drying trays and hand sieve at the south wash |
 | [MesaTerrace.blend](MesaTerrace.blend) | 2 | Walk-up terrace and sighting table |
 
@@ -69,7 +69,7 @@ python3 unity/tools/compile_check.py
 
 The GLB exports have a near model, a simplified distance model and a separate collision mesh. The editor pass binds the original Ward materials by name, including the weathered tank steel, patched market sail, Karaveen cloth colours and Poly Haven Cliff Side rock already in the project. Texture paths in the Blender sources are relative to the project. The chart room carries a north-up printed sheet derived from the saved World Map survey and actual trail cairns. Its dashed lines use the same world-coordinate transform as the terrain relief.
 
-Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The independent reading light illuminates the survey chart in the shaded room throughout the day. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
+Use **BermsOutpostsPass.RunBatch** with `--steps prefabs` to refresh generated Unity prefabs. The one-time `install` step refuses to overwrite an installed scene root. The incremental `extend` step adds missing placements and cameras, preserves moved instances and registers the three outdoor field lamps on the night circuit. The chart-room reading light and the inspection lamp under the West Fans roof work throughout the day. The latter clamps to the first crossbeam and illuminates the hull on its cradles. `verify` reopens the saved scene and checks the artwork, prefab links, materials, both distance levels, collision and separation from live interaction, spawn, respawn and landmark positions.
 
 Fixed review cameras start with `cam_bo_`. The comparison cameras are `cam_westgate_post`, `cam_bx_waystation` and `cam_bx_west_outpost`. The private native test uses `review_native.py` with `ATHEN_EXE` and `ATHEN_OUT`. It captures noon and dusk, then measures the same walked approaches with the new root alternately disabled and enabled.
 

@@ -220,7 +220,8 @@ async def main():
             await cmd("cameraPitch",pitch=2)
             results["sailerWalk"]={}
             # Follow the north end of the existing wall, then pass through the yard's sandbag opening.
-            for name,x,z in [("north verge",-472.4,-12.1),("around the wall",-483.0,-12.0),
+            for name,x,z in [("north verge",-472.4,-12.1),("around the wall",-482.55,-11.55),
+                             ("past the rubble",-482.57,-15.45),
                              ("inner yard",-487.1,-20.8),("yard turn",-487.0,-29.95),
                              ("sandbag opening",-492.0,-29.95),("under the arch",-501.17,-30.63),
                              ("fork and nose",-498.35,-29.2),("at the jig",-495.93,-28.42)]:
@@ -237,6 +238,16 @@ async def main():
                     await cmd("cameraPitch",pitch=pitch)
                     await asyncio.sleep(.6)
                     await run.capture(file)
+        if os.environ.get("ATHEN_INSPECTION_LIGHT")=="1":
+            await cmd("goto",landmark="berms_west_outpost")
+            await cmd("view",camera="cam_bo_sailer")
+            for hour in (13,20.5):
+                await cmd("timeSet",hour=hour)
+                for on in (False,True):
+                    await cmd("setActive",prefix="West Fans beam lamp",active=on)
+                    assert run.read("set-active.json")["changed"]==1
+                    await asyncio.sleep(.8)
+                    await run.capture(f"inspection-{'on' if on else 'off'}-{hour}")
         if os.environ.get("ATHEN_STATIONARY_AB")=="1":
             results["stationaryComparisons"]=[]
             for hour in [13,20.5]:

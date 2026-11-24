@@ -20,6 +20,7 @@ namespace AthenHill.Editor
             ("WaystationWater", "Waystation water fly", -277f, 60.7f, 141f),
             ("FansService", "West Fans service arch", -502f, -31f, 77f),
             ("FansWindSailer", "West Fans sailer in cradles", -501.22f, -28.82f, 77f),
+            ("BeamInspectionLamp", "West Fans beam lamp", -497.74f, -29.46f, 77f),
             ("SteeringRunnerJig", "West Fans runner jig", -497.01f, -27.01f, 101f),
             ("TrailStandard", "Depot trail standard", -134f, 38f, 21f),
             ("TrailStandard", "Eastern trail standard", -192f, 52f, 8f),
@@ -164,6 +165,22 @@ namespace AthenHill.Editor
                         light.range = 3.5f;
                     }
                 }
+                if (kit == "BeamInspectionLamp")
+                {
+                    var lens = new GameObject("Sailer inspection light");
+                    lens.transform.SetParent(prefab.transform, false);
+                    var direction = new Vector3(-1.41f, -1.10f, -3.25f).normalized;
+                    lens.transform.localPosition = Vector3.up * .135f + direction * .274f;
+                    lens.transform.localRotation = Quaternion.LookRotation(direction);
+                    var light = lens.AddComponent<Light>();
+                    light.type = LightType.Spot;
+                    light.color = new Color(1f, .91f, .79f);
+                    light.spotAngle = 76f;
+                    light.innerSpotAngle = 48f;
+                    light.intensity = 7f;
+                    light.range = 6.9f;
+                    light.shadows = LightShadows.None;
+                }
                 var lod = prefab.AddComponent<LODGroup>();
                 lod.SetLODs(levels.ToArray());
                 lod.RecalculateBounds();
@@ -221,7 +238,14 @@ namespace AthenHill.Editor
                     Physics.SyncTransforms();
                     support = root.Find("Mesa survey terrace").GetComponentsInChildren<MeshCollider>();
                 }
-                inst.transform.SetPositionAndRotation(new Vector3(row.x, Ground(support, row.x, row.z), row.z), rotation);
+                var position = new Vector3(row.x, Ground(support, row.x, row.z), row.z);
+                if (row.kit == "BeamInspectionLamp")
+                {
+                    var arch = root.Find("West Fans service arch");
+                    position = arch.TransformPoint(new Vector3(-.54f, 2.55f - .57f, 4.5f));
+                    rotation = arch.rotation;
+                }
+                inst.transform.SetPositionAndRotation(position, rotation);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(inst.transform);
             }
@@ -271,11 +295,10 @@ namespace AthenHill.Editor
             CameraAt("wash_crossing", -276.7f, 46.2f, "North wash broken culvert", 1.28f);
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
             var lights = root.GetComponentsInChildren<Light>();
-            var readingLight = lights.Single(l => l.name == "Chart reading light");
-            // A reader stepping out of the sun still needs light on the shaded paper at noon.
-            var outdoorLights = lights.Where(l => l != readingLight);
-            circuit.practicalLights = circuit.practicalLights.Where(l => l != readingLight).Concat(outdoorLights).Distinct().ToArray();
-            circuit.nightOnlyLights = circuit.nightOnlyLights.Where(l => l != readingLight).Concat(outdoorLights).Distinct().ToArray();
+            var fieldLights = lights.Where(l => l.name == "Lamp light").ToArray();
+            var workLights = lights.Except(fieldLights).ToArray();
+            circuit.practicalLights = circuit.practicalLights.Except(workLights).Concat(fieldLights).Distinct().ToArray();
+            circuit.nightOnlyLights = circuit.nightOnlyLights.Except(workLights).Concat(fieldLights).Distinct().ToArray();
             EditorUtility.SetDirty(circuit);
             Check(root);
             EditorSceneManager.MarkSceneDirty(scene);
@@ -335,9 +358,13 @@ namespace AthenHill.Editor
             var lamps = root.GetComponentsInChildren<Light>();
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
             var reading = lamps.Single(l => l.name == "Chart reading light");
-            if (!circuit || lamps.Length != 4 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l != reading)
-                || circuit.practicalLights.Contains(l) != (l != reading)) || !reading.enabled)
-                throw new InvalidOperationException("Outpost lamp wiring differs from the field lamps and chart fixture");
+            var inspection = lamps.Single(l => l.name == "Sailer inspection light");
+            var hull = root.Find("West Fans sailer in cradles").position + Vector3.up * 1.12f;
+            if (!circuit || lamps.Length != 5 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
+                || circuit.practicalLights.Contains(l) != (l.name == "Lamp light")) || !reading.enabled || !inspection.enabled
+                || Vector3.Angle(inspection.transform.forward, hull - inspection.transform.position) > inspection.innerSpotAngle * .5f
+                || Vector3.Distance(inspection.transform.position, hull) >= inspection.range)
+                throw new InvalidOperationException("Outpost light circuit or inspection beam alignment is incorrect");
             Debug.Log($"[Outposts] Verified {Kits.Count()} Blender kits, {Layout.Length} placements, " +
                 "night circuit, review cameras, prefab links, LODs, surfaces, collision and gameplay clearance.");
         }
