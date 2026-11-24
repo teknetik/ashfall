@@ -13,7 +13,8 @@ namespace AthenHill.Tests
   static KeyValuePair<string,int> Delta(string id,int n)=>new KeyValuePair<string,int>(id,n);
   static (ShopModel pack,CraftingModel model) Model(){var pack=new ShopModel(City().items);var model=new CraftingModel(Data(),City().items,pack,()=>true);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */foreach(var r in Data().recipes)model.Unlock(r.id);return (pack,model);}
   static void Give(ShopModel pack,params (string id,int n)[] items)=>Assert.That(pack.TryApply(items.Select(x=>Delta(x.id,x.n)),0,out var r),Is.True,r);
-  static void Craft(CraftingModel model,string recipe,int times=1){for(int i=0;i<times;i++)Assert.That(model.TryCraft(recipe,Station,out var r),Is.True,recipe+": "+r);}
+  static string At(CraftingModel model,string recipe)=>model.Recipe(recipe)?.stationId??Station; /* 24 Nov 2026: each recipe at its own station (the Bored Alloy Barrel at the fabrication bench) */
+  static void Craft(CraftingModel model,string recipe,int times=1){for(int i=0;i<times;i++)Assert.That(model.TryCraft(recipe,At(model,recipe),out var r),Is.True,recipe+": "+r);}
 
   [Test] public void ContentKeepsLegacyRowsAndEveryReferenceResolves()
   {
@@ -136,7 +137,7 @@ namespace AthenHill.Tests
    var model=new CraftingModel(Data(),City().items,pack,()=>pistol);model.HandsOnAvailable=_=>false; /* 24 Nov 2026 (crafting depth): the timer route; these recipes are bench jobs at Brann's since phase 3 */foreach(var r in Data().recipes)model.Unlock(r.id);
    Give(pack,("scrap_alloy",8),("nanite_residue",4),("copper_filament",2));
    Craft(model,"recipe_alloy_plate",2);Craft(model,"recipe_wound_coil");
-   Assert.That(model.TryCraft("recipe_barrel_bored_alloy",Station,out var reason),Is.False);Assert.That(reason,Is.EqualTo("missing_weapon"));
+   Assert.That(model.TryCraft("recipe_barrel_bored_alloy",At(model,"recipe_barrel_bored_alloy"),out var reason),Is.False);Assert.That(reason,Is.EqualTo("missing_weapon"));
    Assert.That(CraftingText.Reason(reason,model),Does.Contain("carry or equip the required weapon"));
    pistol=true;Craft(model,"recipe_barrel_bored_alloy");
   }

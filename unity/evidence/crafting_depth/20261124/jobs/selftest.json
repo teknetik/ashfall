@@ -257,91 +257,6 @@
       }
     },
     {
-      "job": "assembly_barrel_bored_alloy",
-      "name": "Fine: whole job, mouse",
-      "frames": 1606,
-      "actions": 24,
-      "gameSeconds": 26.8,
-      "log": [
-        "b3.open:open Turn mouse 64 frames, fixtures.vise_screw at seat, precision 1.00 for the step",
-        "b3.card:pulses Point mouse 66 frames, pistol.frame at held, precision 1.00 for the step",
-        "b3.leave:holster Seat mouse 19 frames, pistol.frame at place.holster, precision 1.00 for the step"
-      ],
-      "lines": [
-        "assembly_barrel_bored_alloy_0",
-        "assembly_barrel_bored_alloy_2",
-        "assembly_barrel_bored_alloy_3",
-        "assembly_barrel_bored_alloy_5"
-      ],
-      "ok": true,
-      "result": {
-        "quality": "Fine",
-        "score": 0.988860667,
-        "faults": 0,
-        "seconds": 26.76643
-      }
-    },
-    {
-      "job": "assembly_barrel_bored_alloy",
-      "name": "Fine: whole job, keyboard",
-      "frames": 2513,
-      "actions": 24,
-      "gameSeconds": 41.9,
-      "log": [
-        "b3.open:open Turn keys 160 frames, fixtures.vise_screw at seat, precision 1.00 for the step",
-        "b3.card:pulses Point keys 66 frames, pistol.frame at held, precision 1.00 for the step",
-        "b3.leave:holster Seat keys 44 frames, pistol.frame at place.holster, precision 1.00 for the step"
-      ],
-      "lines": [
-        "assembly_barrel_bored_alloy_0",
-        "assembly_barrel_bored_alloy_2",
-        "assembly_barrel_bored_alloy_3",
-        "assembly_barrel_bored_alloy_5"
-      ],
-      "ok": true,
-      "result": {
-        "quality": "Fine",
-        "score": 0.9871715,
-        "faults": 0,
-        "seconds": 41.8828659
-      }
-    },
-    {
-      "job": "assembly_barrel_bored_alloy",
-      "name": "Standard: first stage by hand, the rest at 0.70",
-      "byHand": 6,
-      "ok": true,
-      "result": {
-        "quality": "Standard",
-        "score": 0.7971406,
-        "faults": 0,
-        "seconds": 8.050049
-      }
-    },
-    {
-      "job": "assembly_barrel_bored_alloy",
-      "name": "Rough: first stage by hand, the rest at 0.15",
-      "byHand": 6,
-      "ok": true,
-      "result": {
-        "quality": "Rough",
-        "score": 0.438444763,
-        "faults": 0,
-        "seconds": 8.050049
-      }
-    },
-    {
-      "job": "assembly_barrel_bored_alloy",
-      "name": "a bind opens b0.clear, then the job finishes",
-      "ok": true,
-      "result": {
-        "quality": "Fine",
-        "score": 0.8800374,
-        "faults": 2,
-        "seconds": 28.1497421
-      }
-    },
-    {
       "job": "assembly_cell_salvaged_capacitor",
       "name": "Fine: whole job, mouse",
       "frames": 1068,
@@ -424,6 +339,93 @@
         "score": 0.9317151,
         "faults": 1,
         "seconds": 2.8833313
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "Fine: whole job, mouse",
+      "frames": 1527,
+      "actions": 22,
+      "gameSeconds": 25.5,
+      "log": [
+        "f3.nut_on:start Seat mouse 24 frames, fab.nut at clear, precision 1.00 for the step",
+        "f3.nut_on:turn Turn mouse 67 frames, fab.nut at seat, precision 1.00 for the step",
+        "f3.nut_on:torque Window mouse 85 frames, fab.nut at seat, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_barrel_bored_alloy_0",
+        "assembly_barrel_bored_alloy_1",
+        "assembly_barrel_bored_alloy_3",
+        "assembly_barrel_bored_alloy_4",
+        "assembly_barrel_bored_alloy_6"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9669328,
+        "faults": 0,
+        "seconds": 25.4497833
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "Fine: whole job, keyboard",
+      "frames": 1890,
+      "actions": 22,
+      "gameSeconds": 31.5,
+      "log": [
+        "f3.nut_on:start Seat keys 23 frames, fab.nut at clear, precision 1.00 for the step",
+        "f3.nut_on:turn Turn keys 162 frames, fab.nut at seat, precision 1.00 for the step",
+        "f3.nut_on:torque Window keys 84 frames, fab.nut at seat, precision 1.00 for the step"
+      ],
+      "lines": [
+        "assembly_barrel_bored_alloy_0",
+        "assembly_barrel_bored_alloy_1",
+        "assembly_barrel_bored_alloy_3",
+        "assembly_barrel_bored_alloy_4",
+        "assembly_barrel_bored_alloy_6"
+      ],
+      "ok": true,
+      "result": {
+        "quality": "Fine",
+        "score": 0.9671248,
+        "faults": 0,
+        "seconds": 31.499691
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "Standard: first stage by hand, the rest at 0.70",
+      "byHand": 6,
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.752381,
+        "faults": 0,
+        "seconds": 6.533364
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "Rough: first stage by hand, the rest at 0.15",
+      "byHand": 6,
+      "ok": true,
+      "result": {
+        "quality": "Rough",
+        "score": 0.298412651,
+        "faults": 0,
+        "seconds": 6.533364
+      }
+    },
+    {
+      "job": "assembly_barrel_bored_alloy",
+      "name": "a bind opens f1.clear, then the job finishes",
+      "ok": true,
+      "result": {
+        "quality": "Standard",
+        "score": 0.8460608,
+        "faults": 2,
+        "seconds": 19.8832016
       }
     },
     {

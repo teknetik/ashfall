@@ -70,3 +70,29 @@ Nothing committed or pushed yet.
   bench is unseen); Brann's tutor (BenchTutor) also binds to a short job's first build at his station (generic verb hints);
   the pistol jobs show the pistol with its old grip as found; Carl's 24 Nov playtest moves the Bored Alloy Barrel to a new
   fabrication bench (next entry).
+
+## The fabrication bench and the Bored Alloy Barrel on it (24 Nov, Carl's playtest; done, not played)
+- Carl: "Bore it true. a new bench that currently starts blank so we can add tools and machines as we need it ... you
+  fabricate the alloy, then use the drill press to bore it, maybe a lathe to round it? not super complex ... but immersive."
+- **Where**: the Salvage room (Tool Exchange is not walk-in). `BrannJobsPass20261124 survey` (evidence `jobs/fab-survey.json`)
+  found the west wall racked from the bay to the tool cart; the only clear run of wall is the rear wall between the
+  compressor and the wheel/tyre. The bench stands there, back to the wall, facing the room (shop-local x 1.2, z -6.09), in
+  front of the **closed** rear door (the door is modelled shut; say if that is wrong). Install checks the table and the
+  standing space in front of it against colliders, drawn props, NPCs, walker routes and the space in front of Brann's bench
+  (`fab-spots.json` keeps the refused west-wall spots and why); verify re-checks it.
+- **What**: scene root **Fabrication bench**: a plain table (timber top, steel frame, BoxCollider), station
+  `station_fabrication_bench` (E · Fabrication bench: the Fabricator window, or the job directly when the order is due),
+  landmark `bench_fabrication`, lit as the Salvage interior; Field Notes say "at the fabrication bench in Salvage" (guidance
+  key stays `fabricator`, same room). The table starts blank: the barrel job brings its machines as stand-ins, shown for
+  good once there: bar mould, drill press, bench lathe, tool tray (pliers, file), scrap bin. A later job adds its own the
+  same way (a job bench laid over it, `covers`, as at Brann's).
+- **Job** (`assembly_barrel_bored_alloy`, now on this bench; the Brann version is gone): 4 stages, 22 actions. Fabricate the
+  bar (plate and two scraps into the mould; close, fuse in the band, open); bore it on the drill press (bar into the vise,
+  wind it shut, feed the bit steadily, wind it open; binding twice -> file the swarf, bore again); turn it on the lathe (bar
+  into the chuck, tighten, three passes with the tool post, crown the muzzle, loosen); fit it (nut off, onto the tray, old
+  barrel worked loose into the bin, new barrel in, nut start, turn, torque). No test card on this bench.
+- **Checks**: selftest 26/26 (the barrel: Fine mouse 22 actions, Fine keyboard, Standard, Rough, bind -> clear); install +
+  verify clean; Edit Mode 825/826 (known failure only) incl. a new bot test of the barrel on this bench. Tests that crafted
+  the barrel at Brann's station now use the recipe's own station; SalvageShopTests expects the third station.
+- Other four jobs stay on Brann's bench: Alloy Plate is a press job he already has the press for, so the bar is fused on
+  the new bench from the finished plate rather than moving the plate job.

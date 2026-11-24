@@ -972,536 +972,6 @@
   ]
  },
  {
-  "id": "assembly_barrel_bored_alloy",
-  "craftRecipeId": "recipe_barrel_bored_alloy",
-  "modItemId": "barrel_bored_alloy",
-  "weaponId": "weapon_scrap_pistol",
-  "quality": {
-   "rough": 0.55,
-   "fine": 0.85,
-   "faultPenalty": 0.02,
-   "maxPenalty": 0.5,
-   "replacedPrecision": 0.35
-  },
-  "byproducts": [],
-  "stages": [
-   {
-    "id": "b0",
-    "label": "Bore the blank",
-    "shot": "vise",
-    "steps": [
-     {
-      "id": "b0.clamp",
-      "label": "Set the alloy blank in the vise and close it snug",
-      "actions": [
-       {
-        "key": "set",
-        "verb": "Seat",
-        "part": "barrel.blank",
-        "target": "fixtures.vise/seat_work#barrel"
-       },
-       {
-        "key": "snug",
-        "verb": "Turn",
-        "part": "fixtures.vise_screw",
-        "from": 0,
-        "to": 0.6,
-        "mode": "stop",
-        "turns": 3,
-        "gain": 0.8,
-        "lo": 0,
-        "hi": 0.5,
-        "drive": "fixtures.vise_jaw",
-        "loop": "asm.vise.thread",
-        "done": "asm.vise.bite",
-        "faults": [
-         {
-          "kind": "overtight",
-          "penalty": 0.03
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "b0.drill",
-      "label": "Drill the bore through, letting the bit do the work",
-      "requires": [
-       "b0.clamp"
-      ],
-      "spends": [
-       "alloy_plate"
-      ],
-      "actions": [
-       {
-        "key": "drill",
-        "verb": "Turn",
-        "part": "barrel.bore",
-        "tool": "tool:drill",
-        "turns": 8,
-        "gain": 1.2,
-        "loop": "asm.drill.turn",
-        "done": "asm.drill.through",
-        "effects": [
-         "barrel.bore>gone"
-        ],
-        "weight": 2,
-        "faults": [
-         {
-          "kind": "bind",
-          "when": "fast",
-          "penalty": 0.02,
-          "after": 2,
-          "recovery": "b0.clear"
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "b0.clear",
-      "label": "The bit bound: run the round file through to clear the swarf and finish the bore, slower",
-      "recovery": true,
-      "replaces": [
-       "b0.drill:drill"
-      ],
-      "actions": [
-       {
-        "key": "swarf",
-        "verb": "Window",
-        "part": "barrel.blank",
-        "mode": "hold",
-        "tool": "tool:file_round",
-        "lo": 0.45,
-        "hi": 0.8,
-        "rate": 1,
-        "loop": "asm.file.round",
-        "weight": 0.5
-       },
-       {
-        "key": "drill",
-        "verb": "Turn",
-        "part": "barrel.bore",
-        "tool": "tool:drill",
-        "turns": 8,
-        "gain": 1.0,
-        "loop": "asm.drill.turn",
-        "done": "asm.drill.through",
-        "effects": [
-         "barrel.bore>gone"
-        ],
-        "faults": [
-         {
-          "kind": "bind",
-          "when": "fast",
-          "penalty": 0.02
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "b0.crown",
-      "label": "Crown the muzzle with the file: even strokes",
-      "requires": [
-       "b0.drill",
-       "b0.clear"
-      ],
-      "actions": [
-       {
-        "key": "file",
-        "verb": "Window",
-        "part": "barrel.blank",
-        "mode": "hold",
-        "tool": "tool:file",
-        "target": "barrel.blank/muzzle",
-        "count": 3,
-        "lo": 0.45,
-        "hi": 0.8,
-        "rate": 1.2,
-        "loop": "asm.file.stroke",
-        "faults": [
-         {
-          "kind": "past_line",
-          "penalty": 0.03
-         }
-        ],
-        "weight": 1.5
-       }
-      ]
-     },
-     {
-      "id": "b0.out",
-      "label": "Open the vise and lay the bored barrel on the mat",
-      "requires": [
-       "b0.crown"
-      ],
-      "actions": [
-       {
-        "key": "open",
-        "verb": "Turn",
-        "part": "fixtures.vise_screw",
-        "from": 0.6,
-        "to": 0,
-        "turns": -3,
-        "gain": 1,
-        "drive": "fixtures.vise_jaw",
-        "loop": "asm.vise.thread",
-        "done": "asm.vise.release",
-        "weight": 0.25
-       },
-       {
-        "key": "out",
-        "verb": "Seat",
-        "part": "barrel.blank",
-        "target": "place.mat.barrel.blank",
-        "weight": 0.25
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "b1",
-    "label": "Press the shroud",
-    "shot": "press",
-    "steps": [
-     {
-      "id": "b1.charge",
-      "label": "Lay the two scraps in the shroud mould",
-      "actions": [
-       {
-        "key": "scrap_1",
-        "verb": "Seat",
-        "part": "barrel.scrap_1",
-        "target": "barrel.mould/seat_1",
-        "weight": 0.25,
-        "shot": "press_low"
-       },
-       {
-        "key": "scrap_2",
-        "verb": "Seat",
-        "part": "barrel.scrap_2",
-        "target": "barrel.mould/seat_2",
-        "weight": 0.25,
-        "shot": "press_low"
-       }
-      ]
-     },
-     {
-      "id": "b1.press",
-      "label": "Close the press, hold it in the band, open it",
-      "requires": [
-       "b1.charge"
-      ],
-      "spends": [
-       "scrap_alloy"
-      ],
-      "actions": [
-       {
-        "key": "close",
-        "verb": "Turn",
-        "part": "fixtures.press_lever",
-        "from": 0,
-        "to": 1,
-        "turns": 0.5,
-        "gain": 0.5,
-        "drive": "fixtures.press_lever",
-        "noSpin": true,
-        "loop": "asm.press.lever",
-        "weight": 0.25
-       },
-       {
-        "key": "knit",
-        "verb": "Window",
-        "part": "fixtures.press_lever",
-        "weight": 1.5,
-        "faults": [
-         {
-          "kind": "void",
-          "penalty": 0.03
-         }
-        ],
-        "mode": "sustain",
-        "lo": 0.55,
-        "hi": 0.8,
-        "rate": 0.5,
-        "seconds": 5,
-        "drive": "fixtures.press_vents",
-        "loop": "asm.press.knit",
-        "done": "asm.press.hiss",
-        "effects": [
-         "fixtures.press_vents=0.4"
-        ]
-       },
-       {
-        "key": "open",
-        "verb": "Turn",
-        "part": "fixtures.press_lever",
-        "from": 1,
-        "to": 0,
-        "effects": [
-         "barrel.scrap_1>gone",
-         "barrel.scrap_2>gone",
-         "barrel.shroud>barrel.mould/seat_out",
-         "fixtures.press_vents=0"
-        ],
-        "turns": -0.5,
-        "gain": 0.6,
-        "drive": "fixtures.press_lever",
-        "noSpin": true,
-        "loop": "asm.press.lever",
-        "weight": 0.25
-       }
-      ]
-     },
-     {
-      "id": "b1.fit",
-      "label": "Slide the shroud over the barrel",
-      "requires": [
-       "b1.press"
-      ],
-      "actions": [
-       {
-        "key": "shroud",
-        "verb": "Seat",
-        "part": "barrel.shroud",
-        "target": "barrel.blank/seat_shroud",
-        "tolMm": 9,
-        "done": "asm.seat.dovetail",
-        "weight": 1,
-        "shot": "mat"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "b2",
-    "label": "Swap the barrel",
-    "shot": "vise",
-    "steps": [
-     {
-      "id": "b2.clamp",
-      "label": "Set the pistol in the vise and close it snug",
-      "actions": [
-       {
-        "key": "set",
-        "verb": "Seat",
-        "part": "pistol.frame",
-        "target": "fixtures.vise/seat_work",
-        "weight": 0.5
-       },
-       {
-        "key": "snug",
-        "verb": "Turn",
-        "part": "fixtures.vise_screw",
-        "from": 0,
-        "to": 0.6,
-        "weight": 0.5,
-        "mode": "stop",
-        "turns": 3,
-        "gain": 0.8,
-        "lo": 0,
-        "hi": 0.5,
-        "drive": "fixtures.vise_jaw",
-        "loop": "asm.vise.thread",
-        "done": "asm.vise.bite",
-        "faults": [
-         {
-          "kind": "overtight",
-          "penalty": 0.03
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "b2.nut",
-      "label": "Muzzle nut off with the pliers, into the dish",
-      "requires": [
-       "b2.clamp"
-      ],
-      "actions": [
-       {
-        "key": "off",
-        "verb": "Turn",
-        "part": "barrel.nut",
-        "tool": "tool:pliers",
-        "turns": -3,
-        "gain": 1,
-        "loop": "asm.screw.pliers"
-       },
-       {
-        "key": "dish",
-        "verb": "Seat",
-        "part": "barrel.nut",
-        "tool": "*",
-        "target": "fixtures.dish/slot_00",
-        "done": "asm.screw.dish",
-        "weight": 0.25
-       }
-      ]
-     },
-     {
-      "id": "b2.old",
-      "label": "Work the old barrel loose with the pliers and bin it",
-      "requires": [
-       "b2.nut"
-      ],
-      "actions": [
-       {
-        "key": "old",
-        "verb": "Window",
-        "part": "pistol.barrel",
-        "mode": "hold",
-        "tool": "tool:pliers",
-        "lo": 0.5,
-        "hi": 0.8,
-        "rate": 0.7,
-        "loop": "asm.screw.pliers",
-        "done": "asm.part.bin",
-        "effects": [
-         "pistol.barrel>fixtures.bin/seat_scrap"
-        ],
-        "weight": 0.5
-       }
-      ]
-     },
-     {
-      "id": "b2.new",
-      "label": "Seat the new barrel in the frame",
-      "requires": [
-       "b2.old"
-      ],
-      "actions": [
-       {
-        "key": "new",
-        "verb": "Seat",
-        "part": "barrel.blank",
-        "target": "pistol.frame/seat_barrel_barrel",
-        "tolMm": 9,
-        "tolDeg": 12,
-        "done": "asm.seat.dovetail",
-        "weight": 2
-       }
-      ]
-     },
-     {
-      "id": "b2.nut_on",
-      "label": "Nut back on and pull it to torque",
-      "requires": [
-       "b2.new"
-      ],
-      "actions": [
-       {
-        "key": "start",
-        "verb": "Seat",
-        "part": "barrel.nut",
-        "target": "start",
-        "done": "asm.screw.start",
-        "weight": 0.25
-       },
-       {
-        "key": "turn",
-        "verb": "Turn",
-        "part": "barrel.nut",
-        "tool": "tool:pliers",
-        "turns": 3,
-        "gain": 1,
-        "loop": "asm.screw.pliers"
-       },
-       {
-        "key": "torque",
-        "verb": "Window",
-        "part": "barrel.nut",
-        "mode": "hold",
-        "tool": "tool:pliers",
-        "lo": 0.55,
-        "hi": 0.8,
-        "rate": 0.6,
-        "audio": "asm.screw",
-        "loop": "asm.screw.pliers",
-        "faults": [
-         {
-          "kind": "stripped",
-          "penalty": 0.04
-         }
-        ],
-        "weight": 1.5
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "b3",
-    "label": "Test it",
-    "shot": "card",
-    "steps": [
-     {
-      "id": "b3.open",
-      "label": "Open the vise",
-      "actions": [
-       {
-        "key": "open",
-        "verb": "Turn",
-        "part": "fixtures.vise_screw",
-        "from": 0.6,
-        "to": 0,
-        "shot": "vise",
-        "turns": -3,
-        "gain": 1,
-        "drive": "fixtures.vise_jaw",
-        "loop": "asm.vise.thread",
-        "done": "asm.vise.release",
-        "weight": 0.25
-       }
-      ]
-     },
-     {
-      "id": "b3.card",
-      "label": "Three test pulses at the card",
-      "requires": [
-       "b3.open"
-      ],
-      "actions": [
-       {
-        "key": "pulses",
-        "verb": "Point",
-        "part": "pistol.frame",
-        "mode": "aim",
-        "target": "pistol.card_b/centre",
-        "count": 3,
-        "shot": "card",
-        "weight": 0,
-        "done": "asm.card.clip",
-        "line": "Fire three test pulses at the card: aim at the rings and click"
-       }
-      ]
-     },
-     {
-      "id": "b3.leave",
-      "label": "Holster and step back",
-      "requires": [
-       "b3.card"
-      ],
-      "onLeave": true,
-      "actions": [
-       {
-        "key": "holster",
-        "verb": "Seat",
-        "part": "pistol.frame",
-        "target": "place.holster",
-        "weight": 0
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
- {
   "id": "assembly_cell_salvaged_capacitor",
   "craftRecipeId": "recipe_cell_salvaged_capacitor",
   "modItemId": "cell_salvaged_capacitor",
@@ -2047,6 +1517,496 @@
         "part": "pistol.frame",
         "target": "place.holster",
         "weight": 0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "assembly_barrel_bored_alloy",
+  "craftRecipeId": "recipe_barrel_bored_alloy",
+  "modItemId": "barrel_bored_alloy",
+  "weaponId": "weapon_scrap_pistol",
+  "quality": {
+   "rough": 0.55,
+   "fine": 0.85,
+   "faultPenalty": 0.02,
+   "maxPenalty": 0.5,
+   "replacedPrecision": 0.35
+  },
+  "byproducts": [],
+  "stages": [
+   {
+    "id": "f0",
+    "label": "Fabricate the bar",
+    "shot": "mould",
+    "steps": [
+     {
+      "id": "f0.charge",
+      "label": "Lay the alloy plate and the two scraps in the bar mould",
+      "actions": [
+       {
+        "key": "plate",
+        "verb": "Seat",
+        "part": "fab.plate",
+        "target": "fab.mould/seat_1",
+        "weight": 0.25
+       },
+       {
+        "key": "scrap_1",
+        "verb": "Seat",
+        "part": "fab.scrap_1",
+        "target": "fab.mould/seat_2",
+        "weight": 0.25
+       },
+       {
+        "key": "scrap_2",
+        "verb": "Seat",
+        "part": "fab.scrap_2",
+        "target": "fab.mould/seat_3",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "id": "f0.fuse",
+      "label": "Close the lid, hold the heat in the band while it fuses, open it",
+      "requires": [
+       "f0.charge"
+      ],
+      "spends": [
+       "alloy_plate",
+       "scrap_alloy"
+      ],
+      "actions": [
+       {
+        "key": "close",
+        "verb": "Turn",
+        "part": "fab.mould_lid",
+        "from": 0,
+        "to": 1,
+        "turns": 0.25,
+        "gain": 0.7,
+        "drive": "fab.mould_lid",
+        "noSpin": true,
+        "loop": "asm.press.lever",
+        "weight": 0.25
+       },
+       {
+        "key": "fuse",
+        "verb": "Window",
+        "part": "fab.mould_lid",
+        "mode": "sustain",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.5,
+        "seconds": 4,
+        "drive": "fab.mould_heat",
+        "loop": "asm.press.knit",
+        "done": "asm.press.hiss",
+        "faults": [
+         {
+          "kind": "void",
+          "penalty": 0.03
+         }
+        ],
+        "weight": 1.5
+       },
+       {
+        "key": "open",
+        "verb": "Turn",
+        "part": "fab.mould_lid",
+        "from": 1,
+        "to": 0,
+        "turns": -0.25,
+        "gain": 0.7,
+        "drive": "fab.mould_lid",
+        "noSpin": true,
+        "loop": "asm.press.lever",
+        "weight": 0.25,
+        "effects": [
+         "fab.plate>gone",
+         "fab.scrap_1>gone",
+         "fab.scrap_2>gone",
+         "fab.mould_heat=0",
+         "fab.blank>fab.mould/seat_out"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "f1",
+    "label": "Bore it on the drill press",
+    "shot": "drill",
+    "steps": [
+     {
+      "id": "f1.clamp",
+      "label": "Bar into the drill vise, wind it shut",
+      "actions": [
+       {
+        "key": "set",
+        "verb": "Seat",
+        "part": "fab.blank",
+        "target": "fab.drillpress/seat_vise",
+        "weight": 0.25
+       },
+       {
+        "key": "clamp",
+        "verb": "Turn",
+        "part": "fab.dp_handle",
+        "from": 0,
+        "to": 0.6,
+        "weight": 0.25,
+        "mode": "stop",
+        "turns": 2,
+        "gain": 0.8,
+        "lo": 0,
+        "hi": 0.5,
+        "drive": "fab.dp_vise",
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.bite",
+        "faults": [
+         {
+          "kind": "overtight",
+          "penalty": 0.03
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "f1.bore",
+      "label": "Feed the bit down steadily: lean on it and it binds",
+      "requires": [
+       "f1.clamp"
+      ],
+      "actions": [
+       {
+        "key": "bore",
+        "verb": "Window",
+        "part": "fab.dp_lever",
+        "weight": 2,
+        "faults": [
+         {
+          "kind": "bind",
+          "penalty": 0.02,
+          "after": 2,
+          "recovery": "f1.clear"
+         }
+        ],
+        "mode": "sustain",
+        "lo": 0.45,
+        "hi": 0.72,
+        "rate": 0.45,
+        "seconds": 4,
+        "drive": "fab.dp_quill",
+        "loop": "asm.drill.turn",
+        "done": "asm.drill.through",
+        "effects": [
+         "fab.bore>gone",
+         "fab.dp_quill=0"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "f1.clear",
+      "label": "The bit bound: file the swarf off and bore it again, lighter",
+      "recovery": true,
+      "replaces": [
+       "f1.bore:bore"
+      ],
+      "actions": [
+       {
+        "key": "swarf",
+        "verb": "Window",
+        "part": "fab.blank",
+        "mode": "hold",
+        "tool": "tool:file",
+        "lo": 0.45,
+        "hi": 0.8,
+        "rate": 1,
+        "loop": "asm.file.stroke",
+        "weight": 0.5
+       },
+       {
+        "key": "bore",
+        "verb": "Window",
+        "part": "fab.dp_lever",
+        "faults": [
+         {
+          "kind": "bind",
+          "penalty": 0.02
+         }
+        ],
+        "mode": "sustain",
+        "lo": 0.45,
+        "hi": 0.72,
+        "rate": 0.45,
+        "seconds": 4,
+        "drive": "fab.dp_quill",
+        "loop": "asm.drill.turn",
+        "done": "asm.drill.through",
+        "effects": [
+         "fab.bore>gone",
+         "fab.dp_quill=0"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "f1.out",
+      "label": "Wind the vise open",
+      "requires": [
+       "f1.bore",
+       "f1.clear"
+      ],
+      "actions": [
+       {
+        "key": "open",
+        "verb": "Turn",
+        "part": "fab.dp_handle",
+        "from": 0.6,
+        "to": 0,
+        "turns": -2,
+        "gain": 1,
+        "drive": "fab.dp_vise",
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.release",
+        "weight": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "f2",
+    "label": "Turn it on the lathe",
+    "shot": "lathe",
+    "steps": [
+     {
+      "id": "f2.chuck",
+      "label": "Bar into the chuck, tighten it",
+      "actions": [
+       {
+        "key": "set",
+        "verb": "Seat",
+        "part": "fab.blank",
+        "target": "fab.lathe_chuck/seat",
+        "weight": 0.25
+       },
+       {
+        "key": "tighten",
+        "verb": "Turn",
+        "part": "fab.lathe_chuck",
+        "from": 0,
+        "to": 1,
+        "turns": 0.5,
+        "gain": 0.8,
+        "drive": "fab.chuck",
+        "noSpin": true,
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.bite",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "id": "f2.cut",
+      "label": "Three passes with the tool post: in the band, smooth",
+      "requires": [
+       "f2.chuck"
+      ],
+      "actions": [
+       {
+        "key": "passes",
+        "verb": "Window",
+        "part": "fab.toolpost",
+        "mode": "hold",
+        "count": 3,
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.9,
+        "drive": "fab.carriage",
+        "loop": "asm.file.stroke",
+        "effects": [
+         "fab.blank>gone",
+         "fab.barrel>fab.lathe_chuck/seat",
+         "fab.carriage=0"
+        ],
+        "faults": [
+         {
+          "kind": "gouge",
+          "penalty": 0.03
+         }
+        ],
+        "weight": 2
+       }
+      ]
+     },
+     {
+      "id": "f2.crown",
+      "label": "Crown the muzzle with the file",
+      "requires": [
+       "f2.cut"
+      ],
+      "actions": [
+       {
+        "key": "file",
+        "verb": "Window",
+        "part": "fab.barrel",
+        "mode": "hold",
+        "tool": "tool:file",
+        "target": "fab.barrel/muzzle",
+        "count": 2,
+        "lo": 0.45,
+        "hi": 0.8,
+        "rate": 1.2,
+        "loop": "asm.file.stroke",
+        "faults": [
+         {
+          "kind": "past_line",
+          "penalty": 0.03
+         }
+        ]
+       },
+       {
+        "key": "loosen",
+        "verb": "Turn",
+        "part": "fab.lathe_chuck",
+        "from": 1,
+        "to": 0,
+        "turns": -0.5,
+        "gain": 1,
+        "drive": "fab.chuck",
+        "noSpin": true,
+        "loop": "asm.vise.thread",
+        "done": "asm.vise.release",
+        "weight": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "f3",
+    "label": "Fit it to the pistol",
+    "shot": "pistol",
+    "steps": [
+     {
+      "id": "f3.nut",
+      "label": "Muzzle nut off with the pliers, onto the tray",
+      "actions": [
+       {
+        "key": "off",
+        "verb": "Turn",
+        "part": "fab.nut",
+        "tool": "tool:pliers",
+        "turns": -3,
+        "gain": 1,
+        "loop": "asm.screw.pliers"
+       },
+       {
+        "key": "tray",
+        "verb": "Seat",
+        "part": "fab.nut",
+        "tool": "*",
+        "target": "place.fab.nut",
+        "done": "asm.screw.dish",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "id": "f3.old",
+      "label": "Work the old barrel loose and bin it",
+      "requires": [
+       "f3.nut"
+      ],
+      "actions": [
+       {
+        "key": "old",
+        "verb": "Window",
+        "part": "pistol.barrel",
+        "mode": "hold",
+        "tool": "tool:pliers",
+        "lo": 0.5,
+        "hi": 0.8,
+        "rate": 0.7,
+        "loop": "asm.screw.pliers",
+        "done": "asm.part.bin",
+        "effects": [
+         "pistol.barrel>fab.bin/seat"
+        ],
+        "weight": 0.5
+       }
+      ]
+     },
+     {
+      "id": "f3.new",
+      "label": "Seat the new barrel in the frame",
+      "requires": [
+       "f3.old"
+      ],
+      "actions": [
+       {
+        "key": "new",
+        "verb": "Seat",
+        "part": "fab.barrel",
+        "target": "pistol.frame/seat_barrel_fab",
+        "tolMm": 9,
+        "tolDeg": 12,
+        "done": "asm.seat.dovetail",
+        "weight": 2
+       }
+      ]
+     },
+     {
+      "id": "f3.nut_on",
+      "label": "Nut back on and pull it to torque",
+      "requires": [
+       "f3.new"
+      ],
+      "actions": [
+       {
+        "key": "start",
+        "verb": "Seat",
+        "part": "fab.nut",
+        "target": "start",
+        "done": "asm.screw.start",
+        "weight": 0.25
+       },
+       {
+        "key": "turn",
+        "verb": "Turn",
+        "part": "fab.nut",
+        "tool": "tool:pliers",
+        "turns": 3,
+        "gain": 1,
+        "loop": "asm.screw.pliers"
+       },
+       {
+        "key": "torque",
+        "verb": "Window",
+        "part": "fab.nut",
+        "mode": "hold",
+        "tool": "tool:pliers",
+        "lo": 0.55,
+        "hi": 0.8,
+        "rate": 0.6,
+        "audio": "asm.screw",
+        "loop": "asm.screw.pliers",
+        "faults": [
+         {
+          "kind": "stripped",
+          "penalty": 0.04
+         }
+        ],
+        "weight": 1.5
        }
       ]
      }

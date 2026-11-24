@@ -24,7 +24,7 @@ namespace AthenHill.Tests
     model=new CraftingModel(Data(),City().items,pack,()=>true,character:new CharacterModel(catalog,pack));model.HandsOnAvailable=_=>false; /* 20 Nov 2026: the timer route (Steady Hands bench: made by hand once first) */orders=new FieldOrderProgress(Orders());
    }
    public List<FieldOrder> Advance()=>orders.Advance(model,id=>collected.Contains(id)||pack.Quantity(id)>0);
-   public void Craft(string recipe,int n=1){model.Unlock(recipe);for(int i=0;i<n;i++)Assert.That(model.TryCraft(recipe,Station,out var r),r);}
+   public void Craft(string recipe,int n=1){model.Unlock(recipe);var at=model.Recipe(recipe)?.stationId??Station; /* 24 Nov 2026: each recipe at its own station (the Bored Alloy Barrel at the fabrication bench) */for(int i=0;i<n;i++)Assert.That(model.TryCraft(recipe,at,out var r),r);}
    /// 22 Nov 2026 (armour phase 3): the vest order after Steady Hands, proved at Standard.
    public void ProveVest()
    {

@@ -146,7 +146,7 @@ namespace AthenHill.Tests
     Assert.That(station.title,Is.EqualTo("Salvage workbench"));
     Assert.That(brann.workbench,Is.EqualTo(station));
     // the workbench and, since armour phase 3, Torr's armour bench are the stations; the outpost tool cart stays as dressing
-    Assert.That(All<CraftingStationMarker>().Where(m=>m.enabled).Select(m=>m.stationId).ToArray(),Is.EquivalentTo(new[]{"station_field_fabricator","station_armour_bench"}));
+    Assert.That(All<CraftingStationMarker>().Where(m=>m.enabled).Select(m=>m.stationId).ToArray(),Is.EquivalentTo(new[]{"station_field_fabricator","station_armour_bench","station_fabrication_bench"})); /* 24 Nov 2026: the fabrication bench in Salvage (BrannJobsPass20261124) */
     Assert.That(orders.guidanceTargets.Single(t=>t.key=="dealer").point,Is.EqualTo(brann.transform));
     Assert.That(orders.guidanceTargets.Single(t=>t.key=="fabricator").point,Is.EqualTo(station.transform));
     Assert.That(Vector3.Distance(station.transform.position,brann.transform.position),Is.GreaterThan(session.interactionRange+station.GetComponent<WorldInteractable>().range));

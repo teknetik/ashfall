@@ -5,6 +5,8 @@
   "family": "plate",
   "pistol": false,
   "prefab": "AlloyPlateBench",
+  "bench": "brann",
+  "station": "station_field_fabricator",
   "families": [
    "fixtures",
    "tools",
@@ -19,6 +21,8 @@
   "family": "coil",
   "pistol": false,
   "prefab": "WoundCoilBench",
+  "bench": "brann",
+  "station": "station_field_fabricator",
   "families": [
    "fixtures",
    "tools",
@@ -33,6 +37,8 @@
   "family": "cellcore",
   "pistol": false,
   "prefab": "ChargeCellCoreBench",
+  "bench": "brann",
+  "station": "station_field_fabricator",
   "families": [
    "fixtures",
    "tools",
@@ -42,26 +48,13 @@
   "stages": 5
  },
  {
-  "recipe": "recipe_barrel_bored_alloy",
-  "assembly": "assembly_barrel_bored_alloy",
-  "family": "barrel",
-  "pistol": true,
-  "prefab": "BoredBarrelBench",
-  "families": [
-   "fixtures",
-   "tools",
-   "pistol",
-   "barrel"
-  ],
-  "actions": 24,
-  "stages": 4
- },
- {
   "recipe": "recipe_cell_salvaged_capacitor",
   "assembly": "assembly_cell_salvaged_capacitor",
   "family": "capcell",
   "pistol": true,
   "prefab": "CapacitorCellBench",
+  "bench": "brann",
+  "station": "station_field_fabricator",
   "families": [
    "fixtures",
    "tools",
@@ -70,5 +63,20 @@
   ],
   "actions": 23,
   "stages": 7
+ },
+ {
+  "recipe": "recipe_barrel_bored_alloy",
+  "assembly": "assembly_barrel_bored_alloy",
+  "family": "fab",
+  "pistol": true,
+  "prefab": "FabricationBenchBarrel",
+  "bench": "fab",
+  "station": "station_fabrication_bench",
+  "families": [
+   "pistol",
+   "fab"
+  ],
+  "actions": 22,
+  "stages": 4
  }
 ]

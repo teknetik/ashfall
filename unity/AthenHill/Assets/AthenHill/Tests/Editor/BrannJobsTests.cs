@@ -10,15 +10,15 @@ namespace AthenHill.Tests
     /// shared table. Needs the prefabs of BrannJobsPass20261124 (prefabs step) and the Steady Hands / vest stand-in prefabs.
     public class BrannJobsTests
     {
-        static readonly (string recipe, string assembly, string prefab)[] Jobs =
+        static readonly (string recipe, string assembly, string prefab, string station)[] Jobs =
         {
-            ("recipe_alloy_plate", "assembly_alloy_plate", "AlloyPlateBench"),
-            ("recipe_wound_coil", "assembly_wound_coil", "WoundCoilBench"),
-            ("recipe_charge_cell_core", "assembly_charge_cell_core", "ChargeCellCoreBench"),
-            ("recipe_barrel_bored_alloy", "assembly_barrel_bored_alloy", "BoredBarrelBench"),
-            ("recipe_cell_salvaged_capacitor", "assembly_cell_salvaged_capacitor", "CapacitorCellBench"),
+            ("recipe_alloy_plate", "assembly_alloy_plate", "AlloyPlateBench", Brann),
+            ("recipe_wound_coil", "assembly_wound_coil", "WoundCoilBench", Brann),
+            ("recipe_charge_cell_core", "assembly_charge_cell_core", "ChargeCellCoreBench", Brann),
+            ("recipe_barrel_bored_alloy", "assembly_barrel_bored_alloy", "FabricationBenchBarrel", Fab), // Carl, 24 Nov: on the new fabrication bench
+            ("recipe_cell_salvaged_capacitor", "assembly_cell_salvaged_capacitor", "CapacitorCellBench", Brann),
         };
-        const string Dir = "Assets/AthenHill/Data/Assembly/";
+        const string Dir = "Assets/AthenHill/Data/Assembly/", Brann = "station_field_fabricator", Fab = "station_fabrication_bench";
         static CraftingCatalog Data() => AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
         static CityCatalog City() => AssetDatabase.LoadAssetAtPath<CityCatalog>("Assets/AthenHill/Data/CityCatalog.asset");
         static GameObject Prefab(string path) { var p = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (!p) Assert.Ignore(path + " is not built (BrannJobsPass20261124 prefabs)."); return p; }
@@ -34,7 +34,7 @@ namespace AthenHill.Tests
         [Test] public void EveryShortJobIsSoundDataAndItsRecipeIsMadeByHandAtBrannsBench()
         {
             var data = Data();
-            foreach (var (recipe, assembly, _) in Jobs)
+            foreach (var (recipe, assembly, _, station) in Jobs)
             {
                 var job = AssetDatabase.LoadAssetAtPath<AssemblyRecipe>(Dir + assembly + ".asset");
                 Assert.That(job, Is.Not.Null, assembly + " asset");
@@ -42,7 +42,7 @@ namespace AthenHill.Tests
                 Assert.That(job.data.craftRecipeId, Is.EqualTo(recipe));
                 var r = data.recipes.Single(x => x.id == recipe);
                 Assert.That(r.assembly, Is.EqualTo(assembly), recipe + ".assembly (jobs/apply_assembly.py)");
-                Assert.That(r.stationId, Is.EqualTo("station_field_fabricator"), recipe + " is made at Brann's bench");
+                Assert.That(r.stationId, Is.EqualTo(station), recipe + " is made at its bench");
                 Assert.That(job.data.modItemId, Is.EqualTo(r.outputItemId));
             }
         }
@@ -51,28 +51,29 @@ namespace AthenHill.Tests
         {
             var pack = new ShopModel(City().items); var model = new CraftingModel(Data(), City().items, pack, () => true);
             model.HandsOnAvailable = _ => true;
-            foreach (var (recipe, _, _) in Jobs)
+            foreach (var (recipe, _, _, _) in Jobs)
             {
                 Assert.That(model.HasAssembly(recipe), recipe);
                 Assert.That(model.NeedsHandMade(recipe), Is.True, recipe + " is built by hand, every time");
-                Assert.That(model.TryCraft(recipe, "station_field_fabricator", out var why), Is.False, recipe);
+                Assert.That(model.TryCraft(recipe, Jobs.First(x => x.recipe == recipe).station, out var why), Is.False, recipe);
             }
             // without the bench system the timer may make it, so the game is never stuck (unchanged rule)
             model.HandsOnAvailable = _ => false;
-            foreach (var (recipe, _, _) in Jobs) Assert.That(model.NeedsHandMade(recipe), Is.False, recipe);
+            foreach (var (recipe, _, _, _) in Jobs) Assert.That(model.NeedsHandMade(recipe), Is.False, recipe);
         }
 
         [Test] public void EachJobHasItsOwnBenchAtBrannsStation()
         {
-            foreach (var (_, assembly, prefab) in Jobs)
+            foreach (var (_, assembly, prefab, station) in Jobs)
             {
                 var g = Prefab(Dir + "Jobs/" + prefab + ".prefab");
                 var bench = g.GetComponent<AssemblyBench>();
                 Assert.That(bench.recipe.Id, Is.EqualTo(assembly));
-                Assert.That(bench.stationId, Is.EqualTo("station_field_fabricator"));
+                Assert.That(bench.stationId, Is.EqualTo(station));
                 Assert.That(bench.audioTable.lines.All(l => l.clip == null), "Brann's lines at a short job are captions only");
                 bench.Index(true);
-                Assert.That(bench.Part("fixtures.vise"), Is.Not.Null, assembly + " brings its own copy of the fixtures");
+                if (station == Brann) Assert.That(bench.Part("fixtures.vise"), Is.Not.Null, assembly + " brings its own copy of the fixtures");
+                else Assert.That(bench.Part("fab.drillpress") && bench.Part("fab.lathe") && !bench.Part("fixtures.vise"), assembly + " brings its own machines to a bench that starts blank");
             }
         }
 
@@ -136,6 +137,19 @@ namespace AthenHill.Tests
             Assert.That(bot.PlayJob(), bot.Error + "\n" + string.Join("\n", bot.Log.Skip(Math.Max(0, bot.Log.Count - 8))));
             Assert.That(coil.LastResult, Is.Not.Null);
             Assert.That(coil.LastResult.quality, Is.EqualTo(CraftQuality.Fine));
+        }
+    
+        [Test] public void TheBoredBarrelIsFusedBoredTurnedAndFittedOnTheFabricationBench()
+        {
+            var fab = Make(Dir + "Jobs/FabricationBenchBarrel.prefab").GetComponent<AssemblySession>();
+            Assert.That(fab.bench.recipe.data.stages.Select(s => s.id), Is.EqualTo(new[] { "f0", "f1", "f2", "f3" }));
+            AssemblyCraftLink.ForgetDetached();
+            Assert.That(fab.Open(true), "the barrel job opens (detached)");
+            var bot = new AssemblyBot(fab, false);
+            Assert.That(bot.PlayJob(), bot.Error + "\n" + string.Join("\n", bot.Log.Skip(Math.Max(0, bot.Log.Count - 8))));
+            Assert.That(fab.LastResult.quality, Is.EqualTo(CraftQuality.Fine));
+            Assert.That(fab.bench.Part("fab.barrel").place, Is.EqualTo("pistol.frame/seat_barrel_fab"), "the new barrel is in the pistol");
+            Assert.That(fab.bench.Part("pistol.barrel").place, Is.EqualTo("fab.bin/seat"), "the old one is in the bin");
         }
     }
 }

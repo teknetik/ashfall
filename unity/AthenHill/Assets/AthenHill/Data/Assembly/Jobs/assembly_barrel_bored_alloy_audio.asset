@@ -820,32 +820,37 @@ MonoBehaviour:
   - id: assembly_barrel_bored_alloy_0
     speaker: npc_brann
     trigger: session.enter.first
-    text: Barrel first, pistol after. Blank in the vise, drill it true, crown the end.
+    text: This bench is for metal work. Fuse the plate and scrap into a bar, bore it, turn it, fit it.
     clip: {fileID: 0}
   - id: assembly_barrel_bored_alloy_1
     speaker: npc_brann
-    trigger: fault.first:bind
-    text: Bit's binding. Ease off, let it cut, don't lean on it.
+    trigger: stage.start:1
+    text: 'Bar in the drill vise. Feed it steady: let the bit cut.'
     clip: {fileID: 0}
   - id: assembly_barrel_bored_alloy_2
     speaker: npc_brann
-    trigger: stage.start:1
-    text: Two scraps in the mould and press a shroud over them.
+    trigger: fault.first:bind
+    text: It's binding. Back off, clear the swarf, go lighter.
     clip: {fileID: 0}
   - id: assembly_barrel_bored_alloy_3
     speaker: npc_brann
     trigger: stage.start:2
-    text: Now the pistol. Nut off, old barrel out, new one in.
+    text: Into the chuck. Three clean passes and it's round.
     clip: {fileID: 0}
   - id: assembly_barrel_bored_alloy_4
     speaker: npc_brann
-    trigger: fault.first:stripped
-    text: Too hard on the nut. You've chewed it. It'll hold, just.
+    trigger: stage.start:3
+    text: Now the pistol. Nut off, old barrel out, yours in.
     clip: {fileID: 0}
   - id: assembly_barrel_bored_alloy_5
     speaker: npc_brann
-    trigger: stage.start:3
-    text: Card's on the board. Three pulses and see where they land.
+    trigger: fault.first:stripped
+    text: Too hard on the nut. It'll hold, just.
+    clip: {fileID: 0}
+  - id: assembly_barrel_bored_alloy_6
+    speaker: npc_brann
+    trigger: step.done:f3.nut_on
+    text: That's bored true. Go and put a few through it.
     clip: {fileID: 0}
   contacts:
   - part: steel
@@ -920,4 +925,4 @@ MonoBehaviour:
   - part: plastic
     surface: '*'
     eventId: asm.seat.plastic_rubber
-  sourceHash: dda5fd46295a6a6986446d2ff7cc36cf17a58c48
+  sourceHash: 07a4a1600daec22b357023bce5efe0e20bdae5d0

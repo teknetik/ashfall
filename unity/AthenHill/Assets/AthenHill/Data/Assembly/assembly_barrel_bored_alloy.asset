@@ -21,12 +21,12 @@ MonoBehaviour:
     testSide: 0
     testLow: 0
     stages:
-    - id: b0
-      label: Bore the blank
-      shot: vise
+    - id: f0
+      label: Fabricate the bar
+      shot: mould
       steps:
-      - id: b0.clamp
-        label: Set the alloy blank in the vise and close it snug
+      - id: f0.charge
+        label: Lay the alloy plate and the two scraps in the bar mould
         optional: 0
         recovery: 0
         free: 0
@@ -37,13 +37,13 @@ MonoBehaviour:
         effects: []
         onLeave: 0
         actions:
-        - key: set
+        - key: plate
           verb: 0
           mode: 
-          part: barrel.blank
+          part: fab.plate
           tool: 
           toolMode: 
-          target: fixtures.vise/seat_work#barrel
+          target: fab.mould/seat_1
           targets: []
           count: 1
           turns: 0
@@ -64,80 +64,24 @@ MonoBehaviour:
           shot: 
           through: []
           line: 
-          weight: 1
+          weight: 0.25
           after: []
           effects: []
           faults: []
           audio: 
           loop: 
           done: 
-        - key: snug
-          verb: 1
-          mode: stop
-          part: fixtures.vise_screw
+        - key: scrap_1
+          verb: 0
+          mode: 
+          part: fab.scrap_1
           tool: 
           toolMode: 
-          target: 
+          target: fab.mould/seat_2
           targets: []
           count: 1
-          turns: 3
-          gain: 0.8
-          lo: 0
-          hi: 0.5
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: fixtures.vise_jaw
-          from: 0
-          to: 0.6
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 1
-          after:
-          - set
-          effects: []
-          faults:
-          - kind: overtight
-            when: 
-            penalty: 0.03
-            after: 1
-            recovery: 
-            effects: []
-            blocks: 0
-          audio: 
-          loop: asm.vise.thread
-          done: asm.vise.bite
-      - id: b0.drill
-        label: Drill the bore through, letting the bit do the work
-        optional: 0
-        recovery: 0
-        free: 0
-        requires:
-        - b0.clamp
-        replaces: []
-        spends:
-        - alloy_plate
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: drill
-          verb: 1
-          mode: 
-          part: barrel.bore
-          tool: tool:drill
-          toolMode: 
-          target: 
-          targets: []
-          count: 1
-          turns: 8
-          gain: 1.2
+          turns: 0
+          gain: 1
           lo: 0
           hi: 0
           rate: 1
@@ -154,29 +98,336 @@ MonoBehaviour:
           shot: 
           through: []
           line: 
+          weight: 0.25
+          after:
+          - plate
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: scrap_2
+          verb: 0
+          mode: 
+          part: fab.scrap_2
+          tool: 
+          toolMode: 
+          target: fab.mould/seat_3
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after:
+          - scrap_1
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+      - id: f0.fuse
+        label: Close the lid, hold the heat in the band while it fuses, open it
+        optional: 0
+        recovery: 0
+        free: 0
+        requires:
+        - f0.charge
+        replaces: []
+        spends:
+        - alloy_plate
+        - scrap_alloy
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: close
+          verb: 1
+          mode: 
+          part: fab.mould_lid
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0.25
+          gain: 0.7
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.mould_lid
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 1
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: asm.press.lever
+          done: 
+        - key: fuse
+          verb: 3
+          mode: sustain
+          part: fab.mould_lid
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.5
+          hi: 0.8
+          rate: 0.5
+          seconds: 4
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.mould_heat
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 1.5
+          after:
+          - close
+          effects: []
+          faults:
+          - kind: void
+            when: 
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.press.knit
+          done: asm.press.hiss
+        - key: open
+          verb: 1
+          mode: 
+          part: fab.mould_lid
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: -0.25
+          gain: 0.7
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.mould_lid
+          from: 1
+          to: 0
+          keepHold: 0
+          noSpin: 1
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after:
+          - fuse
+          effects:
+          - fab.plate>gone
+          - fab.scrap_1>gone
+          - fab.scrap_2>gone
+          - fab.mould_heat=0
+          - fab.blank>fab.mould/seat_out
+          faults: []
+          audio: 
+          loop: asm.press.lever
+          done: 
+    - id: f1
+      label: Bore it on the drill press
+      shot: drill
+      steps:
+      - id: f1.clamp
+        label: Bar into the drill vise, wind it shut
+        optional: 0
+        recovery: 0
+        free: 0
+        requires: []
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: set
+          verb: 0
+          mode: 
+          part: fab.blank
+          tool: 
+          toolMode: 
+          target: fab.drillpress/seat_vise
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: 
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: clamp
+          verb: 1
+          mode: stop
+          part: fab.dp_handle
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 2
+          gain: 0.8
+          lo: 0
+          hi: 0.5
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.dp_vise
+          from: 0
+          to: 0.6
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after:
+          - set
+          effects: []
+          faults:
+          - kind: overtight
+            when: 
+            penalty: 0.03
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.vise.thread
+          done: asm.vise.bite
+      - id: f1.bore
+        label: 'Feed the bit down steadily: lean on it and it binds'
+        optional: 0
+        recovery: 0
+        free: 0
+        requires:
+        - f1.clamp
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: bore
+          verb: 3
+          mode: sustain
+          part: fab.dp_lever
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0
+          gain: 1
+          lo: 0.45
+          hi: 0.72
+          rate: 0.45
+          seconds: 4
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.dp_quill
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
           weight: 2
           after: []
           effects:
-          - barrel.bore>gone
+          - fab.bore>gone
+          - fab.dp_quill=0
           faults:
           - kind: bind
-            when: fast
+            when: 
             penalty: 0.02
             after: 2
-            recovery: b0.clear
+            recovery: f1.clear
             effects: []
             blocks: 0
           audio: 
           loop: asm.drill.turn
           done: asm.drill.through
-      - id: b0.clear
-        label: 'The bit bound: run the round file through to clear the swarf and finish the bore, slower'
+      - id: f1.clear
+        label: 'The bit bound: file the swarf off and bore it again, lighter'
         optional: 0
         recovery: 1
         free: 0
         requires: []
         replaces:
-        - b0.drill:drill
+        - f1.bore:bore
         spends: []
         shot: 
         effects: []
@@ -185,8 +436,8 @@ MonoBehaviour:
         - key: swarf
           verb: 3
           mode: hold
-          part: barrel.blank
-          tool: tool:file_round
+          part: fab.blank
+          tool: tool:file
           toolMode: 
           target: 
           targets: []
@@ -214,18 +465,126 @@ MonoBehaviour:
           effects: []
           faults: []
           audio: 
-          loop: asm.file.round
+          loop: asm.file.stroke
           done: 
-        - key: drill
-          verb: 1
-          mode: 
-          part: barrel.bore
-          tool: tool:drill
+        - key: bore
+          verb: 3
+          mode: sustain
+          part: fab.dp_lever
+          tool: 
           toolMode: 
           target: 
           targets: []
           count: 1
-          turns: 8
+          turns: 0
+          gain: 1
+          lo: 0.45
+          hi: 0.72
+          rate: 0.45
+          seconds: 4
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.dp_quill
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 1
+          after:
+          - swarf
+          effects:
+          - fab.bore>gone
+          - fab.dp_quill=0
+          faults:
+          - kind: bind
+            when: 
+            penalty: 0.02
+            after: 1
+            recovery: 
+            effects: []
+            blocks: 0
+          audio: 
+          loop: asm.drill.turn
+          done: asm.drill.through
+      - id: f1.out
+        label: Wind the vise open
+        optional: 0
+        recovery: 0
+        free: 0
+        requires:
+        - f1.bore
+        - f1.clear
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: open
+          verb: 1
+          mode: 
+          part: fab.dp_handle
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: -2
+          gain: 1
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.dp_vise
+          from: 0.6
+          to: 0
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: asm.vise.thread
+          done: asm.vise.release
+    - id: f2
+      label: Turn it on the lathe
+      shot: lathe
+      steps:
+      - id: f2.chuck
+        label: Bar into the chuck, tighten it
+        optional: 0
+        recovery: 0
+        free: 0
+        requires: []
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: set
+          verb: 0
+          mode: 
+          part: fab.blank
+          tool: 
+          toolMode: 
+          target: fab.lathe_chuck/seat
+          targets: []
+          count: 1
+          turns: 0
           gain: 1
           lo: 0
           hi: 0
@@ -243,30 +602,112 @@ MonoBehaviour:
           shot: 
           through: []
           line: 
-          weight: 1
+          weight: 0.25
+          after: []
+          effects: []
+          faults: []
+          audio: 
+          loop: 
+          done: 
+        - key: tighten
+          verb: 1
+          mode: 
+          part: fab.lathe_chuck
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 1
+          turns: 0.5
+          gain: 0.8
+          lo: 0
+          hi: 0
+          rate: 1
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.chuck
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 1
+          shot: 
+          through: []
+          line: 
+          weight: 0.25
           after:
-          - swarf
+          - set
+          effects: []
+          faults: []
+          audio: 
+          loop: asm.vise.thread
+          done: asm.vise.bite
+      - id: f2.cut
+        label: 'Three passes with the tool post: in the band, smooth'
+        optional: 0
+        recovery: 0
+        free: 0
+        requires:
+        - f2.chuck
+        replaces: []
+        spends: []
+        shot: 
+        effects: []
+        onLeave: 0
+        actions:
+        - key: passes
+          verb: 3
+          mode: hold
+          part: fab.toolpost
+          tool: 
+          toolMode: 
+          target: 
+          targets: []
+          count: 3
+          turns: 0
+          gain: 1
+          lo: 0.5
+          hi: 0.8
+          rate: 0.9
+          seconds: 0
+          tolMm: 0
+          tolDeg: 0
+          swivel: 
+          ahead: 0
+          drive: fab.carriage
+          from: 0
+          to: 1
+          keepHold: 0
+          noSpin: 0
+          shot: 
+          through: []
+          line: 
+          weight: 2
+          after: []
           effects:
-          - barrel.bore>gone
+          - fab.blank>gone
+          - fab.barrel>fab.lathe_chuck/seat
+          - fab.carriage=0
           faults:
-          - kind: bind
-            when: fast
-            penalty: 0.02
+          - kind: gouge
+            when: 
+            penalty: 0.03
             after: 1
             recovery: 
             effects: []
             blocks: 0
           audio: 
-          loop: asm.drill.turn
-          done: asm.drill.through
-      - id: b0.crown
-        label: 'Crown the muzzle with the file: even strokes'
+          loop: asm.file.stroke
+          done: 
+      - id: f2.crown
+        label: Crown the muzzle with the file
         optional: 0
         recovery: 0
         free: 0
         requires:
-        - b0.drill
-        - b0.clear
+        - f2.cut
         replaces: []
         spends: []
         shot: 
@@ -276,12 +717,12 @@ MonoBehaviour:
         - key: file
           verb: 3
           mode: hold
-          part: barrel.blank
+          part: fab.barrel
           tool: tool:file
           toolMode: 
-          target: barrel.blank/muzzle
+          target: fab.barrel/muzzle
           targets: []
-          count: 3
+          count: 2
           turns: 0
           gain: 1
           lo: 0.45
@@ -300,7 +741,7 @@ MonoBehaviour:
           shot: 
           through: []
           line: 
-          weight: 1.5
+          weight: 1
           after: []
           effects: []
           faults:
@@ -314,275 +755,17 @@ MonoBehaviour:
           audio: 
           loop: asm.file.stroke
           done: 
-      - id: b0.out
-        label: Open the vise and lay the bored barrel on the mat
-        optional: 0
-        recovery: 0
-        free: 0
-        requires:
-        - b0.crown
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: open
+        - key: loosen
           verb: 1
           mode: 
-          part: fixtures.vise_screw
-          tool: 
-          toolMode: 
-          target: 
-          targets: []
-          count: 1
-          turns: -3
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: fixtures.vise_jaw
-          from: 0.6
-          to: 0
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: asm.vise.thread
-          done: asm.vise.release
-        - key: out
-          verb: 0
-          mode: 
-          part: barrel.blank
-          tool: 
-          toolMode: 
-          target: place.mat.barrel.blank
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after:
-          - open
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
-    - id: b1
-      label: Press the shroud
-      shot: press
-      steps:
-      - id: b1.charge
-        label: Lay the two scraps in the shroud mould
-        optional: 0
-        recovery: 0
-        free: 0
-        requires: []
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: scrap_1
-          verb: 0
-          mode: 
-          part: barrel.scrap_1
-          tool: 
-          toolMode: 
-          target: barrel.mould/seat_1
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: press_low
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
-        - key: scrap_2
-          verb: 0
-          mode: 
-          part: barrel.scrap_2
-          tool: 
-          toolMode: 
-          target: barrel.mould/seat_2
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: press_low
-          through: []
-          line: 
-          weight: 0.25
-          after:
-          - scrap_1
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
-      - id: b1.press
-        label: Close the press, hold it in the band, open it
-        optional: 0
-        recovery: 0
-        free: 0
-        requires:
-        - b1.charge
-        replaces: []
-        spends:
-        - scrap_alloy
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: close
-          verb: 1
-          mode: 
-          part: fixtures.press_lever
-          tool: 
-          toolMode: 
-          target: 
-          targets: []
-          count: 1
-          turns: 0.5
-          gain: 0.5
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: fixtures.press_lever
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 1
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: asm.press.lever
-          done: 
-        - key: knit
-          verb: 3
-          mode: sustain
-          part: fixtures.press_lever
-          tool: 
-          toolMode: 
-          target: 
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0.55
-          hi: 0.8
-          rate: 0.5
-          seconds: 5
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: fixtures.press_vents
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 1.5
-          after:
-          - close
-          effects:
-          - fixtures.press_vents=0.4
-          faults:
-          - kind: void
-            when: 
-            penalty: 0.03
-            after: 1
-            recovery: 
-            effects: []
-            blocks: 0
-          audio: 
-          loop: asm.press.knit
-          done: asm.press.hiss
-        - key: open
-          verb: 1
-          mode: 
-          part: fixtures.press_lever
+          part: fab.lathe_chuck
           tool: 
           toolMode: 
           target: 
           targets: []
           count: 1
           turns: -0.5
-          gain: 0.6
+          gain: 1
           lo: 0
           hi: 0
           rate: 1
@@ -591,7 +774,7 @@ MonoBehaviour:
           tolDeg: 0
           swivel: 
           ahead: 0
-          drive: fixtures.press_lever
+          drive: fab.chuck
           from: 1
           to: 0
           keepHold: 0
@@ -601,69 +784,18 @@ MonoBehaviour:
           line: 
           weight: 0.25
           after:
-          - knit
-          effects:
-          - barrel.scrap_1>gone
-          - barrel.scrap_2>gone
-          - barrel.shroud>barrel.mould/seat_out
-          - fixtures.press_vents=0
-          faults: []
-          audio: 
-          loop: asm.press.lever
-          done: 
-      - id: b1.fit
-        label: Slide the shroud over the barrel
-        optional: 0
-        recovery: 0
-        free: 0
-        requires:
-        - b1.press
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: shroud
-          verb: 0
-          mode: 
-          part: barrel.shroud
-          tool: 
-          toolMode: 
-          target: barrel.blank/seat_shroud
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 9
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: mat
-          through: []
-          line: 
-          weight: 1
-          after: []
+          - file
           effects: []
           faults: []
           audio: 
-          loop: 
-          done: asm.seat.dovetail
-    - id: b2
-      label: Swap the barrel
-      shot: vise
+          loop: asm.vise.thread
+          done: asm.vise.release
+    - id: f3
+      label: Fit it to the pistol
+      shot: pistol
       steps:
-      - id: b2.clamp
-        label: Set the pistol in the vise and close it snug
+      - id: f3.nut
+        label: Muzzle nut off with the pliers, onto the tray
         optional: 0
         recovery: 0
         free: 0
@@ -674,99 +806,10 @@ MonoBehaviour:
         effects: []
         onLeave: 0
         actions:
-        - key: set
-          verb: 0
-          mode: 
-          part: pistol.frame
-          tool: 
-          toolMode: 
-          target: fixtures.vise/seat_work
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.5
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
-        - key: snug
-          verb: 1
-          mode: stop
-          part: fixtures.vise_screw
-          tool: 
-          toolMode: 
-          target: 
-          targets: []
-          count: 1
-          turns: 3
-          gain: 0.8
-          lo: 0
-          hi: 0.5
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: fixtures.vise_jaw
-          from: 0
-          to: 0.6
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.5
-          after:
-          - set
-          effects: []
-          faults:
-          - kind: overtight
-            when: 
-            penalty: 0.03
-            after: 1
-            recovery: 
-            effects: []
-            blocks: 0
-          audio: 
-          loop: asm.vise.thread
-          done: asm.vise.bite
-      - id: b2.nut
-        label: Muzzle nut off with the pliers, into the dish
-        optional: 0
-        recovery: 0
-        free: 0
-        requires:
-        - b2.clamp
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
         - key: off
           verb: 1
           mode: 
-          part: barrel.nut
+          part: fab.nut
           tool: tool:pliers
           toolMode: 
           target: 
@@ -797,13 +840,13 @@ MonoBehaviour:
           audio: 
           loop: asm.screw.pliers
           done: 
-        - key: dish
+        - key: tray
           verb: 0
           mode: 
-          part: barrel.nut
+          part: fab.nut
           tool: '*'
           toolMode: 
-          target: fixtures.dish/slot_00
+          target: place.fab.nut
           targets: []
           count: 1
           turns: 0
@@ -832,13 +875,13 @@ MonoBehaviour:
           audio: 
           loop: 
           done: asm.screw.dish
-      - id: b2.old
-        label: Work the old barrel loose with the pliers and bin it
+      - id: f3.old
+        label: Work the old barrel loose and bin it
         optional: 0
         recovery: 0
         free: 0
         requires:
-        - b2.nut
+        - f3.nut
         replaces: []
         spends: []
         shot: 
@@ -875,18 +918,18 @@ MonoBehaviour:
           weight: 0.5
           after: []
           effects:
-          - pistol.barrel>fixtures.bin/seat_scrap
+          - pistol.barrel>fab.bin/seat
           faults: []
           audio: 
           loop: asm.screw.pliers
           done: asm.part.bin
-      - id: b2.new
+      - id: f3.new
         label: Seat the new barrel in the frame
         optional: 0
         recovery: 0
         free: 0
         requires:
-        - b2.old
+        - f3.old
         replaces: []
         spends: []
         shot: 
@@ -896,10 +939,10 @@ MonoBehaviour:
         - key: new
           verb: 0
           mode: 
-          part: barrel.blank
+          part: fab.barrel
           tool: 
           toolMode: 
-          target: pistol.frame/seat_barrel_barrel
+          target: pistol.frame/seat_barrel_fab
           targets: []
           count: 1
           turns: 0
@@ -927,13 +970,13 @@ MonoBehaviour:
           audio: 
           loop: 
           done: asm.seat.dovetail
-      - id: b2.nut_on
+      - id: f3.nut_on
         label: Nut back on and pull it to torque
         optional: 0
         recovery: 0
         free: 0
         requires:
-        - b2.new
+        - f3.new
         replaces: []
         spends: []
         shot: 
@@ -943,7 +986,7 @@ MonoBehaviour:
         - key: start
           verb: 0
           mode: 
-          part: barrel.nut
+          part: fab.nut
           tool: 
           toolMode: 
           target: start
@@ -977,7 +1020,7 @@ MonoBehaviour:
         - key: turn
           verb: 1
           mode: 
-          part: barrel.nut
+          part: fab.nut
           tool: tool:pliers
           toolMode: 
           target: 
@@ -1012,7 +1055,7 @@ MonoBehaviour:
         - key: torque
           verb: 3
           mode: hold
-          part: barrel.nut
+          part: fab.nut
           tool: tool:pliers
           toolMode: 
           target: 
@@ -1051,150 +1094,6 @@ MonoBehaviour:
           audio: asm.screw
           loop: asm.screw.pliers
           done: 
-    - id: b3
-      label: Test it
-      shot: card
-      steps:
-      - id: b3.open
-        label: Open the vise
-        optional: 0
-        recovery: 0
-        free: 0
-        requires: []
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: open
-          verb: 1
-          mode: 
-          part: fixtures.vise_screw
-          tool: 
-          toolMode: 
-          target: 
-          targets: []
-          count: 1
-          turns: -3
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: fixtures.vise_jaw
-          from: 0.6
-          to: 0
-          keepHold: 0
-          noSpin: 0
-          shot: vise
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: asm.vise.thread
-          done: asm.vise.release
-      - id: b3.card
-        label: Three test pulses at the card
-        optional: 0
-        recovery: 0
-        free: 0
-        requires:
-        - b3.open
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: pulses
-          verb: 5
-          mode: aim
-          part: pistol.frame
-          tool: 
-          toolMode: 
-          target: pistol.card_b/centre
-          targets: []
-          count: 3
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: card
-          through: []
-          line: 'Fire three test pulses at the card: aim at the rings and click'
-          weight: 0
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: asm.card.clip
-      - id: b3.leave
-        label: Holster and step back
-        optional: 0
-        recovery: 0
-        free: 0
-        requires:
-        - b3.card
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 1
-        actions:
-        - key: holster
-          verb: 0
-          mode: 
-          part: pistol.frame
-          tool: 
-          toolMode: 
-          target: place.holster
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: 
-          done: 
     quality:
       rough: 0.55
       fine: 0.85
@@ -1204,4 +1103,4 @@ MonoBehaviour:
     byproducts: []
     waits: []
     firstBuild: []
-  sourceHash: 6b375557ceeb6511f5bed75226f428efbe7c601c
+  sourceHash: c73ae44b19ab94a355f763cf84c3b3a198819590

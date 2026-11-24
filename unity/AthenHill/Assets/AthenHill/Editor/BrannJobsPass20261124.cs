@@ -50,7 +50,7 @@ namespace AthenHill.Editor
         const string CatalogPath = "Assets/AthenHill/Data/Crafting/WardCrafting.asset";
         const string ArtDir = "Assets/AthenHill/Art/Bench/";
 
-        public sealed class JobRow { public string recipe, assembly, family, prefab; public bool pistol; public string[] families; public int actions, stages; }
+        public sealed class JobRow { public string recipe, assembly, family, prefab, bench = "brann", station = Station; public bool pistol; public bool Fab => bench == "fab"; public string[] families; public int actions, stages; }
         public static List<JobRow> Jobs() => JsonConvert.DeserializeObject<List<JobRow>>(File.ReadAllText(Path.Combine(Src, "jobs.json")));
         public static string RecipePath(string assembly) => AssemblyKitBuilder.DataDir + assembly + ".asset";
         public static string PrefabPath(JobRow j) => JobsDir + j.prefab + ".prefab";
@@ -189,9 +189,9 @@ namespace AthenHill.Editor
         static JObject PistolFit(GameObject go, JobRow j)
         {
             var bench = go.GetComponent<AssemblyBench>(); bench.Index(true); var o = new JObject(); var bad = new List<string>();
-            if (j.family == "barrel")
+            if (j.family == "barrel" || j.family == "fab")
             {
-                var nut = bench.Part("barrel.nut"); var mouth = bench.Marker("pistol.barrel/bore_mouth"); var frame = bench.Part("pistol.frame");
+                var nut = bench.Part(j.family + ".nut"); var mouth = bench.Marker("pistol.barrel/bore_mouth"); var frame = bench.Part("pistol.frame");
                 if (!nut || !frame) bad.Add("no nut or frame");
                 else
                 {
@@ -231,6 +231,7 @@ namespace AthenHill.Editor
             {
                 var spec = Spec(j); var go = AssemblyKitBuilder.BuildBench(spec);
                 go.name = j.prefab;
+                if (j.Fab) FabRoles(go.GetComponent<AssemblyBench>());
                 JObject dress, fit;
                 try
                 {
@@ -256,7 +257,7 @@ namespace AthenHill.Editor
             ["assembly_alloy_plate"] = (new[] { "p0", "p1" }, "p2.press:knit", "p2.press", "void", "p2.repress"),
             ["assembly_wound_coil"] = (new[] { "c0" }, "c1.wind:wind", "c1.wind", "snap", "c1.splice"),
             ["assembly_charge_cell_core"] = (new[] { "k0", "k1", "k2", "k3" }, "k4.probe:probe", "k4.probe", "cold_joint", "k4.reflow"),
-            ["assembly_barrel_bored_alloy"] = (new string[0], "b0.drill:drill", "b0.drill", "bind", "b0.clear"),
+            ["assembly_barrel_bored_alloy"] = (new[] { "f0" }, "f1.bore:bore", "f1.bore", "bind", "f1.clear"),
             ["assembly_cell_salvaged_capacitor"] = (new[] { "e0", "e1", "e2", "e3", "e4", "e5" }, "e6.probe:probe", "e6.probe", "cold_joint", "e6.reflow"),
         };
 
@@ -393,7 +394,7 @@ namespace AthenHill.Editor
             var root = new GameObject(RootName).transform;
             root.SetPositionAndRotation(c.steadyRoot.transform.position, c.steadyRoot.transform.rotation);
             var made = new JArray();
-            foreach (var j in Jobs())
+            foreach (var j in Jobs().Where(x => !x.Fab))
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(j)) ?? throw new Exception("no " + PrefabPath(j));
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
@@ -407,9 +408,10 @@ namespace AthenHill.Editor
             }
             c.light.interiorRoots = c.light.interiorRoots.Where(t => t).Append(root).Distinct().ToArray(); EditorUtility.SetDirty(c.light);
             state["installed"] = true; state["when"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm"); state["interiorLighting"] = PathOf(c.light.transform);
+            var fab = InstallFab(scene, c, state);
             File.WriteAllText(StatePath, state.ToString(Formatting.Indented));
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
-            return new JObject { ["root"] = RootName, ["benches"] = made, ["interiorLighting"] = PathOf(c.light.transform) };
+            return new JObject { ["root"] = RootName, ["benches"] = made, ["interiorLighting"] = PathOf(c.light.transform), ["fabrication"] = fab };
         }
         static void Moved(UnityEngine.Object o) { EditorUtility.SetDirty(o); if (PrefabUtility.IsPartOfPrefabInstance(o)) PrefabUtility.RecordPrefabInstancePropertyModifications(o); }
 
@@ -422,7 +424,7 @@ namespace AthenHill.Editor
             else
             {
                 if (c.light && !c.light.interiorRoots.Contains(c.root.transform)) problems.Add(RootName + " is not lit as the salvage shop's interior");
-                foreach (var j in Jobs())
+                foreach (var j in Jobs().Where(x => !x.Fab))
                 {
                     var t = c.root.transform.Find(j.prefab); var row = new JObject { ["job"] = j.assembly };
                     if (!t) { problems.Add("no bench " + j.prefab); continue; }
@@ -446,6 +448,7 @@ namespace AthenHill.Editor
                 var all = UnityEngine.Object.FindObjectsByType<AssemblyBench>(FindObjectsInactive.Include).Where(x => x.recipe).GroupBy(x => x.recipe.Id).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
                 if (all.Count > 0) problems.Add("more than one bench for " + string.Join(", ", all));
             }
+            rows.Add(VerifyFab(scene, c, problems, catalog));
             var sessions = UnityEngine.Object.FindObjectsByType<AssemblySession>(FindObjectsInactive.Include);
             if (sessions.Count(x => !x.secondary) != 1) problems.Add("Brann's Steady Hands bench is not the only primary bench session");
             var report = new JObject { ["problems"] = new JArray(problems), ["benches"] = rows };
@@ -462,10 +465,194 @@ namespace AthenHill.Editor
             foreach (var il in UnityEngine.Object.FindObjectsByType<InteriorLighting>(FindObjectsInactive.Include))
                 if (root && il.interiorRoots.Contains(root.transform)) { il.interiorRoots = il.interiorRoots.Where(t => t && t != root.transform).ToArray(); EditorUtility.SetDirty(il); lit++; }
             if (root) UnityEngine.Object.DestroyImmediate(root);
+            var fabRoot = scene.GetRootGameObjects().FirstOrDefault(g => g.name == FabRoot);
+            foreach (var il in UnityEngine.Object.FindObjectsByType<InteriorLighting>(FindObjectsInactive.Include))
+                if (fabRoot && il.interiorRoots.Contains(fabRoot.transform)) { il.interiorRoots = il.interiorRoots.Where(t => t && t != fabRoot.transform).ToArray(); EditorUtility.SetDirty(il); lit++; }
+            if (fabRoot) UnityEngine.Object.DestroyImmediate(fabRoot);
+            RemoveLandmark();
             var state = LoadState(); state["installed"] = false; state["rolledBack"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
             File.WriteAllText(StatePath, state.ToString(Formatting.Indented));
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             return new { removed = root != null, interiorLightingEntries = lit };
+        }
+
+        // ------------------------------------------------------------------ the fabrication bench (Carl, 24 Nov 2026 playtest)
+        public const string FabRoot = "Fabrication bench";
+        public const string FabStation = "station_fabrication_bench";
+        const string FabLandmark = "bench_fabrication";
+        const float Top = .8717f;
+        /// The table's half size (bench frame: x along it, z towards the player) and where the player stands at it.
+        static readonly Vector3 TableHalf = new Vector3(.72f, .45f, .37f);
+        /// Candidate spots in the Salvage room, shop-local metres (the InteriorLighting's frame: +Z out to the avenue, floor at
+        /// y 0.5): (x, z, yaw of the bench's front). The survey step (fab-survey.json, 24 Nov) found the west wall full of racks
+        /// from the bay to the tool cart; the one clear run of wall is the rear wall between the compressor (x 0.42) and the
+        /// wheel and tyre (x 2.45), in front of the closed rear door, facing into the room, beside Brann's bench (x -2.40..-0.20).
+        static readonly Vector3[] FabSpots = { new Vector3(1.2f, -6.09f, 0), new Vector3(1.15f, -6.09f, 0), new Vector3(1.25f, -6.09f, 0), new Vector3(1.2f, -6.0f, 0) };
+        const float FloorY = .5f;
+
+        static void FabRoles(AssemblyBench b)
+        {
+            b.roles = new AssemblyBench.StationRoles
+            {
+                toolStore = "fab.toolrack", toolPrefix = "fab.", holder = "fab.none", holderSwivel = "fab.none", holderBase = "fab.none",
+                testBoard = "fab.none/", schematic = "fab.schematic", workSurface = "fab.none", axisTool = "fab.pliers",
+            };
+            b.stationId = FabStation; EditorUtility.SetDirty(b);
+        }
+
+        /// Why the table can not stand at this pose (empty: clear): colliders and drawn things in its footprint, anything in the
+        /// standing space in front of it, actors' points and walker routes near it, and the space in front of Brann's bench.
+        static List<string> FabClear(UnityEngine.SceneManagement.Scene scene, Found c, Vector3 pos, Quaternion rot)
+        {
+            var bad = new List<string>();
+            Physics.SyncTransforms();
+            var tableC = pos + rot * new Vector3(0, TableHalf.y + .05f, 0); var tableH = TableHalf - new Vector3(.02f, .02f, .02f);
+            var standC = pos + rot * new Vector3(0, .9f, .37f + .45f); var standH = new Vector3(.5f, .8f, .42f);
+            var mine = scene.GetRootGameObjects().Where(g => g && (g.name == RootName || g.name == FabRoot)).Select(g => g.transform).ToArray();
+            bool Mine(Transform t) => mine.Any(m => t.IsChildOf(m));
+            foreach (var (centre, half, what) in new[] { (tableC, tableH, "the table"), (standC, standH, "the standing space") })
+            {
+                foreach (var col in Physics.OverlapBox(centre, half, rot, ~0, QueryTriggerInteraction.Ignore))
+                    if (!Mine(col.transform)) bad.Add($"{what} meets collider {PathOf(col.transform)}");
+                var box = new Bounds(centre, Vector3.zero);
+                for (int i = 0; i < 8; i++) box.Encapsulate(centre + rot * Vector3.Scale(half, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)));
+                foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+                {
+                    if (!r.enabled || Mine(r.transform) || !r.bounds.Intersects(box)) continue;
+                    var s = r.bounds.size; if (Mathf.Max(s.x, Mathf.Max(s.y, s.z)) > 3f) continue;   // the room's own shell (walls, floor, ceiling)
+                    // only what really reaches into the box (the AABB test is loose for a turned box)
+                    var local = Quaternion.Inverse(rot) * (r.bounds.ClosestPoint(centre) - centre);
+                    if (Mathf.Abs(local.x) <= half.x && Mathf.Abs(local.y) <= half.y && Mathf.Abs(local.z) <= half.z) bad.Add($"{what} meets {PathOf(r.transform)}");
+                }
+            }
+            foreach (var a in UnityEngine.Object.FindObjectsByType<NpcAgent>(FindObjectsInactive.Include))
+                if (Vector3.Distance(Flat(a.transform.position), Flat(pos)) < 1.6f) bad.Add("an NPC stands within 1.6 m: " + PathOf(a.transform));
+            foreach (var w in UnityEngine.Object.FindObjectsByType<AmbientWalker>(FindObjectsInactive.Include))
+                if (w.waypoints != null) foreach (var wp in w.waypoints) if (wp && Vector3.Distance(Flat(wp.position), Flat(pos)) < 2.5f) bad.Add("a walker's route passes within 2.5 m: " + PathOf(w.transform));
+            var steadyFront = c.steady.bench.surface.position + c.steady.bench.surface.forward * .9f;
+            var fl = Quaternion.Inverse(rot) * (steadyFront - tableC);
+            if (Mathf.Abs(fl.x) < TableHalf.x + .45f && Mathf.Abs(fl.z) < TableHalf.z + .45f) bad.Add("too close to where the player stands at Brann's bench");
+            return bad.Distinct().ToList();
+        }
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
+
+        static Transform Cube(Transform parent, string name, Vector3 centre, Vector3 size, Material m)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = name; UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false); go.transform.localPosition = centre; go.transform.localScale = size;
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = m; r.renderingLayerMask |= 1u << 7;
+            return go.transform;
+        }
+
+        static JObject InstallFab(UnityEngine.SceneManagement.Scene scene, Found c, JObject state)
+        {
+            var old = scene.GetRootGameObjects().FirstOrDefault(g => g.name == FabRoot);
+            if (old)
+            {
+                if (state["fab"] == null) throw new Exception("refused: " + FabRoot + " is in the scene but state.json does not say this pass put it there");
+                c.light.interiorRoots = c.light.interiorRoots.Where(t => t && t != old.transform).ToArray(); UnityEngine.Object.DestroyImmediate(old);
+            }
+            var j = Jobs().Single(x => x.Fab);
+            var shop = c.light.transform; var tried = new JArray(); Vector3? at = null; Quaternion rot = Quaternion.identity;
+            foreach (var s in FabSpots)
+            {
+                var p = shop.TransformPoint(new Vector3(s.x, FloorY, s.y)); var r = shop.rotation * Quaternion.Euler(0, s.z, 0);
+                var why = FabClear(scene, c, p, r);
+                tried.Add(new JObject { ["spot"] = new JArray(s.x, s.y, s.z), ["problems"] = new JArray(why) });
+                if (why.Count == 0) { at = p; rot = r; break; }
+            }
+            if (at == null) { WriteEvidence("fab-spots.json", tried); throw new Exception("refused: no clear spot for the fabrication bench in the Salvage room (see fab-spots.json)"); }
+            var root = new GameObject(FabRoot).transform; root.SetPositionAndRotation(at.Value, rot);
+            // the table: a plain steel-framed bench with a timber top, its own collider
+            var wood = AssemblyKitBuilder.GreyMaterial("wood", new Color(.42f, .3f, .19f), false); var steel = AssemblyKitBuilder.GreyMaterial("steel", new Color(.3f, .31f, .32f), false);
+            var table = new GameObject("Table").transform; table.SetParent(root, false);
+            Cube(table, "top", new Vector3(0, Top - .025f, 0), new Vector3(1.44f, .05f, .74f), wood);
+            foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 }) Cube(table, $"leg_{sx}{sz}", new Vector3(sx * .67f, (Top - .05f) / 2, sz * .32f), new Vector3(.05f, Top - .05f, .05f), steel);
+            Cube(table, "shelf", new Vector3(0, .18f, 0), new Vector3(1.36f, .03f, .66f), steel);
+            Cube(table, "backboard", new Vector3(0, Top + .25f, -.36f), new Vector3(1.44f, .5f, .02f), wood);
+            var col = table.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0, (Top + .5f) / 2, -.0f); col.size = new Vector3(1.44f, Top + .5f, .74f);
+            // the barrel job's bench on it (its machines are on the table for good: parts always shown)
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(j)) ?? throw new Exception("no " + PrefabPath(j));
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene); go.name = j.prefab;
+            go.transform.SetParent(root, false); go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity;
+            var ab = go.GetComponent<AssemblyBench>(); var sess = go.GetComponent<AssemblySession>();
+            FabRoles(ab); Moved(ab);
+            sess.secondary = true; sess.partsOnlyWhenOpen = false; sess.covers = null; sess.sharesTable = null; sess.session = c.steady.session; Moved(sess); Moved(go.transform);
+            // the station: E at the bench (the Fabricator window, or the job when it is due)
+            var station = new GameObject("Fabrication bench station").transform; station.SetParent(root, false); station.localPosition = new Vector3(0, 1.0f, .45f);
+            var prompt = station.gameObject.AddComponent<WorldInteractable>(); prompt.prompt = "E · Fabrication bench"; prompt.range = 1.8f;
+            var marker = station.gameObject.AddComponent<CraftingStationMarker>(); marker.stationId = FabStation; marker.session = c.steady.session ? c.steady.session : UnityEngine.Object.FindAnyObjectByType<GameSession>(FindObjectsInactive.Include);
+            marker.title = "Fabrication bench"; marker.subtitle = "Fuse, bore, turn and fit metal parts";
+            c.light.interiorRoots = c.light.interiorRoots.Where(t => t).Append(root).Distinct().ToArray(); EditorUtility.SetDirty(c.light);
+            var bridge = UnityEngine.Object.FindAnyObjectByType<AthenDebugBridge>(FindObjectsInactive.Include);
+            if (bridge && bridge.landmarks)
+            {
+                var lm = bridge.landmarks.Find(FabLandmark); if (!lm) { lm = new GameObject(FabLandmark).transform; lm.SetParent(bridge.landmarks, false); }
+                lm.position = root.TransformPoint(new Vector3(0, 0, .95f)); EditorUtility.SetDirty(bridge.landmarks);
+            }
+            var spot = shop.InverseTransformPoint(at.Value);
+            state["fab"] = new JObject { ["spot"] = new JArray(Math.Round(spot.x, 3), Math.Round(spot.z, 3)), ["tried"] = tried };
+            return new JObject { ["root"] = FabRoot, ["shopLocal"] = new JArray(Math.Round(spot.x, 3), Math.Round(spot.y, 3), Math.Round(spot.z, 3)), ["tried"] = tried };
+        }
+
+        static void RemoveLandmark()
+        {
+            var bridge = UnityEngine.Object.FindAnyObjectByType<AthenDebugBridge>(FindObjectsInactive.Include);
+            var lm = bridge && bridge.landmarks ? bridge.landmarks.Find(FabLandmark) : null;
+            if (lm) { UnityEngine.Object.DestroyImmediate(lm.gameObject); EditorUtility.SetDirty(bridge.landmarks); }
+        }
+
+        static JObject VerifyFab(UnityEngine.SceneManagement.Scene scene, Found c, List<string> problems, CraftingCatalog catalog)
+        {
+            var j = Jobs().Single(x => x.Fab); var row = new JObject { ["job"] = j.assembly, ["bench"] = FabRoot };
+            var root = scene.GetRootGameObjects().FirstOrDefault(g => g.name == FabRoot);
+            if (!root) { problems.Add("no scene root " + FabRoot); return row; }
+            var t = root.transform.Find(j.prefab);
+            var ab = t ? t.GetComponent<AssemblyBench>() : null; var s = t ? t.GetComponent<AssemblySession>() : null;
+            if (!ab || !ab.recipe || ab.recipe.Id != j.assembly) problems.Add(FabRoot + " has no bench for " + j.assembly);
+            else
+            {
+                if (ab.stationId != FabStation || ab.roles.toolStore != "fab.toolrack") problems.Add(FabRoot + ": station or roles not set");
+                if (!s || !s.secondary || s.partsOnlyWhenOpen || s.covers || s.sharesTable || (c.steady && s.session != c.steady.session)) problems.Add(FabRoot + ": session fields not as installed");
+                var v = ab.recipe.data.Validate(); if (v.Count > 0) problems.Add(j.assembly + ": " + string.Join("; ", v));
+                row["actions"] = ab.recipe.data.Steps.Where(x => !x.recovery).Sum(x => x.actions.Length); row["stages"] = ab.recipe.data.stages.Length;
+            }
+            var markers = UnityEngine.Object.FindObjectsByType<CraftingStationMarker>(FindObjectsInactive.Include).Where(m => m.stationId == FabStation).ToArray();
+            if (markers.Length != 1 || !markers[0].enabled || !markers[0].gameObject.activeInHierarchy || !markers[0].GetComponent<WorldInteractable>() || !markers[0].session)
+                problems.Add("not exactly one live " + FabStation + " marker with its prompt and session");
+            var r = catalog ? catalog.recipes.FirstOrDefault(x => x.id == j.recipe) : null;
+            if (r == null || r.stationId != FabStation || r.assembly != j.assembly) problems.Add(j.recipe + " is not made at the fabrication bench (jobs/apply_assembly.py)");
+            if (c.light && !c.light.interiorRoots.Contains(root.transform)) problems.Add(FabRoot + " is not lit as the Salvage room's interior");
+            var table = root.transform.Find("Table");
+            if (!table || !table.GetComponent<BoxCollider>()) problems.Add(FabRoot + " has no table collider");
+            else
+            {
+                // still clear of everything else in the room (another pass may have put something there since)
+                var clear = FabClear(scene, c, root.transform.position, root.transform.rotation);
+                if (clear.Count > 0) problems.Add("fabrication bench: " + string.Join("; ", clear));
+            }
+            row["shopLocal"] = c.light ? new JArray(c.light.transform.InverseTransformPoint(root.transform.position).x, c.light.transform.InverseTransformPoint(root.transform.position).z) : null;
+            return row;
+        }
+
+        /// What stands in the Salvage room, shop-local (for choosing the fabrication bench's spot): every collider and every
+        /// renderer smaller than 3 m inside the room's bounds, with its box; the steady bench's surface; the NPCs nearby.
+        static object Survey()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var c = Read(scene); var shop = c.light.transform; var room = c.light.localBounds; var rows = new JArray();
+            Bounds Local(Bounds w) { var b = new Bounds(shop.InverseTransformPoint(w.center), Vector3.zero); for (int i = 0; i < 8; i++) b.Encapsulate(shop.InverseTransformPoint(w.center + Vector3.Scale(w.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)))); return b; }
+            JArray B(Bounds b) => new JArray(Math.Round(b.min.x, 2), Math.Round(b.min.y, 2), Math.Round(b.min.z, 2), Math.Round(b.max.x, 2), Math.Round(b.max.y, 2), Math.Round(b.max.z, 2));
+            var big = new Bounds(room.center, room.size + Vector3.one * .2f);
+            foreach (var col in UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude))
+            { if (col.isTrigger) continue; var b = Local(col.bounds); if (big.Intersects(b) && Mathf.Max(b.size.x, b.size.z) < 3.5f) rows.Add(new JObject { ["kind"] = "collider", ["path"] = PathOf(col.transform), ["box"] = B(b) }); }
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            { if (!r.enabled) continue; var b = Local(r.bounds); if (big.Intersects(b) && Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z)) < 3f && !PathOf(r.transform).StartsWith(RootName) && !PathOf(r.transform).StartsWith(AssemblyBenchInstall20261120.RootName)) rows.Add(new JObject { ["kind"] = "renderer", ["path"] = PathOf(r.transform), ["box"] = B(b) }); }
+            var o = new JObject { ["room"] = B(room), ["steadySurface"] = new JArray(shop.InverseTransformPoint(c.steady.bench.surface.position).x, shop.InverseTransformPoint(c.steady.bench.surface.position).z),
+                ["steadyForward"] = new JArray(shop.InverseTransformDirection(c.steady.bench.surface.forward).x, shop.InverseTransformDirection(c.steady.bench.surface.forward).z), ["things"] = rows };
+            foreach (var a in UnityEngine.Object.FindObjectsByType<NpcAgent>(FindObjectsInactive.Include)) { var l = shop.InverseTransformPoint(a.transform.position); if (big.Contains(l)) o["npc_" + a.name] = new JArray(l.x, l.z); }
+            WriteEvidence("fab-survey.json", o);
+            return new { things = rows.Count };
         }
 
         public static void RunBatch()
@@ -487,6 +674,7 @@ namespace AthenHill.Editor
                         "install" => Install(),
                         "verify" => Verify(),
                         "rollback" => Rollback(),
+                        "survey" => Survey(),
                         _ when name.StartsWith("selftest:") => SelfTest(name.Substring(9)),
                         _ => throw new Exception("unknown step " + name),
                     };

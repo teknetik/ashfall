@@ -63,8 +63,10 @@ def box(x, y, z, sx, sy, sz):
     return {'box': r4([x, y, z, sx, sy, sz])}
 
 
-def param(pid, family, target=None, turn=(0, 0, 0), move=(0, 0, 0)):
+def param(pid, family, target=None, turn=(0, 0, 0), move=(0, 0, 0), glow=None, glow_color=(1.9, 0.6, 0.15)):
     g = {'target': target, 'move': list(move), 'turn': list(turn), 'as_found': 0}
+    if glow:
+        g['glow'], g['glow_color'] = glow, list(glow_color)
     return {'id': pid, 'node': family + '_rig', 'action': pid.split('.', 1)[1] + '_param', 'type': 'slide', 'min': 0,
             'max': 1, 'unit': '', 'continuous': False, 'grey': g}
 
@@ -668,12 +670,203 @@ def capacitor_cell():
             family(F, P), lay_places, home, [], lines)
 
 
+# ================================================================================================= the fabrication bench
+# Carl, 24 Nov 2026 (playtest): "Bore it true. a new bench that currently starts blank so we can add tools and machines as
+# we need it. a fabricating bench at brans ... you fabricate the alloy, then use the drill press to bore it, maybe a lathe to
+# round it? not super complex like the first pistol upgrade but immersive." The bench is a plain table in the Salvage room
+# (BrannJobsPass20261124 install step); everything on it comes with the jobs that need it: for the barrel, a bar mould, a drill
+# press, a lathe, a tray of hand tools and a scrap bin, all stand-ins. Stand-in bench: marks face out along +Z (the art's
+# +Y rule is for benches whose tools are the real art; this bench's axis tool is the stand-in pliers).
+FAB_STATION = 'station_fabrication_bench'
+OUT_Y = (0, 1, 0)                  # LookRotation(+Y) puts the mark's +Z up: out of a face that looks up, on this bench
+
+
+def fab_layout(note):
+    lay = {'note': note, 'surface': {'pos': [0, TOP, 0.0], 'reach': [0.66, 0.32]}, 'families': {}, 'home': {}, 'places': [],
+           'lamps': [], 'params': {}, 'parents': {}, 'cards': [], 'tips': {}, 'grabs': {}, 'shots': []}
+    lay['families']['pistol'] = {'pos': [0, 0, 0], 'rot': [0, 0, 0], 'scale': 1, 'real': {'pos': [0, 0, 0], 'rot': [0, 0, 0], 'scale': 1}}
+    return lay
+
+
+def fab_barrel():
+    F = 'fab'
+    gm = lambda x, y, z, s=0.008: mark(x, y, z, d=OUT_Y, scale=s)
+    MX, DX, LX = -0.42, -0.02, 0.40          # mould, drill press, lathe along the bench (+X is the player's left)
+    P = [
+        # the bar mould (fabricate the alloy)
+        part(f'{F}.mould', 'Bar mould', 'fixture', 'steel', 'heavy', (MX, TOP, -0.02),
+             [box(0, 0.015, 0, 0.18, 0.03, 0.12), box(0, 0.045, -0.055, 0.18, 0.03, 0.01)], color=DARK),
+        part(f'{F}.mould_core', 'Mould heater', 'fixture', 'ceramic', 'heavy', (0, 0.031, 0.0), [box(0, 0, 0, 0.14, 0.002, 0.08)],
+             parent=f'{F}.mould', color=[0.25, 0.12, 0.08]),
+        part(f'{F}.mould_lid', 'Mould lid', 'fixture', 'steel', 'medium', (0, 0.06, -0.06), [box(0, 0.004, 0.06, 0.18, 0.008, 0.12)],
+             parent=f'{F}.mould', color=[0.3, 0.3, 0.32]),
+        # the drill press
+        part(f'{F}.drillpress', 'Drill press', 'fixture', 'steel', 'heavy', (DX, TOP, -0.12),
+             [box(0, 0.012, 0.02, 0.22, 0.024, 0.22), cyl(0, 0.24, -0.07, 0.02, 0.45, 'y'), box(0, 0.42, -0.01, 0.12, 0.1, 0.2),
+              box(0, 0.035, 0.05, 0.12, 0.022, 0.06)], color=[0.24, 0.34, 0.3]),
+        part(f'{F}.dp_jaw', 'Drill vise jaw', 'fixture', 'steel', 'medium', (0, 0.052, 0.085), [box(0, 0, 0, 0.1, 0.03, 0.012)],
+             parent=f'{F}.drillpress', color=DARK),
+        part(f'{F}.dp_handle', 'Drill vise handle', 'fixture', 'steel', 'light', (0, 0.052, 0.13), [cyl(0, 0, 0, 0.004, 0.07, 'z'), cyl(0, 0, 0.035, 0.004, 0.06, 'x')],
+             parent=f'{F}.drillpress', color=STEEL),
+        part(f'{F}.dp_quill', 'Quill and bit', 'fixture', 'steel', 'medium', (0, 0.33, 0.04), [cyl(0, 0.03, 0, 0.012, 0.06, 'y'), cyl(0, -0.03, 0, 0.003, 0.07, 'y')],
+             parent=f'{F}.drillpress', color=STEEL),
+        part(f'{F}.dp_lever', 'Feed lever', 'fixture', 'steel', 'light', (0.07, 0.4, 0.0), [cyl(0.04, 0, 0, 0.004, 0.09, 'x'), cyl(0.085, 0, 0, 0.009, 0.02, 'x')],
+             parent=f'{F}.drillpress', color=STEEL),
+        # the lathe
+        part(f'{F}.lathe', 'Bench lathe', 'fixture', 'steel', 'heavy', (LX, TOP, -0.08),
+             [box(0, 0.02, 0, 0.38, 0.04, 0.09), box(0.15, 0.08, 0, 0.08, 0.1, 0.1), box(-0.15, 0.065, 0, 0.05, 0.07, 0.07)], color=[0.24, 0.3, 0.38]),
+        part(f'{F}.lathe_chuck', 'Lathe chuck', 'fixture', 'steel', 'medium', (0.095, 0.085, 0), [cyl(0, 0, 0, 0.032, 0.03, 'x')],
+             parent=f'{F}.lathe', color=STEEL),
+        part(f'{F}.toolpost', 'Tool post', 'fixture', 'steel', 'medium', (0.0, 0.06, 0.045), [box(0, 0, 0, 0.05, 0.03, 0.04), box(0, 0.02, -0.022, 0.01, 0.008, 0.02)],
+             parent=f'{F}.lathe', color=DARK),
+        # hand tools on a tray, and a scrap bin
+        part(f'{F}.toolrack', 'Tool tray', 'fixture', 'steel', 'medium', (-0.06, TOP, 0.24), [box(0, 0.006, 0, 0.32, 0.012, 0.11)], color=[0.4, 0.32, 0.22]),
+        part(f'{F}.pliers', 'Pliers', 'tool', 'steel', 'light', (-0.08, 0.016, -0.028), [box(0, 0, 0, 0.12, 0.008, 0.02)], parent=f'{F}.toolrack', color=[0.6, 0.2, 0.15],
+             seat={'symmetry': 0, 'tol_mm': 30, 'tol_deg': 40}, tip=[0.06, 0, 0, 1, 0, 0], grab=[-0.03, 0, 0]),
+        part(f'{F}.file', 'Flat file', 'tool', 'steel', 'light', (0.05, 0.016, 0.028), [box(0, 0, 0, 0.14, 0.006, 0.018)], parent=f'{F}.toolrack', color=STEEL,
+             seat={'symmetry': 0, 'tol_mm': 30, 'tol_deg': 40}, tip=[0.07, 0, 0, 1, 0, 0], grab=[0.03, 0, 0]),
+        part(f'{F}.bin', 'Scrap bin', 'fixture', 'steel', 'heavy', (-0.58, TOP, -0.24), [box(0, 0.05, 0, 0.12, 0.1, 0.1)], color=[0.3, 0.28, 0.25]),
+        # the work
+        part(f'{F}.plate', 'Refined alloy plate', 'part', 'alloy', 'light', (0, TOP, 0), [box(0, 0.003, 0, 0.096, 0.006, 0.066)], item='alloy_plate', color=[0.72, 0.74, 0.74]),
+        part(f'{F}.scrap_1', 'Scrap alloy', 'part', 'alloy', 'light', (0, TOP, 0), [box(0, 0.002, 0, 0.06, 0.004, 0.04)], item='scrap_alloy', color=[0.52, 0.5, 0.46]),
+        part(f'{F}.scrap_2', 'Scrap alloy', 'part', 'alloy', 'light', (0, TOP, 0), [box(0, 0.002, 0, 0.06, 0.004, 0.04)], item='scrap_alloy', color=[0.5, 0.49, 0.45]),
+        part(f'{F}.blank', 'Alloy bar', 'part', 'alloy', 'light', (0, TOP, 0), [box(0.018, 0, 0, 0.036, 0.02, 0.02)], color=[0.66, 0.68, 0.68]),
+        part(f'{F}.bore', 'Bore core', 'consumable', 'alloy', 'tiny', (0.018, 0, 0), [cyl(0, 0, 0, 0.0042, 0.0365, 'x')], parent=f'{F}.blank', color=[0.5, 0.5, 0.48]),
+        part(f'{F}.barrel', 'Bored alloy barrel', 'part', 'alloy', 'light', (0, TOP, 0), [cyl(0.018, 0, 0, 0.0105, 0.036, 'x'), cyl(0.018, 0, 0, 0.0045, 0.0372, 'x')],
+             item='barrel_bored_alloy', color=[0.74, 0.76, 0.77], marks={'muzzle': gm(0.036, 0.0, 0.0, 0.01)}),
+        part(f'{F}.nut', 'Muzzle nut', 'fastener', 'steel', 'tiny', (MUZZLE[0] + 0.0035, MUZZLE[1], MUZZLE[2]), [cyl(0, 0, 0, 0.0095, 0.007, 'x')],
+             parent='pistol.frame', color=STEEL, seat={'symmetry': 0, 'tol_mm': 6, 'tol_deg': 30},
+             fastener={'bit': '', 'turns': 3, 'holds': ['pistol.barrel']}, clear=[0.014, 0, 0], in_parent_frame=True),
+    ]
+    for e in P:
+        if e['kind'] == 'tool':
+            e['tool'] = {'verbs': [], 'tip': e['node'] + '__tip', 'tags': ['tool:' + e['id'].split('.', 1)[1]]}
+    params = [param(f'{F}.mould_lid', F, target=f'{F}.mould_lid', turn=(-105, 0, 0)),
+              param(f'{F}.mould_heat', F, glow=f'{F}.mould_core'),
+              param(f'{F}.dp_vise', F, target=f'{F}.dp_jaw', move=(0, 0, -0.03)),
+              param(f'{F}.dp_quill', F, target=f'{F}.dp_quill', move=(0, -0.05, 0)),
+              param(f'{F}.chuck', F, target=f'{F}.lathe_chuck', turn=(180, 0, 0)),
+              param(f'{F}.carriage', F, target=f'{F}.toolpost', move=(0.09, 0, 0))]
+    places = [
+        entry(f'place.entry.{F}.plate', -0.26, 0.0, 0.21, [f'{F}.plate']),
+        entry(f'place.entry.{F}.scrap_1', -0.40, 0.0, 0.22, [f'{F}.scrap_1']),
+        entry(f'place.entry.{F}.scrap_2', -0.54, 0.0, 0.21, [f'{F}.scrap_2']),
+        place(f'place.{F}.pistol', '', (0.30, TOP + 0.0185, 0.21), ['pistol.frame'], rot=(-90, 0, 0), radius=0.07, tol_mm=30, tol_deg=40),
+        place(f'{F}.mould/seat_1', f'{F}.mould', (0, 0.033, 0), [f'{F}.plate'], material='steel', radius=0.05, tol_mm=25, symmetry=0),
+        place(f'{F}.mould/seat_2', f'{F}.mould', (-0.03, 0.039, 0), [f'{F}.scrap_1'], material='steel', radius=0.04, tol_mm=25, symmetry=0),
+        place(f'{F}.mould/seat_3', f'{F}.mould', (0.03, 0.043, 0), [f'{F}.scrap_2'], material='steel', radius=0.04, tol_mm=25, symmetry=0),
+        place(f'{F}.mould/seat_out', f'{F}.mould', (-0.018, 0.042, 0), [f'{F}.blank'], material='steel', radius=0.04, tol_mm=25, symmetry=0),
+        place(f'{F}.drillpress/seat_vise', f'{F}.drillpress', (-0.018, 0.058, 0.05), [f'{F}.blank'], rot=(0, 0, 90), material='steel', radius=0.04,
+              tol_mm=16, tol_deg=30, symmetry=0, held_by=f'{F}.dp_vise', hold_above=0.5),
+        place(f'{F}.lathe_chuck/seat', f'{F}.lathe_chuck', (-0.051, 0, 0), [f'{F}.blank', f'{F}.barrel'], rot=(0, 180, 0), material='steel', radius=0.04,
+              tol_mm=16, tol_deg=30, symmetry=0, held_by=f'{F}.chuck', hold_above=0.5),
+        place(f'pistol.frame/seat_barrel_{F}', 'pistol.frame', (0, 0, 0), [f'{F}.barrel'], material='steel', radius=0.03, tol_mm=9, tol_deg=12,
+              symmetry=1, rest_of='pistol.barrel'),
+        place(f'place.{F}.nut', f'{F}.toolrack', (0.12, 0.016, -0.03), [f'{F}.nut'], material='steel', radius=0.02, tol_mm=20, symmetry=0),
+        place(f'{F}.bin/seat', f'{F}.bin', (0, 0.1, 0), ['*'], material='steel', radius=0.06, tol_mm=60, tol_deg=90, symmetry=0),
+    ]
+    home = {f'{F}.plate': f'place.entry.{F}.plate', f'{F}.scrap_1': f'place.entry.{F}.scrap_1', f'{F}.scrap_2': f'place.entry.{F}.scrap_2',
+            f'{F}.blank': 'gone', f'{F}.barrel': 'gone', 'pistol.frame': f'place.{F}.pistol', 'pistol.card_a': 'gone', 'pistol.card_b': 'gone'}
+    clamp = dict(mode='stop', turns=2, gain=0.8, lo=0, hi=0.5, drive=f'{F}.dp_vise', from_=0, to=0.6, loop='asm.vise.thread', done='asm.vise.bite',
+                 faults=[{'kind': 'overtight', 'penalty': 0.03}])
+    bore = dict(mode='sustain', lo=0.45, hi=0.72, rate=0.45, seconds=4, drive=f'{F}.dp_quill', loop='asm.drill.turn', done='asm.drill.through',
+                effects=[f'{F}.bore>gone', f'{F}.dp_quill=0'])
+    stages = [
+        stage('f0', 'Fabricate the bar', 'mould', [
+            step('f0.charge', 'Lay the alloy plate and the two scraps in the bar mould', [
+                A('plate', 'Seat', f'{F}.plate', target=f'{F}.mould/seat_1', weight=0.25),
+                A('scrap_1', 'Seat', f'{F}.scrap_1', target=f'{F}.mould/seat_2', weight=0.25),
+                A('scrap_2', 'Seat', f'{F}.scrap_2', target=f'{F}.mould/seat_3', weight=0.25)]),
+            step('f0.fuse', 'Close the lid, hold the heat in the band while it fuses, open it', [
+                A('close', 'Turn', f'{F}.mould_lid', turns=0.25, gain=0.7, drive=f'{F}.mould_lid', from_=0, to=1, noSpin=True, loop='asm.press.lever', weight=0.25),
+                A('fuse', 'Window', f'{F}.mould_lid', mode='sustain', lo=0.5, hi=0.8, rate=0.5, seconds=4, drive=f'{F}.mould_heat', loop='asm.press.knit',
+                  done='asm.press.hiss', faults=[{'kind': 'void', 'penalty': 0.03}], weight=1.5),
+                A('open', 'Turn', f'{F}.mould_lid', turns=-0.25, gain=0.7, drive=f'{F}.mould_lid', from_=1, to=0, noSpin=True, loop='asm.press.lever', weight=0.25,
+                  effects=[f'{F}.plate>gone', f'{F}.scrap_1>gone', f'{F}.scrap_2>gone', f'{F}.mould_heat=0', f'{F}.blank>{F}.mould/seat_out'])],
+                 requires=['f0.charge'], spends=['alloy_plate', 'scrap_alloy'])]),
+        stage('f1', 'Bore it on the drill press', 'drill', [
+            step('f1.clamp', 'Bar into the drill vise, wind it shut', [
+                A('set', 'Seat', f'{F}.blank', target=f'{F}.drillpress/seat_vise', weight=0.25),
+                A('clamp', 'Turn', f'{F}.dp_handle', weight=0.25, **clamp)]),
+            step('f1.bore', 'Feed the bit down steadily: lean on it and it binds', [
+                A('bore', 'Window', f'{F}.dp_lever', weight=2, faults=[{'kind': 'bind', 'penalty': 0.02, 'after': 2, 'recovery': 'f1.clear'}], **bore)],
+                 requires=['f1.clamp']),
+            step('f1.clear', 'The bit bound: file the swarf off and bore it again, lighter', [
+                A('swarf', 'Window', f'{F}.blank', mode='hold', tool='tool:file', lo=0.45, hi=0.8, rate=1, loop='asm.file.stroke', weight=0.5),
+                A('bore', 'Window', f'{F}.dp_lever', faults=[{'kind': 'bind', 'penalty': 0.02}], **bore)],
+                 recovery=True, replaces=['f1.bore:bore']),
+            step('f1.out', 'Wind the vise open', [
+                A('open', 'Turn', f'{F}.dp_handle', turns=-2, gain=1, drive=f'{F}.dp_vise', from_=0.6, to=0, loop='asm.vise.thread', done='asm.vise.release', weight=0.25)],
+                 requires=['f1.bore', 'f1.clear'])]),
+        stage('f2', 'Turn it on the lathe', 'lathe', [
+            step('f2.chuck', 'Bar into the chuck, tighten it', [
+                A('set', 'Seat', f'{F}.blank', target=f'{F}.lathe_chuck/seat', weight=0.25),
+                A('tighten', 'Turn', f'{F}.lathe_chuck', turns=0.5, gain=0.8, drive=f'{F}.chuck', from_=0, to=1, noSpin=True, loop='asm.vise.thread', done='asm.vise.bite', weight=0.25)]),
+            step('f2.cut', 'Three passes with the tool post: in the band, smooth', [
+                A('passes', 'Window', f'{F}.toolpost', mode='hold', count=3, lo=0.5, hi=0.8, rate=0.9, drive=f'{F}.carriage', loop='asm.file.stroke',
+                  effects=[f'{F}.blank>gone', f'{F}.barrel>{F}.lathe_chuck/seat', f'{F}.carriage=0'], faults=[{'kind': 'gouge', 'penalty': 0.03}], weight=2)],
+                 requires=['f2.chuck']),
+            step('f2.crown', 'Crown the muzzle with the file', [
+                A('file', 'Window', f'{F}.barrel', mode='hold', tool='tool:file', target=f'{F}.barrel/muzzle', count=2, lo=0.45, hi=0.8, rate=1.2,
+                  loop='asm.file.stroke', faults=[{'kind': 'past_line', 'penalty': 0.03}]),
+                A('loosen', 'Turn', f'{F}.lathe_chuck', turns=-0.5, gain=1, drive=f'{F}.chuck', from_=1, to=0, noSpin=True, loop='asm.vise.thread', done='asm.vise.release', weight=0.25)],
+                 requires=['f2.cut'])]),
+        stage('f3', 'Fit it to the pistol', 'pistol', [
+            step('f3.nut', 'Muzzle nut off with the pliers, onto the tray', [
+                A('off', 'Turn', f'{F}.nut', tool='tool:pliers', turns=-3, gain=1, loop='asm.screw.pliers'),
+                A('tray', 'Seat', f'{F}.nut', tool='*', target=f'place.{F}.nut', done='asm.screw.dish', weight=0.25)]),
+            step('f3.old', 'Work the old barrel loose and bin it', [
+                A('old', 'Window', 'pistol.barrel', mode='hold', tool='tool:pliers', lo=0.5, hi=0.8, rate=0.7, loop='asm.screw.pliers', done='asm.part.bin',
+                  effects=[f'pistol.barrel>{F}.bin/seat'], weight=0.5)], requires=['f3.nut']),
+            step('f3.new', 'Seat the new barrel in the frame', [
+                A('new', 'Seat', f'{F}.barrel', target=f'pistol.frame/seat_barrel_{F}', tolMm=9, tolDeg=12, done='asm.seat.dovetail', weight=2)], requires=['f3.old']),
+            step('f3.nut_on', 'Nut back on and pull it to torque', [
+                A('start', 'Seat', f'{F}.nut', target='start', done='asm.screw.start', weight=0.25),
+                A('turn', 'Turn', f'{F}.nut', tool='tool:pliers', turns=3, gain=1, loop='asm.screw.pliers'),
+                A('torque', 'Window', f'{F}.nut', mode='hold', tool='tool:pliers', lo=0.55, hi=0.8, rate=0.6, audio='asm.screw', loop='asm.screw.pliers',
+                  faults=[{'kind': 'stripped', 'penalty': 0.04}], weight=1.5)], requires=['f3.new'])]),
+    ]
+    shots = [
+        {'id': 'wide', 'frames': ['reach'], 'pitch': 48, 'fov': 55, 'anchor': 'bottom', 'margin': 0.03, 'headroom': 0.5, 'pos': [0, 1.9, 1.1], 'look': [0, 0.9, 0.1]},
+        {'id': 'work', 'frames': [f'{F}.toolrack', f'{F}.mould', f'{F}.lathe', f'{F}.drillpress'], 'pitch': 46, 'fov': 50, 'anchor': 'bottom', 'headroom': 0.05,
+         'margin': 0.04, 'pos': [0, 1.7, 1.0], 'look': [0, 0.9, 0.1]},
+        shot('mould', [f'{F}.mould', f'{F}.mould_lid'], [MX, 0.93, -0.02], back=0.45, up=0.45, pitch=46),
+        shot('drill', [f'{F}.drillpress', f'{F}.dp_quill', f'{F}.dp_lever'], [DX, 1.05, -0.08], back=0.6, up=0.3, pitch=28),
+        shot('lathe', [f'{F}.lathe', f'{F}.toolpost'], [LX, 0.95, -0.08], back=0.45, up=0.4, pitch=42),
+        shot('pistol', [f'{F}.toolrack'], [0.2, 0.92, 0.2], back=0.45, up=0.45, pitch=50),
+    ]
+    lines = [
+        ('session.enter.first', "This bench is for metal work. Fuse the plate and scrap into a bar, bore it, turn it, fit it."),
+        ('stage.start:1', "Bar in the drill vise. Feed it steady: let the bit cut."),
+        ('fault.first:bind', "It's binding. Back off, clear the swarf, go lighter."),
+        ('stage.start:2', "Into the chuck. Three clean passes and it's round."),
+        ('stage.start:3', "Now the pistol. Nut off, old barrel out, yours in."),
+        ('fault.first:stripped', "Too hard on the nut. It'll hold, just."),
+        ('step.done:f3.nut_on', "That's bored true. Go and put a few through it."),
+    ]
+    lay = fab_layout("Crafting depth (24 Nov 2026): the fabrication bench in the Salvage room, a plain table; the barrel job brings its "
+                     "own bar mould, drill press, lathe, tool tray and scrap bin (stand-ins) and the real pistol "
+                     "(art/crafting_depth_20261123/jobs/make_jobs.py).")
+    add_family(lay, F)
+    old = steady()
+    lay['home'].update({k: v for k, v in old['home'].items() if k.startswith('pistol.')})
+    lay['lamps'] += [l for l in old['lamps'] if l['part'].startswith('pistol.')]
+    lay['tips'] = {k: v for k, v in old['tips'].items() if k.startswith('pistol.')}
+    lay['places'] += places
+    lay['home'].update(home)
+    lay['shots'] += shots
+    lay['grabs'][f'{F}.dp_handle'] = {'local': [0, 0, 0.035]}
+    lay['grabs'][f'{F}.dp_lever'] = {'local': [0.085, 0, 0]}
+    return (job('assembly_barrel_bored_alloy', 'recipe_barrel_bored_alloy', 'barrel_bored_alloy', 'weapon_scrap_pistol', stages),
+            family(F, P, params), lay, lines)
+
+
 JOBS = [
     # builder, family, uses the pistol, prefab name
     (alloy_plate, 'plate', False, 'AlloyPlateBench'),
     (wound_coil, 'coil', False, 'WoundCoilBench'),
     (charge_cell_core, 'cellcore', False, 'ChargeCellCoreBench'),
-    (bored_barrel, 'barrel', True, 'BoredBarrelBench'),
+    # (bored_barrel, 'barrel', True, 'BoredBarrelBench'): moved to the fabrication bench on Carl's 24 Nov playtest (fab_barrel)
     (capacitor_cell, 'capcell', True, 'CapacitorCellBench'),
 ]
 
@@ -689,7 +882,7 @@ def check(jobs, layouts, families):
         aid = j['id']; lay = layouts[aid]
         fams = list(lay['families'])
         ids, marks, paths, params = set(), set(), set(), set()
-        files = [steady_fams['fixtures'], steady_fams['tools']] + [families[f] for f in fams if f in families]
+        files = [steady_fams[f] for f in ('fixtures', 'tools') if f in fams] + [families[f] for f in fams if f in families]
         if 'pistol' in fams:
             files.append(pistol)
         for fl in files:
@@ -779,8 +972,14 @@ def main():
         jobs.append(j); layouts[j['id']] = lay; families[fam] = f
         lines[j['id']] = [{'trigger': t, 'text': x, 'speaker': 'npc_brann'} for t, x in said]
         actions, stages = count(j)
-        listing.append({'recipe': j['craftRecipeId'], 'assembly': j['id'], 'family': fam, 'pistol': pistol, 'prefab': prefab,
-                        'families': list(lay['families']), 'actions': actions, 'stages': stages})
+        listing.append({'recipe': j['craftRecipeId'], 'assembly': j['id'], 'family': fam, 'pistol': pistol, 'prefab': prefab, 'bench': 'brann',
+                        'station': 'station_field_fabricator', 'families': list(lay['families']), 'actions': actions, 'stages': stages})
+    j, f, lay, said = fab_barrel()
+    jobs.append(j); layouts[j['id']] = lay; families['fab'] = f
+    lines[j['id']] = [{'trigger': t, 'text': x, 'speaker': 'npc_brann'} for t, x in said]
+    actions, stages = count(j)
+    listing.append({'recipe': j['craftRecipeId'], 'assembly': j['id'], 'family': 'fab', 'pistol': True, 'prefab': 'FabricationBenchBarrel', 'bench': 'fab',
+                    'station': FAB_STATION, 'families': list(lay['families']), 'actions': actions, 'stages': stages})
     problems = check(jobs, layouts, families)
     out = {'steps.json': jobs, 'layout.json': layouts, 'lines.json': lines, 'jobs.json': listing}
     out.update({f'{k}.parts.json': v for k, v in families.items()})

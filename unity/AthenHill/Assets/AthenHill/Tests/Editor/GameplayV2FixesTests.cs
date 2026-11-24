@@ -34,7 +34,7 @@ namespace AthenHill.Tests
    }
    public void Dispose(){Object.DestroyImmediate(go);Time.timeScale=1;}
   }
-  static void Craft(CraftingModel model,string recipe,int times=1){model.Unlock(recipe);for(int i=0;i<times;i++)Assert.That(model.TryCraft(recipe,Station,out var r),r+" "+recipe);}
+  static void Craft(CraftingModel model,string recipe,int times=1){model.Unlock(recipe);var at=model.Recipe(recipe)?.stationId??Station; /* 24 Nov 2026: each recipe at its own station (the Bored Alloy Barrel at the fabrication bench) */for(int i=0;i<times;i++)Assert.That(model.TryCraft(recipe,at,out var r),r+" "+recipe);}
   /// All three Mark I mods fabricated and fitted (the QA repro state).
   static void FitMarkOne(Rig rig)
   {
