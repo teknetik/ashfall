@@ -15,10 +15,11 @@ namespace AthenHill
             "OPTICAL INTERFACE DETECTED", "NEURAL LINK: DEGRADED", "EXTERNAL PROCESSOR: SEARCHING",
             "LATTICE INTERFACE DETECTED", "LINKING...", "LATTICE ONLINE"
         };
-        static readonly string[] CoreSlots = { "implant_head", "implant_eye", "implant_wrist" };
+        static readonly string[] CoreSlots = { "implant_wrist", "implant_head", "implant_eye" };
         readonly GameSession session;
         readonly VisualElement root, modal, rail, dock, home, moduleList, hotkeys, boot;
         readonly Label telemetry, capacity, bootLog, result, hudCapacity;
+        readonly Button moduleTab, hardwareTab;
         readonly Button[] appButtons = new Button[Apps.Length];
         readonly Button[] coreButtons = new Button[CoreSlots.Length];
         readonly Dictionary<string, Button> moduleActions = new Dictionary<string, Button>();
@@ -65,13 +66,33 @@ namespace AthenHill
             home = Box("lattice-home");
             var scroll = root.Q<ScrollView>("modal-scroll");
             scroll.Add(home);
+            var tabs = Box("lattice-home-tabs");
+            home.Add(tabs);
+            moduleTab = ActionButton(tabs, "lattice-tab-software", "Software", () => SetHardwareView(false));
+            hardwareTab = ActionButton(tabs, "lattice-tab-hardware", "Hardware", () => SetHardwareView(true));
+            SetHardwareView(false);
             var body = Box("lattice-home-body");
             home.Add(body);
             var hardware = Box("lattice-hardware");
             body.Add(hardware);
             LabelOf(hardware, "HARDWARE LINK").AddToClassList("lattice-signal");
-            var scan = new Image { name = "lattice-scan", tintColor = new Color32(166,232,182,255), image = Resources.Load<Texture2D>("UI/ImplantBody"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            var scan = new Image { name = "lattice-scan", tintColor = new Color32(166,232,182,255), image = Resources.Load<Texture2D>("UI/ImplantBody"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Position };
             hardware.Add(scan);
+            scan.tooltip = "Inspect a linked implant";
+            scan.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (e.button != 0) return;
+                float closest = 16f * 16f;
+                string slot = null;
+                foreach (var port in CoreSlots)
+                {
+                    float distance = ((Vector2)e.localPosition - ScanPoint(scan.contentRect, port)).sqrMagnitude;
+                    if (distance >= closest) continue;
+                    closest = distance;
+                    slot = port;
+                }
+                if (slot != null) inspect(slot);
+            });
             var filament = Box("lattice-filament");
             filament.pickingMode = PickingMode.Ignore;
             scan.Add(filament);
@@ -83,7 +104,13 @@ namespace AthenHill
             }
             var software = Box("lattice-software");
             body.Add(software);
-            LabelOf(software, "SOFTWARE                     NCU     STATE").AddToClassList("lattice-signal");
+            var headings = Box("lattice-module-headings");
+            software.Add(headings);
+            headings.AddToClassList("lattice-module-row");
+            LabelOf(headings, "SOFTWARE").AddToClassList("lattice-module-title");
+            LabelOf(headings, "NCU").AddToClassList("lattice-cost");
+            LabelOf(headings, "STATE").AddToClassList("lattice-module-state");
+            LabelOf(headings, "").AddToClassList("lattice-actions");
             moduleList = Box("lattice-module-list");
             software.Add(moduleList);
             result = LabelOf(software, "");
@@ -96,6 +123,15 @@ namespace AthenHill
                 var button = ActionButton(hotkeys, "lattice-hotbar-" + slot, HotbarModel.Key(slot), () => Assign(slot));
                 slotButtons.Add(button);
             }
+            var expansion = new Foldout { name = "lattice-capabilities", text = "Expansion ports", value = false };
+            software.Add(expansion);
+            foreach (string label in new[] { "Scanner", "Network", "Companions" })
+            {
+                var port = LabelOf(expansion, label + " · Module not installed");
+                port.tooltip = "Module not installed";
+            }
+            root.RegisterCallback<PointerUpEvent>(DropProgram, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerCancelEvent>(CancelProgramDrag, TrickleDown.TrickleDown);
             boot = Box("lattice-boot-overlay");
             root.Add(boot);
             bootLog = LabelOf(boot, "");
@@ -121,24 +157,39 @@ namespace AthenHill
         }
         static void Visibility(VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
 
+        void SetHardwareView(bool hardware)
+        {
+            home.EnableInClassList("hardware-view", hardware);
+            moduleTab.EnableInClassList("lattice-selected", !hardware);
+            hardwareTab.EnableInClassList("lattice-selected", hardware);
+        }
+
+        static Vector2 ScanPoint(Rect bounds, string slot)
+        {
+            float width = Mathf.Min(bounds.width, bounds.height * AnatomyLayout.ImageAspect);
+            var size = new Vector2(width, width / AnatomyLayout.ImageAspect);
+            AnatomyLayout.TryAnchor(true, slot, out var anchor);
+            return bounds.center - size * .5f + Vector2.Scale(anchor.uv, size);
+        }
+
         void DrawLink(MeshGenerationContext context)
         {
-            Rect r = context.visualElement.contentRect;
-            if (r.height <= 0 || r.width <= 0) return;
-            float width = Mathf.Min(r.width, r.height * AnatomyLayout.ImageAspect);
-            float height = width / AnatomyLayout.ImageAspect;
-            var offset = r.center - new Vector2(width, height) * .5f;
-            var p = context.painter2D;
-            p.strokeColor = new Color(.55f,.93f,.69f);
-            p.lineWidth = 1.5f;
-            p.BeginPath();
-            for (int i=CoreSlots.Length-1;i>=0;i--)
+            Rect bounds = context.visualElement.contentRect;
+            if (bounds.height <= 0 || bounds.width <= 0) return;
+            var pen = context.painter2D;
+            pen.strokeColor = new Color(.55f,.93f,.69f);
+            pen.fillColor = pen.strokeColor;
+            pen.lineWidth = 1.5f;
+            pen.BeginPath();
+            pen.MoveTo(ScanPoint(bounds, CoreSlots[0]));
+            for (int i = 1; i < CoreSlots.Length; i++) pen.LineTo(ScanPoint(bounds, CoreSlots[i]));
+            pen.Stroke();
+            foreach (var slot in CoreSlots)
             {
-                if (!AnatomyLayout.TryAnchor(true, CoreSlots[i], out var a)) continue;
-                var point = offset + Vector2.Scale(a.uv, new Vector2(width, height));
-                if (i == CoreSlots.Length-1) p.MoveTo(point); else p.LineTo(point);
+                pen.BeginPath();
+                pen.Arc(ScanPoint(bounds, slot), 2.5f, Angle.Degrees(0), Angle.Degrees(360));
+                pen.Fill();
             }
-            p.Stroke();
         }
 
         void Bind()
@@ -163,22 +214,38 @@ namespace AthenHill
                 var state = LabelOf(row, "");
                 states.Add(module.id, state);
                 state.AddToClassList("lattice-module-state");
-                moduleActions.Add(module.id, ActionButton(row, "lattice-action-" + module.id, "", () => Toggle(module)));
+                var actions = Box("lattice-actions-" + module.id);
+                row.Add(actions);
+                actions.AddToClassList("lattice-actions");
+                moduleActions.Add(module.id, ActionButton(actions, "lattice-action-" + module.id, "", () => Toggle(module)));
                 if (module.kind == LatticeModuleKind.Program)
                 {
-                    var bind = ActionButton(row, "lattice-bind-" + module.id, "Bind", () => SelectProgram(module.id));
+                    var bind = ActionButton(actions, "lattice-bind-" + module.id, "Bind", () => SelectProgram(module.id));
                     bind.tooltip = "Select a hotbar key below, or drag Bind onto a key";
-                    bind.RegisterCallback<PointerDownEvent>(e => { if (e.button == 0 && device.Online(module.id)) dragging = module.id; });
-                    bind.RegisterCallback<PointerUpEvent>(e => {
-                        if (dragging == null) return;
-                        program = dragging;
-                        dragging = null;
-                        foreach (var target in slotButtons)
-                            if (target.worldBound.Contains(new Vector2(e.position.x,e.position.y))) { Assign(slotButtons.IndexOf(target) + 3); break; }
-                    });
+                    bind.RegisterCallback<PointerDownEvent>(e =>
+                    {
+                        if (e.button == 0 && device.Online(module.id)) dragging = module.id;
+                    }, TrickleDown.TrickleDown);
+
                 }
             }
         }
+
+        void DropProgram(PointerUpEvent e)
+        {
+            if (dragging == null) return;
+            string id = dragging;
+            dragging = null;
+            for (int i = 0; i < slotButtons.Count; i++)
+                if (slotButtons[i].worldBound.Contains((Vector2)e.position))
+                {
+                    program = id;
+                    Assign(i + 3);
+                    return;
+                }
+        }
+
+        void CancelProgramDrag(PointerCancelEvent e) => dragging = null;
 
         void SelectProgram(string id)
         {
@@ -244,8 +311,8 @@ namespace AthenHill
                     bool installed=device.Installed(module.id);
                     var action=moduleActions[module.id];
                     bool known=string.IsNullOrEmpty(module.requiredDiscovery)||installed||device.HasDiscovery(module.requiredDiscovery);
-                    Visibility(action.parent,known);
-                    states[module.id].text = !installed ? "Empty" : !device.Enabled(module.id) ? "Offline" : device.Online(module.id) ? "Online" : "Suspended";
+                    Visibility(action.parent.parent,known);
+                    states[module.id].text = !installed ? "Not installed" : !device.Enabled(module.id) ? "Offline" : device.Online(module.id) ? "Online" : "Suspended";
                     states[module.id].tooltip=device.Status(module.id);
                     action.text = !installed ? "Install" : device.Enabled(module.id) ? "Unload" : "Load";
                     action.tooltip = installed ? device.Status(module.id) : module.description;
@@ -279,6 +346,11 @@ namespace AthenHill
             else if (GameSession.IsPersonalApp(session.State) && device!=null && clock && Mathf.FloorToInt(Mathf.Repeat(clock.Hour,24)*60)!=minute) UpdateHeader();
         }
 
-        public void Dispose() { if (device != null) device.Changed -= DeviceChanged; }
+        public void Dispose()
+        {
+            root.UnregisterCallback<PointerUpEvent>(DropProgram, TrickleDown.TrickleDown);
+            root.UnregisterCallback<PointerCancelEvent>(CancelProgramDrag, TrickleDown.TrickleDown);
+            if (device != null) device.Changed -= DeviceChanged;
+        }
     }
 }
