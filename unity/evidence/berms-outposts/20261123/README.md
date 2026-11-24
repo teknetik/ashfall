@@ -120,3 +120,9 @@ The same build passed the [native city loop](native/post-city/city-loop.json), i
 The wreck now has a field photographer’s station. A folding bellows camera, a hooded changing chest with two arm sleeves, a line of three contact prints and a spare plate carrier stand beside the existing crawler. The photographs show the South Ridge rock window, the aquifer windpump and the Northgate wagon as they appear in the native game. Each has its own exposure number and location caption.
 
 The four collections in [DunePhotography.blend](../../../../art/berms_outposts_20261123/DunePhotography.blend) contain 102 editable components. Re-exporting all four reproduced the original mesh names, material slots, bounds and triangle counts. The saved Unity scene passed the editor checks with 65 distinct kits across 86 placements. All 65 source collections have embedded Asset Browser thumbnails.
+
+## Fallen Tube receiving shed · 24 November
+
+Four reclaimed portal frames and sections of the curved outer jacket form an open-ended shed beside the freight capsule. Gaps in the skin expose copper bonds. The roller bed protrudes from the north portal. Inside, a two-wheel barrow stands opposite a partly opened slat crate marked AQUIFER 03. The crate’s broken-down cover exposes five pleated membrane filters. Both portals and the central aisle remain open.
+
+The four collections in [TubeReceiving.blend](../../../../art/berms_outposts_20261123/TubeReceiving.blend) have 364 editable components. All four re-exported with matching geometry bounds, material slots, triangle counts and mesh names. Unity verified 69 distinct kits and 90 placements in the saved scene.

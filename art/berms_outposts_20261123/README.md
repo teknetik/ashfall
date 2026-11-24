@@ -15,7 +15,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Aquifer derrick | Missing-vane windpump with exposed crank and connecting rod, plus a sheltered rack of bore cores |
 | North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage |
 | North dunes wreck | Canted survey crawler, a bellows field camera, a hooded plate-changing chest, a case of spare plates and three drying prints showing the South Ridge, the aquifer windpump and Northgate yard |
-| Fallen Tube pylon | Ruptured coupling and an open freight capsule with strapped goods |
+| Fallen Tube pylon | Ruptured coupling, open freight capsule, a walk-through receiving shed made of salvaged Tube jackets, unloading rollers, a sack barrow and an open crate of aquifer membranes |
 | Mesa roost | Damaged folding solar collector and an accessible survey terrace with a long ramp, a compass rose and folding sights |
 | Reaper den | Conveyor with a parted return belt and transfer hopper with spilled aggregate |
 | Relay knoll | Oil-filled transformer with pressed cooling fins and ceramic bushings |
@@ -40,6 +40,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [WashCrossing.blend](WashCrossing.blend) | 4 | Culvert, flood wrack, saltbush, gravel bar |
 | [Wheelwright.blend](Wheelwright.blend) | 2 | Wheel truing frame and spoke shaving horse |
 | [ScrapperShelter.blend](ScrapperShelter.blend) | 2 | Louvre canopy and porcelain recovery rack |
+| [TubeReceiving.blend](TubeReceiving.blend) | 4 | Walk-in receiving shed, unloading rollers, freight barrow and aquifer filter crate |
 | [DunePhotography.blend](DunePhotography.blend) | 4 | Field camera, changing chest, contact prints and dry-plate carrier |
 | [PostReturns.blend](PostReturns.blend) | 3 | Parcel returns counter, stapled blue cup in an open carton, folding courier pannier stand |
 | [FansSailer.blend](FansSailer.blend) | 3 | Wind-sailer, detached steering runner, and a beam-mounted work light |
@@ -70,6 +71,7 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/p
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/post_returns.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/survey_prints.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/dune_photography.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/tube_receiving.py"
 python3 unity/tools/compile_check.py
 ```
 
