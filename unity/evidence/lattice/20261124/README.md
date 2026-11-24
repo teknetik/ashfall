@@ -1,6 +1,6 @@
 # Lattice verification on Dawn
 
-The [managed test record](managed-logic.txt) contains the tested revision and each executed case. All 22 methods passed using the game and test assemblies compiled from the integration tree. These cover software installation and suspension, typed hotbar bindings, navigation, the wrist animation curve, archive redaction and the Archivist.
+The [managed test record](managed-logic.txt) contains the tested revision and each executed case. All 38 checks passed using the game and test assemblies compiled from the integration tree. These cover software installation and suspension, typed hotbar bindings, navigation, the wrist animation curve, archive redaction the Archivist, dialogue layout, Adaptive HUD and settings defaults.
 
 The [baseline interface run](baseline-interface.json) passed 22 checks on the existing Linux development player in `batch-final-20261124`. The [quiet field capture](baseline-quiet-1080.png) shows its Adaptive HUD at 1920 × 1080. The compass and hotbar bounding rectangles occupied 4.35% of that frame. This measurement describes the previous UI.
 
