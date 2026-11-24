@@ -55,6 +55,7 @@ ROUTES = {
 
 async def main():
     d = focus(); c = Client(); log = []; t0 = time.time(); rec = dict(utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), legs={}, stops={})
+    milestone_only = os.environ.get('ATHEN_LATTICE_MILESTONE_ONLY') == '1'
 
     async def tap(name, seconds=.1, settle=.35, shift=False):
         # Match the inventory harness: input always targets this run's exact PID.
@@ -150,20 +151,22 @@ async def main():
     await c.command({'action': 'timeReset'}); await c.command({'action': 'timePause', 'paused': True})
     await c.command({'action': 'view', 'camera': 'follow'}); await c.command({'action': 'cameraBoom', 'boom': 4}); await c.command({'action': 'reset'}); await asyncio.sleep(1)
     s0 = note('start'); rec['start'] = dict(credits=s0['session']['credits'], quantities=s0['session']['quantities'])
-    if os.environ.get('ATHEN_LATTICE_MILESTONE_ONLY') == '1':
+    if milestone_only:
         await asyncio.sleep(7)
         await capture('hud_quiet_1080', layout=True)
 
-    # Vex at the gate
-    rec['stops']['vex'], s = await talk('npc_vex', 'Vex'); await tap('Escape'); assert snap()['session']['state'] == 'Play'
-    # Torr at the mission slab
-    await route('torr')
-    rec['stops']['torr'], s = await talk('npc_torr', 'Torr'); await tap('Escape'); assert snap()['session']['state'] == 'Play'
-    # Field Supply porch and door recess (rebuilt shop access)
-    await route('field_supply_porch'); await capture('field_supply_recess_leg')
-    # Linn on the hill
-    await route('linn')
-    rec['stops']['linn'], s = await talk('npc_linn', 'Linn'); await tap('Escape'); assert snap()['session']['state'] == 'Play'
+    if milestone_only:
+        for name, target in ROUTES['linn'][:2]:
+            await walk_to(name, target)
+            note('walked ' + name)
+    else:
+        # Gate conversation, Repairs and the Field Supply porch, then Linn on the hill.
+        rec['stops']['vex'], s = await talk('npc_vex', 'Vex'); await tap('Escape'); assert snap()['session']['state'] == 'Play'
+        await route('torr')
+        rec['stops']['torr'], s = await talk('npc_torr', 'Torr'); await tap('Escape'); assert snap()['session']['state'] == 'Play'
+        await route('field_supply_porch'); await capture('field_supply_recess_leg')
+        await route('linn')
+        rec['stops']['linn'], s = await talk('npc_linn', 'Linn'); await tap('Escape'); assert snap()['session']['state'] == 'Play'
     # Mira, Basic General trade
     await route('mira')
     stop, s = await talk('npc_mira', 'Mira')
@@ -252,7 +255,7 @@ async def main():
     assert turned > 1, 'real mouse input did not turn the camera after Stats closed'
     stop['pack'] = {'item': inspector['text'], 'stat': details['text'], 'mouseLookChange': turned,
                    'packSize': pack_size, 'statsSize': stats_size, 'merchantSize': shop_size}
-    if os.environ.get('ATHEN_LATTICE_MILESTONE_ONLY') == '1':
+    if milestone_only:
         await asyncio.sleep(7)
         await capture('hud_quiet_720', layout=True)
         rec['quietHudCoverage'] = {}
