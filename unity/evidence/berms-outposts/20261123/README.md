@@ -166,3 +166,11 @@ On the first 80-kit build, the [draw-point visit](native/working-aquifer/review.
 The [morning light check](native/aquifer-morning/review.json) confirmed that the front of the pail and the capacity plate sat in shade at both 08:00 and 13:00. The revised draw side puts the stand on the opposite rim and turns the pail to face the approach. The trough has a cast number plate on both sides.
 
 The [revised draw-point walk](native/sunlit-header/review.json) passed all fourteen stops. From the pump approach the player could see the wheel turning. At the water point, the pail's capacity plate and its graduations are readable in the noon view. The number on the trough also reads at 08:00. The [four native photographs](aquifer-draw-in-game.jpg) show the approach, the rear crank, the morning water point and the pail at noon.
+
+## South Ridge nesting colony · 24 November
+
+Five hollow chambers follow the actual rock face above the fossil walk. Their ceiling positions were measured by ray casting the arch in Blender. A broken chamber on the ground shows the dry lining and pieces of the wall. A bird perches on the lowest nest and intermittently turns its head. A second bird circles over the arch, banking into the turns and alternating short wingbeats with longer glides.
+
+[RidgeColony.blend](../../../../art/berms_outposts_20261123/RidgeColony.blend) contains the four editable collections. The birds share one original 1024 px feather atlas. Their head and wing pivots have both near and distant meshes. Neither bird adds collision to the path. The bird in flight clears the highest point on the arch by over a metre at the lowest point of its orbit, measured at the bird's pivot.
+
+The [first native ridge visit](native/ridge-colony/review.json) reached all ten stops including the fallen nest, the frond bed and the return through the arch. In the close views the perched bird's tail lay inside the opening. A fork now projects from the lower lip, so both feet sit forward of the mouth. The revision also gives the flying bird a closed wing section and uses dry brown lining in the fallen shell. All four revised collections re-exported from the saved Blender source with matching mesh identifiers, bounds, material slots and triangle counts.

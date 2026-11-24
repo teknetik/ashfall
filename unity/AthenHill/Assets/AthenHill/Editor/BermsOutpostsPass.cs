@@ -339,7 +339,7 @@ namespace AthenHill.Editor
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
                     "MudNestColony" => ("South ridge wind window", new Vector3(1.8f, 2.60f, .10f), 0f),
-                    "PerchedRidgeBird" => ("South ridge mud nests", new Vector3(.674f, .261f, .309f), 42f),
+                    "PerchedRidgeBird" => ("South ridge mud nests", new Vector3(.678f, .269f, .428f), 64f),
                     "FlyingRidgeBird" => ("South ridge wind window", new Vector3(-1.5f, 6.9f, 1.6f), 0f),
                     "DeliveryHead" => ("Aquifer header trough", new Vector3(1.56f, 0f, 0f), 0f),
                     "DrawPail" => ("Aquifer header trough", new Vector3(-.985f, .311f, -.92f), 180f),
@@ -460,7 +460,7 @@ namespace AthenHill.Editor
             var nesting = root.Find("South ridge nesting bird").GetComponent<RidgeBirdMotion>();
             var circling = root.Find("South ridge circling bird").GetComponent<RidgeBirdMotion>();
             if (!nesting || !nesting.head || !circling || !circling.port || !circling.starboard
-                || Vector3.Distance(nests.TransformPoint(new Vector3(.674f, .261f, .309f)), nesting.transform.position) > .005f)
+                || Vector3.Distance(nests.TransformPoint(new Vector3(.678f, .269f, .428f)), nesting.transform.position) > .005f)
                 throw new InvalidOperationException("Ridge bird or nest mouth is misplaced");
             var drive = root.Find("Derrick windpump").GetComponent<AquiferWindDrive>();
             if (!drive || !drive.wheel || !drive.slide || !drive.link

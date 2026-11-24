@@ -108,11 +108,22 @@ def bird(flying=False):
             outline=[(.014,-.023,.081),(.054,-.041,.094),(.091,-.054,.101),
                      (.123,-.037,.100),(.197,.030,.086),(.162,.050,.087),
                      (.116,.065,.088),(.074,.075,.085),(.032,.069,.072),(.015,.038,.064)]
-            wing=kit.part("Cambered wing cover",[(side*x,y,z) for x,y,z in outline],
-                          [tuple(range(10)) if side>0 else tuple(reversed(range(10)))],MAT)
-            for loop in wing.data.loops:
-                x,y,z=outline[loop.vertex_index]
-                wing.data.uv_layers.active.data[loop.index].uv=(.53+.40*x/.20,.55+.30*(y+.06)/.14)
+            skin=[(side*x,y,z) for x,y,z in outline]
+            skin.extend((side*x,y,z-.001-.006*max(0,1-x/.202)) for x,y,z in outline)
+            skin.extend([(side*.079,.009,.101),(side*.079,.009,.085)])
+            fs=[]
+            for j in range(10):
+                nxt=(j+1)%10
+                fs.extend([(j,nxt,20),(10+nxt,10+j,21),(nxt,j,j+10,nxt+10)])
+            if side<0:fs=[tuple(reversed(f)) for f in fs]
+            wing=kit.part("Cambered wing cover",skin,fs,MAT,smooth=True)
+            for lp in wing.data.loops:
+                x,y,z=skin[lp.vertex_index]
+                if 10<=lp.vertex_index<20 or lp.vertex_index==21:
+                    uv=(.93+.04*(abs(x)/.202),.54+.32*(y+.06)/.14)
+                else:
+                    uv=(.53+.40*abs(x)/.202,.55+.30*(y+.06)/.14)
+                wing.data.uv_layers.active.data[lp.index].uv=uv
             for k in range(9):
                 t=k/8
                 feather("Primary",(.083*side+.024*side*t,-.028-.011*t,.099+t*.0012),

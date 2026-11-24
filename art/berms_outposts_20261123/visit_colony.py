@@ -13,6 +13,7 @@ async def visit(run, command, walk_to, record, display, results):
     await command("heal")
     results["walk"]={}
     for name,x,z in [("ridge approach",-338.6,-177.8),("watch the flight",-340.85,-184.35),
+                     ("near the flight path",-341.25,-189.30),
                      ("approach the opening",-344.72,-191.33),("beneath the eave",-343.63,-194.28),
                      ("at the broken shell",-343.01,-192.66),("back to the window",-344.72,-191.33),
                      ("through the arch",-345.06,-196.17),("beyond the arch",-346.63,-198.92),
@@ -24,11 +25,16 @@ async def visit(run, command, walk_to, record, display, results):
             clip=record("ridge-bird-in-flight.mp4",11)
             await asyncio.sleep(11.6)
             assert clip.wait(timeout=6)==0
+        if name=="near the flight path":
+            await inspect(run,command,"near-flight",(-341.75,9.0,-192.4))
+            clip=record("flight-near-the-arch.mp4",12)
+            await asyncio.sleep(12.6)
+            assert clip.wait(timeout=6)==0
         if name=="approach the opening":
             await inspect(run,command,"nesting-eave",(-344.18,5.25,-195.53))
             await photograph(run,command,display,"nesting-eave",3)
         if name=="beneath the eave":
-            await inspect(run,command,"nest-entrance",(-343.55,5.035,-195.55))
+            await inspect(run,command,"nest-entrance",(-343.48,5.045,-195.48))
             await photograph(run,command,display,"nest-entrance",8)
             clip=record("nest-entrance.mp4",6)
             await asyncio.sleep(6.6)

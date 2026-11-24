@@ -13,7 +13,7 @@ import author as kit
 from author import TAU, part, path
 
 clay="WFD_Sand"
-earth="WH_BedSoil"
+earth="TR_Timber"
 straw="TR_TimberFresh"
 for name,colour in [(clay,(.55,.42,.28)),(earth,(.21,.15,.10)),(straw,(.61,.48,.28))]:
     kit.mats[name]=bpy.data.materials.new(name)
@@ -85,9 +85,9 @@ def chamber(origin,scale,bearing,tilt,seed,broken=False,short_mouth=False):
             seat=point(d+rng.uniform(-.006,.006),w,h,zc,a)
             normal=(cross*math.cos(a)+up*math.sin(a)).normalized()
             tangent=(-cross*math.sin(a)+up*math.cos(a)).normalized()
-            halfw=scale*rng.uniform(.016,.025)
-            halfd=scale*rng.uniform(.015,.024)
-            height=scale*rng.uniform(.0025,.007)
+            halfw=scale*rng.uniform(.013,.025)
+            halfd=scale*rng.uniform(.014,.023)
+            height=scale*rng.uniform(.0016,.0043)
             start=len(pellets)
             for m in range(8):
                 b=TAU*m/8
@@ -125,6 +125,13 @@ def colony():
         (-1.19,-.11,3.5841,.09,-.92,.91,-.12)]):
         origin=(x+1.8+dx*.064,y+.10-.014,z-2.60+dz*.064)
         chamber(origin,size,yaw,dx*.31,67+index,short_mouth=index==1)
+
+    # A fork of dry wood caught in the lowest chamber offers two bearing points for the feet.
+    path("Embedded fork",[(-.626,-.168,.227),(-.641,-.261,.241),(-.656,-.348,.252),
+         (-.682,-.428,.258),(-.705,-.491,.246)],.009,earth)
+    path("Perching fork",[(-.649,-.316,.246),(-.660,-.361,.253),(-.674,-.423,.264),
+         (-.665,-.455,.259),(-.656,-.481,.256)],.0061,earth)
+    path("Worn fork tip",[(-.690,-.454,.254),(-.720,-.466,.259),(-.737,-.480,.264)],.0038,straw)
 
 
 def fallen():
