@@ -22,6 +22,7 @@ namespace AthenHill
   public QuestJournal Journal {get;private set;}
   /// The world map's state (19 Nov 2026); added here like the journal when the scene has none.
   public WorldMap Map {get;private set;}
+  public LatticeModel Device {get;private set;}
   /// Food and water (23 Nov 2026); added here like the journal when the scene has none.
   public PlayerSurvival Survival {get;private set;}
   void Awake(){Settings=GetComponent<GameSettings>();if(!Settings)Settings=gameObject.AddComponent<GameSettings>();Journal=GetComponent<QuestJournal>();if(!Journal)Journal=gameObject.AddComponent<QuestJournal>();Map=GetComponent<WorldMap>();if(!Map)Map=gameObject.AddComponent<WorldMap>();Survival=GetComponent<PlayerSurvival>();if(!Survival)Survival=gameObject.AddComponent<PlayerSurvival>();reducedMotion=Settings.ReadReducedMotion(reducedMotion);RadioLine.timing=radioTiming??new RadioQueue.Timing();}
@@ -130,10 +131,11 @@ namespace AthenHill
     }
    }
    else Debug.LogError("CharacterCatalog is missing from Resources; progression is unavailable.");
+   Device=new LatticeModel(Character,Shop,Resources.Load<LatticeCatalog>("LatticeCatalog"));
    Log.Add("Linn: Meet me on the hill.");SetState(CityState.MainMenu);
   }
   void OnCharacterChanged()=>Changed?.Invoke();
-  void OnDestroy(){if(Settings)Settings.Changed-=SettingsChanged;if(Character!=null)Character.Changed-=OnCharacterChanged;Time.timeScale=1;AudioListener.pause=false;AudioListener.volume=1;}
+  void OnDestroy(){if(Settings)Settings.Changed-=SettingsChanged;if(Character!=null)Character.Changed-=OnCharacterChanged;Device?.Dispose();Time.timeScale=1;AudioListener.pause=false;AudioListener.volume=1;}
   // Do not change session state from OnApplicationFocus. Linux launchers and
   // window managers can report a transient focus loss while the player window is
   // still opening, which otherwise starts the game paused with movement disabled.

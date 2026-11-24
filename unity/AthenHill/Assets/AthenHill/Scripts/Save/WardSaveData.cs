@@ -27,6 +27,8 @@ namespace AthenHill
   public CityVisitState city;
   public CharacterState character;
   public HotbarEntry[] hotbar;
+  // Additive v4 device state. Older saves lack this field and bypass the first boot.
+  public LatticeState lattice;
   public ItemStack[] stash;
   public JournalState journal;
   /// World map (19 Nov 2026, additive, still version 4): discovered places and the last knock-down. Missing in saves

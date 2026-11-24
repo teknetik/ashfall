@@ -66,9 +66,19 @@ namespace AthenHill
    foreach(var a in Data.attributes??Array.Empty<CharacterAttribute>())if(a!=null&&!string.IsNullOrEmpty(a.id))attributes[a.id]=Math.Max(0,a.initial);
    foreach(var s in Data.skills??Array.Empty<CharacterSkill>())if(s!=null&&!string.IsNullOrEmpty(s.id))skills[s.id]=Math.Max(0,s.initial);
    foreach(var e in Data.initialEquipment??Array.Empty<SlotEntry>())if(e!=null&&Accepts(e.itemId,e.slot)&&pack.Spec(e.itemId)!=null)equipped[e.slot]=e.itemId;
+   FillMissingCoreSlots();
    foreach(var m in Data.initialModifications??Array.Empty<CharacterModificationEntry>())
     if(m!=null&&AcceptsModification(Equipped(m.slot),m.slot,m.socketIndex,m.itemId))modifications[ModificationKey(m.slot,m.socketIndex)]=m.itemId;
   }
+  IEnumerable<CharacterSlot> CoreSlots=>(Data.slots??Array.Empty<CharacterSlot>()).Where(s=>s!=null&&!string.IsNullOrEmpty(s.coreEquipment));
+  bool IsCoreSlot(string slot)=>CoreSlots.Any(s=>s.id==slot);
+  void FillMissingCoreSlots()
+  {
+   foreach(var core in CoreSlots)
+    if(!equipped.ContainsKey(core.id)&&Accepts(core.coreEquipment,core.id)&&pack.Spec(core.coreEquipment)!=null)
+     equipped.Add(core.id,core.coreEquipment);
+  }
+
   public CharacterEquipment Equipment(string itemId)=>Data.Equipment(itemId);
   public CharacterModification Modification(string itemId)=>Data.Modification(itemId);
   public int PackSlotsUsed=>pack.Carried.Count();
@@ -96,6 +106,7 @@ namespace AthenHill
   }
   public bool CanInstallModification(string equipmentSlot,int socketIndex,string itemId,out string reason)
   {
+   if(IsCoreSlot(equipmentSlot)&&Locked(equipmentSlot,out reason))return false;
    if(!AcceptsModification(Equipped(equipmentSlot),equipmentSlot,socketIndex,itemId)){reason="This component is incompatible with that socket.";return false;}
    if(InstalledModification(equipmentSlot,socketIndex)==itemId){reason="That component is already installed.";return false;}
    if(pack.Quantity(itemId)<1){reason="This component is not in your inventory.";return false;}
@@ -115,6 +126,7 @@ namespace AthenHill
   }
   public bool TryRemoveModification(string equipmentSlot,int socketIndex,out string reason)
   {
+   if(IsCoreSlot(equipmentSlot)&&Locked(equipmentSlot,out reason))return false;
    var id=InstalledModification(equipmentSlot,socketIndex);
    if(id==null){reason="That component socket is empty.";return false;}
    var next=new Dictionary<string,string>(modifications);next.Remove(ModificationKey(equipmentSlot,socketIndex));
@@ -173,6 +185,7 @@ namespace AthenHill
   }
   public bool CanEquip(string itemId,string slot,out string reason)
   {
+   if(Locked(slot,out reason))return false;
    if(!Accepts(itemId,slot)){reason="This item is incompatible with that slot.";return false;}
    if(Equipped(slot)==itemId){reason="That item is already equipped.";return false;}
    if(pack.Quantity(itemId)<1){reason="This item is not in your inventory.";return false;}
@@ -192,7 +205,6 @@ namespace AthenHill
   bool Locked(string slot,out string reason){reason=slot!=null?SlotLocked?.Invoke(slot):null;return reason!=null;}
   public bool TryEquip(string itemId,string slot,out string reason)
   {
-   if(Locked(slot,out reason))return false;
    if(!CanEquip(itemId,slot,out reason))return false;
    var next=new Dictionary<string,string>(equipped);var delta=new List<KeyValuePair<string,int>>{new KeyValuePair<string,int>(itemId,-1)};
    if(next.TryGetValue(slot,out var old))delta.Add(new KeyValuePair<string,int>(old,1));next[slot]=itemId;
@@ -228,6 +240,7 @@ namespace AthenHill
   public bool TryUnequip(string slot,out string reason)
   {
    if(Locked(slot,out reason))return false;
+   if(IsCoreSlot(slot)){reason="The Lattice core must stay fitted. Equip a compatible replacement instead.";return false;}
    var id=Equipped(slot);if(id==null){reason="That slot is empty.";return false;}
    var next=new Dictionary<string,string>(equipped);next.Remove(slot);
    var changes=new List<KeyValuePair<string,int>>{new KeyValuePair<string,int>(id,1)};
@@ -240,6 +253,7 @@ namespace AthenHill
   {
    if(Locked(source,out reason)||Locked(destination,out reason))return false;
    var id=Equipped(source);var previous=Equipped(destination);
+   if(IsCoreSlot(source)&&previous==null){reason="The Lattice core must stay fitted.";return false;}
    if(source==destination||id==null||!Accepts(id,destination)||(previous!=null&&!Accepts(previous,source)))
    {reason="These equipment slots are incompatible.";return false;}
    var next=new Dictionary<string,string>(equipped);next.Remove(source);next.Remove(destination);
@@ -263,6 +277,7 @@ namespace AthenHill
   }
   public bool TryUpgradeImplant(string slot,out string reason)
   {
+   if(IsCoreSlot(slot)&&Locked(slot,out reason))return false;
    var current=Equipment(Equipped(slot));var nextItem=Equipment(current?.upgradeToItemId);
    if(slot==null||!slot.StartsWith("implant_",StringComparison.Ordinal)||current==null||nextItem==null||pack.Spec(nextItem.itemId)==null||!Accepts(nextItem.itemId,slot))
    {reason="No further implant upgrade is available.";return false;}
@@ -303,7 +318,7 @@ namespace AthenHill
    var lost=new List<ItemStack>();var next=new Dictionary<string,string>(equipped);var nextMods=new Dictionary<string,string>(modifications);
    foreach(var entry in equipped.OrderBy(x=>x.Key,StringComparer.Ordinal))
    {
-    bool kept=keep!=null&&keep(entry.Key,entry.Value);
+    bool kept=IsCoreSlot(entry.Key)||keep!=null&&keep(entry.Key,entry.Value);
     // implants keep their modules; upgrades fitted to kept issue kit are lost with the rest
     if(kept&&entry.Key.StartsWith("implant",StringComparison.Ordinal))continue;
     if(!kept){next.Remove(entry.Key);lost.Add(new ItemStack(entry.Value,1));}
@@ -409,6 +424,7 @@ namespace AthenHill
    if(includeEquipment)
    {
     var independent=Calculate(new Dictionary<string,string>(),false);
+    foreach(var core in CoreSlots)if(loadout.ContainsKey(core.id))mods.AddRange(core.coreModifiers??Array.Empty<CharacterModifier>());
     var active=new List<CharacterEquipment>();
     foreach(var equippedItem in loadout.OrderBy(x=>x.Key,StringComparer.Ordinal))
     {
@@ -465,6 +481,7 @@ namespace AthenHill
     foreach(var u in state.useProgress??Array.Empty<CountEntry>())if(u!=null){var spec=skillSpecs.FirstOrDefault(x=>x!=null&&x.id==u.id);if(spec!=null&&TrainedSkill(u.id)<spec.maximum)useProgress[u.id]=Mathf.Clamp(u.count,0,999);}
     equipped.Clear();modifications.Clear();
     foreach(var e in state.equipped??Array.Empty<SlotEntry>())if(e!=null){if(Accepts(e.itemId,e.slot)&&pack.Spec(e.itemId)!=null&&!equipped.ContainsKey(e.slot)){equipped[e.slot]=e.itemId;if(e.quality=="Rough")equippedQuality[e.slot]=CraftQuality.Rough;else if(e.quality=="Fine")equippedQuality[e.slot]=CraftQuality.Fine;}else if(!string.IsNullOrEmpty(e.itemId))skipped.Add(e.itemId);}
+    FillMissingCoreSlots();
     foreach(var entry in state.modifications??Array.Empty<CharacterModificationEntry>())if(entry!=null)
     {
      var key=ModificationKey(entry.slot,entry.socketIndex);

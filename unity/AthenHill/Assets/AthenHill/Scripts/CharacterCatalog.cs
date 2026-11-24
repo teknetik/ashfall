@@ -20,7 +20,13 @@ namespace AthenHill
   public float initial,perLevel,minimum,maximum=100000;
   public CharacterDependency[] dependencies=Array.Empty<CharacterDependency>();
  }
- [Serializable] public class CharacterSlot { public string id,label,section; }
+ [Serializable] public class CharacterSlot
+ {
+  public string id,label,section;
+  [Tooltip("Permanent core link. This starter item fills the slot if no compatible saved equipment is fitted.")]
+  public string coreEquipment;
+  public CharacterModifier[] coreModifiers=Array.Empty<CharacterModifier>();
+ }
  [Serializable] public class CharacterModificationSocket
  {
   public string id,label,type;
@@ -55,6 +61,7 @@ namespace AthenHill
   public string itemId;
   public string[] slots=Array.Empty<string>();
   public ImplantTier tier;
+  public bool opticCombatLink;
   public int upgradeLevel;
   public float weight;
   [Tooltip("Armour component sockets. Implants always expose exactly three augmentation sockets.")]
