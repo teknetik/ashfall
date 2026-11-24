@@ -79,6 +79,7 @@ namespace AthenHill.Tests
    Assert.That(inventory.Grant("armour_extra_plate",2,0,out reason),reason);
    Assert.That(inventory.Grant("armour_impact_liner",1,0,out reason),reason);
    Assert.That(inventory.Grant("armour_leg_motor",1,0,out reason),reason);
+   ArmourTraining.Train(character);
    Assert.That(character.TryEquip(carrier.id,"armour_chest",out reason),reason);
    Assert.That(character.ModificationSockets("armour_chest").Select(x=>x.id),Is.EqualTo(new[]{"outer_plate","inner_plate","lining"}));
    float armour=character.Stat("armour"),resistance=character.Stat("physicalResistance"),mass=character.CarryWeight;

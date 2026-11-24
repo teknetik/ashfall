@@ -31,6 +31,7 @@ namespace AthenHill.Tests
    Assert.That(bare,Is.EqualTo(Expected(character,reaper.lungeDamage)).Within(1e-3f));
    Assert.That(bare*2,Is.GreaterThanOrEqualTo(health),"two lunges put an unarmoured colonist down");
    Assert.That(bare,Is.LessThan(health),"one lunge does not");
+   ArmourTraining.Train(character);
    Assert.That(character.TryGrantEquipped("field_vest","armour_chest",out var reason),reason);
    float vest=PlayerCombat.ComputePhysicalDamage(character,reaper.lungeDamage);
    Assert.That(vest,Is.EqualTo(Expected(character,reaper.lungeDamage)).Within(1e-3f));
@@ -86,7 +87,12 @@ namespace AthenHill.Tests
     Assert.That(tutorial.firstContact.respawnSeconds,Is.Zero);
     Assert.That(tutorial.depot.respawnSeconds,Is.Zero);
     Assert.That(tutorial.firstContact.Spawned,Is.False);
-    // an older save with the primer complete gets the rule on load, and the first-contact spot comes back
+    // 24 Nov 2026: by default the primer's nests never come back once it is done
+    tutorial.Restore(BermsStep.Complete);
+    Assert.That(tutorial.firstContact.Spawned,Is.False,"the first-contact pair is not spawned again");
+    foreach(var e in new[]{tutorial.depot,tutorial.firstContact})Assert.That(e.respawnSeconds,Is.Zero,e.name+" never re-forms");
+    // with retirement switched off: the 23 Nov repeat rule, and the first-contact spot comes back
+    tutorial.retireAfterPrimer=false;
     tutorial.Restore(BermsStep.Complete);
     foreach(var e in new[]{tutorial.depot,tutorial.firstContact})
     {

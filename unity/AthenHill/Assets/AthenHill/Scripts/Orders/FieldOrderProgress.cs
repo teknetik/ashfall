@@ -311,10 +311,10 @@ namespace AthenHill
    if(stage==OrderStage.FreePlay)return Data.freePlayObjective;
    var o=Current;var recipe=RecipeFor(model,o);
    string item=CraftingText.ItemName(model,o.targetItemId);
-   if(stage==OrderStage.Identify)return Fill(o.identifyBrief??"",("item",item)).Trim();
-   if(stage==OrderStage.Report)return Fill(o.reportBrief??"",("item",item)).Trim();
-   if(stage==OrderStage.Pickup)return Fill(o.pickupBrief??"",("item",item)).Trim();
-   if(stage==OrderStage.Deliver)return Fill(o.brief??"",("item",item)).Trim();
+   if(stage==OrderStage.Identify)return NotesLine(Fill(o.identifyBrief??"",("item",item)));
+   if(stage==OrderStage.Report)return NotesLine(Fill(o.reportBrief??"",("item",item)));
+   if(stage==OrderStage.Pickup)return NotesLine(Fill(o.pickupBrief??"",("item",item)));
+   if(stage==OrderStage.Deliver)return NotesLine(Fill(o.brief??"",("item",item)));
    string template=stage switch
    {
     OrderStage.Gather=>Data.gatherFormat,
@@ -329,12 +329,22 @@ namespace AthenHill
    string inputs="";
    // a job open on the bench lists only what it still waits for (the rest is on the bench)
    var listed=recipe!=null&&model.OnBenchRecipe(recipe.id)&&model.AssemblyWaitingFor.Count>0?model.AssemblyWaitingFor.ToArray():recipe?.inputs;
-   if(listed!=null)inputs=string.Join(Data.inputSeparator,listed.Where(i=>i!=null).Select(i=>Fill(Data.inputFormat,("name",CraftingText.InputName(model,i)),("have",Math.Min(i.quantity,model.Available(i)).ToString()),("need",i.quantity.ToString()))));
+   if(listed!=null)inputs=string.Join(Data.inputSeparator,listed.Where(i=>i!=null).Select(i=>InputLine(Fill(Data.inputFormat,("name",CraftingText.InputName(model,i)),("have",Math.Min(i.quantity,model.Available(i)).ToString()),("need",i.quantity.ToString())),model.Available(i)>=i.quantity)));
    int count=o.goal==FieldOrderGoal.ProveItem?Math.Max(1,o.proofHits)-proofHits:o.goal==FieldOrderGoal.CraftFromGroup?(model.Data?.recipes??Array.Empty<CraftRecipe>()).Count(r=>r!=null&&r.group==o.targetGroup&&model.Knows(r.id)):0;
-   string brief=Fill(o.brief??"",("item",item));
+   string brief=NotesLine(Fill(o.brief??"",("item",item)));
    string stageLabel=stage==OrderStage.Fabricate&&model.OnBenchRecipe(recipe?.id)&&!string.IsNullOrEmpty(model.AssemblyStageLabel)?model.AssemblyStageLabel:"";
    return Fill(template,("brief",brief),("stage",stageLabel),("item",item),("weapon",model.Loadout.WeaponName),("recipe",recipe!=null?recipe.name:item),("inputs",inputs),("count",count.ToString())).Trim();
   }
+  /// Field Notes keeps to the point (Carl, 24 Nov 2026: "a list of things to collect and very limited info"): the first
+  /// sentence of a briefing. The journal keeps the whole briefing as the mission summary.
+  public static string NotesLine(string text)
+  {
+   text=(text??"").Trim();
+   int cut=text.IndexOf(". ",StringComparison.Ordinal);
+   return cut>0?text.Substring(0,cut+1):text;
+  }
+  /// One line of the collect list; an input already in hand is dimmed.
+  static string InputLine(string line,bool done)=>done?"<color=#8C877A>"+line+"</color>":line;
   public static string Fill(string template,params (string key,string value)[] values)
   {
    var sb=new StringBuilder(template??"");

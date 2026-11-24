@@ -20,6 +20,7 @@ namespace AthenHill.Tests
         {
             var pack = new ShopModel(City().items);
             var character = new CharacterModel(Characters(), pack);
+            ArmourTraining.Train(character);
             if (character.Equipped(BermsBallistics.ChestArmourSlot) != null)
                 Assert.That(character.TryUnequip(BermsBallistics.ChestArmourSlot, out var reason), Is.True, reason);
             return character;

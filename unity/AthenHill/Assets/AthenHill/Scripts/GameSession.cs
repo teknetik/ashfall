@@ -225,11 +225,14 @@ namespace AthenHill
    if(!stocked)message=spec==null?"That item is not available.":MerchantStock.IsMagazine(spec)?$"{spec.name} is on the magazine shelf.":buy?$"{Vendor} does not stock {spec.name}.":$"{Vendor} does not buy {spec.name}.";
    if(ok&&buy&&id=="water_flask")boughtFlask=true;
    if(ok&&buy)message+=PlaceProvisionOnHotbar(id);
-   if(ok&&!buy&&id=="scrap_coil")soldScrap=true;
+   // 24 Nov 2026 (Carl: sold a Scrap Alloy and the step did not tick): any salvage sold at a counter completes
+   // "Sell your scrap at Basic General", not only the starting scrap coil.
+   if(ok&&!buy&&CountsAsScrap(spec))soldScrap=true;
    Notify(message,Vendor);SoundRequested?.Invoke(ok?CitySoundCue.Trade:CitySoundCue.Unavailable);
    if(ok)Traded?.Invoke();
    return ok;
   }
+  static bool CountsAsScrap(ItemSpec spec)=>spec!=null&&(spec.id=="scrap_coil"||spec.sellOnly||spec.HasTag("salvage"));
   /// A counter's Sell salvage list (Basic General, Salvage): one atomic sale of several units of salvage the trader buys
   /// but does not stock.
   public bool SellSalvage(string id,int count)
@@ -238,6 +241,7 @@ namespace AthenHill
    if(Locks.IsLocked(id)){Notify($"{Shop.Spec(id)?.name??id} is locked. Unlock it in your pack (right-click or L) to sell it.",Vendor);SoundRequested?.Invoke(CitySoundCue.Unavailable);return false;}
    string message=$"{Vendor} does not buy that.";
    bool ok=ActiveShop.salvage&&ShopModel.BuysAsSalvage(Shop.Spec(id))&&Shop.Sell(id,count,out message);
+   if(ok&&CountsAsScrap(Shop.Spec(id)))soldScrap=true;
    Notify(message,Vendor);SoundRequested?.Invoke(ok?CitySoundCue.Trade:CitySoundCue.Unavailable);
    if(ok)Traded?.Invoke();
    return ok;

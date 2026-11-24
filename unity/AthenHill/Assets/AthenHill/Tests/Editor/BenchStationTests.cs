@@ -52,6 +52,7 @@ namespace AthenHill.Tests
    var rig=new Rig();
    rig.model.BeginAssembly("recipe_field_vest","station_armour_bench",out _);
    rig.model.CompleteAssembly(new AssemblyResult{recipeId="recipe_field_vest",quality=CraftQuality.Fine},out _);
+   ArmourTraining.Train(rig.character);
    float bare=rig.character.Stat("armour");
    Assert.That(rig.character.TryEquip("field_vest","armour_chest",out var reason),reason);
    Assert.That(rig.character.EquippedQuality("armour_chest"),Is.EqualTo(CraftQuality.Fine));

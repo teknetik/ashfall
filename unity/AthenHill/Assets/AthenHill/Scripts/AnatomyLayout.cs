@@ -79,17 +79,22 @@ namespace AthenHill
 
   /// Lays the map out in a space availableWidth × height (the anatomy row: map plus inspector). Returns the map width,
   /// the image rectangle and, per slot, its box, leader start (the box edge facing the figure) and node (the anchor).
-  public static Result Arrange(IList<(string id,Anchor anchor)> slots,float availableWidth,float height)
+  public static Result Arrange(IList<(string id,Anchor anchor)> slots,float availableWidth,float height)=>Arrange(slots,availableWidth,height,ImageAspect,FigureLeft,FigureRight);
+  /// The ARMOUR page's figure is the live 3D colonist (CharacterPreview, 24 Nov 2026): its texture's aspect and the part
+  /// of its width the colonist stands in.
+  public const float PreviewFigureLeft=.2f,PreviewFigureRight=.8f;
+  public static Result Arrange(IList<(string id,Anchor anchor)> slots,float availableWidth,float height,float imageAspect,float figureLeft,float figureRight)
   {
    if(float.IsNaN(height)||height<=0)height=FallbackHeight;
    if(float.IsNaN(availableWidth)||availableWidth<=0)availableWidth=FallbackWidth;
-   float figure=FigureRight-FigureLeft,full=height*ImageAspect;
+   if(float.IsNaN(imageAspect)||imageAspect<=0)imageAspect=ImageAspect;
+   float figure=figureRight-figureLeft,full=height*imageAspect;
    float Fit(float box)=>Mathf.Min(full,Mathf.Max(40,(Mathf.Max(2*(box+LeaderGap)+40,availableWidth-InspectorMinimum-MapMargin)-2*(box+LeaderGap))/figure));
    float imageWidth=Fit(BoxWidth),boxWidth=BoxWidth;bool compact=false;
    // Short of room, the compact boxes give the figure back at least a tenth of its size.
    if(imageWidth<full-.5f){float c=Fit(CompactBoxWidth);if(c>imageWidth*1.1f){imageWidth=c;boxWidth=CompactBoxWidth;compact=true;}}
-   float side=boxWidth+LeaderGap,mapWidth=2*side+imageWidth*figure,imageHeight=imageWidth/ImageAspect;
-   var r=new Result{mapWidth=mapWidth,mapHeight=height,boxWidth=boxWidth,compact=compact,image=new Rect(side-FigureLeft*imageWidth,(height-imageHeight)/2,imageWidth,imageHeight)};
+   float side=boxWidth+LeaderGap,mapWidth=2*side+imageWidth*figure,imageHeight=imageWidth/imageAspect;
+   var r=new Result{mapWidth=mapWidth,mapHeight=height,boxWidth=boxWidth,compact=compact,image=new Rect(side-figureLeft*imageWidth,(height-imageHeight)/2,imageWidth,imageHeight)};
    foreach(var s in slots)
    {
     var node=new Vector2(r.image.x+s.anchor.uv.x*r.image.width,r.image.y+s.anchor.uv.y*r.image.height);

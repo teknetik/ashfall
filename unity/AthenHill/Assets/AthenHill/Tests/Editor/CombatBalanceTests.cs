@@ -165,6 +165,7 @@ namespace AthenHill.Tests
    // level 3, rifle, plate carrier
    Assert.That(character.GrantExperience(200,out var reason),reason);Assert.That(character.Level,Is.EqualTo(3));
    if(character.Equipped("armour_chest")!=null)Assert.That(character.TryUnequip("armour_chest",out reason),reason);
+   ArmourTraining.Train(character);
    Assert.That(character.TryGrantEquipped("warden_plate_carrier","armour_chest",out reason),reason);
    Assert.That(character.Equipped("armour_chest"),Is.EqualTo("warden_plate_carrier"));
    var strong=Player("weapon_field_rifle");

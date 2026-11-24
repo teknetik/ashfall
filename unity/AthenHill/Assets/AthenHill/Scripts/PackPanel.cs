@@ -84,6 +84,7 @@ namespace AthenHill
    previewView.RegisterCallback<PointerCaptureOutEvent>(_=>dragPointer=-1);
    previewView.RegisterCallback<ClickEvent>(e=>{if(e.clickCount==2&&preview)preview.Yaw=0;});
    characterPanel=new CharacterLoadoutPanel(root,session,crafting,()=>selectedItem,Refresh);
+   characterPanel.Preview=()=>this.preview;
    characterPanel.DroppedOnHotbar=(item,slot)=>session.AssignHotbar(slot,item);
    characterPanel.MovedOnHotbar=(from,to)=>{if(to==0)ClearHotbar(from);else MoveHotbar(from,to);};
    BuildCapacity();
@@ -275,7 +276,8 @@ namespace AthenHill
     if(preview.Active&&preview.Texture)previewView.style.backgroundImage=new StyleBackground(Background.FromRenderTexture(preview.Texture));
     else previewView.style.backgroundImage=StyleKeyword.None;
    }
-   previewCol.style.display=wants?DisplayStyle.Flex:DisplayStyle.None;
+   // the ARMOUR page draws the colonist itself, as its body map (24 Nov 2026)
+   previewCol.style.display=wants&&characterPanel.CurrentSection!="ARMOUR"?DisplayStyle.Flex:DisplayStyle.None;
    previewFallback.style.display=preview&&preview.Active?DisplayStyle.None:DisplayStyle.Flex;
    previewHint.style.display=DisplayStyle.Flex;
    previewHint.text=preview&&preview.Active?"Drag to rotate":weapon?(item==null?"Equip a weapon to inspect":"Preview model unavailable"):"Character preview unavailable";
