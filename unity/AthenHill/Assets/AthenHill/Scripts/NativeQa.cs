@@ -14,6 +14,8 @@ namespace AthenHill
  {
   string folder;GameSession session;AthenDebugBridge bridge;UIDocument document;CityAtmosphere atmosphere;
   ProfilerRecorder draws,tris,batches,setPass,mainThread,renderThread;
+  ProfilerRecorder allocated;
+  UnityEngine.Profiling.Recorder uiLayout;
   readonly List<object> samples=new List<object>();bool profiling;float nextSnapshot;
 #if UNITY_EDITOR || DEBUG
   float nextDevState;
@@ -85,8 +87,20 @@ namespace AthenHill
       }
       case "heal":{var pc=session.player.GetComponent<PlayerCombat>();if(Debug.isDebugBuild&&pc&&pc.Health&&pc.Health.Alive)pc.Health.SetCurrent(pc.Health.max);break;}
       case "capture":ScreenCapture.CaptureScreenshot(Path.Combine(folder,Path.GetFileName((string)j["name"])+".png"));break;
-      case "profileStart":samples.Clear();profiling=true;break;
-      case "profileStop":profiling=false;Write("profile.json",samples);break;
+      case "profileStart":
+       samples.Clear();
+       allocated.Dispose();
+       allocated=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC Allocated In Frame");
+       uiLayout=UnityEngine.Profiling.Recorder.Get("LayoutUpdater.ComputeLayout");
+       if(uiLayout.isValid)uiLayout.enabled=true;
+       profiling=true;
+       break;
+      case "profileStop":
+       profiling=false;
+       allocated.Stop();
+       if(uiLayout!=null&&uiLayout.isValid)uiLayout.enabled=false;
+       Write("profile.json",samples);
+       break;
       case "uiSnapshot":UiSnapshot();break;
       case "settingsSnapshot":Write("settings.json",new{sound=session.Settings.Sound,video=session.Settings.Video,draft=session.Settings.Draft,previewing=session.Settings.Previewing,remaining=session.Settings.SecondsRemaining,renderScale=session.Settings.Pipeline.renderScale,msaa=session.Settings.Pipeline.msaaSampleCount,shadowDistance=session.Settings.Pipeline.shadowDistance,shadowResolution=session.Settings.Pipeline.mainLightShadowmapResolution,shadowCascades=session.Settings.Pipeline.shadowCascadeCount,cascade4Split=new[]{session.Settings.Pipeline.cascade4Split.x,session.Settings.Pipeline.cascade4Split.y,session.Settings.Pipeline.cascade4Split.z},textureLimit=QualitySettings.globalTextureMipmapLimit,vSync=QualitySettings.vSyncCount,frameLimit=Application.targetFrameRate,postProcessing=FindAnyObjectByType<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing,track=FindAnyObjectByType<CityAudio>().CurrentTrack,transitions=FindAnyObjectByType<CityAudio>().MusicTransitions,timeScale=Time.timeScale});break;
       case "actorSnapshot":Write("actors.json",ActorDiagnostics.Snapshot());break;
@@ -168,7 +182,7 @@ namespace AthenHill
    FrameTimingManager.CaptureFrameTimings();
    if(!profiling)return;
    uint count=FrameTimingManager.GetLatestTimings(1,timings);
-   samples.Add(new{dt=Time.unscaledDeltaTime,draws=draws.Valid?draws.LastValue:-1,tris=tris.Valid?tris.LastValue:-1,batches=batches.Valid?batches.LastValue:-1,setPass=setPass.Valid?setPass.LastValue:-1,mainMs=mainThread.Valid?mainThread.LastValue/1e6:-1,renderMs=renderThread.Valid?renderThread.LastValue/1e6:-1,cpuMs=count>0?timings[0].cpuFrameTime:-1,gpuMs=count>0?timings[0].gpuFrameTime:-1,state=session.State.ToString(),speed=session.player.Speed});
+   samples.Add(new{dt=Time.unscaledDeltaTime,allocatedBytes=allocated.Valid?allocated.LastValue:-1,layoutPasses=uiLayout!=null&&uiLayout.isValid?uiLayout.sampleBlockCount:-1,draws=draws.Valid?draws.LastValue:-1,tris=tris.Valid?tris.LastValue:-1,batches=batches.Valid?batches.LastValue:-1,setPass=setPass.Valid?setPass.LastValue:-1,mainMs=mainThread.Valid?mainThread.LastValue/1e6:-1,renderMs=renderThread.Valid?renderThread.LastValue/1e6:-1,cpuMs=count>0?timings[0].cpuFrameTime:-1,gpuMs=count>0?timings[0].gpuFrameTime:-1,state=session.State.ToString(),speed=session.player.Speed});
   }
   void Snapshot()
   {
@@ -206,7 +220,8 @@ namespace AthenHill
 #if UNITY_EDITOR || DEBUG
    visualReview.Restore();
 #endif
-   draws.Dispose();tris.Dispose();batches.Dispose();setPass.Dispose();mainThread.Dispose();renderThread.Dispose();}
+   if(uiLayout!=null&&uiLayout.isValid)uiLayout.enabled=false;
+   allocated.Dispose();draws.Dispose();tris.Dispose();batches.Dispose();setPass.Dispose();mainThread.Dispose();renderThread.Dispose();}
 #if UNITY_EDITOR || DEBUG
     public static class NativeTimeDiagnostics
     {
