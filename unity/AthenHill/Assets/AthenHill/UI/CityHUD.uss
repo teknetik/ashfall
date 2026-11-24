@@ -656,9 +656,13 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .fab-title { font-size: 24px; color: #eee9dc; margin-bottom: 4px; white-space: normal; }
 .fab-description { font-size: 17px; white-space: normal; margin-bottom: 10px; }
 .fab-inputs { margin-bottom: 8px; }
-.fab-input { flex-direction: row; justify-content: space-between; border-bottom-width: 1px; border-bottom-color: #3f4a45; padding: 4px 2px; }
+.fab-input { flex-direction: row; flex-wrap: wrap; justify-content: space-between; border-bottom-width: 1px; border-bottom-color: #3f4a45; padding: 4px 2px; }
 .fab-input-name { font-size: 18px; flex-shrink: 1; white-space: normal; }
-.fab-input-count { font-size: 18px; margin-left: 12px; flex-shrink: 0; }
+.fab-input-count { font-size: 17px; white-space: normal; }
+.fab-input-copy { min-width: 0; flex-shrink: 1; }
+.fab-input-locks { flex-direction: row; flex-wrap: wrap; }
+.fab-input-locks Button, .recipe-pin { min-height: 35px; align-self: flex-start; }
+.recipe-pin-progress { white-space: normal; font-size: 16px; color: #d4dfd1; }
 .have-ok { color: #8fcf8a; }
 .have-short { color: #db7d6b; }
 .fab-actions { flex-direction: row; flex-wrap: wrap; }
@@ -769,6 +773,10 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .journal-step.current .journal-step-text { color: #eee9dc; }
 .journal-track { margin-top: 16px; align-self: flex-start; min-width: 280px; }
 .journal-empty { font-size: 18px; color: #bcbcad; }
+.freight-sketch { height: 126px; max-width: 500px; flex-shrink: 0; margin-bottom: 10px; background-color: #292a24; border-left-width: 2px; border-left-color: #998360; }
+.freight-sketch-label { position: absolute; color: #e4d2a9; font-size: 16px; }
+#journal-freight-stamp { align-self: flex-start; margin-bottom: 6px; }
+#journal-freight-answer { white-space: normal; margin-bottom: 10px; }
 .journal-notes { padding: 4px 6px; }
 .small-window .journal-mission-area, .small-window .journal-meta, .small-window .journal-heading { font-size: 18px; }
 
@@ -937,3 +945,7 @@ Button:disabled { color: #8c958b; -unity-background-image-tint-color: #7b8880; o
 .nametag--quest .nametag-marker { background-color: #e8b54a; }
 .nametag--quest .nametag-copy { border-left-width: 3px; border-left-color: #e8b54a; }
 .checkpoint-guidance.guidance--edge { background-color: rgba(12, 20, 19, 0.85); border-width: 1px; border-color: #e8b54a; }
+
+.recipe-pin-row { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 3px 0; }
+.recipe-pin-row .recipe-pin-progress { flex-grow: 1; flex-shrink: 1; }
+.recipe-pin-row Button { min-height: 35px; }

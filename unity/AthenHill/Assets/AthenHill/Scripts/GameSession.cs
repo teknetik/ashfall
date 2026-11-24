@@ -58,6 +58,7 @@ namespace AthenHill
   public readonly HashSet<string> Spoken=new HashSet<string>();
   /// Story flags set by dialogue choices (DialogueChoice.setFlag); saved with the game.
   public readonly HashSet<string> Flags=new HashSet<string>();
+  string lastDiscovery;
   public bool visitedHill,boughtFlask,soldScrap,linked;
   [Header("Messages")]
   [Tooltip("Warden radio lines: on screen for Base + Seconds Per Word × words (clamped), one at a time, and only counting down during play.")]
@@ -99,7 +100,11 @@ namespace AthenHill
   bool IQuestState.HasItem(string itemId)=>Shop!=null&&!string.IsNullOrEmpty(itemId)&&Shop.Quantity(itemId)>0;
   bool IQuestState.KnowsRecipe(string recipeId)=>GetComponent<CraftingSession>()?.Model?.Knows(recipeId)==true;
   public bool HasFlag(string id)=>!string.IsNullOrEmpty(id)&&Flags.Contains(id);
-  public void SetFlag(string id){if(!string.IsNullOrEmpty(id)&&Flags.Add(id)){FlagSet?.Invoke(id);Changed?.Invoke();}}
+  public void SetFlag(string id){if(!string.IsNullOrEmpty(id)&&Flags.Add(id))
+   {
+    if(FreightFieldNotes.IsDiscovery(id))lastDiscovery=id;
+    FlagSet?.Invoke(id);Changed?.Invoke();
+   }}
   /// A story flag was recorded (autosave hook).
   public event Action<string> FlagSet;
   /// Display name of the colonist at the open counter (Mira when none, as Basic General was the only counter).
@@ -588,7 +593,7 @@ namespace AthenHill
    return ok;
   }
   public void StartGame(){if(State!=CityState.MainMenu)return;HasStarted=true;SetState(CityState.Play);}
-  public CityVisitState CaptureCityVisit()=>new CityVisitState{visitedHill=visitedHill,boughtFlask=boughtFlask,soldScrap=soldScrap,linked=linked,spoken=Spoken.OrderBy(x=>x).ToArray(),selectedDestination=selectedDestination,flags=Flags.OrderBy(x=>x,StringComparer.Ordinal).ToArray()};
+  public CityVisitState CaptureCityVisit()=>new CityVisitState{visitedHill=visitedHill,boughtFlask=boughtFlask,soldScrap=soldScrap,linked=linked,spoken=Spoken.OrderBy(x=>x).ToArray(),selectedDestination=selectedDestination,lastDiscovery=lastDiscovery,flags=Flags.OrderBy(x=>x,StringComparer.Ordinal).ToArray()};
   /// Save restore of the city-visit checklist (conversations, flask, scrap sale, lattice link).
   public void RestoreCityVisit(CityVisitState city)
   {
@@ -596,6 +601,7 @@ namespace AthenHill
    visitedHill=city.visitedHill;boughtFlask=city.boughtFlask;soldScrap=city.soldScrap;linked=city.linked;
    Spoken.Clear();if(city.spoken!=null)foreach(var id in city.spoken)if(!string.IsNullOrEmpty(id)&&npcs!=null&&npcs.Any(n=>n&&n.definition&&n.definition.id==id))Spoken.Add(id);
    selectedDestination=city.selectedDestination??"";
+   lastDiscovery=city.lastDiscovery;
    Flags.Clear();if(city.flags!=null)foreach(var f in city.flags)if(!string.IsNullOrEmpty(f))Flags.Add(f);
    Changed?.Invoke();
   }

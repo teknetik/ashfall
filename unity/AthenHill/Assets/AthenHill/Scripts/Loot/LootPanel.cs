@@ -23,8 +23,8 @@ namespace AthenHill
   static void ReadEnvironment(){QuickLoot=Environment.GetEnvironmentVariable("ATHEN_QUICK_LOOT")=="1";}
   public const string FooterHint="Click · Take stack     Ctrl-click · Take one     R · Take all     I · Inventory     Esc · Close";
   readonly VisualElement panel,cacheGrid;
-  readonly Label cacheHeading,carry,selection,result;
-  readonly Button takeOne,takeStack,takeAll,inventory;
+  readonly Label cacheHeading,carry,selection,result,pinnedProgress;
+  readonly Button takeOne,takeStack,takeAll,inventory,lockPart;
   readonly GameSession session;
   readonly CraftingSession crafting;
   readonly Func<string,string> describe;
@@ -48,6 +48,9 @@ namespace AthenHill
    Details=ItemDetailsView.Build("loot-details",iconClasses);Details.Root.AddToClassList("loot-tooltip");Details.Root.pickingMode=PickingMode.Ignore;
    Details.Root.style.position=Position.Absolute;Details.Root.style.display=DisplayStyle.None;panel.Add(Details.Root);
    selection=new Label{name="loot-selection"};selection.AddToClassList("stash-selection");panel.Add(selection);
+   var pinnedRow=new VisualElement{name="loot-pinned-part"};pinnedRow.AddToClassList("recipe-pin-row");panel.Add(pinnedRow);
+   pinnedProgress=new Label{name="loot-pinned-progress"};pinnedProgress.AddToClassList("recipe-pin-progress");pinnedRow.Add(pinnedProgress);
+   lockPart=new Button(()=>ToggleLock(selectedId)){name="loot-lock-part"};pinnedRow.Add(lockPart);
    result=new Label{name="loot-result"};result.AddToClassList("stash-selection");result.AddToClassList("loot-result");panel.Add(result);
    var actions=new VisualElement{name="loot-actions"};actions.AddToClassList("stash-actions");panel.Add(actions);
    Button Action(string name,string text,Action a){var b=new Button(a){name=name,text=text};b.AddToClassList("stash-action");actions.Add(b);return b;}
@@ -172,6 +175,10 @@ namespace AthenHill
    var spec=shop.Spec(selectedId);
    int here=selectedId==null?0:selectedInPack?shop.Quantity(selectedId):cache.Contents.Quantity(selectedId);
    selection.text=spec==null?"Select an item in the cache.":$"{spec.name} · {here} {(selectedInPack?"in your pack":"in the cache")} · {spec.weightKg:0.##} kg each"+(session.Locks.IsLocked(selectedId)?" · locked":"");
+   string progress=RecipePinView.Progress(crafting?crafting.Model:null,spec);
+   pinnedProgress.text=progress;
+   pinnedProgress.parent.style.display=progress.Length>0?DisplayStyle.Flex:DisplayStyle.None;
+   RecipePinView.UpdateLock(lockPart,session,selectedId,progress.Length>0);
    bool fromCache=spec!=null&&!selectedInPack;
    takeOne.SetEnabled(fromCache);takeStack.SetEnabled(fromCache);takeAll.SetEnabled(inside.Count>0);
    takeStack.text=fromCache?$"Take stack · {here}":"Take stack";
@@ -185,7 +192,10 @@ namespace AthenHill
    var spec=session.Shop.Spec(id);
    if(spec==null||!cache){Details.ShowText("ITEM DETAILS","","","",null,true);Details.Root.style.display=DisplayStyle.None;return;}
    int carried=session.Shop.Quantity(id),inside=cache.Contents?.Quantity(id)??0;
-   Details.ShowItem(spec,id,inside,$"in the cache · {carried} carried",carried,describe,crafting?crafting.Model:null,session.Locks.IsLocked(id));
+   var model=crafting?crafting.Model:null;
+   string progress=RecipePinView.Progress(model,spec);
+   Details.ShowItem(spec,id,inside,$"in the cache · {carried} carried",carried,describe,model,
+    session.Locks.IsLocked(id),progress);
    var tile=hoverId!=null?anchor:Tile(selectedId,false);
    bool show=tile!=null&&(hoverId!=null||tile.focusController?.focusedElement==tile);
    Details.Root.style.display=show?DisplayStyle.Flex:DisplayStyle.None;

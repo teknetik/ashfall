@@ -188,6 +188,14 @@ namespace AthenHill
     default:return false;
    }
   }
+  // A lead may reveal a collection order while a different bench job is in progress.
+  // Recording the same completion ID makes NextOpen skip it on both advance and restore.
+  public bool CompleteParallelHunt(FieldOrder order,CraftingModel model,Func<string,bool> collected)
+  {
+   if(!Started||order==null||order==Current||order.goal!=FieldOrderGoal.CollectItem||
+    !Data.orders.Contains(order)||Completed(order.id)||!IsComplete(order,model,collected))return false;
+   return completed.Add(order.id);
+  }
   /// Completes the current order when its goal is met, continuing while the next is already met. Never goes back.
   public List<FieldOrder> Advance(CraftingModel model,Func<string,bool> collected)
   {

@@ -22,11 +22,13 @@ namespace AthenHill
             ("Field Notes", new Rect(1448, 16, 456, 132)),
             ("Brann's captions", new Rect(580, 68, 760, 84)),
             ("the way out", new Rect(28, 1010, 760, 44)),
+            ("recipe pin", new Rect(798, 1010, 148, 44)),
             ("the pack-it-in control", new Rect(1588, 1010, 308, 44)),
         };
         /// The name of the panel a reference-panel point is under, or null.
         public static string CoveredBy(Vector2 panelPoint) { foreach (var c in Covered) if (c.rect.Contains(panelPoint)) return c.name; return null; }
         readonly VisualElement root, panel, legend, abandon, abandonFill, bit, target, guide, gauge, gaugeBand, gaugeFill; readonly Label stage, action, cue, leave, abandonLabel, bitState, bitDo, targetLabel;
+        readonly Button pin;
         float legendLeft; bool shown;
         /// The pointer is holding the on-screen abandon control.
         public bool AbandonPressed { get; private set; }
@@ -38,7 +40,7 @@ namespace AthenHill
         public string CueTone { get; private set; } = "";
         public bool GaugeShown => gauge.style.display == DisplayStyle.Flex;
 
-        public AssemblyHud(VisualElement root, StyleSheet style)
+        public AssemblyHud(VisualElement root, StyleSheet style, System.Action togglePin = null)
         {
             this.root = root;
             if (style && !root.styleSheets.Contains(style)) root.styleSheets.Add(style);
@@ -70,6 +72,8 @@ namespace AthenHill
                 legend.Add(row);
             }
             leave = new Label("A / E · Side-step  |  V · Turn vise  |  G · Reset view  |  H · Hint  |  Esc · Step back") { name = "assembly-leave", pickingMode = PickingMode.Ignore }; leave.AddToClassList("assembly-leave"); panel.Add(leave);
+            pin = new Button(togglePin) { name = "assembly-pin", focusable = false };
+            pin.AddToClassList("assembly-pin"); pin.style.display = DisplayStyle.None; panel.Add(pin);
             abandon = new VisualElement { name = "assembly-abandon" }; abandon.AddToClassList("assembly-abandon"); panel.Add(abandon);
             abandonFill = new VisualElement { name = "assembly-abandon-fill", pickingMode = PickingMode.Ignore }; abandonFill.AddToClassList("assembly-abandon-fill"); abandon.Add(abandonFill);
             abandonLabel = new Label("Hold Backspace · Pack it in") { name = "assembly-abandon-label", pickingMode = PickingMode.Ignore }; abandonLabel.AddToClassList("assembly-abandon-label"); abandon.Add(abandonLabel);
@@ -147,6 +151,11 @@ namespace AthenHill
             gauge.EnableInClassList("assembly-gauge--in", hi > lo && value >= lo && value <= hi);
             gauge.EnableInClassList("assembly-gauge--over", hi > lo && value > hi);
         }
+        public void SetPin(bool available, bool pinned)
+        {
+            pin.text = pinned ? "Unpin recipe · K" : "Pin recipe · K";
+            pin.style.display = available ? DisplayStyle.Flex : DisplayStyle.None;
+        }
         public void SetAbandon(float progress01)
         {
             abandonFill.style.width = Length.Percent(Mathf.Clamp01(progress01) * 100);
@@ -163,7 +172,7 @@ namespace AthenHill
         {
             if (!shown || root.panel == null) return false;
             var p = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
-            return abandon.worldBound.Contains(p);
+            return abandon.worldBound.Contains(p) || (pin.resolvedStyle.display == DisplayStyle.Flex && pin.worldBound.Contains(p));
         }
         public void Dispose() { Show(false); panel.RemoveFromHierarchy(); }
     }

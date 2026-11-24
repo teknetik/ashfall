@@ -27,6 +27,10 @@ Updated 28 September 2026; rows and notes added through 23 November 2026. This r
 - **Kanban:** as of 23 Nov 2026 Claude Code sessions on Dawn have no Kanban tool. Say so instead of
   silently skipping the card (next section).
 
+## Freight investigation review branch (23 November 2026)
+
+On `codex/freight-investigation`, searching the scavenger’s camp opens **A Receiver Unlisted**. The worker and Pell’s manifest lead to a shipment that can restore a ration tap or send a Karaveen cart onto the south road. Tracking the freight case leaves Ossa’s equipment orders available. **The Return Pulse** opens at the Warden waystation after the first delivery and the Foreman’s control core. Preserve the unanswered origin of the acknowledgement. The [chapter record](art/freight_investigation_20261123/README.md) describes both routes, where the scene and dialogue are authored, and how to record a blind playtest. This branch also has the single recipe pin, West Gate departure readout and Brann’s pinched-lead bench repair.
+
 ## Kanban board for Ashfall
 
 For all future Kanban tasks concerning this project (the Ashfall game, including

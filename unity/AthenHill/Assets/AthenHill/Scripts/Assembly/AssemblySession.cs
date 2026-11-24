@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.InputSystem;
 namespace AthenHill
 {
     /// One sitting at the bench (DESIGN.md section 9). While the game is in CityState.Assembly at this bench's station it
@@ -113,6 +114,7 @@ namespace AthenHill
             if (want && State == Phase.Closed) Open(AllowDetached);
             else if (!want && State != Phase.Closed) Shut(State == Phase.Working);
             if (State != Phase.Working) return;
+            if (Keyboard.current?.kKey.wasPressedThisFrame == true) TogglePin();
             var camera = Rig != null && Rig.Lens ? Rig.Lens : Camera.main;
             last = input != null ? input.Read(camera, S.tapSeconds, S.tapPixels) : default;
             if (Hud != null && last.primaryDown && last.pointer && Hud.PointerOnBitButton(last.screen)) { last.flip = true; last.primaryDown = false; last.primaryHeld = false; }
@@ -190,7 +192,8 @@ namespace AthenHill
                 var doc = FindAnyObjectByType<CityHud>() is CityHud hud ? hud.GetComponent<UIDocument>() : null;
                 if (doc && doc.rootVisualElement != null)
                 {
-                    Hud = new AssemblyHud(doc.rootVisualElement, bench.hudStyle);
+                    Hud = new AssemblyHud(doc.rootVisualElement, bench.hudStyle, TogglePin);
+                    RefreshPin();
                     bool first = PlayerPrefs.GetInt(AssemblyHud.SeenKey, 0) == 0;
                     Hud.Show(true, first); if (first) { PlayerPrefs.SetInt(AssemblyHud.SeenKey, 1); PlayerPrefs.Save(); }
                 }
@@ -201,6 +204,24 @@ namespace AthenHill
             ReportStage(); RefreshWatchers();
             BrannTakes();
             return true;
+        }
+
+        void RefreshPin()
+        {
+            var craft = Craft;
+            var model = craft ? craft.Model : null;
+            string id = Recipe.craftRecipeId;
+            Hud?.SetPin(!Detached && model?.Knows(id) == true, model?.PinnedRecipeId == id);
+        }
+
+        void TogglePin()
+        {
+            var craft = Craft;
+            var model = craft ? craft.Model : null;
+            string id = Recipe.craftRecipeId;
+            if (Detached || model?.Knows(id) != true) return;
+            if (!model.SetPinnedRecipe(model.PinnedRecipeId == id ? null : id)) return;
+            RefreshPin();
         }
 
         // ------------------------------------------------------------------ inputs a later stage needs (23 Nov 2026)
@@ -1366,7 +1387,16 @@ namespace AthenHill
             idle = 0; hintLevel = 0;
             var p = bench.Part(r.action.part);
             Audio.Play(FaultSounds.TryGetValue(kind, out var sound) ? sound : "asm.seat.blocked", p ? p.GrabPoint : bench.SurfacePoint);
-            if (result.recoveryStarted != null && result.def != null) foreach (var e in result.def.effects) bench.ApplyEffect(e);
+            if (result.recoveryStarted != null && result.def != null)
+            {
+                // Release a held workpiece before a recovery effect puts it on the bench.
+                if (p && carry != null && HeldPart == p && result.def.effects.Any(e => AssemblyBench.EffectBody(e)?.StartsWith(p.id + ">", StringComparison.Ordinal) == true))
+                {
+                    carry.Return();
+                    StopCarry();
+                }
+                foreach (var e in result.def.effects) bench.ApplyEffect(e);
+            }
             bool said = result.count == 1 && Voice.Say("step.fault_first:" + r.step.id);
             if (!said && result.first) said = Voice.Say("fault.first:" + kind);
             if (!said) Voice.Say("step.fault:" + r.step.id);

@@ -92,6 +92,10 @@ namespace AthenHill
    if(!dirty)return;
    dirty=false;missions.Clear();
    Arrival();Primer();Orders();Errands();Home();
+   var freight=FreightInvestigation.BuildMission(session);
+   if(freight!=null)missions.Add(freight);
+   var followup=FreightInvestigation.BuildFollowupMission(session);
+   if(followup!=null)missions.Add(followup);
    // the tracked mission: kept while active; otherwise the most pressing active one
    var current=Find(tracked);
    if(current==null||!current.Active||!chosen)
@@ -110,7 +114,9 @@ namespace AthenHill
   Mission AutoTrack()
   {
    var active=missions.Where(m=>m.Active).ToList();
-   return active.FirstOrDefault(m=>m.id.StartsWith(OrderPrefix))
+   return active.FirstOrDefault(m=>m.id==FreightInvestigation.MissionId||m.id==FreightInvestigation.FollowupId)
+    ??active.FirstOrDefault(m=>m.id==OrderPrefix+FieldOrders.ForemanId&&orders.FreightHunt!=null)
+    ??active.FirstOrDefault(m=>m.id.StartsWith(OrderPrefix))
     ??active.FirstOrDefault(m=>m.id==PrimerId&&tutorial&&tutorial.Step>BermsStep.Approach)
     ??active.FirstOrDefault(m=>m.id==HomeId)
     ??active.FirstOrDefault(m=>m.id==ArrivalId)
@@ -198,11 +204,13 @@ namespace AthenHill
    {
     var o=data.orders[i];if(o==null)continue;
     // 22 Nov 2026 (armour phase 3): an order is done by record, not by place (an introduced order can follow done ones)
-    bool done=progress.Completed(o.id);if(!done&&i!=progress.Index)continue;
+    bool done=progress.Completed(o.id);
+    bool parallel=o==orders.FreightHunt;
+    if(!done&&!parallel&&i!=progress.Index)continue;
     string item=CraftingText.ItemName(model,o.targetItemId);
     var m=new Mission{id=OrderPrefix+o.id,title=o.title,giver=o.speaker,area=$"Outer Berms · field order {i+1} of {data.orders.Length}",
      summary=FieldOrderProgress.Fill(o.brief??"",("item",item)).Trim(),status=done?MissionStatus.Complete:MissionStatus.Active,
-     objective=done?null:orders.Objective,reward=Reward(o,model)};
+     objective=done?null:parallel?"Recover the Foreman’s control core at the depot. You can prepare equipment first.":orders.Objective,reward=Reward(o,model)};
     var stage=done?OrderStage.FreePlay:orders.Stage;
     bool report=!string.IsNullOrEmpty(o.reportTo)&&(o.goal==FieldOrderGoal.FitMod||o.goal==FieldOrderGoal.CraftItem);
     string reportName=report?(Npc(o.reportTo)?.definition.displayName??"the trader"):null;
@@ -263,7 +271,15 @@ namespace AthenHill
      }
     }
     MarkCurrent(m);
-    if(m.Active){m.target=orders.GuidanceTarget;m.targetLabel=orders.GuidanceLabel;m.droid=orders.GuidanceDroid;}
+    if(parallel)
+    {
+     var leader=orders.EncounterFor(o)?.Leader;
+     m.droid=leader&&leader.isActiveAndEnabled&&leader.Health.Alive?leader:null;
+     m.target=orders.GuidancePoint(o.guidance,out m.targetLabel);
+     if(m.droid)m.target=m.droid.transform;
+     else if(leader&&leader.GetComponent<LootSource>()?.Cache is SalvageCache cache&&cache)m.target=cache.transform;
+    }
+    else if(m.Active){m.target=orders.GuidanceTarget;m.targetLabel=orders.GuidanceLabel;m.droid=orders.GuidanceDroid;}
     missions.Add(m);
    }
   }

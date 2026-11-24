@@ -1,0 +1,386 @@
+{
+ "name": "check_freight_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-freight-review2/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 23 13:29:30 2026",
+ "started": "2026-11-23 22:22:30",
+ "checks": [
+  {
+   "check": "pin: the fabricator now has a pinned recipe",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "pin: loot reports the pack, home locker and remaining part quantities",
+   "passed": true,
+   "detail": "Stabilised Pistol Grip\n1 carried \u00b7 1 in locker \u00b7 0 still needed"
+  },
+  {
+   "check": "pin: lock beside the needed part uses the item lock",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "pin: merchant shows the same pinned counts",
+   "passed": true,
+   "detail": "Stabilised Pistol Grip\n1 carried \u00b7 1 in locker \u00b7 0 still needed"
+  },
+  {
+   "check": "pin: merchant sees the lock from loot",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "pin: the recipe and item lock persisted together",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "pin: Continue restores the pinned schematic as the bench selection",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "pin: keyboard unpins the recipe after Continue",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "pin: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: gate shows equipment risk, treatments, pack-down readiness and clear freight lane",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: gate forecast reports the active dust front",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: captured matched taps view (dry)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: captured matched dock view (waiting)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: page recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: the cairn asks the player to face the spar",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: sketch recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: live worker discloses the identity conflict",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: Foreman is available before the first shipment",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: Foreman and equipment orders are both active",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: seals recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: first crate gives exactly one set of pump seals",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: talked to Oren",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: Oren evidence recorded",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: talked to Daro",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: Daro evidence recorded",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: water recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: first delivery consumes the single set and records only the chosen recipient",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: captured matched taps view (running)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "worker: Foreman probe uses the expected weapon and armour",
+   "passed": true,
+   "detail": {
+    "weapon": "weapon_scrap_pistol",
+    "armour": [],
+    "gear": {
+     "storage": "field_backpack",
+     "belt": "webbing_belt",
+     "chest": null,
+     "storageMods": [],
+     "beltMods": [
+      "belt_holster@holster",
+      "belt_med_pouch@pouch",
+      "belt_cell_pouch@pouch_2"
+     ]
+    },
+    "grip": "grip_stabilised_pistol"
+   }
+  },
+  {
+   "check": "worker: a live Foreman deployed",
+   "passed": true,
+   "detail": {
+    "displayName": "Depot Foreman",
+    "state": "Idle",
+    "alive": true,
+    "health": 1400.0,
+    "bolts": 0,
+    "position": [
+     -80.74686,
+     0.785637856,
+     -46.3018227
+    ]
+   }
+  },
+  {
+   "check": "worker: real weapon fire put down the Foreman",
+   "passed": false,
+   "detail": {
+    "elapsed": 5.031769772002008,
+    "firstDamage": null,
+    "killSeconds": null,
+    "shots": 4,
+    "downs": 1,
+    "loadout": {
+     "weapon": "weapon_scrap_pistol",
+     "armour": [],
+     "gear": {
+      "storage": "field_backpack",
+      "belt": "webbing_belt",
+      "chest": null,
+      "storageMods": [],
+      "beltMods": [
+       "belt_holster@holster",
+       "belt_med_pouch@pouch",
+       "belt_cell_pouch@pouch_2"
+      ]
+     },
+     "grip": "grip_stabilised_pistol"
+    },
+    "finished": {
+     "displayName": "Depot Foreman",
+     "state": "Idle",
+     "alive": true,
+     "health": 1400.0,
+     "bolts": 0,
+     "position": [
+      -81.0,
+      0.754506052,
+      -45.8
+     ]
+    }
+   }
+  },
+  {
+   "check": "worker: script completed",
+   "passed": false,
+   "detail": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 509, in main\n    actions[PHASE]()\n    ~~~~~~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 501, in <lambda>\n    actions = {'worker': lambda: freight_route('water'), 'manifest': lambda: freight_route('caravan'),\n                                 ~~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 339, in freight_route\n    foreman(geared=False)\n    ~~~~~~~^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 261, in foreman\n    check(target and not target['alive'], 'real weapon fire put down the Foreman', {k: v for k, v in evidence.items() if k != 'samples'})\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_freight_native.py\", line 27, in check\n    raise AssertionError(what)\nAssertionError: real weapon fire put down the Foreman\n"
+  },
+  {
+   "check": "worker: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: captured matched taps view (dry)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: captured matched dock view (waiting)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: page recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: the cairn asks the player to face the spar",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: sketch recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: the dusty lane instructs players to follow bearing pings",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: talked to Pell",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: Pell evidence recorded",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: conflict recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: seals recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: first crate gives exactly one set of pump seals",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: talked to Oren",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: Oren evidence recorded",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: talked to Daro",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: Daro evidence recorded",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: caravan recorded through E",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: first delivery consumes the single set and records only the chosen recipient",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: captured matched dock view (loading)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: captured matched dock view (departed)",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "manifest-delivery: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "loading: loading the repaired rail spawns its freight patrol",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "loading: completed loading job pays exactly once",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "loading: repeating E cannot pay the same loading job twice",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "loading: no runtime exceptions",
+   "passed": true,
+   "detail": null
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/pin/bench-pinned.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/pin/loot-pinned.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/pin/merchant-pinned.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/gate-clear.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/gate-dust.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/taps-dry.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/dock-waiting.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/scavenger-notebook.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/survey-cairn.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/sketch-ward-notes.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/freight-live-worker.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/freight-live-worker-side.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/taps-running.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/foreman-start.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/worker/failure.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/manifest-delivery/taps-dry.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/manifest-delivery/dock-waiting.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/manifest-delivery/scavenger-notebook.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/manifest-delivery/survey-cairn.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/manifest-delivery/dust-lane-bearing.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/manifest-delivery/sketch-ward-notes.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/manifest-delivery/dock-loading.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/manifest-delivery/dock-departed.png",
+  "/home/teknetik/code/ao2/unity/evidence/freight/20261123/native/freight-story-retry/loading/loaded-freight.png"
+ ],
+ "notes": [
+  {
+   "note": "route-only fixture completed without attempting combat",
+   "detail": null
+  }
+ ],
+ "passed": false
+}
