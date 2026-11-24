@@ -1,5 +1,6 @@
 """Observe the wheel from a fixed camera and walk to the rear crank at the aquifer."""
 import asyncio
+import os
 from PIL import Image, ImageChops, ImageStat
 
 from desktop_input import key
@@ -60,7 +61,8 @@ async def visit(run, command, walk_to, record, display, results):
     await command("cameraBoom",boom=0)
     results["walk"]={}
     for name,x,z in [("derrick approach",-290,125),("clear of the rig",-295,121),
-                     ("south track",-302,119),("before the wheel",-306,120.5),
+                     ("before the wheel",-301.4,115.8),("south track",-302,119),
+                     ("rack aisle",-306,120.5),
                      ("west side",-313.6,122),("behind the wheel",-314.5,126.9)]:
         results["walk"][name]=await walk_to(x,z)
         if name=="before the wheel":
@@ -71,4 +73,20 @@ async def visit(run, command, walk_to, record, display, results):
     clip=record("crank-from-below.mp4",6)
     await asyncio.sleep(6.6)
     assert clip.wait(timeout=8)==0
+    if os.environ.get("ATHEN_DRAW_POINT")=="1":
+        for name,x,z in [("north of the tower",-313.5,131.1),("outside the header",-310.7,132.5),
+                         ("delivery head",-309.45,130.46),("past the north rim",-307.5,132.0),
+                         ("east of the rim",-304.47,130.63),("beside the pail",-304.50,128.52),
+                         ("draw point approach",-303.4,127.2)]:
+            pos=await walk_to(x,z)
+            results["walk"][name]=pos
+            if name=="delivery head":
+                await inspect(run,command,"delivery-head",(-307.75,pos[1]+1.03,128.66))
+                await photograph(run,command,display,"delivery-head")
+            if name=="beside the pail":
+                await inspect(run,command,"water-measure",(-305.72,pos[1]+.53,129.58))
+                await photograph(run,command,display,"water-measure")
+            if name=="draw point approach":
+                await inspect(run,command,"draw-point",(-307.05,pos[1]+.80,129.40))
+                await photograph(run,command,display,"draw-point")
     results["passed"]=True

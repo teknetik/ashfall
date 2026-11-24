@@ -12,7 +12,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Post relay | Dead-letter pigeonholes, route semaphore, returns counter with a hand press and reading lamp, parcel 17 with a repaired cobalt cup and Nell’s letter, and a courier pannier |
 | Southern cache | Bypass line and shut-offs, silted flume and staff gauge, scalloped mineral pools below the fractured outlet and a drying bed with a hand sieve and rake |
 | Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
-| Aquifer derrick | Weather-driven windwheel, exposed rear crank, moving crosshead and pump rod, plus a sheltered rack of bore cores |
+| Aquifer derrick | Weather-driven windwheel, exposed rear crank, moving crosshead and pump rod, a sheltered rack of bore cores, and an oval header trough with a delivery riser and graduated enamel pail |
 | North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage |
 | North dunes wreck | Canted survey crawler, a bellows field camera, a hooded plate-changing chest, a case of spare plates and three drying prints showing the South Ridge, the aquifer windpump and Northgate yard |
 | Fallen Tube pylon | Ruptured coupling, open freight capsule, a walk-through receiving shed made of salvaged Tube jackets, unloading rollers, a sack barrow and an open crate of aquifer membranes |
@@ -32,6 +32,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | --- | ---: | --- |
 | [Outposts.blend](Outposts.blend) | 12 | West Gate inspection, waystation water and berths, West Fans repair bay, signage and windstones |
 | [FieldSites.blend](FieldSites.blend) | 8 | Caravan, scrappers, Post dispatch and southern cache |
+| [AquiferDraw.blend](AquiferDraw.blend) | 3 | Oval water trough with mineral tide lines, copper spout with a stopcock, and a 25-litre pail |
 | [Washlands.blend](Washlands.blend) | 6 | Aquifer windpump, field lamp, wash vegetation and floodwood |
 | [OuterRing.blend](OuterRing.blend) | 4 | Survey crawler, Tube coupling and capsule, folding mesa collector |
 | [Reclamation.blend](Reclamation.blend) | 6 | Conveyor and hopper, galley and draining rack, transformer, sandstone window |
@@ -78,6 +79,7 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/s
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/south_ridge_shore.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/field_folio_pages.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/waystation_folio.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/aquifer_draw.py"
 python3 unity/tools/compile_check.py
 ```
 

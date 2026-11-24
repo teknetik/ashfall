@@ -101,6 +101,9 @@ namespace AthenHill.Editor
             ("FanSpecimenTray", "Waystation fan specimen", -255.422f, 63.877f, 300f),
             ("FoldingFieldLoupe", "Waystation field loupe", -255.475f, 63.820f, 300f),
             ("OpticalLevel", "Waystation survey level", -253.0f, 61.5f, 103f),
+            ("HeaderTrough", "Aquifer header trough", -307.05f, 129.4f, 131f),
+            ("DeliveryHead", "Aquifer delivery riser", -308.08f, 128.22f, 131f),
+            ("DrawPail", "Aquifer graduation pail", -305.71f, 129.55f, 131f),
             ("CoreArchive", "Derrick core archive", -307.8f, 120.5f, 145f),
             ("TipperWagon", "Northgate tipping wagon", -140f, 73f, -23f),
             ("TramStop", "Northgate lost rail spur", -145.19f, 70.8f, -23f),
@@ -314,6 +317,8 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "DeliveryHead" => ("Aquifer header trough", new Vector3(1.56f, 0f, 0f), 0f),
+                    "DrawPail" => ("Aquifer header trough", new Vector3(-.985f, .311f, .92f), 0f),
                     "SpecimenCabinet" => ("Waystation chart room", new Vector3(-2.42f, .23f, .50f), 90f),
                     "RidgeFieldFolio" => ("Waystation specimen cabinet", new Vector3(.40f, .9565f, .015f), 0f),
                     "FanSpecimenTray" => ("Waystation specimen cabinet", new Vector3(-.55f, .9565f, -.008f), 0f),
@@ -375,6 +380,7 @@ namespace AthenHill.Editor
             CameraAt("camp_galley", -478.9f, -128.6f, "Fans camp galley", 1.44f);
             CameraAt("survey_office", -263.6f, 59.6f, "Waystation chart room", 1.94f);
             CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
+            CameraAt("aquifer_draw", -303.4f, 127.2f, "Aquifer header trough", .73f);
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
             CameraAt("northgate_tram", -133.6f, 66.5f, "Northgate tipping wagon", 1.16f);
             CameraAt("wash_screen", -279.4f, -117.0f, "Wash rotary screen", 1.57f);
@@ -393,7 +399,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 34)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 35)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -430,6 +436,11 @@ namespace AthenHill.Editor
                 || drive.link.localPosition != drive.slide.localPosition
                 || Mathf.Abs(drive.wheel.localPosition.y - drive.link.localPosition.y - .96f) > .001f)
                 throw new InvalidOperationException("Invalid windpump shaft or wrist placement");
+            var header = root.Find("Aquifer header trough");
+            var outlet = root.Find("Aquifer delivery riser").TransformPoint(new Vector3(-.66f, .605f, -.010f));
+            if (Vector3.Distance(header.TransformPoint(new Vector3(.90f, .605f, -.010f)), outlet) > .015f
+                || Vector3.Distance(header.TransformPoint(new Vector3(-.985f, .311f, .92f)), root.Find("Aquifer graduation pail").position) > .012f)
+                throw new InvalidOperationException("Aquifer outlet or pail is off its support");
             var extensions = root.GetComponentsInChildren<MeshCollider>();
             foreach (var cameraName in new[] { "cam_westgate_post", "cam_bx_waystation", "cam_bx_west_outpost" })
             {

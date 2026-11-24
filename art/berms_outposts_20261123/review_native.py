@@ -156,6 +156,8 @@ async def main():
             results["passed"]=True
             return
         cameras=dict(CAMERAS)
+        if os.environ.get("ATHEN_DRAW_POINT")=="1":
+            cameras["cam_bo_aquifer_draw"]="berms_derrick"
         if os.environ.get("ATHEN_WAYSTATION_FOLIO")=="1":
             cameras["cam_bo_waystation_folio"]="berms_waystation"
         if os.environ.get("ATHEN_SOUTH_SHORE")=="1":
