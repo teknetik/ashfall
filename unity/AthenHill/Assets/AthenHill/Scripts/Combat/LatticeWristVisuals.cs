@@ -226,7 +226,9 @@ namespace AthenHill
     rightArm.PointAway(-lens.up-lens.forward*.28f);
    }
    var low=lens.TransformPoint(new Vector3(-.25f,-.42f,.41f));
-   var high=lens.TransformPoint(new Vector3(-.20f,-.11f,.47f));
+   // Reach to a point in the lens rather than a fixed vertical metre offset. The
+   // runtime first-person field of view varies with video and weapon state.
+   var high=camera.ViewportToWorldPoint(new Vector3(.26f,.39f,.44f));
    var target=Vector3.Lerp(low,high,blend);
    var elbow=-lens.right*.88f-lens.up*.47f;
    viewArm.Pose(target,elbow,lens.position-target,1);

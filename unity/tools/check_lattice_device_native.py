@@ -21,10 +21,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 REPORT = {"checks": [], "captures": [], "passed": False}
 
 
-def check(name, condition, details=None):
+def check(name, condition, details=None, *, fatal=True):
     REPORT["checks"].append({"name": name, "passed": bool(condition), "details": details})
     print(("PASS " if condition else "FAIL ") + name, flush=True)
-    if not condition:
+    if not condition and fatal:
         raise AssertionError((name, details))
 
 
@@ -207,10 +207,10 @@ def wrist_check(name, first_person):
     qa.wait(lambda: wrist().get("blend", 0) >= .97, 2, step=.015, what=name + " reaches peak")
     data = wrist()
     check(name + " enters right camera ownership", data["active"] and data["firstPerson"] == first_person, data)
+    fast_capture(name)
     if first_person:
         x, y, depth = data["viewport"]
         check(name + " sits below and left of centre", data["overlay"] and data["checkMounted"] and 0 < x < .5 and 0 < y < .65 and depth > 0, data)
-    fast_capture(name)
     close_device()
     qa.wait(lambda: not wrist().get("active"), 2, step=.05, what="wrist check hands back")
     qa.cmd("profileStop", settle=0)
@@ -307,6 +307,12 @@ def progression():
     wrist_check("04-third-person-wrist", False)
 
     open_device()
+    starter_budget = device()["used"]
+    check("legacy Continue starts with EMP and Overcharge loaded", starter_budget == 2, device(), fatal=False)
+    if starter_budget == 0:
+        # Preserve the rest of the native evidence on a candidate with this migration defect.
+        module_action("emp_pulse")
+        module_action("nano_overcharge")
     module_action("cartography_mk1")
     check("physical chip consumed on installation", qa.qty("cartography_chip_mk1") in (None, 0))
     if device():
@@ -427,7 +433,8 @@ for phase in selected:
         qa.stop()
         (OUT / "report.json").write_text(json.dumps(REPORT, indent=2))
 
-REPORT["passed"] = all(value == "passed" for value in REPORT["phases"].values())
+REPORT["passed"] = (all(value == "passed" for value in REPORT["phases"].values())
+                    and all(row["passed"] for row in REPORT["checks"]))
 (OUT / "report.json").write_text(json.dumps(REPORT, indent=2))
 if REPORT["passed"]:
     print(f'PASS Lattice acceptance {len(REPORT["checks"])} checks passed', flush=True)
