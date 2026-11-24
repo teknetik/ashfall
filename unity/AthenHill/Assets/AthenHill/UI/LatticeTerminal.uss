@@ -1,0 +1,162 @@
+/* Shared phosphor roles. World art, item art, and urgency indicators keep their colors. */
+:root {
+    --terminal-glass: #0c1511;
+    --terminal-inset: #14221a;
+    --terminal-prose: #e7ebdf;
+    --terminal-ink: #9ad8ab;
+    --terminal-muted: #a8b9ac;
+    --terminal-rule: #355145;
+    --terminal-focus: #c4ffd1;
+    --terminal-selected: #a6e8b6;
+    --terminal-track: #f1bb68;
+    --terminal-danger: #ff9988;
+    --terminal-rail: #77644a;
+    color: var(--terminal-prose);
+    font-size: 13px;
+}
+.terminal-mono, #modal-title, .objective-title, .identity-title, .compass-label,
+.vital-label, .vital-value, .xp-label, .xp-value, .keycap, .slot-count,
+.radio-speaker, .merchant-balance, .merchant-row-price, .merchant-row-quantity,
+.merchant-price, .merchant-after, .merchant-fact-value, .terminal-table-value {
+    -unity-font: url("Art/LiberationMono-Regular.ttf");
+}
+#modal-title, .slot-count {
+    -unity-font: url("Art/LiberationMono-Bold.ttf");
+    -unity-font-style: normal;
+}
+.panel, #interaction {
+    background-image: none;
+    background-color: var(--terminal-glass);
+    border-width: 1px;
+    border-color: var(--terminal-rail);
+    padding: 8px 12px;
+}
+#shade { background-color: rgba(4, 10, 7, 0.36); }
+#modal { padding: 12px 16px; }
+#modal-title { font-size: 16px; color: var(--terminal-ink); }
+#modal-subtitle { color: var(--terminal-muted); font-size: 12px; margin: 5px 0 8px; }
+.modal-heading { padding-bottom: 5px; border-color: var(--terminal-rule); }
+.modal-emblem { width: 15px; height: 15px; margin-right: 8px; }
+.modal-footer { font-size: 12px; }
+.muted { color: var(--terminal-muted); }
+.body-copy { font-size: 15px; margin: 6px 0; }
+.section-heading { border-color: var(--terminal-rule); padding-bottom: 4px; margin-bottom: 4px; }
+.signal { border-color: var(--terminal-rule); border-left-color: var(--terminal-ink); }
+Button, .character-tab, .character-action, .character-slot {
+    background-image: none;
+    background-color: var(--terminal-inset);
+    border-width: 1px;
+    border-radius: 0;
+    border-color: var(--terminal-rule);
+    color: var(--terminal-ink);
+    min-height: 27px;
+    margin: 2px 0;
+    padding: 3px 8px;
+    font-size: 13px;
+}
+Button:hover { background-color: #213b2c; color: var(--terminal-focus); }
+Button:focus {
+    background-image: none;
+    border-color: var(--terminal-focus);
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    color: var(--terminal-focus);
+}
+Button:active { background-color: #324a38; }
+Button:disabled { color: var(--terminal-muted); opacity: 0.66; }
+Button.selected, Button.active-tab, Button.active-chip {
+    background-color: #233d2d;
+    border-left-color: var(--terminal-selected);
+}
+#close { font-size: 12px; min-height: 24px; padding: 2px 8px; }
+.window-drag-grip { height: 4px; top: 3px; border-color: var(--terminal-rail); }
+.window-drag-grip:hover, .window-dragging > .window-drag-grip { border-color: var(--terminal-focus); }
+.unity-base-text-field__input { --unity-selection-color: #50745d; --unity-cursor-color: #c4ffd1; }
+.tech-panel, .stash-pane, .fab-column, .journal-tracker {
+    background-color: var(--terminal-inset);
+    border-color: var(--terminal-rule);
+}
+
+/* Instruments. Keep their existing independent anchors and dragging handles. */
+#identity, .compact #identity { width: 238px; height: auto; padding: 8px 10px 6px; }
+.identity-heading { height: 20px; margin: 0 0 2px; }
+.identity-title, .district-title { color: var(--terminal-ink); font-size: 13px; margin: 0; }
+.identity-faction, .district-subtitle { color: var(--terminal-muted); font-size: 11px; }
+#identity .insignia { display: none; }
+#vitals { padding: 3px 0; margin-bottom: 3px; border-color: var(--terminal-rule); }
+.vital-row { height: 17px; }
+.xp-row { height: 15px; }
+.vital-label, .xp-label, .compact #identity .xp-label { width: 65px; font-size: 11px; }
+.vital-value, .xp-value { font-size: 11px; }
+.meter { width: 68px; height: 6px; margin-right: 6px; background-color: #233128; border-color: var(--terminal-rule); }
+.nano-bar { background-color: #73bf91; border-top-color: var(--terminal-ink); }
+.nano-bar.overclocked { background-color: var(--terminal-focus); border-top-color: #e9ffee; }
+#compass, .compact #compass { width: 408px; margin-left: -204px; height: 34px; padding: 4px 10px; }
+.compass-label { font-size: 13px; color: var(--terminal-ink); }
+.compass-label.minor { font-size: 11px; color: var(--terminal-muted); }
+.compass-tick { background-color: var(--terminal-ink); }
+#objective-box, .compact #objective-box { width: 268px; padding: 6px 10px; }
+#objective { font-size: 13px; }
+.objective-progress { margin-top: 3px; }
+.progress-mark { width: 13px; height: 13px; margin-left: 5px; }
+#top-actions, .compact #top-actions { width: 268px; height: 29px; padding: 2px 4px; }
+#top-actions .utility { min-height: 23px; font-size: 11px; padding: 0 4px; border-color: var(--terminal-rule); }
+#top-actions .mini-icon { width: 13px; height: 13px; margin-right: 3px; }
+#chat, .compact #chat { width: 285px; height: 80px; padding: 6px 9px; }
+#log, .channel-title, .chat-footer { font-size: 12px; }
+.channel-title { color: var(--terminal-ink); }
+.chat-footer { padding-top: 3px; }
+#quickbar, .compact #quickbar { width: 448px; margin-left: -224px; height: 53px; }
+#hotbar { padding: 6px 5px 3px; }
+#hotbar .hotbar-slot { height: 42px; padding: 1px 3px 0; }
+#hotbar .item-art { width: 25px; height: 25px; }
+#hotbar .slot-label { height: 13px; font-size: 9px; border-color: var(--terminal-rule); }
+#hotbar .keycap { width: 13px; height: 14px; font-size: 10px; top: 1px; left: 1px; }
+#hotbar .slot-count { font-size: 10px; top: 1px; right: 2px; }
+.hotbar-slot.selected { background-image: none; background-color: #243e2f; border-color: var(--terminal-selected); }
+.keycap, .hint-key { background-color: var(--terminal-glass); border-color: var(--terminal-rule); }
+.hint { height: 28px; min-height: 28px; font-size: 12px; padding: 3px 6px; }
+.hint-key { margin-right: 4px; }
+#radio, .compact #radio { top: 65px; width: 520px; margin-left: -260px; padding: 6px 12px; }
+.radio-text, .small-window .radio-text { font-size: 15px; color: var(--terminal-prose); }
+.radio-speaker { color: var(--terminal-ink); }
+.radio-signal { background-color: var(--terminal-ink); }
+#notice { top: 65px; width: 460px; margin-left: -230px; font-size: 14px; padding: 6px 12px; }
+#interaction { bottom: 115px; min-height: 33px; padding: 5px 10px; color: var(--terminal-focus); }
+
+/* Conversation lowers out of the camera shot, with a bounded scroll region for long exchanges. */
+#dialogue-text { min-height: 0; padding: 0 2px 4px; font-size: 16px; }
+#dialogue-panel Button { min-height: 25px; margin: 2px 0; padding: 3px 9px; }
+#shade.dialogue-lower-third { padding-bottom: 14px; }
+#shade.dialogue-lower-third #modal, .compact #shade.dialogue-lower-third #modal { width: 860px; max-width: 94%; max-height: 42%; padding: 8px 12px; }
+#shade.dialogue-lower-third .modal-heading { padding-bottom: 4px; }
+#shade.dialogue-lower-third .modal-emblem { width: 13px; height: 13px; margin-right: 6px; }
+#shade.dialogue-lower-third #modal-title { font-size: 15px; }
+#shade.dialogue-lower-third #close { min-height: 22px; padding: 2px 7px; font-size: 11px; }
+#shade.dialogue-lower-third #modal-subtitle { margin: 3px 0 4px; font-size: 12px; color: var(--terminal-muted); }
+#shade.dialogue-lower-third #dialogue-line { padding-right: 10px; }
+#shade.dialogue-lower-third #dialogue-responses, .compact #shade.dialogue-lower-third #dialogue-responses {
+    width: 37%;
+    padding-left: 10px;
+    border-left-color: var(--terminal-rule);
+}
+#shade.dialogue-lower-third #dialogue-panel Button { min-height: 24px; margin-top: 2px; padding: 2px 6px; }
+.response-heading { display: none; }
+
+.small-window #modal-title, .small-window #shade.dialogue-lower-third #modal-title { font-size: 22px; }
+.small-window #modal-subtitle, .small-window #shade.dialogue-lower-third #modal-subtitle { font-size: 17px; }
+.small-window #dialogue-panel Button, .small-window #dialogue-text { font-size: 22px; }
+.small-window #shade.dialogue-lower-third #dialogue-panel Button { min-height: 32px; }
+.small-window #shade.dialogue-lower-third #modal { width: 1130px; }
+.small-window #identity { width: 314px; }
+.small-window .identity-heading { height: 25px; }
+.small-window .vital-row, .small-window .xp-row { height: 21px; }
+.small-window .vital-label, .small-window .xp-label { width: 90px; font-size: 16px; }
+.small-window .vital-value, .small-window .xp-value { font-size: 16px; }
+.small-window #objective-box, .small-window #top-actions { width: 320px; }
+.small-window #objective, .small-window .hint { font-size: 17px; }
+.small-window .hint { min-height: 34px; height: 34px; }
+.small-window #hotbar .keycap, .small-window #hotbar .slot-count { font-size: 14px; }
+.small-window #hotbar .keycap { min-width: 17px; min-height: 17px; }
+.lattice-large-text #dialogue-panel Button, .lattice-large-text #dialogue-text { font-size: 24px; }
+.lattice-large-text .body-copy { font-size: 22px; white-space: normal; }
