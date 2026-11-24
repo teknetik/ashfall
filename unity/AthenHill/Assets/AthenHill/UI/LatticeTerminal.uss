@@ -175,13 +175,13 @@ Button.selected, Button.active-tab, Button.active-chip {
 .merchant-columns { flex-grow: 1; flex-basis: 0; height: auto; }
 .merchant-browser, .small-window .merchant-browser { width: 53%; margin-right: 8px; padding: 6px 8px; }
 .merchant-browser, .merchant-detail { background-color: var(--terminal-inset); border-color: var(--terminal-rule); }
-.merchant-search { height: 24px; font-size: 13px; margin: 0 0 4px; }
+.merchant-search { height: 24px; flex-shrink: 0; font-size: 13px; margin: 0 0 4px; }
 .merchant-search .unity-base-field__label { min-width: 43px; color: var(--terminal-muted); }
 .merchant-search .unity-base-text-field__input { padding: 2px 4px; color: var(--terminal-prose); background-color: var(--terminal-glass); border-color: var(--terminal-rule); }
 .merchant-search .unity-base-text-field__input:focus { border-color: var(--terminal-focus); }
-.merchant-filters { margin-bottom: 3px; }
+.merchant-filters { flex-shrink: 0; margin-bottom: 3px; }
 .merchant .merchant-chip { min-width: 42px; min-height: 21px; height: 21px; font-size: 12px; padding: 0 5px; margin: 0 3px 2px 0; }
-.merchant-ledger-header { flex-direction: row; align-items: center; padding: 0 8px 2px 32px; border-bottom-width: 1px; border-color: var(--terminal-rule); color: var(--terminal-muted); }
+.merchant-ledger-header { flex-direction: row; align-items: center; min-height: 17px; flex-shrink: 0; padding: 0 8px 2px 32px; border-bottom-width: 1px; border-color: var(--terminal-rule); color: var(--terminal-muted); }
 .merchant-ledger-header Label { font-size: 11px; }
 .merchant .merchant-row { min-height: 25px; height: 25px; padding: 0 6px; margin: 0 4px 0 0; background-color: var(--terminal-glass); border-color: transparent; border-bottom-color: var(--terminal-rule); }
 .merchant .merchant-row:hover { background-color: #1d3528; border-color: var(--terminal-rule); }
@@ -189,12 +189,13 @@ Button.selected, Button.active-tab, Button.active-chip {
 .merchant .merchant-row:focus { background-color: #213b2c; border-color: var(--terminal-focus); }
 .merchant-row-icon { width: 20px; height: 20px; margin-right: 6px; }
 .merchant-row-name, .merchant-row-price, .merchant-row-quantity { font-size: 13px; color: var(--terminal-prose); }
+.merchant-row-name { -unity-text-align: middle-left; }
 .merchant-row-price { width: 64px; min-width: 64px; color: var(--terminal-track); }
 .merchant-row-quantity { width: 68px; -unity-text-align: middle-right; }
 .merchant-row-meta, .small-window .merchant-row-meta { color: var(--terminal-muted); margin-top: 0; }
 .merchant-shelf-open .merchant-ledger-header .merchant-row-quantity { display: none; }
 .merchant-shelf-open .merchant-row { height: 35px; }
-.merchant-browser-footer { flex-direction: row; align-items: center; }
+.merchant-browser-footer { flex-direction: row; align-items: center; flex-shrink: 0; }
 .merchant-count { flex-grow: 1; margin-top: 2px; padding-top: 3px; font-size: 12px; color: var(--terminal-muted); border-color: var(--terminal-rule); }
 .merchant-empty { font-size: 13px; color: var(--terminal-muted); padding: 5px; }
 .merchant-detail, .small-window .merchant-detail { padding: 5px 8px; }
@@ -217,6 +218,7 @@ Button.selected, Button.active-tab, Button.active-chip {
 .small-window .merchant-row-name, .small-window .merchant-row-price, .small-window .merchant-row-quantity,
 .small-window .merchant-search, .small-window .merchant .merchant-primary, .small-window .merchant .merchant-secondary { font-size: 19px; }
 .small-window .merchant-title { font-size: 22px; }
+.small-window .merchant-ledger-header { min-height: 22px; }
 .small-window .merchant-ledger-header Label { font-size: 17px; }
 .small-window .merchant-fact-label, .small-window .merchant-fact-value, .small-window .merchant-description, .small-window .merchant-reason { font-size: 18px; }
 .small-window .merchant .merchant-row, .small-window .merchant .merchant-primary, .small-window .merchant .merchant-secondary { min-height: 32px; }
@@ -323,8 +325,8 @@ Button.selected, Button.active-tab, Button.active-chip {
 #modal .stash-grid .inventory-tile.selected { background-color: #233d2d; border-left-color: var(--terminal-selected); }
 #modal .stash-grid .inventory-tile:focus { border-color: var(--terminal-focus); }
 #modal .stash-grid .inventory-tile .inventory-tile-icon { width: 20px; height: 20px; margin: 0 6px 0 0; }
-#modal .stash-grid .inventory-tile .inventory-tile-name { position: relative; display: flex; flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 13px; -unity-text-align: middle-left; text-shadow: 0 0 0 transparent; }
-#modal .stash-grid .inventory-tile .inventory-tile-qty { position: relative; flex-shrink: 0; width: 48px; font-size: 13px; -unity-text-align: middle-right; text-shadow: 0 0 0 transparent; }
+#modal .stash-grid .inventory-tile .inventory-tile-name { position: relative; left: 0; right: 0; bottom: 0; display: flex; flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 13px; -unity-text-align: middle-left; text-shadow: 0 0 0 transparent; }
+#modal .stash-grid .inventory-tile .inventory-tile-qty { position: relative; right: 0; bottom: 0; flex-shrink: 0; width: 48px; font-size: 13px; -unity-text-align: middle-right; text-shadow: 0 0 0 transparent; }
 #modal .stash-grid .tile-lock { left: 1px; scale: 0.66; }
 #modal #loot-cache-grid { width: 43%; }
 #modal .loot-tooltip { width: 270px; padding: 6px 9px; border-color: var(--terminal-rail); border-radius: 0; }

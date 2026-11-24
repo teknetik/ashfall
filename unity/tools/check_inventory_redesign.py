@@ -115,6 +115,14 @@ def font_pixels(layout, css):
     return [el['fontSize'] * scale for el in layout['elements']
             if el.get('visible') and el.get('text') and css in (el.get('classes') or ())]
 
+
+def merchant_header_separation(layout):
+    header = qa.el(layout, 'merchant-ledger-header')['bounds']
+    filter_row = qa.el(layout, 'merchant-filter-all')['bounds']
+    viewport = qa.el(layout, 'merchant-scroll')['bounds']
+    return min(header[1] - (filter_row[1] + filter_row[3]),
+               viewport[1] - (header[1] + header[3]))
+
 def centre(bounds):
     return bounds[0] + bounds[2] / 2, bounds[1] + bounds[3] / 2
 
@@ -469,6 +477,8 @@ def main():
         qa.wait(lambda: qa.state() == 'Shop', 5, what='dialogue opens Basic General')
         layout = qa.ui()
         offers = visible_ids('merchant-item-', layout)
+        separation_1080 = merchant_header_separation(layout)
+        report['merchantHeaderGap1080'] = separation_1080
         browser, details = qa.el(layout, 'merchant-browser')['bounds'], qa.el(layout, 'merchant-detail')['bounds']
         expect('Merchant has expanded scrollable stock left and detailed inspector right', len(offers) >= 20 and details[0] >= browser[0] + browser[2] - 3, {'offers': len(offers), 'browser': browser, 'details': details})
         click('merchant-filter-all')
@@ -515,6 +525,10 @@ def main():
         qa.cmd('resize', width=1280, height=720)
         qa.PARK = (1255, 25)
         time.sleep(1.5)
+        separation_720 = merchant_header_separation(qa.ui())
+        report['merchantHeaderGap720'] = separation_720
+        expect('Merchant filter chips, headings and items have disjoint rows at both resolutions',
+               separation_1080 >= -1 and separation_720 >= -1, [separation_1080, separation_720])
         click('merchant-inspect')
         expect('Narrow merchant details have an explicit return to stock', (qa.el(qa.ui(), 'merchant-back') or {}).get('visible'))
         capture('07-merchant-1280x720')
