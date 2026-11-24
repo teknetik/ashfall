@@ -20,6 +20,13 @@ namespace AthenHill.Editor
             ("GateIntake", "West Gate dust intake", -72f, -12.2f, 8f),
             ("WaystationWater", "Waystation water fly", -277f, 60.7f, 141f),
             ("FansService", "West Fans service arch", -502f, -31f, 77f),
+            ("FansSailLoft", "West Fans sail loft", -503.8f, -12.6f, 171f),
+            ("SailHoistFrame", "West Fans hoisting frame", -510f, -17.5f, 156f),
+            ("TornMadderSail", "West Fans torn sail", -510f, -17.5f, 156f),
+            ("CanvasTreadle", "West Fans canvas treadle", -505.12f, -12.13f, 171f),
+            ("SailMendingJob", "West Fans mending job", -505.12f, -12.13f, 171f),
+            ("LoftingBattens", "West Fans lofting battens", -503.8f, -12.6f, 171f),
+            ("CanvasBoltRack", "West Fans canvas stock", -505.33f, -10.9f, 171f),
             ("FansWindSailer", "West Fans sailer in cradles", -501.22f, -28.82f, 77f),
             ("BeamInspectionLamp", "West Fans beam lamp", -497.74f, -29.46f, 77f),
             ("SteeringRunnerJig", "West Fans runner jig", -497.01f, -27.01f, 101f),
@@ -83,6 +90,10 @@ namespace AthenHill.Editor
             ("NurseLedge", "Pump trail nursery ledge", -301f, 124f, -40f),
             ("FieldLamp", "Gate inspection lamp", -66.2f, -10.4f, 26f),
             ("FieldLamp", "Field berth lamp", -273.7f, 64.4f, 142f),
+            ("WindCutEastBank", "North dunes eastern cut bank", -497.90f, 148.80f, 108f),
+            ("WindCutWestBank", "North dunes western cut bank", -497.90f, 148.80f, 108f),
+            ("WedgedChockstone", "North dunes wedged stone", -497.90f, 148.80f, 108f),
+            ("CutBedfall", "North dunes fallen beds", -491.49f, 142.17f, 108f),
             ("DuneSurveyCrawler", "North dunes survey wreck", -479f, 142f, 128f),
             ("DuneFieldCamera", "North dunes field camera", -474.6f, 144.85f, 158f),
             ("PlateChangingChest", "North dunes changing chest", -477.55f, 147.15f, 145f),
@@ -102,6 +113,10 @@ namespace AthenHill.Editor
             ("HopperDustHood", "North wash hopper exhaust hood", -256f, 156f, 180f),
             ("CollectorSkip", "North wash fines skip", -256f, 156f, 180f),
             ("TransferHopper", "North wash transfer hopper", -251.6f, 159.15f, 21f),
+            ("SilicifiedBole", "Western wash fallen fossil tree", -371.95f, 9.4f, -146f),
+            ("ButtressedFossilStump", "Western wash fossil stump", -365.55f, 11.25f, 83f),
+            ("RadialStoneRound", "Western wash broken round", -373.43f, 6.40f, -115f),
+            ("QuartzBranchHollow", "Western wash quartz hollow", -376.35f, 3.92f, 168f),
             ("RelayTestHouse", "Relay Knoll line test house", -336.90f, 31.60f, 180f),
             ("BridgeTestBench", "Knoll bridge bench", -337.02f, 34.25f, 180f),
             ("RoundChartRecorder", "Knoll chart recorder", -336.32f, 34.45f, 180f),
@@ -283,6 +298,12 @@ namespace AthenHill.Editor
                         light.range = 3.5f;
                     }
                 }
+                if (kit == "CanvasTreadle")
+                {
+                    var direction = new Vector3(-.162f, -.38f, .108f).normalized;
+                    FitSpot(prefab, "Sail needle light", new Vector3(.586f, 1.565f, -.181f) + direction * .12f,
+                        direction, 97f, 76f, .66f, 1.75f);
+                }
                 if (kit == "BeamInspectionLamp")
                 {
                     var direction = new Vector3(-1.41f, -1.10f, -3.25f).normalized;
@@ -429,6 +450,13 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "WindCutWestBank" => ("North dunes eastern cut bank", Vector3.zero, 0f),
+                    "WedgedChockstone" => ("North dunes eastern cut bank", Vector3.zero, 0f),
+                    "TornMadderSail" => ("West Fans hoisting frame", Vector3.zero, 0f),
+                    "CanvasTreadle" => ("West Fans sail loft", new Vector3(1.37f, .314f, -.58f), 0f),
+                    "SailMendingJob" => ("West Fans canvas treadle", Vector3.zero, 0f),
+                    "LoftingBattens" => ("West Fans sail loft", new Vector3(0f, .314f, 0f), 0f),
+                    "CanvasBoltRack" => ("West Fans sail loft", new Vector3(1.24f, .314f, -1.99f), 0f),
                     "SlipwareJarPair" => ("Karaveen unpacking trestle", new Vector3(.75f, 1.012f, .015f), 0f),
                     "NestedSlipBowls" => ("Karaveen unpacking trestle", new Vector3(-.81f, 1.012f, -.018f), -12f),
                     "GypsumRosette" => ("Wash pillar alcove", new Vector3(1.518f, .403f, .805f), -61.5f),
@@ -481,6 +509,8 @@ namespace AthenHill.Editor
             CameraAt("gate_intake", -64.8f, -6.9f, "West Gate dust intake", 2.35f);
             CameraAt("water_stop", -263f, 61.4f, "Waystation water fly", 1.8f);
             CameraAt("fans_service", -486.4f, -26.3f, "West Fans service arch", 1.95f);
+            CameraAt("sail_loft", -502.5f, -21.8f, "West Fans sail loft", 1.70f, -2f);
+            CameraAt("sail_treadle", -505.76f, -13.12f, "West Fans canvas treadle", 1.13f, -.19f);
             CameraAt("sailer", -495.65f, -31.3f, "West Fans sailer in cradles", 1.13f);
             CameraAt("berths", -264.0f, 61.8f, "Waystation field berths", 1.35f);
             CameraAt("receiver", -487.7f, -46.8f, "West Fans damaged receiver", 3.0f);
@@ -497,6 +527,8 @@ namespace AthenHill.Editor
             CameraAt("wash", -240.9f, 26.8f, "North wash snag", 1.36f);
 
             CameraAt("survey_plates", -477.27f, 154.82f, "North dunes contact prints", 1.32f);
+            CameraAt("dune_cut", -484.42f, 143.04f, "North dunes eastern cut bank", 2.45f);
+            CameraAt("wedged_stone", -493.22f, 147.48f, "North dunes wedged stone", 3.51f, -2.10f, 1.85f);
             CameraAt("survey_wreck", -472.7f, 136.6f, "North dunes survey wreck", 1.13f);
             CameraAt("tube_receiving", -435.2f, -105.85f, "Tube receiving shed", 1.53f);
             CameraAt("tube_coupling", -425f, -103f, "Ruptured Tube coupling", 1.62f);
@@ -506,6 +538,8 @@ namespace AthenHill.Editor
             CameraAt("conveyor", -243.1f, 165.4f, "North wash conveyor line", 1.76f);
             CameraAt("knoll_test_house", -341.7f, 23.1f, "Relay Knoll line test house", 1.97f);
             CameraAt("knoll_bench", -336.78f, 32.25f, "Knoll chart recorder", .39f, -.33f);
+            CameraAt("fossil_wash", -376.3f, -.62f, "Western wash fallen fossil tree", .55f, 1.9f, .6f);
+            CameraAt("quartz_hollow", -375.74f, 2.63f, "Western wash quartz hollow", .56f);
             CameraAt("knoll_cooler", -328.7f, 21.4f, "Knoll oil cooler", 1.53f);
             CameraAt("waystation_folio", -256.82f, 65.32f, "Waystation field folio", .32f);
             CameraAt("ridge_colony", -343.32f, -193.89f, "South ridge nesting bird", .075f);
@@ -538,7 +572,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 46)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 52)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -652,6 +686,16 @@ namespace AthenHill.Editor
             if (!relayLamp.enabled || Vector3.Distance(bridge.TransformPoint(new Vector3(-.70f, 1.44f, -.20f)), recorder.position) > .005f
                 || Vector3.Angle(relayLamp.transform.forward, chart - relayLamp.transform.position) > relayLamp.innerSpotAngle * .5f)
                 throw new InvalidOperationException("Relay recorder has left its shelf or reading light");
+            var treadle = root.Find("West Fans canvas treadle");
+            var cloth = root.Find("West Fans mending job");
+            var hoist = root.Find("West Fans hoisting frame");
+            var sail = root.Find("West Fans torn sail");
+            var needleLamp = lamps.Single(l => l.name == "Sail needle light");
+            var needle = cloth.TransformPoint(new Vector3(.37f, .935f, -.024f));
+            if (Vector3.Distance(cloth.position, treadle.position) > .004f || Quaternion.Angle(cloth.rotation, treadle.rotation) > .1f
+                || Vector3.Distance(sail.position, hoist.position) > .005f || Quaternion.Angle(sail.rotation, hoist.rotation) > .1f
+                || !needleLamp.enabled || Vector3.Angle(needleLamp.transform.forward, needle - needleLamp.transform.position) > needleLamp.innerSpotAngle * .5f)
+                throw new InvalidOperationException("West Fans sail, cloth or lamp has left its seat");
             var mapLamp = lamps.Single(l => l.name == "Pillar map light");
             var mapCentre = root.Find("Northgate wash field card").TransformPoint(new Vector3(0f, 1.036f, 0f));
             if (!mapLamp.enabled || Vector3.Angle(mapLamp.transform.forward, mapCentre - mapLamp.transform.position) > mapLamp.innerSpotAngle * .5f)
@@ -665,7 +709,7 @@ namespace AthenHill.Editor
             if (!counterLamp.enabled || Vector3.Angle(counterLamp.transform.forward, slip - counterLamp.transform.position) > counterLamp.innerSpotAngle * .5f
                 || Vector3.Distance(galley.TransformPoint(new Vector3(-.84f, 1.1265f, .20f)), loaf.position) > .005f)
                 throw new InvalidOperationException("Weigh ticket lighting or galley board placement is incorrect");
-            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 11 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
+            if (!circuit || !returnLamp.enabled || !folioLamp.enabled || lamps.Length != 12 || lamps.Any(l => circuit.nightOnlyLights.Contains(l) != (l.name == "Lamp light")
                 || circuit.practicalLights.Contains(l) != (l.name == "Lamp light")) || !reading.enabled || !inspection.enabled
                 || Vector3.Angle(inspection.transform.forward, hull - inspection.transform.position) > inspection.innerSpotAngle * .5f
                 || Vector3.Distance(inspection.transform.position, hull) >= inspection.range)

@@ -77,6 +77,21 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_NORTH_CUT_ONLY")=="1":
+            from visit_north_cut import visit
+            display=focus()
+            await visit(run,cmd,walk_to,display,results)
+            return
+        if os.environ.get("ATHEN_FOSSIL_WASH_ONLY")=="1":
+            from visit_fossil_wash import visit
+            display=focus()
+            await visit(run,cmd,walk_to,display,results)
+            return
+        if os.environ.get("ATHEN_SAIL_LOFT_ONLY")=="1":
+            from visit_sail_loft import visit
+            display=focus()
+            await visit(run,cmd,walk_to,display,results,FANS_ROUTE)
+            return
         if os.environ.get("ATHEN_SLIPWARE_ONLY")=="1":
             from visit_slipware import visit
             display=focus()

@@ -6,15 +6,15 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | --- | --- |
 | West Gate post | Inspection awning and counter, twin dust separators on a skid, spare filter cartridges, a night inspection lamp and a striped wind sleeve on a hinged mast |
 | Warden waystation | Tensioned water fly, cistern with hand valve and catch trough, return basket, two covered field berths, a night lamp and a walk-in survey office with an optical level, a lit flat-file cabinet, a bound South Ridge field folio and a specimen under a folding loupe |
-| West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig and a swivel inspection lamp on the roof beam |
+| West Fans outpost | Partially stripped repair arch, extraction blower, damaged parabolic receiver, cable reel, clock-controlled repair light and a wind-sailer on cradles with its steering runner clamped on a jig and a swivel inspection lamp on the roof beam. The northern yard has a walk-in sail loft, full-size torn sail on a hoist, lit canvas treadle, repair patch, sprung lofting batten and a rack of cloth bolts. |
 | Caravan ambush | Hand-painted goods carriage on three wheels and recovery cribbing, hanging goods scale, the missing wheel on a truing frame and a shaving horse with a half-cut replacement spoke. Behind the wagon, an unpacking fly shades two water jars and four nested bowls. A woven pannier and the pieces of a third jar lie beside the trestle. |
 | Scrapper camp | Split stator on a gantry, partly recovered copper windings, three material sorting bins under recovered cooling louvres and a rack of porcelain suspension strings |
 | Post relay | Dead-letter pigeonholes, route semaphore, returns counter with a hand press and reading lamp, parcel 17 with a repaired cobalt cup and Nell’s letter, and a courier pannier |
 | Southern cache | Bypass line and shut-offs, silted flume and staff gauge, scalloped mineral pools below the fractured outlet and a drying bed with a hand sieve and rake. Wash trumpets above the pools open at dusk. Split fruit and small rosettes grow at the edge of the screens. |
-| Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
+| Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone. West of Relay Knoll, a fossil stump and parted stone trunk lead down to a split round and a quartz-lined branch hollow beside the road. |
 | Aquifer derrick | Weather-driven windwheel, exposed rear crank, moving crosshead and pump rod, a sheltered rack of bore cores, and an oval header trough with a delivery riser and graduated enamel pail |
 | North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage. A pair of fruiting fan palms stands behind the north culvert, with seedlings and split windfall fruit at its feet |
-| North dunes wreck | Canted survey crawler, a bellows field camera, a hooded plate-changing chest, a case of spare plates and three drying prints showing the South Ridge, the aquifer windpump and Northgate yard |
+| North dunes wreck | Canted survey crawler, a bellows field camera, a hooded plate-changing chest, a case of spare plates and three drying prints showing the South Ridge, the aquifer windpump and Northgate yard. Beyond the wreck, a dry channel runs between two cross-bedded sandstone banks and below a wedged slab. |
 | Fallen Tube pylon | Ruptured coupling, open freight capsule, a walk-through receiving shed made of salvaged Tube jackets, unloading rollers, a sack barrow and an open crate of aquifer membranes |
 | Mesa roost | Damaged folding solar collector and an accessible survey terrace with a long ramp, a compass rose and folding sights |
 | Reaper den | Conveyor with a parted return belt and a transfer hopper. A sheet-metal hood connects the hopper to a tall dust cyclone with a wheeled fines skip below the discharge |
@@ -58,6 +58,9 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [DunePhotography.blend](DunePhotography.blend) | 4 | Field camera, changing chest, contact prints and dry-plate carrier |
 | [PostReturns.blend](PostReturns.blend) | 3 | Parcel returns counter, stapled blue cup in an open carton, folding courier pannier stand |
 | [FansSailer.blend](FansSailer.blend) | 3 | Wind-sailer, detached steering runner, and a beam-mounted work light |
+| [FansSailLoft.blend](FansSailLoft.blend) | 7 | Loft floor and access ramp, hoist, torn sail, working-scale treadle, patch, floor mould and canvas stock |
+| [NorthDunesCut.blend](NorthDunesCut.blend) | 4 | Two wind-cut banks, a suspended chockstone and a fallen bed with scree |
+| [WesternFossilWash.blend](WesternFossilWash.blend) | 4 | Rooted fossil stump, fractured bole, split wedges and quartz-lined branch hollow |
 | [SaltWorks.blend](SaltWorks.blend) | 2 | Mineral runoff, drying trays and hand sieve at the south wash |
 | [MesaTerrace.blend](MesaTerrace.blend) | 2 | Walk-up terrace and sighting table |
 
@@ -92,6 +95,11 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/g
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/mineral_surface.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/salt_works.py"
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/fans_sailer.py"
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/fans_sail_loft.py"
+uv run --offline --with pillow --with numpy python art/berms_outposts_20261123/silicified_surface.py unity/AthenHill/Assets/AthenHill/Art/BermsOutposts
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/western_fossil_wash.py"
+uv run --offline --with pillow --with numpy python art/berms_outposts_20261123/north_cut_surface.py unity/AthenHill/Assets/AthenHill/Art/BermsVariety/Rock/BV_CliffSide_BaseMap.jpg unity/AthenHill/Assets/AthenHill/Art/BermsOutposts
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/north_dunes_cut.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/post_letter.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/post_returns.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/survey_prints.py
@@ -136,6 +144,12 @@ The two south-wash materials share a tangent normal map. Their colour textures a
 The wash trumpet has a five-lobed corolla, two buds and five anthers. The collection stores the base and axis of its flower tube. Move the **Daytime bud** shape key to preview the fold on an editable petal. The exporter calculates the fold for the assembled near mesh and its simplified far mesh from the same base, axis and open geometry. In the game the flowers open between 15:00 and 17:15, then close between 05:00 and 08:00.
 
 The Karaveen jars, bowls and loose sherds share a fired-clay and coloured-slip atlas. The painted fan band follows the thrown profiles. Both wall surfaces and the chipped edge belong to the jar mesh, including the open neck and the broken pieces. The near and far packing meshes use separate levels of detail on the braided rush. The table goods use the trestle as their placement reference.
+
+The hoist and sail share a pivot, as do the treadle and its mending job. The sail eyes and three rope ends meet in the hoist frame. On the floor, five cast weights hold the batten along the chalked leech. The West Fans cloth materials render from either side, so each canvas panel has one surface.
+
+The North Dunes banks and wedged stone share one pivot. The cut runs along their local Y axis in Blender. The sandstone texture combines original cross-bedding with grain from the district’s existing Cliff Side scan.
+
+The western wash uses one original colour and normal atlas for petrified wood. The axial surface and transverse growth rings have separate UV regions. Adjacent trunk breaks use the same fracture profile. The hollow has a recessed mineral lining and individually faceted quartz points.
 
 ## Editing in Blender
 
