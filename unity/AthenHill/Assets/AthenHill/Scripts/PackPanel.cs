@@ -21,7 +21,7 @@ namespace AthenHill
   readonly VisualElement root,inventory,grid,ledgerHead,empty,overview,overviewIcon,filters,facts,stats,previewCol,previewView,previewFallback,progressFill,searchBox;
   readonly ScrollView scroll;
   readonly Label overviewName,overviewQuantity,overviewDescription,emptyTitle,emptySubtitle,filterName,summary,credit,progressLabel,progressValue,searchPlaceholder,previewHint;
-  readonly Button detailsClose,tabItems,tabSchematics,tabBrowse,tabFit,tabStats,viewButton;
+  readonly Button detailsClose,tabItems,tabSchematics,tabBrowse,tabFit,tabStats,tabDetails,viewButton;
   /// The item inspector beside the grid (shared with the home locker and the loot window since 23 Nov 2026).
   readonly ItemDetailsView details;
   readonly TextField search;
@@ -42,7 +42,7 @@ namespace AthenHill
   Label vitalityValue,nanoValue;
   IVisualElementScheduledItem live;
   string itemFilter="all",schematicFilter="all",searchText="",selectedItem,selectedSchematic,hoverKey,lastDetailId,signature,chipsFor;
-  bool open,built,builtWithModel,tilesView,fitView,statsView;
+  bool open,built,builtWithModel,tilesView,fitView,statsView,detailsView;
   int dragPointer=-1;float dragX;
 
   public Tab ActiveTab {get;private set;}
@@ -63,6 +63,7 @@ namespace AthenHill
    inventory=root.Q("inventory-panel");
    grid=root.Q("inventory-grid");ledgerHead=root.Q("pack-ledger-header");
    tabBrowse=root.Q<Button>("pack-view-browse");tabFit=root.Q<Button>("pack-view-fit");tabStats=root.Q<Button>("pack-view-stats");
+   tabDetails=root.Q<Button>("pack-view-detail");
    viewButton=root.Q<Button>("pack-view-format");empty=root.Q("inventory-empty");scroll=root.Q<ScrollView>("inventory-scroll");
    overview=root.Q("inventory-overview");overviewIcon=root.Q("inventory-overview-icon");
    overviewName=root.Q<Label>("inventory-overview-name");overviewQuantity=root.Q<Label>("inventory-overview-quantity");overviewDescription=root.Q<Label>("inventory-overview-description");
@@ -75,6 +76,11 @@ namespace AthenHill
    previewCol=root.Q("preview-col");previewView=root.Q("preview-view");previewFallback=root.Q("preview-fallback");previewHint=root.Q<Label>("preview-hint");
 
    tabBrowse.clicked+=()=>SetView(false,false);
+   tabDetails.clicked+=()=>
+   {
+    SetView(false,false,true);
+    tabDetails.Focus();
+   };
    tabFit.clicked+=()=>SetView(true,false);
    tabStats.clicked+=()=>SetView(true,true);
    viewButton.clicked+=ToggleItemFormat;
@@ -204,7 +210,7 @@ namespace AthenHill
    open=true;signature=null;
    if(preview)preview.Yaw=0; // the colonist faces the player each time the pack opens
    Refresh();
-   root.schedule.Execute(()=>{if(statsView)tabStats.Focus();else if(!FocusSelected())root.Q<Button>("close")?.Focus();});
+   root.schedule.Execute(()=>{if(statsView)tabStats.Focus();else if(detailsView&&tabDetails.resolvedStyle.display!=DisplayStyle.None)tabDetails.Focus();else if(!FocusSelected())root.Q<Button>("close")?.Focus();});
    live??=root.schedule.Execute(UpdateLive).Every(200);
    live.Resume();
   }
@@ -229,7 +235,9 @@ namespace AthenHill
    viewButton.style.display=ActiveTab==Tab.Items?DisplayStyle.Flex:DisplayStyle.None;
    inventory.EnableInClassList("pack-fit-view",fitView);
    inventory.EnableInClassList("pack-stats-view",statsView);
-   tabBrowse.EnableInClassList("active-tab",!fitView);
+   inventory.EnableInClassList("pack-detail-view",detailsView);
+   tabBrowse.EnableInClassList("active-tab",!fitView&&!detailsView);
+   tabDetails.EnableInClassList("active-tab",detailsView);
    tabFit.EnableInClassList("active-tab",fitView&&!statsView);
    tabStats.EnableInClassList("active-tab",statsView);
    tabFit.SetEnabled(session.Character!=null||Model!=null);
@@ -255,19 +263,19 @@ namespace AthenHill
   }
   void RefreshLoadout()
   {
-   if(characterPanel.Dragging){fitView=true;statsView=false;}
+   if(characterPanel.Dragging){fitView=true;statsView=false;detailsView=false;}
    else if(fitView)statsView=characterPanel.CurrentSection=="STATS";
    Refresh();
   }
-  void SetView(bool fit,bool stats)
+  void SetView(bool fit,bool stats,bool detail=false)
   {
-   fitView=fit;statsView=stats;
+   fitView=fit;statsView=stats;detailsView=detail;
    if(fit)characterPanel.ShowSection(stats?"STATS":characterPanel.FitSection);
    Refresh();
   }
   public void InspectImplant(string slot)
   {
-   fitView=true;statsView=false;
+   fitView=true;statsView=false;detailsView=false;
    characterPanel.InspectImplant(slot);
    Refresh();
   }
@@ -439,7 +447,11 @@ namespace AthenHill
    tile.RegisterCallback<PointerEnterEvent>(_=>{hoverKey=key;UpdateOverview();});
    tile.RegisterCallback<PointerLeaveEvent>(_=>{if(hoverKey==key)hoverKey=null;UpdateOverview();});
    tile.RegisterCallback<FocusInEvent>(_=>Select(key));
-   tile.RegisterCallback<ClickEvent>(ev=>Select(key));
+   tile.RegisterCallback<ClickEvent>(ev=>
+   {
+    Select(key);
+    if(ev.clickCount==2)OpenNarrowDetails();
+   });
    tile.RegisterCallback<KeyDownEvent>(ev=>OnTileKey(ev,key));
    tiles[key]=tile;keys.Add(key);
    if(key.StartsWith(ItemPrefix))
@@ -464,7 +476,14 @@ namespace AthenHill
    if(ev.keyCode==KeyCode.L&&key.StartsWith(ItemPrefix)){ToggleLock(key.Substring(ItemPrefix.Length));ev.StopPropagation();return;}
    if(ev.keyCode!=KeyCode.Return&&ev.keyCode!=KeyCode.KeypadEnter)return;
    // Inspection is an adjacent selection, so Enter must not create a second modal state to dismiss.
-   Select(key);ev.StopPropagation();
+   Select(key);
+   OpenNarrowDetails();
+   ev.StopPropagation();
+  }
+  void OpenNarrowDetails()
+  {
+   if(fitView||tabDetails.resolvedStyle.display==DisplayStyle.None)return;
+   SetView(false,false,true);tabDetails.Focus();
   }
   /// Locks or unlocks an item kind from its cell (right-click or L) and redraws the padlocks.
   public void ToggleLock(string id){session.ToggleLock(id);RefreshLocks();UpdateDetails();}

@@ -50,7 +50,7 @@
    <ui:VisualElement name="settings-panel"/>
    <ui:ScrollView name="modal-scroll" horizontal-scroller-visibility="Hidden">
     <!-- Dialogue (19 Nov 2026): the line and the responses sit in two plain groups so the lower-third layout can set them side by side; the centred window stacks them exactly as before. -->
-    <ui:VisualElement usage-hints="DynamicColor" name="dialogue-panel"><ui:VisualElement usage-hints="DynamicColor" name="dialogue-line"><ui:Label usage-hints="DynamicColor" name="dialogue-text" class="body-copy"/></ui:VisualElement><ui:VisualElement usage-hints="DynamicColor" name="dialogue-responses"><ui:Label usage-hints="DynamicColor" text="YOUR RESPONSE" class="small muted response-heading"/><ui:Button usage-hints="DynamicColor" name="choice0"/><ui:Button usage-hints="DynamicColor" name="choice1"/><ui:Button usage-hints="DynamicColor" name="choice2"/></ui:VisualElement></ui:VisualElement>
+    <ui:VisualElement usage-hints="DynamicColor" name="dialogue-panel"><ui:VisualElement usage-hints="DynamicColor" name="dialogue-line"><ui:Label usage-hints="DynamicColor" name="dialogue-text" class="body-copy"/></ui:VisualElement><ui:VisualElement usage-hints="DynamicColor" name="dialogue-responses"><ui:Label usage-hints="DynamicColor" text="YOUR RESPONSE" class="small muted response-heading"/><ui:Button usage-hints="DynamicColor" name="choice0"/><ui:Button usage-hints="DynamicColor" name="choice1"/><ui:Button usage-hints="DynamicColor" name="choice2"/><ui:Button usage-hints="DynamicColor" name="choice3"/></ui:VisualElement></ui:VisualElement>
     <ui:VisualElement usage-hints="DynamicColor" name="shop-panel"/>
     <ui:VisualElement usage-hints="DynamicColor" name="fabricator-panel">
      <ui:VisualElement usage-hints="DynamicColor" name="fab-columns" class="fab-columns">
@@ -92,6 +92,7 @@
      <ui:VisualElement class="pack-view-tabs">
       <ui:Button name="pack-view-browse" class="pack-view-tab active-tab" text="Pack"/>
       <ui:Button name="pack-view-fit" class="pack-view-tab" text="Fit"/>
+      <ui:Button name="pack-view-detail" class="pack-view-tab" text="Details"/>
       <ui:Button name="pack-view-stats" class="pack-view-tab" text="Stats"/>
      </ui:VisualElement>
      <ui:VisualElement usage-hints="DynamicColor" name="inventory-content" class="inventory-content">

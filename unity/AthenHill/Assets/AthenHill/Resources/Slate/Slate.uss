@@ -1,6 +1,6 @@
 /* Field Slate window (L, 23 Nov 2026; Scripts/Slate/SlatePanel.cs). Takes the modal's place like the world map:
    an address bar, the archive page on the left on a deep enamel sheet, Ask the Archivist on the right.
-   Same palette as the map: cyan for links and focus, bronze for structure, warm white text, amber for prices. */
+   Same palette as the map: phosphor for links and focus, bronze for structure, warm prose, amber for prices. */
 
 #modal.slate-modal { width: 1600px; max-width: 96%; height: 92%; max-height: 92%; }
 #modal.slate-modal #modal-subtitle { margin-bottom: 10px; }
@@ -9,31 +9,31 @@
 .slate-bar { flex-direction: row; align-items: center; margin-bottom: 10px; }
 .slate-bar-button { min-width: 42px; min-height: 38px; margin: 0 6px 0 0; padding: 4px 10px; font-size: 16px; }
 .slate-address { flex-grow: 1; margin: 0 6px 0 0; font-size: 14px; }
-.slate-address > .unity-text-field__input, .slate-question > .unity-text-field__input { background-color: #0d1413; color: #8be6df; border-color: #2c5a5f; padding: 6px 10px; min-height: 34px; }
-.slate-address:focus > .unity-text-field__input, .slate-question:focus > .unity-text-field__input { border-color: #58d5d7; }
+.slate-address > .unity-text-field__input, .slate-question > .unity-text-field__input { background-color: #0d1413; color: #c4ffd1; border-color: #355145; padding: 6px 10px; min-height: 34px; }
+.slate-address:focus > .unity-text-field__input, .slate-question:focus > .unity-text-field__input { border-color: #9ad8ab; }
 
 .slate-columns { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .slate-page { flex-grow: 1; flex-shrink: 1; min-width: 0; background-color: #10171a; border-width: 1px; border-color: #2c3a36; padding: 14px 22px; }
-.slate-page:focus { border-color: #58d5d7; }
-.slate-ask { width: 400px; flex-shrink: 0; margin-left: 18px; padding-left: 18px; border-left-width: 1px; border-left-color: #2c5a5f; }
+.slate-page:focus { border-color: #9ad8ab; }
+.slate-ask { width: 400px; flex-shrink: 0; margin-left: 18px; padding-left: 18px; border-left-width: 1px; border-left-color: #355145; }
 .slate-side-heading { color: #a48a62; letter-spacing: 2px; margin: 4px 0 8px; font-size: 12px; }
 .slate-ask-row { flex-direction: row; align-items: center; margin-top: 6px; }
 .slate-button { min-height: 36px; padding: 6px 18px; font-size: 13px; margin: 0 12px 0 0; }
-.slate-online { font-size: 12px; color: #bcbcad; }
+.slate-online { font-size: 12px; color: #a8b9ac; }
 .slate-status { font-size: 12px; color: #8f9a90; margin: 8px 0 4px; letter-spacing: 1px; }
 .slate-answer { flex-grow: 1; flex-shrink: 1; min-height: 0; background-color: #0d1413; border-width: 1px; border-color: #2c3a36; padding: 10px 14px; }
 
 .slate-body { flex-direction: column; }
-.slate-h1 { font-size: 25px; color: #eee9dc; margin: 2px 0 8px; white-space: normal; -unity-font-style: bold; }
+.slate-h1 { font-size: 25px; color: #e7ebdf; margin: 2px 0 8px; white-space: normal; -unity-font-style: bold; }
 .slate-h2 { font-size: 17px; color: #a48a62; letter-spacing: 1px; margin: 16px 0 6px; white-space: normal; }
 .slate-h3 { font-size: 14px; color: #d8cfb9; margin: 12px 0 4px; white-space: normal; }
 .slate-h4 { font-size: 13px; color: #d8cfb9; margin: 8px 0 2px; }
-.slate-p { font-size: 14px; color: #eee9dc; white-space: normal; margin: 0 0 8px; }
+.slate-p { font-size: 14px; color: #e7ebdf; white-space: normal; margin: 0 0 8px; }
 .slate-c-lede { font-size: 15px; color: #d8cfb9; -unity-font-style: italic; }
 .slate-c-muted, .slate-c-foot { color: #8f9a90; font-size: 12px; }
 .slate-c-notice { color: #e6b878; }
 .slate-flow { flex-direction: row; flex-wrap: wrap; align-items: center; }
-.slate-word { font-size: 14px; color: #eee9dc; margin: 0 4px 0 0; padding: 0; white-space: nowrap; }
+.slate-word { font-size: 14px; color: #e7ebdf; margin: 0 4px 0 0; padding: 0; white-space: nowrap; }
 .slate-pre { font-size: 12px; color: #c9d6c8; white-space: pre; margin: 4px 0 8px; }
 .slate-hr { height: 1px; background-color: #2c3a36; margin: 14px 0 8px; }
 .slate-img { margin: 6px 0 10px; -unity-background-scale-mode: scale-to-fit; }
@@ -48,9 +48,9 @@
 .slate-tr { flex-direction: row; border-bottom-width: 1px; border-bottom-color: #2c3a36; }
 .slate-th, .slate-td { flex-basis: 0; flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 5px 8px; margin: 0; white-space: normal; font-size: 13px; }
 .slate-th { color: #a48a62; flex-grow: 0.45; }
-.slate-td { color: #eee9dc; }
+.slate-td { color: #e7ebdf; }
 
-.slate-link { background-color: rgba(0,0,0,0); border-width: 0; padding: 0; margin: 0 4px 2px 0; color: #58d5d7; font-size: 14px; -unity-text-align: middle-left; white-space: normal; border-bottom-width: 1px; border-bottom-color: rgba(88,213,215,0.35); border-radius: 0; min-height: 0; }
-.slate-link:hover, .slate-link:focus { color: #b8f3f1; border-bottom-color: #58d5d7; background-color: rgba(88,213,215,0.08); }
+.slate-link { background-color: rgba(0,0,0,0); border-width: 0; padding: 0; margin: 0 4px 2px 0; color: #9ad8ab; font-size: 14px; -unity-text-align: middle-left; white-space: normal; border-bottom-width: 1px; border-bottom-color: rgba(88,213,215,0.35); border-radius: 0; min-height: 0; }
+.slate-link:hover, .slate-link:focus { color: #b8f3f1; border-bottom-color: #9ad8ab; background-color: rgba(88,213,215,0.08); }
 .slate-link-inline { font-size: 14px; }
 .slate-c-see { font-size: 12px; color: #8f9a90; }

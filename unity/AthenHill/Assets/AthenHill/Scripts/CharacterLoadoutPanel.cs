@@ -548,7 +548,7 @@ namespace AthenHill
    bool derived=statGroup=="Derived",attributes=statGroup=="Attributes";
    StatCell(statHeader,"STAT","character-stat-caption");
    if(derived)
-    foreach(string text in new[]{"BASE","GROWTH","LINKED","MODIFIERS"})StatCell(statHeader,text,"character-stat-number");
+    foreach(string text in new[]{"BASE","GROWTH","LINKED","FLAT MOD"})StatCell(statHeader,text,"character-stat-number");
    StatCell(statHeader,"TOTAL","character-stat-number");
    if(!derived)StatCell(statHeader,attributes?$"{Character.AttributePoints} PT":$"{Character.SkillPoints} PT","character-stat-points");
    if(derived)
@@ -566,16 +566,26 @@ namespace AthenHill
   void SelectStat(string id)
   {
    selectedStat=id;
-   foreach(var row in statRows)row.EnableInClassList("selected",(string)row.userData==id);
+   foreach(var row in statRows)
+   {
+    bool selected=(string)row.userData==id;
+    row.EnableInClassList("selected",selected);row.tabIndex=selected?0:-1;
+   }
    if(id==null){statDetails.text="No entries in this group.";return;}
    var b=Character.Breakdown(id);
    var derived=Character.Data.derivedStats.FirstOrDefault(s=>s.id==id);
    var deps=derived?.dependencies??Character.Data.skills.FirstOrDefault(s=>s.id==id)?.dependencies;
-   string links=deps==null||deps.Length==0?"None":string.Join(" · ",deps.Select(d=>$"{Character.Data.Label(d.stat)} {Character.Stat(d.stat):0.##} × {d.factor:0.##}"));
-   string limits=derived==null?"":$"   RANGE {derived.minimum:0.##} to {derived.maximum:0.##}";
-   statDetails.text=$"{Character.Data.Label(id)}   {b.finalValue:0.##} {derived?.unit}{limits}\nBase {b.baseValue:0.##}   Growth {Signed(b.progression)}   Linked {Signed(b.dependencies)}   Flat {Signed(b.flat)}   Scale {Signed(b.percent*100)}%\nDependencies   {links}";
+   string links=deps==null||deps.Length==0?"None":string.Join(" · ",deps.Where(d=>d!=null).Select(d=>$"{Character.Data.Label(d.stat)} {Character.Stat(d.stat):0.###} × {d.factor:0.####}"));
+   string unit=derived?.unit;
+   string limits=derived==null?"":$"   RANGE {StatNumber(derived.minimum,unit)} to {StatNumber(derived.maximum,unit)}";
+   statDetails.text=$"{Character.Data.Label(id)}   {StatNumber(b.finalValue,unit)}{limits}\nBase {StatNumber(b.baseValue,unit)}   Growth {StatNumber(b.progression,unit,true)}   Linked {StatNumber(b.dependencies,unit,true)}   Flat {StatNumber(b.flat,unit,true)}   Scale {StatNumber(b.percent,"%",true)}\nDependencies   {links}";
   }
-  static string Signed(float value)=>value.ToString("+0.##;-0.##;0");
+  static string StatNumber(float value,string unit,bool signed=false)
+  {
+   float display=unit=="%"?value*100:value;
+   string suffix=string.IsNullOrEmpty(unit)?"":unit=="%"?"%":" "+unit;
+   return display.ToString(signed?"+0.##;-0.##;0":"0.##")+suffix;
+  }
 
   static void StatCell(VisualElement target,string text,string css)
   {
@@ -596,15 +606,15 @@ namespace AthenHill
     UiNavigation.Consume(e,root);
    });
    row.Add(select);statRows.Add(select);
-   StatCell(select,string.IsNullOrEmpty(unit)?label:$"{label} ({unit})","character-stat-caption");
+   StatCell(select,label,"character-stat-caption");
    if(derived)
    {
-    StatCell(select,values.baseValue.ToString("0.##"),"character-stat-number");
-    StatCell(select,Signed(values.progression),"character-stat-number");
-    StatCell(select,Signed(values.dependencies),"character-stat-number");
-    StatCell(select,Signed(values.flat),"character-stat-number");
+    StatCell(select,StatNumber(values.baseValue,unit),"character-stat-number");
+    StatCell(select,StatNumber(values.progression,unit,true),"character-stat-number");
+    StatCell(select,StatNumber(values.dependencies,unit,true),"character-stat-number");
+    StatCell(select,StatNumber(values.flat,unit,true),"character-stat-number");
    }
-   StatCell(select,values.finalValue.ToString("0.##"),"character-stat-number");
+   StatCell(select,StatNumber(values.finalValue,unit),"character-stat-number");
    if(raise==null)return;
    var plus=new Button(raise){text="+",name="raise-"+id,tooltip=tooltip};plus.SetEnabled(enabled);plus.AddToClassList("character-stat-points");row.Add(plus);
   }

@@ -198,7 +198,7 @@ namespace AthenHill
   }
   /// True while Enter, keypad Enter or Space is down (a keyboard submit, which the tiles' key handler already took).
   public static bool KeyboardSubmit(){var k=Keyboard.current;return k!=null&&(k.enterKey.isPressed||k.numpadEnterKey.isPressed||k.spaceKey.isPressed);}
-  /// One item cell for a transfer window (locker, loot): illustration, count, name, rarity bar and the lock mark.
+  /// One transfer row shared by locker and salvage, with the persistent lock mark and quantity.
   public static Button TransferTile(GameSession session,string id,int quantity,string prefix,string extraClass)
   {
    var spec=session.Shop.Spec(id);bool locked=session.Locks.IsLocked(id);
@@ -206,9 +206,8 @@ namespace AthenHill
    tile.AddToClassList("inventory-tile");tile.AddToClassList(extraClass);tile.AddToClassList(HudWindowLayout.CtrlClickClass);
    if(spec!=null&&spec.rarity!=ItemRarity.Common)tile.AddToClassList(spec.rarity==ItemRarity.Rare?"tile-rare":"tile-uncommon");
    var icon=new VisualElement{pickingMode=PickingMode.Ignore};icon.AddToClassList("inventory-tile-icon");icon.AddToClassList(string.IsNullOrEmpty(spec?.icon)?"pack-icon":spec.icon);tile.Add(icon);
-   var qty=new Label("×"+quantity){pickingMode=PickingMode.Ignore};qty.AddToClassList("inventory-tile-qty");tile.Add(qty);
    var name=new Label(spec?.name??id){pickingMode=PickingMode.Ignore};name.AddToClassList("inventory-tile-name");tile.Add(name);
-   var bar=new VisualElement{pickingMode=PickingMode.Ignore};bar.AddToClassList("inventory-tile-bar");tile.Add(bar);
+   var qty=new Label("×"+quantity){pickingMode=PickingMode.Ignore};qty.AddToClassList("inventory-tile-qty");qty.AddToClassList("terminal-table-value");tile.Add(qty);
    ItemLockMark.Apply(tile,locked);
    return tile;
   }

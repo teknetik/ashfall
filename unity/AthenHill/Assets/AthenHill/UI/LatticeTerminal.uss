@@ -229,3 +229,107 @@ Button.selected, Button.active-tab, Button.active-chip {
 .lattice-large-text .merchant .merchant-row, .lattice-large-text .merchant .merchant-primary, .lattice-large-text .merchant .merchant-secondary { min-height: 36px; }
 .lattice-large-text .merchant-row-name, .lattice-large-text .merchant-row-price, .lattice-large-text .merchant-row-quantity,
 .lattice-large-text .merchant-fact-label, .lattice-large-text .merchant-fact-value, .lattice-large-text .merchant-description { font-size: 21px; }
+
+/* Local screens use the same colors and row rhythm without changing their input owners. */
+#modal.wide-modal { width: 1120px; }
+#modal.transfer-modal { width: 1120px; }
+#modal.loot-modal { width: 540px; }
+#modal.settings-modal { width: 840px; height: 650px; }
+#modal .journal-tabs, #modal .settings-tabs { margin-bottom: 5px; padding-bottom: 5px; border-color: var(--terminal-rule); }
+#modal .journal-title { font-size: 16px; }
+#modal .journal-list { width: 320px; margin-right: 10px; }
+#modal .journal-detail { min-height: 280px; padding: 3px 3px 6px 10px; }
+#modal .journal-mission { min-height: 34px; padding: 3px 7px; margin-bottom: 2px; }
+#modal .journal-mission-title, #modal .journal-summary, #modal .journal-step-text { font-size: 14px; }
+#modal .journal-mission.selected { background-image: none; background-color: #213b2c; border-color: var(--terminal-rule); border-left-color: var(--terminal-selected); }
+#modal .journal-mission:focus { border-color: var(--terminal-focus); }
+#modal .journal-tab, .settings-tabs Button { min-height: 29px; font-size: 14px; }
+.settings-row, .settings-field { min-height: 33px; font-size: 14px; }
+.settings-field > .unity-base-field__label { padding: 3px 0; }
+.settings-field > .unity-base-field__input { min-height: 27px; }
+.settings-field .unity-base-popup-field__input { padding: 3px 6px; }
+.settings-heading { font-size: 15px; margin: 9px 0 4px; color: var(--terminal-ink); }
+.settings-note { font-size: 14px; margin: 4px 0; }
+.settings-actions Button { min-height: 30px; padding: 4px 10px; font-size: 14px; }
+
+#modal .stash-col, #modal .stash-details { height: 370px; }
+#modal .stash-col { padding: 5px 8px; margin-right: 8px; }
+#modal .stash-details { width: 254px; }
+#modal .stash-details .details-icon-frame, #modal .stash-details .details-icon { width: 64px; height: 64px; }
+#modal .stash-heading, #modal .item-facts-heading, #modal .fab-heading { color: var(--terminal-ink); }
+#modal .item-fact { padding: 2px 0; border-color: var(--terminal-rule); }
+#modal .item-fact--bad .item-fact-label, #modal .item-fact--bad .item-fact-value { color: var(--terminal-danger); }
+#modal .item-fact--bad { border-bottom-color: #713b30; background-color: #331e19; }
+#modal .fab-actions Button, #modal .rest-choice { min-height: 29px; padding: 4px 8px; }
+#modal .fab-actions Button { font-size: 13px; }
+#modal .fab-stat-cell { -unity-font: url("Art/LiberationMono-Regular.ttf"); }
+#modal .fab-col-list { width: 25%; }
+#modal .fab-col-pistol { width: 35%; }
+#modal .fab-stat-now, #modal .fab-stat-preview, #modal .fab-stat-delta { width: 61px; }
+#modal .fab-slot { min-height: 58px; padding: 5px 8px; }
+#modal .fab-slot.selected { border-left-width: 1px; }
+#modal .fab-recipe-name { font-size: 13px; }
+#modal .fab-stat-row { min-height: 24px; }
+#modal .fab-stat-name, #modal .fab-stat-cell { font-size: 13px; }
+#modal .fab-stat-header .fab-stat-cell { font-size: 11px; }
+.bark-speaker { color: var(--terminal-ink); }
+.bark-text { font-size: 17px; }
+.burn-status { top: 188px; width: 264px; padding: 7px 10px; }
+.burn-gauge-name { color: var(--terminal-muted); }
+.burn-fill.dose { background-color: #79c79b; }
+.burn-reticle, .burn-tag { background-color: var(--terminal-glass); }
+.burn-card-state, .burn-reticle-text { color: var(--terminal-prose); }
+.burn-card-read { color: var(--terminal-muted); }
+
+.small-window #modal.wide-modal { width: 1280px; }
+.small-window #modal.transfer-modal { width: 1310px; }
+.small-window #modal.settings-modal { width: 1000px; height: 720px; }
+.small-window #modal.loot-modal { width: 710px; }
+.small-window #modal .journal-list { width: 385px; }
+.small-window #modal .journal-title, .small-window .settings-heading { font-size: 21px; }
+.small-window #modal .journal-mission-title, .small-window #modal .journal-summary, .small-window #modal .journal-step-text,
+.small-window .settings-row, .small-window .settings-field, .small-window .settings-note { font-size: 18px; }
+.small-window #modal .fab-stat-name, .small-window #modal .fab-stat-cell, .small-window #modal .fab-recipe-name { font-size: 17px; }
+.lattice-large-text #modal .journal-mission-title, .lattice-large-text #modal .journal-summary, .lattice-large-text #modal .journal-step-text,
+.lattice-large-text .settings-row, .lattice-large-text .settings-field, .lattice-large-text .settings-note { font-size: 22px; }
+
+#modal.wide-modal.merchant-modal { width: 860px; }
+.small-window #modal.wide-modal.merchant-modal { width: 1050px; }
+#identity .vital-label { width: 65px; }
+#identity .identity-heading > VisualElement { flex-direction: row; align-items: center; }
+#identity .identity-faction { margin-left: 8px; }
+#identity .survival-label { width: 39px; font-size: 10px; }
+#identity .survival-meter { width: 60px; height: 5px; }
+#identity #water-label { margin-left: 6px; }
+.small-window #identity .vital-label { width: 90px; }
+.small-window #identity .survival-label { width: 51px; font-size: 15px; }
+.small-window #identity .survival-meter { width: 86px; }
+.credit-readout { font-size: 11px; padding: 0 4px; border-color: var(--terminal-rule); }
+#modal.pack-modal .modal-footer, #modal.merchant-modal .modal-footer { padding-top: 3px; margin-top: 3px; }
+.assembly-open #objective-box { top: 20px; }
+
+.compact #key-hints { bottom: 24px; }
+.compact #identity .meter { width: 68px; }
+.compact #identity .survival-meter { width: 60px; }
+.small-window.compact #identity .survival-meter { width: 72px; }
+.compact #top-actions .mini-icon { width: 13px; margin-right: 3px; }
+#chat:hover { height: 142px; }
+.lattice-large-text #objective, .lattice-large-text #log, .lattice-large-text .radio-text { font-size: 21px; }
+.lattice-large-text .hint { height: 38px; font-size: 19px; }
+#modal .stash-grid { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+#modal .stash-grid .inventory-tile { width: auto; min-height: 25px; height: 25px; margin: 0; padding: 0 6px; flex-direction: row; justify-content: flex-start; background-color: var(--terminal-glass); border-color: transparent; border-bottom-color: var(--terminal-rule); }
+#modal .stash-grid .inventory-tile:hover { background-color: #1b3225; }
+#modal .stash-grid .inventory-tile.selected { background-color: #233d2d; border-left-color: var(--terminal-selected); }
+#modal .stash-grid .inventory-tile:focus { border-color: var(--terminal-focus); }
+#modal .stash-grid .inventory-tile .inventory-tile-icon { width: 20px; height: 20px; margin: 0 6px 0 0; }
+#modal .stash-grid .inventory-tile .inventory-tile-name { position: relative; display: flex; flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 13px; -unity-text-align: middle-left; text-shadow: 0 0 0 transparent; }
+#modal .stash-grid .inventory-tile .inventory-tile-qty { position: relative; flex-shrink: 0; width: 48px; font-size: 13px; -unity-text-align: middle-right; text-shadow: 0 0 0 transparent; }
+#modal .stash-grid .tile-lock { left: 1px; scale: 0.66; }
+#modal #loot-cache-grid { width: 43%; }
+#modal .loot-tooltip { width: 270px; padding: 6px 9px; border-color: var(--terminal-rail); border-radius: 0; }
+#modal .loot-tooltip .item-details-title { font-size: 15px; }
+#modal .loot-tooltip .details-icon-frame, #modal .loot-tooltip .details-icon { width: 42px; height: 42px; }
+.small-window #modal .stash-grid .inventory-tile, .lattice-large-text #modal .stash-grid .inventory-tile { min-height: 33px; }
+.small-window #modal .stash-grid .inventory-tile .inventory-tile-name, .small-window #modal .stash-grid .inventory-tile .inventory-tile-qty,
+.lattice-large-text #modal .stash-grid .inventory-tile .inventory-tile-name, .lattice-large-text #modal .stash-grid .inventory-tile .inventory-tile-qty { font-size: 18px; }
+.small-window #modal .loot-tooltip { width: 330px; }

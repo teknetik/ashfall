@@ -206,11 +206,11 @@ namespace AthenHill
   {
    var r=tile.worldBound;if(float.IsNaN(r.width)||r.width<=0){panel.schedule.Execute(()=>{if(Details.Root.style.display==DisplayStyle.Flex)Place(tile);});return;}
    var host=Details.Root.parent??panel;
-   var tl=host.WorldToLocal(new Vector2(r.xMax+8,r.yMin));var tr=host.WorldToLocal(new Vector2(r.xMin-8,r.yMin));
-   float w=Details.Root.resolvedStyle.width>0?Details.Root.resolvedStyle.width:380;
-   float screenRight=host.layout.width>0?host.layout.width:tl.x+w;
-   Details.Root.style.left=tl.x+w<=screenRight-8?tl.x:Mathf.Max(-w,tr.x-w);
-   Details.Root.style.top=Mathf.Max(0,tl.y-20);
+   var beside=host.WorldToLocal(new Vector2(r.xMax+8,r.yMin));
+   float width=Details.Root.resolvedStyle.width>0?Details.Root.resolvedStyle.width:270;
+   bool fitsBeside=beside.x+width<=host.layout.width;
+   Details.Root.style.left=fitsBeside?beside.x:Mathf.Max(0,host.layout.width-width);
+   Details.Root.style.top=fitsBeside?Mathf.Max(0,beside.y-12):0;
   }
   void Hover(string id,bool inPack,bool on,VisualElement tile=null)
   {

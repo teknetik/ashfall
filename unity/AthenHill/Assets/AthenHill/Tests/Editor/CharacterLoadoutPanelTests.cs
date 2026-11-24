@@ -18,7 +18,7 @@ namespace AthenHill.Tests
    city=ScriptableObject.CreateInstance<CityCatalog>();city.items=new[]{new ItemSpec{id="test_weapon",name="Test weapon",maxStack=10,weightKg=1},new ItemSpec{id="test_armour",name="Test armour",maxStack=10,weightKg=1}};
    data=ScriptableObject.CreateInstance<CharacterCatalog>();
    data.attributes=new[]{new CharacterAttribute{id="strength",label="Strength",initial=10}};
-   data.derivedStats=new[]{new CharacterDerivedStat{id="carryCapacity",label="Carry capacity",initial=100},new CharacterDerivedStat{id="storageCapacity",label="Storage",initial=100}};
+   data.derivedStats=new[]{new CharacterDerivedStat{id="carryCapacity",label="Carry capacity",initial=100},new CharacterDerivedStat{id="storageCapacity",label="Storage",initial=100},new CharacterDerivedStat{id="physicalResistance",label="Physical resistance",unit="%",initial=.125f}};
    data.slots=new[]{new CharacterSlot{id="secondary",label="Secondary",section="SECONDARY"},new CharacterSlot{id="armour_chest",label="Chest",section="ARMOUR"}};
    data.equipment=new[]{new CharacterEquipment{itemId="test_weapon",slots=new[]{"secondary"}},new CharacterEquipment{itemId="test_armour",slots=new[]{"armour_chest"}}};
    pack=new ShopModel(city.items);character=new CharacterModel(data,pack);session.catalog=city;Set(session,"Shop",pack);Set(session,"Character",character);
@@ -36,6 +36,8 @@ namespace AthenHill.Tests
    Assert.That(root.Q<Label>("character-stat-details").text,Does.Contain("Carry capacity").And.Contain("Base 100").And.Contain("Scale 0%"));
    Call("SelectStat","storageCapacity");
    Assert.That(root.Q<Button>("breakdown-storageCapacity").ClassListContains("selected"));
+   Call("SelectStat","physicalResistance");
+   Assert.That(root.Q<Label>("character-stat-details").text,Does.Contain("12.5%").And.Contain("Base 12.5%"));
    Call("SelectStatGroup","Attributes");
    Assert.That(root.Q<Button>("raise-strength"),Is.Not.Null);
    Assert.That(root.Q<Label>("character-stat-details").text,Does.Contain("Strength"));

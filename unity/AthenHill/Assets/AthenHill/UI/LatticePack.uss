@@ -43,13 +43,13 @@
 .pack-ledger-header Label { font-size: 11px; }
 .pack-ledger-name { flex-grow: 1; }
 .pack-ledger-quantity, .pack-ledger-mass { flex-shrink: 0; width: 64px; -unity-text-align: middle-right; }
-.pack-ledger { flex-direction: column; flex-wrap: nowrap; }
+#inventory-grid.pack-ledger { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .pack-ledger .inventory-tile { width: auto; height: 25px; min-height: 25px; flex-direction: row; align-items: center; justify-content: flex-start; padding: 0 5px; margin: 0; background-color: var(--terminal-glass); border-color: transparent; border-bottom-color: var(--terminal-rule); }
 .pack-ledger .inventory-tile:hover { background-color: #213b2c; }
 .pack-ledger .inventory-tile.selected { background-color: #213b2c; border-left-color: var(--terminal-selected); }
 .pack-ledger .inventory-tile:focus { border-color: var(--terminal-focus); }
 .pack-ledger .inventory-tile .inventory-tile-icon { position: relative; width: 20px; height: 20px; margin: 0 5px 0 0; }
-.pack-ledger .inventory-tile .inventory-tile-name { display: flex; position: relative; flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; font-size: 13px; padding: 0 2px; }
+.pack-ledger .inventory-tile .inventory-tile-name { display: flex; position: relative; flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; font-size: 13px; padding: 0 2px; text-shadow: 0 0 0 transparent; }
 .pack-ledger .inventory-tile .tile-lock { left: 0; top: 3px; scale: 0.65; }
 .pack-ledger-quantity, .pack-ledger-mass { font-size: 13px; color: var(--terminal-ink); }
 .pack-fit-view .pack-ledger-mass { display: none; }
@@ -110,3 +110,13 @@
 .lattice-large-text #inventory-content .pack-ledger .inventory-tile-name, .lattice-large-text .pack-ledger-quantity, .lattice-large-text .pack-ledger-mass,
 .lattice-large-text .character-stat-caption, .lattice-large-text .character-stat-number, .lattice-large-text .character-stat-details,
 .lattice-large-text #inventory-content #details-description { font-size: 22px; }
+
+/* The regular 720p layout still fits both panes. Narrow aspect ratios can inspect in place. */
+#pack-view-detail { display: none; }
+.compact.small-window #pack-view-detail { display: flex; }
+.compact.small-window #inventory-panel #inventory-content .pack-col { width: 100%; }
+.compact.small-window #inventory-content .inventory-details { visibility: hidden; position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin-left: 0; }
+.compact.small-window .pack-detail-view #inventory-content .pack-col { visibility: hidden; }
+.compact.small-window .pack-detail-view #inventory-content .inventory-details { visibility: visible; }
+.compact.small-window #inventory-panel.pack-fit-view #inventory-content .pack-col { width: 33%; }
+.compact.small-window .pack-fit-view .pack-ledger-quantity { width: 54px; }
