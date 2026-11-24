@@ -19,7 +19,7 @@ SIGNAL = 'signal:identity_conflict'
 def fixture():
     folder = S.OUT / 'save'
     folder.mkdir(exist_ok=True)
-    (folder / 'ward-save.json').write_text(json.dumps({
+    original = json.dumps({
         'version': 4, 'savedUtc': '2026-11-24T12:00:00Z', 'build': 'navigation-qa',
         'credits': 120, 'items': [],
         'city': {'visitedHill': True, 'boughtFlask': True, 'soldScrap': True, 'linked': True,
@@ -31,7 +31,9 @@ def fixture():
                          {'slot': 'secondary', 'itemId': 'scrap_pistol'},
                          {'slot': 'armour_chest', 'itemId': 'field_vest'}],
         },
-    }, indent=2))
+    }, indent=2)
+    (folder / 'ward-save.json').write_text(original)
+    (S.OUT / 'initial-ward-save.json').write_text(original)
     return folder
 
 
@@ -120,7 +122,7 @@ def open_separate_map():
     qa.tap('m')
     qa.wait(lambda: qa.state() == 'Map', what='M opened survey')
     check(not shown('minimap'), 'Full survey uses its own viewport', map_state()['view'])
-    return map_state()['view']
+    return qa.wait(lambda: map_state()['view'], what='full map viewport laid out')
 
 
 def nearest_feral():
@@ -234,8 +236,11 @@ def body():
             what='the persistent signal discovery')
     S.stop()
 
-    S.launch(run='720p', save=save, extra=['-screen-width', '1280', '-screen-height', '720'])
+    S.launch(run='720p', save=save)
     S.start()
+    qa.cmd('resize', width=1280, height=720)
+    qa.wait(lambda: (S.snap()['width'], S.snap()['height']) == (1280, 720), what='1280 × 720 player window')
+    qa.focus()
     qa.wait(lambda: shown('minimap'), what='restored minimap')
     check(navigation()['tier'] == 2 and navigation()['legacy'] and navigation()['identitySeen'],
           'Continue restores the tactical map, legacy sensor and diagnostic record', navigation())
