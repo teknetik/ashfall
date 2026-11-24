@@ -44,12 +44,23 @@ def visible(name):
     return (qa.el(qa.ui(), name) or {}).get("visible", False)
 
 
-def click(name):
-    layout = qa.ui()
-    element = qa.el(layout, name)
-    assert element and element["visible"] and element["enabled"], (name, element)
-    x, y, width, height = element["bounds"]
-    qa.click_at((x + width * .5) * layout["width"] / 1920, (y + height * .5) * layout["height"] / 1080)
+def click(name, scroll=None):
+    for _ in range(12):
+        layout = qa.ui()
+        element = qa.el(layout, name)
+        assert element and element["visible"] and element["enabled"], (name, element)
+        x, y, width, height = element["bounds"]
+        centre_x, centre_y = x + width * .5, y + height * .5
+        sx, sy = layout["width"] / 1920, layout["height"] / 1080
+        viewport = qa.el(layout, scroll) if scroll else None
+        if viewport:
+            vx, vy, vw, vh = viewport["bounds"]
+            if not vy + 4 <= centre_y <= vy + vh - 4:
+                qa.click_at((vx + vw * .5) * sx, (vy + vh * .5) * sy, 4 if centre_y < vy else 5)
+                continue
+        qa.click_at(centre_x * sx, centre_y * sy)
+        return
+    raise AssertionError(f"Could not scroll {name} into view")
 
 
 def capture(name):
@@ -243,8 +254,8 @@ def fit_buffer(install):
     click("lattice-tab-hardware")
     click("lattice-port-implant_wrist")
     wait_state("Inventory")
-    click("modification-socket-0")
-    click("install-augmentation-lattice_buffer" if install else "remove-augmentation")
+    click("modification-socket-0", "equipment-inspector-scroll")
+    click("install-augmentation-lattice_buffer" if install else "remove-augmentation", "equipment-inspector-scroll")
     close_device()
     return device()
 
