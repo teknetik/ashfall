@@ -50,17 +50,19 @@ namespace AthenHill
      foreach(var dep in skill.dependencies??Array.Empty<CharacterDependency>())
       if(dep!=null&&dep.factor>0&&character.Data.attributes.Any(a=>a.id==dep.stat&&character.BaseAttribute(a.id)<a.maximum))
        lines.Add($"{character.Data.Label(dep.stat)} contributes {dep.factor:0.##} base {label} per point.");
+    int beforeGear=lines.Count;
     foreach(var id in known.OrderBy(x=>x,StringComparer.Ordinal))
     {
-     if(id==target.id||character.EquippedItems.Values.Contains(id))continue;
+     if(id==target.id||character.IsEquipped(id))continue;
      var gear=character.Equipment(id);
-     if(gear!=null&&gear.slots.All(s=>s==slot))continue;
+     if(gear!=null&&(gear.slots==null||gear.slots.All(s=>s==slot)))continue;
      var bonuses=gear?.modifiers??character.Modification(id)?.modifiers;
      var bonus=bonuses?.FirstOrDefault(m=>m!=null&&m.stat==r.stat&&(m.flat>0||m.percent>0));
      if(bonus==null)continue;
      string change=string.Join(" and ",new[]{bonus.flat==0?null:$"{bonus.flat:+0.##;-0.##}",bonus.percent==0?null:$"{bonus.percent:+0.##%;-0.##%}"}.Where(x=>x!=null));
      lines.Add($"{pack.Spec(id)?.name??id} ({(pack.Quantity(id)>0?"in pack":"known schematic")}) lists {change} {label} when fitted and operating.");
     }
+    if(lines.Count==beforeGear)lines.Add($"No carried equipment or known schematic lists an additional {label} bonus.");
    }
    if(character.CanEquip(target.id,slot,out string reason))lines.Add("Ready to fit from your pack.");
    else if(!reason.StartsWith("Requires ",StringComparison.Ordinal))lines.Add(reason);

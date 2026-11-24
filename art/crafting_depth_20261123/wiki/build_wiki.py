@@ -317,6 +317,7 @@ class Archive:
             ("walker", "Walker contact", "scan:walker", "The field scan logged a machine moving on legs."),
             ("hover", "Hover contact", "scan:hover", "The field scan logged a machine travelling above the ground."),
             ("wheeled", "Wheeled contact", "scan:wheeled", "The field scan logged a wheeled machine."),
+            ("north-dunes-wreck", "North dunes wreck survey", "scan:north_dunes_wreck", "The field scan fixes the position of the North dunes wreck to the Warden survey. The return came from the wreck itself."),
             ("basic-general", "Mira at Basic General", "npc:npc_mira", "Mira keeps the Basic General counter in Ward. Speak with her to trade."),
             ("waystation", "Waystation relay", "terminal:berms_mid", "The waystation relay can save a field position once a Warden Relay Key brings it online."),
             ("identity", "Identity conflict", "signal:identity_conflict", "The Lattice recorded a conflicting identity response in the Outer Berms. Its source is unresolved."),

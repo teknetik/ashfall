@@ -97,7 +97,7 @@ namespace AthenHill
        break;
       case "profileStop":
        profiling=false;
-       allocated.Stop();
+       if(allocated.Valid)allocated.Stop();
        if(uiLayout!=null&&uiLayout.isValid)uiLayout.enabled=false;
        Write("profile.json",samples);
        break;

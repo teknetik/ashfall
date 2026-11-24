@@ -82,7 +82,11 @@ namespace AthenHill
    {reason="No compatible signal on file.";return false;}
    bool chipRequired=!string.IsNullOrEmpty(module.chipItemId);
    if(chipRequired&&(pack==null||pack.Quantity(module.chipItemId)<1))
-   {reason="You need the installation chip in your field pack.";return false;}
+   {
+    var chip=pack?.Spec(module.chipItemId);
+    reason=chip?.HasTag("field_supply_only")==true?$"Tamsin stocks the {chip.name} at Field Supply.":$"Carry the {chip?.name??"installation chip"} to install this module.";
+    return false;
+   }
    if(!chipRequired&&string.IsNullOrEmpty(module.requiredDiscovery))
    {reason="No installation source available.";return false;}
    if(!string.IsNullOrEmpty(module.requiredModule)&&!Installed(module.requiredModule))

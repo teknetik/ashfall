@@ -572,11 +572,20 @@ namespace AthenHill
     if(droid&&!droid.organic&&droid.Health&&droid.Health.Alive&&
        (droid.transform.position-transform.position).sqrMagnitude<=rangeSquared)
      found.Add(droid.kind);
-   if(found.Count==0){reason="No active machine in scan range.";return false;}
+   const string wreckId="site:north_dunes_wreck";
+   bool wreck=false;
+   if(InBerms&&session.Map&&session.Map.Discovered(wreckId))
+   {
+    var here=new Vector2(transform.position.x,transform.position.z);
+    foreach(var place in session.Map.Places)
+     if(place.id==wreckId){wreck=(place.Position-here).sqrMagnitude<=rangeSquared;break;}
+   }
+   if(found.Count==0&&!wreck){reason="No machine or surveyed wreck in scan range.";return false;}
    SpendProgramCharge(ProgramCharge(ScanCharge));
    scanReadyAt=Time.time+ProgramCooldown(ScanCooldown);
    foreach(var kind in found)device.Discover($"scan:{kind.ToString().ToLowerInvariant()}");
-   reason="Machine profiles recorded in the archive.";
+   if(wreck)device.Discover("scan:north_dunes_wreck");
+   reason=wreck?"Field scan recorded in the archive.":"Machine profiles recorded in the archive.";
    session.Notify(reason,"Lattice");
    return true;
   }
