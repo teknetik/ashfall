@@ -280,7 +280,7 @@ namespace AthenHill.Tests
    Trade();
    Assert.That(found,Is.EqualTo("micro_capacitor"));Assert.That(rig.pack.Credits,Is.EqualTo(28));Assert.That(rig.pack.Quantity("micro_capacitor"),Is.EqualTo(1));
    Assert.That(rig.model.Knows("recipe_charge_cell_core"));Assert.That(note,Is.EqualTo(" Schematic discovered: Charge Cell Core."),"merchant purchase raises the same acquisition event as the old parts control");
-   Assert.That(root.Q("merchant-item-scrap_alloy").Q<Label>(className:"merchant-row-meta").text,Does.Contain("0 carried"));
+   Assert.That(root.Q("merchant-item-scrap_alloy").Q<Label>(className:"merchant-row-quantity").text,Is.EqualTo("0"));
    panel.Select("optic_lens_cracked");Trade();Trade();Assert.That(rig.pack.Credits,Is.Zero);
    Assert.That(root.Q<Button>("merchant-trade").enabledSelf,Is.False,"disabled when credits fall short");
    int before=rig.pack.Quantity("optic_lens_cracked");Trade();

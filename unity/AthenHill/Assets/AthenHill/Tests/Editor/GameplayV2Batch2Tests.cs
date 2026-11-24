@@ -32,11 +32,17 @@ namespace AthenHill.Tests
   {
    Assert.That(UiNavigation.Cycle(-1,4,true),Is.EqualTo(0));Assert.That(UiNavigation.Cycle(-1,4,false),Is.EqualTo(3));
    Assert.That(UiNavigation.Cycle(3,4,true),Is.EqualTo(0),"wraps");Assert.That(UiNavigation.Cycle(0,4,false),Is.EqualTo(3));
-   var root=Hud();Merchant(root);
+   var root=Hud();
+   var merchant=Merchant(root);
+   // A detached UXML clone has no CityHud to select the active surface or an affordable offer.
+   foreach(var name in new[]{"dialogue-panel","fabricator-panel","inventory-panel","grid-panel","pause-panel","settings-panel"})
+    root.Q(name).style.display=DisplayStyle.None;
+   merchant.Select("water_flask");
    var shop=UiNavigation.TabStops(root.Q("modal"));
    Assert.That(shop,Is.Not.Empty);
    Assert.That(shop.Any(v=>v is Scroller||v.GetFirstAncestorOfType<Scroller>()!=null||v.name=="unity-slider"),Is.False,"no scrollbars in the Tab cycle");
    Assert.That(shop.Any(v=>root.Q("hud").Contains(v)),Is.False,"nothing behind the modal");
+   Assert.That(shop.Select(v=>v.name),Does.Not.Contain("choice0").And.Not.Contain("pack-view-stats"));
    Assert.That(shop.Select(v=>v.name),Does.Contain("close").And.Contain("merchant-tab-buy").And.Contain("merchant-tab-sell").And.Contain("merchant-trade"));
    // A disabled control is skipped; a field that delegates focus is one stop.
    var scope=new VisualElement();var a=new Button{name="a"};var b=new Button{name="b"};b.SetEnabled(false);var field=new TextField{name="field"};var scroll=new ScrollView();var inner=new Button{name="inner"};scroll.Add(inner);
