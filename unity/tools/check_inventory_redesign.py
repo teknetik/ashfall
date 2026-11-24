@@ -479,9 +479,18 @@ def main():
         offers = visible_ids('merchant-item-', layout)
         separation_1080 = merchant_header_separation(layout)
         report['merchantHeaderGap1080'] = separation_1080
+
+        def choose_filter(name):
+            # The staged r2 overlap is checked at the end. Continue by keyboard
+            # on that build to exercise its remaining transactions and narrow views.
+            if separation_1080 < -1:
+                qa.activate(name)
+            else:
+                click(name)
+
         browser, details = qa.el(layout, 'merchant-browser')['bounds'], qa.el(layout, 'merchant-detail')['bounds']
         expect('Merchant has expanded scrollable stock left and detailed inspector right', len(offers) >= 20 and details[0] >= browser[0] + browser[2] - 3, {'offers': len(offers), 'browser': browser, 'details': details})
-        click('merchant-filter-all')
+        choose_filter('merchant-filter-all')
         qa.key('Shift_L', True)
         try:
             time.sleep(.12)
@@ -500,10 +509,10 @@ def main():
         wheel('merchant-scroll', 1, 7)
         after = qa.el(qa.ui(), offers[0])['bounds']
         expect('Merchant list responds to real wheel scrolling', after[1] < first[1] - 10, {'before': first, 'after': after})
-        click('merchant-filter-mods')
+        choose_filter('merchant-filter-mods')
         click('merchant-item-armour_leg_motor', 'merchant-scroll')
         capture('06-merchant-details-1080')
-        click('merchant-filter-supplies')
+        choose_filter('merchant-filter-supplies')
         click('merchant-item-water_flask', 'merchant-scroll')
         before = qa.snap()['session']
         click('merchant-trade')
@@ -513,7 +522,7 @@ def main():
         expect('Flask purchase preserves the city objective and trade counter', after_buy['boughtFlask'] and trade_state['purchases'] == 1 and trade_state['sales'] == 0, trade_state)
         expect('Flask purchase is atomic', after_buy['credits'] == before['credits'] - 4 and after_buy['quantities']['water_flask'] == before['quantities']['water_flask'] + 1, {'before': before['credits'], 'after': after_buy['credits']})
         click('merchant-tab-sell')
-        click('merchant-filter-all')
+        choose_filter('merchant-filter-all')
         click('merchant-item-scrap_coil', 'merchant-scroll')
         before = qa.snap()['session']
         click('merchant-trade')
