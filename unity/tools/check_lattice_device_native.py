@@ -52,7 +52,7 @@ def click(name, scroll=None):
         x, y, width, height = element["bounds"]
         centre_x, centre_y = x + width * .5, y + height * .5
         sx, sy = layout["width"] / 1920, layout["height"] / 1080
-        ancestors = ("modal-scroll", "character-scroll", scroll) if scroll else ()
+        ancestors = (scroll, "character-scroll", "modal-scroll") if scroll else ()
         scrolled = False
         for ancestor in ancestors:
             viewport = qa.el(layout, ancestor)
@@ -217,8 +217,10 @@ def wrist_check(name, first_person):
     check(name + " enters right camera ownership", data["active"] and data["firstPerson"] == first_person, data)
     fast_capture(name)
     if first_person:
-        x, y, depth = data["viewport"]
-        check(name + " sits below and left of centre", data["overlay"] and data["checkMounted"] and 0 < x < .5 and 0 < y < .65 and depth > 0, data, fatal=False)
+        phosphor = lower_left_phosphor(qa.RUN / (name + ".png"))
+        check(name + " displays the processor face at lower left",
+              data["overlay"] and data["checkMounted"] and phosphor >= 100,
+              {"phosphorPixels": phosphor, "wrist": data}, fatal=False)
     close_device()
     qa.wait(lambda: not wrist().get("active"), 2, step=.05, what="wrist check hands back")
     qa.cmd("profileStop", settle=0)
@@ -226,6 +228,21 @@ def wrist_check(name, first_person):
     (OUT / (name + "-frames.json")).write_text(json.dumps(frames, indent=1))
     REPORT.setdefault("wristProfiles", {})[name] = summarize_frames(
         [frame for frame in frames if frame["state"] == "Lattice"])
+
+
+def lower_left_phosphor(path):
+    from PIL import Image
+    for _ in range(30):
+        try:
+            with Image.open(path) as raw:
+                width, height = raw.size
+                strip = raw.convert("RGB").crop(
+                    (int(width * .1), int(height * .59), int(width * .245), int(height * .9)))
+                return sum(g >= 65 and g-r >= 24 and g-b >= 8
+                           for r, g, b in strip.get_flattened_data())
+        except (FileNotFoundError, OSError):
+            time.sleep(.03)
+    raise TimeoutError(f"No completed wrist capture at {path}")
 
 
 def profile(label):
@@ -379,8 +396,8 @@ def progression():
     qa.view("follow")
     qa.cmd("cameraBoom", boom=0)
     qa.tap("g", settle=.25)
-    check("Pack sets down without affecting the installed wrist processor",
-          "Pack set down" in qa.snap()["session"]["notice"] and (not wrist() or wrist()["bodyMounted"]))
+    qa.wait(lambda: "Pick up your pack" in qa.snap()["interaction"]["prompt"], 3, what="set-down pack prompt")
+    check("Pack sets down without affecting the installed wrist processor", wrist()["bodyMounted"], wrist())
     qa.tap("g", settle=.25)
     for label, slot, visible_key in (("pistol", "2", "viewModelVisible"), ("rifle", "1", "rifleViewModelVisible")):
         qa.tap(slot, settle=.5)
