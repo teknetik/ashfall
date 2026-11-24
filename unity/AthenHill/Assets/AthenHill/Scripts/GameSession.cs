@@ -228,7 +228,12 @@ namespace AthenHill
    bool ok=stocked&&Shop.Trade(id,buy,out message,Vendor);
    if(!stocked)message=spec==null?"That item is not available.":MerchantStock.IsMagazine(spec)?$"{spec.name} is on the magazine shelf.":buy?$"{Vendor} does not stock {spec.name}.":$"{Vendor} does not buy {spec.name}.";
    if(ok&&buy&&id=="water_flask")boughtFlask=true;
-   if(ok&&buy)message+=PlaceProvisionOnHotbar(id);
+   if(ok&&buy)
+   {
+    message+=PlaceProvisionOnHotbar(id);
+    if(Device?.Modules.Any(module=>module.chipItemId==id)==true)
+     message+=" Open Lattice (F1) after leaving the counter to install it.";
+   }
    // 24 Nov 2026 (Carl: sold a Scrap Alloy and the step did not tick): any salvage sold at a counter completes
    // "Sell your scrap at Basic General", not only the starting scrap coil.
    if(ok&&!buy&&CountsAsScrap(spec))soldScrap=true;
@@ -561,7 +566,9 @@ namespace AthenHill
    return true;
   }
   /// The ten-slot hotbar (5 Oct 2026). Assignments live in the HotbarModel and are saved with the game.
-  public HotbarModel Quickbar=>quickbar??=new HotbarModel(id=>catalog&&catalog.Consumable(id)!=null&&Shop?.Spec(id)!=null);
+  public HotbarModel Quickbar=>quickbar??=new HotbarModel(
+   id=>catalog&&catalog.Consumable(id)!=null&&Shop?.Spec(id)!=null,
+   id=>Device?.Definition(id)?.kind==LatticeModuleKind.Program&&Device.Installed(id));
   HotbarModel quickbar;
   /// Back loadout (22 Nov 2026): which weapons and hotbar items have a holster, sling or pouch to ride in.
   /// Cached; rebuilt after the loadout or the hotbar changes (the HUD asks every frame).
@@ -585,6 +592,16 @@ namespace AthenHill
    var weapon=HotbarModel.WeaponSlot(slot);
    if(weapon!=null){var combat=player?player.GetComponent<PlayerCombat>():null;if(combat)combat.ToggleDraw(weapon);return;}
    if(!HotbarModel.IsItemSlot(slot)||Quickbar==null)return;
+   var program=Quickbar.Program(slot);
+   if(program!=null)
+   {
+    var combat=player?player.GetComponent<PlayerCombat>():null;
+    string reason="Program unavailable.";
+    if(combat&&combat.TryRunLatticeProgram(program,out reason))return;
+    Notify(reason,"Lattice");
+    SoundRequested?.Invoke(CitySoundCue.Unavailable);
+    return;
+   }
    var id=Quickbar.Item(slot);
    if(id!=null&&!Carry.HotbarReady(slot))
    {
@@ -603,9 +620,21 @@ namespace AthenHill
    var c=catalog?catalog.Consumable(id):null;
    if(c==null||c.restoreFood<=0&&c.restoreWater<=0||Quickbar==null||Quickbar.SlotOf(id)>0)return "";
    for(int slot=HotbarModel.FirstItemSlot;slot<=HotbarModel.Slots;slot++)
-    if(Quickbar.Item(slot)==null&&Quickbar.Assign(slot,id,out _))return $" On hotbar {HotbarModel.Key(slot)}.";
+    if(!Quickbar.Occupied(slot)&&Quickbar.Assign(slot,id,out _))return $" On hotbar {HotbarModel.Key(slot)}.";
    return "";
   }
+  public bool AssignProgram(int slot,string id)
+  {
+   if(!Quickbar.AssignProgram(slot,id,out var reason))
+   {
+    Notify(reason=="weapon_slot"?"Hotbar 1 and 2 are reserved for weapons.":"Install the program before assigning it to hotbar 3–0.","Lattice");
+    SoundRequested?.Invoke(CitySoundCue.Unavailable);
+    return false;
+   }
+   Notify($"{Device.Definition(id).label} assigned to hotbar {HotbarModel.Key(slot)}.","Lattice");
+   return true;
+  }
+
   /// Assigns a pack item to a hotbar slot (the field pack's strip); the refusal is a notice.
   public bool AssignHotbar(int slot,string itemId)
   {

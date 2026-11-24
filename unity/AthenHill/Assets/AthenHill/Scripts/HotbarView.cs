@@ -44,7 +44,7 @@ namespace AthenHill
      string text=count.ToString();if(badge.text!=text)badge.text=text;
      badge.EnableInClassList("slot-count-empty",count<=0);b.EnableInClassList("slot-depleted",count<=0);
     }
-    else{badge?.RemoveFromHierarchy();b.EnableInClassList("slot-depleted",false);}
+    else{badge?.RemoveFromHierarchy();b.EnableInClassList("slot-depleted",ProgramUnavailable(session,c,i));}
     bool selected=c&&c.Armed&&HotbarModel.WeaponSlot(i)==c.ActiveSlot;
     b.EnableInClassList("selected",selected);
    }
@@ -65,11 +65,29 @@ namespace AthenHill
     tooltip=combat&&!combat.hasPistol?$"{spec.name} · {key} · complete the field primer to draw it":$"Draw or holster the {spec.name.ToLowerInvariant()} · {key}";
     return;
    }
+   var program=session.Quickbar?.Program(slot);
+   if(program!=null)
+   {
+    empty=false;
+    icon="sentinel-optic-icon";
+    label=session.Device?.Definition(program)?.label??"Program";
+    tooltip=$"{label} · {key} · {ProgramStatus(session,combat,program)}";
+    return;
+   }
    var item=session.Quickbar?.Item(slot);var s=session.Shop?.Spec(item);
    if(s==null){tooltip=$"Empty · {key} · drag a medkit or nano recharge here in the field pack (Tab)";return;}
    empty=false;icon=string.IsNullOrEmpty(s.icon)?"pack-icon":s.icon;label=ShortName(session,s);count=session.Shop.Quantity(item);
    tooltip=$"Use {s.name} · {key} · {count} carried";
   }
+  public static bool ProgramUnavailable(GameSession session,PlayerCombat combat,int slot)
+  {
+   string program=session.Quickbar.Program(slot);
+   return program!=null&&ProgramStatus(session,combat,program)!="Ready.";
+  }
+
+  static string ProgramStatus(GameSession session,PlayerCombat combat,string id)
+   =>combat?combat.LatticeProgramStatus(id):session.Device?.Status(id)??"Program unavailable.";
+
   /// Back loadout (22 Nov 2026): a slot whose weapon or item has no holster, sling or pouch to ride in is dimmed
   /// ("slot-unmounted") and its tooltip says what it needs.
   public static bool MarkCarry(GameSession session,CarryReport carry,VisualElement cell,int slot,ref string tooltip)
