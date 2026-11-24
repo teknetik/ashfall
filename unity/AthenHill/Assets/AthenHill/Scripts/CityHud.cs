@@ -38,6 +38,8 @@ namespace AthenHill
   HotbarView hotbar;
   JournalPanel journalPanel;
   WorldMapPanel worldMap;
+  SlatePanel slate;
+  public SlatePanel Slate=>slate;
   StashPanel stashPanel;
   LootPanel lootPanel;
   RestPanel restPanel;
@@ -108,6 +110,7 @@ namespace AthenHill
    journal=session.Journal;
    journalPanel=new JournalPanel(root.Q("journal-panel"),session,journal);
    worldMap=new WorldMapPanel(root,session);
+   slate=new SlatePanel(root,session);
    stashPanel=new StashPanel(root.Q("stash-panel"),session,crafting,pack.DescribeItem,iconClasses);
    var lootHost=root.Q("loot-panel");if(lootHost!=null)lootPanel=new LootPanel(lootHost,session,crafting,pack.DescribeItem,iconClasses);
    restPanel=new RestPanel(root.Q("rest-panel"),session);
@@ -378,6 +381,7 @@ namespace AthenHill
     if(footerRight!=null)footerRight.text="↑↓ · Mission     T · Track     J / Esc · Close";
    }
    worldMap?.Refresh(); // the world map (M) swaps the modal's scroll view for its sheet, and back
+   slate?.Refresh(); // so does the Field Slate (L)
    if(session.State==CityState.Stash)
    {
     var home=session.ActiveHome;
@@ -410,6 +414,7 @@ namespace AthenHill
       if(session.State==CityState.Shop)merchant.Opened();
       else if(session.State==CityState.Journal)journalPanel.Opened();
       else if(session.State==CityState.Map&&worldMap!=null)worldMap.Opened();
+      else if(session.State==CityState.Slate&&slate!=null)slate.Opened();
       else if(session.State==CityState.Stash)stashPanel.Opened();
       else if(session.State==CityState.Loot&&lootPanel!=null)lootPanel.Opened();
       else if(session.State==CityState.Rest)restPanel.Opened();

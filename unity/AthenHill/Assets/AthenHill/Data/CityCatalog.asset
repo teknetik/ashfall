@@ -299,14 +299,16 @@ MonoBehaviour:
     name: Stabilised Pistol Grip
     description: A field-fabricated grip that steadies the scrap pistol.
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 120
     startingQuantity: 0
     tags:
     - weapon_mod
     - weapon_mod:grip
     - mark:1
+    - made
+    - made:weapon
     maxStack: 3
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 1
     sellOnly: 0
     icon: grip-mk1-icon
@@ -445,13 +447,15 @@ MonoBehaviour:
     name: Refined Alloy Plate
     description: Scrap alloy pressed and nanite-bonded into a true, stress-relieved plate.
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 50
     startingQuantity: 0
     tags:
     - refined
     - refined:alloy
+    - made
+    - made:component
     maxStack: 20
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 0
     sellOnly: 0
     icon: alloy-plate-icon
@@ -461,13 +465,15 @@ MonoBehaviour:
     name: Wound Copper Coil
     description: Salvaged conductor rewound on a field jig; the heart of any charge circuit.
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 30
     startingQuantity: 0
     tags:
     - refined
     - refined:coil
+    - made
+    - made:component
     maxStack: 20
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 0
     sellOnly: 0
     icon: wound-coil-icon
@@ -477,13 +483,15 @@ MonoBehaviour:
     name: Charge Cell Core
     description: 'Two capacitors and a wound coil sealed in nanite resin: a stable nano-charge store.'
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 120
     startingQuantity: 0
     tags:
     - refined
     - refined:cell
+    - made
+    - made:component
     maxStack: 10
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 1
     sellOnly: 0
     icon: charge-core-icon
@@ -493,14 +501,16 @@ MonoBehaviour:
     name: Bored Alloy Barrel
     description: A refined-alloy barrel bored true on the fabricator. Hits harder and carries further.
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 70
     startingQuantity: 0
     tags:
     - weapon_mod
     - weapon_mod:barrel
     - mark:1
+    - made
+    - made:weapon
     maxStack: 3
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 1
     sellOnly: 0
     icon: barrel-mk1-icon
@@ -510,14 +520,16 @@ MonoBehaviour:
     name: Salvaged Capacitor Cell
     description: A larger nano cell built around a charge core. More shots before the pistol runs dry.
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 80
     startingQuantity: 0
     tags:
     - weapon_mod
     - weapon_mod:cell
     - mark:1
+    - made
+    - made:weapon
     maxStack: 3
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 1
     sellOnly: 0
     icon: cell-mk1-icon
@@ -527,14 +539,16 @@ MonoBehaviour:
     name: Gyro-Braced Grip
     description: A grip braced by a live actuator loop. It fights recoil and nudges your aim onto moving machines.
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 250
     startingQuantity: 0
     tags:
     - weapon_mod
     - weapon_mod:grip
     - mark:2
+    - made
+    - made:weapon
     maxStack: 3
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 2
     sellOnly: 0
     icon: grip-mk2-icon
@@ -544,14 +558,16 @@ MonoBehaviour:
     name: Lattice-Focused Barrel
     description: A lattice shard seats behind a salvaged optic, focusing each nano pulse. Heavy hits, slightly slower cycling.
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 350
     startingQuantity: 0
     tags:
     - weapon_mod
     - weapon_mod:barrel
     - mark:2
+    - made
+    - made:weapon
     maxStack: 3
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 2
     sellOnly: 0
     icon: barrel-mk2-icon
@@ -561,14 +577,16 @@ MonoBehaviour:
     name: Overclocked Charge Cell
     description: 'Twin charge cores tuned through a lattice shard: deep reserves, cheap shots, fast refill.'
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 390
     startingQuantity: 0
     tags:
     - weapon_mod
     - weapon_mod:cell
     - mark:2
+    - made
+    - made:weapon
     maxStack: 3
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 2
     sellOnly: 0
     icon: cell-mk2-icon
@@ -741,14 +759,16 @@ MonoBehaviour:
     name: Precision Rifle Barrel
     description: A field-machined barrel that trades some weight for steadier, longer shots.
     buyPrice: 0
-    sellPrice: 0
+    sellPrice: 50
     startingQuantity: 0
     tags:
     - weapon_mod
     - weapon_mod:barrel
     - rifle
+    - made
+    - made:weapon
     maxStack: 3
-    excludeFromTrade: 1
+    excludeFromTrade: 0
     rarity: 1
     sellOnly: 0
     icon: barrel-mk1-icon
@@ -865,10 +885,12 @@ MonoBehaviour:
     name: Ablative Chest Plate
     description: A replaceable ceramic-faced plate. Fits an outer or inner chest plate pocket.
     buyPrice: 0
-    sellPrice: 5
+    sellPrice: 140
     startingQuantity: 0
     tags:
     - armour_mod
+    - made
+    - made:armour
     maxStack: 4
     excludeFromTrade: 0
     rarity: 0
@@ -880,10 +902,12 @@ MonoBehaviour:
     name: Impact Liner
     description: A layered shock liner for modular armour. Reduces physical impact transfer.
     buyPrice: 0
-    sellPrice: 6
+    sellPrice: 100
     startingQuantity: 0
     tags:
     - armour_mod
+    - made
+    - made:armour
     maxStack: 4
     excludeFromTrade: 0
     rarity: 0
@@ -895,10 +919,12 @@ MonoBehaviour:
     name: Thermal Liner
     description: A reflective woven liner that reduces heat transfer through armour.
     buyPrice: 0
-    sellPrice: 5
+    sellPrice: 100
     startingQuantity: 0
     tags:
     - armour_mod
+    - made
+    - made:armour
     maxStack: 4
     excludeFromTrade: 0
     rarity: 0
@@ -1136,12 +1162,14 @@ MonoBehaviour:
     name: Side Pouch Pair
     description: Two stitched webbing pouches that clip into a pack's pouch socket. More room for small parts.
     buyPrice: 0
-    sellPrice: 4
+    sellPrice: 60
     startingQuantity: 0
     tags:
     - pack_mod
     - field_supply
     - field_supply_only
+    - made
+    - made:pack
     maxStack: 4
     excludeFromTrade: 0
     rarity: 0
@@ -1153,12 +1181,14 @@ MonoBehaviour:
     name: Padded Hip Belt
     description: A quilted belt that bolts to a pack frame and moves the weight onto your hips.
     buyPrice: 0
-    sellPrice: 5
+    sellPrice: 90
     startingQuantity: 0
     tags:
     - pack_mod
     - field_supply
     - field_supply_only
+    - made
+    - made:pack
     maxStack: 4
     excludeFromTrade: 0
     rarity: 0
@@ -1170,12 +1200,14 @@ MonoBehaviour:
     name: Nanoweave Expansion Pouch
     description: A nanite-bonded pouch that folds flat when empty and swells to take a full load.
     buyPrice: 0
-    sellPrice: 9
+    sellPrice: 120
     startingQuantity: 0
     tags:
     - pack_mod
     - field_supply
     - field_supply_only
+    - made
+    - made:pack
     maxStack: 4
     excludeFromTrade: 0
     rarity: 1
@@ -1187,12 +1219,14 @@ MonoBehaviour:
     name: Servo Load Lifter
     description: A pair of salvaged droid servos on the frame's shoulder straps, taking part of the pack's weight as you move.
     buyPrice: 0
-    sellPrice: 12
+    sellPrice: 170
     startingQuantity: 0
     tags:
     - pack_mod
     - field_supply
     - field_supply_only
+    - made
+    - made:pack
     maxStack: 4
     excludeFromTrade: 0
     rarity: 1

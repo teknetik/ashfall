@@ -10,7 +10,7 @@ namespace AthenHill
  /// are appended. Map (the world map window, 19 Nov 2026) is appended too.
  /// Assembly (the hands-on bench job, 20 Nov 2026) is appended: no window, the bench camera and the Bench input map.
  /// Loot (the loot transfer window at a salvage cache, 23 Nov 2026) is appended.
- public enum CityState { Boot,Play,Dialogue,Shop,Grid,Paused,Inventory,Journal,Credits,Error,Settings,MainMenu,Fabricator,Stash,Rest,Map,Assembly,Loot }
+ public enum CityState { Boot,Play,Dialogue,Shop,Grid,Paused,Inventory,Journal,Credits,Error,Settings,MainMenu,Fabricator,Stash,Rest,Map,Assembly,Loot,Slate }
  public class GameSession:MonoBehaviour,IQuestState
  {
   public CityCatalog catalog;
@@ -139,6 +139,7 @@ namespace AthenHill
    if(keyboard?.tabKey.wasPressedThisFrame==true)ToggleInventory();
    else if(keyboard?.jKey.wasPressedThisFrame==true)ToggleJournal();
    else if(input.MapPressed)ToggleMap();
+   else if(keyboard?.lKey.wasPressedThisFrame==true&&!SlatePanel.Typing)ToggleSlate();
    if(input.Cancel){if(State==CityState.Play)SetState(CityState.Paused);else Close();}
    if(State==CityState.Play)
    {
@@ -628,6 +629,12 @@ namespace AthenHill
   {
    if(State==CityState.Play)Open(CityState.Map);
    else if(State==CityState.Map)Close();
+  }
+  /// L: the Field Slate (Ward Archive browser, crafting depth 23 Nov 2026) opens from play and closes back to it.
+  public void ToggleSlate()
+  {
+   if(State==CityState.Play)Open(CityState.Slate);
+   else if(State==CityState.Slate)Close();
   }
   public void ToggleInventory()
   {

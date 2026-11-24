@@ -1,0 +1,44 @@
+{
+ "_note": "Where each loot table drops in the world (PLAN.md section 5). Read by wiki/build_wiki.py for the Found-at lists. Place slugs are archive page names. 'signature' marks parts a place is known for.",
+ "places": {
+  "gate-road": {"name": "Gate road and the range", "summary": "The service road and Warden range just outside the West Gate. Scrap drones and loose heaps; the first salvage most people bring home.", "signature": ["scrap_alloy", "copper_filament", "micro_capacitor"]},
+  "machine-depot": {"name": "The machine depot", "summary": "A half-buried Fall-era depot west of the gate where feral worker droids nest around their Foreman.", "signature": ["droid_servo_damaged", "actuator_intact", "rivet_stock"]},
+  "relay-knoll": {"name": "Relay knoll", "summary": "A rise with a dead relay mast, held by ranged gunner droids and lancer drones.", "signature": ["rifle_receiver", "ceramic_ballistic_plate", "rig_harness_frame"]},
+  "post-relay": {"name": "The post relay", "summary": "An outer-ring relay post guarded by a wheeled Post Sentinel.", "signature": ["sentinel_optic", "capacitor_filament", "optic_visor_lens"]},
+  "reaper-den": {"name": "The Reaper den", "summary": "An outer-ring hollow where Scrap Reapers drag what they kill.", "signature": ["reaper_blade", "tread_strut", "hardened_slug_core"]},
+  "caravan-route": {"name": "The caravan route", "summary": "The Karaveen track across the Berms: broken strongboxes, scavenger camps and what they left behind.", "signature": ["strap_webbing", "propellant_tin", "med_dressing"]},
+  "outer-berms": {"name": "The open Berms", "summary": "Heaps, wrecks and outposts scattered across the wider Outer Berms bowl.", "signature": ["lattice_shard", "nanoweave_backing", "salvaged_chest_plate"]},
+  "cinderline": {"name": "The Cinderline", "summary": "Burnt Fall-era industry with nanotech contamination (tier 2). Heavy salvage that has to be carried home at its real weight.", "signature": ["raw_servo_cluster", "raw_slag_billet", "raw_cable_bundle"]},
+  "bloomworks": {"name": "The Bloomworks", "summary": "The worst of the burn zones (tier 4): nanite crust, fabricator cores and the hound packs that den there.", "signature": ["raw_nanite_crust", "raw_fab_core", "lattice_shard"]}
+ },
+ "tables": {
+  "loot_feral_scrap_drone": {"place": "gate-road", "source": "scrap drones"},
+  "loot_scrap_heap": {"place": "gate-road", "source": "scrap heaps"},
+  "loot_drone_wreck": {"place": "gate-road", "source": "drone wrecks"},
+  "loot_feral_worker_droid": {"place": "machine-depot", "source": "worker droids"},
+  "loot_depot_foreman": {"place": "machine-depot", "source": "the Depot Foreman"},
+  "loot_wreck_carcass": {"place": "machine-depot", "source": "droid carcasses"},
+  "loot_feral_gunner": {"place": "relay-knoll", "source": "gunner droids"},
+  "loot_feral_lancer": {"place": "relay-knoll", "source": "lancer drones"},
+  "loot_post_sentinel": {"place": "post-relay", "source": "the Post Sentinel"},
+  "loot_scrap_reaper": {"place": "reaper-den", "source": "Scrap Reapers"},
+  "loot_nextlevel_crate": {"place": "reaper-den", "source": "outer-ring crates"},
+  "loot_nextlevel_strongbox": {"place": "post-relay", "source": "outer-ring strongboxes"},
+  "loot_caravan_strongbox": {"place": "caravan-route", "source": "caravan strongboxes"},
+  "loot_scavenger_camp": {"place": "caravan-route", "source": "scavenger camps"},
+  "loot_berms_scavenger": {"place": "caravan-route", "source": "scavenger stashes"},
+  "loot_berms_outer": {"place": "outer-berms", "source": "outer heaps"},
+  "loot_berms_outpost": {"place": "outer-berms", "source": "outposts"},
+  "loot_burn_cinderline": {"place": "cinderline", "source": "Cinderline salvage"},
+  "loot_burn_bloomworks": {"place": "bloomworks", "source": "Bloomworks salvage"},
+  "loot_cinder_hound": {"place": "bloomworks", "source": "cinder hounds"}
+ },
+ "stations": {
+  "station_field_fabricator": {"name": "Brann's bench", "where": "Salvage, north avenue"},
+  "station_armour_bench": {"name": "Torr's bench", "where": "Repairs, north avenue"}
+ },
+ "counters": {
+  "scrap_alloy": "Mira and Brann sell it", "nanite_residue": "Mira and Brann sell it", "copper_filament": "Mira and Brann sell it",
+  "micro_capacitor": "Mira and Brann sell it", "optic_lens_cracked": "Mira and Brann sell it", "droid_servo_damaged": "Mira and Brann sell it"
+ }
+}

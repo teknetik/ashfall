@@ -22,6 +22,14 @@ namespace AthenHill
   public string[] excludeTags=new string[0];
   [Tooltip("Digital magazine shelf: magazines (items tagged magazine) download their schematics to the field slate.")]
   public bool magazines;
+  [Tooltip("Hand-made goods (items tagged made) this trader buys, by tag (made:weapon, made:component, made:armour, made:pack). Made goods sell only to a trader that names one of their tags (crafting depth, 23 Nov 2026).")]
+  public string[] buysMade=new string[0];
+  public bool BuysMade(ItemSpec item)
+  {
+   if(item==null||buysMade==null)return false;
+   foreach(var tag in buysMade)if(!string.IsNullOrEmpty(tag)&&item.HasTag(tag))return true;
+   return false;
+  }
   public bool Stocks(ItemSpec item)
   {
    if(item==null)return false;

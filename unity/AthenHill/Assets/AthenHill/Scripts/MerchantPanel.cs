@@ -13,8 +13,10 @@ namespace AthenHill
   public static bool UsesPartsPrice(ItemSpec item,ShopProfile profile)=>profile.parts&&ShopModel.SellsAsPart(item);
   public static bool CanBuy(ItemSpec item,ShopProfile profile)=>item!=null&&!item.excludeFromTrade&&!IsMagazine(item)&&
    (UsesPartsPrice(item,profile)||profile.supplies&&profile.Stocks(item)&&!item.sellOnly&&item.buyPrice>0);
+  /// Hand-made goods (tag made) are sold only to the trader whose profile buys their kind (ShopProfile.buysMade).
+  public const string MadeTag="made";
   public static bool CanSell(ItemSpec item,ShopProfile profile)=>item!=null&&!item.excludeFromTrade&&!IsMagazine(item)&&item.sellPrice>0&&
-   (profile.supplies&&profile.Stocks(item)||profile.salvage&&ShopModel.BuysAsSalvage(item));
+   (item.HasTag(MadeTag)?profile.BuysMade(item):profile.supplies&&profile.Stocks(item)||profile.salvage&&ShopModel.BuysAsSalvage(item));
   /// The magazines a counter's shelf offers, in catalog order.
   public static IEnumerable<ItemSpec> Magazines(CityCatalog catalog,ShopProfile profile)=>profile!=null&&profile.magazines?catalog.items.Where(i=>IsMagazine(i)&&i.buyPrice>0&&!i.excludeFromTrade):Enumerable.Empty<ItemSpec>();
   public static int Price(ItemSpec item,ShopProfile profile,bool selling)=>selling?item.sellPrice:UsesPartsPrice(item,profile)?item.partsPrice:item.buyPrice;
