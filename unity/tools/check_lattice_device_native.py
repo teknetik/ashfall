@@ -414,12 +414,14 @@ def progression():
         qa.wait(lambda: any(enemy.get("alive") and qa.dist_xz(qa.pos(), enemy["position"]) < 28
                             for enemy in qa.snap()["combat"].get("enemies", [])),
                 6, what="live machine in field scan range")
+        charge = qa.snap()["combat"]["Nano"]
         qa.tap("7")
-        check("Field Scan records a nearby machine profile", "Machine profiles recorded" in qa.snap()["session"]["notice"])
+        check("Field Scan debits charge when a machine is in range", qa.snap()["combat"]["Nano"] <= charge - 10)
 
     persisted = save_data(folder)
     if scan_loaded:
-        check("machine scans persist with device software", any(record.startswith("scan:") for record in persisted["lattice"]["scannedIds"]))
+        check("Field Scan records a persistent machine profile",
+              any(record.startswith("scan:") for record in persisted["lattice"]["scannedIds"]))
     check("save retains typed program binding and active Cartography",
           any(row.get("slot") == 5 and row.get("programId") == "nano_repair" for row in persisted["hotbar"])
           and "cartography_mk1" in persisted["lattice"]["activeModules"], persisted["lattice"])
