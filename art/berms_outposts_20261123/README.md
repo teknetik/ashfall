@@ -13,7 +13,7 @@ Original Blender environment art for the existing Ward district on Tir. The Unit
 | Southern cache | Bypass line and shut-offs, silted flume and staff gauge, scalloped mineral pools below the fractured outlet and a drying bed with a hand sieve and rake |
 | Depot–waystation–West Fans trails | Six double-sided enamel trail standards pointing east to the West Gate and west to West Fans and five groups of wind-cut sandstone |
 | Aquifer derrick | Weather-driven windwheel, exposed rear crank, moving crosshead and pump rod, a sheltered rack of bore cores, and an oval header trough with a delivery riser and graduated enamel pail |
-| North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage |
+| North and south washes | Broken trunks, floodwood with exposed roots, dry seed stalks, rosettes and saltbush. A broken twin-bore culvert near the waystation, coarse gravel bars and high-water wrack trace the old drainage. A pair of fruiting fan palms stands behind the north culvert, with seedlings and split windfall fruit at its feet |
 | North dunes wreck | Canted survey crawler, a bellows field camera, a hooded plate-changing chest, a case of spare plates and three drying prints showing the South Ridge, the aquifer windpump and Northgate yard |
 | Fallen Tube pylon | Ruptured coupling, open freight capsule, a walk-through receiving shed made of salvaged Tube jackets, unloading rollers, a sack barrow and an open crate of aquifer membranes |
 | Mesa roost | Damaged folding solar collector and an accessible survey terrace with a long ramp, a compass rose and folding sights |
@@ -33,6 +33,7 @@ The carriage, bunks, pump and instruments are scenery. The existing points for s
 | [Outposts.blend](Outposts.blend) | 12 | West Gate inspection, waystation water and berths, West Fans repair bay, signage and windstones |
 | [FieldSites.blend](FieldSites.blend) | 8 | Caravan, scrappers, Post dispatch and southern cache |
 | [AquiferDraw.blend](AquiferDraw.blend) | 3 | Oval water trough with mineral tide lines, copper spout with a stopcock, and a 25-litre pail |
+| [WashFans.blend](WashFans.blend) | 3 | Twin fan palms with fruit and old leaf bases, a small nursery and split fruit beneath a fallen frond |
 | [Washlands.blend](Washlands.blend) | 6 | Aquifer windpump, field lamp, wash vegetation and floodwood |
 | [OuterRing.blend](OuterRing.blend) | 4 | Survey crawler, Tube coupling and capsule, folding mesa collector |
 | [KnollTestHouse.blend](KnollTestHouse.blend) | 4 | Sawtooth-roof line test house, bridge bench, recorder and cable heads |
@@ -79,6 +80,8 @@ uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/s
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/tube_receiving.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/shore_impressions.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/south_ridge_shore.py"
+uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/wash_fan_surface.py
+~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/wash_fans.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/knoll_charts.py
 ~/.local/state/ward-programme/blender.sh "$PWD/art/berms_outposts_20261123/knoll_test_house.py"
 uv run --offline --with numpy --with pillow python art/berms_outposts_20261123/ridge_plumage.py

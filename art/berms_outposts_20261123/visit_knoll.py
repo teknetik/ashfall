@@ -28,9 +28,15 @@ async def visit(run,command,walk_to,display,results):
         if name=="clear of the transformer":
             await inspect(run,command,"sliding-door",(-336.94,2.52,28.48))
             await photograph(run,command,display,"sliding-door")
+            await command("timeSet",hour=8.25)
+            await asyncio.sleep(1)
+            await photograph(run,command,display,"door-in-morning")
+            await command("timeSet",hour=13)
         if name=="bench aisle":
             await inspect(run,command,"line-test-bench",(-337.00,2.27,34.27))
             await photograph(run,command,display,"line-test-bench")
+            await inspect(run,command,"bridge-meters",(-337.44,2.21,34.10))
+            await photograph(run,command,display,"bridge-meters",5)
         if name=="chart shelf":
             await inspect(run,command,"clock-chart",(-336.32,2.85,34.30))
             await photograph(run,command,display,"clock-chart",5)

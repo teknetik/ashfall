@@ -132,10 +132,10 @@ def house():
 
     # A high task light clears the operator's eye-line and picks up both instruments.
     from knoll_instruments import bulb
-    path("Lamp conduit",[(.67,3.35,2.36),(.67,3.13,2.70),(.67,2.33,2.77),(.67,1.86,2.66)],.022,steel)
-    aim=(0,.925,-.380)
-    kit.lathe("Lamp shade",(.67,1.86,2.66),aim,[(0,.040),(.037,.061),(.139,.151),(.153,.154)],teal,36)
-    kit.lathe("Opal lens",(.67,1.86,2.66),aim,[(.151,.139),(.167,.134),(.179,.084)],bulb,36)
+    path("Lamp conduit",[(-.18,3.35,2.36),(-.18,3.13,2.70),(-.18,1.52,2.70),(-.18,1.34,2.59)],.022,steel)
+    aim=(.10,.870,-.483)
+    kit.lathe("Lamp shade",(-.18,1.34,2.59),aim,[(0,.040),(.037,.061),(.139,.151),(.153,.154)],teal,36)
+    kit.lathe("Opal lens",(-.18,1.34,2.59),aim,[(.151,.139),(.167,.134),(.179,.084)],bulb,36)
 
 
 if __name__=="__main__":

@@ -118,6 +118,9 @@ namespace AthenHill.Editor
             ("RotaryScreen", "Wash rotary screen", -285f, -126.5f, -24f),
             ("WashLaunder", "Wash classifier launder", -279.98f, -124.27f, 156f),
             ("FieldLamp", "Fans repair light", -499.2f, -33.75f, 81f),
+            ("WashFanPalms", "North wash fan palms", -296f, 48f, 137f),
+            ("WashFanSeedlings", "North wash young palms", -292.85f, 48.50f, 16f),
+            ("WashFanWindfall", "North wash fallen palm fruit", -294.72f, 47.13f, 137f),
             ("WashCulvert", "North wash broken culvert", -285.4f, 43f, 80f),
             ("FloodWrack", "North wash high water line", -279.6f, 39.5f, 68f),
             ("ScourGravel", "North wash outlet gravel", -281.3f, 42.7f, 8f),
@@ -241,9 +244,9 @@ namespace AthenHill.Editor
                 }
                 if (kit == "RelayTestHouse")
                 {
-                    var direction = new Vector3(0f, -.380f, -.925f).normalized;
-                    var lens = new Vector3(-.67f, 2.66f, -1.86f) + direction * .18f;
-                    FitSpot(prefab, "Relay bench lamp", lens, direction, 108f, 86f, 1.65f, 3.0f);
+                    var direction = new Vector3(-.10f, -.483f, -.870f).normalized;
+                    var lens = new Vector3(.18f, 2.59f, -1.34f) + direction * .18f;
+                    FitSpot(prefab, "Relay bench lamp", lens, direction, 111f, 94f, 1.18f, 3.4f);
                 }
                 if (kit == "AquiferWindpump")
                 {
@@ -424,6 +427,7 @@ namespace AthenHill.Editor
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
             CameraAt("northgate_tram", -133.6f, 66.5f, "Northgate tipping wagon", 1.16f);
             CameraAt("wash_screen", -279.4f, -117.0f, "Wash rotary screen", 1.57f);
+            CameraAt("wash_palms", -289.7f, 41.1f, "North wash fan palms", 2.90f);
             CameraAt("wash_crossing", -276.7f, 46.2f, "North wash broken culvert", 1.28f);
             var circuit = Object.FindFirstObjectByType<CityLightCircuit>();
             var lights = root.GetComponentsInChildren<Light>();
@@ -439,7 +443,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 38)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 39)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
