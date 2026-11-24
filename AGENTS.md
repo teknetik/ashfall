@@ -10,11 +10,12 @@ Updated 28 September 2026; rows and notes added through 23 November 2026. This r
   them are in `~/code/ao2-archive-20261123/`, old snapshots are `archive/*` tags. Start new work on a branch
   from `main` in `~/code/ao2`; nothing is pushed unless Carl asks.
 - **One build only (Carl, 24 Nov 2026: "we have too many builds").** The single playable build is
-  `unity/AthenHill/Builds/batch-final-20261124` (`main` at fe3e92cc4: everything up to freight, food and water, the
-  Outer Berms outposts, the Field Slate and made-goods prices; Edit Mode 817/818, the one failure the known bench test;
-  no native checks run on it). Every other build, `LinuxDevelopment` and the `/backup/ssd/ward-builds` copy were
-  deleted. A new build replaces it (move `LinuxDevelopment` into place and delete the old one); do not keep extra
-  `batch-*` folders. Older build records stay under `unity/evidence/`.
+  `unity/AthenHill/Builds/batch-final-20261124`, rebuilt at 09:30 from `main` d7fc1e85c: everything up to freight,
+  food and water, the Outer Berms outposts, the 24 Nov playtest fixes, the Field Slate, made-goods prices and the
+  crafting-depth bench jobs (four short jobs at Brann's bench, the fabrication bench with Bore It True, the Field Helmet
+  at Torr's). Edit Mode 826/827 on that tree (the known bench test); no native checks run on it. A new build replaces it
+  (move `LinuxDevelopment` into place and delete the old one); do not keep extra `batch-*` folders. Older build
+  records stay under `unity/evidence/`.
 - **Known failures, not regressions:** Edit Mode `AssemblyBenchTests.APartHeldInPlaceWillNotComeAndShowsWhatHoldsIt`;
   `WardArmouryPass20261122 verify` ("Torr's session wiring changed", written before phase 3 gave Torr a bench);
   next-level enemies' `ironclad_camp` pickup and the gunner separation check are flaky.
