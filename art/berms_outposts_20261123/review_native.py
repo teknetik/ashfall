@@ -33,6 +33,12 @@ RECLAMATION_CAMERAS = {
 }
 ROUTES = [("berms_waystation",-79),("berms_west_outpost",-92)]
 
+FANS_ROUTE = [("north verge",-472.4,-12.1),("around the wall",-482.55,-11.55),
+              ("past the rubble",-482.57,-15.45),
+              ("inner yard",-487.1,-20.8),("yard turn",-487.0,-29.95),
+              ("sandbag opening",-492.0,-29.95),("under the arch",-501.17,-30.63),
+              ("fork and nose",-498.35,-29.2),("at the jig",-495.93,-28.42)]
+
 async def main():
     out=Path(os.environ["ATHEN_OUT"])
     out.mkdir(parents=True,exist_ok=False)
@@ -71,6 +77,54 @@ async def main():
         results["environment"]=run.read("environment.json")
         await cmd("settingsSnapshot")
         results["settings"]=run.read("settings.json")
+        if os.environ.get("ATHEN_FANS_SALVAGE_ONLY")=="1":
+            await cmd("timeSet",hour=13)
+            await cmd("timePause",paused=True)
+            await cmd("heal")
+            await start_walk("berms_west_outpost",-90)
+            await cmd("cameraBoom",boom=0)
+            display=focus()
+            results["salvageWalk"]={}
+            for name,x,z in FANS_ROUTE:
+                results["salvageWalk"][name]=await walk_to(x,z)
+                if name in ("inner yard","under the arch"):
+                    await cmd("heal")
+            for name,x,z in [("back through the opening",-492,-29.95),("back in the yard",-487,-29.95),
+                             ("beside the crates",-484,-26.15)]:
+                pos=await walk_to(x,z)
+                results["salvageWalk"][name]=pos
+            await cmd("heal")
+            await cmd("cameraYaw",yaw=math.degrees(math.atan2(-482.2-pos[0],-26-pos[2])))
+            await cmd("cameraPitch",pitch=15)
+            await asyncio.sleep(.6)
+            before=run.read("snapshot.json")
+            prompt=before["interaction"]["prompt"]
+            assert "search the warden arms crates" in prompt.lower(),prompt
+            await run.capture("crate-ready")
+            key(display,"e",True)
+            try: await asyncio.sleep(.10)
+            finally: key(display,"e",False)
+            for _ in range(40):
+                await asyncio.sleep(.15)
+                if run.read("snapshot.json")["session"]["state"]=="Loot": break
+            assert run.read("snapshot.json")["session"]["state"]=="Loot"
+            loot=run.read("crafting.json")
+            cache=next(c for c in loot["caches"] if c["source"]=="Warden arms crates")
+            assert cache["stacks"]>0
+            await run.capture("crate-contents")
+            key(display,"t",True)
+            try: await asyncio.sleep(.10)
+            finally: key(display,"t",False)
+            await asyncio.sleep(.6)
+            after=run.read("snapshot.json")
+            gained={item:count-before["session"]["quantities"].get(item,0)
+                    for item,count in after["session"]["quantities"].items()
+                    if count>before["session"]["quantities"].get(item,0)}
+            assert gained,(loot["lastLoot"],after["session"]["notice"])
+            results["armsCrates"]={"before":prompt,"stacksFound":cache["stacks"],"received":gained}
+            await run.capture("crate-searched")
+            results["passed"]=True
+            return
         cameras=dict(CAMERAS)
         if os.environ.get("ATHEN_SURVEY_OFFICE")=="1":
             cameras.update(RECLAMATION_CAMERAS)
@@ -220,15 +274,13 @@ async def main():
             await cmd("cameraPitch",pitch=2)
             results["sailerWalk"]={}
             # Follow the north end of the existing wall, then pass through the yard's sandbag opening.
-            for name,x,z in [("north verge",-472.4,-12.1),("around the wall",-482.55,-11.55),
-                             ("past the rubble",-482.57,-15.45),
-                             ("inner yard",-487.1,-20.8),("yard turn",-487.0,-29.95),
-                             ("sandbag opening",-492.0,-29.95),("under the arch",-501.17,-30.63),
-                             ("fork and nose",-498.35,-29.2),("at the jig",-495.93,-28.42)]:
+            for name,x,z in FANS_ROUTE:
                 pos=await walk_to(x,z)
                 results["sailerWalk"][name]=pos
                 if name in ("inner yard","sandbag opening"):
                     await cmd("heal")
+                if name=="sandbag opening":
+                    arrival=record_walk("west-fans-arrival.mp4",8.0)
                 views={"under the arch":(-501.25,-28.82,12,"sailer-cockpit"),
                        "fork and nose":(-499.71,-28.49,30,"sailer-fork"),
                        "at the jig":(-497.01,-27.01,20,"sailer-runner")}
@@ -238,6 +290,8 @@ async def main():
                     await cmd("cameraPitch",pitch=pitch)
                     await asyncio.sleep(.6)
                     await run.capture(file)
+            await asyncio.to_thread(arrival.wait,15)
+            assert arrival.returncode==0
         if os.environ.get("ATHEN_INSPECTION_LIGHT")=="1":
             await cmd("goto",landmark="berms_west_outpost")
             await cmd("view",camera="cam_bo_sailer")
