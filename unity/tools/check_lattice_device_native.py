@@ -200,7 +200,7 @@ def wrist_check(name, first_person):
         print("SKIP pose instrumentation absent from this build", flush=True)
         close_device()
         return
-    qa.wait(lambda: wrist().get("blend", 0) >= .7, 2, step=.015, what=name + " reaches peak")
+    qa.wait(lambda: wrist().get("blend", 0) >= .97, 2, step=.015, what=name + " reaches peak")
     data = wrist()
     check(name + " enters right camera ownership", data["active"] and data["firstPerson"] == first_person, data)
     if first_person:
