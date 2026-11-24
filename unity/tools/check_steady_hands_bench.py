@@ -708,6 +708,15 @@ def body():
     shade = qa.el(lay, 'shade'); modal = qa.el(lay, 'modal')
     ok(not (shade or {}).get('visible') and not (modal or {}).get('visible'), 'no shade and no window over the bench', {'shade': (shade or {}).get('visible'), 'modal': (modal or {}).get('visible')})
     ok(bool((a.get('hud') or {}).get('legend')), 'the key legend shows on first use', a.get('hud'))
+    if real:
+        def pin_text():
+            return (qa.el(qa.ui(), 'assembly-pin') or {}).get('text')
+
+        qa.tap('k')
+        qa.wait(lambda: pin_text() == 'Unpin recipe · K' and qa.state() == 'Assembly', what='bench K pin')
+        qa.tap('k')
+        qa.wait(lambda: pin_text() == 'Pin recipe · K' and qa.state() == 'Assembly', what='bench K unpin')
+        ok(True, 'K pins and unpins the recipe without leaving the bench')
     # one frame of every shot, each run (the shot is held until released)
     names = (a.get('camera') or {}).get('shots') or []
     for name in names:
@@ -720,6 +729,16 @@ def body():
     finished = play()
     a = asm()
     if os.environ.get('BENCH_STOP'):
+        if real and finished and a.get('open'):
+            stage = (a.get('stage') or {}).get('id')
+            next_action = a.get('next')
+            qa.tap('Escape')
+            qa.wait(lambda: qa.state() == 'Play' and not asm().get('open'), what='stepped back from the bench')
+            open_by_hand()
+            resumed = qa.wait(lambda: qa.state() == 'Assembly' and settled(), what='resumed bench')
+            ok((resumed.get('stage') or {}).get('id') == stage and resumed.get('next') == next_action,
+               'Stepping back and returning keeps the stage and next action',
+               {'stage': stage, 'next': next_action, 'resumedStage': resumed.get('stage'), 'resumedNext': resumed.get('next')})
         note('stopped early as asked', a.get('stage'))
         return
     S.wait_for(lambda: qa.state() == 'Play', 8, what='back in play')
