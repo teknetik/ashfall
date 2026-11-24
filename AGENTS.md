@@ -9,11 +9,12 @@ Updated 28 September 2026; rows and notes added through 23 November 2026. This r
   The side worktrees (`ao2-integrate`, `ao2-packs`, `ao2-burnzones*`) are gone; uncommitted leftovers from
   them are in `~/code/ao2-archive-20261123/`, old snapshots are `archive/*` tags. Start new work on a branch
   from `main` in `~/code/ao2`; nothing is pushed unless Carl asks.
-- **Current build:** `unity/AthenHill/Builds/batch-crafting-20261124` (24 Nov 2026, `main` at 5e1afa42f: the
-  previous build plus the Field Slate and made-goods prices; Edit Mode 816/818 before the sell-rules test was updated,
-  then ShopSellTests and SlateTests 14/14; no native checks run on it). Use it as the A/B baseline. The previous build
-  `batch-main-20261124` (freight chapters plus food and water) is kept. The 23 Nov builds were deleted to free disk;
-  their records stay in `unity/evidence/main/20261123/` and `unity/evidence/integrate/20261123/README.md`.
+- **One build only (Carl, 24 Nov 2026: "we have too many builds").** The single playable build is
+  `unity/AthenHill/Builds/batch-final-20261124` (`main` at fe3e92cc4: everything up to freight, food and water, the
+  Outer Berms outposts, the Field Slate and made-goods prices; Edit Mode 817/818, the one failure the known bench test;
+  no native checks run on it). Every other build, `LinuxDevelopment` and the `/backup/ssd/ward-builds` copy were
+  deleted. A new build replaces it (move `LinuxDevelopment` into place and delete the old one); do not keep extra
+  `batch-*` folders. Older build records stay under `unity/evidence/`.
 - **Known failures, not regressions:** Edit Mode `AssemblyBenchTests.APartHeldInPlaceWillNotComeAndShowsWhatHoldsIt`;
   `WardArmouryPass20261122 verify` ("Torr's session wiring changed", written before phase 3 gave Torr a bench);
   next-level enemies' `ironclad_camp` pickup and the gunner separation check are flaky.
