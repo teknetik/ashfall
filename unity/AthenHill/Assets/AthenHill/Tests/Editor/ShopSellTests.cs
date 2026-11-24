@@ -21,7 +21,11 @@ namespace AthenHill.Tests
     bool raw=item.HasTag("salvage")&&item.rarity!=ItemRarity.Rare&&item.id!="scrap_coil";
     if(raw){Assert.That(ShopModel.BuysAsSalvage(item),item.id);Assert.That(item.sellPrice,Is.InRange(1,5),item.id);Assert.That(item.buyPrice,Is.Zero,item.id);}
     else Assert.That(ShopModel.BuysAsSalvage(item),Is.False,item.id);
-    if(item.rarity==ItemRarity.Rare||item.HasTag("refined")||item.HasTag("weapon_mod"))Assert.That(item.excludeFromTrade,item.id);
+    // crafting depth (23 Nov 2026): hand-made goods (tag made) are tradeable, but only to the trader whose ShopProfile.buysMade
+    // names their kind (MerchantStock.CanSell; SlateTests.MadeGoodsSellOnlyToTheirTrader); everything else rare, refined or a
+    // weapon mod stays out of trade as before
+    if(item.HasTag(MerchantStock.MadeTag)){Assert.That(item.excludeFromTrade,Is.False,item.id);Assert.That(item.sellOnly,Is.False,item.id);}
+    else if(item.rarity==ItemRarity.Rare||item.HasTag("refined")||item.HasTag("weapon_mod"))Assert.That(item.excludeFromTrade,item.id);
    }
    Assert.That(City().items.Where(ShopModel.BuysAsSalvage).Select(x=>x.id),Is.EquivalentTo(new[]{"droid_servo_damaged","scrap_alloy","nanite_residue","copper_filament","micro_capacitor","optic_lens_cracked","strap_webbing","padded_liner","rivet_stock"}));
   }
