@@ -336,11 +336,16 @@ def body():
     layout = qa.ui()
     minimap = qa.el(layout, 'minimap')['bounds']
     guidance = next((e['bounds'] for e in layout['elements'] if e['visible'] and 'checkpoint-guidance' in e['classes']), None)
-    if guidance:
-        x, y, w, h = guidance
-        mx, my, mw, mh = minimap
-        check(x + w <= mx or mx + mw <= x or y + h <= my or my + mh <= y,
-              'World guidance remains readable beside the survey at 720p', [guidance, minimap])
+    check(guidance is not None, 'Tracked mission guidance is visible at the depot')
+    x, y, w, h = guidance
+    mx, my, mw, mh = minimap
+    check(x + w <= mx or mx + mw <= x or y + h <= my or my + mh <= y,
+          'World guidance remains readable beside the survey at 720p', [guidance, minimap])
+    risk = qa.el(layout, 'burn-risk')
+    identity = qa.el(layout, 'identity')
+    check(risk and risk['visible'] and identity and identity['visible']
+          and risk['bounds'][1] >= identity['bounds'][1] + identity['bounds'][3] + 5,
+          'The carried-risk badge clears the NCU readout at 720p', [risk, identity])
     cap('berms-legacy-720')
     open_separate_map()
     cap('berms-survey-720')
