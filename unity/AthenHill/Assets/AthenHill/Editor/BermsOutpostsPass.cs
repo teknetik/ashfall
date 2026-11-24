@@ -118,6 +118,11 @@ namespace AthenHill.Editor
             ("DrawPail", "Aquifer graduation pail", -307.10f, 130.75f, 311f),
             ("CoreArchive", "Derrick core archive", -307.8f, 120.5f, 145f),
             ("TipperWagon", "Northgate tipping wagon", -140f, 73f, -23f),
+            ("NorthgateWeighDeck", "Northgate rail weighbridge", -133.998f, 75.548f, -23f),
+            ("NorthgateScaleHouse", "Northgate weigh house", -136.046f, 80.371f, 157f),
+            ("TramBeamScale", "Northgate weigh beam", -136.578f, 80.677f, 157f),
+            ("WagonTicketPress", "Northgate wagon ticket", -134.910f, 79.180f, 157f),
+            ("TestWeightSet", "Northgate check weights", -138.413f, 78.910f, 157f),
             ("TramStop", "Northgate lost rail spur", -145.19f, 70.8f, -23f),
             ("RotaryScreen", "Wash rotary screen", -285f, -126.5f, -24f),
             ("WashLaunder", "Wash classifier launder", -279.98f, -124.27f, 156f),
@@ -357,6 +362,9 @@ namespace AthenHill.Editor
                 }
                 (string parent, Vector3 local, float yaw) display = row.kit switch
                 {
+                    "NorthgateWeighDeck" => ("Northgate tipping wagon", new Vector3(6.52f, 0f, 0f), 0f),
+                    "TramBeamScale" => ("Northgate weigh house", new Vector3(.37f, .276f, -.49f), 0f),
+                    "WagonTicketPress" => ("Northgate weigh house", new Vector3(-.58f, 1.2815f, 1.54f), 0f),
                     "HopperDustHood" => ("North wash dust cyclone", Vector3.zero, 0f),
                     "CollectorSkip" => ("North wash dust cyclone", Vector3.zero, 0f),
                     "BridgeTestBench" => ("Relay Knoll line test house", new Vector3(.12f, .48f, -2.65f), 0f),
@@ -435,6 +443,7 @@ namespace AthenHill.Editor
             CameraAt("chart_wall", -259.02f, 65.61f, "Waystation chart room", 1.75f, .20f, 2.20f);
             CameraAt("aquifer_draw", -310.3f, 132.15f, "Aquifer header trough", .73f);
             CameraAt("core_archive", -304.5f, 115.8f, "Derrick core archive", 1.09f);
+            CameraAt("weigh_house", -130.75f, 73.42f, "Northgate weigh house", 1.64f, -.48f);
             CameraAt("northgate_tram", -133.6f, 66.5f, "Northgate tipping wagon", 1.16f);
             CameraAt("wash_screen", -279.4f, -117.0f, "Wash rotary screen", 1.57f);
             CameraAt("wash_palms", -289.7f, 41.1f, "North wash fan palms", 2.90f);
@@ -453,7 +462,7 @@ namespace AthenHill.Editor
 
         static void Check(Transform root)
         {
-            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 41)
+            if (!root || root.GetComponentsInChildren<Camera>(true).Length != 42)
                 throw new InvalidOperationException("Review cameras missing");
             var berms = root.parent;
             var protectedPoints = berms.GetComponentsInChildren<WorldInteractable>(true).Select(w => w.transform)
@@ -485,6 +494,14 @@ namespace AthenHill.Editor
                             throw new InvalidOperationException(row.name + " too near " + point.name);
                     }
             }
+            var wagon = root.Find("Northgate tipping wagon");
+            var weighDeck = root.Find("Northgate rail weighbridge");
+            var window = root.Find("Northgate weigh house");
+            var ticket = root.Find("Northgate wagon ticket");
+            if (Vector3.Distance(wagon.TransformPoint(new Vector3(2.42f, .024f, .665f)),
+                    weighDeck.TransformPoint(new Vector3(-4.10f, .024f, .665f))) > .01f ||
+                Vector3.Distance(ticket.position, window.TransformPoint(new Vector3(-.58f, 1.2815f, 1.54f))) > .01f)
+                throw new InvalidOperationException("Northgate scale rail or ticket press is off its seat");
             var sleeve = root.Find("West Gate wind sleeve").GetComponent<GateWindSleeve>();
             var skins = sleeve.GetComponentsInChildren<SkinnedMeshRenderer>();
             if (!sleeve.spindle || sleeve.cloth.Length != 4 || skins.Length != 2 ||
