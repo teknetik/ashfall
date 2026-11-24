@@ -39,6 +39,7 @@ namespace AthenHill
   public int TicksPlayed {get;private set;}
   readonly HitMarkerState markers=new HitMarkerState();
   Label signalDiagnostic;
+  VisualElement minimap;
   VisualElement lowVitality;GameSettings settings;float lastTick=-99;
   VisualElement root,hud,vitalBar,nanoBar,crosshair,hitMarker,flash,aimHint,verbsHint,ammoHint,exposedBadge;
   Label vitalValue,nanoValue,guidance,verbsLabel,ammoLabel,exposedLabel;
@@ -422,7 +423,9 @@ namespace AthenHill
      guidance.EnableInClassList("guidance--edge",false);
      guidance.text=label+$" · {metres} m";
      var p=RuntimePanelUtils.CameraTransformWorldToPanel(root.panel,world,worldCamera);
-     guidance.style.left=p.x-85;guidance.style.top=AvoidNametags(new Rect(p.x-85,p.y-24,170,24));
+     var marker=new Rect(p.x-85,p.y-24,170,24);
+     marker.y=AvoidNametags(marker);
+     guidance.style.left=marker.x;guidance.style.top=AvoidMinimap(marker);
     }
     else if(distance<edgeGuidanceRange&&!onScreen)
     {
@@ -434,12 +437,25 @@ namespace AthenHill
      string arrow=Mathf.Abs(dir.x)>=Mathf.Abs(dir.y)?(dir.x<0?"\u25C4 ":"\u25BA "):(dir.y>0?"\u25B2 ":"\u25BC ");   // the HUD font has these four
      guidance.EnableInClassList("guidance--edge",true);
      guidance.text=arrow+label+$" · {metres} m";
-     guidance.style.left=Mathf.Clamp(at.x*w-85,8,w-178);guidance.style.top=Mathf.Clamp((1-at.y)*h-12,90,h-140);
+     var marker=new Rect(Mathf.Clamp(at.x*w-85,8,w-178),Mathf.Clamp((1-at.y)*h-12,90,h-140),170,24);
+     guidance.style.left=marker.x;guidance.style.top=AvoidMinimap(marker);
     }
     else visible=false;
    }
    Show(guidance,visible);
   }
+  float AvoidMinimap(Rect marker)
+  {
+   minimap??=hud.Q("minimap");
+   if(minimap==null||minimap.resolvedStyle.display!=DisplayStyle.Flex||minimap.resolvedStyle.opacity<AdaptiveHudModel.HiddenBelow)
+    return marker.y;
+   var occupied=minimap.worldBound;
+   occupied.position-=hud.worldBound.position;
+   if(!marker.Overlaps(occupied))return marker.y;
+   float above=occupied.yMin-marker.height-4;
+   return above>=8?above:Mathf.Min(occupied.yMax+4,hud.layout.height-marker.height-8);
+  }
+
   List<VisualElement> nametags;
   /// Declutter: a guidance marker that would sit on a colonist's nametag moves up above it.
   float AvoidNametags(Rect marker)

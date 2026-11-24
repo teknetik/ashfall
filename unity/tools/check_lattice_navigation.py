@@ -333,6 +333,14 @@ def body():
     qa.wait(lambda: any(item['kind'] == 'Signal' for item in navigation()['contacts'] or []),
             what='legacy echo near the already discovered depot')
     check(navigation()['diagnostic'] is None, 'Reading a legacy echo does not replay the first encounter')
+    layout = qa.ui()
+    minimap = qa.el(layout, 'minimap')['bounds']
+    guidance = next((e['bounds'] for e in layout['elements'] if e['visible'] and 'checkpoint-guidance' in e['classes']), None)
+    if guidance:
+        x, y, w, h = guidance
+        mx, my, mw, mh = minimap
+        check(x + w <= mx or mx + mw <= x or y + h <= my or my + mh <= y,
+              'World guidance remains readable beside the survey at 720p', [guidance, minimap])
     cap('berms-legacy-720')
     open_separate_map()
     cap('berms-survey-720')
