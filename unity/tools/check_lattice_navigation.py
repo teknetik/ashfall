@@ -114,7 +114,25 @@ def field_settings(mode, orientation, zoom):
     choose('interface-mode', mode)
     choose('minimap-orientation', orientation)
     choose('minimap-zoom', zoom)
+    qa.activate('video-tab')
+
+    def video():
+        qa.cmd('settingsSnapshot')
+        return qa.read('settings.json')
+
+    original = video()['frameLimit']
+    preview = 60 if original == 30 else 30
+    frame_limits = element('frame-limit')['choices']
+    choose('frame-limit', frame_limits.index(f'{preview} fps'))
+    qa.activate('apply-video')
+    active = qa.wait(lambda: video()['previewing'] and video(), what='video apply preview')
+    check(active['frameLimit'] == preview, 'Video preview applies the chosen limit while settings stays open', active)
+    cap('video-preview')
+    restored = qa.wait(lambda: not video()['previewing'] and video(), 22, what='video preview timeout')
+    check(restored['frameLimit'] == original and qa.state() == 'Settings',
+          'Unconfirmed video preview restores the previous setting', restored)
     qa.tap('Escape')
+    qa.wait(lambda: qa.state() == 'Paused', what='settings returns to its invoking pause')
     qa.tap('Escape')
     qa.wait(lambda: qa.state() == 'Play', what='return to play')
 
