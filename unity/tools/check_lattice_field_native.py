@@ -95,14 +95,20 @@ def apps():
     qa.tap('slash')
     typed('identity')
     qa.tap('Return')
+    qa.wait(lambda: 'Search: records/identity' in pane_text(), what='search for the submitted record address')
     text = pane_text()
     S.ok('Its source is unresolved' not in text and 'conflicting identity response' not in text,
          'A guessed legacy record address conceals its contents')
     click('lattice-app-lattice')
     wait_state('Lattice')
+    def player_size():
+        layout = qa.ui()
+        return layout['width'], layout['height']
+
     for width, height in [(1440,1080),(1920,800),(1280,720)]:
         qa.cmd('resize', width=width, height=height)
-        time.sleep(.6)
+        qa.wait(lambda: player_size() == (width, height),
+                what=f'player resize to {width} × {height}')
         layout = qa.ui()
         hx, hy, hw, hh = qa.el(layout,'hud')['bounds']
         mx, my, mw, mh = qa.el(layout,'modal')['bounds']
