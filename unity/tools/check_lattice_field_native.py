@@ -2,6 +2,7 @@
 also exercises the app dock and the discovery boundary with real keyboard input."""
 import json
 import os
+import re
 import statistics
 import time
 
@@ -22,6 +23,12 @@ def fixture(run):
     path = folder / 'ward-save.json'
     save = json.loads(path.read_text())
     save['version'] = 4
+    character = save['character']
+    character['equipped'] = [row for row in character['equipped'] if row['slot'] != 'primary']
+    for skill in character['skills']:
+        if skill['id'] == 'rifle':
+            skill['count'] = 0
+    save['items'].append({'itemId': 'field_rifle', 'quantity': 1})
     save['lattice'] = {'bootSeen': True, 'unlockedModules': ['cartography_mk1'],
                        'activeModules': ['cartography_mk1']}
     path.write_text(json.dumps(save))
@@ -75,7 +82,11 @@ def apps():
     click('slate-question')
     typed('what lets me equip my field rifle')
     qa.tap('Return')
-    qa.wait(lambda: 'fitted in primary' in pane_text().lower(), what='known rifle answer')
+    qa.wait(lambda: 'Train Rifle' in pane_text(), what='known rifle training advice')
+    text = pane_text()
+    values = re.search(r'Rifle ([0-9.]+) / 20\. Need ([0-9.]+) more', text)
+    S.ok(values is not None and abs(sum(map(float,values.groups())) - 20) < .001,
+         'Rifle report gives current skill, required skill and exact shortfall', text[text.find('Rifle '):][:160])
     S.ok(qa.state() == 'Slate', 'Typing device shortcut letters keeps the question focused')
     S.cap('assistant-known-rifle')
     click('slate-address')
