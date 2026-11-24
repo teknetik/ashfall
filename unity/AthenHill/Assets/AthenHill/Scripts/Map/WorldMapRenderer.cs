@@ -8,19 +8,19 @@ namespace AthenHill
  /// Survey and marker painter shared by the full map and the field instrument. Each renderer has its own view.
  public sealed class WorldMapRenderer
  {
-  static readonly Color Cyan=new Color32(0x9a,0xd8,0xab,255),Bronze=new Color32(0x77,0x64,0x4a,255),Ivory=new Color32(0xe7,0xeb,0xdf,255),
+  static readonly Color Green=new Color32(0x9a,0xd8,0xab,255),Bronze=new Color32(0x77,0x64,0x4a,255),Ivory=new Color32(0xe7,0xeb,0xdf,255),
    Amber=new Color32(0xf1,0xbb,0x68,255),Way=new Color32(0xa6,0xe8,0xb6,255),Red=new Color32(0xff,0x99,0x88,255),Ink=new Color32(0x0a,0x0e,0x0d,255),
    Sheet=new Color32(0x0c,0x15,0x11,255),Floor=new Color32(0x1c,0x23,0x20,255),Contour=new Color32(0x3b,0x47,0x40,255),Ridge=new Color32(0x58,0x55,0x46,255),
    Road=new Color32(0x2a,0x2e,0x27,255),CityFloor=new Color32(0x1a,0x24,0x23,255),Block=new Color32(0x2c,0x36,0x33,255),BlockEdge=new Color32(0x65,0x70,0x6a,255);
   readonly WorldMap map;
   readonly GameSession session;
-  readonly VisualElement canvas, surveyLayer, ink, marks;
+  readonly VisualElement canvas, schematic, surveyLayer, ink, marks;
   readonly List<VisualElement> surveyImages = new();
   readonly bool compact;
   MapView view;
   Vector2 viewportSize;
   float orientation, heading;
-  bool surveyBuilt, surveyDirty;
+  bool surveyBuilt, surveyDirty, hasOverview;
   public bool SurveyShown => surveyImages.Count > 0;
   public string SurveyDate { get; private set; }
   public LatticeSensors Sensors { get; set; }
@@ -31,6 +31,8 @@ namespace AthenHill
    this.compact = compact;
    map = session ? session.Map : null;
    canvas = Layer(viewport, compact ? "minimap-canvas" : "map-canvas");
+   schematic = Layer(canvas, compact ? "minimap-schematic" : "map-schematic");
+   schematic.generateVisualContent += DrawFallback;
    surveyLayer = Layer(canvas, compact ? "minimap-survey" : "map-survey");
    ink = Layer(canvas, compact ? "minimap-ink" : "map-ink");
    marks = Layer(canvas, compact ? "minimap-marks" : "map-marks");
@@ -65,14 +67,17 @@ namespace AthenHill
     image.style.unityBackgroundImageTintColor = (Color)new Color32(0xb4, 0xcf, 0xaa, 255);
     surveyLayer.Add(image);
     surveyImages.Add(image);
+    hasOverview |= layer.worldRect.Contains(WorldMapMath.DefaultBounds.min)
+     && layer.worldRect.xMax >= WorldMapMath.DefaultBounds.xMax && layer.worldRect.yMax >= WorldMapMath.DefaultBounds.yMax;
    }
    surveyDirty = SurveyShown;
    SurveyDate = survey.renderedUtc?.Split('T')[0];
   }
 
-  public void Apply(MapView next, float cameraHeading, bool headingUp = false)
+  public void Apply(MapView next, float cameraHeading, bool headingUp = false, bool markersChanged = false)
   {
    var previous = view;
+   float previousHeading = heading, previousOrientation = orientation;
    viewportSize = next.size;
    if (compact)
    {
@@ -89,8 +94,9 @@ namespace AthenHill
    view = next;
    heading = cameraHeading;
    orientation = headingUp ? -heading : 0f;
-   if (compact) canvas.style.rotate = new Rotate(Angle.Degrees(orientation));
-   if (surveyDirty || previous.centre != view.centre || previous.scale != view.scale || previous.size != view.size)
+   if (compact && previousOrientation != orientation) canvas.style.rotate = new Rotate(Angle.Degrees(orientation));
+   bool projected = surveyDirty || previous.centre != view.centre || previous.scale != view.scale || previous.size != view.size;
+   if (projected)
    {
     foreach (var image in surveyImages)
     {
@@ -102,8 +108,9 @@ namespace AthenHill
     }
     surveyDirty = false;
     ink.MarkDirtyRepaint();
+    if(!hasOverview)schematic.MarkDirtyRepaint();
    }
-   marks.MarkDirtyRepaint();
+   if(projected || markersChanged || previousHeading != heading || previousOrientation != orientation)marks.MarkDirtyRepaint();
   }
 
   public void RefreshMarks(float cameraHeading)
@@ -126,13 +133,19 @@ namespace AthenHill
 
   // ------------------------------------------------------------------ drawing
   Vector2 P(Vector2 world)=>view.WorldToPanel(world);
-  /// The schematic base (only when there is no survey picture), the Warden trails and the walls' gates.
+  void DrawFallback(MeshGenerationContext ctx)
+  {
+   if(view.scale<=0||hasOverview)return;
+   var painter=ctx.painter2D;
+   painter.fillColor=Sheet;Box(painter,new Rect(Vector2.zero,view.size));painter.Fill();
+   DrawSchematic(painter);
+  }
+
+  /// The trails sit above both the survey and the optional schematic fallback.
   void DrawBase(MeshGenerationContext ctx)
   {
    if(view.scale<=0)return;
-   var g=ctx.painter2D;var size=view.size;
-   // over a survey picture only the trails are drawn (the picture sits under this layer)
-   if(!SurveyShown){g.fillColor=Sheet;Box(g,new Rect(0,0,size.x,size.y));g.Fill();DrawSchematic(g);}
+   var g=ctx.painter2D;
    // Warden trails (their cairns are in the Berms either way)
    g.strokeColor=new Color(Bronze.r,Bronze.g,Bronze.b,.75f);g.lineWidth=2;
    foreach(var t in WorldMapSchematic.Trails)for(int i=1;i<t.Length;i++)Dashed(g,P(t[i-1]),P(t[i]),7,6);
@@ -169,7 +182,7 @@ namespace AthenHill
     if(b.ruin){var c=new[]{new Vector2(r.xMin,r.yMin),new Vector2(r.xMax,r.yMin),new Vector2(r.xMax,r.yMax),new Vector2(r.xMin,r.yMax)};for(int i=0;i<4;i++)Dashed(g,c[i],c[(i+1)%4],4,3);}
     else{Box(g,r);g.Stroke();}
    }
-   g.strokeColor=new Color(Cyan.r,Cyan.g,Cyan.b,.45f);g.lineWidth=Mathf.Clamp(.8f*s,1,4);
+   g.strokeColor=new Color(Green.r,Green.g,Green.b,.45f);g.lineWidth=Mathf.Clamp(.8f*s,1,4);
    foreach(var c in WorldMapSchematic.Conduit)Dashed(g,P(c.a),P(c.b),6,4);
    g.strokeColor=Bronze;g.lineWidth=Mathf.Clamp(1.4f*s,2,9);g.lineCap=LineCap.Butt;
    foreach(var w in WorldMapSchematic.Walls){g.BeginPath();g.MoveTo(P(w.a));g.LineTo(P(w.b));g.Stroke();}
@@ -211,10 +224,10 @@ namespace AthenHill
     var at=P(tracked.position);
     if(Inside(at,-6))
     {
-     if(tracked.area){g.fillColor=new Color(Cyan.r,Cyan.g,Cyan.b,.12f);g.BeginPath();g.Arc(at,Mathf.Max(16,tracked.radius*view.scale),Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Fill();g.strokeColor=Cyan;g.lineWidth=2;Circle(g,at,Mathf.Max(16,tracked.radius*view.scale),true);}
-     else{Ring(g,at,12,Cyan,2);Diamond(g,at,6*markerScale,Cyan);}
+     if(tracked.area){g.fillColor=new Color(Green.r,Green.g,Green.b,.12f);g.BeginPath();g.Arc(at,Mathf.Max(16,tracked.radius*view.scale),Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Fill();g.strokeColor=Green;g.lineWidth=2;Circle(g,at,Mathf.Max(16,tracked.radius*view.scale),true);}
+     else{Ring(g,at,12,Green,2);Diamond(g,at,6*markerScale,Green);}
     }
-    else EdgeArrow(g,at,Cyan);
+    else EdgeArrow(g,at,Green);
    }
    // the player: an arrow along the camera heading (the compass uses the same heading)
    var me=P(PlayerXZ(session));
@@ -248,7 +261,7 @@ namespace AthenHill
     {
      case SensorContactKind.Droid:
       if(!Inside(at,6))break;
-      var tint=contact.threat==ThreatTier.Danger?Red:contact.threat==ThreatTier.Easy?new Color32(0xae,0xb5,0xad,255):Cyan;
+      var tint=contact.threat==ThreatTier.Danger?Red:contact.threat==ThreatTier.Easy?new Color32(0xae,0xb5,0xad,255):Green;
       Ring(painter,at,4,tint,2);
       break;
      case SensorContactKind.BurnZone:

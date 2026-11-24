@@ -15,8 +15,9 @@ namespace AthenHill
   readonly WorldMapRenderer renderer;
   readonly MinimapPresentation presentation = new();
   Vector2 lastPosition, lastSize;
-  float lastHeading, nextDraw, nextContacts, lastScale;
+  float lastHeading, nextDraw, nextContacts, nextTrackedCheck, lastScale;
   MapMarker lastTracked;
+  bool markersDirty;
   int lastTier;
   bool lastHeadingUp, shown, hurt, lastSignal, ping;
   readonly WorldMap map;
@@ -43,10 +44,12 @@ namespace AthenHill
    status = new Label { name = "minimap-status", pickingMode = PickingMode.Ignore };
    shell.Add(status);
    layout?.Add(shell, "minimap", true);
+   map.Changed += MapChanged;
    if (combat) combat.Hurt += WakeOnHurt;
   }
 
   void WakeOnHurt(float _) => hurt = true;
+  void MapChanged() => markersDirty = true;
 
   public void Tick(float dt)
   {
@@ -57,6 +60,7 @@ namespace AthenHill
    {
     presentation.Reset();
     lastTier = 0;
+    nextTrackedCheck = 0;
     SetShown(false);
     return;
    }
@@ -65,18 +69,24 @@ namespace AthenHill
    float now = Time.unscaledTime;
    float heading = WorldMapRenderer.CameraHeading(session);
    var position = WorldMapRenderer.PlayerXZ(session);
-   var tracked = map.Tracked(out _);
+   bool trackedChanged = false;
+   if(now >= nextTrackedCheck)
+   {
+    var tracked = map.Tracked(out _);
+    trackedChanged = tracked.shown != lastTracked.shown || tracked.area != lastTracked.area ||
+      tracked.position != lastTracked.position || tracked.radius != lastTracked.radius;
+    lastTracked = tracked;
+    nextTrackedCheck = now + DrawInterval;
+   }
    bool legacy = device.Has(LatticeCapability.LegacySignal);
    bool signal = legacy && renderer.Sensors.SignalActive(now);
    bool navigation = tier != lastTier || (position - lastPosition).sqrMagnitude >= 4 ||
-    Mathf.Abs(Mathf.DeltaAngle(lastHeading, heading)) >= 14 || tracked.shown != lastTracked.shown ||
-    tracked.area != lastTracked.area || tracked.position != lastTracked.position || tracked.radius != lastTracked.radius ||
-    signal != lastSignal;
+    Mathf.Abs(Mathf.DeltaAngle(lastHeading, heading)) >= 14 || trackedChanged || signal != lastSignal;
+   markersDirty |= trackedChanged;
    if (navigation)
    {
     lastPosition = position;
     lastHeading = heading;
-    lastTracked = tracked;
     lastSignal = signal;
    }
    if (tier != lastTier)
@@ -106,12 +116,14 @@ namespace AthenHill
    if ((tier >= 2 || legacy || renderer.Sensors.Contacts.Count > 0) && now >= nextContacts)
    {
     renderer.Sensors.Sample(session, combat, now);
+    markersDirty = true;
     nextContacts = now + ContactInterval;
     ping = false;
     foreach(var contact in renderer.Sensors.Contacts)
      if(contact.kind == SensorContactKind.Signal){ping = true;break;}
    }
-   renderer.Apply(new MapView(position, scale, size), heading, options.minimapHeadingUp);
+   renderer.Apply(new MapView(position, scale, size), heading, options.minimapHeadingUp, markersDirty);
+   markersDirty = false;
    string bearing = options.minimapHeadingUp ? WorldMapMath.Cardinal(heading) + " UP" : "N UP";
    if (north.text != bearing) north.text = bearing;
    string label = ping ? "REMOTE NODE DETECTED" : tier >= 2 ? "SENSOR SWEEP" : $"{options.MinimapWidthMetres:0} m ACROSS";
@@ -132,6 +144,7 @@ namespace AthenHill
   public void Dispose()
   {
    if (combat) combat.Hurt -= WakeOnHurt;
+   map.Changed -= MapChanged;
    shell.RemoveFromHierarchy();
   }
  }
