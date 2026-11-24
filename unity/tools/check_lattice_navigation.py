@@ -1,0 +1,252 @@
+"""Native Lattice survey acceptance, using a private old-format save and real X11 input.
+
+Run with the Dawn native wrapper and ATHEN_EXE pointing at the integrated development player.
+The bridge only places the test near known locations, reads back state, and captures evidence.
+"""
+import json
+import math
+import time
+
+import showcase_qa as S
+from showcase_qa import cap, ok, qa
+
+CARTOGRAPHY = 'cartography_mk1'
+TACTICAL = 'tactical_sensor_mk2'
+LEGACY = 'legacy_signal_mk3'
+SIGNAL = 'signal:identity_conflict'
+
+
+def fixture():
+    folder = S.OUT / 'save'
+    folder.mkdir(exist_ok=True)
+    (folder / 'ward-save.json').write_text(json.dumps({
+        'version': 4, 'savedUtc': '2026-11-24T12:00:00Z', 'build': 'navigation-qa',
+        'credits': 120, 'items': [],
+        'city': {'visitedHill': True, 'boughtFlask': True, 'soldScrap': True, 'linked': True,
+                 'spoken': ['npc_mira', 'npc_linn', 'npc_torr', 'npc_vex'], 'flags': []},
+        'bermsStep': 'Complete', 'hasPistol': True,
+        'character': {
+            'version': 2, 'level': 2,
+            'equipped': [{'slot': 'storage', 'itemId': 'field_backpack'},
+                         {'slot': 'secondary', 'itemId': 'scrap_pistol'},
+                         {'slot': 'armour_chest', 'itemId': 'field_vest'}],
+        },
+    }, indent=2))
+    return folder
+
+
+def map_state():
+    return S.snap()['map']
+
+
+def navigation():
+    return map_state()['navigation']
+
+
+def element(name):
+    return qa.el(qa.ui(), name)
+
+
+def shown(name):
+    return bool((element(name) or {}).get('visible'))
+
+
+def quantity(item):
+    return qa.qty(item) or 0
+
+
+def credits():
+    return S.snap()['session']['credits']
+
+
+def check(cond, label, detail=None):
+    if not ok(cond, label, detail):
+        raise AssertionError(label)
+
+
+def open_tamsin():
+    qa.goto('field_supply')
+    qa.walk_to(19.0, -9.6, tol=.5)
+    qa.walk_to(20.8, -8.55, tol=.45)
+    qa.wait(lambda: 'Tamsin' in (S.snap()['interaction']['prompt'] or ''), 8, what="Tamsin's counter prompt")
+    qa.tap('e')
+    qa.wait(lambda: qa.state() == 'Dialogue', what="Tamsin's dialogue")
+    qa.activate('choice1')  # The first-visit magazine question opens a follow-up to her real counter.
+    qa.activate('choice0')
+    qa.wait(lambda: qa.state() == 'Shop', what='Field Supply shop')
+
+
+def buy(item, price, search):
+    before = credits()
+    qa.focus_ui('merchant-search', max_tabs=65)
+    qa.hold(['Control_L', 'a'], .07)
+    for key in search:
+        qa.tap(key)
+    stock_id = 'merchant-item-' + item
+    qa.wait(lambda: shown(stock_id), what=item + ' search row')
+    qa.activate(stock_id, max_tabs=65)
+    qa.activate('merchant-trade', max_tabs=65)
+    qa.wait(lambda: quantity(item) == 1, what=item + ' acquired')
+    check(credits() == before - price, item + ' purchase is atomic', [before, credits(), quantity(item)])
+
+
+def home():
+    qa.tap('F1')
+    qa.wait(lambda: shown('lattice-action-' + CARTOGRAPHY), what='Lattice Home')
+
+
+def field_settings(mode, orientation, zoom):
+    qa.tap('Escape')
+    qa.wait(lambda: qa.state() == 'Paused', what='pause')
+    qa.activate('settings-button')
+    qa.activate('controls-tab')
+
+    def choose(name, index):
+        qa.focus_ui(name, max_tabs=90)
+        qa.tap('Return')
+        qa.tap('Home')
+        for _ in range(index):
+            qa.tap('Down')
+        qa.tap('Return')
+    choose('interface-mode', mode)
+    choose('minimap-orientation', orientation)
+    choose('minimap-zoom', zoom)
+    qa.tap('Escape')
+    qa.tap('Escape')
+    qa.wait(lambda: qa.state() == 'Play', what='return to play')
+
+
+def open_separate_map():
+    qa.tap('m')
+    qa.wait(lambda: qa.state() == 'Map', what='M opened survey')
+    check(not shown('minimap'), 'Full survey uses its own viewport', map_state()['view'])
+    return map_state()['view']
+
+
+def nearest_feral():
+    player = qa.pos()
+    entries = S.snap()['combat']['enemies']
+    candidates = [d for d in entries if d['alive'] and qa.dist_xz(d['position'], player) < 52]
+    return min(candidates, key=lambda e: qa.dist_xz(e['position'], player), default=None)
+
+
+def induce_contact():
+    qa.goto('nextlevel_ironclad_camp')
+    qa.view('follow')
+    qa.tap('2')
+    started = time.monotonic()
+    diagnostics = []
+    while time.monotonic() - started < 19:
+        state = navigation()
+        text = state['diagnostic']
+        if text and text not in diagnostics:
+            diagnostics.append(text)
+            cap('signal-' + text.lower().replace(' ', '-'), layout=False)
+        if state['identitySeen']:
+            if len(diagnostics) == 3:
+                return diagnostics
+            time.sleep(.12)
+            continue
+        droid = nearest_feral()
+        if droid:
+            x, _, z = droid['position']
+            qa.face(x, z)
+            if qa.dist_xz(qa.pos(), (x, z)) > 9:
+                qa.hold('w', .35)
+            else:
+                qa.tap('f', settle=.15)
+        else:
+            time.sleep(.25)
+    return diagnostics
+
+
+def body():
+    save = fixture()
+    S.launch(run='1080p', save=save)
+    S.start()
+    check(navigation()['tier'] == 0 and not shown('minimap'), 'Legacy save starts with no field minimap')
+    open_separate_map()
+    cap('legacy-full-survey')
+    qa.tap('m')
+    qa.wait(lambda: qa.state() == 'Play', what='M closed survey')
+
+    open_tamsin()
+    buy('cartography_chip_mk1', 16, 'cartography')
+    buy('tactical_sensor_chip_mk2', 54, 'tactical')
+    cap('tamsin-sensor-counter')
+    qa.tap('Escape')
+    check(navigation()['tier'] == 0 and not shown('minimap'), 'Owned chips do not activate the field survey')
+
+    home()
+    qa.activate('lattice-action-' + CARTOGRAPHY)
+    check(quantity('cartography_chip_mk1') == 0 and navigation()['tier'] == 0, 'Installing consumes one chip without enabling it')
+    qa.activate('lattice-action-' + CARTOGRAPHY)
+    qa.tap('Escape')
+    qa.wait(lambda: shown('minimap'), what='Cartography field survey')
+    check(navigation()['tier'] == 1 and not navigation()['threat'], 'Cartography Mk I supplies navigation without tactical contacts')
+    north = element('minimap-bearing')
+    check(north and north['text'] == 'N UP', 'North-up is the default')
+    cap('ward-north-up')
+    qa.wait(lambda: not shown('minimap'), 9, what='quiet Adaptive minimap fades')
+    qa.key('Alt_L', True)
+    try:
+        qa.wait(lambda: shown('minimap'), what='Alt wakes field survey')
+    finally:
+        qa.key('Alt_L', False)
+    check(True, 'Adaptive quiet survey wakes when Left Alt is held')
+
+    # Moving focus into a new survey view must not alter the full map's scale or inputs.
+    old_full_view = open_separate_map()
+    qa.tap('Escape')
+    field_settings(0, 1, 2)
+    qa.wait(lambda: shown('minimap'), what='Full interface minimap')
+    check(navigation()['headingUp'] and navigation()['widthMetres'] == 144, 'Heading-up and Wide settings apply in Play')
+    new_full_view = open_separate_map()
+    check(math.isclose(old_full_view['scale'], new_full_view['scale'], abs_tol=.01), 'Minimap zoom leaves full survey scale intact')
+    qa.tap('Escape')
+    qa.tap('p')
+    qa.wait(lambda: S.show()['photo']['active'], what='photo mode')
+    check(not shown('minimap'), 'Hidden photo interface suppresses field survey')
+    cap('photo-hidden-survey')
+    qa.tap('p')
+    qa.wait(lambda: not S.show()['photo']['active'], what='returned from photo')
+
+    home()
+    qa.activate('lattice-action-' + TACTICAL)
+    qa.activate('lattice-action-' + TACTICAL)
+    qa.tap('Escape')
+    check(navigation()['tier'] == 2 and navigation()['threat'], 'Mk II adds tactical navigation and threat analysis')
+    received = induce_contact()
+    check(received == ['REMOTE NODE DETECTED', 'LEGACY NETWORK RESPONSE', 'IDENTITY CONFLICT'],
+          'Real Berms encounter displays the complete signal sequence', received)
+    check(navigation()['identitySeen'], 'Signal is recorded once')
+    ok(any(item['kind'] == 'Droid' for item in navigation()['contacts'] or []), 'Mk II samples live tactical droid contacts', navigation())
+    cap('berms-tactical')
+
+    qa.goto('field_supply')
+    home()
+    qa.activate('lattice-action-' + CARTOGRAPHY)  # Mk II retains the survey while Mk I releases capacity.
+    qa.activate('lattice-action-' + LEGACY)
+    qa.activate('lattice-action-' + LEGACY)
+    qa.tap('Escape')
+    check(navigation()['legacy'] and navigation()['tier'] == 2, 'Mk III can be enabled from the recorded anomaly alongside Mk II')
+    qa.wait(lambda: SIGNAL in json.loads((save / 'ward-save.json').read_text()).get('lattice', {}).get('scannedIds', []),
+            what='the persistent signal discovery')
+    S.stop()
+
+    S.launch(run='720p', save=save, extra=['-screen-width', '1280', '-screen-height', '720'])
+    S.start()
+    qa.wait(lambda: shown('minimap'), what='restored minimap')
+    check(navigation()['tier'] == 2 and navigation()['legacy'] and navigation()['identitySeen'],
+          'Continue restores the tactical map, legacy sensor and diagnostic record', navigation())
+    qa.goto('depot_approach')
+    qa.wait(lambda: any(item['kind'] == 'Signal' for item in navigation()['contacts'] or []),
+            what='legacy echo near the already discovered depot')
+    check(navigation()['diagnostic'] is None, 'Reading a legacy echo does not replay the first encounter')
+    cap('berms-legacy-720')
+    open_separate_map()
+    cap('berms-survey-720')
+
+
+if __name__ == '__main__':
+    S.run(body)
