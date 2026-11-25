@@ -1,0 +1,363 @@
+{
+ "build": "/home/teknetik/code/ao2/.claude/worktrees/ashfall-interface/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "street": "rifle_stand",
+ "settings": {
+  "preset": 2,
+  "renderPercent": 100,
+  "antiAliasing": 32,
+  "postProcessing": true
+ },
+ "overlayPost": {
+  "box": [
+   420,
+   260,
+   900,
+   560
+  ],
+  "captures": [
+   {
+    "name": "post-1-unarmed",
+    "armed": false,
+    "state": {
+     "armed": false,
+     "weaponId": "weapon_scrap_pistol",
+     "viewModelVisible": false,
+     "firstPerson": true,
+     "overlay": false
+    },
+    "stats": {
+     "box": [
+      420,
+      260,
+      900,
+      560
+     ],
+     "mean": [
+      149.04,
+      113.89,
+      76.61
+     ],
+     "stddev": [
+      48.08,
+      37.02,
+      23.93
+     ],
+     "lumMean": 120.15,
+     "lumStddev": 38.78
+    }
+   },
+   {
+    "name": "post-2-armed",
+    "armed": true,
+    "state": {
+     "armed": true,
+     "weaponId": "weapon_scrap_pistol",
+     "viewModelVisible": true,
+     "firstPerson": true,
+     "overlay": true
+    },
+    "stats": {
+     "box": [
+      420,
+      260,
+      900,
+      560
+     ],
+     "mean": [
+      148.99,
+      113.86,
+      76.58
+     ],
+     "stddev": [
+      48.12,
+      37.05,
+      23.96
+     ],
+     "lumMean": 120.11,
+     "lumStddev": 38.81
+    }
+   },
+   {
+    "name": "post-3-unarmed",
+    "armed": false,
+    "state": {
+     "armed": false,
+     "weaponId": "weapon_scrap_pistol",
+     "viewModelVisible": false,
+     "firstPerson": true,
+     "overlay": false
+    },
+    "stats": {
+     "box": [
+      420,
+      260,
+      900,
+      560
+     ],
+     "mean": [
+      149.09,
+      113.93,
+      76.61
+     ],
+     "stddev": [
+      48.14,
+      37.06,
+      23.95
+     ],
+     "lumMean": 120.19,
+     "lumStddev": 38.82
+    }
+   },
+   {
+    "name": "post-4-armed",
+    "armed": true,
+    "state": {
+     "armed": true,
+     "weaponId": "weapon_scrap_pistol",
+     "viewModelVisible": true,
+     "firstPerson": true,
+     "overlay": true
+    },
+    "stats": {
+     "box": [
+      420,
+      260,
+      900,
+      560
+     ],
+     "mean": [
+      149.04,
+      113.89,
+      76.61
+     ],
+     "stddev": [
+      48.14,
+      37.06,
+      23.97
+     ],
+     "lumMean": 120.15,
+     "lumStddev": 38.83
+    }
+   },
+   {
+    "name": "post-5-unarmed",
+    "armed": false,
+    "state": {
+     "armed": false,
+     "weaponId": "weapon_scrap_pistol",
+     "viewModelVisible": false,
+     "firstPerson": true,
+     "overlay": false
+    },
+    "stats": {
+     "box": [
+      420,
+      260,
+      900,
+      560
+     ],
+     "mean": [
+      149.08,
+      113.93,
+      76.63
+     ],
+     "stddev": [
+      48.12,
+      37.05,
+      23.95
+     ],
+     "lumMean": 120.18,
+     "lumStddev": 38.81
+    }
+   }
+  ],
+  "unarmedDrift": 0.05,
+  "unarmedDriftStddev": 0.06,
+  "armedChange": 0.1,
+  "armedChangeStddev": 0.04,
+  "reading": "no change beyond the unarmed drift: no sign of a second post-processing pass in this region",
+  "caveat": "levels 0-255, max over RGB channels of the region mean (and stddev); check post-regions.png and that viewModelVisible was true in the armed rows; a lamp, smoke or a walker crossing the region adds drift"
+ },
+ "reviewCamera": {
+  "camera": "cam_avenue",
+  "name": "aa-5-review-cam_avenue",
+  "box": [
+   1066,
+   344,
+   1194,
+   408
+  ],
+  "edge": {
+   "box": [
+    1066,
+    344,
+    1194,
+    408
+   ],
+   "orientation": "horizontal edge",
+   "profiles": 128,
+   "used": 6,
+   "contrast": 62.7,
+   "riseWidthMean": 2.55,
+   "riseWidthMedian": 2.963,
+   "peakStep": 0.607,
+   "slope": -0.2573,
+   "staircaseRms": 0.441
+  },
+  "note": "normal play from a fixed review camera; not paired with photo mode (it refuses FixedView)"
+ },
+ "antiAliasing": {
+  "pose": {
+   "yaw": -90.0,
+   "pitch": -8.0,
+   "position": [
+    -74.94498,
+    0.228547215,
+    3.21848845
+   ],
+   "firstPerson": true
+  },
+  "box": [
+   802,
+   440,
+   930,
+   504
+  ],
+  "variants": [
+   {
+    "name": "aa-1-play-unarmed",
+    "what": "normal play, unarmed (overlay camera expected off)",
+    "state": {
+     "armed": false,
+     "weaponId": "weapon_scrap_pistol",
+     "viewModelVisible": false,
+     "firstPerson": true,
+     "overlay": false
+    },
+    "edge": {
+     "box": [
+      802,
+      440,
+      930,
+      504
+     ],
+     "orientation": "horizontal edge",
+     "profiles": 128,
+     "used": 18,
+     "contrast": 90.2,
+     "riseWidthMean": 1.657,
+     "riseWidthMedian": 1.45,
+     "peakStep": 0.796,
+     "slope": -0.2865,
+     "staircaseRms": 0.403
+    },
+    "boxTouchesInterface": false,
+    "reading": "between the two: look at the crop"
+   },
+   {
+    "name": "aa-2-play-armed",
+    "what": "normal play, pistol drawn (overlay camera on)",
+    "state": {
+     "armed": true,
+     "weaponId": "weapon_scrap_pistol",
+     "viewModelVisible": true,
+     "firstPerson": true,
+     "overlay": true
+    },
+    "edge": {
+     "box": [
+      802,
+      440,
+      930,
+      504
+     ],
+     "orientation": "horizontal edge",
+     "profiles": 128,
+     "used": 18,
+     "contrast": 91.4,
+     "riseWidthMean": 1.674,
+     "riseWidthMedian": 1.462,
+     "peakStep": 0.786,
+     "slope": -0.287,
+     "staircaseRms": 0.401
+    },
+    "boxTouchesInterface": false,
+    "reading": "between the two: look at the crop"
+   },
+   {
+    "name": "aa-3-photo-mode",
+    "what": "photo mode (main camera stack cleared)",
+    "state": {
+     "installed": true,
+     "active": true,
+     "capturing": false,
+     "panelShown": true,
+     "status": "",
+     "selected": "FieldOfView",
+     "fieldOfView": 50.0,
+     "roll": 0.0,
+     "depthOfField": false,
+     "focusDistance": 15.6812325,
+     "aperture": 4.0,
+     "exposure": 0.0,
+     "hour": 13.0,
+     "playerVisible": false,
+     "hudVisible": false,
+     "lastCapture": null,
+     "lastSupersampled": null,
+     "lastError": null
+    },
+    "edge": {
+     "box": [
+      802,
+      440,
+      930,
+      504
+     ],
+     "orientation": "horizontal edge",
+     "profiles": 128,
+     "used": 17,
+     "contrast": 91.9,
+     "riseWidthMean": 1.558,
+     "riseWidthMedian": 1.397,
+     "peakStep": 0.787,
+     "slope": -0.641,
+     "staircaseRms": 2.182
+    },
+    "boxTouchesInterface": false,
+    "reading": "between the two: look at the crop"
+   },
+   {
+    "name": "aa-4-play-unarmed-again",
+    "what": "normal play, unarmed, after photo mode",
+    "state": {
+     "armed": false,
+     "weaponId": "weapon_scrap_pistol",
+     "viewModelVisible": false,
+     "firstPerson": true,
+     "overlay": false
+    },
+    "edge": {
+     "box": [
+      802,
+      440,
+      930,
+      504
+     ],
+     "orientation": "horizontal edge",
+     "profiles": 128,
+     "used": 20,
+     "contrast": 90.5,
+     "riseWidthMean": 1.628,
+     "riseWidthMedian": 1.455,
+     "peakStep": 0.802,
+     "slope": -0.2819,
+     "staircaseRms": 0.393
+    },
+    "boxTouchesInterface": false,
+    "reading": "between the two: look at the crop"
+   }
+  ],
+  "caveat": "same pose and box in every frame; the absolute numbers depend on the edge chosen. Read the crops in aa-crops.png before believing the numbers. Photo mode adds its own volume (exposure), so compare widths and staircase, not brightness."
+ }
+}

@@ -22,10 +22,12 @@ namespace AthenHill
   MerchantPanel merchant;
   VisualElement modalFocus,radio,notice;
   readonly HashSet<string> iconClasses=new HashSet<string>{"flask-icon","medkit-icon","scrap-icon","pack-icon","pistol-icon","lattice-icon"};
-  readonly Dictionary<NpcAgent,VisualElement> tags=new Dictionary<NpcAgent,VisualElement>();
-  readonly List<VisualElement> compassTicks=new List<VisualElement>();
-  readonly List<Label> compassLabels=new List<Label>();
-  int logRevision=-1, lastPopupFrame=-10;
+  // The Lattice ocular HUD (24 Nov 2026, art/ashfall_interface_20261124/hud/README.md): the #hud subtree's presenter.
+  OcularHud ocular;
+  /// The ocular HUD's presentation state this frame (Exploration when there is no HUD yet).
+  public OcularState OcularState=>ocular!=null?ocular.State:OcularState.Exploration;
+  public OcularHud Ocular=>ocular;
+  int lastPopupFrame=-10;
   int windowWidth,windowHeight;
   int gameplayCullingMask;
   CameraClearFlags gameplayClearFlags;
@@ -41,13 +43,22 @@ namespace AthenHill
   SlatePanel slate;
   LatticeShell latticeShell;
   LatticeWristVisuals latticeWrist;
+  // The Anchor (24 Nov 2026): while a personal application is open the modal lives in the wrist workspace panel.
+  AnchorController anchor;
+  bool modalHosted;
+  // HUD groups that the projected workspace lies under are hidden while it is shown: the HUD panel draws after the
+  // cameras, so they would sit on top of it. The ocular HUD's Device state keeps the rest to the edges.
+  static readonly string[] AnchorOccludable={"identity","compass","objective-box","top-actions","chat","notice","radio","quickbar","key-hints","interaction","oc-mark","oc-status","oc-needs","xp-row","level-up-badge","minimap"};
+  VisualElement[] occludable=new VisualElement[0];
+  readonly HashSet<VisualElement> anchorHidden=new HashSet<VisualElement>();
+  readonly Vector3[] anchorCorners=new Vector3[4];
+  readonly Vector2[] anchorQuad=new Vector2[4];
   int bootHudStage=-1;
   public SlatePanel Slate=>slate;
   StashPanel stashPanel;
   LootPanel lootPanel;
   RestPanel restPanel;
   QuestJournal journal;
-  int markCount=-1;
   Label footerLeft,footerRight;
   // ---- Interface package (19 Nov 2026): lower-third dialogue while the conversation camera frames, adaptive HUD.
   [Tooltip("Adaptive interface: quiet seconds before a corner panel fades, and the fade lengths. Full mode ignores it.")]
@@ -57,16 +68,15 @@ namespace AthenHill
   public DialogueLayout Layout {get;private set;}
   public InterfaceMode Mode=>session&&session.Settings?session.Settings.Interface.Mode:InterfaceMode.Adaptive;
   VisualElement shade,modal;
-  readonly VisualElement[][] panelElements=new VisualElement[AdaptiveHudModel.Panels.Length][];
   Label[] noteLabels;readonly string[] noteTexts=new string[4];
   ConversationCamera conversation;PlayerCombat playerCombat;
   float dialogueSince=-1,lastHurt=float.NegativeInfinity;
   int lastHp=int.MinValue,lastNano=int.MinValue,lastMaxHp=int.MinValue,lastMaxNano=int.MinValue,adaptiveLogRevision=-1;
-  bool panelsApplied;
   void Start()
   {
    root=GetComponent<UIDocument>().rootVisualElement;
    if(worldCamera){gameplayCullingMask=worldCamera.cullingMask;gameplayClearFlags=worldCamera.clearFlags;}
+   ForgetPreOcularOffsets();
    windowLayout=new HudWindowLayout(root);
    settingsPanel=new SettingsPanel(root.Q("settings-panel"),session.Settings,session);
    crafting=session.GetComponent<CraftingSession>();
@@ -74,16 +84,9 @@ namespace AthenHill
    foreach(string name in new[]{"quickbar","top-actions","interaction","key-hints"})windowLayout.Add(root.Q(name),name,true);
    root.RegisterCallback<GeometryChangedEvent>(_=>UpdateWindowSize());
    UpdateWindowSize();
-   var objectiveBox=root.Q("objective-box");var topActions=root.Q("top-actions");
-   if(objectiveBox!=null&&topActions!=null)objectiveBox.RegisterCallback<GeometryChangedEvent>(e=>topActions.style.top=e.newRect.yMax+7);
    shade=root.Q("shade");modal=root.Q("modal");
-   panelElements[(int)HudPanel.Identity]=new[]{root.Q("identity")};
-   panelElements[(int)HudPanel.FieldNotes]=new[]{root.Q("objective-box"),root.Q("top-actions")};
-   panelElements[(int)HudPanel.Log]=new[]{root.Q("chat")};
-   panelElements[(int)HudPanel.KeyHints]=new[]{root.Q("key-hints")};
-   panelElements[(int)HudPanel.Hotbar]=new[]{root.Q("quickbar")};
-   panelElements[(int)HudPanel.Compass]=new[]{root.Q("compass")};
-   noteLabels=new[]{root.Q<Label>("objective-title"),root.Q<Label>("objective"),root.Q<Label>("progress"),root.Q<Label>("credits")};
+   // The mission block wakes when what it says changes (credits moved to the Left Alt row: they no longer wake it).
+   noteLabels=new[]{root.Q<Label>("objective-title"),root.Q<Label>("objective"),root.Q<Label>("progress")};
    adaptive.WakeAll(Time.unscaledTime);
    session.input.PointerOverUi=PointerOverControls;
    session.input.MenuPopupOpen=()=>PopupOpen()||Time.frameCount-lastPopupFrame<=1;
@@ -103,9 +106,10 @@ namespace AthenHill
    if(hudRoot!=null)foreach(var scroll in hudRoot.Query<ScrollView>().ToList())scroll.RegisterCallback<GeometryChangedEvent>(_=>HudUnfocusable(scroll));
    modal?.RegisterCallback<FocusInEvent>(e=>modalFocus=e.target as VisualElement);
    radio=root.Q("radio");notice=root.Q("notice");
-   radio?.RegisterCallback<GeometryChangedEvent>(_=>PlaceNotice());
    foreach(var item in session.catalog.items)if(item!=null&&!string.IsNullOrEmpty(item.icon))iconClasses.Add(item.icon);
-   pack=new PackPanel(root,session,crafting,characterPreview?characterPreview:FindAnyObjectByType<CharacterPreview>(),iconClasses);
+   // The pack only ever looks up its own content, so it takes the modal as its root: its lookups, picking, drag labels
+   // and focus then work in whichever panel the modal is in (the HUD, or the Anchor workspace while hosted).
+   pack=new PackPanel(modal??root,session,crafting,characterPreview?characterPreview:FindAnyObjectByType<CharacterPreview>(),iconClasses);
 
    Bind("close",session.Close);Bind("resume",session.Close);Bind("reset",session.ResetPlayer);
    if(crafting)fabricator=new FabricatorPanel(root,session,crafting);
@@ -115,15 +119,24 @@ namespace AthenHill
    worldMap=new WorldMapPanel(root,session);
    worldMap.AttachMinimap(windowLayout);
    slate=new SlatePanel(root,session);
-   latticeWrist=session.GetComponent<LatticeWristVisuals>()??session.gameObject.AddComponent<LatticeWristVisuals>();
+   // TryGetComponent, not GetComponent ?? AddComponent: in the Editor a missing component comes back as a "fake null"
+   // object that ?? takes for a real one, so nothing would be added.
+   if(!session.TryGetComponent(out latticeWrist))latticeWrist=session.gameObject.AddComponent<LatticeWristVisuals>();
    latticeWrist.Bind(session,opacity=>{if(modal!=null)modal.style.opacity=opacity;});
+   if(!session.TryGetComponent(out anchor))anchor=session.gameObject.AddComponent<AnchorController>();
+   anchor.Bind(session,GetComponent<UIDocument>(),modal);
+   // The modal's own keyboard rules (Tab cycles its controls, nothing navigates in play) go with it into the Anchor
+   // workspace: the workspace panel's events trickle through #anchor-host, which is in no panel while not hosted.
+   var anchorHost=anchor.Surface?.HostElement;
+   if(anchorHost!=null){anchorHost.RegisterCallback<NavigationMoveEvent>(GuardNavigation,TrickleDown.TrickleDown);anchorHost.RegisterCallback<NavigationSubmitEvent>(GuardPlay,TrickleDown.TrickleDown);}
+   occludable=AnchorOccludable.Select(n=>root.Q(n)).Where(e=>e!=null).ToArray();
    latticeShell=new LatticeShell(root,session,slot=>{
     session.SwitchPersonalApp(CityState.Inventory);
     pack.InspectImplant(slot);
    });
    session.AppKeyboardBusy=AppKeyboardBusy;
    session.LockKeyOwned=()=>session.State==CityState.Inventory&&
-    (root.focusController?.focusedElement as VisualElement)?.name?.StartsWith("inv-",StringComparison.Ordinal)==true;
+    FocusedElement()?.name?.StartsWith("inv-",StringComparison.Ordinal)==true;
    stashPanel=new StashPanel(root.Q("stash-panel"),session,crafting,pack.DescribeItem,iconClasses);
    var lootHost=root.Q("loot-panel");if(lootHost!=null)lootPanel=new LootPanel(lootHost,session,crafting,pack.DescribeItem,iconClasses);
    restPanel=new RestPanel(root.Q("rest-panel"),session);
@@ -145,25 +158,45 @@ namespace AthenHill
    for(int i=0;i<3;i++){int index=i;Bind("node"+i,()=>session.SelectDestination(index));}
    // The hotbar (5 Oct 2026): 1 primary weapon, 2 sidearm, 3–0 items assigned in the field pack.
    hotbar=new HotbarView(root,session,()=>session.player?session.player.GetComponent<PlayerCombat>():null);
-   var nametagHost=root.Q("nametags");
-   if(session.npcs!=null&&nametagHost!=null)foreach(var npc in session.npcs)
+   // Left Alt frees the cursor for the HUD's buttons and is still held while they are clicked, but UI Toolkit's Clickable
+   // matches modifiers exactly, so a left click with Alt down was ignored (check_hud_native.py, 24 Nov 2026: the pointer
+   // picked slot2 with the cursor free and nothing happened). Every HUD button also accepts the click with Alt.
+   foreach(var b in root.Q("hud")?.Query<Button>().ToList()??new List<Button>())
+    b.clickable?.activators.Add(new ManipulatorActivationFilter{button=MouseButton.LeftMouse,modifiers=EventModifiers.Alt});
+   // The Lattice ocular HUD: its presenter (nametags, compass lettering, mission, needs, scan, status) and its sheets,
+   // after the old sheets and the panels' own (design kit first, then Ocular.uss; ARCHITECTURE 5).
+   ocular=new OcularHud(root,session,Combat,()=>worldCamera,windowLayout,GetComponent<BurnHud>());
+   AshfallKit.Attach(root);
+   var ocularSheet=Resources.Load<StyleSheet>(OcularSheet);
+   if(ocularSheet){root.styleSheets.Remove(ocularSheet);root.styleSheets.Add(ocularSheet);}
+   else Debug.LogWarning("CityHud: Resources/"+OcularSheet+".uss is missing; the ocular HUD is unstyled.");
+   // Wave 2a (25 Nov 2026): the station screens (conversation, counters, benches, relay) and the system screens (pause,
+   // Settings, confirmations) get their own sheets, after Ocular.uss so their rules win where they reach the same elements.
+   foreach(var path in new[]{StationSheet,SystemSheet})
    {
-    if(!npc||npc.definition==null)continue;
-    var tag=new VisualElement{pickingMode=PickingMode.Ignore,usageHints=UsageHints.DynamicTransform};tag.AddToClassList("nametag");
-    var marker=new VisualElement{pickingMode=PickingMode.Ignore};marker.AddToClassList("diamond");marker.AddToClassList("nametag-marker");tag.Add(marker);
-    var quest=new Label("!"){pickingMode=PickingMode.Ignore};quest.AddToClassList("nametag-quest-mark");tag.Add(quest);   // on the tag, not the (rotated) diamond
-    var label=new Label(npc.definition.displayName+"\n"+npc.definition.role){pickingMode=PickingMode.Ignore};label.AddToClassList("nametag-copy");tag.Add(label);
-    nametagHost.Add(tag);tags.Add(npc,tag);windowLayout.Add(tag,"nametag-"+npc.definition.id,false,true);
-   }
-   // Keep compass geometry and lettering stable; move it through GPU transforms.
-   // Reassigning labels at every 15-degree boundary fragmented the UI vertex pages.
-   string[] directions={"N","NE","E","SE","S","SW","W","NW"};
-   for(int i=0;i<24;i++)
-   {
-    var tick=new VisualElement{pickingMode=PickingMode.Ignore,usageHints=UsageHints.DynamicTransform};tick.AddToClassList("compass-tick");tick.EnableInClassList("major",i%3==0);tick.style.left=0;root.Q("compass-track").Add(tick);compassTicks.Add(tick);
-    var label=new Label(i%3==0?directions[i/3]:""){pickingMode=PickingMode.Ignore,usageHints=UsageHints.DynamicTransform};label.AddToClassList("compass-label");label.EnableInClassList("minor",i%6!=0);label.style.left=0;root.Q("compass-track").Add(label);compassLabels.Add(label);
+    var sheet=Resources.Load<StyleSheet>(path);
+    if(sheet){root.styleSheets.Remove(sheet);root.styleSheets.Add(sheet);}
+    else Debug.LogWarning("CityHud: Resources/"+path+".uss is missing; its screens are unstyled.");
    }
    session.Changed+=Refresh;Refresh();
+  }
+  /// The ocular HUD's style sheet (Resources).
+  public const string OcularSheet="Interface/Ocular";
+  /// Conversation, counters and containers, benches and the relay (Resources; one marked section per writer).
+  public const string StationSheet="Interface/Station";
+  /// Pause, Settings, confirmations, Credits and photo mode (Resources).
+  public const string SystemSheet="Interface/System";
+  /// Set once the drag offsets saved against the old HUD's layout have been cleared.
+  public const string OcularLayoutFlag="AthenHill.HudLayout.ocular-20261124";
+  /// HUD windows the ocular layout moved across the screen (24 Nov 2026): an offset a player dragged them by in the old
+  /// layout would land them somewhere arbitrary now. Their saved offsets are cleared once (the keys only: the prefix
+  /// HudWindowLayout uses is unchanged); later drags are kept as before.
+  public static readonly string[] OcularRelocated={"identity","compass","objective-box","chat","notice","radio","quickbar","top-actions","interaction","key-hints","minimap"};
+  static void ForgetPreOcularOffsets()
+  {
+   if(PlayerPrefs.GetInt(OcularLayoutFlag,0)!=0)return;
+   foreach(var id in OcularRelocated)PlayerPrefs.DeleteKey("AthenHill.HudLayout.v1."+id);
+   PlayerPrefs.SetInt(OcularLayoutFlag,1);PlayerPrefs.Save();
   }
 
   /// Start menu: New Game asks before replacing a save; without a save it simply starts.
@@ -203,11 +236,12 @@ namespace AthenHill
    if(e.direction!=NavigationMoveEvent.Direction.Next&&e.direction!=NavigationMoveEvent.Direction.Previous)return;
    var scope=ModalScope();if(scope==null)return;
    var stops=UiNavigation.TabStops(scope);if(stops.Count==0)return;
-   var focused=root.focusController?.focusedElement as VisualElement;
+   var focused=FocusedElement();
    int i=stops.FindLastIndex(s=>s==focused||focused!=null&&s.Contains(focused));
    int next=UiNavigation.Cycle(i,stops.Count,e.direction==NavigationMoveEvent.Direction.Next);
    stops[next].Focus();
-   UiNavigation.Consume(e,root);
+   // Consumed in the panel the event is in: the HUD's, or the Anchor workspace's while the modal is hosted there.
+   UiNavigation.Consume(e,e.currentTarget as VisualElement??root);
   }
   /// The element Tab cycles within: the open modal (or the inventory's details), the startup actions or the New Game
   /// confirmation. Null in play, in Settings (its fields manage their own focus) and while the developer overlay is up.
@@ -219,8 +253,8 @@ namespace AthenHill
    {
     case CityState.Play:case CityState.Boot:case CityState.Settings:return null;
     case CityState.MainMenu:{var confirm=root.Q("new-game-confirm");return confirm!=null&&confirm.resolvedStyle.display==DisplayStyle.Flex?confirm:root.Q("startup-content");}
-    case CityState.Inventory:return root.Q("modal");
-    default:return root.Q("modal");
+    case CityState.Inventory:return modal;
+    default:return modal;
    }
   }
   /// In play the HUD is mouse/hotkey only: navigation and submit events (WASD, arrows, Tab, Enter) never reach it.
@@ -228,8 +262,9 @@ namespace AthenHill
   {
    // The bench (CityState.Assembly, 20 Nov 2026) works like play here: Space, Enter and the arrows belong to the bench.
    if(session.State!=CityState.Play&&session.State!=CityState.Assembly)return;
-   UiNavigation.Consume(e,root);
-   (root.focusController?.focusedElement as VisualElement)?.Blur();
+   var panelRoot=e.currentTarget as VisualElement??root;
+   UiNavigation.Consume(e,panelRoot);
+   (panelRoot.focusController?.focusedElement as VisualElement)?.Blur();
   }
   /// Keeps keyboard focus on something usable in a modal: when the focused control disabled itself (e.g. the last
   /// scrap coil sold) or disappeared (or sits inside a hidden sibling panel), focus its nearest enabled neighbour
@@ -238,11 +273,11 @@ namespace AthenHill
   {
    var state=session.State;
    if(state==CityState.Play||state==CityState.MainMenu||state==CityState.Boot||state==CityState.Settings||state==CityState.Inventory)return;
-   if(shade==null||modal==null||shade.resolvedStyle.display==DisplayStyle.None)return; // e.g. the developer time overlay owns focus
-   var focused=root.focusController?.focusedElement as VisualElement;
+   if(shade==null||modal==null||!modalHosted&&shade.resolvedStyle.display==DisplayStyle.None)return; // e.g. the developer time overlay owns focus
+   var focused=FocusedElement();
    if(focused!=null&&modal.Contains(focused)&&IsDisplayedIn(focused,modal.parent))return;
    if(state==CityState.Fabricator&&fabricator!=null){var f=fabricator.ActionFocus;if(f!=null){(f as VisualElement).focusable=true;f.Focus();return;}}
-   var last=modalFocus;var close=root.Q<Button>("close");
+   var last=modalFocus;var close=Find<Button>("close");
    Button pick=null;
    if(last!=null&&last.panel!=null&&modal.Contains(last))
    {
@@ -264,19 +299,18 @@ namespace AthenHill
    return true;
   }
   static bool Usable(Button b,VisualElement stopAt=null)=>b!=null&&b.focusable&&IsDisplayedIn(b,stopAt);
-  /// Notices sit under the radio panel while a radio line is up, so both stay readable.
-  void PlaceNotice()
-  {
-   if(notice==null||radio==null)return;
-   bool radioUp=radio.resolvedStyle.display==DisplayStyle.Flex&&radio.layout.height>0;
-   notice.style.top=radioUp?radio.layout.yMax+8:new StyleLength(StyleKeyword.Null);
-  }
   bool AppKeyboardBusy()
   {
    if(windowLayout.IsDragging||root.panel.GetCapturingElement(PointerId.mousePointerId)!=null)return true;
-   var focus=root.focusController?.focusedElement as VisualElement;
+   if(modalHosted&&modal?.panel!=null&&modal.panel.GetCapturingElement(PointerId.mousePointerId)!=null)return true;
+   var focus=FocusedElement();
    return focus is TextField || focus?.GetFirstAncestorOfType<TextField>()!=null;
   }
+  /// The element with keyboard focus: in the Anchor workspace panel while the modal is hosted there, else in the HUD.
+  VisualElement FocusedElement()=>(modalHosted&&modal?.panel!=null?modal.focusController:root.focusController)?.focusedElement as VisualElement;
+  /// Looks an element up in the HUD document and, while the modal is hosted in the Anchor workspace, in the modal.
+  VisualElement Find(string name)=>root.Q(name)??(modalHosted?modal?.Q(name):null);
+  T Find<T>(string name) where T:VisualElement=>root.Q<T>(name)??(modalHosted?modal?.Q<T>(name):null);
   void OnDestroy(){worldMap?.DisposeMinimap();latticeShell?.Dispose();if(session){session.AppKeyboardBusy=null;session.LockKeyOwned=null;}if(journal)journal.Changed-=Refresh;pack?.Closed();SetMenuCamera(false);settingsPanel?.Dispose();windowLayout?.Dispose();if(session){session.Changed-=Refresh;session.input.PointerOverUi=null;session.input.MenuPopupOpen=null;}}
   // The opaque arrival artwork needs no city draw/shadow passes behind it.
   // Keep the saved world loaded, and restore its camera before entering gameplay.
@@ -294,29 +328,15 @@ namespace AthenHill
    if(root?.panel==null||Mouse.current==null)return false;
    if(windowLayout!=null&&windowLayout.IsDragging)return true;
    var point=Mouse.current.position.ReadValue();point.y=Screen.height-point.y;
+   // The Anchor workspace is all interface where it lies: the pointer over the projected surface is over the UI.
+   if(modalHosted&&anchor&&anchor.TryScreenToPanel(point,out _))return true;
    var element=root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel,point));
    for(;element!=null;element=element.parent)if(element is Button||element is ScrollView||element.ClassListContains("movable-window"))return true;
    return false;
   }
   void Bind(string name,Action action){var b=root.Q<Button>(name);if(b!=null)b.clicked+=action;}
-  void Show(string name,bool show){var e=root.Q(name);if(e!=null)e.style.display=show?DisplayStyle.Flex:DisplayStyle.None;}
-  void Text(string name,string value){var l=root.Q<Label>(name);if(l!=null)l.text=value;}
-  /// Field Notes (upper right) shows the tracked mission (5 Oct 2026): its title, current instruction and a mark per
-  /// objective step.
-  void UpdateObjective()
-  {
-   var m=journal?journal.Tracked:null;
-   Text("objective-title",m!=null?m.title.ToUpperInvariant():"");
-   Text("objective",m!=null?(string.IsNullOrEmpty(m.objective)?m.steps.FirstOrDefault(x=>x.current)?.text??"":m.objective):"No mission tracked. Press J to open your journal.");
-   int total=m!=null?Mathf.Min(8,m.steps.Count):0,done=m!=null?Mathf.Min(total,m.StepsDone):0;
-   Text("progress",m!=null?$"{done} / {m.steps.Count} · J journal":"");
-   var marks=root.Q("progress-marks");
-   if(marks!=null)
-   {
-    if(markCount!=total){markCount=total;marks.Clear();for(int i=0;i<total;i++){var mark=new VisualElement{name="mark"+i,pickingMode=PickingMode.Ignore};mark.AddToClassList("progress-mark");marks.Add(mark);}}
-    for(int i=0;i<marks.childCount;i++)marks[i].EnableInClassList("complete",i<done);
-   }
-  }
+  void Show(string name,bool show){var e=Find(name);if(e!=null)e.style.display=show?DisplayStyle.Flex:DisplayStyle.None;}
+  void Text(string name,string value){var l=Find<Label>(name);if(l!=null)l.text=value;}
   void UpdateWindowSize()
   {
    windowWidth=Screen.width;windowHeight=Screen.height;
@@ -326,8 +346,19 @@ namespace AthenHill
   public void Refresh()
   {
    if(root==null||session==null||session.Shop==null)return;
+   // Hosting first, before any lookup or focus work for the new state: a personal application's modal lives in the
+   // Anchor workspace panel, every other state's in the HUD. While hosted it is held at its authored place (it fills the
+   // workspace and cannot be dragged); its saved screen placement is kept for when it comes back.
+   bool hosted=anchor&&anchor.Host(GameSession.IsPersonalApp(session.State));
+   // HudWindowLayout.Hold is one flag with two owners here (hosting and the dialogue lower third): each passes both.
+   if(hosted!=modalHosted){modalHosted=hosted;windowLayout.Hold(modal,hosted||Layout==DialogueLayout.LowerThird);}
    bool isModal=session.State!=CityState.Play;
-   root.EnableInClassList("lattice-large-text",session.Settings&&session.Settings.Interface.largeText);
+   bool largeText=session.Settings&&session.Settings.Interface.largeText;
+   root.EnableInClassList("lattice-large-text",largeText);
+   // The design kit's two game-wide switches follow the game's settings (KIT.md): Larger Text on every kit panel root
+   // (the HUD's and the Anchor workspace's), Reduced Motion for kit tweens and pulses.
+   AshfallKit.LargerText=largeText;
+   AshfallMotion.ReducedMotion=session.reducedMotion;
    bool booting=session.State==CityState.LatticeBoot;
    if(previous!=session.State)windowLayout.CancelDrag();
    bool startup=!session.HasStarted;
@@ -337,28 +368,27 @@ namespace AthenHill
    Show("startup-screen",startup);Show("startup-content",session.State==CityState.MainMenu);
    root.Q("startup-content")?.SetEnabled(session.State==CityState.MainMenu);
    root.EnableInClassList("startup-settings",startup&&session.State==CityState.Settings);
-   Show("shade",isModal&&session.State!=CityState.MainMenu&&!atBench&&!booting);Show("notice",!isModal&&!string.IsNullOrEmpty(session.notice));Text("notice",session.notice);Text("modal-notice",session.notice);
+   // No dark shade behind a personal application: the Anchor workspace floats over the world.
+   Show("shade",isModal&&session.State!=CityState.MainMenu&&!atBench&&!booting&&!modalHosted);Show("notice",!isModal&&!string.IsNullOrEmpty(session.notice));Text("notice-text",session.notice);Text("modal-notice",session.notice);
    bool radioUp=session.HasStarted&&session.RadioLine.Showing;
    Show("radio",radioUp);
    if(radioUp){Text("radio-text",session.RadioLine.Text);Text("radio-speaker",(session.RadioLine.Speaker??"Radio").ToUpperInvariant()+" · RADIO");}
-   PlaceNotice();
    modal?.EnableInClassList("wide-modal",session.State==CityState.Fabricator||session.State==CityState.Shop||session.State==CityState.Journal||session.State==CityState.Stash);
    // 23 Nov 2026: the locker and the loot window have three columns (two grids and the item details pane)
    modal?.EnableInClassList("transfer-modal",session.State==CityState.Stash);
    modal?.EnableInClassList("loot-modal",session.State==CityState.Loot);
    modal?.EnableInClassList("merchant-modal",session.State==CityState.Shop);
    modal?.EnableInClassList("pack-modal",session.State==CityState.Inventory);
-   UpdateObjective();
-   Text("credits",$"{session.Shop.Credits} cr");
+   ocular?.RefreshMission(journal);
+   OcularFit.Text(root.Q<Label>("credits"),$"{session.Shop.Credits} cr"); // measured width (the lettering rule)
    hotbar.Refresh();
-   if(logRevision!=session.LogRevision){logRevision=session.LogRevision;Text("log",string.Join("\n",session.Log));root.schedule.Execute(()=>{var scroll=root.Q<ScrollView>("log-scroll");if(scroll!=null)scroll.scrollOffset=new Vector2(0,Mathf.Max(0,scroll.verticalScroller.highValue));});}
    Show("dialogue-panel",session.State==CityState.Dialogue);Show("shop-panel",session.State==CityState.Shop);Show("fabricator-panel",session.State==CityState.Fabricator);Show("inventory-panel",session.State==CityState.Inventory);Show("grid-panel",session.State==CityState.Grid);Show("pause-panel",session.State==CityState.Paused);Show("text-panel",session.State==CityState.Credits);
    Show("journal-panel",session.State==CityState.Journal);Show("stash-panel",session.State==CityState.Stash);Show("rest-panel",session.State==CityState.Rest);Show("loot-panel",session.State==CityState.Loot);
    if(session.State==CityState.Fabricator)fabricator?.Refresh();
    Show("modal-notice",session.State!=CityState.Settings&&!string.IsNullOrEmpty(session.notice));
    bool settingsOpen=session.State==CityState.Settings;
    Show("settings-panel",settingsOpen);Show("modal-scroll",!settingsOpen);modal?.EnableInClassList("settings-modal",settingsOpen);
-   var closeBtn=root.Q<Button>("close");
+   var closeBtn=Find<Button>("close");
    if(closeBtn!=null)closeBtn.text=settingsOpen?session.Settings.Previewing?"Revert · Esc":"Back · Esc":session.State==CityState.Inventory?"Close · Tab / Esc":"Close · Esc";
    if(footerLeft!=null)footerLeft.text="WARD  /  TIR";
    if(footerRight!=null)footerRight.text="Tab · Select     Enter · Confirm";
@@ -427,15 +457,11 @@ namespace AthenHill
    }
    if(previous!=session.State)
    {
-    if(previous==CityState.Play&&GameSession.IsPersonalApp(session.State))latticeWrist?.BeginCheck();
-    if(GameSession.IsPersonalApp(previous))
-    {
-     if(GameSession.IsPersonalApp(session.State))latticeWrist?.FinishShellReveal();
-     else latticeWrist?.CancelCheck();
-    }
+    // The Anchor watches the state for the raise and the projection; it needs the edge only for an app switch.
+    anchor?.OnStateChanged(previous,session.State);
     if(previous==CityState.Inventory)pack.Closed();
     previous=session.State;HudUnfocusable();
-    var modalScroll=root.Q<ScrollView>("modal-scroll");if(modalScroll!=null)modalScroll.scrollOffset=Vector2.zero;
+    var modalScroll=Find<ScrollView>("modal-scroll");if(modalScroll!=null)modalScroll.scrollOffset=Vector2.zero;
     if(isModal)
     {
      // Default modal focus goes to the close/primary button, except Inventory.
@@ -459,13 +485,13 @@ namespace AthenHill
        root.schedule.Execute(()=>
        {
         string target=session.State==CityState.MainMenu?hasSave?"continue-game":"start-game":session.State==CityState.Dialogue?"choice0":session.State==CityState.Fabricator?"fabricator-craft":"close";
-        var btn=root.Q<Button>(target);
-        if(btn!=null&&Usable(btn))btn.Focus();else root.Q<Button>(session.State==CityState.MainMenu?"start-game":"close")?.Focus();
+        var btn=Find<Button>(target);
+        if(btn!=null&&Usable(btn))btn.Focus();else Find<Button>(session.State==CityState.MainMenu?"start-game":"close")?.Focus();
        });
       }
      }
     }
-    else root.focusController?.focusedElement?.Blur();
+    else{root.focusController?.focusedElement?.Blur();anchor?.Surface?.Focused?.Blur();}
    }
    if(isModal)root.schedule.Execute(EnsureModalFocus);
   }
@@ -476,31 +502,39 @@ namespace AthenHill
    if(PopupOpen())lastPopupFrame=Time.frameCount;
    if(hasSave&&session.State==CityState.MainMenu){var c=root.Q<Button>("continue-game");bool ready=saveGame&&saveGame.Ready;if(c!=null&&c.enabledSelf!=ready)c.SetEnabled(ready);}
    if(windowWidth!=Screen.width||windowHeight!=Screen.height)UpdateWindowSize();
-   UpdateCompass();
    lootPanel?.Tick();
    bool tunnel=session.State==CityState.Grid&&session.GridProgress<1&&!session.reducedMotion;
    Show("tunnel",tunnel);
    if(tunnel)for(int i=0;i<4;i++){var ring=root.Q("tunnel-ring"+i);if(ring==null)continue;float phase=Mathf.Repeat(session.GridProgress*tunnelSpeed+i*.25f,1);float size=20+phase*480;ring.style.width=Length.Percent(size);ring.style.height=Length.Percent(size);ring.style.left=Length.Percent(50-size/2);ring.style.top=Length.Percent(50-size/2);ring.style.opacity=1-phase;}
-   string prompt=session.Prompt;Show("interaction",!string.IsNullOrEmpty(prompt));var interactBtn=root.Q<Button>("interaction");if(interactBtn!=null)interactBtn.text=prompt;
-   UpdateDialogueLayout();UpdatePanels(!string.IsNullOrEmpty(prompt));
-   // Declutter: the colonist named by the interaction prompt needs no nametag (it would sit over shop signs).
-   var prompted=!string.IsNullOrEmpty(prompt)?session.Nearest:null;
-   if(worldCamera&&session.player)foreach(var pair in tags)
+   // Larger Text follows the setting in the same frame (a QA command or the Settings screen writes it without a session
+   // change); the class is toggled only when it differs.
+   bool large=session.Settings&&session.Settings.Interface.largeText;
+   if(root.ClassListContains("lattice-large-text")!=large){root.EnableInClassList("lattice-large-text",large);AshfallKit.LargerText=large;}
+   string prompt=session.Prompt;
+   hotbar?.Tick();
+   UpdateDialogueLayout();UpdatePanels(prompt);UpdateAnchorOcclusion();
+  }
+  /// While the Anchor workspace is shown, HUD groups whose box overlaps the projected surface (its four corners from
+  /// AnchorController.ViewportCorners) are hidden; they come back when it is not. Runs after UpdatePanels so it wins over
+  /// the adaptive opacity this frame; an adaptive group it lets go is re-applied by UpdatePanels on the next frame.
+  void UpdateAnchorOcclusion()
+  {
+   bool on=modalHosted&&anchor&&anchor.SurfaceShown&&anchor.ViewportCorners(anchorCorners);
+   var area=root.worldBound;
+   if(on&&(float.IsNaN(area.width)||area.width<=1||area.height<=1))on=false;
+   if(on)for(int i=0;i<4;i++){var c=anchorCorners[i];if(c.z<=0){on=false;break;}anchorQuad[i]=new Vector2(area.x+c.x*area.width,area.y+(1-c.y)*area.height);}
+   foreach(var e in occludable)
    {
-    if(!pair.Key)continue;
-    var world=pair.Key.transform.position+Vector3.up*2.15f;var p=worldCamera.WorldToViewportPoint(world);
-    // a colonist still to meet on the city visit wears a "!" and shows from further off (23 Nov 2026, second round: "it's
-    // not very obvious who you need to talk to")
-    bool toMeet=pair.Key.countsForCityVisit&&pair.Key.definition!=null&&!session.Spoken.Contains(pair.Key.definition.id)&&session.HasStarted;
-    float range=toMeet?QuestTagRange:34;
-    bool visible=session.State==CityState.Play&&pair.Key!=prompted&&p.z>0&&p.x>0&&p.x<1&&p.y>0&&p.y<1&&Vector3.Distance(world,session.player.transform.position)<range&&InSight(world);
-    pair.Value.style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
-    pair.Value.EnableInClassList("nametag--quest",toMeet);
-    if(visible){var point=RuntimePanelUtils.CameraTransformWorldToPanel(root.panel,world,worldCamera);pair.Value.style.left=point.x-28;pair.Value.style.top=point.y-30;}
+    bool hide=on&&e.resolvedStyle.display!=DisplayStyle.None&&AnchorGeometry.QuadOverlapsRect(anchorQuad,e.worldBound);
+    // the inline value, not the resolved one: the ocular HUD may have written its group's visibility earlier this frame
+    if(hide){if(e.style.visibility!=Visibility.Hidden)e.style.visibility=Visibility.Hidden;anchorHidden.Add(e);continue;}
+    if(!anchorHidden.Remove(e))continue;
+    if(ocular!=null&&ocular.Manages(e))ocular.Invalidate(e); // the ocular HUD puts back its group's visibility next frame
+    else e.style.visibility=StyleKeyword.Null;
    }
   }
   /// How far off a colonist still to meet shows its "!" nametag, metres.
-  public const float QuestTagRange=80;
+  public const float QuestTagRange=OcularHud.QuestTagRange;
   ConversationCamera Conversation()
   {
    if(!conversation&&session.follow)conversation=session.follow.conversation?session.follow.conversation:session.follow.GetComponent<ConversationCamera>();
@@ -519,7 +553,7 @@ namespace AthenHill
    if(next==Layout)return;
    Layout=next;bool lower=next==DialogueLayout.LowerThird;
    shade.EnableInClassList("dialogue-lower-third",lower);
-   windowLayout.Hold(modal,lower);
+   windowLayout.Hold(modal,lower||modalHosted);
    if(open)DialogueHeading();
   }
   /// Centred: the colonist's name over the topic, as before. Lower third: a name plate (name in capitals, role · topic).
@@ -532,34 +566,24 @@ namespace AthenHill
    Text("modal-subtitle",DialogueLayoutRule.NamePlateSubtitle(d.role,node.title));
   }
   PlayerCombat Combat(){if(!playerCombat&&session.player)playerCombat=session.player.GetComponent<PlayerCombat>();return playerCombat;}
-  /// Feeds the adaptive model what changed this frame and applies the panels' opacity. In Full mode only the
-  /// lower-third dialogue moves anything (the log, key hints and hotbar give way to it).
-  void UpdatePanels(bool prompt)
+  /// Feeds the adaptive model what changed this frame, then the ocular HUD, which decides its presentation state and
+  /// applies every group's opacity (AdaptiveHudModel's six panels time the groups that were those panels). In Full mode
+  /// only the lower-third dialogue moves anything.
+  void UpdatePanels(string prompt)
   {
    float now=Time.unscaledTime;
+   bool hasPrompt=!string.IsNullOrEmpty(prompt);
    if(session.State==CityState.LatticeBoot)
    {
-    int stage=session.reducedMotion?4:Mathf.Clamp(Mathf.FloorToInt((session.BootElapsed-1.35f)/.48f)+1,0,4);
-    if(stage==bootHudStage)return;
-    bootHudStage=stage;
-    foreach(var panel in AdaptiveHudModel.Panels)
-    {
-     bool visible=panel==HudPanel.Identity&&stage>=1||panel==HudPanel.Compass&&stage>=2||
-      panel==HudPanel.FieldNotes&&stage>=3||panel==HudPanel.Hotbar&&stage>=4;
-     foreach(var element in panelElements[(int)panel])
-     {
-      if(element==null)continue;
-      element.style.visibility=visible&&element.name!="top-actions"?Visibility.Visible:Visibility.Hidden;
-      element.style.opacity=1;
-     }
-    }
+    bootHudStage=session.reducedMotion?4:Mathf.Clamp(Mathf.FloorToInt((session.BootElapsed-1.35f)/.48f)+1,0,4);
+    TickOcular(prompt,null,bootHudStage);
     return;
    }
    if(bootHudStage>=0)
    {
-    panelsApplied=false;
     bootHudStage=-1;
     adaptive.WakeAll(now);
+    ocular?.presentation.WakeAll(now);
    }
    var combat=Combat();
    bool overcharge=combat&&combat.OverchargeActive;
@@ -580,26 +604,30 @@ namespace AthenHill
     var text=noteLabels[i]?.text;
     if(!string.Equals(text,noteTexts[i],StringComparison.Ordinal)){noteTexts[i]=text;adaptive.Wake(HudPanel.FieldNotes,now);}
    }
+   // The objective label holds the first line only; a field order's checklist counts are in the lines under it, so the
+   // whole instruction is compared too (a new count wakes the mission detail).
+   var objectiveText=ocular?.ObjectiveText;
+   if(!ReferenceEquals(objectiveText,noteTexts[3])&&!string.Equals(objectiveText,noteTexts[3],StringComparison.Ordinal)){noteTexts[3]=objectiveText;adaptive.Wake(HudPanel.FieldNotes,now);}
    if(adaptiveLogRevision!=session.LogRevision){adaptiveLogRevision=session.LogRevision;adaptive.Wake(HudPanel.Log,now);}
    var frame=new HudFrame
    {
     mode=Mode,lowerThird=Layout==DialogueLayout.LowerThird,windowOpen=session.State!=CityState.Play,
     combat=(combat&&(combat.Armed||overcharge))||now-lastHurt<hurtHoldSeconds,altHeld=session.input&&session.input.CursorFreed,
-    prompt=prompt,vitalsActive=overclock||overcharge||lowVitality,reducedMotion=session.reducedMotion
+    prompt=hasPrompt,vitalsActive=overclock||overcharge||lowVitality,reducedMotion=session.reducedMotion
    };
-   if(!adaptive.Step(frame,now,Time.unscaledDeltaTime)&&panelsApplied)return;
-   panelsApplied=true;
-   foreach(var p in AdaptiveHudModel.Panels)
+   adaptive.Step(frame,now,Time.unscaledDeltaTime);
+   // Declutter: the colonist named by the interaction prompt needs no nametag (it would sit over shop signs).
+   TickOcular(prompt,hasPrompt?session.Nearest:null,-1);
+  }
+  void TickOcular(string prompt,NpcAgent prompted,int bootStage)
+  {
+   if(ocular==null)return;
+   ocular.Tick(new OcularTick
    {
-    float a=adaptive.Alpha(p);
-    foreach(var e in panelElements[(int)p])
-    {
-     if(e==null)continue;
-     // Full opacity clears the inline values so the panel is exactly the authored one.
-     if(a>=1){e.style.opacity=StyleKeyword.Null;e.style.visibility=StyleKeyword.Null;}
-     else{e.style.opacity=a;e.style.visibility=a<AdaptiveHudModel.HiddenBelow?Visibility.Hidden:Visibility.Visible;}
-    }
-   }
+    mode=Mode,lowerThird=Layout==DialogueLayout.LowerThird,altHeld=session.input&&session.input.CursorFreed,
+    hurtRecently=Time.unscaledTime-lastHurt<hurtHoldSeconds,reducedMotion=session.reducedMotion,bench=session.State==CityState.Assembly,
+    bootStage=bootStage,prompt=prompt,prompted=prompted,adaptive=adaptive
+   });
   }
   /// Dev-bridge state (snapshot.json → hud): dialogue layout, interface mode, panel opacity and which are hidden.
   public static object Qa(){var hud=FindAnyObjectByType<CityHud>();return hud?hud.QaState():null;}
@@ -618,7 +646,11 @@ namespace AthenHill
     hidden=AdaptiveHudModel.Panels.Where(p=>adaptive.Hidden(p)).Select(AdaptiveHudModel.Id).ToArray(),
     opacity=AdaptiveHudModel.Panels.ToDictionary(AdaptiveHudModel.Id,p=>adaptive.Alpha(p)),
     quietSeconds=adaptive.quietSeconds,
+    anchorHidden=anchorHidden.Select(e=>e.name).ToArray(),
     topCentre=new{radio=radioUp,notice=noticeUp,depth=(radioUp?1:0)+(noticeUp?1:0)},
+    // The Lattice ocular HUD (24 Nov 2026): its presentation state, the settled look-at target and its card, each
+    // group's opacity and which groups are shown (hud/README.md).
+    ocular=ocular?.Qa(),
     playtest=PlaytestQa()
    };
   }
@@ -638,33 +670,11 @@ namespace AthenHill
      pack=Bounds(root.Q("stash-pack")),locker=Bounds(root.Q("stash-locker")),actions=Bounds(root.Q("stash-actions")),footer=Bounds(footerRight),selected=stashPanel?.SelectedId,selectedInLocker=stashPanel!=null&&stashPanel.SelectedInLocker},
     loot=lootPanel?.Qa(),
     locks=session.Locks.Capture(),
-    xp=new{shown=Shown(xp),bounds=Bounds(xp),level=root.Q<Label>("xp-level")?.text,value=root.Q<Label>("xp-value")?.text,badgeShown=Shown(badge),badge=badge is Label l?l.text:null,identity=Bounds(root.Q("identity"))}
+    // 24 Nov 2026: the level plate is its own group at the bottom left (ARCHITECTURE 4.1), no longer inside the vitals
+    // (identity). "bounds" is the plate's, "hud" the HUD's (the plate lies inside it), "badgeBounds" the LEVEL UP
+    // badge's (it sits on the plate), "identity" the vitals block's (hud/README.md, native checks).
+    xp=new{shown=Shown(xp),bounds=Bounds(xp),hud=Bounds(root.Q("hud")),level=root.Q<Label>("xp-level")?.text,value=root.Q<Label>("xp-value")?.text,badgeShown=Shown(badge),badge=badge is Label l?l.text:null,badgeBounds=Bounds(badge),identity=Bounds(root.Q("identity"))}
    };
-  }
-  static readonly RaycastHit[] sightHits=new RaycastHit[8];
-  /// A nametag only shows when nothing solid stands between the camera and it (Brann works inside the Salvage shop;
-  /// his name must not float on the street wall). The player's own capsule never hides a tag.
-  bool InSight(Vector3 world)
-  {
-   var from=worldCamera.transform.position;var d=world-from;float len=d.magnitude;if(len<.01f)return true;
-   var mask=session.follow?session.follow.worldMask:(LayerMask)~(1<<8);
-   int n=Physics.RaycastNonAlloc(from,d/len,sightHits,len-.1f,mask,QueryTriggerInteraction.Ignore);
-   for(int i=0;i<n;i++)if(!sightHits[i].collider.transform.IsChildOf(session.player.transform))return false;
-   return true;
-  }
-  void UpdateCompass()
-  {
-   if(!worldCamera)return;
-   // North is world +Z; use the rendered camera so fixed review views agree too.
-   float heading=worldCamera.transform.eulerAngles.y;
-   var track=root.Q("compass-track");if(track==null)return;float width=track.resolvedStyle.width;
-   if(float.IsNaN(width))return;
-   for(int i=0;i<compassTicks.Count;i++)
-   {
-    float x=width*.5f+Mathf.DeltaAngle(heading,i*15)*(width/190f);
-    compassTicks[i].style.translate=new Translate(new Length(x),new Length(0),0);
-    compassLabels[i].style.translate=new Translate(new Length(x-17),new Length(0),0);
-   }
   }
  }
 }

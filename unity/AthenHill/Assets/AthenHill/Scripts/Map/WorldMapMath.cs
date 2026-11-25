@@ -159,5 +159,141 @@ namespace AthenHill
    float r=headingDegrees*Mathf.Deg2Rad;
    return new Vector2(Mathf.Sin(r),-Mathf.Cos(r));
   }
+
+  // ------------------------------------------------------------------ label placement (apps boards, SPEC 1.4)
+  /// A place label to stand on the sheet: its mark (panel units), its size, how far from the mark it starts and its
+  /// priority (the chosen place 99, the YOU ARE place 98, the tracked place 97, then LabelPriority).
+  public struct MapLabel{public string id;public Vector2 mark;public Vector2 size;public float offset;public int priority;}
+  /// Where a label went: position 0-7 (right, left, NE, SE, NW, SW, below, above) or -1 (hidden), its rectangle, and
+  /// whether it stands on a knockout plate (a line would otherwise run through its lettering).
+  public struct MapLabelSpot{public string id;public int position;public Rect rect;public bool knockout;}
+  public static readonly string[] LabelPositions={"right","left","NE","SE","NW","SW","below","above"};
+  /// Labels at this priority or above must show (the chosen, YOU ARE and tracked places): with no free position they
+  /// take one beside a neighbour or on a knockout plate.
+  public const int MustShowPriority=97;
+  /// A label of the caps face at a caption size: an estimate (0.58 of the size a letter) until the label is measured.
+  public static Vector2 CaptionLabelSize(string text,float size)=>new Vector2((text?.Length??0)*size*.58f+4,size*1.2f);
+  /// The label's rectangle at position i, d from its mark: right and left centred on the mark's height, the four
+  /// diagonals with the near corner at (0.71 d, 0.71 d), below and above centred.
+  public static Rect LabelRect(Vector2 mark,Vector2 size,float d,int i)
+  {
+   float g=d*.71f,w=size.x,h=size.y;
+   switch(i)
+   {
+    case 0:return new Rect(mark.x+d,mark.y-h*.5f,w,h);
+    case 1:return new Rect(mark.x-d-w,mark.y-h*.5f,w,h);
+    case 2:return new Rect(mark.x+g,mark.y-g-h,w,h);
+    case 3:return new Rect(mark.x+g,mark.y+g,w,h);
+    case 4:return new Rect(mark.x-g-w,mark.y-g-h,w,h);
+    case 5:return new Rect(mark.x-g-w,mark.y+g,w,h);
+    case 6:return new Rect(mark.x-w*.5f,mark.y+d,w,h);
+    default:return new Rect(mark.x-w*.5f,mark.y-d-h,w,h);
+   }
+  }
+  /// The edge of a label that faces its mark (so a width estimate only ever errs on the far side): 0 its left edge
+  /// (right, NE, SE), 1 its right edge (left, NW, SW), 2 its centre (below, above).
+  public static int LabelAnchor(int position)=>position==1||position==4||position==5?1:position>=6?2:0;
+  public static Rect Grow(Rect r,float by)=>new Rect(r.x-by,r.y-by,r.width+by*2,r.height+by*2);
+  /// Does the segment a-b pass through the rectangle (Liang-Barsky)?
+  public static bool SegmentHitsRect(Vector2 a,Vector2 b,Rect r)
+  {
+   float dx=b.x-a.x,dy=b.y-a.y,t0=0,t1=1;
+   float[] p={-dx,dx,-dy,dy},q={a.x-r.xMin,r.xMax-a.x,a.y-r.yMin,r.yMax-a.y};
+   for(int i=0;i<4;i++)
+   {
+    if(Mathf.Abs(p[i])<1e-6f){if(q[i]<0)return false;continue;}
+    float t=q[i]/p[i];
+    if(p[i]<0){if(t>t1)return false;t0=Mathf.Max(t0,t);}
+    else{if(t<t0)return false;t1=Mathf.Min(t1,t);}
+   }
+   return t0<=t1;
+  }
+  /// Does a circle's edge (not its inside) pass through the rectangle?
+  public static bool CircleEdgeCrossesRect(Vector2 c,float radius,Rect r)
+  {
+   float nx=Mathf.Clamp(c.x,r.xMin,r.xMax),ny=Mathf.Clamp(c.y,r.yMin,r.yMax);
+   float dmin=Vector2.Distance(new Vector2(nx,ny),c);
+   float dmax=Mathf.Max(Mathf.Max(Vector2.Distance(new Vector2(r.xMin,r.yMin),c),Vector2.Distance(new Vector2(r.xMax,r.yMin),c)),
+    Mathf.Max(Vector2.Distance(new Vector2(r.xMin,r.yMax),c),Vector2.Distance(new Vector2(r.xMax,r.yMax),c)));
+   return dmin<=radius&&radius<=dmax;
+  }
+  /// Is a label box crossed by a line on the sheet (a trail segment, x y to z w) or a ring's edge (x y centre, z radius),
+  /// tested with the box grown by 2 (the trail's dark under-stroke)?
+  public static bool Crossed(Rect box,IList<Vector4> lines,IList<Vector3> circles,float pad=2)
+  {
+   var r=Grow(box,pad);
+   if(lines!=null)foreach(var l in lines)if(SegmentHitsRect(new Vector2(l.x,l.y),new Vector2(l.z,l.w),r))return true;
+   if(circles!=null)foreach(var c in circles)if(CircleEdgeCrossesRect(new Vector2(c.x,c.y),c.z,r))return true;
+   return false;
+  }
+  static float DistanceToRect(Vector2 p,Rect r)=>Vector2.Distance(p,new Vector2(Mathf.Clamp(p.x,r.xMin,r.xMax),Mathf.Clamp(p.y,r.yMin,r.yMax)));
+  /// The apps boards' placement rule (SPEC 1.4): highest priority first (ties by id), each label takes the first of
+  /// its eight positions that stays on the sheet (4 from the sides, 2 from top and bottom) and meets no kept label, no
+  /// fixed plate (2 around), no other mark's disc, no line, and stands nearer its own mark than any other place's mark
+  /// (+6). A label whose mark lies under a plate gets none. The must-show labels (MustShowPriority and above), with no
+  /// such position, take the first clear of neighbours (on a knockout plate if a line crosses it), else the first free
+  /// of lines, else the first free one on a knockout plate. marks are the discs of every drawn mark (a place's own
+  /// mark, and any disc centred within 8 of it, never counts against its own label).
+  public static List<MapLabelSpot> PlaceLabels(IList<MapLabel> labels,Vector2 sheet,IList<Rect> plates,IList<Rect> marks,IList<Vector4> lines,IList<Vector3> circles,List<MapLabelSpot> into=null)
+  {
+   into??=new List<MapLabelSpot>();into.Clear();
+   if(labels==null)return into;
+   var order=new List<MapLabel>(labels);
+   order.Sort((a,b)=>a.priority!=b.priority?b.priority.CompareTo(a.priority):string.CompareOrdinal(a.id,b.id));
+   var kept=new List<Rect>();
+   if(plates!=null)foreach(var p in plates)kept.Add(Grow(p,2));
+   foreach(var l in order)
+   {
+    var spot=new MapLabelSpot{id=l.id,position=-1};
+    bool underPlate=false;
+    if(plates!=null)foreach(var p in plates)if(Grow(p,2).Contains(l.mark)){underPlate=true;break;}
+    if(!underPlate)
+    {
+     int clean=-1,firstFree=-1,lineFree=-1,neighbourFree=-1;
+     for(int i=0;i<8&&clean<0;i++)
+     {
+      var r=LabelRect(l.mark,l.size,l.offset,i);
+      if(r.xMin<4||r.xMax>sheet.x-4||r.yMin<2||r.yMax>sheet.y-2)continue;
+      bool meets=false;
+      foreach(var k in kept)if(k.Overlaps(r)){meets=true;break;}
+      if(!meets&&marks!=null)foreach(var m in marks){if(Vector2.Distance(m.center,l.mark)<=8)continue;if(m.Overlaps(r)){meets=true;break;}}
+      if(meets)continue;
+      bool noLine=!Crossed(r,lines,circles);
+      float own=DistanceToRect(l.mark,r);bool clear=true;
+      foreach(var o in labels){if(Vector2.Distance(o.mark,l.mark)<=8)continue;if(DistanceToRect(o.mark,r)<own+6){clear=false;break;}}
+      if(firstFree<0)firstFree=i;
+      if(noLine&&lineFree<0)lineFree=i;
+      if(clear&&neighbourFree<0)neighbourFree=i;
+      if(noLine&&clear)clean=i;
+     }
+     int pick=clean;
+     if(pick<0&&l.priority>=MustShowPriority&&firstFree>=0)pick=neighbourFree>=0?neighbourFree:lineFree>=0?lineFree:firstFree;
+     if(pick>=0)
+     {
+      var r=LabelRect(l.mark,l.size,l.offset,pick);
+      spot.position=pick;spot.rect=r;spot.knockout=Crossed(r,lines,circles);kept.Add(r);
+     }
+    }
+    into.Add(spot);
+   }
+   return into;
+  }
+  /// Where an off-sheet mark's edge arrow stands: clamped inset inside the sheet, then slid along that edge until it is
+  /// 12 clear of every fixed plate (SPEC 1.4), so no plate covers it.
+  public static Vector2 EdgePoint(Vector2 target,Vector2 sheet,IList<Rect> plates,float inset=14)
+  {
+   float x=Mathf.Clamp(target.x,inset,Mathf.Max(inset,sheet.x-inset)),y=Mathf.Clamp(target.y,inset,Mathf.Max(inset,sheet.y-inset));
+   if(plates==null)return new Vector2(x,y);
+   for(int n=0;n<4;n++)
+   {
+    Rect hit=default;bool any=false;
+    foreach(var q in plates)if(q.xMin-12<x&&x<q.xMax+12&&q.yMin-12<y&&y<q.yMax+12){hit=q;any=true;break;}
+    if(!any)break;
+    bool horizontalEdge=Mathf.Abs(y-inset)<.01f||Mathf.Abs(y-(sheet.y-inset))<.01f;
+    if(horizontalEdge)x=(hit.xMax+12-x)<(x-hit.xMin+12)||hit.xMin-12<inset?hit.xMax+12:hit.xMin-12;
+    else y=(hit.yMax+12-y)<(y-hit.yMin+12)||hit.yMin-12<inset?hit.yMax+12:hit.yMin-12;
+   }
+   return new Vector2(x,y);
+  }
  }
 }

@@ -1,45 +1,133 @@
-/* Ward arrival artwork is menu art; typography and controls remain native UI. */
-#startup-instance, #startup-screen, #startup-content, #startup-backdrop { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-#startup-screen { display: none; background-color: #0c1511; }
-#startup-backdrop { background-image: url("MenuArt/WardArrival-v1.png"); -unity-background-scale-mode: scale-and-crop; }
-.arrival-header { position: absolute; top: 6%; left: 7%; flex-direction: row; align-items: center; }
-.arrival-beacon { width: 8px; height: 8px; background-color: #9ad8ab; rotate: 45deg; margin-right: 15px; }
-.arrival-location { font-size: 16px; letter-spacing: 5px; color: #d0d6cb; }
-.arrival-copy { position: absolute; top: 23%; left: 7%; width: 410px; }
-.arrival-eyebrow { font-size: 16px; letter-spacing: 6px; color: #c6ae80; margin-bottom: 22px; }
-.arrival-title { font-size: 112px; letter-spacing: 12px; -unity-font-style: bold; color: #f1e8d4; height: 117px; -unity-text-outline-width: 0.3px; -unity-text-outline-color: #f1e8d4; }
-.arrival-title-last { letter-spacing: 20px; }
-.arrival-rule { width: 64px; height: 2px; background-color: #c5a675; margin-top: 24px; margin-bottom: 20px; }
-.arrival-description { font-size: 21px; color: #c8cfbf; }
-#startup-actions { margin-top: 49px; width: 360px; }
-.arrival-button { flex-direction: row; align-items: center; justify-content: space-between; min-height: 64px; padding: 14px 25px; margin: 0 0 12px; background-image: url("Art/button.png"); -unity-slice-scale: 1px; background-color: rgba(12,25,26,0.64); }
-.arrival-button-label { font-size: 21px; letter-spacing: 1px; }
-.arrival-primary { border-left-width: 3px; border-left-color: #c8b283; }
-.arrival-arrow { font-size: 36px; color: #c9b283; }
-.arrival-settings-mark { font-size: 21px; color: #a8b5a9; }
-.arrival-button:hover, .arrival-button:focus { background-image: url("Art/button-focus.png"); background-color: rgba(34,66,66,0.85); -unity-background-image-tint-color: #d5eece; }
-.arrival-button:focus { border-left-color: #71ded5; }
-.arrival-button:active { background-color: #142b2b; -unity-background-image-tint-color: #839990; }
-.arrival-footer { position: absolute; bottom: 5%; left: 7%; right: 7%; }
-.arrival-help { font-size: 15px; color: #b9c2b5; margin-bottom: 18px; }
-.arrival-footer-rule { height: 1px; background-color: rgba(184,170,138,0.35); margin-bottom: 15px; }
-.arrival-build { font-size: 12px; letter-spacing: 4px; color: #c3baa4; }
-.small-window .arrival-copy { top: 18%; }
-.small-window .arrival-title { font-size: 98px; height: 102px; }
-.small-window .arrival-eyebrow { margin-bottom: 12px; }
-.small-window #startup-actions { margin-top: 28px; }
-.small-window .arrival-help { font-size: 18px; }
-.startup-settings #shade { background-color: rgba(5,11,12,0.54); }
-/* Gameplay v2: Continue / New Game with overwrite confirmation. */
-.arrival-button-copy { flex-grow: 1; flex-shrink: 1; align-items: flex-start; }
-.arrival-button-copy Label, .arrival-button-label { -unity-text-align: middle-left; }
-.arrival-button-detail { font-size: 14px; color: #b9c2b5; white-space: normal; margin-top: 3px; }
-#continue-game { display: none; }
-/* The confirmation replaces the start actions in place (CityHud.ShowNewGameConfirm), so it never reaches the footer. */
-.arrival-confirm { display: none; width: 430px; margin-top: 49px; padding: 18px 22px; background-color: rgba(12,21,17,0.94); border-left-width: 3px; border-left-color: #c8b283; }
-.small-window .arrival-confirm { margin-top: 28px; }
-.arrival-confirm-title { font-size: 21px; color: #f1e8d4; margin-bottom: 8px; }
-.arrival-confirm-text { font-size: 16px; color: #c8cfbf; white-space: normal; margin-bottom: 12px; }
-.arrival-confirm-actions { flex-direction: row; }
-.arrival-confirm-button { flex-grow: 1; min-height: 52px; margin: 0 10px 0 0; font-size: 17px; -unity-text-align: middle-center; }
-.small-window .arrival-button-detail, .small-window .arrival-confirm-text { font-size: 18px; }
+/* Ashfall start menu, System screen (24 Nov 2026). Design: art/ashfall_interface_20261124/menu (README.md, board.html).
+   Reference frame 1920 x 1080 panel units (CityPanel: scale with screen size, match 0.5); .small-window is added by
+   CityHud below 1500 x 900. */
+
+/* ---- Tokens: the same names and values as design/tokens.css; a shared Tokens.uss will replace this block. ---- */
+#startup-instance, #startup-screen {
+    --af-color-cyan: #8CE6EC;
+    --af-color-cyan-bright: #CFFBFF;
+    --af-color-white: #EEF2EC;
+    --af-color-white-dim: #C8DCDF;
+    --af-color-grey: #A2B1B3;
+    --af-color-amber: #F2AA45;
+    --af-color-amber-text: #F4CF8E;
+    --af-color-halo: #020809;
+    --af-alpha-disabled: 0.45;
+    --af-type-caption-size: 14px;
+    --af-type-count-size: 16px;
+    --af-type-body-size: 18px;
+    --af-type-label-size: 18px;
+    --af-type-title-size: 20px;
+    --af-type-value-size: 22px;
+    --af-type-heading-size: 24px;
+    --af-type-display-size: 34px;
+    --af-line-regular: 1.5px;
+    --af-line-emphasis: 2px;
+    --af-space-2: 4px;
+    --af-space-4: 8px;
+    --af-space-5: 12px;
+    --af-space-6: 16px;
+    --af-space-8: 24px;
+    --af-space-10: 48px;
+    --af-size-keycap-height: 22px;
+    --af-size-keycap-min-width: 22px;
+    --af-size-keycap-pad-x: 5px;
+    --af-size-keycap-radius: 2px;
+    --af-size-icon-l: 28px;
+    /* Proposed for tokens.json (menu capitals tracking; review fix 8), in screen px of tracking. UI Toolkit in Unity
+       6000.6 applies letter-spacing in TextCore em/100 units (about value x font-size / 100 px): measured on 24 Nov
+       2026 from native captures, where 2 px and 4 px gave no visible tracking at 24 px and 14 px. The rules below
+       therefore write 8px (2 px at 24 px) and 28px (4 px at 14 px), which grow with the small-window sizes like em.
+       That compensation was made after the last build and has NOT been seen in the game yet. */
+    --af-type-menu-caps-tracking: 2px;
+    --af-type-menu-caps-tracking-wide: 4px;
+}
+
+/* ---- Layers: art, shade, content. ---- */
+#startup-instance, #startup-screen, #startup-backdrop, #startup-shade, #startup-content { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+#startup-screen { display: none; background-color: var(--af-color-halo); overflow: hidden; }
+#startup-backdrop { background-image: url("MenuArt/AshfallWardDusk-v2.png"); -unity-background-scale-mode: scale-and-crop; }
+
+/* Every line of lettering: no default padding or margin, its own face (the fonts are in UI/Fonts, SIL OFL). */
+#startup-screen Label { margin: 0; padding: 0; -unity-font-definition: initial; -unity-font-style: normal; }
+#startup-screen .menu-location, #startup-screen .menu-build { -unity-font: url("Fonts/SofiaSansSemiCondensed-Medium.ttf"); -unity-font-definition: initial; }
+#startup-screen .menu-label, #startup-screen .menu-command--text, #startup-screen .menu-confirm-title, #startup-screen .menu-keycap { -unity-font: url("Fonts/SofiaSansSemiCondensed-SemiBold.ttf"); -unity-font-definition: initial; -unity-font-style: normal; }
+#startup-screen .menu-detail, #startup-screen .menu-confirm-text, #startup-screen .menu-hint-text { -unity-font: url("Fonts/SofiaSansSemiCondensed-Regular.ttf"); -unity-font-definition: initial; }
+
+/* ---- Left column: wordmark, location line, commands. No panel behind it; the shade and the arch carry it. ---- */
+#startup-column { position: absolute; left: 128px; top: 320px; width: 440px; }
+#startup-wordmark { width: 440px; height: 48.8px; }
+#startup-screen .menu-location { margin-top: var(--af-space-6); width: 352px; height: 17px; font-size: var(--af-type-caption-size); letter-spacing: 28px; color: var(--af-color-white-dim); white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+
+/* Lettering stays inside x 480 (the dark arch at 1920 x 1080): 128 + 352. */
+#startup-actions { margin-top: var(--af-space-10); width: 352px; }
+
+/* Commands are Buttons restyled to lettering: no plate, border, tint or hover look (the shared Button rules in
+   CityHUD.uss and the theme's .unity-button are overridden here). Mouse hover moves keyboard focus
+   (StartupMenuArt), so only :focus is styled. */
+#startup-screen .menu-command, #startup-screen .menu-command:hover, #startup-screen .menu-command:active, #startup-screen .menu-command:focus {
+    background-color: rgba(0, 0, 0, 0); background-image: none; -unity-background-image-tint-color: rgb(255, 255, 255);
+    border-width: 0; border-radius: 0;
+}
+#startup-screen .menu-command { position: relative; flex-direction: column; align-items: flex-start; width: 352px; min-height: 0; margin: 0 0 12px 0; padding: 8px 0; /* space-5, space-4 */ overflow: visible; opacity: 1; }
+#startup-screen .menu-command:disabled { opacity: var(--af-alpha-disabled); }
+
+#startup-screen .menu-label { width: 352px; height: 29px; font-size: var(--af-type-heading-size); letter-spacing: 8px; color: var(--af-color-grey); opacity: 0.7; white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); transition-property: color, opacity; transition-duration: 90ms; transition-timing-function: ease-out; }
+#startup-screen .menu-command:focus .menu-label { color: var(--af-color-white); opacity: 1; text-shadow: 0 0 6px rgba(207, 251, 255, 0.38); }
+#startup-screen .menu-command:active .menu-label { opacity: 0.8; }
+
+/* The Continue summary: up to two lines inside the column, then clipped. */
+#startup-screen .menu-detail { width: 352px; max-height: 39px; overflow: hidden; margin-top: var(--af-space-2); font-size: var(--af-type-count-size); color: var(--af-color-grey); white-space: normal; -unity-text-align: upper-left; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); transition-property: color; transition-duration: 90ms; }
+#startup-screen .menu-command:focus .menu-detail { color: var(--af-color-white-dim); }
+
+/* Focus marker: 3 px wide, the cap height plus 4, 24 px left of the lettering, on the focused command only. */
+#startup-screen .menu-focus-bar { position: absolute; left: -24px; top: 12px; width: 3px; height: 20px; background-color: var(--af-color-cyan-bright); opacity: 0; transition-property: opacity; transition-duration: 140ms; transition-timing-function: ease-out; }
+#startup-screen .menu-command:focus > .menu-focus-bar { opacity: 1; }
+
+/* Confirmation commands carry their text on the Button itself (CityHud binds them by name). */
+#startup-screen .menu-command--text { height: 45px; font-size: var(--af-type-heading-size); letter-spacing: 8px; color: var(--af-color-grey); opacity: 0.7; white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); transition-property: color, opacity; transition-duration: 90ms; }
+#startup-screen .menu-command--text:focus { color: var(--af-color-white); opacity: 1; text-shadow: 0 0 6px rgba(207, 251, 255, 0.38); }
+#startup-screen .menu-command--text:active { opacity: 0.8; }
+
+/* ---- New-game confirmation: replaces the actions in place; stacked like them, everything on the dark arch. ---- */
+#startup-screen .menu-confirm { display: none; margin-top: var(--af-space-10); width: 352px; }
+#startup-screen .menu-confirm-mark { width: 28px; height: var(--af-line-emphasis); background-color: var(--af-color-amber); margin-bottom: var(--af-space-5); }
+#startup-screen .menu-confirm-title { width: 352px; height: 29px; font-size: var(--af-type-heading-size); letter-spacing: 8px; color: var(--af-color-amber-text); white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+#startup-screen .menu-confirm-text { width: 352px; margin-top: var(--af-space-4); margin-bottom: var(--af-space-8); font-size: var(--af-type-body-size); color: var(--af-color-white-dim); white-space: normal; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+#startup-screen .menu-confirm-hint { margin-top: var(--af-space-5); }
+
+/* ---- Key hints and the build label share one bottom line. ---- */
+#startup-hints { position: absolute; left: 128px; bottom: var(--af-space-10); height: 22px; flex-direction: row; align-items: center; }
+#startup-screen .menu-hint { flex-direction: row; align-items: center; flex-shrink: 0; height: 22px; margin-right: var(--af-space-8); }
+#startup-screen .menu-keycap { flex-shrink: 0; height: var(--af-size-keycap-height); min-width: var(--af-size-keycap-min-width); padding: 0 5px; margin-right: var(--af-space-4); /* keycap-pad-x */
+    border-width: 1.5px; border-color: #C8DCDF; border-radius: 2px; /* line-regular, white-dim, keycap-radius (shorthands take literals) */
+    font-size: var(--af-type-caption-size); color: var(--af-color-white); -unity-text-align: middle-center; white-space: nowrap; }
+#startup-screen .menu-keycap--tab { width: 32px; }
+#startup-screen .menu-keycap--enter { width: 44px; }
+#startup-screen .menu-keycap--esc { width: 32px; }
+#startup-screen .menu-hint-text { flex-shrink: 0; height: 22px; font-size: var(--af-type-count-size); color: var(--af-color-white-dim); white-space: nowrap; -unity-text-align: middle-left; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+#startup-screen .menu-hint-text--select { width: 48px; }
+#startup-screen .menu-hint-text--confirm { width: 60px; }
+#startup-screen .menu-hint-text--keep { width: 40px; }
+#startup-build { position: absolute; right: 64px; bottom: var(--af-space-10); width: 480px; height: 22px; font-size: var(--af-type-caption-size); letter-spacing: 28px; color: var(--af-color-grey); opacity: 0.8; white-space: nowrap; -unity-text-align: middle-right; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+
+/* ---- Reduced Motion (StartupMenuArt adds the class from GameSession.reducedMotion): the token's reduced durations. ---- */
+#startup-screen.reduced-motion .menu-label, #startup-screen.reduced-motion .menu-detail, #startup-screen.reduced-motion .menu-focus-bar, #startup-screen.reduced-motion .menu-command--text { transition-duration: 0s; }
+
+/* ---- Small windows (below 1500 x 900): text that would fall under about 12 screen pixels steps up the scale. ---- */
+.small-window #startup-column { top: 300px; }
+.small-window #startup-screen .menu-location { font-size: var(--af-type-label-size); height: 22px; }
+.small-window #startup-screen .menu-label, .small-window #startup-screen .menu-confirm-title { font-size: var(--af-type-display-size); height: 41px; }
+.small-window #startup-screen .menu-command--text { font-size: var(--af-type-display-size); height: 57px; }
+.small-window #startup-screen .menu-focus-bar { top: 14px; height: 26px; }
+.small-window #startup-screen .menu-detail { font-size: var(--af-type-title-size); max-height: 48px; }
+.small-window #startup-screen .menu-confirm-text { font-size: var(--af-type-value-size); }
+.small-window #startup-hints, .small-window #startup-screen .menu-hint, .small-window #startup-screen .menu-hint-text, .small-window #startup-build { height: var(--af-size-icon-l); }
+.small-window #startup-screen .menu-keycap { font-size: var(--af-type-label-size); height: var(--af-size-icon-l); min-width: var(--af-size-icon-l); }
+.small-window #startup-screen .menu-keycap--tab, .small-window #startup-screen .menu-keycap--esc { width: 38px; }
+.small-window #startup-screen .menu-keycap--enter { width: 52px; }
+.small-window #startup-screen .menu-hint-text { font-size: var(--af-type-title-size); }
+.small-window #startup-screen .menu-hint-text--select { width: 58px; }
+.small-window #startup-screen .menu-hint-text--confirm { width: 72px; }
+.small-window #startup-screen .menu-hint-text--keep { width: 48px; }
+.small-window #startup-build { font-size: var(--af-type-label-size); }

@@ -1,0 +1,381 @@
+{
+ "name": "frametime_native",
+ "exe": "/home/teknetik/code/ao2/.claude/worktrees/ashfall-interface/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Tue Nov 24 15:21:43 2026",
+ "started": "2026-11-25 01:55:43",
+ "checks": [
+  {
+   "check": "six profiled runs with frames",
+   "passed": true,
+   "detail": {
+    "seconds": 8.0,
+    "closedP50": [
+     6.77,
+     6.74,
+     6.51
+    ],
+    "openP50": [
+     7.0,
+     7.1,
+     7.49
+    ],
+    "closedGpu": [
+     null,
+     null,
+     null
+    ],
+    "openGpu": [
+     null,
+     null,
+     null
+    ],
+    "closedCpu": [
+     7.91,
+     7.84,
+     8.28
+    ],
+    "openCpu": [
+     8.11,
+     8.25,
+     9.14
+    ],
+    "closedFps": [
+     126.5,
+     127.8,
+     120.0
+    ],
+    "openFps": [
+     123.3,
+     121.0,
+     109.4
+    ],
+    "meanDeltaP50": 0.52
+   }
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [],
+ "notes": [
+  {
+   "note": "closed-1: p50 6.77 ms, p95 16.84 ms, avg 126.5 fps, gpu unavailable, cpu {'mean': 7.91, 'p95': 16.84, 'max': 28.18}",
+   "detail": null
+  },
+  {
+   "note": "open-1: p50 7.00 ms, p95 16.28 ms, avg 123.3 fps, gpu unavailable, cpu {'mean': 8.11, 'p95': 16.28, 'max': 27.17}",
+   "detail": null
+  },
+  {
+   "note": "closed-2: p50 6.74 ms, p95 17.30 ms, avg 127.8 fps, gpu unavailable, cpu {'mean': 7.84, 'p95': 17.33, 'max': 24.86}",
+   "detail": null
+  },
+  {
+   "note": "open-2: p50 7.10 ms, p95 16.61 ms, avg 121.0 fps, gpu unavailable, cpu {'mean': 8.25, 'p95': 16.61, 'max': 26.49}",
+   "detail": null
+  },
+  {
+   "note": "closed-3: p50 6.51 ms, p95 18.22 ms, avg 120.0 fps, gpu unavailable, cpu {'mean': 8.28, 'p95': 18.13, 'max': 63.73}",
+   "detail": null
+  },
+  {
+   "note": "open-3: p50 7.49 ms, p95 17.73 ms, avg 109.4 fps, gpu unavailable, cpu {'mean': 9.14, 'p95': 17.73, 'max': 62.42}",
+   "detail": null
+  }
+ ],
+ "couldNot": [],
+ "manifest": [],
+ "frameTime": {
+  "runs": [
+   {
+    "closed": {
+     "frames": 1032,
+     "seconds": 8.2,
+     "averageFps": 126.5,
+     "p50Ms": 6.77,
+     "p95Ms": 16.84,
+     "p99Ms": 19.56,
+     "maxMs": 28.18,
+     "over16_67": 59,
+     "over33": 0,
+     "cpuMs": {
+      "mean": 7.91,
+      "p95": 16.84,
+      "max": 28.18
+     },
+     "gpuMs": "unavailable",
+     "mainMs": {
+      "mean": 7.9,
+      "p95": 16.84,
+      "max": 28.18
+     },
+     "tris": {
+      "mean": 2130570.75,
+      "p95": 2140548,
+      "max": 2212544
+     },
+     "setPass": {
+      "mean": 161.77,
+      "p95": 163,
+      "max": 163
+     },
+     "batches": "unavailable",
+     "draws": "unavailable",
+     "states": [
+      "Play"
+     ]
+    },
+    "open": {
+     "frames": 1006,
+     "seconds": 8.2,
+     "averageFps": 123.3,
+     "p50Ms": 7.0,
+     "p95Ms": 16.28,
+     "p99Ms": 21.72,
+     "maxMs": 27.17,
+     "over16_67": 44,
+     "over33": 0,
+     "cpuMs": {
+      "mean": 8.11,
+      "p95": 16.28,
+      "max": 27.17
+     },
+     "gpuMs": "unavailable",
+     "mainMs": {
+      "mean": 8.11,
+      "p95": 16.28,
+      "max": 27.17
+     },
+     "tris": {
+      "mean": 2269808.7,
+      "p95": 2269821,
+      "max": 2269827
+     },
+     "setPass": {
+      "mean": 190.0,
+      "p95": 190,
+      "max": 190
+     },
+     "batches": "unavailable",
+     "draws": "unavailable",
+     "states": [
+      "Inventory"
+     ]
+    }
+   },
+   {
+    "closed": {
+     "frames": 1042,
+     "seconds": 8.2,
+     "averageFps": 127.8,
+     "p50Ms": 6.74,
+     "p95Ms": 17.3,
+     "p99Ms": 19.07,
+     "maxMs": 24.86,
+     "over16_67": 78,
+     "over33": 0,
+     "cpuMs": {
+      "mean": 7.84,
+      "p95": 17.33,
+      "max": 24.86
+     },
+     "gpuMs": "unavailable",
+     "mainMs": {
+      "mean": 7.82,
+      "p95": 17.3,
+      "max": 24.85
+     },
+     "tris": {
+      "mean": 2133668.89,
+      "p95": 2140528,
+      "max": 2176512
+     },
+     "setPass": {
+      "mean": 160.51,
+      "p95": 163,
+      "max": 163
+     },
+     "batches": "unavailable",
+     "draws": "unavailable",
+     "states": [
+      "Play"
+     ]
+    },
+    "open": {
+     "frames": 987,
+     "seconds": 8.2,
+     "averageFps": 121.0,
+     "p50Ms": 7.1,
+     "p95Ms": 16.61,
+     "p99Ms": 22.19,
+     "maxMs": 26.48,
+     "over16_67": 48,
+     "over33": 0,
+     "cpuMs": {
+      "mean": 8.25,
+      "p95": 16.61,
+      "max": 26.49
+     },
+     "gpuMs": "unavailable",
+     "mainMs": {
+      "mean": 8.26,
+      "p95": 16.61,
+      "max": 26.48
+     },
+     "tris": {
+      "mean": 2289811.66,
+      "p95": 2413531,
+      "max": 2413541
+     },
+     "setPass": {
+      "mean": 190.42,
+      "p95": 193,
+      "max": 193
+     },
+     "batches": "unavailable",
+     "draws": "unavailable",
+     "states": [
+      "Inventory"
+     ]
+    }
+   },
+   {
+    "closed": {
+     "frames": 979,
+     "seconds": 8.2,
+     "averageFps": 120.0,
+     "p50Ms": 6.51,
+     "p95Ms": 18.22,
+     "p99Ms": 30.0,
+     "maxMs": 63.73,
+     "over16_67": 94,
+     "over33": 10,
+     "cpuMs": {
+      "mean": 8.28,
+      "p95": 18.13,
+      "max": 63.73
+     },
+     "gpuMs": "unavailable",
+     "mainMs": {
+      "mean": 8.33,
+      "p95": 18.22,
+      "max": 63.72
+     },
+     "tris": {
+      "mean": 2061878.41,
+      "p95": 2140096,
+      "max": 2176092
+     },
+     "setPass": {
+      "mean": 160.0,
+      "p95": 160,
+      "max": 160
+     },
+     "batches": "unavailable",
+     "draws": "unavailable",
+     "states": [
+      "Play"
+     ]
+    },
+    "open": {
+     "frames": 891,
+     "seconds": 8.1,
+     "averageFps": 109.4,
+     "p50Ms": 7.49,
+     "p95Ms": 17.73,
+     "p99Ms": 27.4,
+     "maxMs": 62.42,
+     "over16_67": 72,
+     "over33": 5,
+     "cpuMs": {
+      "mean": 9.14,
+      "p95": 17.73,
+      "max": 62.42
+     },
+     "gpuMs": "unavailable",
+     "mainMs": {
+      "mean": 9.14,
+      "p95": 17.72,
+      "max": 62.42
+     },
+     "tris": {
+      "mean": 2356157.26,
+      "p95": 2413539,
+      "max": 2485531
+     },
+     "setPass": {
+      "mean": 191.69,
+      "p95": 193,
+      "max": 193
+     },
+     "batches": "unavailable",
+     "draws": "unavailable",
+     "states": [
+      "Inventory"
+     ]
+    }
+   }
+  ],
+  "summary": {
+   "seconds": 8.0,
+   "closedP50": [
+    6.77,
+    6.74,
+    6.51
+   ],
+   "openP50": [
+    7.0,
+    7.1,
+    7.49
+   ],
+   "closedGpu": [
+    null,
+    null,
+    null
+   ],
+   "openGpu": [
+    null,
+    null,
+    null
+   ],
+   "closedCpu": [
+    7.91,
+    7.84,
+    8.28
+   ],
+   "openCpu": [
+    8.11,
+    8.25,
+    9.14
+   ],
+   "closedFps": [
+    126.5,
+    127.8,
+    120.0
+   ],
+   "openFps": [
+    123.3,
+    121.0,
+    109.4
+   ],
+   "meanDeltaP50": 0.52
+  },
+  "grade": {
+   "mode": 1,
+   "graded": false,
+   "basePost": true,
+   "basePostSaved": true,
+   "baseMasksPanelLayer": false,
+   "panel": null,
+   "layer": 9,
+   "ambient": 1.0,
+   "hour": 13.0,
+   "qaArmFlat": false
+  }
+ },
+ "passed": true,
+ "summary": "2/2 passed",
+ "finished": "2026-11-25 01:57:04"
+}

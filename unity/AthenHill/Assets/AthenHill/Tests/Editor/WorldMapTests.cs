@@ -177,5 +177,71 @@ namespace AthenHill.Tests
    var ids=maps.SelectMany(m=>m["actions"].Children<JObject>()).Select(a=>(string)a["id"]).ToList();
    Assert.That(ids.Distinct().Count(),Is.EqualTo(ids.Count),"action ids are unique");
   }
+
+  // ------------------------------------------------------------------ the Anchor map's labels (apps boards SPEC 1.4)
+  static WorldMapMath.MapLabel L(string id,float x,float y,int priority=4,float w=80)=>new WorldMapMath.MapLabel{id=id,mark=new Vector2(x,y),size=new Vector2(w,17),offset=10,priority=priority};
+  static readonly Vector2 Sheet=new Vector2(490,407);
+
+  /// No line on the sheet runs through a label: a trail through the right-hand position sends the label left.
+  [Test] public void ALabelStepsOffATrailAndKeepsOffMarksAndPlates()
+  {
+   var trail=new System.Collections.Generic.List<Vector4>{new Vector4(150,0,150,400)};
+   var spots=WorldMapMath.PlaceLabels(new[]{L("site:a",100,200)},Sheet,null,null,trail,null);
+   Assert.That(WorldMapMath.LabelPositions[spots[0].position],Is.EqualTo("left"),"right is crossed by the trail");
+   Assert.That(WorldMapMath.Crossed(spots[0].rect,trail,null),Is.False);
+   Assert.That(WorldMapMath.LabelAnchor(spots[0].position),Is.EqualTo(1),"a left label is anchored on its right edge, toward its mark");
+   // another mark's disc on the right is refused too; the label's own mark never counts against it
+   var discs=new System.Collections.Generic.List<Rect>{new Rect(115,190,18,18),new Rect(91,191,18,18)};
+   spots=WorldMapMath.PlaceLabels(new[]{L("site:a",100,200)},Sheet,null,discs,null,null);
+   Assert.That(spots[0].position,Is.GreaterThanOrEqualTo(0));
+   Assert.That(WorldMapMath.LabelPositions[spots[0].position],Is.Not.EqualTo("right"));
+   // a mark under a fixed plate gets no label (it would name nothing)
+   spots=WorldMapMath.PlaceLabels(new[]{L("site:a",20,20)},Sheet,new System.Collections.Generic.List<Rect>{new Rect(8,8,170,24)},null,null,null);
+   Assert.That(spots[0].position,Is.EqualTo(-1));
+   // the sheet's edge: 4 from the sides
+   spots=WorldMapMath.PlaceLabels(new[]{L("site:a",470,200)},Sheet,null,null,null,null);
+   Assert.That(spots[0].rect.xMax,Is.LessThanOrEqualTo(Sheet.x-4));
+  }
+
+  /// A label never stands nearer another place's mark than its own (so it cannot read as naming its neighbour), and a
+  /// higher priority is placed first; placed labels never overlap.
+  [Test] public void LabelsKeepClearOfNeighboursAndThePriorityWins()
+  {
+   var a=L("site:a",100,200,4);var b=L("site:b",150,200,4);
+   var spots=WorldMapMath.PlaceLabels(new[]{a,b},Sheet,null,null,null,null);
+   var ra=spots.First(s=>s.id=="site:a");
+   Assert.That(ra.position,Is.GreaterThanOrEqualTo(0));
+   Assert.That(WorldMapMath.LabelPositions[ra.position],Is.Not.EqualTo("right"),"right of a would stand on b's mark");
+   var hi=L("city:x",200,100,98,120);var lo=L("city:y",200,102,2,120);
+   spots=WorldMapMath.PlaceLabels(new[]{lo,hi},Sheet,null,null,null,null);
+   Assert.That(spots[0].id,Is.EqualTo("city:x"),"placed first");
+   foreach(var s in spots.Where(s=>s.position>=0))foreach(var o in spots.Where(o=>o.position>=0&&o.id!=s.id))Assert.That(s.rect.Overlaps(o.rect),Is.False);
+  }
+
+  /// The must-show labels (chosen, YOU ARE, tracked) take a knockout plate when every position is crossed by a line;
+  /// any other label with nowhere free is hidden.
+  [Test] public void MustShowLabelsTakeAKnockoutPlateOthersHide()
+  {
+   var lines=new System.Collections.Generic.List<Vector4>();
+   for(int y=150;y<=250;y+=6)lines.Add(new Vector4(0,y,490,y));
+   var spots=WorldMapMath.PlaceLabels(new[]{L("site:camp",200,200,WorldMapMath.MustShowPriority)},Sheet,null,null,lines,null);
+   Assert.That(spots[0].position,Is.GreaterThanOrEqualTo(0));Assert.That(spots[0].knockout,Is.True);
+   spots=WorldMapMath.PlaceLabels(new[]{L("site:other",200,200,4)},Sheet,null,null,lines,null);
+   Assert.That(spots[0].position,Is.EqualTo(-1));
+   // a ring's edge counts as a line; its inside does not
+   Assert.That(WorldMapMath.CircleEdgeCrossesRect(new Vector2(0,0),50,new Rect(40,-5,20,10)),Is.True);
+   Assert.That(WorldMapMath.CircleEdgeCrossesRect(new Vector2(0,0),50,new Rect(-5,-5,10,10)),Is.False);
+  }
+
+  /// An off-sheet mark's edge arrow slides along the edge until it is clear of the fixed plates.
+  [Test] public void EdgeArrowsSlideClearOfThePlates()
+  {
+   var plates=new System.Collections.Generic.List<Rect>{new Rect(8,371,140,28)};
+   var p=WorldMapMath.EdgePoint(new Vector2(60,900),Sheet,plates);
+   Assert.That(p.y,Is.EqualTo(Sheet.y-14).Within(.01f),"on the bottom edge");
+   Assert.That(p.x,Is.GreaterThanOrEqualTo(148+12-.01f),"past the scale plate");
+   p=WorldMapMath.EdgePoint(new Vector2(300,-50),Sheet,plates);
+   Assert.That(p,Is.EqualTo(new Vector2(300,14)),"nothing in the way: clamped 14 inside");
+  }
  }
 }

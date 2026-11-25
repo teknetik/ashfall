@@ -129,6 +129,74 @@ namespace AthenHill.Tests
      }
   }
 
+  /// The drawn leaders (24 Nov 2026, review of the character pages): AnatomyLayout.Bend turns a leader into an orthogonal
+  /// run and a 45-degree run only where the bent path enters no other box, meets no other leader and clears every
+  /// other dot. Checked on the path that is drawn (LeaderPath), at every size, with the default and Larger Text boxes.
+  [Test] public void BentLeadersEnterNoBoxMeetNoLeaderAndClearEveryDotAtAnySize()
+  {
+   var path=new Vector2[3];var other=new Vector2[3];int bent=0;
+   foreach(bool large in new[]{false,true})
+    foreach(bool implants in new[]{true,false})
+     foreach(float width in new[]{560f,650f,760f,920f,1200f,1600f})
+      foreach(float height in new[]{330f,420f,520f,700f,900f})
+      {
+       var slots=Slots(implants);string at=$"{(implants?"implants":"armour")} {width}x{height}{(large?" larger text":"")}";
+       var r=AnatomyLayout.Arrange(slots,width,height,AnatomyLayout.ImageAspect,AnatomyLayout.FigureLeft,AnatomyLayout.FigureRight,AnatomyLayout.Metrics.For(large));
+       // Changed on purpose (24 Nov 2026): boxes were always BoxHeight / LargeBoxHeight tall and overlapped where a column
+       // of five could not stand at that height (330 units with Larger Text; the workspace's 273-unit map at either
+       // size). They now get shorter, down to their minimum, and never overlap; Larger Text boxes stay the taller.
+       var normal=AnatomyLayout.Arrange(slots,width,height,AnatomyLayout.ImageAspect,AnatomyLayout.FigureLeft,AnatomyLayout.FigureRight,AnatomyLayout.Metrics.Default);
+       Assert.That(r.boxHeight,Is.LessThanOrEqualTo((large?AnatomyLayout.LargeBoxHeight:AnatomyLayout.BoxHeight)+.01f),"never taller than the metrics "+at);
+       Assert.That(r.boxHeight,Is.GreaterThanOrEqualTo((large?AnatomyLayout.LargeMinimumBoxHeight:AnatomyLayout.MinimumBoxHeight)-.01f),"never shorter than the minimum "+at);
+       if(large)Assert.That(r.boxHeight,Is.GreaterThanOrEqualTo(normal.boxHeight-.01f),"Larger Text boxes are at least as tall "+at);
+       foreach(var p in r.slots)foreach(var q in r.slots)if(p!=q)Assert.That(q.box.Overlaps(p.box),Is.False,$"{p.id} and {q.id} boxes do not overlap {at}");
+       foreach(var p in r.slots)
+       {
+        int n=AnatomyLayout.LeaderPath(p,path);
+        Assert.That(path[0],Is.EqualTo(p.leaderStart));Assert.That(path[n-1],Is.EqualTo(p.node),"the drawn leader ends on its dot "+p.id+" "+at);
+        if(p.Bent)
+        {
+         bent++;
+         Assert.That(n,Is.EqualTo(3));
+         Assert.That(Mathf.Abs(path[1].y-path[0].y),Is.LessThan(.01f),"the first run is orthogonal "+p.id+" "+at);
+         Assert.That(Mathf.Abs(path[1].x-path[0].x),Is.GreaterThanOrEqualTo(AnatomyLayout.MinimumRun-.01f),"the first run leaves the box "+p.id+" "+at);
+         Assert.That(Mathf.Abs(Mathf.Abs(path[2].x-path[1].x)-Mathf.Abs(path[2].y-path[1].y)),Is.LessThan(.01f),"the second run is at 45 degrees "+p.id+" "+at);
+        }
+        foreach(var q in r.slots)
+        {
+         if(q==p)continue;
+         for(int k=0;k<n-1;k++)Assert.That(AnatomyLayout.SegmentEntersRect(path[k],path[k+1],q.box),Is.False,$"{p.id}'s leader does not enter {q.id}'s box {at}");
+         if(p.Bent)for(int k=0;k<n-1;k++)
+          Assert.That(AnatomyLayout.DistanceToSegment(q.node,path[k],path[k+1]),Is.GreaterThanOrEqualTo(AnatomyLayout.NodeClearance-.01f),$"{p.id}'s bend clears {q.id}'s dot {at}");
+         int m=AnatomyLayout.LeaderPath(q,other);
+         // two straight leaders: LeadersEndOnTheirAnchorsAndNeverCrossABoxAtAnySize covers them
+         if(p.Bent||q.Bent)Assert.That(AnatomyLayout.PathsMeet(path[0],path[n-2],path[n-1],other[0],other[m-2],other[m-1]),Is.False,$"{p.id} and {q.id} leaders do not meet {at}");
+        }
+       }
+      }
+   Assert.That(bent,Is.GreaterThan(0),"some leaders take the concept's bent shape");
+  }
+
+  /// A live figure re-laid out at the same size reuses its result and keeps each leader's shape (no flicker), and a
+  /// fresh layout of the same input decides the same shapes as before.
+  [Test] public void LiveRelayoutReusesTheResultAndHoldsLeaderShapes()
+  {
+   var slots=Slots(false);
+   var first=AnatomyLayout.Arrange(slots,920,520,AnatomyLayout.ImageAspect,AnatomyLayout.FigureLeft,AnatomyLayout.FigureRight,AnatomyLayout.Metrics.Default);
+   var shapes=first.slots.Select(p=>p.Bent).ToArray();
+   var placements=first.slots.ToArray();
+   var again=AnatomyLayout.Arrange(slots,920,520,AnatomyLayout.ImageAspect,AnatomyLayout.FigureLeft,AnatomyLayout.FigureRight,AnatomyLayout.Metrics.Default,first,true);
+   Assert.That(again,Is.SameAs(first),"the result is reused");
+   Assert.That(again.slots.ToArray(),Is.EqualTo(placements),"and so are its placements");
+   Assert.That(again.slots.Select(p=>p.Bent).ToArray(),Is.EqualTo(shapes),"unchanged dots keep their leader shapes");
+   // a dot that moves a little: a straight leader stays straight while held
+   var moved=slots.Select(s=>(s.id,new AnatomyLayout.Anchor(s.anchor.part,s.anchor.uv.x*1024f+1.5f,s.anchor.uv.y*1536f+1f,s.anchor.right))).ToList();
+   var held=AnatomyLayout.Arrange(moved,920,520,AnatomyLayout.ImageAspect,AnatomyLayout.FigureLeft,AnatomyLayout.FigureRight,AnatomyLayout.Metrics.Default,first,true);
+   for(int i=0;i<shapes.Length;i++)if(!shapes[i])Assert.That(held.slots[i].Bent,Is.False,held.slots[i].id+" stays straight while held");
+   var fresh=AnatomyLayout.Arrange(slots,920,520);
+   Assert.That(fresh.slots.Select(p=>p.Bent).ToArray(),Is.EqualTo(shapes),"a fresh layout decides the same shapes");
+  }
+
   [Test] public void BodyMapBuildsOneDotPerSlotAndHidesTheBareSelectionLabel()
   {
    var go=new GameObject("anatomy ui test");go.SetActive(false);

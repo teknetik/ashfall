@@ -58,7 +58,7 @@ namespace AthenHill
             Note(soundPage, "Bark captions subtitle what colonists say as you pass. Conversations always show their text.");
             Heading(soundPage, "City soundtrack");
             track = Note(soundPage, ""); track.name = "current-track";
-            Note(soundPage, "Dust of the Giants  /  Dust of Alshain");
+            Note(soundPage, "Tracks play in a shuffled order, and each session opens on a different one.");
             var audioActions = new VisualElement(); audioActions.AddToClassList("settings-actions"); soundPage.Add(audioActions);
             Button(audioActions, "next-track", "Next track", () => Audio?.NextMusic());
             Button(audioActions, "test-effect", "Test effects", () => Audio?.PreviewEffect());

@@ -26,28 +26,81 @@ namespace AthenHill
     b.SetEnabled(true);
    }
   }
+  bool lastArmed;string lastSlot;
+  /// Per frame: drawing or holstering a weapon does not always raise session.Changed, so the selected cell follows the
+  /// drawn weapon here (a full Refresh only when the drawn slot changes).
+  public void Tick()
+  {
+   var c=combat();bool armed=c&&c.Armed;string slot=c?c.ActiveSlot:null;
+   if(armed==lastArmed&&slot==lastSlot)return;
+   lastArmed=armed;lastSlot=slot;Refresh();
+  }
   public void Refresh()
   {
    var c=combat();var carry=session.Carry;
+   // A cell names its item only when another cell shows the same picture (a Bandage and a Medkit, two programs): the
+   // picture fills the cell as in concept 1 E12, and the name tells apart only what the picture cannot (CONTENT-v2 H4).
+   for(int i=1;i<=HotbarModel.Slots;i++){Describe(session,c,i,out var ic,out _,out _,out _,out _);icons[i]=ic;}
    for(int i=1;i<=HotbarModel.Slots;i++)
    {
     var b=slots[i-1];if(b==null)continue;
     Describe(session,c,i,out var icon,out var label,out var tooltip,out var count,out var empty);
     MarkCarry(session,carry,b,i,ref tooltip);
+    if(!SharesPicture(icons,i))label=null;
     string sig=icon+"|"+label+"|"+empty;
-    if(signatures[i]!=sig){signatures[i]=sig;Fill(b,i,icon,label,empty);}
+    if(signatures[i]!=sig){signatures[i]=sig;FillOcular(b,i,icon,label,empty);}
     if(b.tooltip!=tooltip)b.tooltip=tooltip;
-    var badge=b.Q<Label>(className:"slot-count");
+    var badge=b.Q<Label>(className:"oc-slot-count");
     if(count>=0)
     {
-     if(badge==null){badge=new Label{pickingMode=PickingMode.Ignore};badge.AddToClassList("slot-count");b.Add(badge);}
+     if(badge==null){badge=new Label{pickingMode=PickingMode.Ignore};badge.AddToClassList("af-count");badge.AddToClassList("oc-slot-count");b.Add(badge);}
      string text=count.ToString();if(badge.text!=text)badge.text=text;
-     badge.EnableInClassList("slot-count-empty",count<=0);b.EnableInClassList("slot-depleted",count<=0);
+     b.EnableInClassList("slot-depleted",count<=0);
     }
     else{badge?.RemoveFromHierarchy();b.EnableInClassList("slot-depleted",ProgramUnavailable(session,c,i));}
     bool selected=c&&c.Armed&&HotbarModel.WeaponSlot(i)==c.ActiveSlot;
     b.EnableInClassList("selected",selected);
+    var frame=b.Q<CutFrame>(className:"oc-slot-frame");
+    if(frame!=null)
+    {
+     // the selected cell: bright outline with corner marks and a faint cyan fill (concept 1 E12b); a slot whose weapon
+     // or item cannot be carried is outlined amber, never by colour alone (its art is dimmed and its tooltip says why)
+     bool unmounted=b.ClassListContains("slot-unmounted");
+     string tone=selected?"cyan-bright":unmounted?"amber-dim":empty&&icon==null?"cyan-faint":"cyan-dim";
+     if(frame.Tone!=tone)frame.Tone=tone;
+     frame.Marks=selected;frame.LineWeight=selected?AshfallTokens.Line.Emphasis:AshfallTokens.Line.Regular;
+     string fill=selected?SelectedFill:CellFill;
+     if(frame.Fill!=fill)frame.Fill=fill;
+    }
    }
+  }
+  readonly string[] icons=new string[HotbarModel.Slots+1];
+  /// Whether another slot (1-based icons array) shows the same picture as slot.
+  public static bool SharesPicture(string[] icons,int slot)
+  {
+   var icon=icons[slot];if(string.IsNullOrEmpty(icon))return false;
+   for(int i=1;i<icons.Length;i++)if(i!=slot&&icons[i]==icon)return true;
+   return false;
+  }
+  /// Cell backings as kit tone specs (KIT "Linear blending": the bg-* backings carry the game's corrected alphas). The
+  /// cell is dark enough to read as a cell over 13:00 sand (concept 1 E12: #202323 at about 85 %).
+  public const string CellFill="bg-panel",SelectedFill="bg-raised";
+  /// The ocular HUD's cell (24 Nov 2026): a cut frame, the key number top left, the item's own picture, and its name in
+  /// small capitals under it (weapons by their kind, items by their hotbar label, programs by theirs), so two items that
+  /// share a picture (Bandage and Medkit, every Lattice program) are told apart without the tooltip, which a locked
+  /// cursor cannot reach; the carried count sits top right. The field pack's strip keeps Fill.
+  public static void FillOcular(VisualElement b,int slot,string icon,string label,bool empty)
+  {
+   b.Clear();
+   b.EnableInClassList("empty-slot",empty&&icon==null);
+   b.EnableInClassList("weapon-slot",HotbarModel.IsWeaponSlot(slot));
+   b.EnableInClassList("oc-slot--weapon",HotbarModel.IsWeaponSlot(slot));
+   bool named=icon!=null&&!string.IsNullOrEmpty(label);
+   b.EnableInClassList("oc-slot--named",named);
+   var frame=new CutFrame{Cut=AshfallTokens.Chamfer.S,Halo=true,Tone="cyan-dim",Fill=CellFill};frame.AddToClassList("oc-slot-frame");b.Add(frame);
+   var key=new Label(HotbarModel.Key(slot)){pickingMode=PickingMode.Ignore};key.AddToClassList("af-caption");key.AddToClassList("oc-slot-key");b.Add(key);
+   if(icon!=null){var art=new VisualElement{pickingMode=PickingMode.Ignore};art.AddToClassList("oc-slot-art");art.AddToClassList(icon);b.Add(art);}
+   if(named){var l=new Label(label.ToUpperInvariant()){pickingMode=PickingMode.Ignore};l.AddToClassList("af-caption");l.AddToClassList("oc-slot-name");b.Add(l);}
   }
   /// What a slot shows: the weapon equipped in its loadout slot (1, 2) or the assigned item (3–0). count is −1 for weapons.
   public static void Describe(GameSession session,PlayerCombat combat,int slot,out string icon,out string label,out string tooltip,out int count,out bool empty)

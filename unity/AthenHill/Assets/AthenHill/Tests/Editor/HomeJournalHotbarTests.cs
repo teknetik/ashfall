@@ -277,6 +277,52 @@ namespace AthenHill.Tests
    finally{UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);}
   }
 
+  // ------------------------------------------------------------------ the journal on the Anchor (apps boards SPEC 2)
+  /// The journal built on the HUD's journal-panel: the names tools read, the list and the selected mission as scroll
+  /// views, rows with the giver in capitals and no "TRACKED ·" prefix, the title in capitals, Track as words and a key
+  /// cap; a pinned mission's Track is unavailable (disabled, the pin, no key cap) and T refuses it without a change; a
+  /// completed mission has no Track; Ward notes keep the evidence in journal-notes-text.
+  [Test] public void JournalPanelDrawsTheAnchorBoardAndRefusesTrackingAPinnedMission()
+  {
+   using(var rig=new Rig(folder,60))
+   {
+    rig.Play();
+    var root=AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>("Assets/AthenHill/UI/CityHUD.uxml").CloneTree();
+    var panel=new JournalPanel(UnityEngine.UIElements.UQueryExtensions.Q(root,"journal-panel"),rig.session,rig.journal);
+    var host=UnityEngine.UIElements.UQueryExtensions.Q(root,"journal-panel");
+    Assert.DoesNotThrow(()=>panel.Opened());
+    foreach(var n in new[]{"journal-tabs","journal-tab-missions","journal-tab-notes","journal-missions","journal-list","journal-detail","journal-title","journal-meta","journal-status","journal-summary","journal-steps","journal-now","journal-reward","journal-track","journal-empty","journal-notes","freight-sketch","journal-freight-stamp","journal-freight-answer","journal-notes-text"})
+     Assert.That(UnityEngine.UIElements.UQueryExtensions.Q(host,n),Is.Not.Null,n);
+    Assert.That(UnityEngine.UIElements.UQueryExtensions.Q(host,"journal-list"),Is.InstanceOf<UnityEngine.UIElements.ScrollView>());
+    Assert.That(UnityEngine.UIElements.UQueryExtensions.Q(host,"journal-detail"),Is.InstanceOf<UnityEngine.UIElements.ScrollView>());
+    var row=UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Button>(host,"journal-mission-"+QuestJournal.ArrivalId);
+    Assert.That(row,Is.Not.Null);
+    var rowText=UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Label>(row).ToList().Select(l=>l.text).ToList();
+    Assert.That(rowText,Does.Contain("LINN"),"the giver in capitals");
+    Assert.That(rowText.Any(t=>t.StartsWith("TRACKED")),Is.False,"no TRACKED prefix: the row's icon, colour and edge say it");
+    Assert.That(UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Label>(host,"journal-title").text,Is.EqualTo(rig.journal.Find(QuestJournal.ArrivalId).title.ToUpperInvariant()));
+    var track=UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Button>(host,"journal-track");
+    var words=UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Label>(track,className:"journal-track-text");
+    var key=UnityEngine.UIElements.UQueryExtensions.Q<KeyCap>(track);
+    Assert.That(words.text,Is.EqualTo("Keep tracking this mission"),"tracked automatically, not yet pinned");
+    Assert.That(key.text,Is.EqualTo("T"));Assert.That(track.enabledSelf);
+    // pin it: Track becomes unavailable (the pin, no key cap) and a second press changes nothing
+    panel.Track();
+    Assert.That(rig.journal.TrackedChosen,Is.True);
+    Assert.That(words.text,Is.EqualTo("Tracking this mission"));Assert.That(track.enabledSelf,Is.False);
+    Assert.That(key.style.display.value,Is.EqualTo(UnityEngine.UIElements.DisplayStyle.None));
+    Assert.DoesNotThrow(()=>panel.Track());
+    Assert.That(rig.journal.TrackedId,Is.EqualTo(QuestJournal.ArrivalId));Assert.That(rig.journal.TrackedChosen,Is.True);
+    // Ward notes: the evidence in one label tools read whole, the city's notes under their own head
+    rig.session.SetFlag(FreightInvestigation.Notebook);
+    panel.ShowNotes(true);
+    var notes=UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Label>(host,"journal-notes-text");
+    Assert.That(notes.text,Does.Contain("Scavenger’s last page"));
+    Assert.That(notes.style.display.value,Is.EqualTo(UnityEngine.UIElements.DisplayStyle.Flex));
+    panel.ShowNotes(false);
+   }
+  }
+
   // ------------------------------------------------------------------ interface
   [Test] public void HudHasTheJournalLockerAndRestPanelsAndTenSlots()
   {

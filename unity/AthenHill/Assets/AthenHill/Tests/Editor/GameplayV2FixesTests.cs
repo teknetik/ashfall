@@ -143,6 +143,13 @@ namespace AthenHill.Tests
    Assert.That(root.Q("merchant-columns").Children().Select(c=>c.name),Is.EqualTo(new[]{"merchant-browser","merchant-detail"}));
    var startup=AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/AthenHill/UI/StartupMenu.uxml").CloneTree();
    Assert.That(startup.Q("new-game-confirm").parent,Is.EqualTo(startup.Q("startup-actions").parent),"the confirmation takes the actions' place");
+   // 24 Nov 2026 Ashfall menu: the commands stay Buttons (CityHud binds them with Q<Button>; Tab and Return use them)
+   // and the labels CityHud writes stay Labels; Keep my save comes before Start new game in the confirmation.
+   foreach(var name in new[]{"continue-game","start-game","startup-settings","confirm-new-game","cancel-new-game"})Assert.That(startup.Q<Button>(name),Is.Not.Null,name);
+   foreach(var name in new[]{"start-game-label","continue-summary","new-game-confirm-text"})Assert.That(startup.Q<Label>(name),Is.Not.Null,name);
+   var confirmButtons=startup.Q("new-game-confirm").Query<Button>().ToList().Select(b=>b.name).ToList();
+   Assert.That(confirmButtons,Is.EqualTo(new[]{"cancel-new-game","confirm-new-game"}));
+   Assert.That(startup.Q("startup-backdrop"),Is.InstanceOf<StartupMenuArt>(),"the menu art element resolves from UXML");
   }
 
   // ------------------------------------------------------------------ radio channel

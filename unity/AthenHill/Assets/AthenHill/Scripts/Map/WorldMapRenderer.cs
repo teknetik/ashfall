@@ -24,11 +24,21 @@ namespace AthenHill
   public bool SurveyShown => surveyImages.Count > 0;
   public string SurveyDate { get; private set; }
   public LatticeSensors Sensors { get; set; }
+  readonly bool ownMarks;
+  /// The sheet's fixed plates (source, north, scale, hint plate) in viewport units: edge arrows slide clear of them
+  /// (the Anchor map, apps boards SPEC 1.4). Set by WorldMapPanel; the compact instrument has none.
+  public IList<Rect> Keepout { get; set; }
+  /// The survey pictures through the Anchor's luminance ramp (Resources/Interface/Shaders/AnchorMapSurvey), made once.
+  readonly List<RenderTexture> rampTextures = new();
+  public bool SurveyRamped { get; private set; }
 
-  public WorldMapRenderer(VisualElement viewport, GameSession session, bool compact = false)
+  /// ownMarks false (the HUD's survey disc, a3-hud): the colonist's arrow and the tracked target are drawn by the caller,
+  /// so this renderer leaves them out (two arrows otherwise).
+  public WorldMapRenderer(VisualElement viewport, GameSession session, bool compact = false, bool ownMarks = true)
   {
    this.session = session;
    this.compact = compact;
+   this.ownMarks = ownMarks;
    map = session ? session.Map : null;
    canvas = Layer(viewport, compact ? "minimap-canvas" : "map-canvas");
    schematic = Layer(canvas, compact ? "minimap-schematic" : "map-schematic");
@@ -63,8 +73,19 @@ namespace AthenHill
      userData = layer
     };
     image.AddToClassList("map-survey-layer");
-    image.style.backgroundImage = new StyleBackground(layer.texture);
-    image.style.unityBackgroundImageTintColor = (Color)new Color32(0xb4, 0xcf, 0xaa, 255);
+    var ramped = compact ? null : Ramp(layer.texture);
+    if (ramped)
+    {
+     image.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(ramped));
+     image.style.unityBackgroundImageTintColor = Color.white;
+     SurveyRamped = true;
+    }
+    else
+    {
+     image.style.backgroundImage = new StyleBackground(layer.texture);
+     // the Anchor map without the ramp shader: the boards' tint-only fallback (SPEC 1.7); the field instrument as before
+     image.style.unityBackgroundImageTintColor = compact ? (Color)new Color32(0xb4, 0xcf, 0xaa, 255) : (Color)new Color32(0x7f, 0xb4, 0xb8, 255);
+    }
     surveyLayer.Add(image);
     surveyImages.Add(image);
     hasOverview |= layer.worldRect.Contains(WorldMapMath.DefaultBounds.min)
@@ -72,6 +93,30 @@ namespace AthenHill
    }
    surveyDirty = SurveyShown;
    SurveyDate = survey.renderedUtc?.Split('T')[0];
+  }
+
+  /// The Anchor's survey look (apps boards SPEC 1.7): the picture's luminance, a sigmoidal contrast of 4 at 55 % and the
+  /// ramp #030b0c → #0a2427 → #2f6c72 → #8fc9cd, drawn once into a texture of its own. Null without the shader or a
+  /// graphics device (the caller falls back to the tint).
+  static Material rampMaterial;
+  static bool rampTried;
+  RenderTexture Ramp(Texture source)
+  {
+   if (!source || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return null;
+   if (!rampTried)
+   {
+    rampTried = true;
+    var shader = Resources.Load<Shader>("Interface/Shaders/AnchorMapSurvey");
+    if (shader && shader.isSupported) rampMaterial = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+    else Debug.LogWarning("Anchor map survey ramp shader missing or unsupported: Resources/Interface/Shaders/AnchorMapSurvey");
+   }
+   if (!rampMaterial) return null;
+   int w = Mathf.Min(source.width, 2048), h = Mathf.Max(1, Mathf.RoundToInt(source.height * (w / (float)source.width)));
+   var rt = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Anchor map survey", useMipMap = true, autoGenerateMips = true, filterMode = FilterMode.Trilinear, anisoLevel = 4, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+   rt.Create();
+   Graphics.Blit(source, rt, rampMaterial);
+   rampTextures.Add(rt);
+   return rt;
   }
 
   public void Apply(MapView next, float cameraHeading, bool headingUp = false, bool markersChanged = false)
@@ -146,10 +191,20 @@ namespace AthenHill
   {
    if(view.scale<=0)return;
    var g=ctx.painter2D;
+   if(!compact)
+   {
+    // the Anchor sheet (apps boards SPEC 1.4): cyan dashes 1.5 over a solid 3.5 dark under-stroke
+    g.strokeColor=SheetHalo;g.lineWidth=3.5f;g.lineJoin=LineJoin.Round;
+    foreach(var t in WorldMapSchematic.Trails){g.BeginPath();g.MoveTo(P(t[0]));for(int i=1;i<t.Length;i++)g.LineTo(P(t[i]));g.Stroke();}
+    g.strokeColor=AshfallTokens.Palette.Cyan;g.lineWidth=1.5f;
+    foreach(var t in WorldMapSchematic.Trails)for(int i=1;i<t.Length;i++)Dashed(g,P(t[i-1]),P(t[i]),6,5);
+    return;
+   }
    // Warden trails (their cairns are in the Berms either way)
    g.strokeColor=new Color(Bronze.r,Bronze.g,Bronze.b,.75f);g.lineWidth=2;
    foreach(var t in WorldMapSchematic.Trails)for(int i=1;i<t.Length;i++)Dashed(g,P(t[i-1]),P(t[i]),7,6);
   }
+  static readonly Color SheetHalo=new Color(.008f,.031f,.035f,.55f),SheetFill=new Color(.024f,.078f,.086f,.85f);
   void DrawSchematic(Painter2D g)
   {
    float s=view.scale;
@@ -193,6 +248,7 @@ namespace AthenHill
   void DrawMarks(MeshGenerationContext ctx)
   {
    if(view.scale<=0||!map)return;
+   if(!compact&&ownMarks){DrawSheetMarks(ctx.painter2D);return;}
    var g=ctx.painter2D;bool city=view.scale>=WorldMapMath.CityLabelScale;
    float markerScale = compact ? .62f : 1f;
    foreach(var p in map.Places)
@@ -218,6 +274,7 @@ namespace AthenHill
     if(map.LastDowned.HasValue){var at=P(map.LastDowned.Value);if(Inside(at,10))Cross(g,at,7*markerScale,Red);}
    }
    if(compact)DrawSensors(g);
+   if(!ownMarks)return;
    var tracked=map.Tracked(out _);
    if(tracked.shown)
    {
@@ -244,6 +301,102 @@ namespace AthenHill
     g.BeginPath();g.MoveTo(me+fwd*13);g.LineTo(me-fwd*8+right*8);g.LineTo(me-fwd*4);g.LineTo(me-fwd*8-right*8);g.ClosePath();g.Fill();g.Stroke();
    }
    else EdgeArrow(g,me,Ivory);
+  }
+  /// The Anchor sheet's marks (apps boards SPEC 1.4, every glyph on a 9-unit dark disc): found sites hollow cyan-bright
+  /// diamonds with a dot (cleared: grey with a check), waystations mint with a square, gates filled white, Berms places
+  /// and city places hollow cyan, Home a bed on its own disc; the respawn ring mint, the last knock-down a red cross;
+  /// the tracked target amber (ring and diamond, a dashed area, or an edge arrow); the colonist a white arrow.
+  void DrawSheetMarks(Painter2D g)
+  {
+   bool city=view.scale>=WorldMapMath.CityLabelScale;
+   Color cyan=AshfallTokens.Palette.Cyan,bright=AshfallTokens.Palette.CyanBright,white=AshfallTokens.Palette.White,grey=AshfallTokens.Palette.Grey,
+    mint=AshfallTokens.Palette.Mint,amber=AshfallTokens.Palette.Amber,red=AshfallTokens.Palette.Red;
+   foreach(var p in map.Places)
+   {
+    if(!map.Shown(p))continue;
+    bool cityPlace=p.kind==MapPlaceKind.Shop||p.kind==MapPlaceKind.Service||p.kind==MapPlaceKind.Landmark;
+    if(cityPlace&&!city)continue;
+    var at=P(p.Position);if(!Inside(at,14))continue;
+    if(p.kind!=MapPlaceKind.Home)Dot(g,at,9,SheetHalo);
+    switch(p.kind)
+    {
+     case MapPlaceKind.Site:
+      if(map.Cleared(p)){var c=new Color(grey.r,grey.g,grey.b,.85f);Rhomb(g,at,7,c,SheetFill,1.5f);Tick(g,at,c);}
+      else{Rhomb(g,at,7,bright,SheetFill,1.5f);Dot(g,at,1.8f,bright);}
+      break;
+     case MapPlaceKind.Waystation:Rhomb(g,at,7.5f,mint,SheetFill,1.5f);g.fillColor=mint;Box(g,new Rect(at.x-2.5f,at.y-2.5f,5,5));g.Fill();break;
+     case MapPlaceKind.Gate:Rhomb(g,at,6.5f,white,white,1.2f);break;
+     case MapPlaceKind.BermsPlace:Rhomb(g,at,5.5f,cyan,SheetFill,1.5f);break;
+     case MapPlaceKind.Home:
+      Dot(g,at,12,new Color(.024f,.078f,.086f,.92f));
+      g.strokeColor=AshfallTokens.Palette.CyanDim;g.lineWidth=1;g.BeginPath();g.Arc(at,12,Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Stroke();
+      AshfallVectorLibrary.Icon("bed")?.Draw(g,new Rect(at.x-9,at.y-9,18,18),white,white,false,1);
+      break;
+     default:Rhomb(g,at,4.5f,cyan,SheetFill,1.2f);break;
+    }
+   }
+   var respawn=map.RespawnStation;
+   Vector3? wake=respawn?(Vector3?)respawn.transform.position:map.GatePost;
+   if(wake.HasValue){var at=P(new Vector2(wake.Value.x,wake.Value.z));if(Inside(at,16)){Ring(g,at,14,new Color(SheetHalo.r,SheetHalo.g,SheetHalo.b,.6f),4);Ring(g,at,14,mint,2);}}
+   if(map.LastDowned.HasValue)
+   {
+    var at=P(map.LastDowned.Value);
+    if(Inside(at,10))
+    {
+     foreach(var (c,w) in new[]{(new Color(SheetHalo.r,SheetHalo.g,SheetHalo.b,.6f),5f),(red,2.2f)})
+     {g.strokeColor=c;g.lineWidth=w;g.lineCap=LineCap.Butt;g.BeginPath();g.MoveTo(at+new Vector2(-5,-5));g.LineTo(at+new Vector2(5,5));g.MoveTo(at+new Vector2(5,-5));g.LineTo(at+new Vector2(-5,5));g.Stroke();}
+    }
+   }
+   var tracked=map.Tracked(out _);
+   if(tracked.shown)
+   {
+    var at=P(tracked.position);
+    float r=tracked.area?Mathf.Max(16,tracked.radius*view.scale):13;
+    if(Inside(at,-6)||tracked.area&&Inside(at,r-6))
+    {
+     if(tracked.area)
+     {
+      g.fillColor=new Color(amber.r,amber.g,amber.b,.10f);g.BeginPath();g.Arc(at,r,Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Fill();
+      g.strokeColor=amber;g.lineWidth=1.8f;Circle(g,at,r,true);
+      Rhomb(g,at,5,amber,amber,1);
+     }
+     else
+     {
+      Ring(g,at,13,new Color(SheetHalo.r,SheetHalo.g,SheetHalo.b,.6f),4);Ring(g,at,13,amber,1.8f);
+      Rhomb(g,at,7,new Color(SheetHalo.r,SheetHalo.g,SheetHalo.b,.7f),amber,1.5f);
+     }
+    }
+    else SheetEdgeArrow(g,at,amber);
+   }
+   var me=P(PlayerXZ(session));
+   if(Inside(me,-6))
+   {
+    var fwd=WorldMapMath.HeadingToPanel(heading);var right=new Vector2(-fwd.y,fwd.x);
+    g.fillColor=white;g.strokeColor=new Color(SheetHalo.r,SheetHalo.g,SheetHalo.b,.8f);g.lineWidth=2;g.lineJoin=LineJoin.Round;
+    g.BeginPath();g.MoveTo(me+fwd*11);g.LineTo(me+right*7.5f-fwd*8);g.LineTo(me-fwd*4);g.LineTo(me-right*7.5f-fwd*8);g.ClosePath();g.Fill();g.Stroke();
+   }
+   else SheetEdgeArrow(g,me,white);
+  }
+  /// An off-sheet mark: a small arrow on the sheet's edge, slid clear of the fixed plates, pointing at it.
+  void SheetEdgeArrow(Painter2D g,Vector2 target,Color c)
+  {
+   var at=WorldMapMath.EdgePoint(target,viewportSize,Keepout);
+   var d=target-at;if(d.sqrMagnitude<1)d=target-viewportSize*.5f;if(d.sqrMagnitude<1)return;
+   var f=d.normalized;var r=new Vector2(-f.y,f.x);
+   g.fillColor=c;g.strokeColor=new Color(SheetHalo.r,SheetHalo.g,SheetHalo.b,.7f);g.lineWidth=1.5f;g.lineJoin=LineJoin.Miter;
+   g.BeginPath();g.MoveTo(at+f*10);g.LineTo(at-f*6-r*8);g.LineTo(at-f*2);g.LineTo(at-f*6+r*8);g.ClosePath();g.Fill();g.Stroke();
+  }
+  static void Dot(Painter2D g,Vector2 at,float r,Color c){g.fillColor=c;g.BeginPath();g.Arc(at,r,Angle.Degrees(0),Angle.Degrees(360),ArcDirection.Clockwise);g.ClosePath();g.Fill();}
+  static void Rhomb(Painter2D g,Vector2 at,float r,Color stroke,Color fill,float width)
+  {
+   g.fillColor=fill;g.strokeColor=stroke;g.lineWidth=width;g.lineJoin=LineJoin.Miter;
+   g.BeginPath();g.MoveTo(at+new Vector2(0,-r));g.LineTo(at+new Vector2(r,0));g.LineTo(at+new Vector2(0,r));g.LineTo(at+new Vector2(-r,0));g.ClosePath();
+   if(fill.a>0)g.Fill();g.Stroke();
+  }
+  static void Tick(Painter2D g,Vector2 at,Color c)
+  {
+   g.strokeColor=c;g.lineWidth=1.5f;g.lineJoin=LineJoin.Miter;
+   g.BeginPath();g.MoveTo(at+new Vector2(-3.3f,0));g.LineTo(at+new Vector2(-1.1f,2.2f));g.LineTo(at+new Vector2(2.9f,-2.2f));g.Stroke();
   }
   bool Inside(Vector2 p,float margin)
   {

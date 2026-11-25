@@ -1,0 +1,75 @@
+/* Benches and machines: target boards. One sheet for the area, on top of the generated design tokens.
+   Only CSS with a UI Toolkit equivalent: flex, absolute position, solid fills, borders, opacity, text-shadow. Frames,
+   icons, brackets and meters are inline SVG or plain boxes standing in for the kit's drawn elements (see SPEC.md,
+   "Stand-ins"). No line-height (USS has none): text keeps the font's 1.2 em box. */
+@import url('../../design/tokens.css');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background-color: #000; color: var(--af-color-white); font-family: var(--af-font-text); }
+.stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+.bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.shade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background-color: rgba(4, 10, 7, 0.36); }
+.abs { position: absolute; }
+.rel { position: relative; }
+.row { display: flex; flex-direction: row; align-items: center; }
+.col { display: flex; flex-direction: column; }
+svg { position: absolute; left: 0; top: 0; overflow: visible; }
+svg.ico { position: relative; }
+.inner { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; }
+.grow { flex-grow: 1; }
+.fit { overflow: hidden; }
+
+/* lettering steps (Kit.uss): size, face, tracking, default colour, the dark halo, no wrap */
+.af-caption, .af-label, .af-body, .af-count, .af-data, .af-title, .af-value, .af-heading, .af-display {
+  white-space: nowrap; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); flex: none; }
+.af-caption { font-family: var(--af-font-caps); font-weight: 500; font-size: var(--af-type-caption-size); letter-spacing: var(--af-type-caption-tracking); color: var(--af-color-white-dim); }
+.af-label   { font-family: var(--af-font-caps); font-weight: 600; font-size: var(--af-type-label-size); letter-spacing: var(--af-type-label-tracking); color: var(--af-color-white-dim); }
+.af-body    { font-family: var(--af-font-text); font-weight: 400; font-size: var(--af-type-body-size); color: var(--af-color-white); }
+.af-count   { font-family: var(--af-font-num); font-weight: 600; font-size: var(--af-type-count-size); color: var(--af-color-white); }
+.af-data    { font-family: var(--af-font-num); font-weight: 600; font-size: var(--af-type-data-size); color: var(--af-color-white); }
+.af-title   { font-family: var(--af-font-caps); font-weight: 600; font-size: var(--af-type-title-size); color: var(--af-color-white); }
+.af-value   { font-family: var(--af-font-text); font-weight: 600; font-size: var(--af-type-value-size); color: var(--af-color-white); }
+.af-heading { font-family: var(--af-font-caps); font-weight: 600; font-size: var(--af-type-heading-size); color: var(--af-color-white); }
+.af-display { font-family: var(--af-font-num); font-weight: 600; font-size: var(--af-type-display-size); color: var(--af-color-white); }
+.wrap { white-space: normal; }
+.b { font-weight: 600; }
+.right { text-align: right; }
+
+/* tones (af-tone-*) and panel glows (af-glow-*) */
+.t-cyan { color: var(--af-color-cyan); } .t-cyan-bright { color: var(--af-color-cyan-bright); } .t-cyan-dim { color: var(--af-color-cyan-dim); }
+.t-white { color: var(--af-color-white); } .t-white-dim { color: var(--af-color-white-dim); } .t-grey { color: var(--af-color-grey); }
+.t-mint { color: var(--af-color-mint); } .t-amber { color: var(--af-color-amber); } .t-amber-text { color: var(--af-color-amber-text); }
+.t-red { color: var(--af-color-red); }
+.g-cyan { text-shadow: var(--af-glow-text-cyan); } .g-white { text-shadow: var(--af-glow-text-white); } .g-amber { text-shadow: var(--af-glow-text-amber); }
+.g-mint { text-shadow: var(--af-glow-text-mint); } .g-focus { text-shadow: var(--af-glow-text-focus); }
+.dis { opacity: var(--af-alpha-disabled); }
+
+/* KeyCap (kit element) as RULES.md 1.1 and the built start menu draw it (StartupMenu.uss:102-104, 125-126): 22 x 22 at
+   least, 5 side padding, 1.5 line white-dim, radius 2, no fill; glyph white, caps face 600 at the caption step 14 (18 and
+   a 28 cap at Larger Text). */
+.keycap { display: inline-flex; flex: none; align-items: center; justify-content: center; height: var(--af-size-keycap-height);
+  min-width: var(--af-size-keycap-min-width); padding: 0 var(--af-size-keycap-pad-x); border-width: var(--af-size-keycap-line);
+  border-style: solid; border-color: var(--af-color-white-dim); border-radius: var(--af-size-keycap-radius); font-family: var(--af-font-caps);
+  font-weight: 600; font-size: var(--af-type-caption-size); color: var(--af-color-white); white-space: nowrap;
+  text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+.af-larger-text .keycap { height: 28px; min-width: 28px; }
+/* the hint word (RULES.md 1.1): text face 400 at the count size 16 (20 Larger Text), sentence case, the halo */
+.hint-word { font-family: var(--af-font-text); font-weight: 400; font-size: var(--af-type-count-size); color: var(--af-color-white-dim);
+  white-space: nowrap; flex: none; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+.hint-sep { font-family: var(--af-font-text); font-weight: 400; font-size: var(--af-type-count-size); color: var(--af-color-white-dim);
+  margin: 0 4px; flex: none; text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+/* the reason and notice lines (RULES.md 3): text face 500 at the count size 16 (20 Larger Text), wrapping */
+.af-reason { font-family: var(--af-font-text); font-weight: 500; font-size: var(--af-type-count-size); white-space: normal;
+  text-shadow: 0 0 3px rgba(2, 8, 9, 0.85); }
+/* the bark line at a bench (RULES.md 5): text face 500 at the body size */
+.bark-line { font-family: var(--af-font-text); font-weight: 500; font-size: var(--af-type-body-size); white-space: normal;
+  text-align: center; color: var(--af-color-white); text-shadow: var(--af-glow-text-white); }
+/* a vertical ScrollView (RULES.md 4): the track shows only while the content is taller than the viewport */
+.scrollv { overflow: hidden; }
+.scrollv > .vtrack { display: none; }
+.scrollv.overflowing > .vtrack { display: block; }
+.hatch { background-image: repeating-linear-gradient(135deg, rgba(242, 88, 76, 0.9) 0 2px, transparent 2px 5px); } /* texture stand-in */
+
+/* board furniture: the label under a board when the contact sheet is made (not part of the design) */
+.board-tag { display: none; }

@@ -1,0 +1,54 @@
+/* Ashfall Anchor (24 Nov 2026, art/ashfall_interface_20261124/anchor/README.md): the wrist workspace panel.
+   While a personal application is open the HUD's #modal is moved into this panel, under #anchor-host (AnchorSurface),
+   and carries the class anchor-hosted. The hologram shader draws the backing, the outline and the light, so the
+   modal's own plate is cleared and it fills the workspace; the extra bottom padding keeps every control off the
+   diagonal cut at the bottom-left where the fan meets the surface (AnchorTuning.beamCut (0.28, 0.06): 34 units up the
+   left edge and 244 units along the bottom of the 870 x 563 panel; nothing the player reads goes under it, and the
+   footer and anything along the bottom start right of u 0.30). Selectors start at #anchor-host, two ids, so they
+   outrank every #modal rule in the HUD's sheets (for example .small-window #modal.pack-modal). The shell's
+   #anchor-host > #modal.anchor-hosted.anchor-app rule (Anchor.uss) sets its own padding for the applications.
+   The workspace is 870 x 563 units (SHOT-v2 PANEL, fixed: AnchorTuning.panelWidth), about one unit per screen pixel
+   at 1080p (0.87 at the far top-left corner to 1.10 at the bottom-right). #anchor-host always carries
+   .anchor-workspace and .compact, and mirrors .small-window and .lattice-large-text from the HUD root, so the
+   applications get their narrow-window rules. */
+
+#anchor-host {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+#anchor-host > #modal.anchor-hosted {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 12px 16px 44px 16px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+/* The application bar sits under the title row, as in concept 1 (24 Nov 2026, seen on the first game frames): at the
+   bottom of the modal it lay in the beam's footprint just above the cut, half behind the raised hand. The subtitle
+   moves down to make room; the bar keeps its buttons and names. The Anchor shell package restyles the bar itself. */
+#anchor-host #lattice-dock {
+    position: absolute;
+    top: 60px;
+    left: 16px;
+    right: 16px;
+}
+
+#anchor-host #modal-subtitle {
+    margin-top: 32px;
+}

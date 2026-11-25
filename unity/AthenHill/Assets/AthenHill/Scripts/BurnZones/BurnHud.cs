@@ -6,7 +6,9 @@ using UnityEngine.UIElements;
 namespace AthenHill
 {
  /// The burn-zone layer of the HUD: what is at risk outside Ward, heat and contamination, the inspection card, the
- /// work bar and what a death took. Styles live in CityHUD.uss under "Burn zones".
+ /// work bar and what a death took. 24 Nov 2026 (Lattice ocular HUD, hud/README.md): heat and nanite dose are rows of
+ /// the vitals block with segmented meters; the expedition card sits under the vitals; the inspection card takes the
+ /// scan card's place on the right; the work and reading bars are centre read-outs. Styles: Resources/Interface/Ocular.uss.
  [RequireComponent(typeof(UIDocument))]
  public class BurnHud:MonoBehaviour
  {
@@ -20,8 +22,9 @@ namespace AthenHill
   Label departureText;
   VisualElement departureCard;
   float nextDepartureRefresh;
-  VisualElement root,hud,identity,status,heatRow,heatFill,doseRow,doseFill,card,work,workFill,death,reticle,reticleFill;
-  Label zoneLine,loadLine,treatLine,cardTitle,cardState,cardRead,workLabel,deathBody,reticleText;
+  VisualElement root,hud,world,identity,status,heatRow,doseRow,card,work,death,reticle;
+  SegmentMeter heatMeter,doseMeter;LineMeter workFill,reticleFill;
+  Label zoneLine,loadLine,treatLine,cardTitle,cardState,cardRead,workLabel,deathBody,reticleText,heatValue,doseValue;
   readonly Dictionary<BurnHazard,Label> tags=new Dictionary<BurnHazard,Label>();
 
   public bool StatusShown=>status!=null&&status.style.display==DisplayStyle.Flex;
@@ -46,40 +49,91 @@ namespace AthenHill
    var want=show?DisplayStyle.Flex:DisplayStyle.None;
    if(e.style.display!=want)e.style.display=want;
   }
+  static CutFrame Frame(VisualElement parent,string cuts,string tone,string fill,bool marks=false)
+  {
+   var f=new CutFrame{Cuts=cuts,Tone=tone,Fill=fill,Halo=true,Marks=marks,LineWeight=AshfallTokens.Line.Regular};
+   f.style.position=Position.Absolute;f.style.left=0;f.style.top=0;f.style.right=0;f.style.bottom=0;f.style.paddingLeft=f.style.paddingRight=f.style.paddingTop=f.style.paddingBottom=0;
+   parent.Add(f);return f;
+  }
   void Start()
   {
    root=GetComponent<UIDocument>().rootVisualElement;hud=root.Q("hud");
    if(hud==null||!session){enabled=false;return;}
+   world=hud.Q("oc-world")??hud;
    expedition=session.Expedition;
    if(!player&&session.player)player=session.player.GetComponent<PlayerCombat>();
    var tutorial=session.GetComponent<FieldOrders>()?.tutorial;
    departureGate=tutorial?tutorial.gateMarker:null;
-   departureCard=Box("panel burn-status",hud);departureCard.name="burn-departure";
-   Text("burn-zone",departureCard,"WEST GATE · EXPEDITION");
-   departureText=Text("burn-card-read",departureCard);
+   // Expedition cards under the vitals (left column): the departure brief at the gate, the risk card outside.
+   departureCard=Box("oc-burn-card",hud);departureCard.name="burn-departure";
+   Text("af-caption oc-burn-zone",departureCard,"WEST GATE · EXPEDITION");
+   departureText=Text("af-caption oc-burn-read",departureCard);
    Show(departureCard,false);
-   status=Box("panel burn-status",hud);status.name="burn-risk";
+   status=Box("oc-burn-card",hud);status.name="burn-risk";
    identity=root.Q("identity");
    if(identity!=null)
    {
     identity.RegisterCallback<GeometryChangedEvent>(PlaceRiskBelowIdentity);
     PlaceRiskBelowIdentity(identity.layout);
    }
-   zoneLine=Text("burn-zone",status);loadLine=Text("burn-line",status);treatLine=Text("burn-line",status);
-   heatRow=Box("burn-gauge",status);Text("burn-gauge-name",heatRow,"HEAT");heatFill=Box("burn-fill heat",Box("burn-track",heatRow));
-   doseRow=Box("burn-gauge",status);Text("burn-gauge-name",doseRow,"NANITE DOSE");doseFill=Box("burn-fill dose",Box("burn-track",doseRow));
-   card=Box("panel burn-card",hud);cardTitle=Text("burn-card-title",card);cardState=Text("burn-card-state",card);cardRead=Text("burn-card-read",card);
-   work=Box("panel burn-work",hud);workLabel=Text("burn-line",work);workFill=Box("burn-fill work",Box("burn-track",work));
-   reticle=Box("burn-reticle",hud);reticleText=Text("burn-reticle-text",reticle);reticleFill=Box("burn-fill work",Box("burn-track",reticle));
-   death=Box("panel burn-death",hud);Text("burn-death-title",death,"LOST IN THE BERMS");deathBody=Text("burn-card-read",death);
+   zoneLine=Text("af-caption oc-burn-zone",status);loadLine=Text("af-caption oc-burn-line",status);treatLine=Text("af-caption oc-burn-line",status);
+   // feathered backings with the scan card's strength (review-2 hud-4, hud-20: the cards read at 1.7-2.1:1 over sand)
+   OcularTextures.AddBacking(status,12,"burn-risk-backing");OcularTextures.AddBacking(departureCard,12,"burn-departure-backing");
+   // Heat and nanite dose: rows of the vitals block (CityHUD.uxml oc-heat-row, oc-dose-row).
+   heatRow=root.Q("oc-heat-row");doseRow=root.Q("oc-dose-row");
+   heatMeter=root.Q<SegmentMeter>("oc-heat-meter");doseMeter=root.Q<SegmentMeter>("oc-dose-meter");
+   heatValue=root.Q<Label>("oc-heat-value");doseValue=root.Q<Label>("oc-dose-value");
+   // The inspection card takes the scan card's place (OcularHud hides its own while this shows).
+   // It joins the right column first, above the returns and the notice, so the three stack without overlapping.
+   var column=hud.Q("oc-right");
+   card=Box("oc-scan oc-burn-inspect",column??hud);
+   if(column!=null){card.RemoveFromHierarchy();column.Insert(0,card);}
+   // fills are kit backings at the game's linear-light alphas (KIT "Linear blending"), never hand-written hex
+   Frame(card,"12 6 12 6","amber-dim/0.85","bg-panel/0.6",true);
+   Text("af-caption af-tone-amber oc-scan-heading",card,"SCAN // HAZARD");
+   cardTitle=Text("af-title oc-scan-title",card);cardState=Text("af-caption oc-scan-subtitle",card);cardRead=Text("af-caption oc-burn-read",card);
+   work=Box("oc-centre-read oc-burn-work",hud);workLabel=Text("af-label oc-centre-label",work);
+   workFill=new LineMeter{Halo=true,Animate=false};workFill.AddToClassList("oc-centre-meter");work.Add(workFill);
+   reticle=Box("oc-centre-read oc-burn-reticle",hud);reticleText=Text("af-label oc-centre-label",reticle);
+   reticleFill=new LineMeter{Halo=true,Animate=false};reticleFill.AddToClassList("oc-centre-meter");reticle.Add(reticleFill);
+   death=Box("oc-death",hud);
+   Frame(death,"18 10 18 10","red-dim","bg-panel/0.8");
+   Text("af-heading oc-death-title",death,"LOST IN THE BERMS");deathBody=Text("af-body oc-death-read",death);
    foreach(var e in new[]{status,card,work,reticle,death})Show(e,false);
   }
   void PlaceRiskBelowIdentity(GeometryChangedEvent change)=>PlaceRiskBelowIdentity(change.newRect);
   void PlaceRiskBelowIdentity(Rect bounds)
   {
    if(float.IsNaN(bounds.yMax)||bounds.height<=0)return;
-   status.style.top=bounds.yMax+8;
-   departureCard.style.top=bounds.yMax+8;
+   // Under the vitals, in the left column. While the survey disc shows, the risk card keeps to one line (zone · state:
+   // review-2 hud-20, it floated beside the vitals over the scene); only a card that still cannot fit above the disc
+   // sits beside the vitals (24 Nov 2026: it lay on the disc's SURVEY title), on its backing.
+   minimap??=hud.Q("minimap");
+   bool discShown=minimap!=null&&minimap.resolvedStyle.display==DisplayStyle.Flex&&minimap.layout.height>1;
+   float disc=discShown?minimap.layout.y:float.MaxValue;
+   Compact=discShown;
+   if(loadLine!=null){Show(loadLine,!Compact);Show(treatLine,!Compact);}
+   foreach(var c in new[]{status,departureCard})
+   {
+    if(c==null)continue;
+    float h=c==status&&Compact?OneLineHeight:c.layout.height>1?c.layout.height:72;
+    bool beside=bounds.yMax+8+h>disc-8;
+    c.style.top=beside?bounds.y:bounds.yMax+8;
+    c.style.left=beside?bounds.xMax+12:StyleKeyword.Null;
+   }
+   placedFor=bounds;placedDisc=disc;
+  }
+  /// The risk card is one line (the survey disc shows).
+  public bool Compact{get;private set;}
+  const float OneLineHeight=24;
+  VisualElement minimap;Rect placedFor;float placedDisc=float.NaN;
+  /// Re-place the cards when the survey disc comes or goes (it has no geometry event of its own here).
+  void KeepRiskClear()
+  {
+   if(identity==null)return;
+   minimap??=hud.Q("minimap");
+   float disc=minimap!=null&&minimap.resolvedStyle.display==DisplayStyle.Flex&&minimap.layout.height>1?minimap.layout.y:float.MaxValue;
+   if(disc!=placedDisc||identity.layout!=placedFor)PlaceRiskBelowIdentity(identity.layout);
   }
   void OnDestroy()
   {
@@ -88,9 +142,11 @@ namespace AthenHill
   void LateUpdate()
   {
    if(status==null||!player)return;
+   KeepRiskClear();
    bool play=session.State==CityState.Play;
    bool outside=play&&expedition&&player.InBerms&&expedition.Outside;
    Show(status,outside);
+   if(!outside){if(heatRow!=null)Show(heatRow,false);if(doseRow!=null)Show(doseRow,false);}
    bool atGate=play&&expedition&&!player.InBerms&&departureGate&&
     (player.transform.position-departureGate.position).sqrMagnitude<12f*12f;
    Show(departureCard,atGate);
@@ -107,31 +163,36 @@ namespace AthenHill
     // what is hurting right now outranks the pocket's name
     bool hurting=expedition.Choking||expedition.Burning;
     if(hurting)zoneLine.text=expedition.Burning?"ON FIRE · GET CLEAR":"CHOKING · GET OUT OF THE GAS";
-    zoneLine.EnableInClassList("hot",hurting||zone&&!zone.Quiet);
+    // red only while it hurts now (on fire, choking); a hostile pocket is amber, the word says it (a3-hud, verify-1 #9)
+    zoneLine.EnableInClassList("hot",hurting);
     float carried=expedition.CarriedKg,capacity=expedition.CapacityKg,scale=expedition.LoadScale;
     loadLine.text=$"Load {carried:0.#} / {capacity:0} kg"+(scale<.995f?$" · slowed {Mathf.RoundToInt((1-scale)*100)} %":"");
     loadLine.EnableInClassList("warn",scale<.995f);
     int left=expedition.TreatmentsLeft;float ceiling=expedition.HealCeiling;
     treatLine.text=$"Treatments {left} / {expedition.rules.treatments}"+(ceiling<1?$" · healing capped at {Mathf.RoundToInt(ceiling*100)} %":"");
     treatLine.EnableInClassList("warn",left==0||ceiling<1);
-    Show(heatRow,expedition.Heat>.5f);heatFill.style.width=Length.Percent(expedition.Heat);
-    heatFill.EnableInClassList("danger",expedition.Heat>=expedition.rules.heatHurtAt||expedition.Burning);
-    Show(doseRow,expedition.Dose>.5f||zone);doseFill.style.width=Length.Percent(expedition.Dose);
-    doseFill.EnableInClassList("danger",expedition.Dose>=75);
+    // Heat hurts from rules.heatHurtAt: the meter's critical line sits there, and Low a fifth below it.
+    float hurtAt=Mathf.Clamp01(expedition.rules.heatHurtAt/100f);
+    if(heatRow!=null)Show(heatRow,expedition.Heat>.5f);
+    if(heatMeter!=null){heatMeter.Critical=hurtAt;heatMeter.Low=Mathf.Max(0,hurtAt-.2f);heatMeter.Value=expedition.Burning?1:expedition.Heat/100f;}
+    if(heatValue!=null)heatValue.text=Mathf.RoundToInt(expedition.Heat).ToString();
+    if(doseRow!=null)Show(doseRow,expedition.Dose>.5f||zone);
+    if(doseMeter!=null)doseMeter.Value=expedition.Dose/100f;
+    if(doseValue!=null)doseValue.text=Mathf.RoundToInt(expedition.Dose).ToString();
    }
    bool showCard=play&&inspect&&Time.unscaledTime<inspect.CardUntil;
    Show(card,showCard);
-   if(showCard){cardTitle.text=(inspect.CardTitle??"").ToUpperInvariant();cardState.text=inspect.CardState;cardRead.text=inspect.CardRead;}
+   if(showCard){cardTitle.text=inspect.CardTitle??"";cardState.text=inspect.CardState;cardRead.text=inspect.CardRead;}
    var node=BurnSalvage.Current;
    bool working=play&&node&&node.Holding;
    Show(work,working);
-   if(working){workLabel.text=$"{node.verb}: {node.title} · {node.Loudness}";workFill.style.width=Length.Percent(node.Progress*100);}
+   if(working){workLabel.text=$"{node.verb}: {node.title} · {node.Loudness}";workFill.Value=node.Progress;}
    bool aiming=play&&inspect&&inspect.Holding;
    Show(reticle,aiming);
    if(aiming)
    {
     reticleText.text=inspect.HasTarget?"Reading: "+(inspect.HazardTarget?inspect.HazardTarget.title:inspect.SalvageTarget.title):"Nothing to read there";
-    reticleFill.style.width=Length.Percent(inspect.Progress*100);
+    reticleFill.Value=inspect.Progress;
    }
    UpdateTags(play);
    bool dead=play&&expedition&&expedition.LastDeath!=null&&Time.unscaledTime-expedition.LastDeathAt<deathSeconds;
@@ -168,13 +229,23 @@ namespace AthenHill
     string item=weaponSlot==null?session.Quickbar.Item(slot):character?.Equipped(weaponSlot);
     bool available=weaponSlot==null?carry.HotbarReady(slot)&&pack.Quantity(item??"")>0:
      carry.WeaponReady(weaponSlot)&&model?.OnBench(model.FindWeapon(item)?.id)!=true;
-    if(item!=null&&available)ready.Add(HotbarModel.Key(slot)+" "+Name(item));
+    // short names, as the hotbar reads them (review-2 hud-20: the full names wrapped "Medkit" onto a line of its own)
+    if(item!=null&&available)ready.Add(HotbarModel.Key(slot)+" "+ShortName(item,weaponSlot!=null));
    }
    string wornSummary=worn.Count==0?"none":string.Join(", ",worn.Take(3))+(worn.Count>3?$" (+{worn.Count-3})":"");
    string brief=$"At risk · {loose} loose in pack\nWorn gear · {wornSummary}\nField treatments · {expedition.rules.treatments} on gate departure"+
     "\nReady with pack down · "+(ready.Count==0?"none":string.Join(", ",ready));
    string forecast=FreightInvestigation.LaneForecast(session);
    return string.IsNullOrEmpty(forecast)?brief:brief+"\n"+forecast;
+  }
+  /// A weapon by its kind (the last word: Field Rifle → Rifle), an item by its hotbar label.
+  string ShortName(string id,bool weapon)
+  {
+   var spec=session.Shop?.Spec(id);
+   if(spec==null)return id;
+   if(!weapon)return HotbarView.ShortName(session,spec);
+   var words=(spec.name??spec.id).Split(' ');
+   return words[words.Length-1];
   }
   void UpdateTags(bool play)
   {
@@ -185,7 +256,7 @@ namespace AthenHill
    foreach(var h in inspect.Known)
    {
     if(!h)continue;
-    if(!tags.TryGetValue(h,out var tag))tags[h]=tag=Text("burn-tag",hud);
+    if(!tags.TryGetValue(h,out var tag))tags[h]=tag=Text("af-caption oc-burn-tag",this.world);
     var world=h.Focus+Vector3.up*.8f;
     var v=worldCamera.WorldToViewportPoint(world);
     bool show=play&&v.z>0&&v.x>.04f&&v.x<.96f&&v.y>.12f&&v.y<.9f&&(world-player.transform.position).sqrMagnitude<tagRange*tagRange;
@@ -194,7 +265,7 @@ namespace AthenHill
     string text=h.Tag();
     if(tag.text!=text)tag.text=text;
     var p=RuntimePanelUtils.CameraTransformWorldToPanel(root.panel,world,worldCamera);
-    tag.style.left=p.x-40;tag.style.top=p.y-10;
+    tag.style.left=p.x-100;tag.style.top=p.y-10;
    }
   }
   string Describe(ExpeditionDeath d)

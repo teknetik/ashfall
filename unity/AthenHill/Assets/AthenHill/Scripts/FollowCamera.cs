@@ -130,6 +130,10 @@ namespace AthenHill
    var position=focus+behind*distance;var pose=rotation;
    float lensFov=lens?FollowCameraFeel.ComposeLensFov(baseFieldOfView,aimFieldOfView,aimBlend,kineticFov):0,talk=0;
    if(conversation&&conversation.isActiveAndEnabled)talk=conversation.Compose(targetPosition,FirstPerson,ref position,ref pose,ref lensFov);
+   // The Anchor (24 Nov 2026): while a personal application is open a third-person view is pushed in to the eye and back.
+   // It overlays the composed pose like the conversation camera and yields to it; yaw, pitch and boom are untouched.
+   var eye=targetPosition+Vector3.up*firstPersonHeight;
+   float anchorPush=talk>0?0:AnchorController.ComposeCamera(eye,ref position);
    if(lens)
    {
     // Only touch the lens while aiming, framing a conversation, or kicking FOV; otherwise follow whatever FOV is set elsewhere.
@@ -137,7 +141,8 @@ namespace AthenHill
     else{if(lensTouched){lens.fieldOfView=baseFieldOfView;lensTouched=false;}baseFieldOfView=lens.fieldOfView;}
    }
    transform.SetPositionAndRotation(position,pose);
-   HidePlayer(talk>0&&conversation.Framing?conversation.HidesPlayer:distance<.65f);
+   // Pushed in, the body hides by the same rule as first person: the lens within 0.65 m of the eye.
+   HidePlayer(talk>0&&conversation.Framing?conversation.HidesPlayer:(anchorPush>0?Vector3.Distance(position,eye):distance)<.65f);
   }
   /// Photo mode shows the whole colonist from any angle; the next gameplay frame puts the first-person hiding back.
   public void ShowPlayerForPhoto(){HidePlayer(false);}

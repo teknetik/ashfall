@@ -43,6 +43,10 @@ namespace AthenHill
     lastDowned=map.LastDowned.HasValue?XZ(map.LastDowned.Value):null,
     survey=new{present=(bool)survey,layers=survey?survey.layers.Where(survey.Usable).Select(l=>l.id).ToArray():new string[0],shown=panel!=null&&panel.SurveyShown},
     view=panel!=null&&panel.Shown?new{centre=XZ(panel.View.centre),scale=panel.View.scale,size=XZ(panel.View.size)}:null,
+    // the Anchor map (apps boards SPEC 1.4): where each label went (viewport units), the chosen place, the survey ramp
+    labels=panel!=null&&panel.Shown?panel.LabelSpots.Select(s=>new{s.id,position=s.position<0?null:WorldMapMath.LabelPositions[s.position],s.knockout,rect=s.position<0?null:new[]{s.rect.x,s.rect.y,s.rect.width,s.rect.height}}).ToArray():null,
+    selectedPlace=panel?.SelectedPlace,
+    surveyRamped=panel!=null&&panel.SurveyRamped,
    };
   }
   /// mapOpen {open}: opens or closes the map (opening works from plain play only, like M).

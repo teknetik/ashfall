@@ -192,5 +192,36 @@ namespace AthenHill.Tests
     Assert.That(item.sellPrice,Is.GreaterThanOrEqualTo(10*(int)row["salvage"]),item.id+" (re-run apply_data.py)");
    }
   }
+
+  /// The Assistant on the Anchor (apps boards SPEC 3, 25 Nov 2026), built on the HUD on a detached tree: the names
+  /// tools read, the caption path in place of the raw address, search hits as rows that say their page's kind (a
+  /// sealed page with its lock), the empty search, the heading keeping the archive's own words ("Search: …").
+  [Test] public void AssistantDrawsPathsSearchRowsAndSealedPages()
+  {
+   var root=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>("Assets/AthenHill/UI/CityHUD.uxml").CloneTree();
+   var panel=new SlatePanel(root,null);
+   foreach(var n in new[]{"slate-panel","slate-bar","slate-history","slate-back","slate-forward","slate-home","slate-address","slate-path","slate-go","slate-page","slate-ask","slate-question","slate-ask-button","slate-status","slate-answer"})
+    Assert.That(UnityEngine.UIElements.UQueryExtensions.Q(root,n),Is.Not.Null,n);
+   Assert.That(UnityEngine.UIElements.UQueryExtensions.Q(root,"slate-address"),Is.InstanceOf<UnityEngine.UIElements.TextField>());
+   panel.Go(panel.Archive.Home);
+   Assert.That(panel.PathCaption,Is.EqualTo("WARD ARCHIVE"));
+   var recipe=panel.Archive.Manifest.pages.First(p=>p.kind=="recipe"&&p.gate.StartsWith("recipe:"));
+   panel.Go(recipe.path);
+   Assert.That(panel.PathCaption,Is.EqualTo("WARD ARCHIVE › SCHEMATICS › "+recipe.title.ToUpperInvariant()));
+   var page=UnityEngine.UIElements.UQueryExtensions.Q(root,"slate-page");
+   Assert.That(UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.VisualElement>(page,className:"slate-notice").ToList(),Is.Not.Empty,"a sealed schematic: the lock and its hint");
+   panel.Go("search?barrel");
+   Assert.That(panel.PathCaption,Is.EqualTo("WARD ARCHIVE › SEARCH: BARREL"));
+   var texts=UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.TextElement>(page).ToList().Select(t=>t.text).ToList();
+   Assert.That(texts.Any(t=>t.Contains("Search: barrel")),"the heading keeps the archive's words (drawn in capitals)");
+   var rows=UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Button>(page,className:"slate-result").ToList();
+   Assert.That(rows,Is.Not.Empty);
+   Assert.That(rows.Any(r=>r.ClassListContains("sealed")),"sealed schematics are found by title, with the lock");
+   Assert.That(texts,Does.Contain("SCHEMATICS"));
+   panel.Go("search?zzzzqq");
+   Assert.That(UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Label>(page).ToList().Select(l=>l.text),Does.Contain("No pages match. Try a part, a mod or a place."));
+   panel.Back();
+   Assert.That(panel.CurrentPath,Is.EqualTo("search?barrel"));
+  }
  }
 }

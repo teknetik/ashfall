@@ -5,34 +5,50 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 namespace AthenHill
 {
- /// The world map window (M, 19 Nov 2026). It lives in the shared modal (like the journal) but replaces the modal's
+ /// The world map window (M, 19 Nov 2026), drawn as an Anchor application since 25 Nov 2026 (apps boards, SPEC 1:
+ /// art/ashfall_interface_20261124/boards/apps). It lives in the shared modal (like the journal) but replaces the modal's
  /// scroll view with its own sheet: a north-up viewport on the left (drag or arrows/WASD to pan, wheel or +/- to zoom,
- /// C centres on you, T on the tracked target, F shows the whole sheet) and a column on the right (where you are, the
- /// tracked mission, where you would wake if you went down, and a list of places that centres the sheet on one).
- /// The base is the installer's survey picture when there is one, else a schematic drawn here from WorldMapSchematic.
- /// Markers and labels are drawn over either. Built in code; its styles are Resources/WorldMap/WorldMap.uss.
+ /// C centres on you, T on the tracked target, F shows the whole sheet) and one scrolling column on the right (where you
+ /// are, the tracked mission, where you would wake if you went down, and a list of places that centres the sheet on one).
+ /// The base is the installer's survey picture through the Anchor's ramp when there is one, else a schematic drawn from
+ /// WorldMapSchematic. Marks are drawn by WorldMapRenderer; the labels keep off every mark, plate and line on the sheet
+ /// (WorldMapMath.PlaceLabels). Styles: the applications section of Resources/Interface/Anchor.uss; the older
+ /// Resources/WorldMap/WorldMap.uss still carries the field instrument's rules and is loaded here for it.
  public sealed class WorldMapPanel
  {
   public const string StylePath="WorldMap/WorldMap";
   readonly WorldMapRenderer renderer;
   MinimapView minimap;
-  readonly VisualElement root,modal,modalScroll,panel,viewport,labels,placesList;
-  readonly Label scaleText,whereText,trackedTitle,trackedText,respawnText,sourceText;
-  readonly VisualElement scaleBar;
-  readonly Button trackedButton;
+  readonly VisualElement root,modal,modalScroll,panel,viewport,labels,placesList,sourcePlate,scalePlate,hintPlate,scaleBar,trackedRow;
+  readonly ScrollView side;
+  readonly Label scaleText,whereText,trackedTitle,trackedText,respawnText,sourceText,north;
+  readonly AshfallIcon trackedIcon;
+  readonly Button centreButton,wholeButton,trackedButton;
+  readonly Bracket sheetBracket,placeBracket;
   readonly GameSession session;
   readonly WorldMap map;
   readonly Dictionary<string,Label> placeLabels=new Dictionary<string,Label>();
+  readonly Dictionary<string,float> measured=new Dictionary<string,float>();
+  readonly Dictionary<string,AnchorAppFrame> placeFrames=new Dictionary<string,AnchorAppFrame>();
   /// The place last chosen in the PLACES list: its label wins a declutter clash (native QA, 19 Nov 2026).
-  string selectedPlace;
+  string selectedPlace,nearestPlace;
   readonly Label wardLabel,bermsLabel;
-  MapView view;bool viewSet,shown,dragging;int dragPointer=-1;Vector2 dragLast;
+  MapView view;bool viewSet,shown,dragging,replace;int dragPointer=-1;Vector2 dragLast;
   float sideRefresh;string listSignature;
+  readonly List<Rect> plates=new List<Rect>(),marks=new List<Rect>();
+  readonly List<Vector4> lines=new List<Vector4>();
+  readonly List<Vector3> circles=new List<Vector3>();
+  readonly List<WorldMapMath.MapLabel> labelItems=new List<WorldMapMath.MapLabel>();
+  readonly List<WorldMapMath.MapLabelSpot> spots=new List<WorldMapMath.MapLabelSpot>();
   public bool Shown=>shown;
   public bool MinimapShown=>minimap?.Shown==true;
   public MapView View=>view;
   public bool SurveyShown=>renderer.SurveyShown;
+  public bool SurveyRamped=>renderer.SurveyRamped;
   public VisualElement Viewport=>viewport;
+  public string SelectedPlace=>selectedPlace;
+  /// Where each label went at the last placement (QA: WorldMapQa "labels").
+  public IReadOnlyList<WorldMapMath.MapLabelSpot> LabelSpots=>spots;
 
   public WorldMapPanel(VisualElement root,GameSession session)
   {
@@ -48,14 +64,24 @@ namespace AthenHill
    // the shared window layout drags the whole modal from any non-control element; the sheet pans instead
    viewport.AddToClassList(HudWindowLayout.NoDragClass);
    panel.Add(viewport);
-   renderer=new WorldMapRenderer(viewport,session);
+   renderer=new WorldMapRenderer(viewport,session){Keepout=plates};
    labels=Layer("map-labels");
    wardLabel=RegionLabel("WARD");bermsLabel=RegionLabel("OUTER BERMS");
-   var scale=new VisualElement{name="map-scale",pickingMode=PickingMode.Ignore};scale.AddToClassList("map-scale");viewport.Add(scale);
-   scaleBar=new VisualElement{pickingMode=PickingMode.Ignore};scaleBar.AddToClassList("map-scale-bar");scale.Add(scaleBar);
-   scaleText=new Label{pickingMode=PickingMode.Ignore};scaleText.AddToClassList("map-scale-text");scale.Add(scaleText);
-   var north=new Label("N"){name="map-north",pickingMode=PickingMode.Ignore};north.AddToClassList("map-north");viewport.Add(north);
-   sourceText=new Label{name="map-source",pickingMode=PickingMode.Ignore};sourceText.AddToClassList("map-source");viewport.Add(sourceText);
+   placeBracket=new Bracket{Length=8,LineWeight=1.5f,Tone="cyan-bright",pickingMode=PickingMode.Ignore};
+   placeBracket.AddToClassList("map-place-bracket");placeBracket.style.display=DisplayStyle.None;labels.Add(placeBracket);
+   // the fixed plates: the scale (bottom left), the source (top left), north (top right), the sheet's own hints
+   scalePlate=Plate("map-scale","0 8 0 0","map-scale");
+   scaleBar=new VisualElement{pickingMode=PickingMode.Ignore};scaleBar.AddToClassList("map-scale-bar");scaleBar.generateVisualContent+=DrawScaleBar;scalePlate.Add(scaleBar);
+   scaleText=AnchorAppKit.Text(scalePlate,"","data","white","map-scale-text");
+   north=new Label("N"){name="map-north",pickingMode=PickingMode.Ignore};north.AddToClassList("map-north");north.AddToClassList("af-label");north.AddToClassList("af-tone-white");viewport.Add(north);
+   sourcePlate=Plate(null,"0 0 6 0","map-source-plate");
+   sourceText=AnchorAppKit.Text(sourcePlate,"","caption","white-dim","map-source");sourceText.name="map-source";
+   hintPlate=Plate("map-sheet-hints","8 0 0 0","map-sheet-hints");
+   SheetHint(hintPlate,"mouse-left",new[]{"←","→"},"Pan",true);
+   SheetHint(hintPlate,"mouse-wheel",new[]{"+","−"},"Zoom",false);
+   sheetBracket=new Bracket{Length=16,LineWeight=1.5f,Tone="cyan",pickingMode=PickingMode.Ignore};sheetBracket.AddToClassList("map-sheet-bracket");viewport.Add(sheetBracket);
+   viewport.RegisterCallback<FocusInEvent>(_=>{sheetBracket.Tone="white";sheetBracket.LineWeight=2.5f;});
+   viewport.RegisterCallback<FocusOutEvent>(_=>{sheetBracket.Tone="cyan";sheetBracket.LineWeight=1.5f;});
 
    viewport.RegisterCallback<PointerDownEvent>(OnPointerDown);
    viewport.RegisterCallback<PointerMoveEvent>(OnPointerMove);
@@ -67,29 +93,53 @@ namespace AthenHill
    viewport.RegisterCallback<NavigationMoveEvent>(e=>{if(UiNavigation.IsArrow(e.direction))UiNavigation.Consume(e,viewport);});
    viewport.RegisterCallback<GeometryChangedEvent>(_=>Resized());
 
-   // ---- the column
-   var side=new VisualElement{name="map-side"};side.AddToClassList("map-side");panel.Add(side);
-   Heading(side,"YOU ARE");
-   whereText=Text(side,"map-where","map-copy");
-   var row=new VisualElement();row.AddToClassList("map-buttons");side.Add(row);
-   var me=new Button(CentreOnPlayer){name="map-centre",text="Centre on me · C"};me.AddToClassList("map-button");row.Add(me);
-   var all=new Button(ShowAll){name="map-whole",text="Whole sheet · F"};all.AddToClassList("map-button");row.Add(all);
-   Heading(side,"TRACKED");
-   trackedTitle=Text(side,"map-tracked-title","map-tracked-title");
-   trackedText=Text(side,"map-tracked","map-copy");
-   trackedButton=new Button(CentreOnTracked){name="map-centre-tracked",text="Show on the sheet · T"};trackedButton.AddToClassList("map-button");side.Add(trackedButton);
-   Heading(side,"IF YOU GO DOWN");
-   respawnText=Text(side,"map-respawn","map-copy");
-   Heading(side,"PLACES");
-   var scroll=new ScrollView(ScrollViewMode.Vertical){name="map-places-scroll"};scroll.AddToClassList("map-places-scroll");scroll.horizontalScrollerVisibility=ScrollerVisibility.Hidden;side.Add(scroll);
-   UiNavigation.KeepFocusVisible(scroll);
-   placesList=scroll.contentContainer;
+   // ---- the column: one scroll (YOU ARE, TRACKED, IF YOU GO DOWN, PLACES)
+   side=AnchorAppKit.Scroll("map-side","map-side");panel.Add(side);
+   AnchorAppKit.Head(side,"YOU ARE","pin").AddToClassList("map-heading");
+   whereText=Text(side,"map-where","map-copy");whereText.AddToClassList("af-body");whereText.AddToClassList("af-wrap");
+   var row=new VisualElement{pickingMode=PickingMode.Ignore};row.AddToClassList("map-buttons");side.Add(row);
+   centreButton=KeyButton(row,"map-centre","Centre on me","C",CentreOnPlayer);
+   wholeButton=KeyButton(row,"map-whole","Whole sheet","F",ShowAll);
+   AnchorAppKit.Head(side,"TRACKED","objective").AddToClassList("map-heading");
+   trackedRow=new VisualElement{pickingMode=PickingMode.Ignore};trackedRow.AddToClassList("map-tracked-row");side.Add(trackedRow);
+   trackedIcon=AnchorAppKit.Icon(trackedRow,"waypoint","amber");
+   trackedTitle=Text(trackedRow,"map-tracked-title","map-tracked-title");trackedTitle.AddToClassList("af-label");trackedTitle.AddToClassList("af-wrap");
+   trackedText=Text(side,"map-tracked","map-copy");trackedText.AddToClassList("af-body");trackedText.AddToClassList("af-wrap");
+   trackedButton=KeyButton(side,"map-centre-tracked","Show on the sheet","T",CentreOnTracked);trackedButton.AddToClassList("map-button-wide");
+   AnchorAppKit.Head(side,"IF YOU GO DOWN","warning").AddToClassList("map-heading");
+   respawnText=Text(side,"map-respawn","map-copy");respawnText.AddToClassList("af-body");respawnText.AddToClassList("af-wrap");respawnText.AddToClassList("af-tone-white-dim");
+   AnchorAppKit.Head(side,"PLACES","map").AddToClassList("map-heading");
+   placesList=new VisualElement{name="map-places-scroll"};placesList.AddToClassList("map-places-scroll");side.Add(placesList);
    if(map)map.Panel=this;
   }
   VisualElement Layer(string name){var v=new VisualElement{name=name,pickingMode=PickingMode.Ignore};v.AddToClassList("map-layer");viewport.Add(v);return v;}
-  Label RegionLabel(string text){var l=new Label(text){pickingMode=PickingMode.Ignore};l.AddToClassList("map-label");l.AddToClassList("region");labels.Add(l);return l;}
+  Label RegionLabel(string text){var l=new Label(text){pickingMode=PickingMode.Ignore};l.AddToClassList("map-label");l.AddToClassList("region");l.AddToClassList("af-heading");l.AddToClassList("af-tone-cyan");labels.Add(l);return l;}
   static Label Text(VisualElement parent,string name,string cls){var l=new Label{name=name};l.AddToClassList(cls);parent.Add(l);return l;}
-  static void Heading(VisualElement parent,string text){var l=new Label(text);l.AddToClassList("map-heading");parent.Add(l);}
+  /// A fixed plate on the sheet: a cut frame on the panel's deepest backing with a cyan-faint line (SPEC 1.4).
+  VisualElement Plate(string name,string cuts,string cls)
+  {
+   var p=new VisualElement{pickingMode=PickingMode.Ignore};if(name!=null)p.name=name;p.AddToClassList(cls);p.AddToClassList("map-plate");
+   var f=new CutFrame{Cuts=cuts,Tone="cyan-faint",Fill="bg-panel-deep",LineWeight=1,pickingMode=PickingMode.Ignore};f.AddToClassList("anchor-fill");p.Add(f);
+   viewport.Add(p);return p;
+  }
+  /// One hint on the sheet's plate (RULES 1.1): the mouse icon, "/", the pair of key caps, the word.
+  static void SheetHint(VisualElement plate,string mouse,string[] keys,string word,bool first)
+  {
+   var h=new VisualElement{pickingMode=PickingMode.Ignore};h.AddToClassList("app-hint");if(first)h.AddToClassList("app-hint-first");plate.Add(h);
+   AnchorAppKit.Icon(h,mouse,"white-dim","app-icon-20");
+   AnchorAppKit.Text(h,"/","count",null,"app-hint-sep");
+   foreach(var k in keys)AnchorAppKit.Key(h,k).AddToClassList("app-key-pair");
+   AnchorAppKit.Text(h,word,"count",null,"app-hint-word");
+  }
+  /// A side-column button: the words and their key cap (the key moved out of the text into a KeyCap, SPEC 1.3).
+  Button KeyButton(VisualElement parent,string name,string words,string key,System.Action click)
+  {
+   var b=new Button(click){name=name,tooltip=words+" · "+key};b.AddToClassList("map-button");b.AddToClassList("app-key-button");parent.Add(b);
+   new AnchorAppFrame(b,"0 8 0 8","cyan-dim","bg-cell",1.5f);
+   AnchorAppKit.Text(b,words,"body","white","app-button-text");
+   AnchorAppKit.Key(b,key);
+   return b;
+  }
 
   // ------------------------------------------------------------------ window
   /// Called from CityHud.Refresh: the sheet takes the modal's place while the map is open.
@@ -108,7 +158,8 @@ namespace AthenHill
    SetText("modal-footer-right","Drag / arrows · Pan     Wheel / + − · Zoom     C · You     T · Tracked     M / Esc · Close");
    UpdateSide(true);
   }
-  void SetText(string name,string text){var l=root.Q<Label>(name);if(l!=null)l.text=text;}
+  // The modal's labels are searched in the modal too: it lives in the Anchor workspace panel while the map is open.
+  void SetText(string name,string text){var l=root.Q<Label>(name)??modal?.Q<Label>(name);if(l!=null)l.text=text;}
   /// The window opened (CityHud): focus the sheet and centre it on the player.
   public void Opened()
   {
@@ -116,6 +167,7 @@ namespace AthenHill
    sourceText.text=renderer.SurveyShown?$"SURVEY · {renderer.SurveyDate}":"SCHEMATIC";
    listSignature=null;
    viewSet=false;Resized();
+   side.scrollOffset=Vector2.zero;
    viewport.schedule.Execute(()=>viewport.Focus());
   }
   void Resized()
@@ -139,8 +191,10 @@ namespace AthenHill
   {
    view=view.Clamp(SheetBounds);
    if(view.scale<=0)return;
+   UpdateScale();
+   MeasurePlates();
    renderer.Apply(view,WorldMapRenderer.CameraHeading(session));
-   PlaceLabels();UpdateScale();
+   PlaceLabels();
   }
   Vector2 PlayerXZ()=>WorldMapRenderer.PlayerXZ(session);
   public void CentreOn(Vector2 world){view.centre=world;ApplyView();}
@@ -196,6 +250,7 @@ namespace AthenHill
    }
    renderer.RefreshMarks(WorldMapRenderer.CameraHeading(session));
    sideRefresh-=dt;if(sideRefresh<=0)UpdateSide(false);
+   if(replace){replace=false;PlaceLabels();}
   }
 
   public void AttachMinimap(HudWindowLayout layout)
@@ -207,54 +262,144 @@ namespace AthenHill
 
   Vector2 P(Vector2 world)=>view.WorldToPanel(world);
   bool Inside(Vector2 p,float margin)=>p.x>=-margin&&p.y>=-margin&&p.x<=view.size.x+margin&&p.y<=view.size.y+margin;
+  static bool Larger=>AshfallKit.LargerText;
 
-  // ------------------------------------------------------------------ labels and scale
+  // ------------------------------------------------------------------ plates, labels and scale
+  /// The four fixed plates in viewport units: measured once laid out, else the boards' sizes.
+  void MeasurePlates()
+  {
+   plates.Clear();
+   float w=view.size.x,h=view.size.y;bool lt=Larger;
+   Rect Of(VisualElement e,Rect fallback){var r=e.layout;return float.IsNaN(r.width)||r.width<=1||r.height<=1?fallback:r;}
+   float scaleH=lt?34:28,hintsH=lt?40:32;
+   plates.Add(Of(hintPlate,new Rect(w-8-(lt?372:300),h-(8+scaleH+6)-hintsH,lt?372:300,hintsH)));
+   plates.Add(Of(sourcePlate,new Rect(8,8,lt?200:170,lt?30:24)));
+   plates.Add(Of(scalePlate,new Rect(8,h-8-scaleH,140,scaleH)));
+   plates.Add(Of(north,new Rect(w-42,12,30,30)));
+  }
   void PlaceLabels()
   {
-   if(!map)return;
+   if(!map||view.scale<=0)return;
    bool city=view.scale>=WorldMapMath.CityLabelScale;
-   var seen=new HashSet<string>();
-   var boxes=new List<WorldMapMath.LabelBox>();
-   foreach(var p in map.Places)
+   float fs=Larger?AshfallTokens.Type.LargerSize("caption"):AshfallTokens.Type.CaptionSize;
+   labelItems.Clear();marks.Clear();lines.Clear();circles.Clear();
+   // every line on the sheet: the trails, the tracked ring or area, the respawn ring
+   foreach(var t in WorldMapSchematic.Trails)
+    for(int i=1;i<t.Length;i++){var a=P(t[i-1]);var b=P(t[i]);lines.Add(new Vector4(a.x,a.y,b.x,b.y));}
+   var marker=map.Tracked(out _);
+   Vector2? trackedAt=null;
+   if(marker.shown)
    {
-    bool cp=p.kind==MapPlaceKind.Shop||p.kind==MapPlaceKind.Service||p.kind==MapPlaceKind.Landmark||p.kind==MapPlaceKind.Home;
-    var a=P(p.Position);
-    if(!(map.Shown(p)&&(!cp||city||p.kind==MapPlaceKind.Home)&&Inside(a,-2)))continue;
-    var size=WorldMapMath.LabelSize(p.name,p.kind==MapPlaceKind.Shop||p.kind==MapPlaceKind.Service?13:15);
-    boxes.Add(new WorldMapMath.LabelBox{id=p.id,rect=new Rect(a.x+(p.kind==MapPlaceKind.Home?14:10),a.y-11,size.x,size.y),priority=WorldMapMath.LabelPriority(p.kind)});
+    var at=P(marker.position);
+    if(marker.area){float r=Mathf.Max(16,marker.radius*view.scale);circles.Add(new Vector3(at.x,at.y,r));marks.Add(Box(at,6));trackedAt=at;}
+    else if(Inside(at,-6)){circles.Add(new Vector3(at.x,at.y,13));marks.Add(Box(at,14));trackedAt=at;}
+    else marks.Add(Box(WorldMapMath.EdgePoint(at,view.size,plates),11));
    }
-   var crowded=WorldMapMath.Declutter(boxes,selectedPlace);
+   var respawn=map.RespawnStation;
+   Vector3? wake=respawn?(Vector3?)respawn.transform.position:map.GatePost;
+   Vector2? wakeAt=null;
+   if(wake.HasValue){var at=P(new Vector2(wake.Value.x,wake.Value.z));if(Inside(at,14)){circles.Add(new Vector3(at.x,at.y,14));marks.Add(Box(at,15));wakeAt=at;}}
+   if(map.LastDowned.HasValue){var at=P(map.LastDowned.Value);if(Inside(at,10))marks.Add(Box(at,7));}
+   var me=P(PlayerXZ());
+   marks.Add(Box(Inside(me,-6)?me:WorldMapMath.EdgePoint(me,view.size,plates),Inside(me,-6)?10:11));
    foreach(var p in map.Places)
    {
-    seen.Add(p.id);
-    if(!placeLabels.TryGetValue(p.id,out var l))
-    {
-     l=new Label(p.name){name="map-label-"+p.id,pickingMode=PickingMode.Ignore};l.AddToClassList("map-label");l.AddToClassList(p.kind.ToString().ToLowerInvariant());
-     labels.Add(l);placeLabels[p.id]=l;
-    }
-    l.text=p.name;
-    bool cityPlace=p.kind==MapPlaceKind.Shop||p.kind==MapPlaceKind.Service||p.kind==MapPlaceKind.Landmark||p.kind==MapPlaceKind.Home;
-    var at=P(p.Position);
-    bool show=map.Shown(p)&&(!cityPlace||city||p.kind==MapPlaceKind.Home)&&Inside(at,-2)&&!crowded.Contains(p.id);
+    bool cp=p.kind==MapPlaceKind.Shop||p.kind==MapPlaceKind.Service||p.kind==MapPlaceKind.Landmark;
+    var a=P(p.Position);
+    if(!(map.Shown(p)&&(!cp||city)&&Inside(a,-2)))continue;
+    bool home=p.kind==MapPlaceKind.Home;
+    marks.Add(Box(a,home?13:9));
+    float d=home?14:10;
+    bool onTracked=trackedAt.HasValue&&(trackedAt.Value-a).sqrMagnitude<4*view.scale*view.scale;
+    if(onTracked)d=marker.area?Mathf.Max(16,marker.radius*view.scale)+4:17;
+    else if(wakeAt.HasValue&&(wakeAt.Value-a).magnitude<6*view.scale)d=18;
+    int priority=p.id==selectedPlace?99:p.id==nearestPlace?98:onTracked?97:WorldMapMath.LabelPriority(p.kind);
+    if(p.id==selectedPlace)d=Mathf.Max(d,22);
+    var size=WorldMapMath.CaptionLabelSize(p.name,fs);
+    if(measured.TryGetValue(p.id,out var mw)&&mw>1)size.x=mw;
+    labelItems.Add(new WorldMapMath.MapLabel{id=p.id,mark=a,size=size,offset=d,priority=priority});
+   }
+   WorldMapMath.PlaceLabels(labelItems,view.size,plates,marks,lines,circles,spots);
+   var seen=new HashSet<string>();
+   var kept=new List<Rect>(plates);
+   foreach(var s in spots)
+   {
+    seen.Add(s.id);
+    var p=map.Places.First(x=>x.id==s.id);
+    var l=LabelFor(p);
+    bool show=s.position>=0;
     l.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
     if(!show)continue;
+    kept.Add(s.rect);
     l.EnableInClassList("cleared",map.Cleared(p));
-    l.style.left=at.x+(p.kind==MapPlaceKind.Home?14:10);l.style.top=at.y-11;
+    l.EnableInClassList("chosen",p.id==selectedPlace);
+    l.EnableInClassList("city-place",p.kind==MapPlaceKind.Shop||p.kind==MapPlaceKind.Service||p.kind==MapPlaceKind.Landmark);
+    l.EnableInClassList("knockout",s.knockout);
+    int anchor=WorldMapMath.LabelAnchor(s.position);
+    l.style.left=anchor==1?s.rect.xMax:anchor==2?s.rect.center.x:s.rect.xMin;
+    l.style.top=s.rect.yMin;
+    l.style.translate=new Translate(Length.Percent(anchor==1?-100:anchor==2?-50:0),0);
    }
    foreach(var pair in placeLabels)if(!seen.Contains(pair.Key))pair.Value.style.display=DisplayStyle.None;
-   Region(wardLabel,new Vector2(0,0),!city);
-   Region(bermsLabel,new Vector2(-330,10),view.scale<4);
+   // the chosen place's mark in brackets
+   var chosen=selectedPlace==null?null:map.Places.FirstOrDefault(x=>x.id==selectedPlace);
+   var chosenAt=chosen!=null?P(chosen.Position):Vector2.zero;
+   // only where its mark is drawn (a city place has none below the city's scale)
+   bool bracket=chosen!=null&&map.Shown(chosen)&&Inside(chosenAt,-2)
+    &&(city||!(chosen.kind==MapPlaceKind.Shop||chosen.kind==MapPlaceKind.Service||chosen.kind==MapPlaceKind.Landmark));
+   placeBracket.style.display=bracket?DisplayStyle.Flex:DisplayStyle.None;
+   if(bracket){placeBracket.style.left=chosenAt.x-18;placeBracket.style.top=chosenAt.y-18;}
+   // region labels come last and give way to everything
+   float rfs=Larger?AshfallTokens.Type.LargerSize("heading"):AshfallTokens.Type.HeadingSize;
+   Region(wardLabel,new Vector2(0,0),!city,rfs,kept);
+   Region(bermsLabel,new Vector2(-330,10),view.scale<4,rfs,kept);
   }
-  void Region(Label l,Vector2 world,bool show)
+  static Rect Box(Vector2 c,float r)=>new Rect(c.x-r,c.y-r,r*2,r*2);
+  Label LabelFor(MapPlace p)
+  {
+   if(placeLabels.TryGetValue(p.id,out var l)){l.text=p.name.ToUpperInvariant();return l;}
+   l=new Label(p.name.ToUpperInvariant()){name="map-label-"+p.id,pickingMode=PickingMode.Ignore};
+   l.AddToClassList("map-label");l.AddToClassList(p.kind.ToString().ToLowerInvariant());l.AddToClassList("af-caption");
+   string id=p.id;
+   l.RegisterCallback<GeometryChangedEvent>(e=>
+   {
+    float w=e.newRect.width-(l.ClassListContains("knockout")?6:0);
+    if(w<=1)return;
+    if(!measured.TryGetValue(id,out var old)||Mathf.Abs(old-w)>1.5f){measured[id]=w;replace=true;}
+   });
+   labels.Add(l);placeLabels[p.id]=l;
+   return l;
+  }
+  void Region(Label l,Vector2 world,bool show,float fs,List<Rect> kept)
   {
    var at=P(world);show&=Inside(at,-20);
+   if(show)
+   {
+    float w=l.text.Length*fs*.62f+8;
+    var r=new Rect(at.x-w*.5f,at.y-fs*.6f,w,fs*1.2f);
+    foreach(var k in kept)if(k.Overlaps(r)){show=false;break;}
+    if(show)foreach(var m in marks)if(m.Overlaps(r)){show=false;break;}
+    if(show&&WorldMapMath.Crossed(r,lines,circles))show=false;
+   }
    l.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
    if(show){l.style.left=at.x;l.style.top=at.y;l.style.translate=new Translate(Length.Percent(-50),Length.Percent(-50));}
   }
   void UpdateScale()
   {
    float m=WorldMapMath.ScaleBarMetres(view.scale);
-   scaleBar.style.width=m*view.scale;scaleText.text=WorldMapMath.MetresText(m);
+   scaleBar.style.width=m*view.scale+4;scaleText.text=WorldMapMath.MetresText(m);
+   scaleBar.MarkDirtyRepaint();
+  }
+  /// The scale bar: a bracket 1.5 white over a 3.5 dark under-stroke, as the sheet's other lines.
+  void DrawScaleBar(MeshGenerationContext ctx)
+  {
+   var r=scaleBar.contentRect;if(r.width<6||r.height<4)return;
+   var g=ctx.painter2D;float y0=r.height*.5f-3,y1=r.height*.5f+3,x0=2,x1=r.width-2;
+   foreach(var (c,w) in new[]{(new Color(.008f,.031f,.035f,.6f),3.5f),(AshfallTokens.Palette.White,1.5f)})
+   {
+    g.strokeColor=c;g.lineWidth=w;g.lineJoin=LineJoin.Miter;g.lineCap=LineCap.Butt;
+    g.BeginPath();g.MoveTo(new Vector2(x0,y0));g.LineTo(new Vector2(x0,y1));g.LineTo(new Vector2(x1,y1));g.LineTo(new Vector2(x1,y0));g.Stroke();
+   }
   }
 
   // ------------------------------------------------------------------ column
@@ -265,9 +410,13 @@ namespace AthenHill
    var p=session.player?session.player.transform.position:Vector3.zero;
    var nearest=map.Places.Where(x=>map.Shown(x)).OrderBy(x=>(x.Position-new Vector2(p.x,p.z)).sqrMagnitude).FirstOrDefault();
    string region=map.InBerms?"Outer Berms":"Ward";
+   if(nearestPlace!=nearest?.id){nearestPlace=nearest?.id;replace=true;}
    whereText.text=nearest!=null?$"{region} · {Mathf.RoundToInt((nearest.Position-new Vector2(p.x,p.z)).magnitude)} m from {nearest.name}":region;
    var marker=map.Tracked(out var mission);
    trackedTitle.text=mission!=null?(mission.title??"").ToUpperInvariant():"NO MISSION TRACKED";
+   trackedTitle.EnableInClassList("none",mission==null);trackedRow.EnableInClassList("none",mission==null);
+   trackedIcon.Tone=mission==null?"grey":"amber";
+   trackedText.EnableInClassList("none",mission==null);
    if(mission==null)trackedText.text="Pick one in your journal (J).";
    else if(!marker.shown)trackedText.text=string.IsNullOrEmpty(mission.objective)?"No marker for this step.":mission.objective;
    else
@@ -286,25 +435,39 @@ namespace AthenHill
    {
     listSignature=sig;
     var focused=viewport.panel?.focusController?.focusedElement as VisualElement;bool inList=focused!=null&&placesList.Contains(focused);
-    placesList.Clear();
+    placesList.Clear();placeFrames.Clear();
     void Group(string heading,IEnumerable<MapPlace> items)
     {
      var list=items.ToList();if(list.Count==0)return;
-     var h=new Label(heading);h.AddToClassList("map-heading");h.AddToClassList("map-group");placesList.Add(h);
+     var h=AnchorAppKit.Text(placesList,heading,"caption","grey","map-heading","map-group");h.pickingMode=PickingMode.Ignore;
      foreach(var x in list)
      {
       var place=x;
-      var b=new Button(()=>{if(view.scale<WorldMapMath.CityLabelScale&&place.kind!=MapPlaceKind.Site&&place.kind!=MapPlaceKind.Waystation&&!place.id.StartsWith("berms:"))view.scale=WorldMapMath.CityLabelScale+1;selectedPlace=place.id;CentreOn(place.Position);}){name="map-place-"+place.id,text=place.name};
+      var b=new Button(()=>ChoosePlace(place)){name="map-place-"+place.id,tooltip=place.name};
       b.AddToClassList("map-place");b.AddToClassList(place.kind.ToString().ToLowerInvariant());
+      var frame=new AnchorAppFrame(b,"0 6 0 6","#00000000","#00000000",1);frame.Selected=place.id==selectedPlace;
+      placeFrames[b.name]=frame;
+      AnchorAppKit.Icon(b,PlaceIcon(place.kind),PlaceIconTone(place.kind));
+      AnchorAppKit.Text(b,place.name,"body",null,"map-place-text");
       if(place.kind==MapPlaceKind.Home)b.tooltip="Your bunk in the container home. Once you have rested there, Continue wakes you here.";
       placesList.Add(b);
      }
     }
-    var shown=map.Places.Where(map.Shown).ToList();
-    Group("WARD",shown.Where(x=>x.id.StartsWith("city:")));
-    Group("OUTER BERMS",shown.Where(x=>!x.id.StartsWith("city:")).OrderBy(x=>x.kind==MapPlaceKind.Site?1:0));
+    var shownPlaces=map.Places.Where(map.Shown).ToList();
+    Group("WARD",shownPlaces.Where(x=>x.id.StartsWith("city:")));
+    Group("OUTER BERMS",shownPlaces.Where(x=>!x.id.StartsWith("city:")).OrderBy(x=>x.kind==MapPlaceKind.Site?1:0));
     if(inList)placesList.schedule.Execute(()=>placesList.Q<Button>()?.Focus());
    }
   }
+  void ChoosePlace(MapPlace place)
+  {
+   if(view.scale<WorldMapMath.CityLabelScale&&place.kind!=MapPlaceKind.Site&&place.kind!=MapPlaceKind.Waystation&&!place.id.StartsWith("berms:"))view.scale=WorldMapMath.CityLabelScale+1;
+   selectedPlace=place.id;
+   foreach(var pair in placeFrames)pair.Value.Selected=pair.Key=="map-place-"+place.id;
+   foreach(var b in placesList.Query<Button>(className:"map-place").ToList())b.EnableInClassList("selected",b.name=="map-place-"+place.id);
+   CentreOn(place.Position);
+  }
+  static string PlaceIcon(MapPlaceKind k)=>k switch{MapPlaceKind.Site=>"objective",MapPlaceKind.Waystation=>"link",MapPlaceKind.Gate=>"waypoint",MapPlaceKind.Home=>"bed",MapPlaceKind.BermsPlace=>"waypoint",MapPlaceKind.Landmark=>"pin",MapPlaceKind.Shop=>"trade",_=>"module"};
+  static string PlaceIconTone(MapPlaceKind k)=>k switch{MapPlaceKind.Waystation=>"mint",MapPlaceKind.Gate=>"white",MapPlaceKind.Home=>"white",_=>"cyan"};
  }
 }

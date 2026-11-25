@@ -128,8 +128,14 @@ async def main():
    # Ctrl-drag from a live action must move the bar without opening its menu.
    await drag('quickbar',(-70,-120),handle='slot5',ctrl=True);assert snap()['session']['state']=='Play';await reset()
    await drag('nametag-npc_vex',(80,80),local=(60,12));await reset()
+   # Since 24 Nov 2026 personal applications (Inventory, Journal, Map, Slate, Lattice) show the modal on the Anchor's
+   # projected workspace, where it is held in place and cannot be dragged; the modal drag is checked on a screen state.
+   # The keys still open their states (review-2 code review O2: only the drag became impossible, not the shortcut).
    for shortcut,state in [('Tab','Inventory'),('j','Journal'),('Escape','Paused')]:
-    await tap(shortcut);assert snap()['session']['state']==state
+    await tap(shortcut);assert snap()['session']['state']==state,(shortcut,snap()['session']['state'])
+    if state in ('Inventory','Journal'):
+     await asyncio.sleep(.5);assert snap().get('anchor',{}).get('modalHosted') is True,(state,'modal not hosted on the Anchor')
+     await capture('opened-'+state.lower());await tap('Escape');await reset();continue
     await drag('modal',(-210,-60),local=(160,38));await capture('dragged-'+state.lower());await tap('Escape');await reset()
    # Restoring defaults is reversible, and dropped windows stay fully on screen.
    await tap('5');await drag('modal',(-1300,-800),local=(160,38));els=await layout();b=els['modal']['bounds'];assert b[0]>=7 and b[1]>=7,b

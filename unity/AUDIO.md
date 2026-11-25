@@ -1,12 +1,13 @@
 # Athen Hill audio
 
-The native Unity scene uses two user-supplied music tracks and twelve original
+The native Unity scene plays six music tracks (three supplied by the user, three generated on 24 November 2026; see
+**Music mix, 24 November 2026** below) and twelve original
 ElevenLabs effects generated on 8 September 2026. All playback is local and offline. The API key stays in the ignored project
 `.env`; it is never needed by Unity or included in a player build.
 
 | Audio | Playback |
 | --- | --- |
-| Dust of the Giants / Dust of Alshain | Supplied MP3s; alternate with three-second crossfades in the Music group |
+| City soundtrack (six tracks) | Shuffled playlist with three-second crossfades in the Music group |
 | Desert wind | Stereo continuous ambience |
 | Market murmur | Positional ambience beside Basic General |
 | Lattice hum / Ring hum | Separate positional loops at the travel devices |
@@ -44,7 +45,7 @@ was inferred. SHA-256 hashes match the supplied files:
 - Dust of Alshain: `ca594636d1379d54033cef9d278eb68d990e36ad43357c31d763f45bc2eca043`
 
 Use **Athen Hill → Audio → Apply supplied city music** to restore scene playlist
-references. `SettingsAudioPass.ApplyAndBuild` imports the tracks and builds both
+references (since 24 Nov 2026 it keeps the existing playlist and only adds a missing Dust track). `SettingsAudioPass.ApplyAndBuild` imports the tracks and builds both
 Linux players. The former Hill at Dusk source remains as an unused historical
 production asset. The old ElevenLabs pass can intentionally restore that soundscape.
 
@@ -55,7 +56,8 @@ production asset. The old ElevenLabs pass can intentionally restore that soundsc
   `4be69277940897315696d22d6fff6c3467ac39879972c5d2ae6bd08b83385dfc`, same streaming Vorbis import as the 8 Sep tracks)
   is the **first** entry of `CityAudio.musicPlaylist`, followed by Dust of the Giants and Dust of Alshain. `CityAudio`
   starts `musicPlaylist[0]` on every scene load (new game and Continue alike; the track index is not saved) and
-  advances in playlist order with the three-second crossfade, so the new track always plays first.
+  advanced in playlist order with the three-second crossfade, so the new track always played first. **Superseded on
+  24 Nov 2026** (next section): the order is now shuffled.
 - **Trade click**: `CityAudio.tradeConfirm` now plays `Assets/AthenHill/Audio/UI/trade-click.wav` on
   `CitySoundCue.Trade` (buy and sell). Carl found the ElevenLabs confirmation "like a bell or hitting an empty can";
   the replacement is a 34 ms synthesized digital click (`art/next_level_20261002/combat/make_trade_click.py`, numpy,
@@ -63,6 +65,15 @@ production asset. The old ElevenLabs pass can intentionally restore that soundsc
   imported without normalization so it stays quiet. The old `ElevenLabs/trade-confirm.wav` stays in the project for
   rollback (`CombatNextLevelPass.Trade()` re-points the scene field; the Unavailable, Lattice and confirmation cues are
   unchanged).
+
+## Music mix, 24 November 2026
+
+Carl had heard Oasis of Ruins open every session too often. Three instrumental tracks generated with ElevenLabs Music
+(`music_v2_5`, `force_instrumental`) and mastered to Oasis' loudness were appended to `CityAudio.musicPlaylist` by
+`MusicMixPass20261124`: **Lamps of the Water Court**, **Cairns of the Outer Berms** and **Quiet of the Old Machines**.
+`CityAudio` now plays a shuffle bag: each session opens on a different track from the last session's opener
+(PlayerPrefs `AthenHill.Music.v1.LastStart`), no track plays twice in a row, and every track plays before any repeats.
+Briefs, prompts, credit ledger, measurements, mastering and rollback: `art/music_mix_20261124/README.md`.
 
 ## Historical generation and effect provenance
 

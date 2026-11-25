@@ -8,6 +8,7 @@ from settings_test_input import focus, key, click, window
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 QA=ROOT/'evidence/settings/20260908/native'
 QA.mkdir(parents=True,exist_ok=True)
+PLAYLIST={'Oasis of Ruins','Dust of the Giants','Dust of Alshain','Lamps of the Water Court','Cairns of the Outer Berms','Quiet of the Old Machines'}
 
 async def main():
  p=None
@@ -80,8 +81,12 @@ async def main():
    assert abs((await state())['sound']['music']-.99)<.001
    await activate('mute-all');assert snap()['audio']['volume']==0
    await activate('mute-all')
+   # Since 24 Nov 2026 the playlist is shuffled (art/music_mix_20261124/README.md): Next track must change the track
+   # to another playlist track, not to a fixed name.
+   before_track=(await state())['track']
    await activate('test-effect');await activate('next-track');await asyncio.sleep(3.4)
-   assert (await state())['track']=='Dust of Alshain',await state()
+   st=await state()
+   assert st['track']!=before_track and st['track'] in PLAYLIST,(before_track,st)
    assert snap()['player']['position']==before
    assert (await state())['timeScale']==0
    await capture('sound')

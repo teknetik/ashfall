@@ -1,0 +1,102 @@
+{
+  "task_cap": 4500,
+  "account_floor": 1500,
+  "entries": [
+    {
+      "take": "a1",
+      "utc": "2026-11-24T18:10:37+00:00",
+      "length_s": 95.0,
+      "estimate": 1710,
+      "before": 8032,
+      "response_headers": {
+        "song-id": "KrYAXsLo61sR3l0Ffj4A",
+        "content-type": "audio/mpeg"
+      },
+      "after": 8032,
+      "cost": 652,
+      "cost_note": "The subscription counter had not moved a minute after the take (8,032 before and after). The true cost is the account usage stats' Music product total for the 18:00 UTC hour bucket, 652 credits, read at about 18:12 with no other music call on the account; booked by hand. Later entries read the usage stats automatically.",
+      "task_spent_after": 652
+    },
+    {
+      "take": "b1",
+      "utc": "2026-11-24T18:12:24+00:00",
+      "length_s": 180.0,
+      "estimate": 1297,
+      "before": 7380,
+      "response_headers": {
+        "song-id": "XT94nbAa4c1PNJNAgRNe",
+        "content-type": "audio/mpeg"
+      },
+      "subscription_remaining_after": 7380,
+      "music_usage_before": 652.0,
+      "music_usage_after": 1888.0,
+      "cost": 1236,
+      "account_remaining_conservative_after": 5492,
+      "task_spent_after": 1888
+    },
+    {
+      "take": "c1",
+      "utc": "2026-11-24T18:12:56+00:00",
+      "length_s": 180.0,
+      "estimate": 1298,
+      "before": 6144,
+      "response_headers": {
+        "song-id": "2ryYCRUcUtip3i2adZQm",
+        "content-type": "audio/mpeg"
+      },
+      "subscription_remaining_after": 6144,
+      "music_usage_before": 1888.0,
+      "music_usage_after": 3124.0,
+      "cost": 1236,
+      "account_remaining_conservative_after": 3020,
+      "task_spent_after": 3124
+    },
+    {
+      "take": "a2",
+      "utc": "2026-11-24T18:13:32+00:00",
+      "length_s": 185.0,
+      "estimate": 1334,
+      "before": 6144,
+      "response_headers": {
+        "song-id": "BCl1PYYtOfCH07yOiFht",
+        "content-type": "audio/mpeg"
+      },
+      "subscription_remaining_after": 4908,
+      "music_usage_before": 3124.0,
+      "music_usage_after": 4395.0,
+      "cost": 1271,
+      "account_remaining_conservative_after": 1749,
+      "task_spent_after": 4395
+    }
+  ],
+  "reads": [
+    {
+      "utc": "2026-11-24T18:09:37+00:00",
+      "tier": "payg",
+      "character_count": 1968,
+      "character_limit": 10000,
+      "remaining": 8032,
+      "next_reset_unix": 1798127672,
+      "status": "active"
+    },
+    {
+      "utc": "2026-11-24T18:10:50+00:00",
+      "tier": "payg",
+      "character_count": 1968,
+      "character_limit": 10000,
+      "remaining": 8032,
+      "next_reset_unix": 1798127672,
+      "status": "active"
+    },
+    {
+      "utc": "2026-11-24T18:23:33+00:00",
+      "tier": "payg",
+      "character_count": 6363,
+      "character_limit": 10000,
+      "remaining": 3637,
+      "next_reset_unix": 1798127672,
+      "status": "active"
+    }
+  ],
+  "rate_credits_per_s_measured": 6.870270270270271
+}

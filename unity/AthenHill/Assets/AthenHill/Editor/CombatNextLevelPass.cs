@@ -213,7 +213,10 @@ namespace AthenHill.Editor
             }
             var audio=Audio();
             Check(audio.tradeConfirm&&AssetDatabase.GetAssetPath(audio.tradeConfirm)==TradeClick,"tradeConfirm = "+(audio.tradeConfirm?AssetDatabase.GetAssetPath(audio.tradeConfirm):"null"));
-            Check(audio.musicPlaylist!=null&&audio.musicPlaylist.Length==3&&audio.musicPlaylist[0]&&audio.musicPlaylist[0].name=="Oasis of Ruins","playlist: "+string.Join(" > ",(audio.musicPlaylist??new AudioClip[0]).Select(c=>c?c.name:"null")));
+            // At least the original three with Oasis first; later passes append tracks (MusicMixPass20261124 added three).
+            var listed=(audio.musicPlaylist??new AudioClip[0]).Where(c=>c).Select(c=>c.name).ToList();
+            Check(audio.musicPlaylist!=null&&audio.musicPlaylist.Length>=3&&audio.musicPlaylist[0]&&audio.musicPlaylist[0].name=="Oasis of Ruins"
+                &&listed.Contains("Dust of the Giants")&&listed.Contains("Dust of Alshain"),"playlist: "+string.Join(" > ",(audio.musicPlaylist??new AudioClip[0]).Select(c=>c?c.name:"null")));
             var catalog=AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
             var pistol=catalog.weapons.First(w=>w.id=="weapon_scrap_pistol");var rifleDef=catalog.weapons.First(w=>w.id=="weapon_field_rifle");
             Check(pistol.stats.range==30&&pistol.stats.spread==4,$"pistol range {pistol.stats.range} spread {pistol.stats.spread}");

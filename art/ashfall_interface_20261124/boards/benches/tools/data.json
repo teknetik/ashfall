@@ -1,0 +1,8331 @@
+{
+ "recipes": [
+  {
+   "id": "recipe_field_rifle",
+   "name": "Field Rifle",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "field_rifle",
+   "outputWeaponId": "weapon_field_rifle",
+   "outputSlots": [
+    "barrel",
+    "cell"
+   ],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "rifle_receiver",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "scrap_alloy",
+     "quantity": "6"
+    },
+    {
+     "kind": "item",
+     "id": "copper_filament",
+     "quantity": "3"
+    },
+    {
+     "kind": "tag",
+     "id": "nanite:tier1",
+     "quantity": "4"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "1",
+   "unlocks": [],
+   "requirements": [
+    {
+     "stat": "engineering",
+     "minimum": "20"
+    }
+   ],
+   "requiredTools": [
+    "field_toolkit"
+   ],
+   "requiredSchematics": [],
+   "group": "3",
+   "lockedHint": "Ossa's Long Arm order. A Warden rifle receiver from the relay-knoll gunners, then Brann's bench.",
+   "craftSeconds": "20",
+   "skill": "engineering",
+   "craftXp": "25",
+   "skillUse": "1.5",
+   "_line": 344,
+   "_lines": {
+    "id": 344,
+    "name": 345,
+    "stationId": 346,
+    "requiresWeaponId": 347,
+    "outputItemId": 348,
+    "outputWeaponId": 349,
+    "outputSlots": 351,
+    "inputs": 354,
+    "outputQuantity": 366,
+    "knownByDefault": 367,
+    "unlocks": 368,
+    "requirements": 370,
+    "requiredTools": 373,
+    "requiredSchematics": 374,
+    "group": 375,
+    "lockedHint": 376,
+    "craftSeconds": 377,
+    "skill": 378,
+    "craftXp": 379,
+    "skillUse": 380
+   },
+   "_input_lines": [
+    354,
+    357,
+    360,
+    363
+   ]
+  },
+  {
+   "id": "recipe_rifle_precision_barrel",
+   "name": "Precision Rifle Barrel",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "weapon_field_rifle",
+   "outputItemId": "rifle_precision_barrel",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "scrap_alloy",
+     "quantity": "3"
+    },
+    {
+     "kind": "item",
+     "id": "copper_filament",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "1",
+   "unlocks": [],
+   "requirements": [
+    {
+     "stat": "engineering",
+     "minimum": "35"
+    }
+   ],
+   "requiredTools": [
+    "field_toolkit"
+   ],
+   "requiredSchematics": [
+    "recipe_field_rifle"
+   ],
+   "group": "4",
+   "lockedHint": "",
+   "craftSeconds": "12",
+   "skill": "engineering",
+   "craftXp": "15",
+   "skillUse": "1",
+   "_line": 381,
+   "_lines": {
+    "id": 381,
+    "name": 382,
+    "stationId": 383,
+    "requiresWeaponId": 384,
+    "outputItemId": 385,
+    "outputWeaponId": 386,
+    "outputSlots": 387,
+    "inputs": 389,
+    "outputQuantity": 395,
+    "knownByDefault": 396,
+    "unlocks": 397,
+    "requirements": 399,
+    "requiredTools": 402,
+    "requiredSchematics": 404,
+    "group": 405,
+    "lockedHint": 406,
+    "craftSeconds": 407,
+    "skill": 408,
+    "craftXp": 409,
+    "skillUse": 410
+   },
+   "_input_lines": [
+    389,
+    392
+   ]
+  },
+  {
+   "id": "recipe_wound_coil",
+   "name": "Wound Copper Coil",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "wound_coil",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "copper_filament",
+     "quantity": "2"
+    },
+    {
+     "kind": "tag",
+     "id": "material:conductive",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_keep_charge"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Ossa issues this schematic with her Keep the Charge order.",
+   "craftSeconds": "4",
+   "skill": "electronics",
+   "craftXp": "3",
+   "skillUse": "0.5",
+   "assembly": "assembly_wound_coil",
+   "_line": 411,
+   "_lines": {
+    "id": 411,
+    "name": 412,
+    "stationId": 413,
+    "requiresWeaponId": 414,
+    "outputItemId": 415,
+    "outputWeaponId": 416,
+    "outputSlots": 417,
+    "inputs": 419,
+    "outputQuantity": 425,
+    "knownByDefault": 426,
+    "unlocks": 428,
+    "requirements": 430,
+    "requiredTools": 431,
+    "requiredSchematics": 432,
+    "group": 433,
+    "lockedHint": 434,
+    "craftSeconds": 435,
+    "skill": 436,
+    "craftXp": 437,
+    "skillUse": 438,
+    "assembly": 439
+   },
+   "_input_lines": [
+    419,
+    422
+   ]
+  },
+  {
+   "id": "recipe_charge_cell_core",
+   "name": "Charge Cell Core",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "charge_cell_core",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "tag",
+     "id": "component:capacitor",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "wound_coil",
+     "quantity": "1"
+    },
+    {
+     "kind": "tag",
+     "id": "nanite:tier1",
+     "quantity": "3"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_keep_charge"
+    },
+    {
+     "type": "acquireItem",
+     "id": "micro_capacitor"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Recover a micro capacitor from a scrap drone to learn this.",
+   "craftSeconds": "5",
+   "skill": "electronics",
+   "craftXp": "4",
+   "skillUse": "0.5",
+   "assembly": "assembly_charge_cell_core",
+   "_line": 440,
+   "_lines": {
+    "id": 440,
+    "name": 441,
+    "stationId": 442,
+    "requiresWeaponId": 443,
+    "outputItemId": 444,
+    "outputWeaponId": 445,
+    "outputSlots": 446,
+    "inputs": 448,
+    "outputQuantity": 457,
+    "knownByDefault": 458,
+    "unlocks": 460,
+    "requirements": 464,
+    "requiredTools": 465,
+    "requiredSchematics": 466,
+    "group": 467,
+    "lockedHint": 468,
+    "craftSeconds": 469,
+    "skill": 470,
+    "craftXp": 471,
+    "skillUse": 472,
+    "assembly": 473
+   },
+   "_input_lines": [
+    448,
+    451,
+    454
+   ]
+  },
+  {
+   "id": "recipe_alloy_plate",
+   "name": "Refined Alloy Plate",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "alloy_plate",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "scrap_alloy",
+     "quantity": "3"
+    },
+    {
+     "kind": "tag",
+     "id": "nanite:tier1",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_kit_helmet"
+    },
+    {
+     "type": "orderStart",
+     "id": "order_bore_true"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Ossa issues this schematic with her Warden Kit and Bore It True orders.",
+   "craftSeconds": "6",
+   "skill": "engineering",
+   "craftXp": "3",
+   "skillUse": "0.5",
+   "assembly": "assembly_alloy_plate",
+   "_line": 474,
+   "_lines": {
+    "id": 474,
+    "name": 475,
+    "stationId": 476,
+    "requiresWeaponId": 477,
+    "outputItemId": 478,
+    "outputWeaponId": 479,
+    "outputSlots": 480,
+    "inputs": 482,
+    "outputQuantity": 488,
+    "knownByDefault": 489,
+    "unlocks": 491,
+    "requirements": 495,
+    "requiredTools": 496,
+    "requiredSchematics": 497,
+    "group": 498,
+    "lockedHint": 499,
+    "craftSeconds": 500,
+    "skill": 501,
+    "craftXp": 502,
+    "skillUse": 503,
+    "assembly": 504
+   },
+   "_input_lines": [
+    482,
+    485
+   ]
+  },
+  {
+   "id": "recipe_grip_stabilised_pistol",
+   "name": "Stabilised Pistol Grip",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "weapon_scrap_pistol",
+   "outputItemId": "grip_stabilised_pistol",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "scavenger_pistol_broken",
+     "quantity": "1"
+    },
+    {
+     "kind": "tag",
+     "id": "component:servo",
+     "quantity": "1",
+     "stage": "s2"
+    },
+    {
+     "kind": "item",
+     "id": "scrap_alloy",
+     "quantity": "2",
+     "stage": "s2"
+    },
+    {
+     "kind": "tag",
+     "id": "nanite:tier1",
+     "quantity": "2",
+     "stage": "s2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_steady_hands"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [
+    "tool:screwdriver"
+   ],
+   "requiredSchematics": [],
+   "group": "1",
+   "lockedHint": "Brann works this out when you bring him the broken pistol.",
+   "craftSeconds": "8",
+   "skill": "engineering",
+   "craftXp": "12",
+   "skillUse": "1",
+   "assembly": "assembly_grip_stabilised_pistol",
+   "_line": 505,
+   "_lines": {
+    "id": 505,
+    "name": 506,
+    "stationId": 507,
+    "requiresWeaponId": 508,
+    "outputItemId": 509,
+    "outputWeaponId": 510,
+    "outputSlots": 511,
+    "inputs": 513,
+    "outputQuantity": 528,
+    "knownByDefault": 529,
+    "unlocks": 531,
+    "requirements": 533,
+    "requiredTools": 535,
+    "requiredSchematics": 536,
+    "group": 537,
+    "lockedHint": 538,
+    "craftSeconds": 539,
+    "skill": 540,
+    "craftXp": 541,
+    "skillUse": 542,
+    "assembly": 543
+   },
+   "_input_lines": [
+    513,
+    516,
+    520,
+    524
+   ]
+  },
+  {
+   "id": "recipe_cell_salvaged_capacitor",
+   "name": "Salvaged Capacitor Cell",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "weapon_scrap_pistol",
+   "outputItemId": "cell_salvaged_capacitor",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "tag",
+     "id": "component:capacitor",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "scrap_alloy",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_keep_charge"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "1",
+   "lockedHint": "Ossa issues this schematic with her Keep the Charge order.",
+   "craftSeconds": "9",
+   "skill": "electronics",
+   "craftXp": "10",
+   "skillUse": "1",
+   "assembly": "assembly_cell_salvaged_capacitor",
+   "_line": 544,
+   "_lines": {
+    "id": 544,
+    "name": 545,
+    "stationId": 546,
+    "requiresWeaponId": 547,
+    "outputItemId": 548,
+    "outputWeaponId": 549,
+    "outputSlots": 550,
+    "inputs": 552,
+    "outputQuantity": 558,
+    "knownByDefault": 559,
+    "unlocks": 561,
+    "requirements": 563,
+    "requiredTools": 564,
+    "requiredSchematics": 565,
+    "group": 566,
+    "lockedHint": 567,
+    "craftSeconds": 568,
+    "skill": 569,
+    "craftXp": 570,
+    "skillUse": 571,
+    "assembly": 572
+   },
+   "_input_lines": [
+    552,
+    555
+   ]
+  },
+  {
+   "id": "recipe_barrel_bored_alloy",
+   "name": "Bored Alloy Barrel",
+   "stationId": "station_fabrication_bench",
+   "requiresWeaponId": "weapon_scrap_pistol",
+   "outputItemId": "barrel_bored_alloy",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "scrap_alloy",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_bore_true"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "1",
+   "lockedHint": "Ossa issues this schematic with her Bore It True order.",
+   "craftSeconds": "10",
+   "skill": "engineering",
+   "craftXp": "10",
+   "skillUse": "1",
+   "assembly": "assembly_barrel_bored_alloy",
+   "_line": 573,
+   "_lines": {
+    "id": 573,
+    "name": 574,
+    "stationId": 575,
+    "requiresWeaponId": 576,
+    "outputItemId": 577,
+    "outputWeaponId": 578,
+    "outputSlots": 579,
+    "inputs": 581,
+    "outputQuantity": 587,
+    "knownByDefault": 588,
+    "unlocks": 590,
+    "requirements": 592,
+    "requiredTools": 593,
+    "requiredSchematics": 594,
+    "group": 595,
+    "lockedHint": 596,
+    "craftSeconds": 597,
+    "skill": 598,
+    "craftXp": 599,
+    "skillUse": 600,
+    "assembly": 601
+   },
+   "_input_lines": [
+    581,
+    584
+   ]
+  },
+  {
+   "id": "recipe_grip_gyro_braced",
+   "name": "Gyro-Braced Grip",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "weapon_scrap_pistol",
+   "outputItemId": "grip_gyro_braced",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "actuator_intact",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "foreman_control_core"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "2",
+   "lockedHint": "Ossa thinks the depot foreman's control core still holds Mark II schematics.",
+   "craftSeconds": "11",
+   "skill": "robotics",
+   "craftXp": "14",
+   "skillUse": "1",
+   "_line": 602,
+   "_lines": {
+    "id": 602,
+    "name": 603,
+    "stationId": 604,
+    "requiresWeaponId": 605,
+    "outputItemId": 606,
+    "outputWeaponId": 607,
+    "outputSlots": 608,
+    "inputs": 610,
+    "outputQuantity": 616,
+    "knownByDefault": 617,
+    "unlocks": 619,
+    "requirements": 621,
+    "requiredTools": 622,
+    "requiredSchematics": 623,
+    "group": 624,
+    "lockedHint": 625,
+    "craftSeconds": 626,
+    "skill": 627,
+    "craftXp": 628,
+    "skillUse": 629
+   },
+   "_input_lines": [
+    610,
+    613
+   ]
+  },
+  {
+   "id": "recipe_barrel_lattice_focused",
+   "name": "Lattice-Focused Barrel",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "weapon_scrap_pistol",
+   "outputItemId": "barrel_lattice_focused",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "lattice_shard",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "wound_coil",
+     "quantity": "2"
+    },
+    {
+     "kind": "tag",
+     "id": "component:optic",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "foreman_control_core"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "2",
+   "lockedHint": "Ossa thinks the depot foreman's control core still holds Mark II schematics.",
+   "craftSeconds": "12",
+   "skill": "nanotechnology",
+   "craftXp": "14",
+   "skillUse": "1",
+   "_line": 630,
+   "_lines": {
+    "id": 630,
+    "name": 631,
+    "stationId": 632,
+    "requiresWeaponId": 633,
+    "outputItemId": 634,
+    "outputWeaponId": 635,
+    "outputSlots": 636,
+    "inputs": 638,
+    "outputQuantity": 650,
+    "knownByDefault": 651,
+    "unlocks": 653,
+    "requirements": 655,
+    "requiredTools": 656,
+    "requiredSchematics": 657,
+    "group": 658,
+    "lockedHint": 659,
+    "craftSeconds": 660,
+    "skill": 661,
+    "craftXp": 662,
+    "skillUse": 663
+   },
+   "_input_lines": [
+    638,
+    641,
+    644,
+    647
+   ]
+  },
+  {
+   "id": "recipe_cell_overclocked",
+   "name": "Overclocked Charge Cell",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "weapon_scrap_pistol",
+   "outputItemId": "cell_overclocked",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "charge_cell_core",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "lattice_shard",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "foreman_control_core"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "2",
+   "lockedHint": "Ossa thinks the depot foreman's control core still holds Mark II schematics.",
+   "craftSeconds": "12",
+   "skill": "electronics",
+   "craftXp": "14",
+   "skillUse": "1",
+   "_line": 664,
+   "_lines": {
+    "id": 664,
+    "name": 665,
+    "stationId": 666,
+    "requiresWeaponId": 667,
+    "outputItemId": 668,
+    "outputWeaponId": 669,
+    "outputSlots": 670,
+    "inputs": 672,
+    "outputQuantity": 678,
+    "knownByDefault": 679,
+    "unlocks": 681,
+    "requirements": 683,
+    "requiredTools": 684,
+    "requiredSchematics": 685,
+    "group": 686,
+    "lockedHint": 687,
+    "craftSeconds": 688,
+    "skill": 689,
+    "craftXp": 690,
+    "skillUse": 691
+   },
+   "_input_lines": [
+    672,
+    675
+   ]
+  },
+  {
+   "id": "recipe_field_helmet",
+   "name": "Field Helmet",
+   "stationId": "station_armour_bench",
+   "requiresWeaponId": "",
+   "outputItemId": "field_helmet",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_kit_helmet"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "5",
+   "lockedHint": "Ossa's Warden Kit orders. Webbing from the Berms heaps, liner from the wrecks, rivets from the droids.",
+   "craftSeconds": "15",
+   "skill": "engineering",
+   "craftXp": "10",
+   "skillUse": "0.75",
+   "assembly": "assembly_field_helmet",
+   "_line": 692,
+   "_lines": {
+    "id": 692,
+    "name": 693,
+    "stationId": 694,
+    "requiresWeaponId": 695,
+    "outputItemId": 696,
+    "outputWeaponId": 697,
+    "outputSlots": 698,
+    "inputs": 700,
+    "outputQuantity": 712,
+    "knownByDefault": 713,
+    "unlocks": 715,
+    "requirements": 717,
+    "requiredTools": 718,
+    "requiredSchematics": 719,
+    "group": 720,
+    "lockedHint": 721,
+    "craftSeconds": 722,
+    "skill": 723,
+    "craftXp": 724,
+    "skillUse": 725,
+    "assembly": 726
+   },
+   "_input_lines": [
+    700,
+    703,
+    706,
+    709
+   ]
+  },
+  {
+   "id": "recipe_field_armguards",
+   "name": "Field Arm Guards",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "field_armguards",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_kit_arms"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "5",
+   "lockedHint": "Ossa's Warden Kit orders. Webbing from the Berms heaps, rivets from the droids.",
+   "craftSeconds": "20",
+   "skill": "engineering",
+   "craftXp": "12",
+   "skillUse": "0.75",
+   "_line": 727,
+   "_lines": {
+    "id": 727,
+    "name": 728,
+    "stationId": 729,
+    "requiresWeaponId": 730,
+    "outputItemId": 731,
+    "outputWeaponId": 732,
+    "outputSlots": 733,
+    "inputs": 735,
+    "outputQuantity": 744,
+    "knownByDefault": 745,
+    "unlocks": 747,
+    "requirements": 749,
+    "requiredTools": 750,
+    "requiredSchematics": 751,
+    "group": 752,
+    "lockedHint": 753,
+    "craftSeconds": 754,
+    "skill": 755,
+    "craftXp": 756,
+    "skillUse": 757
+   },
+   "_input_lines": [
+    735,
+    738,
+    741
+   ]
+  },
+  {
+   "id": "recipe_field_gloves",
+   "name": "Field Gloves",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "field_gloves",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "copper_filament",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_kit_hands"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "5",
+   "lockedHint": "Ossa's Warden Kit orders. Webbing from the Berms heaps, liner from the wrecks, rivets from the droids.",
+   "craftSeconds": "16",
+   "skill": "engineering",
+   "craftXp": "10",
+   "skillUse": "0.75",
+   "_line": 758,
+   "_lines": {
+    "id": 758,
+    "name": 759,
+    "stationId": 760,
+    "requiresWeaponId": 761,
+    "outputItemId": 762,
+    "outputWeaponId": 763,
+    "outputSlots": 764,
+    "inputs": 766,
+    "outputQuantity": 778,
+    "knownByDefault": 779,
+    "unlocks": 781,
+    "requirements": 783,
+    "requiredTools": 784,
+    "requiredSchematics": 785,
+    "group": 786,
+    "lockedHint": 787,
+    "craftSeconds": 788,
+    "skill": 789,
+    "craftXp": 790,
+    "skillUse": 791
+   },
+   "_input_lines": [
+    766,
+    769,
+    772,
+    775
+   ]
+  },
+  {
+   "id": "recipe_field_leggings",
+   "name": "Field Leg Armour",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "field_leggings",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "3"
+    },
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "3"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "3"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_kit_legs"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "5",
+   "lockedHint": "Ossa's Warden Kit orders. The far wrecks and outpost lockers still hold liner.",
+   "craftSeconds": "25",
+   "skill": "engineering",
+   "craftXp": "14",
+   "skillUse": "0.75",
+   "_line": 792,
+   "_lines": {
+    "id": 792,
+    "name": 793,
+    "stationId": 794,
+    "requiresWeaponId": 795,
+    "outputItemId": 796,
+    "outputWeaponId": 797,
+    "outputSlots": 798,
+    "inputs": 800,
+    "outputQuantity": 812,
+    "knownByDefault": 813,
+    "unlocks": 815,
+    "requirements": 817,
+    "requiredTools": 818,
+    "requiredSchematics": 819,
+    "group": 820,
+    "lockedHint": 821,
+    "craftSeconds": 822,
+    "skill": 823,
+    "craftXp": 824,
+    "skillUse": 825
+   },
+   "_input_lines": [
+    800,
+    803,
+    806,
+    809
+   ]
+  },
+  {
+   "id": "recipe_canvas_rucksack",
+   "name": "Stitched Canvas Rucksack",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "canvas_rucksack",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "4"
+    },
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_packcraft_12"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Field Supply's magazine shelf: Packcraft Quarterly \u00b7 Issue 12.",
+   "craftSeconds": "12",
+   "skill": "engineering",
+   "craftXp": "6",
+   "skillUse": "0.5",
+   "_line": 826,
+   "_lines": {
+    "id": 826,
+    "name": 827,
+    "stationId": 828,
+    "requiresWeaponId": 829,
+    "outputItemId": 830,
+    "outputWeaponId": 831,
+    "outputSlots": 832,
+    "inputs": 834,
+    "outputQuantity": 843,
+    "knownByDefault": 844,
+    "unlocks": 846,
+    "requirements": 848,
+    "requiredTools": 849,
+    "requiredSchematics": 850,
+    "group": 851,
+    "lockedHint": 852,
+    "craftSeconds": 853,
+    "skill": 854,
+    "craftXp": 855,
+    "skillUse": 856
+   },
+   "_input_lines": [
+    834,
+    837,
+    840
+   ]
+  },
+  {
+   "id": "recipe_pack_side_pouches",
+   "name": "Side Pouch Pair",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "pack_side_pouches",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_packcraft_12"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Field Supply's magazine shelf: Packcraft Quarterly \u00b7 Issue 12.",
+   "craftSeconds": "6",
+   "skill": "engineering",
+   "craftXp": "3",
+   "skillUse": "0.5",
+   "_line": 857,
+   "_lines": {
+    "id": 857,
+    "name": 858,
+    "stationId": 859,
+    "requiresWeaponId": 860,
+    "outputItemId": 861,
+    "outputWeaponId": 862,
+    "outputSlots": 863,
+    "inputs": 865,
+    "outputQuantity": 871,
+    "knownByDefault": 872,
+    "unlocks": 874,
+    "requirements": 876,
+    "requiredTools": 877,
+    "requiredSchematics": 878,
+    "group": 879,
+    "lockedHint": 880,
+    "craftSeconds": 881,
+    "skill": 882,
+    "craftXp": 883,
+    "skillUse": 884
+   },
+   "_input_lines": [
+    865,
+    868
+   ]
+  },
+  {
+   "id": "recipe_pack_hip_belt",
+   "name": "Padded Hip Belt",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "pack_hip_belt",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_packcraft_12"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Field Supply's magazine shelf: Packcraft Quarterly \u00b7 Issue 12.",
+   "craftSeconds": "6",
+   "skill": "engineering",
+   "craftXp": "3",
+   "skillUse": "0.5",
+   "_line": 885,
+   "_lines": {
+    "id": 885,
+    "name": 886,
+    "stationId": 887,
+    "requiresWeaponId": 888,
+    "outputItemId": 889,
+    "outputWeaponId": 890,
+    "outputSlots": 891,
+    "inputs": 893,
+    "outputQuantity": 902,
+    "knownByDefault": 903,
+    "unlocks": 905,
+    "requirements": 907,
+    "requiredTools": 908,
+    "requiredSchematics": 909,
+    "group": 910,
+    "lockedHint": 911,
+    "craftSeconds": 912,
+    "skill": 913,
+    "craftXp": 914,
+    "skillUse": 915
+   },
+   "_input_lines": [
+    893,
+    896,
+    899
+   ]
+  },
+  {
+   "id": "recipe_frame_pack",
+   "name": "Karaveen Frame Pack",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "frame_pack",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "4"
+    },
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "3"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_karaveen_freight_3"
+    }
+   ],
+   "requirements": [
+    {
+     "stat": "fabrication",
+     "minimum": "10"
+    }
+   ],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Field Supply's magazine shelf: Karaveen Freight Notes \u00b7 Vol. 3.",
+   "craftSeconds": "16",
+   "skill": "engineering",
+   "craftXp": "8",
+   "skillUse": "0.5",
+   "_line": 916,
+   "_lines": {
+    "id": 916,
+    "name": 917,
+    "stationId": 918,
+    "requiresWeaponId": 919,
+    "outputItemId": 920,
+    "outputWeaponId": 921,
+    "outputSlots": 922,
+    "inputs": 924,
+    "outputQuantity": 936,
+    "knownByDefault": 937,
+    "unlocks": 939,
+    "requirements": 942,
+    "requiredTools": 944,
+    "requiredSchematics": 945,
+    "group": 946,
+    "lockedHint": 947,
+    "craftSeconds": 948,
+    "skill": 949,
+    "craftXp": 950,
+    "skillUse": 951
+   },
+   "_input_lines": [
+    924,
+    927,
+    930,
+    933
+   ]
+  },
+  {
+   "id": "recipe_porter_carrier",
+   "name": "Warden Patrol Pack",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "warden_patrol_pack",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "3"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "5"
+    },
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "4"
+    },
+    {
+     "kind": "item",
+     "id": "droid_servo_damaged",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_karaveen_freight_3"
+    }
+   ],
+   "requirements": [
+    {
+     "stat": "fabrication",
+     "minimum": "15"
+    }
+   ],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Field Supply's magazine shelf: Karaveen Freight Notes \u00b7 Vol. 3.",
+   "craftSeconds": "20",
+   "skill": "engineering",
+   "craftXp": "10",
+   "skillUse": "0.5",
+   "_line": 952,
+   "_lines": {
+    "id": 952,
+    "name": 953,
+    "stationId": 954,
+    "requiresWeaponId": 955,
+    "outputItemId": 956,
+    "outputWeaponId": 957,
+    "outputSlots": 958,
+    "inputs": 960,
+    "outputQuantity": 975,
+    "knownByDefault": 976,
+    "unlocks": 978,
+    "requirements": 981,
+    "requiredTools": 983,
+    "requiredSchematics": 984,
+    "group": 985,
+    "lockedHint": 986,
+    "craftSeconds": 987,
+    "skill": 988,
+    "craftXp": 989,
+    "skillUse": 990
+   },
+   "_input_lines": [
+    960,
+    963,
+    966,
+    969,
+    972
+   ]
+  },
+  {
+   "id": "recipe_pack_nanoweave_pouch",
+   "name": "Nanoweave Expansion Pouch",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "pack_nanoweave_pouch",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "2"
+    },
+    {
+     "kind": "tag",
+     "id": "nanite:tier1",
+     "quantity": "6"
+    },
+    {
+     "kind": "item",
+     "id": "copper_filament",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_nanoweave_monthly"
+    }
+   ],
+   "requirements": [
+    {
+     "stat": "nanotechnology",
+     "minimum": "10"
+    }
+   ],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Field Supply's magazine shelf: Nanoweave Monthly \u00b7 Load Tech.",
+   "craftSeconds": "10",
+   "skill": "nanotechnology",
+   "craftXp": "7",
+   "skillUse": "0.5",
+   "_line": 991,
+   "_lines": {
+    "id": 991,
+    "name": 992,
+    "stationId": 993,
+    "requiresWeaponId": 994,
+    "outputItemId": 995,
+    "outputWeaponId": 996,
+    "outputSlots": 997,
+    "inputs": 999,
+    "outputQuantity": 1008,
+    "knownByDefault": 1009,
+    "unlocks": 1011,
+    "requirements": 1014,
+    "requiredTools": 1016,
+    "requiredSchematics": 1017,
+    "group": 1018,
+    "lockedHint": 1019,
+    "craftSeconds": 1020,
+    "skill": 1021,
+    "craftXp": 1022,
+    "skillUse": 1023
+   },
+   "_input_lines": [
+    999,
+    1002,
+    1005
+   ]
+  },
+  {
+   "id": "recipe_pack_servo_lifter",
+   "name": "Servo Load Lifter",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "pack_servo_lifter",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "droid_servo_damaged",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "wound_coil",
+     "quantity": "1"
+    },
+    {
+     "kind": "tag",
+     "id": "component:capacitor",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_nanoweave_monthly"
+    }
+   ],
+   "requirements": [
+    {
+     "stat": "engineering",
+     "minimum": "30"
+    }
+   ],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Field Supply's magazine shelf: Nanoweave Monthly \u00b7 Load Tech.",
+   "craftSeconds": "14",
+   "skill": "robotics",
+   "craftXp": "8",
+   "skillUse": "0.5",
+   "_line": 1024,
+   "_lines": {
+    "id": 1024,
+    "name": 1025,
+    "stationId": 1026,
+    "requiresWeaponId": 1027,
+    "outputItemId": 1028,
+    "outputWeaponId": 1029,
+    "outputSlots": 1030,
+    "inputs": 1032,
+    "outputQuantity": 1044,
+    "knownByDefault": 1045,
+    "unlocks": 1047,
+    "requirements": 1050,
+    "requiredTools": 1052,
+    "requiredSchematics": 1053,
+    "group": 1054,
+    "lockedHint": 1055,
+    "craftSeconds": 1056,
+    "skill": 1057,
+    "craftXp": 1058,
+    "skillUse": 1059
+   },
+   "_input_lines": [
+    1032,
+    1035,
+    1038,
+    1041
+   ]
+  },
+  {
+   "id": "recipe_courier_cargo_rig",
+   "name": "Warden Assault Ruck",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "warden_assault_ruck",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "3"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "4"
+    },
+    {
+     "kind": "tag",
+     "id": "nanite:tier1",
+     "quantity": "8"
+    },
+    {
+     "kind": "item",
+     "id": "wound_coil",
+     "quantity": "2"
+    },
+    {
+     "kind": "tag",
+     "id": "component:capacitor",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "droid_servo_damaged",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_nanoweave_monthly"
+    }
+   ],
+   "requirements": [
+    {
+     "stat": "fabrication",
+     "minimum": "20"
+    },
+    {
+     "stat": "nanotechnology",
+     "minimum": "10"
+    }
+   ],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Field Supply's magazine shelf: Nanoweave Monthly \u00b7 Load Tech.",
+   "craftSeconds": "25",
+   "skill": "nanotechnology",
+   "craftXp": "12",
+   "skillUse": "0.75",
+   "_line": 1060,
+   "_lines": {
+    "id": 1060,
+    "name": 1061,
+    "stationId": 1062,
+    "requiresWeaponId": 1063,
+    "outputItemId": 1064,
+    "outputWeaponId": 1065,
+    "outputSlots": 1066,
+    "inputs": 1068,
+    "outputQuantity": 1086,
+    "knownByDefault": 1087,
+    "unlocks": 1089,
+    "requirements": 1092,
+    "requiredTools": 1096,
+    "requiredSchematics": 1097,
+    "group": 1098,
+    "lockedHint": 1099,
+    "craftSeconds": 1100,
+    "skill": 1101,
+    "craftXp": 1102,
+    "skillUse": 1103
+   },
+   "_input_lines": [
+    1068,
+    1071,
+    1074,
+    1077,
+    1080,
+    1083
+   ]
+  },
+  {
+   "id": "recipe_armour_impact_liner",
+   "name": "Impact Liner",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "armour_impact_liner",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "1"
+    },
+    {
+     "kind": "tag",
+     "id": "nanite:tier1",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_ward_armourer"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "7",
+   "lockedHint": "Field Supply's magazine shelf: Ward Armourer's Digest \u00b7 Liners & Plates.",
+   "craftSeconds": "8",
+   "skill": "engineering",
+   "craftXp": "6",
+   "skillUse": "0.5",
+   "_line": 1104,
+   "_lines": {
+    "id": 1104,
+    "name": 1105,
+    "stationId": 1106,
+    "requiresWeaponId": 1107,
+    "outputItemId": 1108,
+    "outputWeaponId": 1109,
+    "outputSlots": 1110,
+    "inputs": 1112,
+    "outputQuantity": 1121,
+    "knownByDefault": 1122,
+    "unlocks": 1124,
+    "requirements": 1126,
+    "requiredTools": 1127,
+    "requiredSchematics": 1128,
+    "group": 1129,
+    "lockedHint": 1130,
+    "craftSeconds": 1131,
+    "skill": 1132,
+    "craftXp": 1133,
+    "skillUse": 1134
+   },
+   "_input_lines": [
+    1112,
+    1115,
+    1118
+   ]
+  },
+  {
+   "id": "recipe_armour_thermal_liner",
+   "name": "Thermal Liner",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "armour_thermal_liner",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "padded_liner",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "copper_filament",
+     "quantity": "2"
+    },
+    {
+     "kind": "tag",
+     "id": "nanite:tier1",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_ward_armourer"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "7",
+   "lockedHint": "Field Supply's magazine shelf: Ward Armourer's Digest \u00b7 Liners & Plates.",
+   "craftSeconds": "8",
+   "skill": "nanotechnology",
+   "craftXp": "6",
+   "skillUse": "0.5",
+   "_line": 1135,
+   "_lines": {
+    "id": 1135,
+    "name": 1136,
+    "stationId": 1137,
+    "requiresWeaponId": 1138,
+    "outputItemId": 1139,
+    "outputWeaponId": 1140,
+    "outputSlots": 1141,
+    "inputs": 1143,
+    "outputQuantity": 1152,
+    "knownByDefault": 1153,
+    "unlocks": 1155,
+    "requirements": 1157,
+    "requiredTools": 1158,
+    "requiredSchematics": 1159,
+    "group": 1160,
+    "lockedHint": 1161,
+    "craftSeconds": 1162,
+    "skill": 1163,
+    "craftXp": 1164,
+    "skillUse": 1165
+   },
+   "_input_lines": [
+    1143,
+    1146,
+    1149
+   ]
+  },
+  {
+   "id": "recipe_armour_extra_plate",
+   "name": "Ablative Chest Plate",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "armour_extra_plate",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "magazine",
+     "id": "mag_ward_armourer"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "7",
+   "lockedHint": "Field Supply's magazine shelf: Ward Armourer's Digest \u00b7 Liners & Plates.",
+   "craftSeconds": "10",
+   "skill": "engineering",
+   "craftXp": "8",
+   "skillUse": "0.5",
+   "_line": 1166,
+   "_lines": {
+    "id": 1166,
+    "name": 1167,
+    "stationId": 1168,
+    "requiresWeaponId": 1169,
+    "outputItemId": 1170,
+    "outputWeaponId": 1171,
+    "outputSlots": 1172,
+    "inputs": 1174,
+    "outputQuantity": 1180,
+    "knownByDefault": 1181,
+    "unlocks": 1183,
+    "requirements": 1185,
+    "requiredTools": 1186,
+    "requiredSchematics": 1187,
+    "group": 1188,
+    "lockedHint": 1189,
+    "craftSeconds": 1190,
+    "skill": 1191,
+    "craftXp": 1192,
+    "skillUse": 1193
+   },
+   "_input_lines": [
+    1174,
+    1177
+   ]
+  },
+  {
+   "id": "recipe_field_vest",
+   "name": "Field Vest",
+   "stationId": "station_armour_bench",
+   "requiresWeaponId": "",
+   "outputItemId": "field_vest",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "salvaged_chest_plate",
+     "quantity": "3"
+    },
+    {
+     "kind": "item",
+     "id": "chest_rig_harness",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "4"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "4"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_nothing_off_the_shelf"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "5",
+   "lockedHint": "Torr at Repairs shows you how a vest is made. Ossa sends you to him once your pistol grip is done.",
+   "craftSeconds": "16",
+   "skill": "engineering",
+   "craftXp": "12",
+   "skillUse": "0.75",
+   "assembly": "assembly_field_vest",
+   "_line": 1194,
+   "_lines": {
+    "id": 1194,
+    "name": 1195,
+    "stationId": 1196,
+    "requiresWeaponId": 1197,
+    "outputItemId": 1198,
+    "outputWeaponId": 1199,
+    "outputSlots": 1200,
+    "inputs": 1202,
+    "outputQuantity": 1217,
+    "knownByDefault": 1218,
+    "unlocks": 1220,
+    "requirements": 1222,
+    "requiredTools": 1223,
+    "requiredSchematics": 1224,
+    "group": 1225,
+    "lockedHint": 1226,
+    "craftSeconds": 1227,
+    "skill": 1228,
+    "craftXp": 1229,
+    "skillUse": 1230,
+    "assembly": 1231
+   },
+   "_input_lines": [
+    1202,
+    1205,
+    1208,
+    1211,
+    1214
+   ]
+  },
+  {
+   "id": "recipe_field_vest_service",
+   "name": "Field Vest plate repair",
+   "stationId": "station_armour_bench",
+   "requiresWeaponId": "",
+   "outputItemId": "scrap_alloy",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "rivet_stock",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "orderStart",
+     "id": "order_nothing_off_the_shelf"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "5",
+   "lockedHint": "Torr shows you how to replace a cracked plate when a vest fails its proof.",
+   "craftSeconds": "15",
+   "skill": "engineering",
+   "craftXp": "4",
+   "skillUse": "0.5",
+   "assembly": "assembly_field_vest_service",
+   "_line": 1232,
+   "_lines": {
+    "id": 1232,
+    "name": 1233,
+    "stationId": 1234,
+    "requiresWeaponId": 1235,
+    "outputItemId": 1236,
+    "outputWeaponId": 1237,
+    "outputSlots": 1238,
+    "inputs": 1240,
+    "outputQuantity": 1246,
+    "knownByDefault": 1247,
+    "unlocks": 1249,
+    "requirements": 1251,
+    "requiredTools": 1252,
+    "requiredSchematics": 1253,
+    "group": 1254,
+    "lockedHint": 1255,
+    "craftSeconds": 1256,
+    "skill": 1257,
+    "craftXp": 1258,
+    "skillUse": 1259,
+    "assembly": 1260
+   },
+   "_input_lines": [
+    1240,
+    1243
+   ]
+  },
+  {
+   "id": "recipe_warden_plate_carrier",
+   "name": "Warden Plate Carrier",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "warden_plate_carrier",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "ceramic_ballistic_plate",
+     "quantity": "3"
+    },
+    {
+     "kind": "item",
+     "id": "nanoweave_backing",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "rig_harness_frame",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "ceramic_ballistic_plate"
+    },
+    {
+     "type": "acquireItem",
+     "id": "nanoweave_backing"
+    },
+    {
+     "type": "acquireItem",
+     "id": "rig_harness_frame"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "5",
+   "lockedHint": "Recover ceramic plates, nanoweave backing, and a tensioned clasp from Band 2 Gunners and strongboxes.",
+   "craftSeconds": "22",
+   "skill": "engineering",
+   "craftXp": "16",
+   "skillUse": "0.75",
+   "_line": 1261,
+   "_lines": {
+    "id": 1261,
+    "name": 1262,
+    "stationId": 1263,
+    "requiresWeaponId": 1264,
+    "outputItemId": 1265,
+    "outputWeaponId": 1266,
+    "outputSlots": 1267,
+    "inputs": 1269,
+    "outputQuantity": 1281,
+    "knownByDefault": 1282,
+    "unlocks": 1284,
+    "requirements": 1290,
+    "requiredTools": 1291,
+    "requiredSchematics": 1292,
+    "group": 1293,
+    "lockedHint": 1294,
+    "craftSeconds": 1295,
+    "skill": 1296,
+    "craftXp": 1297,
+    "skillUse": 1298
+   },
+   "_input_lines": [
+    1269,
+    1272,
+    1275,
+    1278
+   ]
+  },
+  {
+   "id": "recipe_field_boots",
+   "name": "Field Boots",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "field_boots",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "tread_strut",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "reinforced_sole",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "strap_webbing",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "tread_strut"
+    },
+    {
+     "type": "acquireItem",
+     "id": "reinforced_sole"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "5",
+   "lockedHint": "Recover shock-absorbing tread struts and reinforced sole plates from mid-to-outer Berms wrecks and droids.",
+   "craftSeconds": "18",
+   "skill": "engineering",
+   "craftXp": "12",
+   "skillUse": "0.75",
+   "_line": 1299,
+   "_lines": {
+    "id": 1299,
+    "name": 1300,
+    "stationId": 1301,
+    "requiresWeaponId": 1302,
+    "outputItemId": 1303,
+    "outputWeaponId": 1304,
+    "outputSlots": 1305,
+    "inputs": 1307,
+    "outputQuantity": 1319,
+    "knownByDefault": 1320,
+    "unlocks": 1322,
+    "requirements": 1326,
+    "requiredTools": 1327,
+    "requiredSchematics": 1328,
+    "group": 1329,
+    "lockedHint": 1330,
+    "craftSeconds": 1331,
+    "skill": 1332,
+    "craftXp": 1333,
+    "skillUse": 1334
+   },
+   "_input_lines": [
+    1307,
+    1310,
+    1313,
+    1316
+   ]
+  },
+  {
+   "id": "recipe_field_bandage",
+   "name": "Field Bandage",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "field_bandage",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "med_dressing",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "med_dressing"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Scavenge field dressings from Karaveen wrecks or Warden crates to learn this.",
+   "craftSeconds": "3",
+   "skill": "engineering",
+   "craftXp": "3",
+   "skillUse": "0.25",
+   "_line": 1335,
+   "_lines": {
+    "id": 1335,
+    "name": 1336,
+    "stationId": 1337,
+    "requiresWeaponId": 1338,
+    "outputItemId": 1339,
+    "outputWeaponId": 1340,
+    "outputSlots": 1341,
+    "inputs": 1343,
+    "outputQuantity": 1346,
+    "knownByDefault": 1347,
+    "unlocks": 1349,
+    "requirements": 1351,
+    "requiredTools": 1352,
+    "requiredSchematics": 1353,
+    "group": 1354,
+    "lockedHint": 1355,
+    "craftSeconds": 1356,
+    "skill": 1357,
+    "craftXp": 1358,
+    "skillUse": 1359
+   },
+   "_input_lines": [
+    1343
+   ]
+  },
+  {
+   "id": "recipe_medkit",
+   "name": "Medkit",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "medkit",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "med_dressing",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "med_biogel",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "med_biogel"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Scavenge a biogel ampoule from drone service bays or outpost lockers to learn this.",
+   "craftSeconds": "6",
+   "skill": "nanotechnology",
+   "craftXp": "5",
+   "skillUse": "0.5",
+   "_line": 1360,
+   "_lines": {
+    "id": 1360,
+    "name": 1361,
+    "stationId": 1362,
+    "requiresWeaponId": 1363,
+    "outputItemId": 1364,
+    "outputWeaponId": 1365,
+    "outputSlots": 1366,
+    "inputs": 1368,
+    "outputQuantity": 1374,
+    "knownByDefault": 1375,
+    "unlocks": 1377,
+    "requirements": 1379,
+    "requiredTools": 1380,
+    "requiredSchematics": 1381,
+    "group": 1382,
+    "lockedHint": 1383,
+    "craftSeconds": 1384,
+    "skill": 1385,
+    "craftXp": 1386,
+    "skillUse": 1387
+   },
+   "_input_lines": [
+    1368,
+    1371
+   ]
+  },
+  {
+   "id": "recipe_trauma_kit",
+   "name": "Trauma Kit",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "trauma_kit",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "medkit",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "med_nanosuture",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "med_biogel",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "med_nanosuture"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Recover a nano-suture cartridge from Band 2-3 strongboxes to learn this.",
+   "craftSeconds": "10",
+   "skill": "nanotechnology",
+   "craftXp": "10",
+   "skillUse": "0.75",
+   "_line": 1388,
+   "_lines": {
+    "id": 1388,
+    "name": 1389,
+    "stationId": 1390,
+    "requiresWeaponId": 1391,
+    "outputItemId": 1392,
+    "outputWeaponId": 1393,
+    "outputSlots": 1394,
+    "inputs": 1396,
+    "outputQuantity": 1405,
+    "knownByDefault": 1406,
+    "unlocks": 1408,
+    "requirements": 1410,
+    "requiredTools": 1411,
+    "requiredSchematics": 1412,
+    "group": 1413,
+    "lockedHint": 1414,
+    "craftSeconds": 1415,
+    "skill": 1416,
+    "craftXp": 1417,
+    "skillUse": 1418
+   },
+   "_input_lines": [
+    1396,
+    1399,
+    1402
+   ]
+  },
+  {
+   "id": "recipe_ammo_rifle_standard",
+   "name": "Standard Ballistic Slugs",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "ammo_rifle_standard",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "scrap_alloy",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "propellant_tin",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "12",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "propellant_tin"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Scavenge a propellant tin from inner-Berms droids or crates to press rifle slugs.",
+   "craftSeconds": "4",
+   "skill": "engineering",
+   "craftXp": "4",
+   "skillUse": "0.25",
+   "_line": 1419,
+   "_lines": {
+    "id": 1419,
+    "name": 1420,
+    "stationId": 1421,
+    "requiresWeaponId": 1422,
+    "outputItemId": 1423,
+    "outputWeaponId": 1424,
+    "outputSlots": 1425,
+    "inputs": 1427,
+    "outputQuantity": 1433,
+    "knownByDefault": 1434,
+    "unlocks": 1436,
+    "requirements": 1438,
+    "requiredTools": 1439,
+    "requiredSchematics": 1440,
+    "group": 1441,
+    "lockedHint": 1442,
+    "craftSeconds": 1443,
+    "skill": 1444,
+    "craftXp": 1445,
+    "skillUse": 1446
+   },
+   "_input_lines": [
+    1427,
+    1430
+   ]
+  },
+  {
+   "id": "recipe_ammo_rifle_ap",
+   "name": "Armour-Piercing Rounds",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "ammo_rifle_ap",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "alloy_plate",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "hardened_slug_core",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "12",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "hardened_slug_core"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Recover hardened slug cores from Band 2-3 plated droids to fabricate AP rounds.",
+   "craftSeconds": "6",
+   "skill": "engineering",
+   "craftXp": "6",
+   "skillUse": "0.5",
+   "_line": 1447,
+   "_lines": {
+    "id": 1447,
+    "name": 1448,
+    "stationId": 1449,
+    "requiresWeaponId": 1450,
+    "outputItemId": 1451,
+    "outputWeaponId": 1452,
+    "outputSlots": 1453,
+    "inputs": 1455,
+    "outputQuantity": 1461,
+    "knownByDefault": 1462,
+    "unlocks": 1464,
+    "requirements": 1466,
+    "requiredTools": 1467,
+    "requiredSchematics": 1468,
+    "group": 1469,
+    "lockedHint": 1470,
+    "craftSeconds": 1471,
+    "skill": 1472,
+    "craftXp": 1473,
+    "skillUse": 1474
+   },
+   "_input_lines": [
+    1455,
+    1458
+   ]
+  },
+  {
+   "id": "recipe_ammo_rifle_emp",
+   "name": "Disruptor Shock Rounds",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "ammo_rifle_emp",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "capacitor_filament",
+     "quantity": "2"
+    },
+    {
+     "kind": "item",
+     "id": "copper_filament",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "charge_cell_core",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "10",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "capacitor_filament"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "6",
+   "lockedHint": "Recover capacitor filaments from Lancer drones or Post Sentinels to fabricate EMP rounds.",
+   "craftSeconds": "8",
+   "skill": "electronics",
+   "craftXp": "8",
+   "skillUse": "0.5",
+   "_line": 1475,
+   "_lines": {
+    "id": 1475,
+    "name": 1476,
+    "stationId": 1477,
+    "requiresWeaponId": 1478,
+    "outputItemId": 1479,
+    "outputWeaponId": 1480,
+    "outputSlots": 1481,
+    "inputs": 1483,
+    "outputQuantity": 1492,
+    "knownByDefault": 1493,
+    "unlocks": 1495,
+    "requirements": 1497,
+    "requiredTools": 1498,
+    "requiredSchematics": 1499,
+    "group": 1500,
+    "lockedHint": 1501,
+    "craftSeconds": 1502,
+    "skill": 1503,
+    "craftXp": 1504,
+    "skillUse": 1505
+   },
+   "_input_lines": [
+    1483,
+    1486,
+    1489
+   ]
+  },
+  {
+   "id": "recipe_process_servo_cluster",
+   "name": "Free the servos",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "droid_servo_damaged",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "raw_servo_cluster",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "2",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "raw_servo_cluster"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Bring this back from a burn zone in the Outer Berms.",
+   "craftSeconds": "8",
+   "skill": "engineering",
+   "craftXp": "4",
+   "skillUse": "0.5",
+   "_line": 1506,
+   "_lines": {
+    "id": 1506,
+    "name": 1507,
+    "stationId": 1508,
+    "requiresWeaponId": 1509,
+    "outputItemId": 1510,
+    "outputWeaponId": 1511,
+    "outputSlots": 1512,
+    "inputs": 1514,
+    "outputQuantity": 1517,
+    "knownByDefault": 1518,
+    "unlocks": 1520,
+    "requirements": 1522,
+    "requiredTools": 1523,
+    "requiredSchematics": 1524,
+    "group": 1525,
+    "lockedHint": 1526,
+    "craftSeconds": 1527,
+    "skill": 1528,
+    "craftXp": 1529,
+    "skillUse": 1530
+   },
+   "_input_lines": [
+    1514
+   ]
+  },
+  {
+   "id": "recipe_process_slag_billet",
+   "name": "Break down slag",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "scrap_alloy",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "raw_slag_billet",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "8",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "raw_slag_billet"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Bring this back from a burn zone in the Outer Berms.",
+   "craftSeconds": "9",
+   "skill": "engineering",
+   "craftXp": "4",
+   "skillUse": "0.5",
+   "_line": 1531,
+   "_lines": {
+    "id": 1531,
+    "name": 1532,
+    "stationId": 1533,
+    "requiresWeaponId": 1534,
+    "outputItemId": 1535,
+    "outputWeaponId": 1536,
+    "outputSlots": 1537,
+    "inputs": 1539,
+    "outputQuantity": 1542,
+    "knownByDefault": 1543,
+    "unlocks": 1545,
+    "requirements": 1547,
+    "requiredTools": 1548,
+    "requiredSchematics": 1549,
+    "group": 1550,
+    "lockedHint": 1551,
+    "craftSeconds": 1552,
+    "skill": 1553,
+    "craftXp": 1554,
+    "skillUse": 1555
+   },
+   "_input_lines": [
+    1539
+   ]
+  },
+  {
+   "id": "recipe_process_cable_bundle",
+   "name": "Draw down cable",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "copper_filament",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "raw_cable_bundle",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "6",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "raw_cable_bundle"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Bring this back from a burn zone in the Outer Berms.",
+   "craftSeconds": "7",
+   "skill": "electronics",
+   "craftXp": "4",
+   "skillUse": "0.5",
+   "_line": 1556,
+   "_lines": {
+    "id": 1556,
+    "name": 1557,
+    "stationId": 1558,
+    "requiresWeaponId": 1559,
+    "outputItemId": 1560,
+    "outputWeaponId": 1561,
+    "outputSlots": 1562,
+    "inputs": 1564,
+    "outputQuantity": 1567,
+    "knownByDefault": 1568,
+    "unlocks": 1570,
+    "requirements": 1572,
+    "requiredTools": 1573,
+    "requiredSchematics": 1574,
+    "group": 1575,
+    "lockedHint": 1576,
+    "craftSeconds": 1577,
+    "skill": 1578,
+    "craftXp": 1579,
+    "skillUse": 1580
+   },
+   "_input_lines": [
+    1564
+   ]
+  },
+  {
+   "id": "recipe_process_nanite_crust",
+   "name": "Purge bloom crust",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "nanite_residue",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "raw_nanite_crust",
+     "quantity": "1"
+    }
+   ],
+   "outputQuantity": "7",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "raw_nanite_crust"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Bring this back from a burn zone in the Outer Berms.",
+   "craftSeconds": "8",
+   "skill": "electronics",
+   "craftXp": "4",
+   "skillUse": "0.5",
+   "_line": 1581,
+   "_lines": {
+    "id": 1581,
+    "name": 1582,
+    "stationId": 1583,
+    "requiresWeaponId": 1584,
+    "outputItemId": 1585,
+    "outputWeaponId": 1586,
+    "outputSlots": 1587,
+    "inputs": 1589,
+    "outputQuantity": 1592,
+    "knownByDefault": 1593,
+    "unlocks": 1595,
+    "requirements": 1597,
+    "requiredTools": 1598,
+    "requiredSchematics": 1599,
+    "group": 1600,
+    "lockedHint": 1601,
+    "craftSeconds": 1602,
+    "skill": 1603,
+    "craftXp": 1604,
+    "skillUse": 1605
+   },
+   "_input_lines": [
+    1589
+   ]
+  },
+  {
+   "id": "recipe_process_refractory_tile",
+   "name": "Press ceramic plate",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "ceramic_ballistic_plate",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "raw_refractory_tile",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "nanite_residue",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "raw_refractory_tile"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Bring this back from a burn zone in the Outer Berms.",
+   "craftSeconds": "10",
+   "skill": "engineering",
+   "craftXp": "4",
+   "skillUse": "0.5",
+   "_line": 1606,
+   "_lines": {
+    "id": 1606,
+    "name": 1607,
+    "stationId": 1608,
+    "requiresWeaponId": 1609,
+    "outputItemId": 1610,
+    "outputWeaponId": 1611,
+    "outputSlots": 1612,
+    "inputs": 1614,
+    "outputQuantity": 1620,
+    "knownByDefault": 1621,
+    "unlocks": 1623,
+    "requirements": 1625,
+    "requiredTools": 1626,
+    "requiredSchematics": 1627,
+    "group": 1628,
+    "lockedHint": 1629,
+    "craftSeconds": 1630,
+    "skill": 1631,
+    "craftXp": 1632,
+    "skillUse": 1633
+   },
+   "_input_lines": [
+    1614,
+    1617
+   ]
+  },
+  {
+   "id": "recipe_process_fab_core",
+   "name": "Open fab core",
+   "stationId": "station_field_fabricator",
+   "requiresWeaponId": "",
+   "outputItemId": "nano_dormant_matrix",
+   "outputWeaponId": "",
+   "outputSlots": [],
+   "inputs": [
+    {
+     "kind": "item",
+     "id": "raw_fab_core",
+     "quantity": "1"
+    },
+    {
+     "kind": "item",
+     "id": "copper_filament",
+     "quantity": "2"
+    }
+   ],
+   "outputQuantity": "1",
+   "knownByDefault": "0",
+   "unlocks": [
+    {
+     "type": "acquireItem",
+     "id": "raw_fab_core"
+    }
+   ],
+   "requirements": [],
+   "requiredTools": [],
+   "requiredSchematics": [],
+   "group": "0",
+   "lockedHint": "Bring this back from a burn zone in the Outer Berms.",
+   "craftSeconds": "14",
+   "skill": "electronics",
+   "craftXp": "4",
+   "skillUse": "0.5",
+   "_line": 1634,
+   "_lines": {
+    "id": 1634,
+    "name": 1635,
+    "stationId": 1636,
+    "requiresWeaponId": 1637,
+    "outputItemId": 1638,
+    "outputWeaponId": 1639,
+    "outputSlots": 1640,
+    "inputs": 1642,
+    "outputQuantity": 1648,
+    "knownByDefault": 1649,
+    "unlocks": 1651,
+    "requirements": 1653,
+    "requiredTools": 1654,
+    "requiredSchematics": 1655,
+    "group": 1656,
+    "lockedHint": 1657,
+    "craftSeconds": 1658,
+    "skill": 1659,
+    "craftXp": 1660,
+    "skillUse": 1661
+   },
+   "_input_lines": [
+    1642,
+    1645
+   ]
+  }
+ ],
+ "stations": [
+  {
+   "id": "station_field_fabricator",
+   "name": "Salvage workbench",
+   "tools": [
+    "tool:vise",
+    "tool:grinder",
+    "tool:solder",
+    "tool:nanite_press",
+    "tool:welder"
+   ],
+   "_line": 335
+  }
+ ],
+ "items": [
+  {
+   "id": "water_flask",
+   "name": "Water Flask",
+   "description": "A dented field flask with a fresh seal and clean water. Drink it from your hotbar.",
+   "buyPrice": "4",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "provisions"
+   ],
+   "maxStack": "0",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "flask-icon",
+   "partsPrice": "0",
+   "weightKg": "0.65",
+   "_line": 17,
+   "_lines": {
+    "id": 17,
+    "name": 18,
+    "description": 19,
+    "buyPrice": 20,
+    "sellPrice": 21,
+    "startingQuantity": 22,
+    "tags": 24,
+    "maxStack": 26,
+    "excludeFromTrade": 27,
+    "rarity": 28,
+    "sellOnly": 29,
+    "icon": 30,
+    "partsPrice": 31,
+    "weightKg": 32
+   }
+  },
+  {
+   "id": "medkit",
+   "name": "Medkit",
+   "description": "A compact pack of sealed dressings and colony first-aid supplies.",
+   "buyPrice": "9",
+   "sellPrice": "4",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "field_supply"
+   ],
+   "maxStack": "0",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "medkit-icon",
+   "partsPrice": "0",
+   "weightKg": "0.9",
+   "_line": 33,
+   "_lines": {
+    "id": 33,
+    "name": 34,
+    "description": 35,
+    "buyPrice": 36,
+    "sellPrice": 37,
+    "startingQuantity": 38,
+    "tags": 40,
+    "maxStack": 42,
+    "excludeFromTrade": 43,
+    "rarity": 44,
+    "sellOnly": 45,
+    "icon": 46,
+    "partsPrice": 47,
+    "weightKg": 48
+   }
+  },
+  {
+   "id": "scrap_coil",
+   "name": "Scrap Coil",
+   "description": "A worn induction coil. Someone at the market can still use the copper.",
+   "buyPrice": "2",
+   "sellPrice": "1",
+   "startingQuantity": "1",
+   "tags": [
+    "salvage",
+    "material:conductive"
+   ],
+   "maxStack": "0",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "scrap-icon",
+   "partsPrice": "0",
+   "weightKg": "0.8",
+   "_line": 49,
+   "_lines": {
+    "id": 49,
+    "name": 50,
+    "description": 51,
+    "buyPrice": 52,
+    "sellPrice": 53,
+    "startingQuantity": 54,
+    "tags": 56,
+    "maxStack": 58,
+    "excludeFromTrade": 59,
+    "rarity": 60,
+    "sellOnly": 61,
+    "icon": 62,
+    "partsPrice": 63,
+    "weightKg": 64
+   }
+  },
+  {
+   "id": "droid_servo_damaged",
+   "name": "Damaged Servo",
+   "description": "A salvaged worker-droid servo, still fit for a field repair. Brann at Salvage builds pistol grips round them.",
+   "buyPrice": "0",
+   "sellPrice": "3",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "salvage:droid",
+    "component",
+    "component:servo",
+    "tier:1"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "1",
+   "icon": "servo-icon",
+   "partsPrice": "10",
+   "weightKg": "1.4",
+   "_line": 65,
+   "_lines": {
+    "id": 65,
+    "name": 66,
+    "description": 67,
+    "buyPrice": 68,
+    "sellPrice": 69,
+    "startingQuantity": 70,
+    "tags": 72,
+    "maxStack": 77,
+    "excludeFromTrade": 78,
+    "rarity": 79,
+    "sellOnly": 80,
+    "icon": 81,
+    "partsPrice": 82,
+    "weightKg": 83
+   }
+  },
+  {
+   "id": "scavenger_pistol_broken",
+   "name": "Scavenger's Broken Pistol",
+   "description": "A dead scavenger's scrap pistol, dragged off by the depot nest. The frame is cracked past saving, but the grip housing and its fittings are good. Brann at Salvage can strip it.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "quest"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "pistol-icon",
+   "partsPrice": "0",
+   "weightKg": "0.9",
+   "_line": 84,
+   "_lines": {
+    "id": 84,
+    "name": 85,
+    "description": 86,
+    "buyPrice": 87,
+    "sellPrice": 88,
+    "startingQuantity": 89,
+    "tags": 91,
+    "maxStack": 92,
+    "excludeFromTrade": 93,
+    "rarity": 94,
+    "sellOnly": 95,
+    "icon": 96,
+    "partsPrice": 97,
+    "weightKg": 98
+   }
+  },
+  {
+   "id": "field_supply_crate",
+   "name": "Field Supply Crate",
+   "description": "Tamsin's sealed crate of medkits for the Warden post at the West Gate.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "quest"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "medkit-icon",
+   "partsPrice": "0",
+   "weightKg": "3",
+   "_line": 99,
+   "_lines": {
+    "id": 99,
+    "name": 100,
+    "description": 101,
+    "buyPrice": 102,
+    "sellPrice": 103,
+    "startingQuantity": 104,
+    "tags": 106,
+    "maxStack": 107,
+    "excludeFromTrade": 108,
+    "rarity": 109,
+    "sellOnly": 110,
+    "icon": 111,
+    "partsPrice": 112,
+    "weightKg": 113
+   }
+  },
+  {
+   "id": "ration_water_can",
+   "name": "Ration Water Cans",
+   "description": "Two sealed cans of aquifer water from the Wardens' ration taps, for the tally clerk at the Node 07 dock.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "quest"
+   ],
+   "maxStack": "2",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "flask-icon",
+   "partsPrice": "0",
+   "weightKg": "2.5",
+   "_line": 114,
+   "_lines": {
+    "id": 114,
+    "name": 115,
+    "description": 116,
+    "buyPrice": 117,
+    "sellPrice": 118,
+    "startingQuantity": 119,
+    "tags": 121,
+    "maxStack": 122,
+    "excludeFromTrade": 123,
+    "rarity": 124,
+    "sellOnly": 125,
+    "icon": 126,
+    "partsPrice": 127,
+    "weightKg": 128
+   }
+  },
+  {
+   "id": "dock_manifest",
+   "name": "Node 07 Manifest Slate",
+   "description": "Pell's tally of what came up the Quantum Tube at Node 07 this week, for Mira at Basic General.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "quest"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "magazine-freight-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 129,
+   "_lines": {
+    "id": 129,
+    "name": 130,
+    "description": 131,
+    "buyPrice": 132,
+    "sellPrice": 133,
+    "startingQuantity": 134,
+    "tags": 136,
+    "maxStack": 137,
+    "excludeFromTrade": 138,
+    "rarity": 139,
+    "sellOnly": 140,
+    "icon": 141,
+    "partsPrice": 142,
+    "weightKg": 143
+   }
+  },
+  {
+   "id": "karaveen_letter",
+   "name": "Karaveen Letter",
+   "description": "A folded letter sealed with caravan wax, carried in from the deep desert for Linn on the hill.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "quest"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "magazine-armourer-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 144,
+   "_lines": {
+    "id": 144,
+    "name": 145,
+    "description": 146,
+    "buyPrice": 147,
+    "sellPrice": 148,
+    "startingQuantity": 149,
+    "tags": 151,
+    "maxStack": 152,
+    "excludeFromTrade": 153,
+    "rarity": 154,
+    "sellOnly": 155,
+    "icon": 156,
+    "partsPrice": 157,
+    "weightKg": 158
+   }
+  },
+  {
+   "id": "scavenger_notes",
+   "name": "Scavenger's Notebook",
+   "description": "A sand-scoured notebook from the dead scavenger's camp. Salvage tallies, a sketch of the depot, and a last page about the drones that came at night.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "quest"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "magazine-packcraft-icon",
+   "partsPrice": "0",
+   "weightKg": "0.2",
+   "_line": 159,
+   "_lines": {
+    "id": 159,
+    "name": 160,
+    "description": 161,
+    "buyPrice": 162,
+    "sellPrice": 163,
+    "startingQuantity": 164,
+    "tags": 166,
+    "maxStack": 167,
+    "excludeFromTrade": 168,
+    "rarity": 169,
+    "sellOnly": 170,
+    "icon": 171,
+    "partsPrice": 172,
+    "weightKg": 173
+   }
+  },
+  {
+   "id": "freight_pump_seals",
+   "name": "Freight Pump Seals",
+   "description": "One consignment of matched pump seals for the ration court or the Karaveen.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "quest"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "magazine-packcraft-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 174,
+   "_lines": {
+    "id": 174,
+    "name": 175,
+    "description": 176,
+    "buyPrice": 177,
+    "sellPrice": 178,
+    "startingQuantity": 179,
+    "tags": 181,
+    "maxStack": 182,
+    "excludeFromTrade": 183,
+    "rarity": 184,
+    "sellOnly": 185,
+    "icon": 186,
+    "partsPrice": 187,
+    "weightKg": 188
+   }
+  },
+  {
+   "id": "scrap_alloy",
+   "name": "Scrap Alloy",
+   "description": "Cleaned structural alloy recovered from feral machines.",
+   "buyPrice": "0",
+   "sellPrice": "1",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "material",
+    "material:metal",
+    "tier:1"
+   ],
+   "maxStack": "30",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "1",
+   "icon": "alloy-icon",
+   "partsPrice": "4",
+   "weightKg": "0.7",
+   "_line": 189,
+   "_lines": {
+    "id": 189,
+    "name": 190,
+    "description": 191,
+    "buyPrice": 192,
+    "sellPrice": 193,
+    "startingQuantity": 194,
+    "tags": 196,
+    "maxStack": 200,
+    "excludeFromTrade": 201,
+    "rarity": 202,
+    "sellOnly": 203,
+    "icon": 204,
+    "partsPrice": 205,
+    "weightKg": 206
+   }
+  },
+  {
+   "id": "nanite_residue",
+   "name": "Nanite Residue",
+   "description": "Recoverable tier-one nanites from a damaged industrial core.",
+   "buyPrice": "0",
+   "sellPrice": "1",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "nanite",
+    "nanite:tier1"
+   ],
+   "maxStack": "60",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "1",
+   "icon": "nanites-icon",
+   "partsPrice": "3",
+   "weightKg": "0.08",
+   "_line": 207,
+   "_lines": {
+    "id": 207,
+    "name": 208,
+    "description": 209,
+    "buyPrice": 210,
+    "sellPrice": 211,
+    "startingQuantity": 212,
+    "tags": 214,
+    "maxStack": 217,
+    "excludeFromTrade": 218,
+    "rarity": 219,
+    "sellOnly": 220,
+    "icon": 221,
+    "partsPrice": 222,
+    "weightKg": 223
+   }
+  },
+  {
+   "id": "copper_filament",
+   "name": "Copper Filament",
+   "description": "Fine conductor salvaged from a machine winding.",
+   "buyPrice": "0",
+   "sellPrice": "1",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "material",
+    "material:conductive",
+    "tier:1"
+   ],
+   "maxStack": "30",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "1",
+   "icon": "copper-icon",
+   "partsPrice": "4",
+   "weightKg": "0.12",
+   "_line": 224,
+   "_lines": {
+    "id": 224,
+    "name": 225,
+    "description": 226,
+    "buyPrice": 227,
+    "sellPrice": 228,
+    "startingQuantity": 229,
+    "tags": 231,
+    "maxStack": 235,
+    "excludeFromTrade": 236,
+    "rarity": 237,
+    "sellOnly": 238,
+    "icon": 239,
+    "partsPrice": 240,
+    "weightKg": 241
+   }
+  },
+  {
+   "id": "micro_capacitor",
+   "name": "Micro Capacitor",
+   "description": "An intact low-voltage capacitor from a drone's charge bus. Charge cell cores need two.",
+   "buyPrice": "0",
+   "sellPrice": "3",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "component",
+    "component:capacitor",
+    "tier:1"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "1",
+   "icon": "capacitor-icon",
+   "partsPrice": "12",
+   "weightKg": "0.35",
+   "_line": 242,
+   "_lines": {
+    "id": 242,
+    "name": 243,
+    "description": 244,
+    "buyPrice": 245,
+    "sellPrice": 246,
+    "startingQuantity": 247,
+    "tags": 249,
+    "maxStack": 253,
+    "excludeFromTrade": 254,
+    "rarity": 255,
+    "sellOnly": 256,
+    "icon": 257,
+    "partsPrice": 258,
+    "weightKg": 259
+   }
+  },
+  {
+   "id": "strap_webbing",
+   "name": "Strap Webbing",
+   "description": "Worn canvas and nylon webbing cut from caravan loads, buckles still threaded. Wardens stitch armour straps from it.",
+   "buyPrice": "0",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "material",
+    "material:armour",
+    "tier:1"
+   ],
+   "maxStack": "30",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "1",
+   "icon": "webbing-icon",
+   "partsPrice": "0",
+   "weightKg": "0.15",
+   "_line": 260,
+   "_lines": {
+    "id": 260,
+    "name": 261,
+    "description": 262,
+    "buyPrice": 263,
+    "sellPrice": 264,
+    "startingQuantity": 265,
+    "tags": 267,
+    "maxStack": 271,
+    "excludeFromTrade": 272,
+    "rarity": 273,
+    "sellOnly": 274,
+    "icon": 275,
+    "partsPrice": 276,
+    "weightKg": 277
+   }
+  },
+  {
+   "id": "padded_liner",
+   "name": "Padded Liner",
+   "description": "A quilted liner salvaged from wrecked truck and drone seats. Pads a helmet or a plate where it meets the body.",
+   "buyPrice": "0",
+   "sellPrice": "3",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "material",
+    "material:armour",
+    "tier:1"
+   ],
+   "maxStack": "20",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "1",
+   "icon": "liner-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 278,
+   "_lines": {
+    "id": 278,
+    "name": 279,
+    "description": 280,
+    "buyPrice": 281,
+    "sellPrice": 282,
+    "startingQuantity": 283,
+    "tags": 285,
+    "maxStack": 289,
+    "excludeFromTrade": 290,
+    "rarity": 291,
+    "sellOnly": 292,
+    "icon": 293,
+    "partsPrice": 294,
+    "weightKg": 295
+   }
+  },
+  {
+   "id": "rivet_stock",
+   "name": "Rivet Stock",
+   "description": "A tin of steel rivets and washers pried from droid frames. Every Warden plate is riveted to its straps.",
+   "buyPrice": "0",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "material",
+    "material:armour",
+    "tier:1"
+   ],
+   "maxStack": "30",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "1",
+   "icon": "rivets-icon",
+   "partsPrice": "0",
+   "weightKg": "0.2",
+   "_line": 296,
+   "_lines": {
+    "id": 296,
+    "name": 297,
+    "description": 298,
+    "buyPrice": 299,
+    "sellPrice": 300,
+    "startingQuantity": 301,
+    "tags": 303,
+    "maxStack": 307,
+    "excludeFromTrade": 308,
+    "rarity": 309,
+    "sellOnly": 310,
+    "icon": 311,
+    "partsPrice": 312,
+    "weightKg": 313
+   }
+  },
+  {
+   "id": "grip_stabilised_pistol",
+   "name": "Stabilised Pistol Grip",
+   "description": "A field-fabricated grip that steadies the scrap pistol.",
+   "buyPrice": "0",
+   "sellPrice": "120",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon_mod",
+    "weapon_mod:grip",
+    "mark:1",
+    "made",
+    "made:weapon"
+   ],
+   "maxStack": "3",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "grip-mk1-icon",
+   "partsPrice": "0",
+   "weightKg": "0.45",
+   "_line": 314,
+   "_lines": {
+    "id": 314,
+    "name": 315,
+    "description": 316,
+    "buyPrice": 317,
+    "sellPrice": 318,
+    "startingQuantity": 319,
+    "tags": 321,
+    "maxStack": 326,
+    "excludeFromTrade": 327,
+    "rarity": 328,
+    "sellOnly": 329,
+    "icon": 330,
+    "partsPrice": 331,
+    "weightKg": 332
+   }
+  },
+  {
+   "id": "optic_lens_cracked",
+   "name": "Cracked Optic Lens",
+   "description": "A scrap drone's targeting lens, cracked at the rim but still true at the centre.",
+   "buyPrice": "0",
+   "sellPrice": "4",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "salvage:drone",
+    "component",
+    "component:optic",
+    "tier:1"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "1",
+   "icon": "optic-icon",
+   "partsPrice": "14",
+   "weightKg": "0.25",
+   "_line": 333,
+   "_lines": {
+    "id": 333,
+    "name": 334,
+    "description": 335,
+    "buyPrice": 336,
+    "sellPrice": 337,
+    "startingQuantity": 338,
+    "tags": 340,
+    "maxStack": 345,
+    "excludeFromTrade": 346,
+    "rarity": 347,
+    "sellOnly": 348,
+    "icon": 349,
+    "partsPrice": 350,
+    "weightKg": 351
+   }
+  },
+  {
+   "id": "actuator_intact",
+   "name": "Intact Actuator",
+   "description": "A heavy worker-droid joint actuator with its feedback loop unbroken. Rare in the Berms.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "salvage:droid",
+    "component",
+    "component:actuator",
+    "tier:2"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "actuator-icon",
+   "partsPrice": "0",
+   "weightKg": "2.2",
+   "_line": 352,
+   "_lines": {
+    "id": 352,
+    "name": 353,
+    "description": 354,
+    "buyPrice": 355,
+    "sellPrice": 356,
+    "startingQuantity": 357,
+    "tags": 359,
+    "maxStack": 364,
+    "excludeFromTrade": 365,
+    "rarity": 366,
+    "sellOnly": 367,
+    "icon": 368,
+    "partsPrice": 369,
+    "weightKg": 370
+   }
+  },
+  {
+   "id": "lattice_shard",
+   "name": "Quantum Lattice Shard",
+   "description": "A sliver of quantum-stable lattice from Tir's old fabrication cores. It hums against the palm.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "lattice",
+    "tier:2"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "shard-icon",
+   "partsPrice": "0",
+   "weightKg": "0.18",
+   "_line": 371,
+   "_lines": {
+    "id": 371,
+    "name": 372,
+    "description": 373,
+    "buyPrice": 374,
+    "sellPrice": 375,
+    "startingQuantity": 376,
+    "tags": 378,
+    "maxStack": 381,
+    "excludeFromTrade": 382,
+    "rarity": 383,
+    "sellOnly": 384,
+    "icon": 385,
+    "partsPrice": 386,
+    "weightKg": 387
+   }
+  },
+  {
+   "id": "reaper_blade",
+   "name": "Reaper Blade",
+   "description": "A serrated scrap-steel claw blade from a Scrap Reaper, hydraulic knuckle still attached. Weaponsmiths will want the edge.",
+   "buyPrice": "0",
+   "sellPrice": "18",
+   "startingQuantity": "0",
+   "tags": [
+    "component",
+    "component:blade",
+    "tier:3",
+    "nextlevel"
+   ],
+   "maxStack": "5",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "1",
+   "icon": "reaper-blade-icon",
+   "partsPrice": "0",
+   "weightKg": "1.8",
+   "_line": 388,
+   "_lines": {
+    "id": 388,
+    "name": 389,
+    "description": 390,
+    "buyPrice": 391,
+    "sellPrice": 392,
+    "startingQuantity": 393,
+    "tags": 395,
+    "maxStack": 399,
+    "excludeFromTrade": 400,
+    "rarity": 401,
+    "sellOnly": 402,
+    "icon": 403,
+    "partsPrice": 404,
+    "weightKg": 405
+   }
+  },
+  {
+   "id": "sentinel_optic",
+   "name": "Sentinel Optic",
+   "description": "The brass-ringed targeting optic of a Post sentinel, amber lens intact. A rifle sight could be built around it.",
+   "buyPrice": "0",
+   "sellPrice": "20",
+   "startingQuantity": "0",
+   "tags": [
+    "component",
+    "component:optic_targeting",
+    "tier:3",
+    "nextlevel"
+   ],
+   "maxStack": "5",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "1",
+   "icon": "sentinel-optic-icon",
+   "partsPrice": "0",
+   "weightKg": "0.6",
+   "_line": 406,
+   "_lines": {
+    "id": 406,
+    "name": 407,
+    "description": 408,
+    "buyPrice": 409,
+    "sellPrice": 410,
+    "startingQuantity": 411,
+    "tags": 413,
+    "maxStack": 417,
+    "excludeFromTrade": 418,
+    "rarity": 419,
+    "sellOnly": 420,
+    "icon": 421,
+    "partsPrice": 422,
+    "weightKg": 423
+   }
+  },
+  {
+   "id": "foreman_control_core",
+   "name": "Foreman Control Core",
+   "description": "The depot foreman's command core. Its stored shift schedules include full Mark II pistol schematics.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "component",
+    "component:control",
+    "tier:2",
+    "unique"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "control-core-icon",
+   "partsPrice": "0",
+   "weightKg": "0.75",
+   "_line": 424,
+   "_lines": {
+    "id": 424,
+    "name": 425,
+    "description": 426,
+    "buyPrice": 427,
+    "sellPrice": 428,
+    "startingQuantity": 429,
+    "tags": 431,
+    "maxStack": 436,
+    "excludeFromTrade": 437,
+    "rarity": 438,
+    "sellOnly": 439,
+    "icon": 440,
+    "partsPrice": 441,
+    "weightKg": 442
+   }
+  },
+  {
+   "id": "rifle_receiver",
+   "name": "Warden Rifle Receiver",
+   "description": "The bolted receiver of a Warden-pattern field rifle, stripped from a feral gunner droid's rack. Brann's workbench can build a rifle around it.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "salvage",
+    "component",
+    "component:receiver",
+    "tier:2",
+    "unique"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "receiver-icon",
+   "partsPrice": "0",
+   "weightKg": "1.6",
+   "_line": 443,
+   "_lines": {
+    "id": 443,
+    "name": 444,
+    "description": 445,
+    "buyPrice": 446,
+    "sellPrice": 447,
+    "startingQuantity": 448,
+    "tags": 450,
+    "maxStack": 455,
+    "excludeFromTrade": 456,
+    "rarity": 457,
+    "sellOnly": 458,
+    "icon": 459,
+    "partsPrice": 460,
+    "weightKg": 461
+   }
+  },
+  {
+   "id": "alloy_plate",
+   "name": "Refined Alloy Plate",
+   "description": "Scrap alloy pressed and nanite-bonded into a true, stress-relieved plate.",
+   "buyPrice": "0",
+   "sellPrice": "50",
+   "startingQuantity": "0",
+   "tags": [
+    "refined",
+    "refined:alloy",
+    "made",
+    "made:component"
+   ],
+   "maxStack": "20",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "alloy-plate-icon",
+   "partsPrice": "0",
+   "weightKg": "1.3",
+   "_line": 462,
+   "_lines": {
+    "id": 462,
+    "name": 463,
+    "description": 464,
+    "buyPrice": 465,
+    "sellPrice": 466,
+    "startingQuantity": 467,
+    "tags": 469,
+    "maxStack": 473,
+    "excludeFromTrade": 474,
+    "rarity": 475,
+    "sellOnly": 476,
+    "icon": 477,
+    "partsPrice": 478,
+    "weightKg": 479
+   }
+  },
+  {
+   "id": "wound_coil",
+   "name": "Wound Copper Coil",
+   "description": "Salvaged conductor rewound on a field jig; the heart of any charge circuit.",
+   "buyPrice": "0",
+   "sellPrice": "30",
+   "startingQuantity": "0",
+   "tags": [
+    "refined",
+    "refined:coil",
+    "made",
+    "made:component"
+   ],
+   "maxStack": "20",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "wound-coil-icon",
+   "partsPrice": "0",
+   "weightKg": "0.4",
+   "_line": 480,
+   "_lines": {
+    "id": 480,
+    "name": 481,
+    "description": 482,
+    "buyPrice": 483,
+    "sellPrice": 484,
+    "startingQuantity": 485,
+    "tags": 487,
+    "maxStack": 491,
+    "excludeFromTrade": 492,
+    "rarity": 493,
+    "sellOnly": 494,
+    "icon": 495,
+    "partsPrice": 496,
+    "weightKg": 497
+   }
+  },
+  {
+   "id": "charge_cell_core",
+   "name": "Charge Cell Core",
+   "description": "Two capacitors and a wound coil sealed in nanite resin: a stable nano-charge store.",
+   "buyPrice": "0",
+   "sellPrice": "120",
+   "startingQuantity": "0",
+   "tags": [
+    "refined",
+    "refined:cell",
+    "made",
+    "made:component"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "charge-core-icon",
+   "partsPrice": "0",
+   "weightKg": "0.55",
+   "_line": 498,
+   "_lines": {
+    "id": 498,
+    "name": 499,
+    "description": 500,
+    "buyPrice": 501,
+    "sellPrice": 502,
+    "startingQuantity": 503,
+    "tags": 505,
+    "maxStack": 509,
+    "excludeFromTrade": 510,
+    "rarity": 511,
+    "sellOnly": 512,
+    "icon": 513,
+    "partsPrice": 514,
+    "weightKg": 515
+   }
+  },
+  {
+   "id": "barrel_bored_alloy",
+   "name": "Bored Alloy Barrel",
+   "description": "A refined-alloy barrel bored true on the fabricator. Hits harder and carries further.",
+   "buyPrice": "0",
+   "sellPrice": "70",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon_mod",
+    "weapon_mod:barrel",
+    "mark:1",
+    "made",
+    "made:weapon"
+   ],
+   "maxStack": "3",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "barrel-mk1-icon",
+   "partsPrice": "0",
+   "weightKg": "1.1",
+   "_line": 516,
+   "_lines": {
+    "id": 516,
+    "name": 517,
+    "description": 518,
+    "buyPrice": 519,
+    "sellPrice": 520,
+    "startingQuantity": 521,
+    "tags": 523,
+    "maxStack": 528,
+    "excludeFromTrade": 529,
+    "rarity": 530,
+    "sellOnly": 531,
+    "icon": 532,
+    "partsPrice": 533,
+    "weightKg": 534
+   }
+  },
+  {
+   "id": "cell_salvaged_capacitor",
+   "name": "Salvaged Capacitor Cell",
+   "description": "A larger nano cell built around a charge core. More shots before the pistol runs dry.",
+   "buyPrice": "0",
+   "sellPrice": "80",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon_mod",
+    "weapon_mod:cell",
+    "mark:1",
+    "made",
+    "made:weapon"
+   ],
+   "maxStack": "3",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "cell-mk1-icon",
+   "partsPrice": "0",
+   "weightKg": "0.8",
+   "_line": 535,
+   "_lines": {
+    "id": 535,
+    "name": 536,
+    "description": 537,
+    "buyPrice": 538,
+    "sellPrice": 539,
+    "startingQuantity": 540,
+    "tags": 542,
+    "maxStack": 547,
+    "excludeFromTrade": 548,
+    "rarity": 549,
+    "sellOnly": 550,
+    "icon": 551,
+    "partsPrice": 552,
+    "weightKg": 553
+   }
+  },
+  {
+   "id": "grip_gyro_braced",
+   "name": "Gyro-Braced Grip",
+   "description": "A grip braced by a live actuator loop. It fights recoil and nudges your aim onto moving machines.",
+   "buyPrice": "0",
+   "sellPrice": "250",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon_mod",
+    "weapon_mod:grip",
+    "mark:2",
+    "made",
+    "made:weapon"
+   ],
+   "maxStack": "3",
+   "excludeFromTrade": "0",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "grip-mk2-icon",
+   "partsPrice": "0",
+   "weightKg": "0.6",
+   "_line": 554,
+   "_lines": {
+    "id": 554,
+    "name": 555,
+    "description": 556,
+    "buyPrice": 557,
+    "sellPrice": 558,
+    "startingQuantity": 559,
+    "tags": 561,
+    "maxStack": 566,
+    "excludeFromTrade": 567,
+    "rarity": 568,
+    "sellOnly": 569,
+    "icon": 570,
+    "partsPrice": 571,
+    "weightKg": 572
+   }
+  },
+  {
+   "id": "barrel_lattice_focused",
+   "name": "Lattice-Focused Barrel",
+   "description": "A lattice shard seats behind a salvaged optic, focusing each nano pulse. Heavy hits, slightly slower cycling.",
+   "buyPrice": "0",
+   "sellPrice": "350",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon_mod",
+    "weapon_mod:barrel",
+    "mark:2",
+    "made",
+    "made:weapon"
+   ],
+   "maxStack": "3",
+   "excludeFromTrade": "0",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "barrel-mk2-icon",
+   "partsPrice": "0",
+   "weightKg": "1.35",
+   "_line": 573,
+   "_lines": {
+    "id": 573,
+    "name": 574,
+    "description": 575,
+    "buyPrice": 576,
+    "sellPrice": 577,
+    "startingQuantity": 578,
+    "tags": 580,
+    "maxStack": 585,
+    "excludeFromTrade": 586,
+    "rarity": 587,
+    "sellOnly": 588,
+    "icon": 589,
+    "partsPrice": 590,
+    "weightKg": 591
+   }
+  },
+  {
+   "id": "cell_overclocked",
+   "name": "Overclocked Charge Cell",
+   "description": "Twin charge cores tuned through a lattice shard: deep reserves, cheap shots, fast refill.",
+   "buyPrice": "0",
+   "sellPrice": "390",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon_mod",
+    "weapon_mod:cell",
+    "mark:2",
+    "made",
+    "made:weapon"
+   ],
+   "maxStack": "3",
+   "excludeFromTrade": "0",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "cell-mk2-icon",
+   "partsPrice": "0",
+   "weightKg": "1",
+   "_line": 592,
+   "_lines": {
+    "id": 592,
+    "name": 593,
+    "description": 594,
+    "buyPrice": 595,
+    "sellPrice": 596,
+    "startingQuantity": 597,
+    "tags": 599,
+    "maxStack": 604,
+    "excludeFromTrade": 605,
+    "rarity": 606,
+    "sellOnly": 607,
+    "icon": 608,
+    "partsPrice": 609,
+    "weightKg": 610
+   }
+  },
+  {
+   "id": "scrap_pistol",
+   "name": "Scrap Pistol",
+   "description": "A nanite-fed sidearm rebuilt from Ward scrap. Its fit follows the field primer.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon",
+    "weapon:secondary"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "pistol-icon",
+   "partsPrice": "0",
+   "weightKg": "2.4",
+   "_line": 611,
+   "_lines": {
+    "id": 611,
+    "name": 612,
+    "description": 613,
+    "buyPrice": 614,
+    "sellPrice": 615,
+    "startingQuantity": 616,
+    "tags": 618,
+    "maxStack": 620,
+    "excludeFromTrade": 621,
+    "rarity": 622,
+    "sellOnly": 623,
+    "icon": 624,
+    "partsPrice": 625,
+    "weightKg": 626
+   }
+  },
+  {
+   "id": "field_rifle",
+   "name": "Field Rifle",
+   "description": "A practical long arm with a repairable receiver and room for field modifications.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon",
+    "weapon:primary"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "rifle-icon",
+   "partsPrice": "0",
+   "weightKg": "4.8",
+   "_line": 627,
+   "_lines": {
+    "id": 627,
+    "name": 628,
+    "description": 629,
+    "buyPrice": 630,
+    "sellPrice": 631,
+    "startingQuantity": 632,
+    "tags": 634,
+    "maxStack": 636,
+    "excludeFromTrade": 637,
+    "rarity": 638,
+    "sellOnly": 639,
+    "icon": 640,
+    "partsPrice": 641,
+    "weightKg": 642
+   }
+  },
+  {
+   "id": "field_vest",
+   "name": "Field Vest",
+   "description": "A canvas plate carrier with a riveted steel plate cut from a machine panel, front and back, and a scrap shoulder pad.",
+   "buyPrice": "0",
+   "sellPrice": "10",
+   "startingQuantity": "0",
+   "tags": [
+    "armour",
+    "armour:chest"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-vest-icon",
+   "partsPrice": "0",
+   "weightKg": "3.2",
+   "_line": 643,
+   "_lines": {
+    "id": 643,
+    "name": 644,
+    "description": 645,
+    "buyPrice": 646,
+    "sellPrice": 647,
+    "startingQuantity": 648,
+    "tags": 650,
+    "maxStack": 652,
+    "excludeFromTrade": 653,
+    "rarity": 654,
+    "sellOnly": 655,
+    "icon": 656,
+    "partsPrice": 657,
+    "weightKg": 658
+   }
+  },
+  {
+   "id": "warden_plate_carrier",
+   "name": "Warden Plate Carrier",
+   "description": "A Warden-issue plate carrier recovered from the ambushed caravan, with hard plates front and back under sand-tan canvas, magazine pouches and a grab handle. Wear it in the chest slot.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "armour",
+    "armour:chest"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "carrier-icon",
+   "partsPrice": "0",
+   "weightKg": "5.5",
+   "_line": 659,
+   "_lines": {
+    "id": 659,
+    "name": 660,
+    "description": 661,
+    "buyPrice": 662,
+    "sellPrice": 663,
+    "startingQuantity": 664,
+    "tags": 666,
+    "maxStack": 668,
+    "excludeFromTrade": 669,
+    "rarity": 670,
+    "sellOnly": 671,
+    "icon": 672,
+    "partsPrice": 673,
+    "weightKg": 674
+   }
+  },
+  {
+   "id": "field_boots",
+   "name": "Field Boots",
+   "description": "Worn work boots with welded steel toe caps and a riveted ankle plate strapped over the instep.",
+   "buyPrice": "0",
+   "sellPrice": "7",
+   "startingQuantity": "0",
+   "tags": [
+    "armour",
+    "armour:feet"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-boots-icon",
+   "partsPrice": "0",
+   "weightKg": "1.5",
+   "_line": 675,
+   "_lines": {
+    "id": 675,
+    "name": 676,
+    "description": 677,
+    "buyPrice": 678,
+    "sellPrice": 679,
+    "startingQuantity": 680,
+    "tags": 682,
+    "maxStack": 684,
+    "excludeFromTrade": 685,
+    "rarity": 686,
+    "sellOnly": 687,
+    "icon": 688,
+    "partsPrice": 689,
+    "weightKg": 690
+   }
+  },
+  {
+   "id": "targeting_implant_mk1",
+   "name": "Neural Targeting Implant Mk I",
+   "description": "A basic targeting lattice that improves sighting and pistol control.",
+   "buyPrice": "40",
+   "sellPrice": "13",
+   "startingQuantity": "1",
+   "tags": [
+    "implant",
+    "implant:head"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.15",
+   "_line": 691,
+   "_lines": {
+    "id": 691,
+    "name": 692,
+    "description": 693,
+    "buyPrice": 694,
+    "sellPrice": 695,
+    "startingQuantity": 696,
+    "tags": 698,
+    "maxStack": 700,
+    "excludeFromTrade": 701,
+    "rarity": 702,
+    "sellOnly": 703,
+    "icon": 704,
+    "partsPrice": 705,
+    "weightKg": 706
+   }
+  },
+  {
+   "id": "optic_suite_mk1",
+   "name": "Warden Optic Suite Mk I",
+   "description": "Salvaged Warden retinal overlay. Sharpens perception, weapon accuracy and critical hits, and extends Nano Overcharge with wider optic lock.",
+   "buyPrice": "65",
+   "sellPrice": "22",
+   "startingQuantity": "0",
+   "tags": [
+    "implant",
+    "implant:eye",
+    "field_supply"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "sentinel-optic-icon",
+   "partsPrice": "0",
+   "weightKg": "0.12",
+   "_line": 707,
+   "_lines": {
+    "id": 707,
+    "name": 708,
+    "description": 709,
+    "buyPrice": 710,
+    "sellPrice": 711,
+    "startingQuantity": 712,
+    "tags": 714,
+    "maxStack": 717,
+    "excludeFromTrade": 718,
+    "rarity": 719,
+    "sellOnly": 720,
+    "icon": 721,
+    "partsPrice": 722,
+    "weightKg": 723
+   }
+  },
+  {
+   "id": "targeting_implant_mk2",
+   "name": "Neural Targeting Implant Mk II",
+   "description": "A higher-grade targeting lattice with finer tracking and signal stability.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "implant",
+    "implant:head"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.17",
+   "_line": 724,
+   "_lines": {
+    "id": 724,
+    "name": 725,
+    "description": 726,
+    "buyPrice": 727,
+    "sellPrice": 728,
+    "startingQuantity": 729,
+    "tags": 731,
+    "maxStack": 733,
+    "excludeFromTrade": 734,
+    "rarity": 735,
+    "sellOnly": 736,
+    "icon": 737,
+    "partsPrice": 738,
+    "weightKg": 739
+   }
+  },
+  {
+   "id": "myofibre_implant",
+   "name": "Reinforced Myofibre Implant",
+   "description": "A serviceable muscle-assist mesh for carrying and close work.",
+   "buyPrice": "48",
+   "sellPrice": "16",
+   "startingQuantity": "0",
+   "tags": [
+    "implant",
+    "implant:arms"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 740,
+   "_lines": {
+    "id": 740,
+    "name": 741,
+    "description": 742,
+    "buyPrice": 743,
+    "sellPrice": 744,
+    "startingQuantity": 745,
+    "tags": 747,
+    "maxStack": 749,
+    "excludeFromTrade": 750,
+    "rarity": 751,
+    "sellOnly": 752,
+    "icon": 753,
+    "partsPrice": 754,
+    "weightKg": 755
+   }
+  },
+  {
+   "id": "field_backpack",
+   "name": "Field Backpack",
+   "description": "A braced canvas pack with modular external cargo straps.",
+   "buyPrice": "24",
+   "sellPrice": "8",
+   "startingQuantity": "0",
+   "tags": [
+    "storage",
+    "storage:backpack",
+    "backpack",
+    "field_supply"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "pack-icon",
+   "partsPrice": "0",
+   "weightKg": "1.7",
+   "_line": 756,
+   "_lines": {
+    "id": 756,
+    "name": 757,
+    "description": 758,
+    "buyPrice": 759,
+    "sellPrice": 760,
+    "startingQuantity": 761,
+    "tags": 763,
+    "maxStack": 767,
+    "excludeFromTrade": 768,
+    "rarity": 769,
+    "sellOnly": 770,
+    "icon": 771,
+    "partsPrice": 772,
+    "weightKg": 773
+   }
+  },
+  {
+   "id": "rifle_precision_barrel",
+   "name": "Precision Rifle Barrel",
+   "description": "A field-machined barrel that trades some weight for steadier, longer shots.",
+   "buyPrice": "0",
+   "sellPrice": "50",
+   "startingQuantity": "0",
+   "tags": [
+    "weapon_mod",
+    "weapon_mod:barrel",
+    "rifle",
+    "made",
+    "made:weapon"
+   ],
+   "maxStack": "3",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "barrel-mk1-icon",
+   "partsPrice": "0",
+   "weightKg": "0.7",
+   "_line": 774,
+   "_lines": {
+    "id": 774,
+    "name": 775,
+    "description": 776,
+    "buyPrice": 777,
+    "sellPrice": 778,
+    "startingQuantity": 779,
+    "tags": 781,
+    "maxStack": 786,
+    "excludeFromTrade": 787,
+    "rarity": 788,
+    "sellOnly": 789,
+    "icon": 790,
+    "partsPrice": 791,
+    "weightKg": 792
+   }
+  },
+  {
+   "id": "field_toolkit",
+   "name": "Field Toolkit",
+   "description": "Reusable gauges and hand tools for fitting, fabrication and field repairs. Open a weapon in your field pack to repair it.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "1",
+   "tags": [
+    "tool",
+    "fabrication",
+    "tool:screwdriver"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "pack-icon",
+   "partsPrice": "0",
+   "weightKg": "1",
+   "_line": 793,
+   "_lines": {
+    "id": 793,
+    "name": 794,
+    "description": 795,
+    "buyPrice": 796,
+    "sellPrice": 797,
+    "startingQuantity": 798,
+    "tags": 800,
+    "maxStack": 803,
+    "excludeFromTrade": 804,
+    "rarity": 805,
+    "sellOnly": 806,
+    "icon": 807,
+    "partsPrice": 808,
+    "weightKg": 809
+   }
+  },
+  {
+   "id": "aug_cognition",
+   "name": "Cognition Relay",
+   "description": "A ceramic relay that stabilises the implant signal path during complex work.",
+   "buyPrice": "18",
+   "sellPrice": "6",
+   "startingQuantity": "0",
+   "tags": [
+    "augmentation"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "capacitor-icon",
+   "partsPrice": "0",
+   "weightKg": "0.08",
+   "_line": 810,
+   "_lines": {
+    "id": 810,
+    "name": 811,
+    "description": 812,
+    "buyPrice": 813,
+    "sellPrice": 814,
+    "startingQuantity": 815,
+    "tags": 817,
+    "maxStack": 818,
+    "excludeFromTrade": 819,
+    "rarity": 820,
+    "sellOnly": 821,
+    "icon": 822,
+    "partsPrice": 823,
+    "weightKg": 824
+   }
+  },
+  {
+   "id": "aug_sighting",
+   "name": "Sighting Co-processor",
+   "description": "A compact targeting co-processor for a cranial implant. Helps hold a steadier sight picture.",
+   "buyPrice": "22",
+   "sellPrice": "8",
+   "startingQuantity": "0",
+   "tags": [
+    "augmentation"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "optic-icon",
+   "partsPrice": "0",
+   "weightKg": "0.1",
+   "_line": 825,
+   "_lines": {
+    "id": 825,
+    "name": 826,
+    "description": 827,
+    "buyPrice": 828,
+    "sellPrice": 829,
+    "startingQuantity": 830,
+    "tags": 832,
+    "maxStack": 833,
+    "excludeFromTrade": 834,
+    "rarity": 835,
+    "sellOnly": 836,
+    "icon": 837,
+    "partsPrice": 838,
+    "weightKg": 839
+   }
+  },
+  {
+   "id": "aug_reflex",
+   "name": "Reflex Buffer",
+   "description": "A low-latency buffer for neural and limb interfaces. Sharpens controlled movement.",
+   "buyPrice": "24",
+   "sellPrice": "8",
+   "startingQuantity": "0",
+   "tags": [
+    "augmentation"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "control-core-icon",
+   "partsPrice": "0",
+   "weightKg": "0.12",
+   "_line": 840,
+   "_lines": {
+    "id": 840,
+    "name": 841,
+    "description": 842,
+    "buyPrice": 843,
+    "sellPrice": 844,
+    "startingQuantity": 845,
+    "tags": 847,
+    "maxStack": 848,
+    "excludeFromTrade": 849,
+    "rarity": 850,
+    "sellOnly": 851,
+    "icon": 852,
+    "partsPrice": 853,
+    "weightKg": 854
+   }
+  },
+  {
+   "id": "aug_capacitor",
+   "name": "Reserve Nanocell",
+   "description": "A sealed reserve cell that gives the implant additional nano capacity.",
+   "buyPrice": "20",
+   "sellPrice": "7",
+   "startingQuantity": "0",
+   "tags": [
+    "augmentation"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "charge-core-icon",
+   "partsPrice": "0",
+   "weightKg": "0.18",
+   "_line": 855,
+   "_lines": {
+    "id": 855,
+    "name": 856,
+    "description": 857,
+    "buyPrice": 858,
+    "sellPrice": 859,
+    "startingQuantity": 860,
+    "tags": 862,
+    "maxStack": 863,
+    "excludeFromTrade": 864,
+    "rarity": 865,
+    "sellOnly": 866,
+    "icon": 867,
+    "partsPrice": 868,
+    "weightKg": 869
+   }
+  },
+  {
+   "id": "aug_recovery",
+   "name": "Recovery Regulator",
+   "description": "A regulator that smooths recovery demand after exertion.",
+   "buyPrice": "16",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "augmentation"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "nanites-icon",
+   "partsPrice": "0",
+   "weightKg": "0.1",
+   "_line": 870,
+   "_lines": {
+    "id": 870,
+    "name": 871,
+    "description": 872,
+    "buyPrice": 873,
+    "sellPrice": 874,
+    "startingQuantity": 875,
+    "tags": 877,
+    "maxStack": 878,
+    "excludeFromTrade": 879,
+    "rarity": 880,
+    "sellOnly": 881,
+    "icon": 882,
+    "partsPrice": 883,
+    "weightKg": 884
+   }
+  },
+  {
+   "id": "aug_loadbearing",
+   "name": "Load-bearing Coupler",
+   "description": "A reinforced coupler for limb implants. Shares load across the assisted muscle fibres.",
+   "buyPrice": "28",
+   "sellPrice": "10",
+   "startingQuantity": "0",
+   "tags": [
+    "augmentation"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "servo-icon",
+   "partsPrice": "0",
+   "weightKg": "0.2",
+   "_line": 885,
+   "_lines": {
+    "id": 885,
+    "name": 886,
+    "description": 887,
+    "buyPrice": 888,
+    "sellPrice": 889,
+    "startingQuantity": 890,
+    "tags": 892,
+    "maxStack": 893,
+    "excludeFromTrade": 894,
+    "rarity": 895,
+    "sellOnly": 896,
+    "icon": 897,
+    "partsPrice": 898,
+    "weightKg": 899
+   }
+  },
+  {
+   "id": "armour_extra_plate",
+   "name": "Ablative Chest Plate",
+   "description": "A replaceable ceramic-faced plate. Fits an outer or inner chest plate pocket.",
+   "buyPrice": "0",
+   "sellPrice": "140",
+   "startingQuantity": "0",
+   "tags": [
+    "armour_mod",
+    "made",
+    "made:armour"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "alloy-plate-icon",
+   "partsPrice": "0",
+   "weightKg": "0.75",
+   "_line": 900,
+   "_lines": {
+    "id": 900,
+    "name": 901,
+    "description": 902,
+    "buyPrice": 903,
+    "sellPrice": 904,
+    "startingQuantity": 905,
+    "tags": 907,
+    "maxStack": 910,
+    "excludeFromTrade": 911,
+    "rarity": 912,
+    "sellOnly": 913,
+    "icon": 914,
+    "partsPrice": 915,
+    "weightKg": 916
+   }
+  },
+  {
+   "id": "armour_impact_liner",
+   "name": "Impact Liner",
+   "description": "A layered shock liner for modular armour. Reduces physical impact transfer.",
+   "buyPrice": "0",
+   "sellPrice": "100",
+   "startingQuantity": "0",
+   "tags": [
+    "armour_mod",
+    "made",
+    "made:armour"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "alloy-icon",
+   "partsPrice": "0",
+   "weightKg": "0.35",
+   "_line": 917,
+   "_lines": {
+    "id": 917,
+    "name": 918,
+    "description": 919,
+    "buyPrice": 920,
+    "sellPrice": 921,
+    "startingQuantity": 922,
+    "tags": 924,
+    "maxStack": 927,
+    "excludeFromTrade": 928,
+    "rarity": 929,
+    "sellOnly": 930,
+    "icon": 931,
+    "partsPrice": 932,
+    "weightKg": 933
+   }
+  },
+  {
+   "id": "armour_thermal_liner",
+   "name": "Thermal Liner",
+   "description": "A reflective woven liner that reduces heat transfer through armour.",
+   "buyPrice": "0",
+   "sellPrice": "100",
+   "startingQuantity": "0",
+   "tags": [
+    "armour_mod",
+    "made",
+    "made:armour"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "pack-icon",
+   "partsPrice": "0",
+   "weightKg": "0.25",
+   "_line": 934,
+   "_lines": {
+    "id": 934,
+    "name": 935,
+    "description": 936,
+    "buyPrice": 937,
+    "sellPrice": 938,
+    "startingQuantity": 939,
+    "tags": 941,
+    "maxStack": 944,
+    "excludeFromTrade": 945,
+    "rarity": 946,
+    "sellOnly": 947,
+    "icon": 948,
+    "partsPrice": 949,
+    "weightKg": 950
+   }
+  },
+  {
+   "id": "armour_leg_motor",
+   "name": "Stride-assist Motor",
+   "description": "A compact motor pair for powered leg rails. Increases movement speed while fitted.",
+   "buyPrice": "120",
+   "sellPrice": "7",
+   "startingQuantity": "0",
+   "tags": [
+    "armour_mod"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "actuator-icon",
+   "partsPrice": "0",
+   "weightKg": "0.9",
+   "_line": 951,
+   "_lines": {
+    "id": 951,
+    "name": 952,
+    "description": 953,
+    "buyPrice": 954,
+    "sellPrice": 955,
+    "startingQuantity": 956,
+    "tags": 958,
+    "maxStack": 959,
+    "excludeFromTrade": 960,
+    "rarity": 961,
+    "sellOnly": 962,
+    "icon": 963,
+    "partsPrice": 964,
+    "weightKg": 965
+   }
+  },
+  {
+   "id": "armour_ankle_stabiliser",
+   "name": "Ankle Stabiliser",
+   "description": "A spring-damped ankle unit that eases sustained movement in field boots.",
+   "buyPrice": "90",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "armour_mod"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "servo-icon",
+   "partsPrice": "0",
+   "weightKg": "0.4",
+   "_line": 966,
+   "_lines": {
+    "id": 966,
+    "name": 967,
+    "description": 968,
+    "buyPrice": 969,
+    "sellPrice": 970,
+    "startingQuantity": 971,
+    "tags": 973,
+    "maxStack": 974,
+    "excludeFromTrade": 975,
+    "rarity": 976,
+    "sellOnly": 977,
+    "icon": 978,
+    "partsPrice": 979,
+    "weightKg": 980
+   }
+  },
+  {
+   "id": "armour_grip_damper",
+   "name": "Grip Damper",
+   "description": "A vibration-damped glove insert for steadier control of a held weapon.",
+   "buyPrice": "90",
+   "sellPrice": "6",
+   "startingQuantity": "0",
+   "tags": [
+    "armour_mod"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "grip-mk1-icon",
+   "partsPrice": "0",
+   "weightKg": "0.15",
+   "_line": 981,
+   "_lines": {
+    "id": 981,
+    "name": 982,
+    "description": 983,
+    "buyPrice": 984,
+    "sellPrice": 985,
+    "startingQuantity": 986,
+    "tags": 988,
+    "maxStack": 989,
+    "excludeFromTrade": 990,
+    "rarity": 991,
+    "sellOnly": 992,
+    "icon": 993,
+    "partsPrice": 994,
+    "weightKg": 995
+   }
+  },
+  {
+   "id": "field_helmet",
+   "name": "Field Helmet",
+   "description": "An open-face cap beaten from a salvaged machine housing, with a riveted brow band, ear cups and a padded liner.",
+   "buyPrice": "0",
+   "sellPrice": "11",
+   "startingQuantity": "0",
+   "tags": [
+    "armour"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-helmet-icon",
+   "partsPrice": "0",
+   "weightKg": "1.2",
+   "_line": 996,
+   "_lines": {
+    "id": 996,
+    "name": 997,
+    "description": 998,
+    "buyPrice": 999,
+    "sellPrice": 1000,
+    "startingQuantity": 1001,
+    "tags": 1003,
+    "maxStack": 1004,
+    "excludeFromTrade": 1005,
+    "rarity": 1006,
+    "sellOnly": 1007,
+    "icon": 1008,
+    "partsPrice": 1009,
+    "weightKg": 1010
+   }
+  },
+  {
+   "id": "field_armguards",
+   "name": "Field Arm Guards",
+   "description": "Curved bracers cut from pipe and panel steel, buckled over the forearm and clear of the elbow for tool and weapon work.",
+   "buyPrice": "0",
+   "sellPrice": "9",
+   "startingQuantity": "0",
+   "tags": [
+    "armour"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-gloves-icon",
+   "partsPrice": "0",
+   "weightKg": "1.4",
+   "_line": 1011,
+   "_lines": {
+    "id": 1011,
+    "name": 1012,
+    "description": 1013,
+    "buyPrice": 1014,
+    "sellPrice": 1015,
+    "startingQuantity": 1016,
+    "tags": 1018,
+    "maxStack": 1019,
+    "excludeFromTrade": 1020,
+    "rarity": 1021,
+    "sellOnly": 1022,
+    "icon": 1023,
+    "partsPrice": 1024,
+    "weightKg": 1025
+   }
+  },
+  {
+   "id": "field_gloves",
+   "name": "Field Gloves",
+   "description": "Fingerless leather work gloves with a wrist strap. Good grip on a weapon or a wrench.",
+   "buyPrice": "0",
+   "sellPrice": "6",
+   "startingQuantity": "0",
+   "tags": [
+    "armour"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-gloves-icon",
+   "partsPrice": "0",
+   "weightKg": "0.5",
+   "_line": 1026,
+   "_lines": {
+    "id": 1026,
+    "name": 1027,
+    "description": 1028,
+    "buyPrice": 1029,
+    "sellPrice": 1030,
+    "startingQuantity": 1031,
+    "tags": 1033,
+    "maxStack": 1034,
+    "excludeFromTrade": 1035,
+    "rarity": 1036,
+    "sellOnly": 1037,
+    "icon": 1038,
+    "partsPrice": 1039,
+    "weightKg": 1040
+   }
+  },
+  {
+   "id": "field_leggings",
+   "name": "Field Leg Armour",
+   "description": "A riveted knee cap and a shin plate with a faded hazard stripe, strapped over the suit with buckled leather.",
+   "buyPrice": "0",
+   "sellPrice": "13",
+   "startingQuantity": "0",
+   "tags": [
+    "armour"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-legs-icon",
+   "partsPrice": "0",
+   "weightKg": "2.6",
+   "_line": 1041,
+   "_lines": {
+    "id": 1041,
+    "name": 1042,
+    "description": 1043,
+    "buyPrice": 1044,
+    "sellPrice": 1045,
+    "startingQuantity": 1046,
+    "tags": 1048,
+    "maxStack": 1049,
+    "excludeFromTrade": 1050,
+    "rarity": 1051,
+    "sellOnly": 1052,
+    "icon": 1053,
+    "partsPrice": 1054,
+    "weightKg": 1055
+   }
+  },
+  {
+   "id": "cardiac_implant",
+   "name": "Cardiac Regulator",
+   "description": "A serviceable regulator that supports prolonged exertion. Accepts three augmentations.",
+   "buyPrice": "42",
+   "sellPrice": "14",
+   "startingQuantity": "0",
+   "tags": [
+    "implant"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "capacitor-icon",
+   "partsPrice": "0",
+   "weightKg": "0.22",
+   "_line": 1056,
+   "_lines": {
+    "id": 1056,
+    "name": 1057,
+    "description": 1058,
+    "buyPrice": 1059,
+    "sellPrice": 1060,
+    "startingQuantity": 1061,
+    "tags": 1063,
+    "maxStack": 1064,
+    "excludeFromTrade": 1065,
+    "rarity": 1066,
+    "sellOnly": 1067,
+    "icon": 1068,
+    "partsPrice": 1069,
+    "weightKg": 1070
+   }
+  },
+  {
+   "id": "stride_implant",
+   "name": "Stride Interface",
+   "description": "A limb-control interface that smooths the effort of moving in field gear. Accepts three augmentations.",
+   "buyPrice": "44",
+   "sellPrice": "15",
+   "startingQuantity": "0",
+   "tags": [
+    "implant"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "servo-icon",
+   "partsPrice": "0",
+   "weightKg": "0.28",
+   "_line": 1071,
+   "_lines": {
+    "id": 1071,
+    "name": 1072,
+    "description": 1073,
+    "buyPrice": 1074,
+    "sellPrice": 1075,
+    "startingQuantity": 1076,
+    "tags": 1078,
+    "maxStack": 1079,
+    "excludeFromTrade": 1080,
+    "rarity": 1081,
+    "sellOnly": 1082,
+    "icon": 1083,
+    "partsPrice": 1084,
+    "weightKg": 1085
+   }
+  },
+  {
+   "id": "dermal_implant",
+   "name": "Dermal Support Mesh",
+   "description": "A subdermal support mesh for exposed work. Accepts three augmentations.",
+   "buyPrice": "36",
+   "sellPrice": "12",
+   "startingQuantity": "0",
+   "tags": [
+    "implant"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "alloy-icon",
+   "partsPrice": "0",
+   "weightKg": "0.25",
+   "_line": 1086,
+   "_lines": {
+    "id": 1086,
+    "name": 1087,
+    "description": 1088,
+    "buyPrice": 1089,
+    "sellPrice": 1090,
+    "startingQuantity": 1091,
+    "tags": 1093,
+    "maxStack": 1094,
+    "excludeFromTrade": 1095,
+    "rarity": 1096,
+    "sellOnly": 1097,
+    "icon": 1098,
+    "partsPrice": 1099,
+    "weightKg": 1100
+   }
+  },
+  {
+   "id": "canvas_rucksack",
+   "name": "Stitched Canvas Rucksack",
+   "description": "Heavy Karaveen canvas over a sewn-in frame sheet, with two side pockets and a pouch loop. Low tech and easy to patch: a real step up from the issue backpack.",
+   "buyPrice": "0",
+   "sellPrice": "12",
+   "startingQuantity": "0",
+   "tags": [
+    "storage",
+    "storage:backpack",
+    "backpack",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "rucksack-icon",
+   "partsPrice": "0",
+   "weightKg": "1.9",
+   "_line": 1101,
+   "_lines": {
+    "id": 1101,
+    "name": 1102,
+    "description": 1103,
+    "buyPrice": 1104,
+    "sellPrice": 1105,
+    "startingQuantity": 1106,
+    "tags": 1108,
+    "maxStack": 1113,
+    "excludeFromTrade": 1114,
+    "rarity": 1115,
+    "sellOnly": 1116,
+    "icon": 1117,
+    "partsPrice": 1118,
+    "weightKg": 1119
+   }
+  },
+  {
+   "id": "frame_pack",
+   "name": "Karaveen Frame Pack",
+   "description": "A welded tube frame and padded hip belt put the load on your hips, the way caravan porters have carried it for generations. You carry more, not just pack more.",
+   "buyPrice": "64",
+   "sellPrice": "21",
+   "startingQuantity": "0",
+   "tags": [
+    "storage",
+    "storage:backpack",
+    "backpack",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "frame-pack-icon",
+   "partsPrice": "0",
+   "weightKg": "2.6",
+   "_line": 1120,
+   "_lines": {
+    "id": 1120,
+    "name": 1121,
+    "description": 1122,
+    "buyPrice": 1123,
+    "sellPrice": 1124,
+    "startingQuantity": 1125,
+    "tags": 1127,
+    "maxStack": 1132,
+    "excludeFromTrade": 1133,
+    "rarity": 1134,
+    "sellOnly": 1135,
+    "icon": 1136,
+    "partsPrice": 1137,
+    "weightKg": 1138
+   }
+  },
+  {
+   "id": "porter_carrier",
+   "name": "Porter's Load Carrier",
+   "description": "Mid-tier: a fab-alloy frame with load-lifter straps, a quick-release harness and pouch rails. Made in Ward for the Tube-node porters.",
+   "buyPrice": "0",
+   "sellPrice": "36",
+   "startingQuantity": "0",
+   "tags": [
+    "storage",
+    "storage:backpack",
+    "backpack",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "load-carrier-icon",
+   "partsPrice": "0",
+   "weightKg": "3.1",
+   "_line": 1139,
+   "_lines": {
+    "id": 1139,
+    "name": 1140,
+    "description": 1141,
+    "buyPrice": 1142,
+    "sellPrice": 1143,
+    "startingQuantity": 1144,
+    "tags": 1146,
+    "maxStack": 1151,
+    "excludeFromTrade": 1152,
+    "rarity": 1153,
+    "sellOnly": 1154,
+    "icon": 1155,
+    "partsPrice": 1156,
+    "weightKg": 1157
+   }
+  },
+  {
+   "id": "courier_cargo_rig",
+   "name": "Courier Cargo Rig",
+   "description": "Mid-tier: a nanoweave shell over a compact servo spine that takes part of the load off your back. Out of production: Field Supply no longer stocks it.",
+   "buyPrice": "0",
+   "sellPrice": "53",
+   "startingQuantity": "0",
+   "tags": [
+    "storage",
+    "storage:backpack",
+    "backpack",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "cargo-rig-icon",
+   "partsPrice": "0",
+   "weightKg": "3.4",
+   "_line": 1158,
+   "_lines": {
+    "id": 1158,
+    "name": 1159,
+    "description": 1160,
+    "buyPrice": 1161,
+    "sellPrice": 1162,
+    "startingQuantity": 1163,
+    "tags": 1165,
+    "maxStack": 1170,
+    "excludeFromTrade": 1171,
+    "rarity": 1172,
+    "sellOnly": 1173,
+    "icon": 1174,
+    "partsPrice": 1175,
+    "weightKg": 1176
+   }
+  },
+  {
+   "id": "pack_side_pouches",
+   "name": "Side Pouch Pair",
+   "description": "Two stitched webbing pouches that clip into a pack's pouch socket. More room for small parts.",
+   "buyPrice": "0",
+   "sellPrice": "60",
+   "startingQuantity": "0",
+   "tags": [
+    "pack_mod",
+    "field_supply",
+    "field_supply_only",
+    "made",
+    "made:pack"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "side-pouches-icon",
+   "partsPrice": "0",
+   "weightKg": "0.35",
+   "_line": 1177,
+   "_lines": {
+    "id": 1177,
+    "name": 1178,
+    "description": 1179,
+    "buyPrice": 1180,
+    "sellPrice": 1181,
+    "startingQuantity": 1182,
+    "tags": 1184,
+    "maxStack": 1189,
+    "excludeFromTrade": 1190,
+    "rarity": 1191,
+    "sellOnly": 1192,
+    "icon": 1193,
+    "partsPrice": 1194,
+    "weightKg": 1195
+   }
+  },
+  {
+   "id": "pack_hip_belt",
+   "name": "Padded Hip Belt",
+   "description": "A quilted belt that bolts to a pack frame and moves the weight onto your hips.",
+   "buyPrice": "0",
+   "sellPrice": "90",
+   "startingQuantity": "0",
+   "tags": [
+    "pack_mod",
+    "field_supply",
+    "field_supply_only",
+    "made",
+    "made:pack"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "hip-belt-icon",
+   "partsPrice": "0",
+   "weightKg": "0.4",
+   "_line": 1196,
+   "_lines": {
+    "id": 1196,
+    "name": 1197,
+    "description": 1198,
+    "buyPrice": 1199,
+    "sellPrice": 1200,
+    "startingQuantity": 1201,
+    "tags": 1203,
+    "maxStack": 1208,
+    "excludeFromTrade": 1209,
+    "rarity": 1210,
+    "sellOnly": 1211,
+    "icon": 1212,
+    "partsPrice": 1213,
+    "weightKg": 1214
+   }
+  },
+  {
+   "id": "pack_nanoweave_pouch",
+   "name": "Nanoweave Expansion Pouch",
+   "description": "A nanite-bonded pouch that folds flat when empty and swells to take a full load.",
+   "buyPrice": "0",
+   "sellPrice": "120",
+   "startingQuantity": "0",
+   "tags": [
+    "pack_mod",
+    "field_supply",
+    "field_supply_only",
+    "made",
+    "made:pack"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "nanoweave-pouch-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 1215,
+   "_lines": {
+    "id": 1215,
+    "name": 1216,
+    "description": 1217,
+    "buyPrice": 1218,
+    "sellPrice": 1219,
+    "startingQuantity": 1220,
+    "tags": 1222,
+    "maxStack": 1227,
+    "excludeFromTrade": 1228,
+    "rarity": 1229,
+    "sellOnly": 1230,
+    "icon": 1231,
+    "partsPrice": 1232,
+    "weightKg": 1233
+   }
+  },
+  {
+   "id": "pack_servo_lifter",
+   "name": "Servo Load Lifter",
+   "description": "A pair of salvaged droid servos on the frame's shoulder straps, taking part of the pack's weight as you move.",
+   "buyPrice": "0",
+   "sellPrice": "170",
+   "startingQuantity": "0",
+   "tags": [
+    "pack_mod",
+    "field_supply",
+    "field_supply_only",
+    "made",
+    "made:pack"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "servo-lifter-icon",
+   "partsPrice": "0",
+   "weightKg": "0.9",
+   "_line": 1234,
+   "_lines": {
+    "id": 1234,
+    "name": 1235,
+    "description": 1236,
+    "buyPrice": 1237,
+    "sellPrice": 1238,
+    "startingQuantity": 1239,
+    "tags": 1241,
+    "maxStack": 1246,
+    "excludeFromTrade": 1247,
+    "rarity": 1248,
+    "sellOnly": 1249,
+    "icon": 1250,
+    "partsPrice": 1251,
+    "weightKg": 1252
+   }
+  },
+  {
+   "id": "trauma_kit",
+   "name": "Trauma Kit",
+   "description": "Haemostatic foam, a nanite suture gun and a pressure dressing. Closes what a medkit can't. Use it from your hotbar.",
+   "buyPrice": "20",
+   "sellPrice": "7",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "trauma-kit-icon",
+   "partsPrice": "0",
+   "weightKg": "1.2",
+   "_line": 1253,
+   "_lines": {
+    "id": 1253,
+    "name": 1254,
+    "description": 1255,
+    "buyPrice": 1256,
+    "sellPrice": 1257,
+    "startingQuantity": 1258,
+    "tags": 1260,
+    "maxStack": 1263,
+    "excludeFromTrade": 1264,
+    "rarity": 1265,
+    "sellOnly": 1266,
+    "icon": 1267,
+    "partsPrice": 1268,
+    "weightKg": 1269
+   }
+  },
+  {
+   "id": "nano_cell",
+   "name": "Nano Recharge Cell",
+   "description": "A sealed tier-one nanite cartridge. Refills your weapon's charge and overclocks the regulator for 15 seconds, so the charge keeps refilling while you fire. Use it from your hotbar.",
+   "buyPrice": "6",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "nano",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "20",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "nano-cell-icon",
+   "partsPrice": "0",
+   "weightKg": "0.25",
+   "_line": 1270,
+   "_lines": {
+    "id": 1270,
+    "name": 1271,
+    "description": 1272,
+    "buyPrice": 1273,
+    "sellPrice": 1274,
+    "startingQuantity": 1275,
+    "tags": 1277,
+    "maxStack": 1281,
+    "excludeFromTrade": 1282,
+    "rarity": 1283,
+    "sellOnly": 1284,
+    "icon": 1285,
+    "partsPrice": 1286,
+    "weightKg": 1287
+   }
+  },
+  {
+   "id": "nano_surge_pack",
+   "name": "Nano Surge Pack",
+   "description": "Twin cartridges and a hot-running regulator shunt. Refills the charge and doubles its refill rate for 40 seconds, firing or not. Use it from your hotbar.",
+   "buyPrice": "14",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "nano",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "nano-surge-icon",
+   "partsPrice": "0",
+   "weightKg": "0.45",
+   "_line": 1288,
+   "_lines": {
+    "id": 1288,
+    "name": 1289,
+    "description": 1290,
+    "buyPrice": 1291,
+    "sellPrice": 1292,
+    "startingQuantity": 1293,
+    "tags": 1295,
+    "maxStack": 1299,
+    "excludeFromTrade": 1300,
+    "rarity": 1301,
+    "sellOnly": 1302,
+    "icon": 1303,
+    "partsPrice": 1304,
+    "weightKg": 1305
+   }
+  },
+  {
+   "id": "mag_packcraft_12",
+   "name": "Packcraft Quarterly \u00b7 Issue 12",
+   "description": "The fab co-op's quarterly for people who sew their own gear. This issue: a canvas rucksack from caravan webbing, clip-in side pouches and a padded hip belt.",
+   "buyPrice": "18",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "magazine",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "magazine-packcraft-icon",
+   "partsPrice": "0",
+   "weightKg": "0",
+   "_line": 1306,
+   "_lines": {
+    "id": 1306,
+    "name": 1307,
+    "description": 1308,
+    "buyPrice": 1309,
+    "sellPrice": 1310,
+    "startingQuantity": 1311,
+    "tags": 1313,
+    "maxStack": 1316,
+    "excludeFromTrade": 1317,
+    "rarity": 1318,
+    "sellOnly": 1319,
+    "icon": 1320,
+    "partsPrice": 1321,
+    "weightKg": 1322
+   }
+  },
+  {
+   "id": "mag_karaveen_freight_3",
+   "name": "Karaveen Freight Notes \u00b7 Vol. 3",
+   "description": "Patterns traded between caravan outfitters for generations, finally in print. The frame pack and the Warden patrol pack, with load charts.",
+   "buyPrice": "26",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "magazine",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "magazine-freight-icon",
+   "partsPrice": "0",
+   "weightKg": "0",
+   "_line": 1323,
+   "_lines": {
+    "id": 1323,
+    "name": 1324,
+    "description": 1325,
+    "buyPrice": 1326,
+    "sellPrice": 1327,
+    "startingQuantity": 1328,
+    "tags": 1330,
+    "maxStack": 1333,
+    "excludeFromTrade": 1334,
+    "rarity": 1335,
+    "sellOnly": 1336,
+    "icon": 1337,
+    "partsPrice": 1338,
+    "weightKg": 1339
+   }
+  },
+  {
+   "id": "mag_nanoweave_monthly",
+   "name": "Nanoweave Monthly \u00b7 Load Tech",
+   "description": "Ward's fab engineers on smart fabrics and assisted carry. Expansion pouches, a servo load lifter and the Warden assault ruck pattern.",
+   "buyPrice": "40",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "magazine",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "magazine-nanoweave-icon",
+   "partsPrice": "0",
+   "weightKg": "0",
+   "_line": 1340,
+   "_lines": {
+    "id": 1340,
+    "name": 1341,
+    "description": 1342,
+    "buyPrice": 1343,
+    "sellPrice": 1344,
+    "startingQuantity": 1345,
+    "tags": 1347,
+    "maxStack": 1350,
+    "excludeFromTrade": 1351,
+    "rarity": 1352,
+    "sellOnly": 1353,
+    "icon": 1354,
+    "partsPrice": 1355,
+    "weightKg": 1356
+   }
+  },
+  {
+   "id": "mag_ward_armourer",
+   "name": "Ward Armourer's Digest \u00b7 Liners & Plates",
+   "description": "A Warden armourer's notes on the upgrades that keep plate carriers alive: impact and thermal liners and a replaceable ablative chest plate.",
+   "buyPrice": "22",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "magazine",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "magazine-armourer-icon",
+   "partsPrice": "0",
+   "weightKg": "0",
+   "_line": 1357,
+   "_lines": {
+    "id": 1357,
+    "name": 1358,
+    "description": 1359,
+    "buyPrice": 1360,
+    "sellPrice": 1361,
+    "startingQuantity": 1362,
+    "tags": 1364,
+    "maxStack": 1367,
+    "excludeFromTrade": 1368,
+    "rarity": 1369,
+    "sellOnly": 1370,
+    "icon": 1371,
+    "partsPrice": 1372,
+    "weightKg": 1373
+   }
+  },
+  {
+   "id": "salvaged_chest_plate",
+   "name": "Salvaged Ballistic Plate",
+   "description": "A curved steel chest plate pried off a feral machine chassis or Warden crate. Three plates make a bare-minimum Field Vest at Brann's bench.",
+   "buyPrice": "0",
+   "sellPrice": "6",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:armour",
+    "tier:1"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "alloy-plate-icon",
+   "partsPrice": "0",
+   "weightKg": "1.1",
+   "_line": 1374,
+   "_lines": {
+    "id": 1374,
+    "name": 1375,
+    "description": 1376,
+    "buyPrice": 1377,
+    "sellPrice": 1378,
+    "startingQuantity": 1379,
+    "tags": 1381,
+    "maxStack": 1385,
+    "excludeFromTrade": 1386,
+    "rarity": 1387,
+    "sellOnly": 1388,
+    "icon": 1389,
+    "partsPrice": 1390,
+    "weightKg": 1391
+   }
+  },
+  {
+   "id": "chest_rig_harness",
+   "name": "Reinforced Canvas Harness",
+   "description": "Heavy buckled load straps recovered from Karaveen wreck lockboxes and collapsed depot lockers. Holds a Field Vest's plates tight over the chest.",
+   "buyPrice": "0",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:armour",
+    "tier:1"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "webbing-icon",
+   "partsPrice": "0",
+   "weightKg": "0.6",
+   "_line": 1392,
+   "_lines": {
+    "id": 1392,
+    "name": 1393,
+    "description": 1394,
+    "buyPrice": 1395,
+    "sellPrice": 1396,
+    "startingQuantity": 1397,
+    "tags": 1399,
+    "maxStack": 1403,
+    "excludeFromTrade": 1404,
+    "rarity": 1405,
+    "sellOnly": 1406,
+    "icon": 1407,
+    "partsPrice": 1408,
+    "weightKg": 1409
+   }
+  },
+  {
+   "id": "ceramic_ballistic_plate",
+   "name": "Ballistic Ceramic Plate",
+   "description": "Composite Warden-grade trauma plate stripped from mid-Berms gunners and supply lockboxes. Built to stop sustained ranged fire.",
+   "buyPrice": "0",
+   "sellPrice": "10",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:armour",
+    "tier:2"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "alloy-plate-icon",
+   "partsPrice": "0",
+   "weightKg": "1.2",
+   "_line": 1410,
+   "_lines": {
+    "id": 1410,
+    "name": 1411,
+    "description": 1412,
+    "buyPrice": 1413,
+    "sellPrice": 1414,
+    "startingQuantity": 1415,
+    "tags": 1417,
+    "maxStack": 1421,
+    "excludeFromTrade": 1422,
+    "rarity": 1423,
+    "sellOnly": 1424,
+    "icon": 1425,
+    "partsPrice": 1426,
+    "weightKg": 1427
+   }
+  },
+  {
+   "id": "nanoweave_backing",
+   "name": "Nanoweave Backing",
+   "description": "Layered aramid-and-nanite spall liner salvaged from locked Band 2 strongboxes and collapsed fab conduits.",
+   "buyPrice": "0",
+   "sellPrice": "9",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:armour",
+    "tier:2"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "liner-icon",
+   "partsPrice": "0",
+   "weightKg": "0.45",
+   "_line": 1428,
+   "_lines": {
+    "id": 1428,
+    "name": 1429,
+    "description": 1430,
+    "buyPrice": 1431,
+    "sellPrice": 1432,
+    "startingQuantity": 1433,
+    "tags": 1435,
+    "maxStack": 1439,
+    "excludeFromTrade": 1440,
+    "rarity": 1441,
+    "sellOnly": 1442,
+    "icon": 1443,
+    "partsPrice": 1444,
+    "weightKg": 1445
+   }
+  },
+  {
+   "id": "rig_harness_frame",
+   "name": "Tensioned Plate Clasp",
+   "description": "A quick-release carrier yoke recovered from Band 2 elites. Locks ceramic plates into a full Warden Plate Carrier.",
+   "buyPrice": "0",
+   "sellPrice": "14",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "component",
+    "material:armour",
+    "tier:2"
+   ],
+   "maxStack": "5",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "rivets-icon",
+   "partsPrice": "0",
+   "weightKg": "0.85",
+   "_line": 1446,
+   "_lines": {
+    "id": 1446,
+    "name": 1447,
+    "description": 1448,
+    "buyPrice": 1449,
+    "sellPrice": 1450,
+    "startingQuantity": 1451,
+    "tags": 1453,
+    "maxStack": 1457,
+    "excludeFromTrade": 1458,
+    "rarity": 1459,
+    "sellOnly": 1460,
+    "icon": 1461,
+    "partsPrice": 1462,
+    "weightKg": 1463
+   }
+  },
+  {
+   "id": "tread_strut",
+   "name": "Shock-Absorbing Tread Strut",
+   "description": "Spring-damped heel strut scavenged from wash wrecks and outer droids. Takes the sting out of rough terrain and Lancer splash.",
+   "buyPrice": "0",
+   "sellPrice": "8",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:armour",
+    "tier:2"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "servo-icon",
+   "partsPrice": "0",
+   "weightKg": "0.7",
+   "_line": 1464,
+   "_lines": {
+    "id": 1464,
+    "name": 1465,
+    "description": 1466,
+    "buyPrice": 1467,
+    "sellPrice": 1468,
+    "startingQuantity": 1469,
+    "tags": 1471,
+    "maxStack": 1475,
+    "excludeFromTrade": 1476,
+    "rarity": 1477,
+    "sellOnly": 1478,
+    "icon": 1479,
+    "partsPrice": 1480,
+    "weightKg": 1481
+   }
+  },
+  {
+   "id": "reinforced_sole",
+   "name": "Reinforced Sole Plate",
+   "description": "Bonded steel-and-rubber boot sole recovered from Warden outposts and Reaper chassis.",
+   "buyPrice": "0",
+   "sellPrice": "7",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:armour",
+    "tier:2"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "alloy-plate-icon",
+   "partsPrice": "0",
+   "weightKg": "0.65",
+   "_line": 1482,
+   "_lines": {
+    "id": 1482,
+    "name": 1483,
+    "description": 1484,
+    "buyPrice": 1485,
+    "sellPrice": 1486,
+    "startingQuantity": 1487,
+    "tags": 1489,
+    "maxStack": 1493,
+    "excludeFromTrade": 1494,
+    "rarity": 1495,
+    "sellOnly": 1496,
+    "icon": 1497,
+    "partsPrice": 1498,
+    "weightKg": 1499
+   }
+  },
+  {
+   "id": "armoured_shell_casing",
+   "name": "Armoured Shell Casing",
+   "description": "A contoured machine housing thick enough to beat into a ballistic helmet dome.",
+   "buyPrice": "0",
+   "sellPrice": "10",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:armour",
+    "tier:2"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "alloy-plate-icon",
+   "partsPrice": "0",
+   "weightKg": "0.95",
+   "_line": 1500,
+   "_lines": {
+    "id": 1500,
+    "name": 1501,
+    "description": 1502,
+    "buyPrice": 1503,
+    "sellPrice": 1504,
+    "startingQuantity": 1505,
+    "tags": 1507,
+    "maxStack": 1511,
+    "excludeFromTrade": 1512,
+    "rarity": 1513,
+    "sellOnly": 1514,
+    "icon": 1515,
+    "partsPrice": 1516,
+    "weightKg": 1517
+   }
+  },
+  {
+   "id": "optic_visor_lens",
+   "name": "Optic Visor Lens",
+   "description": "Polarised anti-glare visor glass pulled from Lancer drones and Post Sentinels. Keeps sightlines sharp through dust fronts.",
+   "buyPrice": "0",
+   "sellPrice": "11",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "component",
+    "component:optic",
+    "material:armour",
+    "tier:2"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "optic-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 1518,
+   "_lines": {
+    "id": 1518,
+    "name": 1519,
+    "description": 1520,
+    "buyPrice": 1521,
+    "sellPrice": 1522,
+    "startingQuantity": 1523,
+    "tags": 1525,
+    "maxStack": 1530,
+    "excludeFromTrade": 1531,
+    "rarity": 1532,
+    "sellOnly": 1533,
+    "icon": 1534,
+    "partsPrice": 1535,
+    "weightKg": 1536
+   }
+  },
+  {
+   "id": "berms_relay_key",
+   "name": "Warden Relay Key",
+   "description": "An encrypted Lattice relay key carried by the inner-Berms Warden patrol. Brings the mid-Berms Waystation terminal online for manual saves and fast travel back to Ward's Lattice Jack.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "key",
+    "unique",
+    "berms"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "control-core-icon",
+   "partsPrice": "0",
+   "weightKg": "0.1",
+   "_line": 1537,
+   "_lines": {
+    "id": 1537,
+    "name": 1538,
+    "description": 1539,
+    "buyPrice": 1540,
+    "sellPrice": 1541,
+    "startingQuantity": 1542,
+    "tags": 1544,
+    "maxStack": 1547,
+    "excludeFromTrade": 1548,
+    "rarity": 1549,
+    "sellOnly": 1550,
+    "icon": 1551,
+    "partsPrice": 1552,
+    "weightKg": 1553
+   }
+  },
+  {
+   "id": "med_dressing",
+   "name": "Field Dressing",
+   "description": "Sealed sterile gauze and pressure tape found in Karaveen wrecks and Warden crates. Craft bandages and medkits at Brann's bench.",
+   "buyPrice": "0",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:medical",
+    "tier:1"
+   ],
+   "maxStack": "30",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "liner-icon",
+   "partsPrice": "0",
+   "weightKg": "0.1",
+   "_line": 1554,
+   "_lines": {
+    "id": 1554,
+    "name": 1555,
+    "description": 1556,
+    "buyPrice": 1557,
+    "sellPrice": 1558,
+    "startingQuantity": 1559,
+    "tags": 1561,
+    "maxStack": 1565,
+    "excludeFromTrade": 1566,
+    "rarity": 1567,
+    "sellOnly": 1568,
+    "icon": 1569,
+    "partsPrice": 1570,
+    "weightKg": 1571
+   }
+  },
+  {
+   "id": "med_biogel",
+   "name": "Biogel Ampoule",
+   "description": "Antiseptic coagulant gel from intact medical lockers and drone service bays. Key ingredient for Medkits and Trauma Kits.",
+   "buyPrice": "0",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:medical",
+    "tier:2"
+   ],
+   "maxStack": "20",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "flask-icon",
+   "partsPrice": "0",
+   "weightKg": "0.18",
+   "_line": 1572,
+   "_lines": {
+    "id": 1572,
+    "name": 1573,
+    "description": 1574,
+    "buyPrice": 1575,
+    "sellPrice": 1576,
+    "startingQuantity": 1577,
+    "tags": 1579,
+    "maxStack": 1583,
+    "excludeFromTrade": 1584,
+    "rarity": 1585,
+    "sellOnly": 1586,
+    "icon": 1587,
+    "partsPrice": 1588,
+    "weightKg": 1589
+   }
+  },
+  {
+   "id": "med_nanosuture",
+   "name": "Nano-Suture Cartridge",
+   "description": "Sealed tier-two medical nanites from Band 2-3 strongboxes. Required to fabricate Trauma Kits.",
+   "buyPrice": "0",
+   "sellPrice": "10",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:medical",
+    "tier:3"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "nanites-icon",
+   "partsPrice": "0",
+   "weightKg": "0.22",
+   "_line": 1590,
+   "_lines": {
+    "id": 1590,
+    "name": 1591,
+    "description": 1592,
+    "buyPrice": 1593,
+    "sellPrice": 1594,
+    "startingQuantity": 1595,
+    "tags": 1597,
+    "maxStack": 1601,
+    "excludeFromTrade": 1602,
+    "rarity": 1603,
+    "sellOnly": 1604,
+    "icon": 1605,
+    "partsPrice": 1606,
+    "weightKg": 1607
+   }
+  },
+  {
+   "id": "field_bandage",
+   "name": "Field Bandage",
+   "description": "A quick-wrap pressure dressing stitched from scavenged field gauze. Restores 30 vitality from your hotbar.",
+   "buyPrice": "4",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "medical"
+   ],
+   "maxStack": "20",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "medkit-icon",
+   "partsPrice": "0",
+   "weightKg": "0.2",
+   "_line": 1608,
+   "_lines": {
+    "id": 1608,
+    "name": 1609,
+    "description": 1610,
+    "buyPrice": 1611,
+    "sellPrice": 1612,
+    "startingQuantity": 1613,
+    "tags": 1615,
+    "maxStack": 1617,
+    "excludeFromTrade": 1618,
+    "rarity": 1619,
+    "sellOnly": 1620,
+    "icon": 1621,
+    "partsPrice": 1622,
+    "weightKg": 1623
+   }
+  },
+  {
+   "id": "propellant_tin",
+   "name": "Propellant Tin",
+   "description": "Dry smokeless propellant powder sealed in a stamped tin. Pressed with scrap alloy into Standard Ballistic Slugs.",
+   "buyPrice": "0",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:ammo",
+    "tier:1"
+   ],
+   "maxStack": "30",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "rivets-icon",
+   "partsPrice": "0",
+   "weightKg": "0.25",
+   "_line": 1624,
+   "_lines": {
+    "id": 1624,
+    "name": 1625,
+    "description": 1626,
+    "buyPrice": 1627,
+    "sellPrice": 1628,
+    "startingQuantity": 1629,
+    "tags": 1631,
+    "maxStack": 1635,
+    "excludeFromTrade": 1636,
+    "rarity": 1637,
+    "sellOnly": 1638,
+    "icon": 1639,
+    "partsPrice": 1640,
+    "weightKg": 1641
+   }
+  },
+  {
+   "id": "hardened_slug_core",
+   "name": "Hardened Slug Core",
+   "description": "Tungsten-alloy penetrator rods salvaged from heavy Band 2-3 droids. Needed for Armour-Piercing Rounds.",
+   "buyPrice": "0",
+   "sellPrice": "4",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:ammo",
+    "tier:2"
+   ],
+   "maxStack": "30",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "alloy-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 1642,
+   "_lines": {
+    "id": 1642,
+    "name": 1643,
+    "description": 1644,
+    "buyPrice": 1645,
+    "sellPrice": 1646,
+    "startingQuantity": 1647,
+    "tags": 1649,
+    "maxStack": 1653,
+    "excludeFromTrade": 1654,
+    "rarity": 1655,
+    "sellOnly": 1656,
+    "icon": 1657,
+    "partsPrice": 1658,
+    "weightKg": 1659
+   }
+  },
+  {
+   "id": "capacitor_filament",
+   "name": "Capacitor Filament",
+   "description": "High-discharge wire coils pulled from Lancer drones and Post Sentinels. Powers Disruptor Shock Rounds.",
+   "buyPrice": "0",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "material",
+    "material:ammo",
+    "tier:2"
+   ],
+   "maxStack": "30",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "copper-icon",
+   "partsPrice": "0",
+   "weightKg": "0.15",
+   "_line": 1660,
+   "_lines": {
+    "id": 1660,
+    "name": 1661,
+    "description": 1662,
+    "buyPrice": 1663,
+    "sellPrice": 1664,
+    "startingQuantity": 1665,
+    "tags": 1667,
+    "maxStack": 1671,
+    "excludeFromTrade": 1672,
+    "rarity": 1673,
+    "sellOnly": 1674,
+    "icon": 1675,
+    "partsPrice": 1676,
+    "weightKg": 1677
+   }
+  },
+  {
+   "id": "ammo_rifle_standard",
+   "name": "Standard Ballistic Slugs",
+   "description": "General-purpose jacketed rounds for the Field Rifle. Reliable against unarmoured drones, workers, and exposed weak points.",
+   "buyPrice": "0",
+   "sellPrice": "1",
+   "startingQuantity": "0",
+   "tags": [
+    "ammo",
+    "ammo:rifle"
+   ],
+   "maxStack": "120",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "alloy-icon",
+   "partsPrice": "0",
+   "weightKg": "0.02",
+   "_line": 1678,
+   "_lines": {
+    "id": 1678,
+    "name": 1679,
+    "description": 1680,
+    "buyPrice": 1681,
+    "sellPrice": 1682,
+    "startingQuantity": 1683,
+    "tags": 1685,
+    "maxStack": 1687,
+    "excludeFromTrade": 1688,
+    "rarity": 1689,
+    "sellOnly": 1690,
+    "icon": 1691,
+    "partsPrice": 1692,
+    "weightKg": 1693
+   }
+  },
+  {
+   "id": "ammo_rifle_ap",
+   "name": "Armour-Piercing Rounds",
+   "description": "Hardened penetrator slugs for the Field Rifle. Punches through plated Scrap Reapers, Post Sentinels, and armoured Gunners.",
+   "buyPrice": "0",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "ammo",
+    "ammo:rifle"
+   ],
+   "maxStack": "120",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "alloy-plate-icon",
+   "partsPrice": "0",
+   "weightKg": "0.025",
+   "_line": 1694,
+   "_lines": {
+    "id": 1694,
+    "name": 1695,
+    "description": 1696,
+    "buyPrice": 1697,
+    "sellPrice": 1698,
+    "startingQuantity": 1699,
+    "tags": 1701,
+    "maxStack": 1703,
+    "excludeFromTrade": 1704,
+    "rarity": 1705,
+    "sellOnly": 1706,
+    "icon": 1707,
+    "partsPrice": 1708,
+    "weightKg": 1709
+   }
+  },
+  {
+   "id": "ammo_rifle_emp",
+   "name": "Disruptor Shock Rounds",
+   "description": "Capacitor-loaded shock rounds for the Field Rifle. Disrupts droid targeting and strips heavy armour plating.",
+   "buyPrice": "0",
+   "sellPrice": "3",
+   "startingQuantity": "0",
+   "tags": [
+    "ammo",
+    "ammo:rifle"
+   ],
+   "maxStack": "120",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "capacitor-icon",
+   "partsPrice": "0",
+   "weightKg": "0.025",
+   "_line": 1710,
+   "_lines": {
+    "id": 1710,
+    "name": 1711,
+    "description": 1712,
+    "buyPrice": 1713,
+    "sellPrice": 1714,
+    "startingQuantity": 1715,
+    "tags": 1717,
+    "maxStack": 1719,
+    "excludeFromTrade": 1720,
+    "rarity": 1721,
+    "sellOnly": 1722,
+    "icon": 1723,
+    "partsPrice": 1724,
+    "weightKg": 1725
+   }
+  },
+  {
+   "id": "nano_dormant_matrix",
+   "name": "Dormant Nanite Matrix",
+   "description": "A sealed lattice wafer packed with dormant fabrication nanites from an outer-ring sentinel. High credit value, though Nanofab 2 may need this.",
+   "buyPrice": "0",
+   "sellPrice": "45",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "nano_tech",
+    "tier:3"
+   ],
+   "maxStack": "5",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "nanites-icon",
+   "partsPrice": "0",
+   "weightKg": "0.35",
+   "_line": 1726,
+   "_lines": {
+    "id": 1726,
+    "name": 1727,
+    "description": 1728,
+    "buyPrice": 1729,
+    "sellPrice": 1730,
+    "startingQuantity": 1731,
+    "tags": 1733,
+    "maxStack": 1736,
+    "excludeFromTrade": 1737,
+    "rarity": 1738,
+    "sellOnly": 1739,
+    "icon": 1740,
+    "partsPrice": 1741,
+    "weightKg": 1742
+   }
+  },
+  {
+   "id": "nano_resonator_shard",
+   "name": "Quantum Resonator Shard",
+   "description": "A resonant splinter recovered near dead Quantum Tube branch pylons in the outer Berms. High credit value, though Nanofab 2 may need this.",
+   "buyPrice": "0",
+   "sellPrice": "50",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "nano_tech",
+    "tier:3"
+   ],
+   "maxStack": "5",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "shard-icon",
+   "partsPrice": "0",
+   "weightKg": "0.28",
+   "_line": 1743,
+   "_lines": {
+    "id": 1743,
+    "name": 1744,
+    "description": 1745,
+    "buyPrice": 1746,
+    "sellPrice": 1747,
+    "startingQuantity": 1748,
+    "tags": 1750,
+    "maxStack": 1753,
+    "excludeFromTrade": 1754,
+    "rarity": 1755,
+    "sellOnly": 1756,
+    "icon": 1757,
+    "partsPrice": 1758,
+    "weightKg": 1759
+   }
+  },
+  {
+   "id": "nano_targeting_core",
+   "name": "Sandboxed Targeting Sub-Core",
+   "description": "An isolated targeting processor pulled from an outer-ring machine wreck. High credit value, though Nanofab 2 may need this.",
+   "buyPrice": "0",
+   "sellPrice": "55",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "nano_tech",
+    "tier:3"
+   ],
+   "maxStack": "5",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "control-core-icon",
+   "partsPrice": "0",
+   "weightKg": "0.45",
+   "_line": 1760,
+   "_lines": {
+    "id": 1760,
+    "name": 1761,
+    "description": 1762,
+    "buyPrice": 1763,
+    "sellPrice": 1764,
+    "startingQuantity": 1765,
+    "tags": 1767,
+    "maxStack": 1770,
+    "excludeFromTrade": 1771,
+    "rarity": 1772,
+    "sellOnly": 1773,
+    "icon": 1774,
+    "partsPrice": 1775,
+    "weightKg": 1776
+   }
+  },
+  {
+   "id": "webbing_belt",
+   "name": "Webbing Belt",
+   "description": "A stitched webbing belt with a holster loop and two pouch loops. What you carry on it comes to hand at once.",
+   "buyPrice": "12",
+   "sellPrice": "4",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "field_supply"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "webbing-belt-icon",
+   "partsPrice": "0",
+   "weightKg": "0.5",
+   "_line": 1777,
+   "_lines": {
+    "id": 1777,
+    "name": 1778,
+    "description": 1779,
+    "buyPrice": 1780,
+    "sellPrice": 1781,
+    "startingQuantity": 1782,
+    "tags": 1784,
+    "maxStack": 1786,
+    "excludeFromTrade": 1787,
+    "rarity": 1788,
+    "sellOnly": 1789,
+    "icon": 1790,
+    "partsPrice": 1791,
+    "weightKg": 1792
+   }
+  },
+  {
+   "id": "belt_holster",
+   "name": "Belt Holster",
+   "description": "A moulded holster for the belt's holster loop. A sidearm is drawn from it; without one it rides in the pack.",
+   "buyPrice": "8",
+   "sellPrice": "3",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "field_supply"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "belt-holster-icon",
+   "partsPrice": "0",
+   "weightKg": "0.25",
+   "_line": 1793,
+   "_lines": {
+    "id": 1793,
+    "name": 1794,
+    "description": 1795,
+    "buyPrice": 1796,
+    "sellPrice": 1797,
+    "startingQuantity": 1798,
+    "tags": 1800,
+    "maxStack": 1802,
+    "excludeFromTrade": 1803,
+    "rarity": 1804,
+    "sellOnly": 1805,
+    "icon": 1806,
+    "partsPrice": 1807,
+    "weightKg": 1808
+   }
+  },
+  {
+   "id": "belt_med_pouch",
+   "name": "Belt Med Pouch",
+   "description": "A small pouch for a belt loop. Holds a medkit or bandages ready to use.",
+   "buyPrice": "6",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "field_supply"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "belt-med-pouch-icon",
+   "partsPrice": "0",
+   "weightKg": "0.15",
+   "_line": 1809,
+   "_lines": {
+    "id": 1809,
+    "name": 1810,
+    "description": 1811,
+    "buyPrice": 1812,
+    "sellPrice": 1813,
+    "startingQuantity": 1814,
+    "tags": 1816,
+    "maxStack": 1818,
+    "excludeFromTrade": 1819,
+    "rarity": 1820,
+    "sellOnly": 1821,
+    "icon": 1822,
+    "partsPrice": 1823,
+    "weightKg": 1824
+   }
+  },
+  {
+   "id": "belt_cell_pouch",
+   "name": "Belt Cell Pouch",
+   "description": "A snug pouch for a belt loop. Holds a nano recharge cell ready to use.",
+   "buyPrice": "6",
+   "sellPrice": "2",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "field_supply"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "belt-cell-pouch-icon",
+   "partsPrice": "0",
+   "weightKg": "0.15",
+   "_line": 1825,
+   "_lines": {
+    "id": 1825,
+    "name": 1826,
+    "description": 1827,
+    "buyPrice": 1828,
+    "sellPrice": 1829,
+    "startingQuantity": 1830,
+    "tags": 1832,
+    "maxStack": 1834,
+    "excludeFromTrade": 1835,
+    "rarity": 1836,
+    "sellOnly": 1837,
+    "icon": 1838,
+    "partsPrice": 1839,
+    "weightKg": 1840
+   }
+  },
+  {
+   "id": "rifle_sling",
+   "name": "Rifle Sling",
+   "description": "A two-point Warden sling. A rifle on it comes up into the shoulder; without one the rifle rides in the pack.",
+   "buyPrice": "10",
+   "sellPrice": "3",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "field_supply"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "rifle-sling-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 1841,
+   "_lines": {
+    "id": 1841,
+    "name": 1842,
+    "description": 1843,
+    "buyPrice": 1844,
+    "sellPrice": 1845,
+    "startingQuantity": 1846,
+    "tags": 1848,
+    "maxStack": 1850,
+    "excludeFromTrade": 1851,
+    "rarity": 1852,
+    "sellOnly": 1853,
+    "icon": 1854,
+    "partsPrice": 1855,
+    "weightKg": 1856
+   }
+  },
+  {
+   "id": "molle_ifak_pouch",
+   "name": "IFAK Pouch",
+   "description": "A Warden first-aid pouch for a pack's MOLLE webbing, big enough for a trauma kit or a medkit.",
+   "buyPrice": "16",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "pack_mod",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "ifak-pouch-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 1857,
+   "_lines": {
+    "id": 1857,
+    "name": 1858,
+    "description": 1859,
+    "buyPrice": 1860,
+    "sellPrice": 1861,
+    "startingQuantity": 1862,
+    "tags": 1864,
+    "maxStack": 1868,
+    "excludeFromTrade": 1869,
+    "rarity": 1870,
+    "sellOnly": 1871,
+    "icon": 1872,
+    "partsPrice": 1873,
+    "weightKg": 1874
+   }
+  },
+  {
+   "id": "molle_mag_pouch",
+   "name": "Double Mag Pouch",
+   "description": "Two pockets on a MOLLE strap. Each holds a nano cell or a surge pack ready to use.",
+   "buyPrice": "14",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "pack_mod",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "mag-pouch-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 1875,
+   "_lines": {
+    "id": 1875,
+    "name": 1876,
+    "description": 1877,
+    "buyPrice": 1878,
+    "sellPrice": 1879,
+    "startingQuantity": 1880,
+    "tags": 1882,
+    "maxStack": 1886,
+    "excludeFromTrade": 1887,
+    "rarity": 1888,
+    "sellOnly": 1889,
+    "icon": 1890,
+    "partsPrice": 1891,
+    "weightKg": 1892
+   }
+  },
+  {
+   "id": "molle_utility_pouch",
+   "name": "Utility Pouch",
+   "description": "A general pouch for MOLLE webbing: a medkit and a nano cell side by side, plus room for small parts.",
+   "buyPrice": "12",
+   "sellPrice": "4",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "pack_mod",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "utility-pouch-icon",
+   "partsPrice": "0",
+   "weightKg": "0.25",
+   "_line": 1893,
+   "_lines": {
+    "id": 1893,
+    "name": 1894,
+    "description": 1895,
+    "buyPrice": 1896,
+    "sellPrice": 1897,
+    "startingQuantity": 1898,
+    "tags": 1900,
+    "maxStack": 1904,
+    "excludeFromTrade": 1905,
+    "rarity": 1906,
+    "sellOnly": 1907,
+    "icon": 1908,
+    "partsPrice": 1909,
+    "weightKg": 1910
+   }
+  },
+  {
+   "id": "pack_rifle_scabbard",
+   "name": "Rifle Scabbard",
+   "description": "A rigid scabbard down the side of an assault ruck. Carries a long gun ready to draw.",
+   "buyPrice": "0",
+   "sellPrice": "8",
+   "startingQuantity": "0",
+   "tags": [
+    "carry",
+    "pack_mod",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "rifle-scabbard-icon",
+   "partsPrice": "0",
+   "weightKg": "0.6",
+   "_line": 1911,
+   "_lines": {
+    "id": 1911,
+    "name": 1912,
+    "description": 1913,
+    "buyPrice": 1914,
+    "sellPrice": 1915,
+    "startingQuantity": 1916,
+    "tags": 1918,
+    "maxStack": 1922,
+    "excludeFromTrade": 1923,
+    "rarity": 1924,
+    "sellOnly": 1925,
+    "icon": 1926,
+    "partsPrice": 1927,
+    "weightKg": 1928
+   }
+  },
+  {
+   "id": "warden_patrol_pack",
+   "name": "Warden Patrol Pack",
+   "description": "Warden issue for a two-day patrol: a cordura body on a light frame, with MOLLE webbing on the back and sides for four pouches.",
+   "buyPrice": "120",
+   "sellPrice": "40",
+   "startingQuantity": "0",
+   "tags": [
+    "storage",
+    "storage:backpack",
+    "backpack",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "patrol-pack-icon",
+   "partsPrice": "0",
+   "weightKg": "2.9",
+   "_line": 1929,
+   "_lines": {
+    "id": 1929,
+    "name": 1930,
+    "description": 1931,
+    "buyPrice": 1932,
+    "sellPrice": 1933,
+    "startingQuantity": 1934,
+    "tags": 1936,
+    "maxStack": 1941,
+    "excludeFromTrade": 1942,
+    "rarity": 1943,
+    "sellOnly": 1944,
+    "icon": 1945,
+    "partsPrice": 1946,
+    "weightKg": 1947
+   }
+  },
+  {
+   "id": "warden_assault_ruck",
+   "name": "Warden Assault Ruck",
+   "description": "The Wardens' long-range ruck: full MOLLE webbing for six pouches, a rifle scabbard mount, a load frame and a quick-release harness. Built at Brann's bench from the Warden pattern.",
+   "buyPrice": "0",
+   "sellPrice": "60",
+   "startingQuantity": "0",
+   "tags": [
+    "storage",
+    "storage:backpack",
+    "backpack",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "assault-ruck-icon",
+   "partsPrice": "0",
+   "weightKg": "3.6",
+   "_line": 1948,
+   "_lines": {
+    "id": 1948,
+    "name": 1949,
+    "description": 1950,
+    "buyPrice": 1951,
+    "sellPrice": 1952,
+    "startingQuantity": 1953,
+    "tags": 1955,
+    "maxStack": 1959,
+    "excludeFromTrade": 1960,
+    "rarity": 1961,
+    "sellOnly": 1962,
+    "icon": 1963,
+    "partsPrice": 1964,
+    "weightKg": 1965
+   }
+  },
+  {
+   "id": "raw_servo_cluster",
+   "name": "Heat-seized Servo Cluster",
+   "description": "Burn-zone servos fused into one lump. Brann can free two damaged servos from it at the bench.",
+   "buyPrice": "0",
+   "sellPrice": "7",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "process:strip",
+    "burn_zone",
+    "tier:1"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "servo-icon",
+   "partsPrice": "0",
+   "weightKg": "6",
+   "_line": 1966,
+   "_lines": {
+    "id": 1966,
+    "name": 1967,
+    "description": 1968,
+    "buyPrice": 1969,
+    "sellPrice": 1970,
+    "startingQuantity": 1971,
+    "tags": 1973,
+    "maxStack": 1977,
+    "excludeFromTrade": 1978,
+    "rarity": 1979,
+    "sellOnly": 1980,
+    "icon": 1981,
+    "partsPrice": 1982,
+    "weightKg": 1983
+   }
+  },
+  {
+   "id": "raw_slag_billet",
+   "name": "Slag Alloy Billet",
+   "description": "Structural alloy under fire slag. Heavy to carry; Brann breaks it down to clean scrap alloy.",
+   "buyPrice": "0",
+   "sellPrice": "6",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "process:smelt",
+    "burn_zone",
+    "tier:1"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "alloy-icon",
+   "partsPrice": "0",
+   "weightKg": "8",
+   "_line": 1984,
+   "_lines": {
+    "id": 1984,
+    "name": 1985,
+    "description": 1986,
+    "buyPrice": 1987,
+    "sellPrice": 1988,
+    "startingQuantity": 1989,
+    "tags": 1991,
+    "maxStack": 1995,
+    "excludeFromTrade": 1996,
+    "rarity": 1997,
+    "sellOnly": 1998,
+    "icon": 1999,
+    "partsPrice": 2000,
+    "weightKg": 2001
+   }
+  },
+  {
+   "id": "raw_cable_bundle",
+   "name": "Fire-stripped Cable",
+   "description": "Copper trunk cable with the jacket burnt off. Draws down to filament at the bench.",
+   "buyPrice": "0",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "process:strip",
+    "burn_zone",
+    "tier:1"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "scrap-icon",
+   "partsPrice": "0",
+   "weightKg": "4.5",
+   "_line": 2002,
+   "_lines": {
+    "id": 2002,
+    "name": 2003,
+    "description": 2004,
+    "buyPrice": 2005,
+    "sellPrice": 2006,
+    "startingQuantity": 2007,
+    "tags": 2009,
+    "maxStack": 2013,
+    "excludeFromTrade": 2014,
+    "rarity": 2015,
+    "sellOnly": 2016,
+    "icon": 2017,
+    "partsPrice": 2018,
+    "weightKg": 2019
+   }
+  },
+  {
+   "id": "raw_nanite_crust",
+   "name": "Nanite Bloom Crust",
+   "description": "Live contamination. It doses whoever carries it until Ward. The bench purges it to nanite residue.",
+   "buyPrice": "0",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "process:purge",
+    "burn_zone",
+    "contaminated",
+    "tier:2"
+   ],
+   "maxStack": "8",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "nanites-icon",
+   "partsPrice": "0",
+   "weightKg": "1.2",
+   "_line": 2020,
+   "_lines": {
+    "id": 2020,
+    "name": 2021,
+    "description": 2022,
+    "buyPrice": 2023,
+    "sellPrice": 2024,
+    "startingQuantity": 2025,
+    "tags": 2027,
+    "maxStack": 2032,
+    "excludeFromTrade": 2033,
+    "rarity": 2034,
+    "sellOnly": 2035,
+    "icon": 2036,
+    "partsPrice": 2037,
+    "weightKg": 2038
+   }
+  },
+  {
+   "id": "raw_refractory_tile",
+   "name": "Refractory Fab Tile",
+   "description": "Furnace lining that outlived the fire. Pressed with nanites it becomes ceramic plate.",
+   "buyPrice": "0",
+   "sellPrice": "9",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "process:press",
+    "burn_zone",
+    "tier:2"
+   ],
+   "maxStack": "4",
+   "excludeFromTrade": "1",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "alloy-icon",
+   "partsPrice": "0",
+   "weightKg": "3.5",
+   "_line": 2039,
+   "_lines": {
+    "id": 2039,
+    "name": 2040,
+    "description": 2041,
+    "buyPrice": 2042,
+    "sellPrice": 2043,
+    "startingQuantity": 2044,
+    "tags": 2046,
+    "maxStack": 2050,
+    "excludeFromTrade": 2051,
+    "rarity": 2052,
+    "sellOnly": 2053,
+    "icon": 2054,
+    "partsPrice": 2055,
+    "weightKg": 2056
+   }
+  },
+  {
+   "id": "raw_fab_core",
+   "name": "Sealed Fab Core",
+   "description": "An intact nanofabrication core from the Bloomworks. Brann can open it for a dormant nanite matrix.",
+   "buyPrice": "0",
+   "sellPrice": "30",
+   "startingQuantity": "0",
+   "tags": [
+    "berms_part",
+    "process:open",
+    "burn_zone",
+    "tier:3"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "2",
+   "sellOnly": "0",
+   "icon": "control-core-icon",
+   "partsPrice": "0",
+   "weightKg": "9",
+   "_line": 2057,
+   "_lines": {
+    "id": 2057,
+    "name": 2058,
+    "description": 2059,
+    "buyPrice": 2060,
+    "sellPrice": 2061,
+    "startingQuantity": 2062,
+    "tags": 2064,
+    "maxStack": 2068,
+    "excludeFromTrade": 2069,
+    "rarity": 2070,
+    "sellOnly": 2071,
+    "icon": 2072,
+    "partsPrice": 2073,
+    "weightKg": 2074
+   }
+  },
+  {
+   "id": "torr_holed_plate",
+   "name": "Holed Plate",
+   "description": "Torr's lesson. A neat hole in the front, a fist-sized one in the back.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "quest",
+    "unique"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "alloy-plate-icon",
+   "partsPrice": "0",
+   "weightKg": "0",
+   "_line": 2075,
+   "_lines": {
+    "id": 2075,
+    "name": 2076,
+    "description": 2077,
+    "buyPrice": 2078,
+    "sellPrice": 2079,
+    "startingQuantity": 2080,
+    "tags": 2082,
+    "maxStack": 2084,
+    "excludeFromTrade": 2085,
+    "rarity": 2086,
+    "sellOnly": 2087,
+    "icon": 2088,
+    "partsPrice": 2089,
+    "weightKg": 2090
+   }
+  },
+  {
+   "id": "clay_water_jug",
+   "name": "Karaveen Water Jug",
+   "description": "A stoppered clay jug from the south kilns, wrapped in wet cord to keep it cool. Two days' drinking for a careful walker. Drink it from your hotbar.",
+   "buyPrice": "7",
+   "sellPrice": "3",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "provisions",
+    "provisions_only"
+   ],
+   "maxStack": "5",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "water-jug-icon",
+   "partsPrice": "0",
+   "weightKg": "1.6",
+   "_line": 2091,
+   "_lines": {
+    "id": 2091,
+    "name": 2092,
+    "description": 2093,
+    "buyPrice": 2094,
+    "sellPrice": 2095,
+    "startingQuantity": 2096,
+    "tags": 2098,
+    "maxStack": 2101,
+    "excludeFromTrade": 2102,
+    "rarity": 2103,
+    "sellOnly": 2104,
+    "icon": 2105,
+    "partsPrice": 2106,
+    "weightKg": 2107
+   }
+  },
+  {
+   "id": "date_well_dates",
+   "name": "Date-Well Dates",
+   "description": "A twist of cloth full of dried dates from the date wells. Sweet, light and slow to spoil. Eat them from your hotbar.",
+   "buyPrice": "2",
+   "sellPrice": "1",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "provisions",
+    "provisions_only"
+   ],
+   "maxStack": "20",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "dates-icon",
+   "partsPrice": "0",
+   "weightKg": "0.2",
+   "_line": 2108,
+   "_lines": {
+    "id": 2108,
+    "name": 2109,
+    "description": 2110,
+    "buyPrice": 2111,
+    "sellPrice": 2112,
+    "startingQuantity": 2113,
+    "tags": 2115,
+    "maxStack": 2118,
+    "excludeFromTrade": 2119,
+    "rarity": 2120,
+    "sellOnly": 2121,
+    "icon": 2122,
+    "partsPrice": 2123,
+    "weightKg": 2124
+   }
+  },
+  {
+   "id": "karaveen_flatbread",
+   "name": "Karaveen Flatbread",
+   "description": "Two rounds of caravan flatbread, baked on hot stones and folded in paper. Eat it from your hotbar.",
+   "buyPrice": "4",
+   "sellPrice": "1",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "provisions",
+    "provisions_only"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "flatbread-icon",
+   "partsPrice": "0",
+   "weightKg": "0.3",
+   "_line": 2125,
+   "_lines": {
+    "id": 2125,
+    "name": 2126,
+    "description": 2127,
+    "buyPrice": 2128,
+    "sellPrice": 2129,
+    "startingQuantity": 2130,
+    "tags": 2132,
+    "maxStack": 2135,
+    "excludeFromTrade": 2136,
+    "rarity": 2137,
+    "sellOnly": 2138,
+    "icon": 2139,
+    "partsPrice": 2140,
+    "weightKg": 2141
+   }
+  },
+  {
+   "id": "trail_ration",
+   "name": "Caravan Trail Ration",
+   "description": "A pressed brick of grain, dried fruit and fat, wrapped in waxed cloth. What the Karaveen eat on the long loops. Eat it from your hotbar.",
+   "buyPrice": "8",
+   "sellPrice": "3",
+   "startingQuantity": "0",
+   "tags": [
+    "consumable",
+    "provisions",
+    "provisions_only"
+   ],
+   "maxStack": "10",
+   "excludeFromTrade": "0",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "trail-ration-icon",
+   "partsPrice": "0",
+   "weightKg": "0.5",
+   "_line": 2142,
+   "_lines": {
+    "id": 2142,
+    "name": 2143,
+    "description": 2144,
+    "buyPrice": 2145,
+    "sellPrice": 2146,
+    "startingQuantity": 2147,
+    "tags": 2149,
+    "maxStack": 2152,
+    "excludeFromTrade": 2153,
+    "rarity": 2154,
+    "sellOnly": 2155,
+    "icon": 2156,
+    "partsPrice": 2157,
+    "weightKg": 2158
+   }
+  },
+  {
+   "id": "lattice_neural_link",
+   "name": "Karaveen Neural Link",
+   "description": "Permanent baseline Lattice hardware.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "implant",
+    "implant:head"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2159,
+   "_lines": {
+    "id": 2159,
+    "name": 2160,
+    "description": 2161,
+    "buyPrice": 2162,
+    "sellPrice": 2163,
+    "startingQuantity": 2164,
+    "tags": 2166,
+    "maxStack": 2168,
+    "excludeFromTrade": 2169,
+    "rarity": 2170,
+    "sellOnly": 2171,
+    "icon": 2172,
+    "partsPrice": 2173,
+    "weightKg": 2174
+   }
+  },
+  {
+   "id": "lattice_ocular_display",
+   "name": "Salvaged Ocular Display",
+   "description": "Permanent baseline Lattice hardware.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "implant",
+    "implant:eye"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2175,
+   "_lines": {
+    "id": 2175,
+    "name": 2176,
+    "description": 2177,
+    "buyPrice": 2178,
+    "sellPrice": 2179,
+    "startingQuantity": 2180,
+    "tags": 2182,
+    "maxStack": 2184,
+    "excludeFromTrade": 2185,
+    "rarity": 2186,
+    "sellOnly": 2187,
+    "icon": 2188,
+    "partsPrice": 2189,
+    "weightKg": 2190
+   }
+  },
+  {
+   "id": "lattice_wrist_processor",
+   "name": "Salvaged Lattice Processor",
+   "description": "Permanent baseline Lattice hardware.",
+   "buyPrice": "0",
+   "sellPrice": "0",
+   "startingQuantity": "0",
+   "tags": [
+    "implant",
+    "implant:wrist"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "1",
+   "rarity": "0",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2191,
+   "_lines": {
+    "id": 2191,
+    "name": 2192,
+    "description": 2193,
+    "buyPrice": 2194,
+    "sellPrice": 2195,
+    "startingQuantity": 2196,
+    "tags": 2198,
+    "maxStack": 2200,
+    "excludeFromTrade": 2201,
+    "rarity": 2202,
+    "sellOnly": 2203,
+    "icon": 2204,
+    "partsPrice": 2205,
+    "weightKg": 2206
+   }
+  },
+  {
+   "id": "lattice_buffer",
+   "name": "Neural Buffer",
+   "description": "Adds two NCU to the core link.",
+   "buyPrice": "34",
+   "sellPrice": "11",
+   "startingQuantity": "0",
+   "tags": [
+    "implant_mod",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2207,
+   "_lines": {
+    "id": 2207,
+    "name": 2208,
+    "description": 2209,
+    "buyPrice": 2210,
+    "sellPrice": 2211,
+    "startingQuantity": 2212,
+    "tags": 2214,
+    "maxStack": 2217,
+    "excludeFromTrade": 2218,
+    "rarity": 2219,
+    "sellOnly": 2220,
+    "icon": 2221,
+    "partsPrice": 2222,
+    "weightKg": 2223
+   }
+  },
+  {
+   "id": "lattice_accelerator",
+   "name": "Processor Accelerator",
+   "description": "Speeds up nano program recovery by boosting processor throughput.",
+   "buyPrice": "40",
+   "sellPrice": "13",
+   "startingQuantity": "0",
+   "tags": [
+    "implant_mod",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2224,
+   "_lines": {
+    "id": 2224,
+    "name": 2225,
+    "description": 2226,
+    "buyPrice": 2227,
+    "sellPrice": 2228,
+    "startingQuantity": 2229,
+    "tags": 2231,
+    "maxStack": 2234,
+    "excludeFromTrade": 2235,
+    "rarity": 2236,
+    "sellOnly": 2237,
+    "icon": 2238,
+    "partsPrice": 2239,
+    "weightKg": 2240
+   }
+  },
+  {
+   "id": "lattice_regulator",
+   "name": "Nano Regulator",
+   "description": "Reduces the nano charge used by loaded programs.",
+   "buyPrice": "38",
+   "sellPrice": "12",
+   "startingQuantity": "0",
+   "tags": [
+    "implant_mod",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2241,
+   "_lines": {
+    "id": 2241,
+    "name": 2242,
+    "description": 2243,
+    "buyPrice": 2244,
+    "sellPrice": 2245,
+    "startingQuantity": 2246,
+    "tags": 2248,
+    "maxStack": 2251,
+    "excludeFromTrade": 2252,
+    "rarity": 2253,
+    "sellOnly": 2254,
+    "icon": 2255,
+    "partsPrice": 2256,
+    "weightKg": 2257
+   }
+  },
+  {
+   "id": "lattice_amplifier",
+   "name": "Signal Amplifier",
+   "description": "Extends sensor coverage by 24 metres.",
+   "buyPrice": "42",
+   "sellPrice": "14",
+   "startingQuantity": "0",
+   "tags": [
+    "implant_mod",
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "equipment-neural-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2258,
+   "_lines": {
+    "id": 2258,
+    "name": 2259,
+    "description": 2260,
+    "buyPrice": 2261,
+    "sellPrice": 2262,
+    "startingQuantity": 2263,
+    "tags": 2265,
+    "maxStack": 2268,
+    "excludeFromTrade": 2269,
+    "rarity": 2270,
+    "sellOnly": 2271,
+    "icon": 2272,
+    "partsPrice": 2273,
+    "weightKg": 2274
+   }
+  },
+  {
+   "id": "cartography_chip_mk1",
+   "name": "Cartography Mk I Chip",
+   "description": "After purchase, open Lattice (F1) to install and enable Cartography.",
+   "buyPrice": "16",
+   "sellPrice": "5",
+   "startingQuantity": "0",
+   "tags": [
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "sentinel-optic-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2275,
+   "_lines": {
+    "id": 2275,
+    "name": 2276,
+    "description": 2277,
+    "buyPrice": 2278,
+    "sellPrice": 2279,
+    "startingQuantity": 2280,
+    "tags": 2282,
+    "maxStack": 2284,
+    "excludeFromTrade": 2285,
+    "rarity": 2286,
+    "sellOnly": 2287,
+    "icon": 2288,
+    "partsPrice": 2289,
+    "weightKg": 2290
+   }
+  },
+  {
+   "id": "tactical_sensor_chip_mk2",
+   "name": "Tactical Sensor Mk II Chip",
+   "description": "Requires Cartography Mk I installed. Open Lattice (F1) to install the sensor.",
+   "buyPrice": "54",
+   "sellPrice": "18",
+   "startingQuantity": "0",
+   "tags": [
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "sentinel-optic-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2291,
+   "_lines": {
+    "id": 2291,
+    "name": 2292,
+    "description": 2293,
+    "buyPrice": 2294,
+    "sellPrice": 2295,
+    "startingQuantity": 2296,
+    "tags": 2298,
+    "maxStack": 2300,
+    "excludeFromTrade": 2301,
+    "rarity": 2302,
+    "sellOnly": 2303,
+    "icon": 2304,
+    "partsPrice": 2305,
+    "weightKg": 2306
+   }
+  },
+  {
+   "id": "field_scan_chip",
+   "name": "Field Scan Ping Chip",
+   "description": "Open Lattice (F1) to install the program and load it for hotbar use.",
+   "buyPrice": "25",
+   "sellPrice": "8",
+   "startingQuantity": "0",
+   "tags": [
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "sentinel-optic-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2307,
+   "_lines": {
+    "id": 2307,
+    "name": 2308,
+    "description": 2309,
+    "buyPrice": 2310,
+    "sellPrice": 2311,
+    "startingQuantity": 2312,
+    "tags": 2314,
+    "maxStack": 2316,
+    "excludeFromTrade": 2317,
+    "rarity": 2318,
+    "sellOnly": 2319,
+    "icon": 2320,
+    "partsPrice": 2321,
+    "weightKg": 2322
+   }
+  },
+  {
+   "id": "nano_repair_chip",
+   "name": "Nano Repair Chip",
+   "description": "Open Lattice (F1) to install the program and load it for hotbar use.",
+   "buyPrice": "32",
+   "sellPrice": "10",
+   "startingQuantity": "0",
+   "tags": [
+    "field_supply",
+    "field_supply_only"
+   ],
+   "maxStack": "1",
+   "excludeFromTrade": "0",
+   "rarity": "1",
+   "sellOnly": "0",
+   "icon": "sentinel-optic-icon",
+   "partsPrice": "0",
+   "weightKg": "0.05",
+   "_line": 2323,
+   "_lines": {
+    "id": 2323,
+    "name": 2324,
+    "description": 2325,
+    "buyPrice": 2326,
+    "sellPrice": 2327,
+    "startingQuantity": 2328,
+    "tags": 2330,
+    "maxStack": 2332,
+    "excludeFromTrade": 2333,
+    "rarity": 2334,
+    "sellOnly": 2335,
+    "icon": 2336,
+    "partsPrice": 2337,
+    "weightKg": 2338
+   }
+  }
+ ],
+ "destinations": [
+  {
+   "id": "crosswind_reach",
+   "name": "Crosswind Reach",
+   "description": "Wind towers and scattered settlements beyond the western ridge.",
+   "_line": 2440
+  },
+  {
+   "id": "drywater_works",
+   "name": "Drywater Works",
+   "description": "Reclamation yards surrounding the old water-processing halls.",
+   "_line": 2443
+  },
+  {
+   "id": "beacon_dunes",
+   "name": "Beacon Dunes",
+   "description": "Signal beacons marking the outer desert routes.",
+   "_line": 2446
+  }
+ ],
+ "groupLabels": [
+  {
+   "id": "Component",
+   "label": "Refined components",
+   "_line": 2915
+  },
+  {
+   "id": "MarkI",
+   "label": "Mark I pistol mods",
+   "_line": 2917
+  },
+  {
+   "id": "MarkII",
+   "label": "Mark II pistol mods",
+   "_line": 2919
+  },
+  {
+   "id": "Weapon",
+   "label": "Weapons",
+   "_line": 2921
+  },
+  {
+   "id": "WeaponMod",
+   "label": "Weapon mods",
+   "_line": 2923
+  },
+  {
+   "id": "Armour",
+   "label": "Armour",
+   "_line": 2925
+  },
+  {
+   "id": "Gear",
+   "label": "Packs and pack upgrades",
+   "_line": 2927
+  },
+  {
+   "id": "ArmourMod",
+   "label": "Armour upgrades",
+   "_line": 2929
+  }
+ ],
+ "tagLabels": [
+  {
+   "id": "component:servo",
+   "label": "Any servo",
+   "_line": 2892
+  },
+  {
+   "id": "nanite:tier1",
+   "label": "Any tier-one nanites",
+   "_line": 2894
+  },
+  {
+   "id": "material:conductive",
+   "label": "Any conductor (coil or filament)",
+   "_line": 2896
+  },
+  {
+   "id": "component:capacitor",
+   "label": "Any capacitor",
+   "_line": 2898
+  },
+  {
+   "id": "component:optic",
+   "label": "Any optic lens",
+   "_line": 2900
+  },
+  {
+   "id": "tool:screwdriver",
+   "label": "Screwdriver",
+   "_line": 2902
+  },
+  {
+   "id": "tool:vise",
+   "label": "Bench vise",
+   "_line": 2904
+  },
+  {
+   "id": "tool:grinder",
+   "label": "Bench grinder",
+   "_line": 2906
+  },
+  {
+   "id": "tool:solder",
+   "label": "Soldering station",
+   "_line": 2908
+  },
+  {
+   "id": "tool:nanite_press",
+   "label": "Nanite press",
+   "_line": 2910
+  },
+  {
+   "id": "tool:welder",
+   "label": "Bench welder",
+   "_line": 2912
+  }
+ ],
+ "slotLabels": [
+  {
+   "id": "grip",
+   "label": "Grip",
+   "_line": 2885
+  },
+  {
+   "id": "barrel",
+   "label": "Barrel",
+   "_line": 2887
+  },
+  {
+   "id": "cell",
+   "label": "Nano cell",
+   "_line": 2889
+  }
+ ],
+ "statLabels": [
+  {
+   "stat": "damage",
+   "label": "Damage",
+   "format": "0.#",
+   "unit": "",
+   "lowerIsBetter": "0",
+   "_line": 2941
+  },
+  {
+   "stat": "fireInterval",
+   "label": "Fire interval",
+   "format": "0.00",
+   "unit": " s",
+   "lowerIsBetter": "1",
+   "_line": 2946
+  },
+  {
+   "stat": "range",
+   "label": "Range",
+   "format": "0",
+   "unit": " m",
+   "lowerIsBetter": "0",
+   "_line": 2951
+  },
+  {
+   "stat": "recoil",
+   "label": "Recoil",
+   "format": "0.#",
+   "unit": "",
+   "lowerIsBetter": "1",
+   "_line": 2956
+  },
+  {
+   "stat": "nanoMax",
+   "label": "Nano capacity",
+   "format": "0",
+   "unit": "",
+   "lowerIsBetter": "0",
+   "_line": 2961
+  },
+  {
+   "stat": "nanoPerShot",
+   "label": "Nano per shot",
+   "format": "0.#",
+   "unit": "",
+   "lowerIsBetter": "1",
+   "_line": 2966
+  },
+  {
+   "stat": "nanoRegen",
+   "label": "Nano refill",
+   "format": "0.#",
+   "unit": "/s",
+   "lowerIsBetter": "0",
+   "_line": 2971
+  },
+  {
+   "stat": "aimAssist",
+   "label": "Aim assist",
+   "format": "0.#",
+   "unit": "\u00b0",
+   "lowerIsBetter": "0",
+   "_line": 2976
+  },
+  {
+   "stat": "accuracy",
+   "label": "Accuracy",
+   "format": "0",
+   "unit": "",
+   "lowerIsBetter": "0",
+   "_line": 2981
+  },
+  {
+   "stat": "spread",
+   "label": "Spread",
+   "format": "0.0",
+   "unit": "\u00b0",
+   "lowerIsBetter": "1",
+   "_line": 2986
+  },
+  {
+   "stat": "sway",
+   "label": "Aim sway",
+   "format": "0.00",
+   "unit": "\u00b0",
+   "lowerIsBetter": "1",
+   "_line": 2991
+  },
+  {
+   "stat": "sideKick",
+   "label": "Side kick",
+   "format": "0.00",
+   "unit": "\u00b0",
+   "lowerIsBetter": "1",
+   "_line": 2996
+  },
+  {
+   "stat": "recovery",
+   "label": "Recovery",
+   "format": "0.00",
+   "unit": " s",
+   "lowerIsBetter": "1",
+   "_line": 3001
+  },
+  {
+   "stat": "scatterGrowth",
+   "label": "Rapid-fire scatter",
+   "format": "0%",
+   "unit": "",
+   "lowerIsBetter": "1",
+   "_line": 3006
+  }
+ ],
+ "transitionSeconds": [
+  "1.25",
+  2449
+ ]
+}

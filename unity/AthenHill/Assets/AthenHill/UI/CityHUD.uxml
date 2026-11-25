@@ -6,41 +6,148 @@
  <Style src="LatticeTerminal.uss" />
  <Style src="LatticePack.uss" />
  <ui:Template name="StartupMenu" src="StartupMenu.uxml" />
- <ui:VisualElement usage-hints="DynamicColor" name="hud" picking-mode="Ignore">
-  <ui:VisualElement usage-hints="DynamicColor" name="identity" class="panel" picking-mode="Ignore">
-   <ui:VisualElement usage-hints="DynamicColor" class="identity-heading" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="insignia" picking-mode="Ignore"/><ui:VisualElement usage-hints="DynamicColor" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" text="COLONIST" class="identity-title"/><ui:Label usage-hints="DynamicColor" text="FREE COLUMN" class="muted identity-faction"/></ui:VisualElement></ui:VisualElement>
-   <ui:VisualElement usage-hints="DynamicColor" name="vitals" picking-mode="Ignore">
-    <ui:VisualElement usage-hints="DynamicColor" class="vital-row" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" text="VITALITY" class="vital-label"/><ui:VisualElement usage-hints="DynamicColor" class="meter" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="vital-bar" picking-mode="Ignore"/></ui:VisualElement><ui:Label usage-hints="DynamicColor" text="100 / 100" class="vital-value"/></ui:VisualElement>
-    <ui:VisualElement usage-hints="DynamicColor" class="vital-row" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" text="NANO" class="vital-label"/><ui:VisualElement usage-hints="DynamicColor" class="meter" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="nano-bar" picking-mode="Ignore"/></ui:VisualElement><ui:Label usage-hints="DynamicColor" text="100 / 100" class="vital-value"/></ui:VisualElement>
-    <!-- Survival (23 Nov 2026): food and water side by side, thinner like the experience row (PlayerSurvival, CombatHud). -->
-    <ui:VisualElement usage-hints="DynamicColor" name="survival-row" class="survival-row" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" name="food-label" text="FOOD" class="survival-label"/><ui:VisualElement usage-hints="DynamicColor" class="meter survival-meter" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="food-bar" class="food-bar" picking-mode="Ignore"/></ui:VisualElement><ui:Label usage-hints="DynamicColor" name="water-label" text="WATER" class="survival-label"/><ui:VisualElement usage-hints="DynamicColor" class="meter survival-meter" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="water-bar" class="water-bar" picking-mode="Ignore"/></ui:VisualElement></ui:VisualElement>
-    <!-- Experience (23 Nov 2026): a thinner third row, LV n | progress to the next level | x / 100 (CombatHud). -->
-    <ui:VisualElement usage-hints="DynamicColor" name="xp-row" class="xp-row" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" name="xp-level" text="LV 1" class="xp-label"/><ui:VisualElement usage-hints="DynamicColor" name="xp-meter" class="meter xp-meter" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="xp-bar" class="xp-bar" picking-mode="Ignore"/></ui:VisualElement><ui:Label usage-hints="DynamicColor" name="xp-value" text="0 / 100" class="xp-value"/></ui:VisualElement>
-   </ui:VisualElement>
-   <ui:Label usage-hints="DynamicColor" text="WARD" class="district-title"/><ui:Label usage-hints="DynamicColor" text="Oasis city · Tir" class="muted district-subtitle"/><ui:Label usage-hints="DynamicColor" name="level-up-badge" text="LEVEL UP · POINTS TO SPEND" class="level-up-badge" picking-mode="Ignore"/>
+ <!-- The Lattice ocular HUD (24 Nov 2026, art/ashfall_interface_20261124/hud/README.md): information in the colonist's sight, fine lines and lettering with a dark halo, no plates. Styles: Resources/Interface/Ocular.uss (loaded by CityHud after the old sheets and the design kit). Names that code, tests and native tools look up are kept on the elements that still mean the same thing. -->
+ <ui:VisualElement usage-hints="DynamicColor" name="hud" class="ocular" picking-mode="Ignore">
+  <ui:VisualElement name="oc-vignette" class="oc-layer" picking-mode="Ignore">
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-corner-tl" class="oc-corner oc-corner--tl" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-corner-tr" class="oc-corner oc-corner--tr" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-corner-bl" class="oc-corner oc-corner--bl" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-corner-br" class="oc-corner oc-corner--br" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-side-l" class="oc-corner oc-side oc-side--l" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-side-r" class="oc-corner oc-side oc-side--r" picking-mode="Ignore"/>
   </ui:VisualElement>
-  <ui:VisualElement usage-hints="DynamicColor" name="compass" class="panel" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="compass-track" picking-mode="Ignore"/><ui:VisualElement usage-hints="DynamicColor" class="compass-pointer diamond" picking-mode="Ignore"/></ui:VisualElement>
-  <ui:VisualElement usage-hints="DynamicColor" name="objective-box" class="panel" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="section-heading" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" text="FIELD NOTES" class="small"/><ui:VisualElement usage-hints="DynamicColor" class="signal" picking-mode="Ignore"/></ui:VisualElement><ui:Label usage-hints="DynamicColor" name="objective-title" class="objective-title"/><ui:Label usage-hints="DynamicColor" name="objective"/><ui:VisualElement usage-hints="DynamicColor" class="objective-progress" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" name="progress" class="muted small"/><ui:VisualElement usage-hints="DynamicColor" name="progress-marks" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="mark0" class="progress-mark" picking-mode="Ignore"/><ui:VisualElement usage-hints="DynamicColor" name="mark1" class="progress-mark" picking-mode="Ignore"/><ui:VisualElement usage-hints="DynamicColor" name="mark2" class="progress-mark" picking-mode="Ignore"/><ui:VisualElement usage-hints="DynamicColor" name="mark3" class="progress-mark" picking-mode="Ignore"/></ui:VisualElement></ui:VisualElement></ui:VisualElement>
-  <ui:VisualElement usage-hints="DynamicColor" name="top-actions" class="panel"><ui:Button usage-hints="DynamicColor" name="inventory-button" class="utility" tooltip="Open field pack · Tab"><ui:VisualElement usage-hints="DynamicColor" class="mini-icon inventory-icon" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="Inventory" picking-mode="Ignore"/></ui:Button><ui:VisualElement usage-hints="DynamicColor" class="credit-readout" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="mini-icon coins-icon" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" name="credits" text="25 cr"/></ui:VisualElement><ui:Button usage-hints="DynamicColor" name="notes-button" class="utility" tooltip="Open journal · J"><ui:VisualElement usage-hints="DynamicColor" class="mini-icon journal-icon" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="Journal" picking-mode="Ignore"/></ui:Button><ui:Button usage-hints="DynamicColor" name="pause-button" class="utility" tooltip="Pause · Esc"><ui:VisualElement usage-hints="DynamicColor" class="mini-icon gear-icon" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="Pause" picking-mode="Ignore"/></ui:Button></ui:VisualElement>
-  <ui:Label usage-hints="DynamicColor" name="notice" class="panel" picking-mode="Ignore"/>
-  <ui:VisualElement usage-hints="DynamicColor" name="radio" class="panel" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="radio-heading" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="radio-signal" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" name="radio-speaker" class="small radio-speaker" picking-mode="Ignore"/></ui:VisualElement><ui:Label usage-hints="DynamicColor" name="radio-text" class="radio-text" picking-mode="Ignore"/></ui:VisualElement>
-  <ui:VisualElement usage-hints="DynamicColor" name="nametags" picking-mode="Ignore"/>
-  <ui:VisualElement usage-hints="DynamicColor" name="bark-caption" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" name="bark-speaker" class="bark-speaker" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" name="bark-text" class="bark-text" picking-mode="Ignore"/></ui:VisualElement>
-  <ui:Button usage-hints="DynamicColor" name="interaction" text="E · Talk"/>
-  <ui:VisualElement usage-hints="DynamicColor" name="chat" class="panel"><ui:VisualElement usage-hints="DynamicColor" name="chat-heading" class="section-heading" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" text="LOCAL" class="channel-title"/><ui:Label usage-hints="DynamicColor" text="EVENT LOG" class="small muted"/></ui:VisualElement><ui:ScrollView name="log-scroll" horizontal-scroller-visibility="Hidden"><ui:Label usage-hints="DynamicColor" name="log"/></ui:ScrollView><ui:VisualElement usage-hints="DynamicColor" name="chat-footer" class="chat-footer" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="mini-icon talk-icon" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="Local transmissions" class="muted small"/></ui:VisualElement></ui:VisualElement>
-  <ui:VisualElement usage-hints="DynamicColor" name="quickbar" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="hotbar" class="panel">
-   <ui:Button usage-hints="DynamicColor" name="slot1" class="hotbar-slot empty-slot" tooltip="Primary weapon · 1"><ui:Label usage-hints="DynamicColor" text="1" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot2" class="hotbar-slot empty-slot" tooltip="Sidearm · 2"><ui:Label usage-hints="DynamicColor" text="2" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot3" class="hotbar-slot empty-slot" tooltip="Empty · 3 · assign an item in the field pack (Tab)"><ui:Label usage-hints="DynamicColor" text="3" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot4" class="hotbar-slot empty-slot" tooltip="Empty · 4 · assign an item in the field pack (Tab)"><ui:Label usage-hints="DynamicColor" text="4" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot5" class="hotbar-slot empty-slot" tooltip="Empty · 5 · assign an item in the field pack (Tab)"><ui:Label usage-hints="DynamicColor" text="5" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot6" class="hotbar-slot empty-slot" tooltip="Empty · 6 · assign an item in the field pack (Tab)"><ui:Label usage-hints="DynamicColor" text="6" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot7" class="hotbar-slot empty-slot" tooltip="Empty · 7 · assign an item in the field pack (Tab)"><ui:Label usage-hints="DynamicColor" text="7" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot8" class="hotbar-slot empty-slot" tooltip="Empty · 8 · assign an item in the field pack (Tab)"><ui:Label usage-hints="DynamicColor" text="8" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot9" class="hotbar-slot empty-slot" tooltip="Empty · 9 · assign an item in the field pack (Tab)"><ui:Label usage-hints="DynamicColor" text="9" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
-   <ui:Button usage-hints="DynamicColor" name="slot10" class="hotbar-slot empty-slot" tooltip="Empty · 0 · assign an item in the field pack (Tab)"><ui:Label usage-hints="DynamicColor" text="0" class="keycap" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="–" class="empty-slot-marker" picking-mode="Ignore"/></ui:Button>
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-edge-warning" class="oc-edge" picking-mode="Ignore"/>
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-edge-flash" class="oc-edge" picking-mode="Ignore"/>
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-frame" class="oc-layer" picking-mode="Ignore">
+   <AthenHill.OcularFrameLines name="oc-frame-lines" picking-mode="Ignore"/>
+   <AthenHill.ArcSegments name="oc-gauge-left" class="oc-gauge oc-gauge--left" side="Left" rings="2" ring-gap="18" ring-weights="1 2" ticks="16" tick-place="Between" tick-length="6" end-length="70" end-weight="6" end-glow="true" halo="true" tone="cyan-dim/0.85" picking-mode="Ignore"/>
+   <AthenHill.ArcSegments name="oc-gauge-right" class="oc-gauge oc-gauge--right" side="Right" rings="2" ring-gap="18" ring-weights="1 2" ticks="16" tick-place="Between" tick-length="6" end-length="70" end-weight="6" end-glow="true" halo="true" tone="cyan-dim/0.85" picking-mode="Ignore"/>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-mark" class="oc-mark" picking-mode="Ignore">
+   <AthenHill.OcularWordmark name="oc-wordmark" class="oc-wordmark" picking-mode="Ignore"/>
+   <ui:Label name="oc-sector" class="af-caption oc-sector" text="TIR  //  THE WARD" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-link-row" picking-mode="Ignore"><AthenHill.AshfallIcon icon="link" class="af-icon--s" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label name="oc-link" class="af-caption oc-link" text="LATTICE  ·  NCU 0 / 6  ·  DEGRADED" picking-mode="Ignore"/></ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="compass" picking-mode="Ignore">
+   <ui:VisualElement name="compass-labels" picking-mode="Ignore"/>
+   <AthenHill.TickRuler name="oc-compass-ruler" class="oc-compass-ruler" spacing="37.5" major-every="3" minor-length="7" major-length="12" fade="70" tone="cyan" baseline-tone="cyan" halo="true" picking-mode="Ignore"/>
+   <ui:VisualElement name="compass-track" picking-mode="Ignore"/>
+   <AthenHill.OcularCompassPointer name="oc-compass-pointer" class="oc-compass-pointer" picking-mode="Ignore"/>
+   <ui:Label name="oc-heading" class="af-data oc-heading" text="000°" picking-mode="Ignore"/>
+   <ui:Label name="oc-place" class="af-label oc-place" text="THE WARD" picking-mode="Ignore"/>
+  </ui:VisualElement>
+  <!-- Concept 2 A07: a chamfered box with the sun, a rule, two lines (the link and signal over the time and weather) and the signal bars. -->
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-status" class="oc-status" picking-mode="Ignore">
+   <AthenHill.CutFrame class="oc-status-frame" cuts="10 0 10 0" marks="true" mark-length="12" line-weight="1" tone="cyan-dim/0.85" fill="bg-panel" halo="true" picking-mode="Ignore"/>
+   <AthenHill.AshfallIcon name="oc-status-sky" class="oc-status-sky" icon="sun" tone="amber-text" line-weight="2" halo="true" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-status-rule" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-status-text" picking-mode="Ignore">
+    <ui:VisualElement class="oc-status-line" picking-mode="Ignore"><ui:Label name="oc-status-link" class="af-caption oc-status-link" text="ANCHOR LINKED" picking-mode="Ignore"/><ui:Label class="af-caption oc-status-sep" text="·" picking-mode="Ignore"/><ui:Label name="oc-status-signal" class="af-caption oc-status-signal" text="SIGNAL QUIET" picking-mode="Ignore"/></ui:VisualElement>
+    <ui:VisualElement class="oc-status-line" picking-mode="Ignore"><ui:Label name="oc-status-time" class="af-label oc-status-time" text="17:00" picking-mode="Ignore"/><ui:VisualElement name="oc-status-tick" class="oc-status-tick" picking-mode="Ignore"/><ui:Label name="oc-status-weather" class="af-label oc-status-weather" text="" picking-mode="Ignore"/></ui:VisualElement>
+   </ui:VisualElement>
+   <AthenHill.OcularSignalBars name="oc-status-signal-icon" class="oc-status-bars" level="1" picking-mode="Ignore"/>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="chat" picking-mode="Ignore"><ui:Label name="chat-heading" class="af-caption" text="COMMS" picking-mode="Ignore"/><ui:VisualElement name="log" picking-mode="Ignore"/></ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="objective-box" picking-mode="Ignore">
+   <!-- Concept 2 A03: a "[" bracket beside the header and a hairline rule under it; under them a soft dark backing with no outline (concept 1 E04's plate, so the lines read over 13:00 sand). -->
+   <AthenHill.CutFrame usage-hints="DynamicColor" name="oc-mission-frame" class="oc-mission-frame" cuts="0 10 10 0" line-weight="1" tone="cyan-dim/0" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-mission-bracket" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-mission-head" class="oc-mission-head" picking-mode="Ignore"><ui:Label class="af-label oc-mission-kind" text="MISSION  //" picking-mode="Ignore"/><ui:Label name="objective-title" class="af-label" picking-mode="Ignore"/><ui:VisualElement class="oc-mission-rule" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement class="oc-mission-now" picking-mode="Ignore"><AthenHill.OcularDiamond name="oc-mission-diamond" class="oc-mission-diamond" picking-mode="Ignore"/><ui:Label name="objective" class="af-body" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-mission-lines" class="oc-mission-lines" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-mission-steps" class="oc-mission-steps" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-mission-optional" class="oc-mission-optional" picking-mode="Ignore"><ui:Label class="af-caption oc-mission-optional-title" text="OPTIONAL" picking-mode="Ignore"/><ui:VisualElement name="oc-mission-errands" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement usage-hints="DynamicColor" name="oc-mission-progress" class="oc-mission-progress" picking-mode="Ignore"><ui:Label name="progress" class="af-caption" picking-mode="Ignore"/><ui:VisualElement name="progress-marks" picking-mode="Ignore"/></ui:VisualElement>
+  </ui:VisualElement>
+  <!-- Concept 2 A04: THREATS (SCAN) under the mission, the Tactical Sensor's tally of hostile and unaware machines (Returns group; OcularHud keeps it under the mission and the vitals under it). -->
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-threats" class="oc-threats" style="display: none;" picking-mode="Ignore">
+   <ui:VisualElement class="oc-mission-bracket oc-threats-bracket" picking-mode="Ignore"/>
+   <ui:Label class="af-label oc-threats-title" text="THREATS  (SCAN)" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-threat-row oc-threat-row--hostile" picking-mode="Ignore"><ui:Label class="af-caption oc-threat-dash" text="–" picking-mode="Ignore"/><ui:Label name="oc-threats-hostile" class="af-data oc-threat-n" text="0" picking-mode="Ignore"/><ui:Label class="af-label oc-threat-word" text="HOSTILE" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement class="oc-threat-row" picking-mode="Ignore"><ui:Label class="af-caption oc-threat-dash" text="–" picking-mode="Ignore"/><ui:Label name="oc-threats-unaware" class="af-data oc-threat-n" text="0" picking-mode="Ignore"/><ui:Label class="af-label oc-threat-word" text="UNAWARE" picking-mode="Ignore"/></ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="identity" picking-mode="Ignore">
+   <!-- Concept 2 A05: the block outline (top hairline, slanted right end) and the chamfered frame with the body figure at its left. -->
+   <AthenHill.CutFrame class="oc-vitals-frame" cuts="0 34 0 0" line-weight="1" tone="cyan-dim/0.75" halo="true" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-vitals-body" picking-mode="Ignore"><AthenHill.CutFrame class="oc-vitals-body-frame" cut="8" line-weight="1.5" tone="cyan-dim/0.9" fill="bg-panel/0.6" picking-mode="Ignore"/><ui:VisualElement class="oc-vitals-figure" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement class="oc-vitals-head" picking-mode="Ignore"><ui:Label class="af-caption oc-vitals-title" text="VITALS" picking-mode="Ignore"/><ui:VisualElement class="oc-vitals-rule" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement name="oc-vitality-row" class="oc-vital-row" picking-mode="Ignore"><AthenHill.AshfallIcon icon="heart" class="oc-vital-icon" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-vital-label" text="VITALITY" picking-mode="Ignore"/><ui:Label name="oc-vitality-value" class="af-value oc-vital-value" text="100" picking-mode="Ignore"/><ui:Label name="oc-vitality-max" class="af-caption oc-vital-unit" text="/ 100" picking-mode="Ignore"/><AthenHill.SegmentMeter name="oc-vitality-meter" class="oc-vital-meter" segments="4" low="0.35" critical="0.15" pulse="true" tone="#64F1F0" halo="true" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement name="oc-nano-row" class="oc-vital-row" picking-mode="Ignore"><AthenHill.AshfallIcon icon="energy" class="oc-vital-icon" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-vital-label" text="NANO" picking-mode="Ignore"/><ui:Label name="oc-nano-value" class="af-value oc-vital-value" text="100" picking-mode="Ignore"/><ui:Label name="oc-nano-max" class="af-caption oc-vital-unit" text="/ 100" picking-mode="Ignore"/><AthenHill.SegmentMeter name="oc-nano-meter" class="oc-vital-meter" segments="4" low="0.15" critical="0.05" tone="cyan-bright" halo="true" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement name="oc-heat-row" class="oc-vital-row" style="display: none;" picking-mode="Ignore"><AthenHill.AshfallIcon icon="heat" class="oc-vital-icon" tone="amber" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-vital-label" text="HEAT" picking-mode="Ignore"/><ui:Label name="oc-heat-value" class="af-value oc-vital-value" text="0" picking-mode="Ignore"/><ui:Label class="af-caption oc-vital-unit" text="%" picking-mode="Ignore"/><AthenHill.SegmentMeter name="oc-heat-meter" class="oc-vital-meter" segments="4" warn-high="true" low="0.5" critical="0.7" pulse="true" tone="amber" halo="true" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement name="oc-dose-row" class="oc-vital-row" style="display: none;" picking-mode="Ignore"><AthenHill.AshfallIcon icon="exposure" class="oc-vital-icon" tone="amber" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-vital-label" text="DOSE" picking-mode="Ignore"/><ui:Label name="oc-dose-value" class="af-value oc-vital-value" text="0" picking-mode="Ignore"/><ui:Label class="af-caption oc-vital-unit" text="%" picking-mode="Ignore"/><AthenHill.SegmentMeter name="oc-dose-meter" class="oc-vital-meter" segments="4" warn-high="true" low="0.5" critical="0.75" pulse="true" tone="amber" halo="true" picking-mode="Ignore"/></ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="xp-row" picking-mode="Ignore"><AthenHill.CutFrame class="oc-level-frame" cuts="0 0 14 0" line-weight="1.5" tone="cyan-dim/0.7" halo="true" picking-mode="Ignore"/><ui:Label name="xp-level" class="af-title" text="LV 1" picking-mode="Ignore"/><ui:Label class="af-label oc-level-xp" text="XP" picking-mode="Ignore"/><ui:Label name="xp-value" class="af-data" text="0 / 100" picking-mode="Ignore"/><AthenHill.LineMeter name="xp-bar" halo="true" low-tone="cyan" critical-tone="cyan" pulse="false" picking-mode="Ignore"/></ui:VisualElement>
+  <ui:Label usage-hints="DynamicColor" name="level-up-badge" class="af-caption" text="LEVEL UP · POINTS TO SPEND" picking-mode="Ignore"/>
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-needs" class="oc-needs" picking-mode="Ignore">
+   <AthenHill.CutFrame class="oc-needs-frame" cuts="14 0 0 0" line-weight="1" tone="cyan-dim/0" picking-mode="Ignore"/>
+   <ui:VisualElement name="oc-energy" class="oc-need" picking-mode="Ignore"><ui:VisualElement class="oc-need-head" picking-mode="Ignore"><AthenHill.AshfallIcon icon="energy-solid" class="af-icon--s" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label class="af-label oc-need-label" text="ENERGY" picking-mode="Ignore"/><ui:Label name="oc-energy-value" class="af-data oc-need-value" text="100%" picking-mode="Ignore"/></ui:VisualElement><AthenHill.LineMeter name="oc-energy-meter" class="oc-need-meter" halo="true" low="0.15" critical="0.05" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement name="survival-row" picking-mode="Ignore">
+    <ui:VisualElement name="oc-water" class="oc-need" picking-mode="Ignore"><ui:VisualElement class="oc-need-head" picking-mode="Ignore"><AthenHill.AshfallIcon icon="water-solid" class="af-icon--s" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label name="water-label" class="af-label oc-need-label" text="HYDRATION" picking-mode="Ignore"/><ui:Label name="oc-water-value" class="af-data oc-need-value" text="85%" picking-mode="Ignore"/></ui:VisualElement><AthenHill.LineMeter name="water-bar" class="oc-need-meter" halo="true" pulse="true" low="0.25" critical="0.01" picking-mode="Ignore"/></ui:VisualElement>
+    <ui:VisualElement name="oc-food" class="oc-need" picking-mode="Ignore"><ui:VisualElement class="oc-need-head" picking-mode="Ignore"><AthenHill.AshfallIcon icon="food-solid" class="af-icon--s" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label name="food-label" class="af-label oc-need-label" text="NUTRITION" picking-mode="Ignore"/><ui:Label name="oc-food-value" class="af-data oc-need-value" text="85%" picking-mode="Ignore"/></ui:VisualElement><AthenHill.LineMeter name="food-bar" class="oc-need-meter" halo="true" pulse="true" low="0.25" critical="0.01" picking-mode="Ignore"/></ui:VisualElement>
+   </ui:VisualElement>
+   <ui:VisualElement name="oc-carry" class="oc-need" picking-mode="Ignore"><ui:VisualElement class="oc-need-head" picking-mode="Ignore"><AthenHill.AshfallIcon icon="carry-solid" class="af-icon--s" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label class="af-label oc-need-label" text="CARRY" picking-mode="Ignore"/><ui:Label name="oc-carry-value" class="af-data oc-need-value" text="0.0 / 0 kg" picking-mode="Ignore"/></ui:VisualElement><AthenHill.LineMeter name="oc-carry-meter" class="oc-need-meter" halo="true" warn-high="true" low="0.85" critical="1" critical-tone="amber" picking-mode="Ignore"/></ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-weapon" class="oc-weapon" picking-mode="Ignore">
+   <AthenHill.CutFrame class="oc-weapon-frame" cuts="30 12 0 0" line-weight="1.5" tone="cyan-dim/0.85" fill="bg-panel" halo="true" picking-mode="Ignore"/>
+   <ui:VisualElement name="oc-weapon-art" class="oc-weapon-art" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-weapon-info" picking-mode="Ignore">
+    <ui:Label name="oc-weapon-name" class="af-label oc-weapon-name" text="" picking-mode="Ignore"/>
+    <ui:VisualElement class="oc-weapon-charge-row" picking-mode="Ignore"><ui:Label name="oc-weapon-shots" class="af-display oc-weapon-shots" text="0" picking-mode="Ignore"/><ui:Label name="oc-weapon-shots-max" class="af-caption oc-weapon-shots-max" text="/ 0 SHOTS" picking-mode="Ignore"/></ui:VisualElement>
+    <AthenHill.SegmentMeter name="oc-weapon-charge" class="oc-weapon-charge" segments="8" low="0.2" critical="0.1" halo="true" picking-mode="Ignore"/>
+    <ui:VisualElement class="oc-weapon-tags" picking-mode="Ignore"><ui:Label name="oc-weapon-mode" class="af-caption oc-chip" text="SEMI" picking-mode="Ignore"/><ui:Label name="oc-weapon-ammo" class="af-caption oc-weapon-ammo" text="" picking-mode="Ignore"/><ui:Label name="oc-weapon-condition" class="af-caption oc-weapon-condition" text="" picking-mode="Ignore"/></ui:VisualElement>
+   </ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="key-hints" picking-mode="Ignore">
+   <ui:Button name="hint-pause" tooltip="Pause · Esc"><AthenHill.KeyCap text="Esc" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-hint-text" text="Pause" picking-mode="Ignore"/></ui:Button>
+   <ui:VisualElement name="oc-hint-journal" class="oc-hint" picking-mode="Ignore"><AthenHill.KeyCap text="J" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-hint-text" text="Journal" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement name="oc-hint-anchor" class="oc-hint" picking-mode="Ignore"><AthenHill.KeyCap text="Tab" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-hint-text" text="Anchor" picking-mode="Ignore"/></ui:VisualElement>
+  </ui:VisualElement>
+  <!-- The right column: the scan card, sensor returns and the notice stack in order (no overlaps at any aspect); it ends above the weapon block while armed ("oc-armed"). -->
+  <ui:VisualElement name="oc-right" class="oc-right" picking-mode="Ignore">
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-scan" class="oc-scan" picking-mode="Ignore">
+   <AthenHill.CutFrame class="oc-scan-frame" cuts="12 6 12 6" marks="true" mark-length="12" line-weight="1" tone="cyan-dim/0.7" fill="bg-panel/0.85" halo="true" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-scan-head" picking-mode="Ignore"><ui:Label name="oc-scan-heading" class="af-label oc-scan-heading" text="SCAN" picking-mode="Ignore"/><ui:Label name="oc-scan-distance" class="af-data oc-scan-distance" text="" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement class="oc-scan-body" picking-mode="Ignore">
+    <ui:VisualElement class="oc-scan-portrait" picking-mode="Ignore"><AthenHill.CutFrame class="oc-scan-portrait-frame" cut="6" line-weight="1" tone="cyan-dim/0.8" fill="bg-panel/0.72" picking-mode="Ignore"/><AthenHill.AshfallIcon name="oc-scan-icon" class="oc-scan-icon" icon="scan" tone="cyan" line-weight="2" picking-mode="Ignore"/></ui:VisualElement>
+    <ui:VisualElement class="oc-scan-text" picking-mode="Ignore"><ui:Label name="oc-scan-title" class="af-title oc-scan-title" text="" picking-mode="Ignore"/><ui:Label name="oc-scan-subtitle" class="af-caption oc-scan-subtitle" text="" picking-mode="Ignore"/><ui:VisualElement name="oc-scan-rows" picking-mode="Ignore"/></ui:VisualElement>
+   </ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-returns" class="oc-returns" picking-mode="Ignore">
+   <AthenHill.CutFrame class="oc-returns-frame" cuts="10 6 10 6" marks="true" mark-length="10" line-weight="1" tone="cyan-dim/0.6" fill="bg-panel/0.8" halo="true" picking-mode="Ignore"/>
+   <ui:Label class="af-label oc-returns-title" text="RESOURCES  (NEARBY)" picking-mode="Ignore"/>
+   <ui:VisualElement name="oc-returns-rows" picking-mode="Ignore"/>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="notice" picking-mode="Ignore">
+   <AthenHill.CutFrame class="oc-notice-frame" cuts="20 9 10 26" line-weight="2.3" tone="amber-dim" fill="bg-panel/0.75" halo="true" picking-mode="Ignore"/>
+   <ui:VisualElement class="oc-notice-head" picking-mode="Ignore"><AthenHill.AshfallIcon icon="warning" class="af-icon--s" tone="amber" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-notice-title" text="NOTICE" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:Label name="notice-text" class="af-body" picking-mode="Ignore"/>
+  </ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="radio" picking-mode="Ignore"><ui:VisualElement class="oc-radio-head" picking-mode="Ignore"><AthenHill.AshfallIcon icon="radio" class="af-icon--s" tone="amber-text" halo="true" picking-mode="Ignore"/><ui:Label name="radio-speaker" class="af-caption" picking-mode="Ignore"/></ui:VisualElement><ui:Label name="radio-text" class="af-body" picking-mode="Ignore"/></ui:VisualElement>
+  <ui:VisualElement name="nametags" picking-mode="Ignore"/>
+  <ui:VisualElement usage-hints="DynamicColor" name="oc-world" class="oc-layer" picking-mode="Ignore">
+   <AthenHill.Bracket usage-hints="DynamicColor" name="oc-scan-brackets" class="oc-brackets" length="14" line-weight="1.5" tone="cyan-bright" halo="true" picking-mode="Ignore"/>
+  </ui:VisualElement>
+  <ui:VisualElement usage-hints="DynamicColor" name="top-actions">
+   <ui:Button name="inventory-button" class="oc-action" tooltip="Open field pack · Tab"><AthenHill.KeyCap text="Tab" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-action-text" text="Field pack" picking-mode="Ignore"/></ui:Button>
+   <ui:VisualElement class="oc-credits-row" picking-mode="Ignore"><AthenHill.AshfallIcon icon="credits" class="af-icon--s" tone="amber-text" halo="true" picking-mode="Ignore"/><ui:Label name="credits" class="af-data" text="25 cr" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:Button name="notes-button" class="oc-action" tooltip="Open journal · J"><AthenHill.KeyCap text="J" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-action-text" text="Journal" picking-mode="Ignore"/></ui:Button>
+   <ui:Button name="pause-button" class="oc-action" tooltip="Pause · Esc"><AthenHill.KeyCap text="Esc" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-action-text" text="Pause" picking-mode="Ignore"/></ui:Button>
+  </ui:VisualElement>
+  <ui:VisualElement name="bark-caption" picking-mode="Ignore"><ui:Label name="bark-speaker" class="af-caption" picking-mode="Ignore"/><ui:Label name="bark-text" class="af-body" picking-mode="Ignore"/></ui:VisualElement>
+  <ui:Button usage-hints="DynamicColor" name="interaction" text=""><AthenHill.KeyCap name="interaction-key" text="E" halo="true" picking-mode="Ignore"/><ui:Label name="interaction-text" class="af-label" text="" picking-mode="Ignore"/></ui:Button>
+  <ui:VisualElement usage-hints="DynamicColor" name="quickbar" picking-mode="Ignore"><ui:VisualElement name="hotbar" picking-mode="Ignore">
+   <ui:Button name="slot1" class="oc-slot oc-slot--weapon empty-slot" tooltip="Primary weapon · 1"/>
+   <ui:Button name="slot2" class="oc-slot oc-slot--weapon empty-slot" tooltip="Sidearm · 2"/>
+   <ui:Button name="slot3" class="oc-slot empty-slot" tooltip="Empty · 3 · assign an item in the field pack (Tab)"/>
+   <ui:Button name="slot4" class="oc-slot empty-slot" tooltip="Empty · 4 · assign an item in the field pack (Tab)"/>
+   <ui:Button name="slot5" class="oc-slot empty-slot" tooltip="Empty · 5 · assign an item in the field pack (Tab)"/>
+   <ui:Button name="slot6" class="oc-slot empty-slot" tooltip="Empty · 6 · assign an item in the field pack (Tab)"/>
+   <ui:Button name="slot7" class="oc-slot empty-slot" tooltip="Empty · 7 · assign an item in the field pack (Tab)"/>
+   <ui:Button name="slot8" class="oc-slot empty-slot" tooltip="Empty · 8 · assign an item in the field pack (Tab)"/>
+   <ui:Button name="slot9" class="oc-slot empty-slot" tooltip="Empty · 9 · assign an item in the field pack (Tab)"/>
+   <ui:Button name="slot10" class="oc-slot empty-slot" tooltip="Empty · 0 · assign an item in the field pack (Tab)"/>
   </ui:VisualElement></ui:VisualElement>
-  <ui:VisualElement usage-hints="DynamicColor" name="key-hints" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="hint panel" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" text="E" class="hint-key"/><ui:Label usage-hints="DynamicColor" text="Interact"/></ui:VisualElement><ui:VisualElement usage-hints="DynamicColor" class="hint panel" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" text="J" class="hint-key"/><ui:Label usage-hints="DynamicColor" text="Journal"/></ui:VisualElement><ui:Button usage-hints="DynamicColor" name="hint-pause" class="hint"><ui:Label usage-hints="DynamicColor" text="Esc" class="hint-key" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" text="Pause" picking-mode="Ignore"/></ui:Button></ui:VisualElement>
  </ui:VisualElement>
  <ui:Instance template="StartupMenu" name="startup-instance" picking-mode="Ignore" />
  <ui:VisualElement usage-hints="DynamicColor" name="shade">
@@ -88,37 +195,43 @@
      </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement usage-hints="DynamicColor" name="inventory-panel">
-     <!-- Ashfall pack, 2 Oct 2026: compact grid | item inspector | anatomical loadout | appropriate live preview. -->
+     <!-- Anchor Inventory, 24 Nov 2026 (art/ashfall_interface_20261124/anchor/APPS.md): the colonist with the worn kit (pack-figure) | the backpack grid over the selected item (inventory-content). The Anchor bar replaces the view tabs, which stay as named aliases (hidden by Interface/Anchor.uss). -->
      <ui:VisualElement class="pack-view-tabs">
       <ui:Button name="pack-view-browse" class="pack-view-tab active-tab" text="Pack"/>
       <ui:Button name="pack-view-fit" class="pack-view-tab" text="Fit"/>
       <ui:Button name="pack-view-detail" class="pack-view-tab" text="Details"/>
       <ui:Button name="pack-view-stats" class="pack-view-tab" text="Stats"/>
      </ui:VisualElement>
+     <ui:VisualElement name="pack-figure" class="pack-figure">
+      <ui:VisualElement name="pack-figure-stage" class="pack-figure-stage" picking-mode="Ignore"/>
+      <ui:Label name="pack-figure-hint" class="pack-figure-hint" picking-mode="Ignore"/>
+     </ui:VisualElement>
      <ui:VisualElement usage-hints="DynamicColor" name="inventory-content" class="inventory-content">
       <ui:VisualElement usage-hints="DynamicColor" name="pack-col" class="pack-col tech-panel">
        <ui:VisualElement usage-hints="DynamicColor" class="pack-tabs">
         <ui:Button usage-hints="DynamicColor" name="pack-tab-items" text="PACK" class="pack-tab active-tab" tooltip="Carried supplies, salvage, parts and mods"/>
         <ui:Button usage-hints="DynamicColor" name="pack-tab-schematics" text="SCHEMATICS" class="pack-tab" tooltip="Known field-fabricator schematics and the parts they need"/>
-        <ui:Button name="pack-view-format" class="pack-view-format" text="Tiles"/>
         <ui:VisualElement usage-hints="DynamicColor" class="pack-credit-readout" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" class="mini-icon coins-icon" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" name="pack-credit" class="pack-credit" picking-mode="Ignore"/></ui:VisualElement>
        </ui:VisualElement>
        <ui:VisualElement name="pack-capacity" class="pack-capacity" picking-mode="Ignore"/>
        <ui:VisualElement usage-hints="DynamicColor" class="pack-tools">
         <ui:VisualElement usage-hints="DynamicColor" class="pack-search-box"><ui:VisualElement usage-hints="DynamicColor" class="pack-search-glyph" picking-mode="Ignore"/><ui:TextField name="pack-search" class="pack-search" max-length="32"/><ui:Label usage-hints="DynamicColor" name="pack-search-placeholder" text="Search" class="pack-search-placeholder" picking-mode="Ignore"/></ui:VisualElement>
-        <ui:VisualElement usage-hints="DynamicColor" name="pack-filters" class="pack-filters"/>
+        <ui:Button name="pack-sort" class="pack-sort" text="CATALOG"/>
+        <ui:Button name="pack-view-format" class="pack-view-format" text="List"/>
        </ui:VisualElement>
+       <!-- The category filters have a row of their own under search, order and list (review, 24 Nov 2026: one row clipped them). -->
+       <ui:VisualElement usage-hints="DynamicColor" name="pack-filters" class="pack-filters"/>
        <ui:VisualElement name="pack-ledger-header" class="pack-ledger-header" picking-mode="Ignore">
         <ui:Label class="pack-ledger-name" text="ITEM"/>
         <ui:Label class="pack-ledger-quantity" text="QTY"/>
         <ui:Label class="pack-ledger-mass" text="KG / UNIT"/>
        </ui:VisualElement>
        <ui:ScrollView name="inventory-scroll" class="inventory-scroll" horizontal-scroller-visibility="Hidden">
-        <ui:VisualElement usage-hints="DynamicColor" name="inventory-grid" class="inventory-grid" />
         <ui:VisualElement usage-hints="DynamicColor" name="inventory-empty" class="inventory-empty" picking-mode="Ignore">
          <ui:Label usage-hints="DynamicColor" name="inventory-empty-title" class="body-copy" text="Your field pack is empty." />
          <ui:Label usage-hints="DynamicColor" name="inventory-empty-subtitle" class="muted" text="Supplies you acquire will appear here." />
         </ui:VisualElement>
+        <ui:VisualElement usage-hints="DynamicColor" name="inventory-grid" class="inventory-grid" />
        </ui:ScrollView>
        <ui:VisualElement usage-hints="DynamicColor" name="inventory-overview" class="inventory-overview" picking-mode="Ignore">
         <ui:VisualElement usage-hints="DynamicColor" class="inventory-overview-frame" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="inventory-overview-icon" class="inventory-overview-icon" picking-mode="Ignore" /></ui:VisualElement>
@@ -133,16 +246,36 @@
       <ui:VisualElement usage-hints="DynamicColor" name="inventory-details" class="inventory-details tech-panel">
        <ui:VisualElement usage-hints="DynamicColor" class="modal-heading details-heading">
         <ui:VisualElement usage-hints="DynamicColor" class="modal-emblem diamond" picking-mode="Ignore" />
-        <ui:Label usage-hints="DynamicColor" name="details-title" class="title" text="Item details" />
+        <ui:VisualElement name="details-chip" class="details-chip" picking-mode="Ignore" />
+        <ui:VisualElement class="details-names" picking-mode="Ignore">
+         <ui:Label usage-hints="DynamicColor" name="details-title" class="title" text="Item details" />
+         <ui:Label name="details-kind" class="details-kind" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label name="details-tag" class="details-tag" picking-mode="Ignore" />
+        <ui:VisualElement name="details-actions" class="details-actions" />
         <ui:Button usage-hints="DynamicColor" name="details-close" text="Clear" />
        </ui:VisualElement>
        <ui:VisualElement usage-hints="DynamicColor" class="details-body">
-        <ui:VisualElement usage-hints="DynamicColor" class="details-icon-frame" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="details-icon" class="details-icon" picking-mode="Ignore" /></ui:VisualElement>
-        <ui:Label usage-hints="DynamicColor" name="details-quantity" class="muted" text="" />
-        <ui:Label usage-hints="DynamicColor" name="details-prices" class="muted small" text="" />
-        <ui:ScrollView name="details-scroll" horizontal-scroller-visibility="Hidden">
-         <ui:Label usage-hints="DynamicColor" name="details-description" class="body-copy" text="" />
-        </ui:ScrollView>
+        <ui:VisualElement name="details-picture" class="details-picture">
+         <ui:VisualElement name="details-view" class="details-view" tooltip="Drag, or Left and Right, to turn · double-click to face" />
+         <ui:VisualElement usage-hints="DynamicColor" class="details-icon-frame" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="details-icon" class="details-icon" picking-mode="Ignore" /></ui:VisualElement>
+         <ui:Label name="details-rarity" class="details-rarity" picking-mode="Ignore" />
+         <ui:VisualElement name="details-sockets" class="details-sockets" picking-mode="Ignore">
+          <ui:Label name="details-sockets-title" class="details-sockets-title" picking-mode="Ignore" />
+          <ui:VisualElement name="details-mods" class="details-mods" picking-mode="Ignore" />
+         </ui:VisualElement>
+         <ui:VisualElement name="details-leaders" class="details-leaders" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="details-stats" class="details-stats">
+         <ui:VisualElement name="details-numbers" class="details-numbers" picking-mode="Ignore" />
+         <ui:VisualElement name="details-bars" class="details-bars" picking-mode="Ignore" />
+         <ui:Label name="details-compare" class="details-compare" picking-mode="Ignore" />
+         <ui:Label usage-hints="DynamicColor" name="details-quantity" class="muted" text="" />
+         <ui:Label usage-hints="DynamicColor" name="details-prices" class="muted small" text="" />
+         <ui:ScrollView name="details-scroll" horizontal-scroller-visibility="Hidden">
+          <ui:Label usage-hints="DynamicColor" name="details-description" class="body-copy" text="" />
+         </ui:ScrollView>
+        </ui:VisualElement>
        </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement usage-hints="DynamicColor" name="you-col" class="you-col tech-panel" picking-mode="Ignore">

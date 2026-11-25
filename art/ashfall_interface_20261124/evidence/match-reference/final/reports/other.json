@@ -1,0 +1,65 @@
+[
+ {
+  "owner": "other",
+  "severity": "major",
+  "where": "Hero body forearm on the held arm clone; review-2/shot/arm-day-vs-c3.png; measure.py column extents",
+  "problem": "The bare forearm's vertical extent is 229, 252 and 267 px at x 384, 576 and 768. That is about 1.5 times the device's width of 169-175 px. Concept 3's forearm is 0.98 times the device, and SHOT-v2 2.4 assumed 1.35 (about 225 px).\n\nThe forearm does not taper: it widens toward the wrist, although the wrist is farther from the eye (0.53 m against 0.45 m) and a forearm narrows there. As a result it crosses behind hotbar slots 1-4 and the whole level and XP block. With arm guards it is 327 px, 1.9 times the device. SHOT-v2 forbids slimming the body or scaling the device without Carl.",
+  "change": "Put the side-by-side to Carl as a decision. Before that, the rig owner should check whether the 70-degree forearm roll is swelling the wrist end (twist volume) rather than this being anatomy."
+ },
+ {
+  "owner": "other",
+  "severity": "minor",
+  "where": "Hero body skin on the held arm at 0.45-0.55 m; review-2/shot/elbow-day-x2.png, wrist-x3.png",
+  "problem": "At this distance the skin reads as clay. There is no pore or hair detail, low-frequency 'orange peel' bumps run along the forearm's top, a dashed seam crosses the wrist just right of the strap, and the cast is mauve-grey. The body's 4096 maps were judged at third-person distances. Part of the cast may go with the overlay-grade fix.",
+  "change": "Add a tiling skin detail map to the arm clone, or give the forearm and hand denser texture. Re-judge after the overlay-grade fix."
+ },
+ {
+  "owner": "other",
+  "severity": "minor",
+  "where": "Arm guard asset on the held arm; review-2/shot/arm-night-armoured.png",
+  "problem": "The arm guard reads as an oversized cast: a mottled olive tube 327 px tall at x 768 with a raised cuff, which makes the armoured forearm 1.9 times the device's width.",
+  "change": "Armour art review, not a rig change. Listed so it is not mistaken for a pose fault."
+ },
+ {
+  "owner": "other",
+  "severity": "minor",
+  "where": "scene at the Lattice Jack court; shot-check3 1300-01-play-first x228 y370-495, 1300-11-third-play x275",
+  "problem": "The stray vertical line across the mission and vitals blocks is not a HUD element. It is present in Play before the Anchor ever opened (beamEdge false). It sits at x 228 in first person and x 275 in third person, while HUD elements do not move between the two. It has the same colour #cbf7f7 by day and at night with no dark under-stroke, which HUD lines have. It is absent from every frame at the market gate and in the Berms, and the layout has no HUD element there. It is most likely an unlit cyan strip in the scene.",
+  "change": "Identify it with a pick from that camera in the Editor and fix or move the object. The stronger vitals backing (finding 4) also stops it cutting through VITALITY."
+ },
+ {
+  "owner": "other",
+  "severity": "minor",
+  "where": "design kit (Resources/Interface/icons.json, wordmark.json, UI/Fonts) and ARCHITECTURE.md 4.4",
+  "problem": "Several HUD fixes need files the HUD builder does not own. The halo and glow are clipped by the fonts' SDF padding. There is no thin wordmark, no weapon outline paths, no outline body vector and no scan stills. ARCHITECTURE 4.4 says colonists' names appear only once met, which contradicts the prompts and captions.",
+  "change": "The design kit should create SDF font assets with padding about 18, a thin second wordmark, 'weapon-scrap-pistol' and 'weapon-field-rifle' outline paths, and an outline body vector. Art should bake scan stills of the colonists and droid kinds. The orchestrator should rewrite ARCHITECTURE 4.4's first bullet to: 'name public, role and services once met'."
+ },
+ {
+  "owner": "other",
+  "severity": "blocker",
+  "where": "Journal, Map, Assistant (shot5 1300-08-journal, -09-map, -10-slate)",
+  "problem": "Still the old green terminal: green-tinted tabs, buttons, inputs and list rows, green text, orange section labels. The Assistant also has its own body face and a large grey scroll thumb. There are no kit section frames or fills, so the world (a wall, a person, carts) shows through their columns.",
+  "change": "Rebuild on the kit: Anchor.uss tokens, cut-corner sections with bg-panel fills, and the shell's lettering steps, as the Items page did."
+ },
+ {
+  "owner": "other",
+  "severity": "major",
+  "where": "12-unit lettering in Journal (ACTIVE, COMPLETED, givers, BRIEFING, OBJECTIVES, NOW, REWARD, TRACKED), Map (place labels, 20 m, SURVEY line, YOU ARE, TRACKED, IF YOU GO DOWN, PLACES, WARD) and Assistant (ASK THE ARCHIVIST, help line)",
+  "problem": "These labels are 10.9-11.9 px on a 1920 x 1080 screen, under the 12 px floor. The size comes from the corner homography and the snapshot's font sizes.",
+  "change": "Use the caption step (14 units) as the minimum, as SHOT-v2 section 4 requires."
+ },
+ {
+  "owner": "other",
+  "severity": "minor",
+  "where": "A/Scripts/GameSession.cs:154; A/Scripts/GameInput.cs:43; A/Scripts/CharacterLoadoutPanel.cs:144; unity/tools/capture_loadout_native.py:256-260; unity/tools/check_anchor_inventory_native.py:232",
+  "problem": "Fault 4 is not a regression. Main also closed the application on the same Esc: GameSession and GameInput are unchanged, Update closes on input.Cancel with no drag guard, and the loadout panel's KeyDown handler only stops the UI event. Main's own check reopened the pack when Esc had closed it. There is nothing to restore.",
+  "change": "Only if Carl wants Esc to end just the drag: guard Close() in GameSession.Update with a delegate that CityHud sets, preferably a pack.Dragging query (CityHud.cs:292-293 already has a pointer-capture test). Update check_anchor_inventory_native.py:232, which asserts the close, in the same change."
+ },
+ {
+  "owner": "other",
+  "severity": "minor",
+  "where": "unity/tools/check_draggable_ui.py:133; unity/tools/check_ui_reference.py:84",
+  "problem": "check_draggable_ui dropped the Tab->Inventory and j->Journal state assertions along with the modal drag, but only the drag became impossible. check_ui_reference reads log-scroll and chat-footer, which CityHUD.uxml no longer defines (also gone: vitals, xp-meter, mark0-mark3), so it will fail with a KeyError.",
+  "change": "Keep the two state assertions and skip only their modal drag. Retire check_ui_reference.py (tests-contract section 0 calls it a non-contract) or point it at the ocular names."
+ }
+]

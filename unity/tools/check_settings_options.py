@@ -8,6 +8,7 @@ from settings_test_input import focus, key, click, window
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 QA=ROOT/'evidence/settings/20260908/options'
 QA.mkdir(parents=True,exist_ok=True)
+PLAYLIST={'Oasis of Ruins','Dust of the Giants','Dust of Alshain','Lamps of the Water Court','Cairns of the Outer Berms','Quiet of the Old Machines'}
 
 async def main():
  p=None
@@ -121,11 +122,15 @@ async def main():
    await activate('sound-tab');await capture('sound-1024x768')
    await c.command({'action':'settingsSnapshot'})
    st=await state()
-   deadline=time.monotonic()+65
-   while st['transitions']<1:
+   # Since 24 Nov 2026 the session opens on a shuffled track of 60-240 s (art/music_mix_20261124/README.md), so wait
+   # for the automatic advance at the end of whichever track is playing, then check it moved to another playlist track.
+   before_track,before_transitions=st['track'],st['transitions']
+   deadline=time.monotonic()+250
+   while st['transitions']<=before_transitions:
     assert time.monotonic()<deadline,'Playlist did not advance'
     await asyncio.sleep(1);focus();st=await state()
-   await asyncio.sleep(3.3);st=await state();assert st['track']=='Dust of Alshain',st
+   await asyncio.sleep(3.3);st=await state()
+   assert st['track']!=before_track and st['track'] in PLAYLIST,(before_track,st)
    await c.command({'action':'quit'});p.wait(timeout=10)
 
   issues=[line for file in ['Player.log'] for line in (QA/file).read_text().splitlines() if any(s in line for s in ['Exception:','NullReference','Unknown pseudo','warning: Expected','Could not load'])]

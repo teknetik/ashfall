@@ -1,5 +1,19 @@
-"""Native UI acceptance: real keyboard/mouse, screenshots, responsive geometry and gameplay."""
+"""Native UI acceptance: real keyboard/mouse, screenshots, responsive geometry and gameplay.
+
+RETIRED 25 November 2026 (Ashfall interface programme, task workspace). This September 2026 harness reads elements the
+rebuilt HUD no longer has (`log-scroll`, `chat-heading`, `chat-footer`, `log`, `vitals`, `xp-meter`, `mark0`-`mark3`), expects
+key 5 to open the Inventory and key 6 a `Notes` state (neither exists since 5 October), a Water Flask notice from
+`slot1` (the primary weapon since 5 October) and switches the monitor with `xrandr --output DP-0`. tests-contract section 0.5
+already called it a non-contract. Its intent is covered by the current checks: check_hud_native.py (HUD groups inside the
+window, no overlap, lettering sizes), check_anchor_foundation_native.py, check_anchor_inventory_native.py and
+check_anchor_pages_native.py (the personal applications with real input), check_draggable_ui.py (HUD groups, slots,
+modal drag in Paused, persistence and responsive layouts). Recorded in art/ashfall_interface_20261124/maps/qa-tooling.md.
+The old body is kept below for reference; it runs only with ATHEN_RUN_RETIRED=1 and is expected to fail.
+"""
 import asyncio, json, os, pathlib, re, subprocess, sys, time, shutil
+if os.environ.get('ATHEN_RUN_RETIRED')!='1':
+ print('check_ui_reference.py is retired (see the module docstring); use check_hud_native.py and the Anchor checks.',file=sys.stderr)
+ sys.exit(2)
 from Xlib import X
 from Xlib.ext import xtest
 from native_client import Client

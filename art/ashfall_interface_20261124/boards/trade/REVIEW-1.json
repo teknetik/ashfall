@@ -1,0 +1,106 @@
+{
+ "area": "trade (counters, loot, home locker, bunk): boards/trade",
+ "verdict": "needs changes",
+ "findings": [
+  {
+   "board": "loot-scrap-heap-day, loot-scrap-heap-dusk, loot-droid-pack-full, locker-main, locker-stored-salvage, locker-empty, locker-full-larger-text",
+   "problem": "The overlays cover the object they bracket. On loot, the card (x 777-1155, y 262-645) sits inside the bracket (x 363-1080, y 300-790). It hides most of the bracketed object and the bracket's top-right corner, which is where SPEC 4.2 says the LeaderLine starts. SPEC 4.2 puts the card 'toward the screen centre', and that is always where the cache is. On the locker boards, the locker grid (x 1112-1615) is drawn over the locker doors inside the bracket (x 785-1668), and the card (x 585-922) sits on the locker's left edge.",
+   "change": "Put the loot card on the far side of the grid, away from the object, or under the grid, and keep the bracket and the leader's start point clear. For the locker, move the locker column beside the locker, not over it, or drop the bracket if the column has to stay on the doors. Redraw all seven boards."
+  },
+  {
+   "board": "all 19 boards",
+   "problem": "The Lattice HUD is missing. CityHud.cs:350 (Show(\"hud\",!startup)) keeps the HUD on screen, disabled, in Shop, Loot, Stash and Rest. The SPEC does not say what the HUD shows in these states, and no board draws it. From teaser 12, at least these would collide: the locker's bottom band (x 64-870, y 906-1035) with the LV/XP block (x 75-420, y 985-1035) and the hotbar (x 610-1305, y 980-1045); the counter's bottom edge (y 1016, x 776-1864) with the hotbar and the bottom-right vitals; the locker's pack column (x 64, y 96) with the mission tracker (x 70-400, y 100-300).",
+   "change": "Define the HUD for station states (for example an OcularContext 'Station' that keeps only the frame edges, or hides the hotbar and mission). Write it into the SPEC and redraw the boards with that HUD on screen."
+  },
+  {
+   "board": "counter-mira-larger-text",
+   "problem": "A line is cut in half. 'You do not meet its requirements (in red)' (ItemDetailsView.cs:85) is cut through its middle at y≈733 by the card's overflow:hidden (.ct-card .card). I re-rendered the board from the current HTML and got a 0-pixel difference, so the clip is in the board, not a stale render. The picture box is also gone, even though the SPEC says the picture shrinks to no less than 112 px.",
+   "change": "Make the card scroll, as merchant-detail-scroll does today, with the 3 px scroll track drawn, or shorten the facts. A line must never be cut. Keep the 112 px minimum picture or change the SPEC to match, then re-render."
+  },
+  {
+   "board": "counter-* (all 8)",
+   "problem": "Actions the current panel offers are missing from every board. merchant-sell-all ('Sell n · x cr', MerchantPanel.cs:216-218) never appears: Brann's SELL board selects a made item, so the salvage case is not shown. merchant-lock-part with merchant-pinned-progress (:88-90,182-185) never appears. The inspect mode (merchant-inspect 'Details / trade', merchant-back 'Back to stock', :80,84) has no board. The owned magazine ('On your slate' disabled, 'Every schematic in this issue is already on your slate.') and the magazine credit refusal 'You need N more credits.' (:174-175), whose wording differs from the item refusal, are not shown either.",
+   "change": "Add these boards: Brann SELL with Scrap Alloy selected, showing both 'Sell one · 1 cr' and 'Sell 14 · 14 cr'; a counter with a pinned part showing the Lock/Unlock button; the small-window Larger Text inspect and back state; and Packcraft Quarterly selected while owned."
+  },
+  {
+   "board": "counter-* (all 8)",
+   "problem": "The counter does not look like concepts 1 and 2. It reads as a dark desktop dialog, which the brief rules out ('generic web application styling', 'excessive rectangular panels'). Sampled colours: the frame line is (63,124,131) cyan-dim against (238,249,252) on concept 1's inventory frame and (173,254,255) on concept 2's scan card. Rules are (35,68,74) and ledger dividers (22,44,48), with no glow. Tabs are plain text. Filters are rounded pills (radius 2, 1 px #23444A), while the concepts and the running Anchor (teaser 12: ALL / SUPPLIES / SALVAGE / CATALOG) use cut-frame cyan tabs. The display is 1088 x 952 (57% x 88% of the frame), and counter-nadje-sell-empty is about 80% empty panel.",
+   "change": "Draw the outer frame, the active tab and the selection in cyan or cyan-bright with the kit glow, as in concept 2. Use icon tabs and the Anchor's cut-frame filter tabs. Size the display to its content (about 760 px high for 13 rows) and collapse the card column when nothing is selected."
+  },
+  {
+   "board": "locker-main, loot-scrap-heap-day, counter-mira-buy (and the shared-parts table)",
+   "problem": "Focus and selection look almost the same. SPEC 2 says focus differs from selection 'by shape, not tint' through 12 px corner marks. trade.js draws the marks white on top of the white 2.5 px frame line, so they disappear: they cannot be seen in 3x crops of the focused Scrap Alloy cell or the Mira row. That leaves selected (#CFFBFF, 1.5 px) against focus (#EEF2EC, 2.5 px): two near-identical light tints and a 1 px weight difference. The live Anchor.uss (:873-877) uses the same two tones with no marks, so the 'identical in the Anchor' claim also needs the Anchor team to change.",
+   "change": "Draw the focus marks 3 px outside the frame in a contrasting tone (or use another shape) so they read at 1280x720. Agree the rule with the Anchor team so cells look the same in both places."
+  },
+  {
+   "board": "loot-scrap-heap-day (and every loot or locker hint row)",
+   "problem": "The hint row is too faint by day. It is 14 px white-dim (#C8DCDF) on sand below where the falloff ends. Measured backdrop behind it: 90th percentile L=0.154, brightest pixel (146,134,116), which gives 3.6:1 down to 2.5:1 for 14 px caption text. At 1280x720 the text is 9.3 px and the mouse glyphs (about 10 px wide) cannot be read. The '[mouse] L Lock' hint does not say right-click, and '[mouse] Take stack' does not say left-click.",
+   "change": "Extend the falloff, or give the hint row a bg-cell plate, so the row reaches at least 4.5:1. Raise hint text to the label size, or match the benches. Replace the mouse glyphs with the words 'Click' and 'Right-click / L'."
+  },
+  {
+   "board": "counter-nadje-pack-full, counter-nadje-sell-empty, loot-droid-pack-full, rest-main, rest-larger-text, all loot boards",
+   "problem": "Several backdrops contradict the board's own content. On Nadje's two daytime boards her head is hidden: she is bent over and behind the display's edge, so the SPEC's 'trader visible in the left third' claim fails. 'FERAL WORKER DROID' brackets the survey vehicle, the same frame as the scrap heap. The bunk text says 'It is 18:30' over the 20:30 frame and still offers 'Rest until evening · 18:30', which at 18:30 is a 0-hour rest (GameSession.cs:443: Repeat(18.5-18.5,24)). The loot boards use a survey camera with no colonist, but in the Berms the follow camera puts the colonist in front of the cache.",
+   "change": "Use a Nadje 13:00 frame that shows her face. Find a droid-wreck frame, or relabel the board. Set the bunk clock to 20:30 so the time matches the frame and the evening option means something. Judge loot over a follow-camera frame with the colonist in view."
+  },
+  {
+   "board": "counter-* (SPEC 3.8) against conversation c03",
+   "problem": "The conversation and counter framings conflict. On the conversation board c03, Brann stands in the right third, which is exactly where the counter display goes (x 776-1864). The counter depends on a new ConversationCamera composition (trader at x 0.33) that nobody has checked, and ConversationCamera.cs:83 releases the camera outside Dialogue. With today's camera, the display hides the trader.",
+   "change": "Agree with the conversation area on one of two options. Either put the display on the left so the trader stays where the conversation framed them (no camera move), or prove the counter composition. Until then, add one board drawn with today's camera."
+  },
+  {
+   "board": "SPEC.md sections 2 and 3.1",
+   "problem": "Some citations point at the wrong lines. PackPanel.cs is under live edit (it is modified in the worktree, and HEAD has PriceLine at :651). The SPEC's 943 'IN PACK', 948 STACK, 953 'Worn now', 1054-1063 AddConsumable and 862-869 PriceLine are now at 998, 1003, 1008, 1113 and 917; the cited lines hold the schematic overview and WeaponModel. The Anchor.uss inventory-tile rules cited at 697-778 are now at 856-881, and the Anchor cell is 63 px high, not the 78 px the locker cell copies. The MerchantPanel, LootPanel, StashPanel, RestPanel, GameSession and CityHud citations I checked (about 40) are correct.",
+   "change": "Cite by method or selector name (for example PackPanel.PriceLine or .inventory-tile.selected) as well as the line number. Re-check against the current file and re-measure the cell size against the Anchor."
+  },
+  {
+   "board": "trade.css (all boards)",
+   "problem": "Some CSS is outside the UI Toolkit subset and is not listed as a stand-in: flex 'gap' (.grid :85), '::after' (tab underline :147), 'outline'/'outline-offset' (tab focus :148), 'border-style: dashed' (disabled chips :155), calc()/max(), z-index, and 'align-items: baseline' (.co-row). USS has no border-style, so the SPEC's shape cue for disabled chips ('dashed as well as dim') cannot be built as written.",
+   "change": "List each of these in SPEC 7, or replace them with margins, a child element for the underline and a drawn focus frame. Draw the dashed chip with CutFrame's dash attribute, which the kit already uses for empty slots."
+  },
+  {
+   "board": "counter-* against benches r1/r2 and system 05",
+   "problem": "The same controls look different on the two station displays. Key hints are 14 px caption on the counter against 18 px label in the benches footer ('Schematic / Actions / Next / Confirm') and about 16 px on the system screens. Refusals are 14 px amber on the counter against 18 px amber on the benches ('Missing parts: …'). 'Esc Close' is 14 px against 18 px. A selected list row is a white 2.5 px outline on the counter, a white outline with a left bar on the benches, and a cyan fill with an amber marker in the Anchor journal. Rows are 43.6 px high on the counter against about 34 px on the benches.",
+   "change": "Write one station-display part list shared with the benches (hint, refusal line, close, list row, primary button) and use it on both."
+  },
+  {
+   "board": "counter-* (no board)",
+   "problem": "No board shows what happens after a trade. modal-notice is shown in every modal state (CityHud.cs:371) and carries each trade's result: 'Bought Water Flask for 4 credits.', the hotbar placement note, and 'Open Lattice (F1) after leaving the counter to install it.' (GameSession.cs:233-235). No board shows the moment after a trade, and SPEC 3.2 does not say where modal-notice sits on the display. SPEC 2's 'Success / notice line' part is never drawn.",
+   "change": "Add a 'trade done' board (for example after buying a chip, so the long notice is shown) and give modal-notice its place in the layout."
+  },
+  {
+   "board": "tabs, chips and search on the counter",
+   "problem": "Keyboard focus is never shown on the tabs, chips or search field. The focus order in SPEC 3.3 is tabs → search → chips → row → trade → Sell stack → close, and SPEC 3.2 describes a 2 px white outline for tab focus. The system area shows tab focus as a box plus an underline (system 05).",
+   "change": "Add a board with focus on a tab and one with focus on the search field, and draw tab focus the way the system area does."
+  },
+  {
+   "board": "locker-* (missing state)",
+   "problem": "No locker board selects a stack in the locker. Take 1 and Take stack appear only disabled, and the card's position for the locker side is never drawn: by SPEC 5.2 it would sit at about x 750-1090, over the bracketed locker. The pack-side refusal when taking ('Your pack cannot hold more X (limit n).', or a capacity reason, GameSession.cs:424-431) is not shown either.",
+   "change": "Add a board with a locker stack selected and a refused Take, and confirm where the card goes."
+  },
+  {
+   "board": "locker-full-larger-text",
+   "problem": "Two problems on this board. The 'Esc Close' hint touches the bracket's lower-left vertical (x≈784): the 'e' of 'Close' meets the line (3x crop). SPEC 10 says the full locker holds 'real items, one each', but the board shows stacks of 12, 20 and 4 and reuses the 109-item total from locker-stored-salvage.",
+   "change": "Keep the hint row clear of the bracket by at least 16 px, and make the full locker's contents and total agree with the SPEC."
+  },
+  {
+   "board": "loot-scrap-heap-dusk",
+   "problem": "The focus shown after a take is not where the code puts it. After 'Took 2 × Nanite Residue.' the board focuses Copper Filament. LootPanel.Take sets selectedId to null when the stack empties (:139). Refresh then picks inside[0], rarest first (:159-161), which is Micro Capacitor, and focuses it (:141).",
+   "change": "Move focus and the card on that board to Micro Capacitor, or show a hover state on Copper Filament instead."
+  },
+  {
+   "board": "loot-*, locker-*, rest-*",
+   "problem": "The overlays give no pointer target for closing. Today #close is a Button. The overlays draw 'Esc Close' as a hint, and SPEC 4 to 6 say '#close' closes without placing it or giving it a hover state, so it is unclear whether the pointer can still close.",
+   "change": "Draw Close as a clickable KeyCap-and-label button with a hover state, as the conversation area does with .cv-hint.close, and name it #close in the layout."
+  },
+  {
+   "board": "locker-stored-salvage, locker-main",
+   "problem": "The boards copy contradictions from the game's own strings. The locked Scrap Coil's card says 'Locked · kept by Store all and never sold' and also 'Salvage: Store all salvage takes it.' (StashPanel.cs:168 adds that line whether or not the item is locked). Weights on one screen use two formats: '0.7 kg each' in the selection line (StashPanel.cs:154, 0.##) and '0.70 kg each' on the card (ItemFacts.cs:121, 0.00).",
+   "change": "Leave the strings alone, since they are mechanics and text, but list both in the SPEC's ideas and owner questions: hide the salvage line when locked, and use one weight format."
+  },
+  {
+   "board": "(review scope)",
+   "problem": "What I checked: all 19 PNGs whole and in enlarged crops; the HTML and trade.css; the counter stock lists rebuilt from CityCatalog.asset and the four NPC shop profiles (counts 31, 6, 24 and 5 and every row price match); the survival, Myofibre, Warden Patrol Pack, magazine and recipe values; the sound cue names; the motion token names; and about 45 file:line citations. What I did not check: anything in Unity; gamepad paths; the Larger Text magazine shelf with the 45-character name; storage and carry capacity totals (30 kg); Known-uses text on loot cards; KIT.md in full; the other areas' SPECs beyond the parts that touch trade.",
+   "change": "Treat the items under 'not checked' as open before anyone builds from these boards."
+  }
+ ]
+}

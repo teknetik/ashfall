@@ -1,30 +1,36 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
  <Style src="StartupMenu.uss" />
+ <!-- Ashfall start menu, System screen (24 Nov 2026): art/ashfall_interface_20261124/menu/README.md. CityHud.cs binds
+      the buttons, shows and hides startup-screen, startup-content, continue-game, startup-actions and new-game-confirm,
+      and sets start-game-label and continue-summary. StartupMenuArt, StartupMenuShade and AshfallWordmark
+      (Scripts/Interface/System/StartupMenuArt.cs) only draw and animate. -->
  <ui:VisualElement name="startup-screen">
-  <ui:VisualElement name="startup-backdrop" picking-mode="Ignore" />
+  <AthenHill.StartupMenuArt name="startup-backdrop" picking-mode="Ignore" />
+  <AthenHill.StartupMenuShade name="startup-shade" picking-mode="Ignore" />
   <ui:VisualElement name="startup-content" picking-mode="Ignore">
-   <ui:VisualElement class="arrival-header" picking-mode="Ignore"><ui:VisualElement class="arrival-beacon" picking-mode="Ignore"/><ui:Label text="TIR  /  WARD" class="arrival-location" picking-mode="Ignore"/></ui:VisualElement>
-   <ui:VisualElement class="arrival-copy" picking-mode="Ignore">
-    <ui:Label text="THE OASIS CITY" class="arrival-eyebrow" picking-mode="Ignore"/>
-    <ui:Label text="ATHEN" class="arrival-title" picking-mode="Ignore"/>
-    <ui:Label text="HILL" class="arrival-title arrival-title-last" picking-mode="Ignore"/>
-    <ui:VisualElement class="arrival-rule" picking-mode="Ignore"/>
-    <ui:Label text="A place to begin again." class="arrival-description" picking-mode="Ignore"/>
+   <ui:VisualElement name="startup-column" picking-mode="Ignore">
+    <AthenHill.AshfallWordmark name="startup-wordmark" picking-mode="Ignore" />
+    <ui:Label name="startup-location" text="TIR  //  THE WARD" class="menu-location" picking-mode="Ignore" />
     <ui:VisualElement name="startup-actions">
-     <ui:Button name="continue-game" class="arrival-button arrival-primary" tooltip="Resume your saved game"><ui:VisualElement class="arrival-button-copy" picking-mode="Ignore"><ui:Label text="Continue" class="arrival-button-label" picking-mode="Ignore"/><ui:Label name="continue-summary" class="arrival-button-detail" picking-mode="Ignore"/></ui:VisualElement><ui:Label text="›" class="arrival-arrow" picking-mode="Ignore"/></ui:Button>
-     <ui:Button name="start-game" class="arrival-button arrival-primary" tooltip="Enter the city at East Gate"><ui:Label name="start-game-label" text="Start Game" class="arrival-button-label" picking-mode="Ignore"/><ui:Label text="›" class="arrival-arrow" picking-mode="Ignore"/></ui:Button>
-     <ui:Button name="startup-settings" class="arrival-button" tooltip="Sound, video and accessibility"><ui:Label text="Settings" class="arrival-button-label" picking-mode="Ignore"/><ui:Label text="+" class="arrival-settings-mark" picking-mode="Ignore"/></ui:Button>
+     <ui:Button name="continue-game" class="menu-command" tooltip="Resume your saved game"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /><ui:Label text="CONTINUE" class="menu-label" picking-mode="Ignore" /><ui:Label name="continue-summary" class="menu-detail" picking-mode="Ignore" /></ui:Button>
+     <ui:Button name="start-game" class="menu-command" tooltip="Enter the city at East Gate"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /><ui:Label name="start-game-label" text="START GAME" class="menu-label" picking-mode="Ignore" /></ui:Button>
+     <ui:Button name="startup-settings" class="menu-command" tooltip="Sound, video and accessibility"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /><ui:Label text="SETTINGS" class="menu-label" picking-mode="Ignore" /></ui:Button>
     </ui:VisualElement>
-    <ui:VisualElement name="new-game-confirm" class="arrival-confirm">
-     <ui:Label text="Start a new game?" class="arrival-confirm-title" picking-mode="Ignore"/>
-     <ui:Label name="new-game-confirm-text" text="Your saved progress will be replaced. A copy of the old save is kept beside it." class="arrival-confirm-text" picking-mode="Ignore"/>
-     <ui:VisualElement class="arrival-confirm-actions">
-      <ui:Button name="confirm-new-game" class="arrival-button arrival-confirm-button" text="Start new game"/>
-      <ui:Button name="cancel-new-game" class="arrival-button arrival-confirm-button" text="Keep my save · Esc"/>
-     </ui:VisualElement>
+    <!-- The confirmation takes the actions' place (CityHud.ShowNewGameConfirm). Keep my save comes first and takes focus. -->
+    <ui:VisualElement name="new-game-confirm" class="menu-confirm">
+     <ui:VisualElement class="menu-confirm-mark" picking-mode="Ignore" />
+     <ui:Label text="START A NEW GAME?" class="menu-confirm-title" picking-mode="Ignore" />
+     <ui:Label name="new-game-confirm-text" text="Your saved progress will be replaced. A copy of the old save is kept beside it." class="menu-confirm-text" picking-mode="Ignore" />
+     <ui:Button name="cancel-new-game" class="menu-command menu-command--text" text="KEEP MY SAVE"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /></ui:Button>
+     <ui:Button name="confirm-new-game" class="menu-command menu-command--text" text="START NEW GAME"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /></ui:Button>
+     <ui:VisualElement class="menu-hint menu-confirm-hint" picking-mode="Ignore"><ui:Label text="Esc" class="menu-keycap menu-keycap--esc" picking-mode="Ignore" /><ui:Label text="Keep" class="menu-hint-text menu-hint-text--keep" picking-mode="Ignore" /></ui:VisualElement>
     </ui:VisualElement>
    </ui:VisualElement>
-   <ui:VisualElement class="arrival-footer" picking-mode="Ignore"><ui:Label text="Tab · Select     Enter · Confirm" class="arrival-help" picking-mode="Ignore"/><ui:VisualElement class="arrival-footer-rule" picking-mode="Ignore"/><ui:Label text="WARD  /  ATHEN HILL" class="arrival-build" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement name="startup-hints" picking-mode="Ignore">
+    <ui:VisualElement class="menu-hint" picking-mode="Ignore"><ui:Label text="Tab" class="menu-keycap menu-keycap--tab" picking-mode="Ignore" /><ui:Label text="Select" class="menu-hint-text menu-hint-text--select" picking-mode="Ignore" /></ui:VisualElement>
+    <ui:VisualElement class="menu-hint" picking-mode="Ignore"><ui:Label text="Enter" class="menu-keycap menu-keycap--enter" picking-mode="Ignore" /><ui:Label text="Confirm" class="menu-hint-text menu-hint-text--confirm" picking-mode="Ignore" /></ui:VisualElement>
+   </ui:VisualElement>
+   <ui:Label name="startup-build" text="BUILD" class="menu-build" picking-mode="Ignore" />
   </ui:VisualElement>
  </ui:VisualElement>
 </ui:UXML>

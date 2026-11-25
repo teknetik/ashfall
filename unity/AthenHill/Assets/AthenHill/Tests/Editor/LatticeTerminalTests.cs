@@ -294,4 +294,39 @@ namespace AthenHill.Tests
    Assert.That(implied,Is.EqualTo(new[]{"lattice:berms_mid"}));
   }
  }
+
+ /// The first start (apps boards SPEC 4, 25 Nov 2026): the overlay keeps its name and the whole log as one text for
+ /// tools (first in tree order), shows one row a line with its glyph, the module lines once all six are shown, the
+ /// skip hint as a key cap and a word, and under Reduced Motion every line at once with nothing moving.
+ public class LatticeFirstStartTests
+ {
+  static readonly string[] Lines={"OPTICAL INTERFACE DETECTED","NEURAL LINK: DEGRADED","EXTERNAL PROCESSOR: SEARCHING","LATTICE INTERFACE DETECTED","LINKING...","LATTICE ONLINE"};
+  [Test] public void BootOverlayShowsLinesModulesAndSkipInTheOcularLanguage()
+  {
+   var host=new UnityEngine.UIElements.VisualElement();
+   var view=new LatticeBootView(host,Lines);
+   Assert.That(view.Root.name,Is.EqualTo("lattice-boot-overlay"));
+   Assert.That(view.Root.IndexOf(view.Log),Is.EqualTo(0),"the whole log comes first in tree order (check_lattice_device_native reads it)");
+   foreach(var n in new[]{"lattice-boot-log","lattice-boot-ring","lattice-boot-skip","lattice-boot-scrim","lattice-boot-vignette"})
+    Assert.That(UnityEngine.UIElements.UQueryExtensions.Q(host,n),Is.Not.Null,n);
+   var log=UnityEngine.UIElements.UQueryExtensions.Q(host,"lattice-boot-log");
+   view.Show(3,false,false,1.2f);
+   var shown=log.Children().Where(c=>c.style.display.value!=UnityEngine.UIElements.DisplayStyle.None).ToList();
+   Assert.That(shown.Count,Is.EqualTo(3+1),"three line rows, plus the skip row (the module box stays hidden)");
+   Assert.That(UnityEngine.UIElements.UQueryExtensions.Query<AshfallIcon>(log).ToList().Select(i=>i.Icon).Take(3),Is.EqualTo(new[]{"eye","warning","signal-1"}));
+   view.Show(6,true,true,1.0f);
+   var labels=UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Label>(log).ToList().Select(l=>l.text).ToList();
+   Assert.That(labels,Is.SupersetOf(Lines));
+   Assert.That(labels,Is.SupersetOf(LatticeBootView.Modules));
+   Assert.That(labels,Does.Contain("Skip"));
+   Assert.That(UnityEngine.UIElements.UQueryExtensions.Q<KeyCap>(host).text,Is.EqualTo("Any key"));
+   foreach(var row in log.Children().Take(6))
+   {
+    Assert.That(row.style.opacity.value,Is.EqualTo(1f),"Reduced Motion: every line at once");
+    Assert.That(row.style.translate.value.y.value,Is.EqualTo(0f));
+   }
+   var sweep=UnityEngine.UIElements.UQueryExtensions.Q(host,"lattice-boot-sweep");
+   Assert.That(sweep==null||sweep.style.display.value==UnityEngine.UIElements.DisplayStyle.None,"no sweep under Reduced Motion");
+  }
+ }
 }

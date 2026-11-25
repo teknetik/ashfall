@@ -1,0 +1,344 @@
+{
+ "name": "check_music_mix_native",
+ "exe": "/home/teknetik/code/ao2/.claude/worktrees/ashfall-interface/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Tue Nov 24 15:21:43 2026",
+ "started": "2026-11-24 19:31:34",
+ "checks": [
+  {
+   "check": "launch 1 opens on a playlist track",
+   "passed": true,
+   "detail": {
+    "track": "Quiet of the Old Machines",
+    "sources": [
+     {
+      "name": "City soundtrack",
+      "clip": "Quiet of the Old Machines",
+      "playing": true,
+      "time": 2.56,
+      "volume": 0.325,
+      "spatialBlend": 0.0,
+      "loop": false,
+      "group": "Music"
+     }
+    ]
+   }
+  },
+  {
+   "check": "snapshot track matches the playing clip after loading",
+   "passed": true,
+   "detail": {
+    "settings": "Quiet of the Old Machines",
+    "opening": "Quiet of the Old Machines"
+   }
+  },
+  {
+   "check": "the music clock advances in Play",
+   "passed": true,
+   "detail": {
+    "track": "Quiet of the Old Machines",
+    "before": 7.552,
+    "after": 9.578667
+   }
+  },
+  {
+   "check": "Settings > Sound shows Next track",
+   "passed": true,
+   "detail": {
+    "name": "next-track",
+    "type": "Button",
+    "visible": true,
+    "enabled": true,
+    "focusable": true,
+    "tabIndex": 0,
+    "delegatesFocus": false,
+    "text": "Next track",
+    "value": null,
+    "choices": null,
+    "bounds": [
+     1072.0,
+     786.0,
+     74.0,
+     30.0
+    ],
+    "fontSize": 14.0,
+    "classes": [
+     "unity-button",
+     "unity-text-element"
+    ],
+    "hasBackground": false
+   }
+  },
+  {
+   "check": "press 1: Cairns of the Outer Berms plays and its clock advances",
+   "passed": true,
+   "detail": {
+    "track": "Cairns of the Outer Berms",
+    "before": 4.266667,
+    "after": 5.824,
+    "transitions": 1
+   }
+  },
+  {
+   "check": "press 2: Dust of Alshain plays and its clock advances",
+   "passed": true,
+   "detail": {
+    "track": "Dust of Alshain",
+    "before": 4.266644,
+    "after": 5.802653,
+    "transitions": 2
+   }
+  },
+  {
+   "check": "press 3: Lamps of the Water Court plays and its clock advances",
+   "passed": true,
+   "detail": {
+    "track": "Lamps of the Water Court",
+    "before": 4.266667,
+    "after": 5.78133345,
+    "transitions": 3
+   }
+  },
+  {
+   "check": "press 4: Dust of the Giants plays and its clock advances",
+   "passed": true,
+   "detail": {
+    "track": "Dust of the Giants",
+    "before": 4.266644,
+    "after": 5.78131533,
+    "transitions": 4
+   }
+  },
+  {
+   "check": "press 5: Oasis of Ruins plays and its clock advances",
+   "passed": true,
+   "detail": {
+    "track": "Oasis of Ruins",
+    "before": 4.288,
+    "after": 5.80266666,
+    "transitions": 5
+   }
+  },
+  {
+   "check": "every Next track press changed the track within 12 s",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "no track played twice in a row",
+   "passed": true,
+   "detail": [
+    "Quiet of the Old Machines",
+    "Cairns of the Outer Berms",
+    "Dust of Alshain",
+    "Lamps of the Water Court",
+    "Dust of the Giants",
+    "Oasis of Ruins",
+    "Quiet of the Old Machines"
+   ]
+  },
+  {
+   "check": "every playlist track played",
+   "passed": true,
+   "detail": {
+    "heard": [
+     "Quiet of the Old Machines",
+     "Cairns of the Outer Berms",
+     "Dust of Alshain",
+     "Lamps of the Water Court",
+     "Dust of the Giants",
+     "Oasis of Ruins",
+     "Quiet of the Old Machines"
+    ],
+    "missing": []
+   }
+  },
+  {
+   "check": "new track played: Lamps of the Water Court",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "new track played: Cairns of the Outer Berms",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "new track played: Quiet of the Old Machines",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "a full round took exactly one press per remaining track (shuffle bag)",
+   "passed": true,
+   "detail": {
+    "presses": 5
+   }
+  },
+  {
+   "check": "no unknown clip names",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "the playlist advances on its own at the end of a track",
+   "passed": true,
+   "detail": {
+    "from": "Oasis of Ruins",
+    "transitions_before": 5,
+    "transitions_after": 6
+   }
+  },
+  {
+   "check": "the automatic advance moves to another playlist track",
+   "passed": true,
+   "detail": {
+    "from": "Oasis of Ruins",
+    "to": "Quiet of the Old Machines"
+   }
+  },
+  {
+   "check": "after the automatic advance Quiet of the Old Machines plays and its clock advances",
+   "passed": true,
+   "detail": {
+    "track": "Quiet of the Old Machines",
+    "before": 4.48,
+    "after": 6.016
+   }
+  },
+  {
+   "check": "prefs remember launch 1's opening track under the QA key",
+   "passed": true,
+   "detail": {
+    "remembered": "Quiet of the Old Machines",
+    "opening": "Quiet of the Old Machines"
+   }
+  },
+  {
+   "check": "launch 2 opens on a playlist track",
+   "passed": true,
+   "detail": {
+    "track": "Oasis of Ruins",
+    "sources": [
+     {
+      "name": "City soundtrack",
+      "clip": "Oasis of Ruins",
+      "playing": true,
+      "time": 2.38933325,
+      "volume": 0.325,
+      "spatialBlend": 0.0,
+      "loop": false,
+      "group": "Music"
+     }
+    ]
+   }
+  },
+  {
+   "check": "launch 2 opens on a different track from launch 1",
+   "passed": true,
+   "detail": {
+    "previous": "Quiet of the Old Machines",
+    "this": "Oasis of Ruins"
+   }
+  },
+  {
+   "check": "launch 2: the music clock advances at the main menu",
+   "passed": true,
+   "detail": {
+    "track": "Oasis of Ruins",
+    "before": 2.38933325,
+    "after": 4.416
+   }
+  },
+  {
+   "check": "prefs now remember launch 2's opening track",
+   "passed": true,
+   "detail": {
+    "remembered": "Oasis of Ruins",
+    "opening": "Oasis of Ruins"
+   }
+  },
+  {
+   "check": "launch 3 opens on a playlist track",
+   "passed": true,
+   "detail": {
+    "track": "Quiet of the Old Machines",
+    "sources": [
+     {
+      "name": "City soundtrack",
+      "clip": "Quiet of the Old Machines",
+      "playing": true,
+      "time": 2.496,
+      "volume": 0.325,
+      "spatialBlend": 0.0,
+      "loop": false,
+      "group": "Music"
+     }
+    ]
+   }
+  },
+  {
+   "check": "launch 3 opens on a different track from launch 2",
+   "passed": true,
+   "detail": {
+    "previous": "Oasis of Ruins",
+    "this": "Quiet of the Old Machines"
+   }
+  },
+  {
+   "check": "launch 3: the music clock advances at the main menu",
+   "passed": true,
+   "detail": {
+    "track": "Quiet of the Old Machines",
+    "before": 2.496,
+    "after": 4.416
+   }
+  },
+  {
+   "check": "prefs now remember launch 3's opening track",
+   "passed": true,
+   "detail": {
+    "remembered": "Quiet of the Old Machines",
+    "opening": "Quiet of the Old Machines"
+   }
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/.local/state/ward-programme/ashfall-interface-20261124/native/musicmix3/first/settings-sound.png"
+ ],
+ "notes": [
+  {
+   "note": "order heard in launch 1",
+   "detail": [
+    "Quiet of the Old Machines",
+    "Cairns of the Outer Berms",
+    "Dust of Alshain",
+    "Lamps of the Water Court",
+    "Dust of the Giants",
+    "Oasis of Ruins",
+    "Quiet of the Old Machines"
+   ]
+  }
+ ],
+ "openers": [
+  "Quiet of the Old Machines",
+  "Oasis of Ruins",
+  "Quiet of the Old Machines"
+ ],
+ "heard": [
+  "Quiet of the Old Machines",
+  "Cairns of the Outer Berms",
+  "Dust of Alshain",
+  "Lamps of the Water Court",
+  "Dust of the Giants",
+  "Oasis of Ruins",
+  "Quiet of the Old Machines"
+ ],
+ "passed": true,
+ "summary": "30/30 passed",
+ "finished": "2026-11-24 19:37:00"
+}

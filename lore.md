@@ -88,6 +88,18 @@ three linked parts:
 - **The neural implant** ties the system into the protagonist's nervous system.
 - **The ocular implant** shows augmented visual information.
 
+<!-- Added 24 November 2026 from Carl's interface brief of that day ("Ashfall: Complete Diegetic UI Redesign", kept
+     verbatim in art/ashfall_interface_20261124/BRIEF.md). It records the brief; it adds no other history. -->
+
+**The Anchor** is the wrist device's name. It is the Lattice's processor, storage and projector. The colonist raises
+the forearm and the Anchor throws a workspace of light into the air above it, which holds the personal applications:
+inventory, equipment, implants, statistics, crafting, the map, the journal, diagnostics and the assistant. "The
+Lattice" stays the name of the whole augmentation and, day to day, of what appears in the colonist's sight through the
+ocular implant: the compass, the mission, vitals, the weapon, scan results and warnings. Where the paragraph below
+lists inventory and crafting information among the things "shown through the implanted visual system", read it with
+this split: those are shown by the Anchor's projection. Talking to people, and counters, benches and terminals, are
+neither. Pause, settings and the start menu are the game's own controls and are outside the fiction.
+
 **The Lattice is the HUD.** Nothing the player sees floats in front of them as an abstract game interface. Inventory,
 health, stamina, nano reserves, weapon condition, target information, navigation, quest markers, environmental
 readings, crafting information, warnings and communications are all shown through the implanted visual system, inside
@@ -131,8 +143,10 @@ In the long arc it is also the route to consciousness transfer. The full design 
 deeper mystery behind them. Do not settle that mystery in new writing.
 
 The Lattice is not the same thing as **Lattice Jack**, the name used in the current build for Ward's ring transit
-point, or the "reinforced skeletal lattice" of Warden augmentation. In the current Unity build, the Lattice is design
-vision only. The diegetic boot, Lattice Capacity, modules and nano programs are not implemented.
+point, or the "reinforced skeletal lattice" of Warden augmentation. On 22 November 2026 the Lattice was design vision
+only. Since 24 November 2026 the Unity build has a first version: the boot, Lattice Capacity, installable modules and
+nano programs exist. Robot companions, machine communication, network intrusion, access to planetary infrastructure
+and consciousness transfer are not built.
 
 ## Factions
 

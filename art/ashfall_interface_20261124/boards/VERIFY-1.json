@@ -1,0 +1,72 @@
+{
+ "areas": [
+  {
+   "area": "apps",
+   "ready": false,
+   "sheet": "/home/teknetik/code/ao2/.claude/worktrees/ashfall-interface/art/ashfall_interface_20261124/boards/apps/sheet-1.png",
+   "remaining": [
+    "The panel is the wrong size on every workspace board (all MAP, JOURNAL and ASSISTANT boards). They are drawn at 870 x 659 units with the body at y 132-601 and the beam cut at 0.352 x 0.112, so left columns stop at y 586. SHOT-v2.md section 4 (21:54, after these boards were rendered at 21:24) fixes the panel at 870 x 563 with a 244 x 34 cut. anchor/APPS.md section 11 puts sections from y 114 and the footer at 526-559. That leaves about 400 units of body height, not the 469 drawn (15 % less). The Larger Text bands (body 166-593) do not fit inside 563 at all. A builder would have to re-lay the Map side column, the Journal detail and the Archivist column without a picture.",
+    "There was no fix round on disk. Every file in apps/ is dated 21:27 or earlier; the review crops in review-apps/ are 21:35-21:39. One finding still stands: the first start over a daytime frame (review-apps/boot-2-day.png, crop in verify/boot-day.png). The two module lines (caption 14, grey) and the Any key · Skip hint almost disappear on sunlit paving. All three boot boards use dim backdrops, although the boot runs at the 17:00 spawn.",
+    "Footer hints disappear with no rule for it. assistant-1 has the Alt ← → Back / forward hint in its HTML, but it overflows and is not drawn (verify/apps-a1-foot.png shows only Enter Open / search and L Esc Close). SPEC 1.3 lists the map footer as Pan, Zoom, You, Tracked, Close. map-1 draws only Pan, Zoom and Close; map-4 (Larger Text) also loses Zoom; assistant-5 loses Open / search. SPEC does not say which hints may drop.",
+    "Columns are cut mid-line with no scroll track. assistant-5: the Archivist answer column is cut through a line at about y 590 ('Assault Ruck') and the page at about y 565 ('(droid carcasses, the Depot'), and the answer column has no 3 px scroller. map-4: the IF YOU GO DOWN sentence is cut at about y 590. SPEC 0.2 lists the scroller as a stand-in, but the answer ScrollView does not show one.",
+    "Hint lettering differs between areas: footer hint words here are 18 units, against 16 px in system and conversation, 14 px caption in trade and the label step (18) on benches. It needs one shared rule."
+   ]
+  },
+  {
+   "area": "conversation",
+   "ready": true,
+   "sheet": "/home/teknetik/code/ao2/.claude/worktrees/ashfall-interface/art/ashfall_interface_20261124/boards/conversation/sheet-1.png",
+   "remaining": [
+    "KeyCap glyph size is undecided between areas. Conversation, system and trade draw it at the caption step (14 px) in a 22 px cap, as the built start menu does. Benches and KIT.md use the label step (18). The kit owner has to settle it before both are built (conversation SPEC section 7).",
+    "The bark caption's one element with two looks (SPEC 2.2: falloff in play, plate under .assembly-open, a shared bark-falloff / bark-plate tree) is not recorded in benches/SPEC.md. It has no mention of bark-falloff, so its 'Brann's captions' row still reads as the only design for #bark-caption.",
+    "Only c15 uses the real 1:1 conversation framing. The other day boards use captures scaled 1.34-1.38x, so the colonist's back sits under more of the block than in the game. The falloff contrast (at least 5.79:1 against the brightest pixel) was measured in sRGB, not in the game's linear blending.",
+    "c08 (four replies) is a layout check for a state the story cannot reach (at most three replies show). c07 stands in for the Centred first-person layout with an eye-line LowerThird frame. No board shows a true first-person conversation."
+   ]
+  },
+  {
+   "area": "trade",
+   "ready": false,
+   "sheet": "/home/teknetik/code/ao2/.claude/worktrees/ashfall-interface/art/ashfall_interface_20261124/boards/trade/sheet-1.png",
+   "remaining": [
+    "counter-mira-larger-text: the unmet-requirement sentence 'You do not meet its requirements (in red)' (ItemDetailsView.cs:85) is cut through the glyphs at about y 733, between the REQUIRES row (y 696) and PURCHASE (y 772), with no scroll track. The same clip is in review-trade/lt-clip.png and was not fixed. SPEC 3.2 does not say whether the facts scroll or the picture box gives way.",
+    "There was no fix round on disk. Every trade file is dated 21:28 or earlier; the review-trade crops are 21:32-21:41.",
+    "Key-hint words here are caption 14 white-dim ('Item', 'Select', 'Confirm' on the counter; 'click · Move stack', 'Move one' on the locker, sitting over the scene at y about 1000). System and conversation use count 16 white, apps 18 units, benches label 18. One rule is needed across areas.",
+    "locker-main: the disabled Take 1 and Take stack buttons (x 362-605, y 943-978) differ from the enabled buttons only by 0.45 opacity, with the same chevron and no lock icon or reason line. The board also gives no reason why Take is unavailable while the card says '6 in the locker'. The refusal pattern used elsewhere (icon plus amber reason) is not applied here.",
+    "Focus looks different from area to area. Trade rows and cells use white 2.5 with 12 px corner marks. System uses a cyan-bright cut outline with a Bracket. The Lattice Jack rows (benches j2) use cyan-bright 2.5 with a glow. Conversation uses a bar, a Bracket and a band. Each is fine alone, but the same control does not look the same across station screens."
+   ]
+  },
+  {
+   "area": "benches",
+   "ready": true,
+   "sheet": "/home/teknetik/code/ao2/.claude/worktrees/ashfall-interface/art/ashfall_interface_20261124/boards/benches/sheet-1.png",
+   "remaining": [
+    "There was no fix round on disk. Every benches file is dated 21:31 or earlier; the review-benches crops are 21:35-21:42. I found no defect in the boards I enlarged (r1, a1, a2, a9), but the earlier reviewer's findings were not answered in the folder.",
+    "KeyCaps use the label step (18) here: way-out row on a2 and a9, recipe footer on r1. Conversation, system and trade use caption 14 in a 22 px cap, as the accepted start menu does. The kit owner has to decide before both are built.",
+    "The Lattice Jack row focus on j2 is cyan-bright 2.5 with a glow. The trade and recipe-window focus is white 2.5 with corner marks. The same control is drawn two ways on station screens.",
+    "Line numbers have drifted in a file another team is editing: SPEC 3.2 and 3.3 cite CityHud.cs:401 and :403 for the Jack texts, which are now at :406 and :408 (CityHud.cs is modified in the working tree).",
+    "benches/SPEC.md 2.4 'Brann's captions' does not record the shared bark tree that conversation SPEC 2.2 defines (bark-falloff and chevrons hidden under .assembly-open, the plate inside the shared #bark-caption tree)."
+   ]
+  },
+  {
+   "area": "system",
+   "ready": true,
+   "sheet": "/home/teknetik/code/ao2/.claude/worktrees/ashfall-interface/art/ashfall_interface_20261124/boards/system/sheet-1.png",
+   "remaining": [
+    "Contrast in the game's linear blending was measured only for the pause column (work/contrast.json). Settings, Credits, the photo panel and the knock-down card were judged by eye over the day and dusk frames.",
+    "The knock-down boards (18, 19, 19b, 19c) are a target for the Ocular HUD package, not System. Their HUD neighbours are drawn in HTML from a work-in-progress teaser. Collapsing the scan card and returns while the card is up still needs that owner to agree.",
+    "Two authored strings are drawn as the game has them but now read wrongly: 'Uncheck Mute all audio' next to a switch (06b), and 'Adaptive fades the colonist panel, Field Notes, event log and key hints' naming panels the ocular HUD replaced (14). Their owner has not reworded them.",
+    "Interface scale (board 12, section 4) depends on PanelSettings.scale working in Scale With Screen Size mode, which was not verified in this Unity. The 125 % ceiling and the compact knock-on are arithmetic only."
+   ]
+  }
+ ],
+ "questions": [
+  "Should the HUD also give way during a centred (first-person) conversation, and should radio lines that arrive during a conversation wait until it closes? Default: yes to both. The colonist cannot act while talking, and the radio clock already waits outside Play.",
+  "Should station screens (counter, loot, locker, bunk) be held in place instead of draggable, with the conversation camera keeping the trader in the left third while a counter is open? Default: yes. Reset UI positions stays, and the framing is off when the conversation camera setting is off.",
+  "Should Esc from Credits return to pause, and Esc at a counter return to the conversation? Default: no change in this pass, because both are state-machine changes. Credits closing to pause is a one-line follow-up later.",
+  "Should Quit get a confirmation, and should pause and Settings open with focus on Resume or the active tab instead of the Esc hint? Default: Quit stays immediate (board P1 is ready if wanted); open on Resume as a small follow-up.",
+  "Should station screens and the Lattice Jack play the plain System cues for focus and actions? Default: yes. Today they are silent apart from Trade and Unavailable.",
+  "Accept the Larger Text layouts that change structure: icon-only inactive entries on the Anchor bar, a second set of covered rectangles at the bench (with a sight-check run), and stacked map buttons? Default: accept.",
+  "Should the map's survey picture use a cyan 'projection' luminance ramp instead of today's sand tint? Default: the ramp; tint-only #7fb4b8 is the fallback.",
+  "Should these new presentations of existing data be kept: conversation reply tags (counter, bench, lease shortfall, Close), the tracked journal row marked by icon, colour and border instead of the word TRACKED, amber recovery-step marks at the bench, and the magazine block in the recipe window? Default: keep all."
+ ]
+}

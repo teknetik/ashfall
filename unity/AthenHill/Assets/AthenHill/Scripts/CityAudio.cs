@@ -31,6 +31,30 @@ namespace AthenHill
         int trackIndex;
         bool transitioning;
         AudioSource activeMusic, incomingMusic;
+        int[] shuffleOrder;
+        int shufflePosition;
+        readonly System.Random shuffleRandom = new System.Random(unchecked(System.Environment.TickCount * 397 ^ System.Guid.NewGuid().GetHashCode()));
+        const string MusicPrefsPrefix = "AthenHill.Music.v1.";
+
+        static string LastStartPrefKey()
+        {
+            // Development players launched by the QA harness keep their own key, like GameSettings and HudWindowLayout.
+            string prefix = MusicPrefsPrefix;
+            if (Debug.isDebugBuild && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--athen-qa") >= 0) prefix += "QA.";
+            return prefix + "LastStart";
+        }
+
+        static string ReadLastStart()
+        {
+            try { return PlayerPrefs.GetString(LastStartPrefKey(), ""); }
+            catch { return ""; }
+        }
+
+        static void WriteLastStart(string clipName)
+        {
+            try { PlayerPrefs.SetString(LastStartPrefKey(), clipName ?? ""); PlayerPrefs.Save(); }
+            catch { }
+        }
         AudioSource[] levelSources;
         float[] baseLevels;
         GameSettings settings;
@@ -53,8 +77,13 @@ namespace AthenHill
                 musicVolume = music.volume; music.volume = 0; music.Stop(); music.loop = false;
                 if (musicPlaylist != null && musicPlaylist.Length > 0)
                 {
-                    int first = CityAudioMix.NextPlayableTrack(musicPlaylist, -1);
-                    if (first >= 0) { trackIndex = first; music.clip = musicPlaylist[first]; }
+                    // Music mix 24 Nov 2026: shuffled order, a different opening track from last session, never the
+                    // same track twice in a row (art/music_mix_20261124/README.md).
+                    string lastStart = ReadLastStart();
+                    shuffleOrder = CityAudioMix.ShuffledOrder(musicPlaylist, CityAudioMix.IndexOfTrack(musicPlaylist, lastStart), shuffleRandom);
+                    shufflePosition = 0;
+                    int first = shuffleOrder.Length > 0 ? shuffleOrder[0] : -1;
+                    if (first >= 0) { trackIndex = first; music.clip = musicPlaylist[first]; WriteLastStart(music.clip.name); }
                 }
                 activeMusic = music;
                 incomingMusic = new GameObject("City music crossfade").AddComponent<AudioSource>();
@@ -104,7 +133,7 @@ namespace AthenHill
         public void NextMusic()
         {
             if (!activeMusic || !incomingMusic || transitioning || musicPlaylist == null || musicPlaylist.Length == 0) return;
-            int next = CityAudioMix.NextPlayableTrack(musicPlaylist, trackIndex);
+            int next = CityAudioMix.AdvanceShuffle(musicPlaylist, ref shuffleOrder, ref shufflePosition, trackIndex, shuffleRandom);
             if (next < 0) return;
             trackIndex = next; incomingMusic.clip = musicPlaylist[next]; incomingMusic.volume = 0;
             incomingMusic.Play(); crossfade = 0; transitioning = true; MusicTransitions++;
@@ -235,6 +264,59 @@ namespace AthenHill
                 if (playlist[idx]) return idx;
             }
             return -1;
+        }
+
+        /// Index of the first playlist clip with this name, or -1.
+        public static int IndexOfTrack(AudioClip[] playlist, string clipName)
+        {
+            if (playlist == null || string.IsNullOrEmpty(clipName)) return -1;
+            for (int i = 0; i < playlist.Length; i++)
+                if (playlist[i] && playlist[i].name == clipName) return i;
+            return -1;
+        }
+
+        /// The playable (non-null) playlist indices in random order. When more than one is playable the order never
+        /// starts with avoidFirst, so a new round cannot repeat the track that just played and a session cannot open
+        /// on the track the previous one opened on.
+        public static int[] ShuffledOrder(AudioClip[] playlist, int avoidFirst, System.Random random)
+        {
+            if (playlist == null) return new int[0];
+            var order = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < playlist.Length; i++) if (playlist[i]) order.Add(i);
+            random ??= new System.Random();
+            for (int i = order.Count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (order[i], order[j]) = (order[j], order[i]);
+            }
+            if (order.Count > 1 && order[0] == avoidFirst)
+            {
+                int j = 1 + random.Next(order.Count - 1);
+                (order[0], order[j]) = (order[j], order[0]);
+            }
+            return order.ToArray();
+        }
+
+        /// Next track in a shuffle bag: every playable track once per round, a fresh shuffle for each round, never the
+        /// current track again straight away (unless it is the only playable one). Returns -1 when nothing is playable.
+        public static int AdvanceShuffle(AudioClip[] playlist, ref int[] order, ref int position, int current, System.Random random)
+        {
+            int n = playlist == null ? 0 : playlist.Length;
+            for (int round = 0; round < 2; round++)
+            {
+                position++;
+                while (order != null && position < order.Length)
+                {
+                    int idx = order[position];
+                    if (idx >= 0 && idx < n && playlist[idx] && idx != current) return idx;
+                    position++;
+                }
+                order = ShuffledOrder(playlist, current, random);
+                position = -1;
+                if (order.Length == 0) return -1;
+            }
+            position = 0;
+            return order[0];
         }
     }
 }

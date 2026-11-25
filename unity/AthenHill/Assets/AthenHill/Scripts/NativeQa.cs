@@ -38,7 +38,10 @@ namespace AthenHill
   }
   void Start()
   {
-   session=FindAnyObjectByType<GameSession>();bridge=FindAnyObjectByType<AthenDebugBridge>();document=FindAnyObjectByType<UIDocument>();atmosphere=FindAnyObjectByType<CityAtmosphere>();
+   session=FindAnyObjectByType<GameSession>();bridge=FindAnyObjectByType<AthenDebugBridge>();atmosphere=FindAnyObjectByType<CityAtmosphere>();
+   // The HUD document explicitly (24 Nov 2026): the Anchor workspace is a second UIDocument.
+   var hud=FindAnyObjectByType<CityHud>();document=hud?hud.GetComponent<UIDocument>():FindAnyObjectByType<UIDocument>();
+   AnchorQa.Folder=folder;
    draws=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count");tris=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Triangles Count");batches=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Batches Count");setPass=ProfilerRecorder.StartNew(ProfilerCategory.Render,"SetPass Calls Count");mainThread=ProfilerRecorder.StartNew(ProfilerCategory.Internal,"Main Thread");renderThread=ProfilerRecorder.StartNew(ProfilerCategory.Internal,"Render Thread");
    // Respect the player’s video settings during settings and performance QA.
    Write("environment.json",new{unity=Application.unityVersion,os=SystemInfo.operatingSystem,gpu=SystemInfo.graphicsDeviceName,api=SystemInfo.graphicsDeviceType.ToString(),driver=SystemInfo.graphicsDeviceVersion,cpu=SystemInfo.processorType,graphicsMemoryMB=SystemInfo.graphicsMemorySize>0?(int?)SystemInfo.graphicsMemorySize:null,systemMemoryMB=SystemInfo.systemMemorySize>0?(int?)SystemInfo.systemMemorySize:null,quality=QualitySettings.names[QualitySettings.GetQualityLevel()],width=Screen.width,height=Screen.height,vsync=QualitySettings.vSyncCount,targetFrameRate=Application.targetFrameRate,drawCounter=draws.Valid,triangleCounter=tris.Valid,mainThreadCounter=mainThread.Valid,renderThreadCounter=renderThread.Valid,actorCount=FindObjectsByType<ActorAnimation>().Length,runInBackground=Application.runInBackground,isBatchMode=Application.isBatchMode});
@@ -129,6 +132,11 @@ namespace AthenHill
       case "mapDiscover":WorldMapQa.Discover(session,(string)j["site"]);break;
       // Interface (19 Nov 2026): state is in snapshot.json under "hud". Saved like the Settings choice (QA prefix).
       case "interfaceMode":{var mode=(string)j["mode"];session.Settings.Interface.mode=mode=="adaptive"?(int)InterfaceMode.Adaptive:mode=="full"?(int)InterfaceMode.Full:throw new ArgumentException("mode must be full or adaptive");session.Settings.SaveInterface();break;}
+      // Settings > Interface text (Compact / Larger) for the HUD checks (capture_hud_native.py); CityHud follows it on its next refresh.
+      case "largeText":{session.Settings.Interface.largeText=(bool)j["on"];session.Settings.SaveInterface();break;}
+      // The scan card's stills (a3-hud task 3): frame a colonist's face or a droid with the main camera, the HUD hidden,
+      // and capture in the same frame (capture_hud_native.py HUD_PHASE=stills; Resources/Interface/ScanStills/README.md).
+      case "hudStill":HudStill(j);break;
 #endif
       case "resize":Screen.SetResolution((int)j["width"],(int)j["height"],FullScreenMode.Windowed);break;
       case "quit":Application.Quit();break;
@@ -163,6 +171,58 @@ namespace AthenHill
   }
 #if UNITY_EDITOR || DEBUG
   void WriteDevState(){Write("dev-state.json",DevBridgeCommands.State(session));}
+  /// {"action":"hudStill","kind":"list"} writes hud-stills.json (the colonists and the live droids, with the still keys);
+  /// "npc" with "npc" (its definition id), or "droid" with "droid" (its display name): the follow camera is held (FixedView) in front of that colonist's face or
+  /// that droid, the HUD hidden, and "name" (when given) is captured this frame; "end" gives the HUD and the follow
+  /// camera back. "fov" (degrees, default 22) and "yaw" (degrees round the subject, default 0) frame it.
+  void HudStill(JObject j)
+  {
+   string kind=(string)j["kind"];
+   var hudRoot=document.rootVisualElement.Q("hud");
+   if(kind=="list")
+   {
+    float[] P(Vector3 v)=>new[]{v.x,v.y,v.z};
+    Write("hud-stills.json",new
+    {
+     colonists=session.npcs.Where(n=>n&&n.definition!=null).Select(n=>new{id=n.definition.id,name=n.definition.displayName,key=OcularStills.ColonistKey(n.definition.id),position=P(n.transform.position)}).ToArray(),
+     droids=FeralDroid.Active.Where(d=>d&&d.Health&&d.Health.Alive).Select(d=>new{name=d.displayName,key=OcularStills.DroidKey(d.displayName),position=P(d.transform.position)}).ToArray()
+    });
+    return;
+   }
+   if(kind=="end"){if(hudRoot!=null)hudRoot.style.visibility=StyleKeyword.Null;bridge.View("follow");return;}
+   Vector3 focus,facing;float size;
+   if(kind=="npc")
+   {
+    string id=(string)j["npc"];   // not "id": that is the command's own id
+    var npc=session.npcs.FirstOrDefault(n=>n&&n.definition!=null&&n.definition.id==id);
+    if(!npc)throw new ArgumentException("No colonist "+id);
+    Transform head=null;
+    foreach(var t in npc.GetComponentsInChildren<Transform>())
+     if(string.Equals(t.name,"Head",StringComparison.OrdinalIgnoreCase)||t.name.EndsWith(":Head",StringComparison.OrdinalIgnoreCase)){head=t;break;}
+    focus=head?head.position+Vector3.up*.07f:npc.transform.position+Vector3.up*1.62f;
+    facing=npc.transform.forward;size=.62f;
+   }
+   else if(kind=="droid")
+   {
+    string name=(string)j["droid"];var from=bridge.follow.transform.position;
+    var d=FeralDroid.Active.Where(x=>x&&x.Health&&x.Health.Alive&&x.displayName==name).OrderBy(x=>Vector3.Distance(x.transform.position,from)).FirstOrDefault();
+    if(!d)throw new ArgumentException("No live droid "+name);
+    var feet=d.transform.position;var top=d.BarAnchor;
+    focus=Vector3.Lerp(feet,top,.48f);size=Mathf.Max(.7f,(top.y-feet.y)*1.05f);facing=d.transform.forward;
+   }
+   else throw new ArgumentException("hudStill kind must be list, npc, droid or end");
+   float fov=j["fov"]!=null?(float)j["fov"]:22,yaw=j["yaw"]!=null?(float)j["yaw"]:0;
+   facing.y=0;facing=facing.sqrMagnitude>1e-4f?facing.normalized:Vector3.forward;
+   facing=Quaternion.Euler(0,yaw,0)*facing;
+   float dist=size*.5f/Mathf.Tan(fov*.5f*Mathf.Deg2Rad);
+   var pos=focus+facing*dist+Vector3.up*size*.04f;
+   var follow=bridge.follow;follow.FixedView=true;
+   follow.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(focus-pos,Vector3.up));
+   follow.GetComponent<Camera>().fieldOfView=fov;
+   if(hudRoot!=null)hudRoot.style.visibility=Visibility.Hidden;
+   var file=(string)j["name"];
+   if(!string.IsNullOrEmpty(file))ScreenCapture.CaptureScreenshot(Path.Combine(folder,Path.GetFileName(file)+".png"));
+  }
 #endif
   static object MemorySnapshot()
   {
@@ -196,25 +256,63 @@ namespace AthenHill
     var panelPoint=RuntimePanelUtils.ScreenToPanel(document.rootVisualElement.panel,screen);
     var picked=document.rootVisualElement.panel.Pick(panelPoint);
     var slot=document.rootVisualElement.Q<Button>("slot1");
-    Write("pointer.json",new{screenX=screen.x,screenY=screen.y,panelX=panelPoint.x,panelY=panelPoint.y,picked=picked?.name,pickedType=picked?.GetType().Name,overUi=session.input.PointerOverUi?.Invoke(),slotBounds=new[]{slot.worldBound.x,slot.worldBound.y,slot.worldBound.width,slot.worldBound.height}});
+    // anchor: the Anchor workspace's own pick through the tilted surface (24 Nov 2026); where it is on the surface and the
+    // pointer is accepted the workspace wins the click over the HUD element in "picked".
+    Write("pointer.json",new{screenX=screen.x,screenY=screen.y,panelX=panelPoint.x,panelY=panelPoint.y,picked=picked?.name,pickedType=picked?.GetType().Name,overUi=session.input.PointerOverUi?.Invoke(),slotBounds=new[]{slot.worldBound.x,slot.worldBound.y,slot.worldBound.width,slot.worldBound.height},anchor=AnchorQa.Pointer(screen)});
    }
    var wrist=session.GetComponent<LatticeWristVisuals>();
    Write("snapshot.json",new{lattice=session.Device!=null?new{bootSeen=session.Device.BootSeen,
     used=session.Device.CapacityUsed,max=session.Device.CapacityMax,
-    minimap=session.Device.Has(LatticeCapability.Minimap),wrist=wrist?wrist.NativeSnapshot():null}:null,atmosphere=atmosphere?new{windTime=Shader.GetGlobalFloat("_AthenAtmosphereTime"),dustParticles=atmosphere.driftingDust?atmosphere.driftingDust.particleCount:0,dustPlaying=atmosphere.driftingDust&&atmosphere.driftingDust.isPlaying}:null,weather=WeatherDirector.QaSnapshot(),frame=Time.frameCount,width=Screen.width,height=Screen.height,session=new{state=session.State.ToString(),session.visitedHill,spoken=session.Spoken.ToArray(),session.boughtFlask,session.soldScrap,session.linked,session.muted,session.reducedMotion,session.notice,radio=session.RadioLine.Text,radioSpeaker=session.RadioLine.Speaker,radioQueued=session.RadioLine.Pending,session.selectedDestination,gridProgress=session.GridProgress,credits=session.Shop?.Credits,quantities=session.catalog.items.ToDictionary(i=>i.id,i=>session.Shop?.Quantity(i.id)),focused=(document.rootVisualElement.focusController.focusedElement as VisualElement)?.name},player=new{position=new[]{p.transform.position.x,p.transform.position.y,p.transform.position.z},grounded=p.Grounded,speed=p.Speed},footsteps=p.GetComponent<FootstepAudio>()?new{p.GetComponent<FootstepAudio>().StepCount,p.GetComponent<FootstepAudio>().LandCount,surface=p.GetComponent<FootstepAudio>().LastSurface.ToString(),clip=p.GetComponent<FootstepAudio>().LastClip,under=p.GetComponent<FootstepAudio>().Surface().ToString()}:null,guards=FindObjectsByType<ActorLookAt>(FindObjectsSortMode.None).Select(l=>new{name=l.actor?l.actor.name:l.name,l.Focused,clip=l.actor?l.actor.CurrentClip:null}).ToArray(),audio=sound?new{sound.StepCount,sound.ClickCount,sound.TradeCount,sound.UnavailableCount,sound.TravelOpenCount,sound.TravelLinkCount,paused=AudioListener.pause,volume=AudioListener.volume,sources=FindObjectsByType<AudioSource>().OrderBy(a=>a.name).Select(a=>new{name=a.name,clip=a.clip?a.clip.name:null,playing=a.isPlaying,time=a.clip?a.time:0,a.volume,a.spatialBlend,a.loop,group=a.outputAudioMixerGroup?a.outputAudioMixerGroup.name:null}).ToArray()}:null,camera=new{yaw=bridge.follow.yaw,pitch=bridge.follow.pitch,boom=bridge.follow.boom,distance=bridge.follow.Distance,firstPerson=bridge.follow.FirstPerson,playerHidden=bridge.follow.PlayerHidden,position=new[]{bridge.follow.transform.position.x,bridge.follow.transform.position.y,bridge.follow.transform.position.z},overlaps=Physics.OverlapSphere(bridge.follow.transform.position,.20f,bridge.follow.worldMask,QueryTriggerInteraction.Ignore).Select(x=>x.name).ToArray()},interaction=new{prompt=session.Prompt,npc=session.ActiveNpc?session.ActiveNpc.definition.displayName:null,node=session.State==CityState.Dialogue?session.dialogueNode:null,choices=session.State==CityState.Dialogue?session.Choices.Select(c=>c.label).ToArray():null,station=session.ActiveStation?session.ActiveStation.title:null,shop=session.State==CityState.Shop?session.ActiveShop.title:null,flags=session.Flags.ToArray()},combat=combat?new{combat.hasPistol,combat.Armed,combat.Aiming,combat.Nano,nanoOverclocked=combat.Overclocked,combat.ShotsFired,feel=CombatFeelQa.State(combat),rifleHands=RifleHandsQa.State(combat),activeSlot=combat.ActiveSlot,weaponId=combat.Loadout?.WeaponId,hasRifle=combat.HasRifle,rifleShown=combat.heldRifle&&combat.heldRifle.activeInHierarchy,pistolShown=combat.heldPistol&&combat.heldPistol.activeInHierarchy,wornArmour=combat.GetComponent<PlayerArmourVisuals>()?combat.GetComponent<PlayerArmourVisuals>().Worn():new string[0],wornGear=combat.GetComponent<PlayerGearVisuals>()?combat.GetComponent<PlayerGearVisuals>().Worn():new string[0],gearEquipped=combat.Character!=null?new{storage=combat.Character.Equipped("storage"),belt=combat.Character.Equipped("belt"),chest=combat.Character.Equipped("armour_chest"),storageMods=GearMods(combat.Character,"storage"),beltMods=GearMods(combat.Character,"belt")}:null,downs=combat.Downs,viewModelVisible=combat.viewModel&&combat.viewModel.Visible,rifleViewModelVisible=combat.rifleViewModel&&combat.rifleViewModel.Visible,viewModelAim=combat.viewModel?combat.viewModel.AimBlend:0,viewModelFlashes=combat.viewModel&&combat.viewModel.flash?combat.viewModel.flash.Flashes:0,thirdPersonFlashes=combat.thirdPersonFlash?combat.thirdPersonFlash.Flashes:0,aimPoseWeight=combat.GetComponent<PlayerWeaponPose>()?combat.GetComponent<PlayerWeaponPose>().Weight:0,health=combat.Health.Current,step=tutorial?tutorial.Step.ToString():null,targets=tutorial?tutorial.TargetsDown:0,objective=tutorial?tutorial.Objective:null,lockerEnabled=tutorial&&tutorial.locker&&tutorial.locker.enabled,enemies=FeralDroid.Active.Where(d=>d).Select(d=>new{d.displayName,state=d.State.ToString(),alive=d.Health.Alive,health=d.Health.Current,bolts=d.BoltsFired,position=new[]{d.transform.position.x,d.transform.position.y,d.transform.position.z}}).ToArray()}:null,fps=bridge.fps,draws=draws.Valid?draws.LastValue:-1,triangles=tris.Valid?tris.LastValue:-1,cursor=new{lockState=UnityEngine.Cursor.lockState.ToString(),visible=UnityEngine.Cursor.visible,looking=session.input.Looking,freed=session.input.CursorFreed},hotbar=HomeQa.Hotbar(session),journal=HomeQa.Journal(session),home=HomeQa.Home(session),barks=BarkDirector.Qa(session),showcase=ShowcaseQa.State(),hud=CityHud.Qa(),map=WorldMapQa.State(session),assembly=AssemblyQa.SafeSnapshot(),burn=BurnQa.State(session)});
+    minimap=session.Device.Has(LatticeCapability.Minimap),wrist=wrist?wrist.NativeSnapshot():null}:null,atmosphere=atmosphere?new{windTime=Shader.GetGlobalFloat("_AthenAtmosphereTime"),dustParticles=atmosphere.driftingDust?atmosphere.driftingDust.particleCount:0,dustPlaying=atmosphere.driftingDust&&atmosphere.driftingDust.isPlaying}:null,weather=WeatherDirector.QaSnapshot(),frame=Time.frameCount,width=Screen.width,height=Screen.height,session=new{state=session.State.ToString(),session.visitedHill,spoken=session.Spoken.ToArray(),session.boughtFlask,session.soldScrap,session.linked,session.muted,session.reducedMotion,session.notice,radio=session.RadioLine.Text,radioSpeaker=session.RadioLine.Speaker,radioQueued=session.RadioLine.Pending,session.selectedDestination,gridProgress=session.GridProgress,credits=session.Shop?.Credits,quantities=session.catalog.items.ToDictionary(i=>i.id,i=>session.Shop?.Quantity(i.id)),focused=AnchorQa.Focused(document)?.name},player=new{position=new[]{p.transform.position.x,p.transform.position.y,p.transform.position.z},grounded=p.Grounded,speed=p.Speed},footsteps=p.GetComponent<FootstepAudio>()?new{p.GetComponent<FootstepAudio>().StepCount,p.GetComponent<FootstepAudio>().LandCount,surface=p.GetComponent<FootstepAudio>().LastSurface.ToString(),clip=p.GetComponent<FootstepAudio>().LastClip,under=p.GetComponent<FootstepAudio>().Surface().ToString()}:null,guards=FindObjectsByType<ActorLookAt>(FindObjectsSortMode.None).Select(l=>new{name=l.actor?l.actor.name:l.name,l.Focused,clip=l.actor?l.actor.CurrentClip:null}).ToArray(),audio=sound?new{sound.StepCount,sound.ClickCount,sound.TradeCount,sound.UnavailableCount,sound.TravelOpenCount,sound.TravelLinkCount,paused=AudioListener.pause,volume=AudioListener.volume,sources=FindObjectsByType<AudioSource>().OrderBy(a=>a.name).Select(a=>new{name=a.name,clip=a.clip?a.clip.name:null,playing=a.isPlaying,time=a.clip?a.time:0,a.volume,a.spatialBlend,a.loop,group=a.outputAudioMixerGroup?a.outputAudioMixerGroup.name:null}).ToArray()}:null,camera=new{yaw=bridge.follow.yaw,pitch=bridge.follow.pitch,boom=bridge.follow.boom,distance=bridge.follow.Distance,firstPerson=bridge.follow.FirstPerson,playerHidden=bridge.follow.PlayerHidden,position=new[]{bridge.follow.transform.position.x,bridge.follow.transform.position.y,bridge.follow.transform.position.z},overlaps=Physics.OverlapSphere(bridge.follow.transform.position,.20f,bridge.follow.worldMask,QueryTriggerInteraction.Ignore).Select(x=>x.name).ToArray()},interaction=new{prompt=session.Prompt,npc=session.ActiveNpc?session.ActiveNpc.definition.displayName:null,node=session.State==CityState.Dialogue?session.dialogueNode:null,choices=session.State==CityState.Dialogue?session.Choices.Select(c=>c.label).ToArray():null,station=session.ActiveStation?session.ActiveStation.title:null,shop=session.State==CityState.Shop?session.ActiveShop.title:null,flags=session.Flags.ToArray()},combat=combat?new{combat.hasPistol,combat.Armed,combat.Aiming,combat.Nano,nanoOverclocked=combat.Overclocked,combat.ShotsFired,feel=CombatFeelQa.State(combat),rifleHands=RifleHandsQa.State(combat),activeSlot=combat.ActiveSlot,weaponId=combat.Loadout?.WeaponId,hasRifle=combat.HasRifle,rifleShown=combat.heldRifle&&combat.heldRifle.activeInHierarchy,pistolShown=combat.heldPistol&&combat.heldPistol.activeInHierarchy,wornArmour=combat.GetComponent<PlayerArmourVisuals>()?combat.GetComponent<PlayerArmourVisuals>().Worn():new string[0],wornGear=combat.GetComponent<PlayerGearVisuals>()?combat.GetComponent<PlayerGearVisuals>().Worn():new string[0],gearEquipped=combat.Character!=null?new{storage=combat.Character.Equipped("storage"),belt=combat.Character.Equipped("belt"),chest=combat.Character.Equipped("armour_chest"),storageMods=GearMods(combat.Character,"storage"),beltMods=GearMods(combat.Character,"belt")}:null,downs=combat.Downs,viewModelVisible=combat.viewModel&&combat.viewModel.Visible,rifleViewModelVisible=combat.rifleViewModel&&combat.rifleViewModel.Visible,viewModelAim=combat.viewModel?combat.viewModel.AimBlend:0,viewModelFlashes=combat.viewModel&&combat.viewModel.flash?combat.viewModel.flash.Flashes:0,thirdPersonFlashes=combat.thirdPersonFlash?combat.thirdPersonFlash.Flashes:0,aimPoseWeight=combat.GetComponent<PlayerWeaponPose>()?combat.GetComponent<PlayerWeaponPose>().Weight:0,health=combat.Health.Current,step=tutorial?tutorial.Step.ToString():null,targets=tutorial?tutorial.TargetsDown:0,objective=tutorial?tutorial.Objective:null,lockerEnabled=tutorial&&tutorial.locker&&tutorial.locker.enabled,enemies=FeralDroid.Active.Where(d=>d).Select(d=>new{d.displayName,state=d.State.ToString(),alive=d.Health.Alive,health=d.Health.Current,bolts=d.BoltsFired,position=new[]{d.transform.position.x,d.transform.position.y,d.transform.position.z}}).ToArray()}:null,fps=bridge.fps,draws=draws.Valid?draws.LastValue:-1,triangles=tris.Valid?tris.LastValue:-1,cursor=new{lockState=UnityEngine.Cursor.lockState.ToString(),visible=UnityEngine.Cursor.visible,looking=session.input.Looking,freed=session.input.CursorFreed},hotbar=HomeQa.Hotbar(session),journal=HomeQa.Journal(session),home=HomeQa.Home(session),barks=BarkDirector.Qa(session),showcase=ShowcaseQa.State(),hud=CityHud.Qa(),map=WorldMapQa.State(session),assembly=AssemblyQa.SafeSnapshot(),burn=BurnQa.State(session),anchor=AnchorQa.State()});
   }
   void UiSnapshot()
   {
    var elements=new List<object>();
+   // HUD document (a3-hud, verify-1 #15): "bounds" and "fontSize" are panel units (panelWidth x panelHeight, the
+   // 1920 x 1080 reference scaled to the window); "screen" and "screenFontSize" are the same in window pixels (width x
+   // height), so a 1280 x 720 snapshot can be measured against its own frame without guessing the scale.
+   var panelBox=document.rootVisualElement.panel.visualTree.worldBound;
+   float sx=panelBox.width>1?Screen.width/panelBox.width:1,sy=panelBox.height>1?Screen.height/panelBox.height:1;
    void Visit(VisualElement e,bool ancestorsVisible)
    {
     bool visible=ancestorsVisible&&e.resolvedStyle.display!=DisplayStyle.None&&e.resolvedStyle.visibility==Visibility.Visible;
     var b=e.worldBound;
-    if(!string.IsNullOrEmpty(e.name)||e is TextElement)elements.Add(new{name=e.name,type=e.GetType().Name,visible,enabled=e.enabledInHierarchy,e.focusable,e.tabIndex,e.delegatesFocus,text=(e as TextElement)?.text,value=(e as DropdownField)?.value,choices=(e as DropdownField)?.choices,bounds=new[]{b.x,b.y,b.width,b.height},fontSize=e.resolvedStyle.fontSize,classes=e.GetClasses().ToArray(),hasBackground=e.resolvedStyle.backgroundImage.texture!=null});
+    if(!string.IsNullOrEmpty(e.name)||e is TextElement)elements.Add(new{name=e.name,type=e.GetType().Name,visible,enabled=e.enabledInHierarchy,e.focusable,e.tabIndex,e.delegatesFocus,text=(e as TextElement)?.text,value=(e as DropdownField)?.value,choices=(e as DropdownField)?.choices,bounds=new[]{b.x,b.y,b.width,b.height},fontSize=e.resolvedStyle.fontSize,classes=e.GetClasses().ToArray(),hasBackground=e.resolvedStyle.backgroundImage.texture!=null,screen=new[]{(b.x-panelBox.x)*sx,(b.y-panelBox.y)*sy,b.width*sx,b.height*sy},screenFontSize=e.resolvedStyle.fontSize*sy,opacity=e.resolvedStyle.opacity});
     foreach(var child in e.hierarchy.Children())Visit(child,visible);
    }
    Visit(document.rootVisualElement.panel.visualTree,true);
-   Write("ui-layout.json",new{width=Screen.width,height=Screen.height,state=session.State.ToString(),focused=(document.rootVisualElement.focusController?.focusedElement as VisualElement)?.name,modalTabStops=UiNavigation.TabStops(document.rootVisualElement.Q("modal")).Select(e=>e.name).ToArray(),elements});
+   // The Anchor workspace (24 Nov 2026): elements hosted in its panel carry "panel":"anchor", their bounds in that
+   // panel's units, "screen" (the bounding box in window pixels, top-left origin, of the element's rectangle projected
+   // through the tilted surface) and "screenCenter" (the exact projected centre; click there). "visible" also needs the
+   // surface shown and the pointer accepted (before that, clicks fall through to the HUD).
+   // review-2 finding 19 (25 Nov 2026): "visible" says nothing about a scroll viewport clipping the element, which is how a
+   // click meant for a socket below the fold went to the footer. "inView" is whether the element's centre (where
+   // screenCenter clicks) lies inside every ancestor that clips (a ScrollView's viewport, or overflow hidden), and
+   // "viewBounds" the part of its rectangle left visible by them (panel units; null when nothing clips it).
+   void VisitAnchor(VisualElement e,bool ancestorsVisible,Rect clip,bool clipped)
+   {
+    bool visible=ancestorsVisible&&e.resolvedStyle.display!=DisplayStyle.None&&e.resolvedStyle.visibility==Visibility.Visible;
+    var b=e.worldBound;
+    if(!string.IsNullOrEmpty(e.name)||e is TextElement)
+    {
+     AnchorQa.Project(b,out var screen,out var screenCenter);
+     var seen=clipped?Rect.MinMaxRect(Mathf.Max(b.xMin,clip.xMin),Mathf.Max(b.yMin,clip.yMin),Mathf.Min(b.xMax,clip.xMax),Mathf.Min(b.yMax,clip.yMax)):b;
+     bool inView=!clipped||clip.Contains(b.center);
+     float[] viewBounds=clipped?new[]{seen.x,seen.y,Mathf.Max(0,seen.width),Mathf.Max(0,seen.height)}:null;
+     elements.Add(new{name=e.name,type=e.GetType().Name,visible=visible&&AnchorQa.SurfaceVisible,enabled=e.enabledInHierarchy,e.focusable,e.tabIndex,e.delegatesFocus,text=(e as TextElement)?.text,value=(e as DropdownField)?.value,choices=(e as DropdownField)?.choices,bounds=new[]{b.x,b.y,b.width,b.height},fontSize=e.resolvedStyle.fontSize,classes=e.GetClasses().ToArray(),hasBackground=e.resolvedStyle.backgroundImage.texture!=null,panel="anchor",screen,screenCenter,inView,viewBounds});
+    }
+    bool clips=e.ClassListContains(ScrollView.viewportUssClassName)||e.style.overflow.keyword==StyleKeyword.Undefined&&e.style.overflow.value==Overflow.Hidden;
+    var childClip=clip;bool childClipped=clipped;
+    if(clips)
+    {
+     childClip=clipped?Rect.MinMaxRect(Mathf.Max(b.xMin,clip.xMin),Mathf.Max(b.yMin,clip.yMin),Mathf.Min(b.xMax,clip.xMax),Mathf.Min(b.yMax,clip.yMax)):b;
+     childClipped=true;
+    }
+    foreach(var child in e.hierarchy.Children())VisitAnchor(child,visible,childClip,childClipped);
+   }
+   var anchorPanel=AnchorQa.HostedPanel();
+   if(anchorPanel!=null)VisitAnchor(anchorPanel.visualTree,true,default,false);
+   Write("ui-layout.json",new{width=Screen.width,height=Screen.height,panelWidth=panelBox.width,panelHeight=panelBox.height,units="width and height: window pixels. HUD elements: bounds and fontSize in panel units (panelWidth x panelHeight), screen and screenFontSize in window pixels. Anchor elements (panel \"anchor\"): bounds in the workspace panel's units, screen and screenCenter in window pixels.",state=session.State.ToString(),focused=AnchorQa.Focused(document)?.name,modalTabStops=UiNavigation.TabStops(AnchorQa.Modal(document)).Select(e=>e.name).ToArray(),elements});
   }
   void OnDestroy(){
 #if UNITY_EDITOR || DEBUG

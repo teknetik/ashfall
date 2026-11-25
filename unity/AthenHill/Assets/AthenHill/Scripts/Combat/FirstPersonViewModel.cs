@@ -53,7 +53,6 @@ namespace AthenHill
   [Tooltip("Shown with the field rifle instead of the pistol (3 Oct 2026: one view model per weapon, sharing the overlay camera).")]
   public bool rifle;
   public bool Visible {get;private set;}
-  public LatticeWristVisuals wristCheck {get;set;}
   static readonly System.Collections.Generic.List<FirstPersonViewModel> all=new System.Collections.Generic.List<FirstPersonViewModel>();
   void OnEnable(){if(!all.Contains(this))all.Add(this);BindCombat(true);}
   void OnDisable(){all.Remove(this);BindCombat(false);}
@@ -63,7 +62,8 @@ namespace AthenHill
    foreach(var view in all)if(view&&view.overlayCamera==camera&&view.Visible)return true;
    return false;
   }
-  bool OverlayWanted()=>WeaponOverlayWanted(overlayCamera)||wristCheck&&wristCheck.FirstPersonCheckVisible;
+  // The Anchor (24 Nov 2026: the held wrist arm and its projected workspace) also draws on this overlay camera.
+  bool OverlayWanted()=>WeaponOverlayWanted(overlayCamera)||AnchorController.OverlayWantedOn(overlayCamera);
   public float AimBlend=>aim;
   /// Draw/holster slide, 0 (holstered) to 1 (drawn) (20 Nov 2026, rifle_hands_20261120: read by ViewModelArmsRig).
   public float DrawBlend=>draw;
