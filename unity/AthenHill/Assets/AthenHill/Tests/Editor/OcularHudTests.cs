@@ -53,8 +53,8 @@ namespace AthenHill.Tests
   [Test]public void StateIdsForQa()=>Assert.That(System.Enum.GetValues(typeof(OcularState)).Cast<OcularState>().Select(OcularContext.Id),Is.EqualTo(new[]{"exploration","navigation","scan","combat","medical","device"}));
 
   // ---- group rules
-  static OcularFrame F(OcularState s=OcularState.Exploration,InterfaceMode mode=InterfaceMode.Adaptive,bool lowerThird=false,bool window=false,bool bench=false,bool alt=false,bool armed=false,bool mission=true,bool scan=false,bool returns=false,bool character=true,bool badge=false)
-   =>new OcularFrame{mode=mode,state=s,lowerThird=lowerThird,window=window,bench=bench,altHeld=alt,armed=armed,hasMission=mission,hasScan=scan,hasReturns=returns,hasCharacter=character,levelBadge=badge,survival=true};
+  static OcularFrame F(OcularState s=OcularState.Exploration,InterfaceMode mode=InterfaceMode.Adaptive,bool lowerThird=false,bool window=false,bool bench=false,bool station=false,bool alt=false,bool armed=false,bool mission=true,bool scan=false,bool returns=false,bool character=true,bool badge=false)
+   =>new OcularFrame{mode=mode,state=s,lowerThird=lowerThird,window=window,bench=bench,station=station,altHeld=alt,armed=armed,hasMission=mission,hasScan=scan,hasReturns=returns,hasCharacter=character,levelBadge=badge,survival=true};
   static float T(OcularGroup g,in OcularFrame f,bool awake=false)=>OcularRules.Target(g,f,awake);
 
   [Test]public void TheLowerThirdHidesEveryGroup()
@@ -545,6 +545,65 @@ namespace AthenHill.Tests
    Assert.That(mid,Is.GreaterThanOrEqualTo(22),"concept 1's band is about 25 px at mid-height");
    Assert.That(end,Is.LessThan(mid));
    Assert.That(OcularFrameLines.LensInner(150),Is.LessThan(64),"clear of the mission block (left 64)");
+  }
+
+  // ---- a4 hud-talk (25 Nov 2026)
+  [Test]public void StationScreensKeepOnlyTheLensFrame()
+  {
+   foreach(var g in OcularPresentation.Groups)
+    Assert.That(T(g,F(station:true,window:true,mode:InterfaceMode.Full),true),Is.EqualTo(g==OcularGroup.Frame?1:0),g.ToString());
+  }
+  [Test]public void DeveloperNoticesNeverReachTheNoticePlate()
+  {
+   var log=new List<string>{"Ward: Welcome back.","Dev: survival food 20 water 18"};
+   Assert.That(CommsRules.DeveloperNotice("survival food 20 water 18",log),Is.True);
+   Assert.That(CommsRules.DeveloperNotice("survival food 20 water 18",null),Is.True);
+   Assert.That(CommsRules.DeveloperNotice("Dev: Weapon condition restored.",null),Is.True);
+   Assert.That(CommsRules.DeveloperNotice("Ration pack eaten.",log),Is.False);
+   Assert.That(CommsRules.DeveloperNotice("Not enough credits.",log),Is.False);
+  }
+  [Test]public void NametagsStayClearOfTheSideLensBands()
+  {
+   var blocks=new List<Rect>();
+   OcularHud.AddLensBlocks(blocks,1920,1080);
+   Assert.That(blocks.Count,Is.EqualTo(2));
+   var rightTag=new Rect(1800,520,120,38);
+   Assert.That(OcularHud.PlaceTag(ref rightTag,blocks,null,960,OcularHud.MaxTagSlide),Is.True);
+   Assert.That(rightTag.xMax,Is.LessThanOrEqualTo(1920-OcularHud.LensExclusion-OcularHud.TagGap+.01f),"slid left of right lens band");
+   var leftTag=new Rect(20,520,120,38);
+   Assert.That(OcularHud.PlaceTag(ref leftTag,blocks,null,960,OcularHud.MaxTagSlide),Is.True);
+   Assert.That(leftTag.xMin,Is.GreaterThanOrEqualTo(OcularHud.LensExclusion+OcularHud.TagGap-.01f),"slid right of left lens band");
+  }
+  [Test]public void ConversationAndBarkFalloffCurvesHaveNoHardEdge()
+  {
+   Assert.That(OcularTextures.ConversationFalloffAlpha(0,.52f),Is.EqualTo(0).Within(1e-4f));
+   Assert.That(OcularTextures.ConversationFalloffAlpha(.5f,.52f),Is.EqualTo(.72f).Within(1e-4f));
+   Assert.That(OcularTextures.ConversationFalloffAlpha(.25f,.52f),Is.GreaterThan(0).And.LessThan(.72f));
+   Assert.That(OcularTextures.BarkFalloffAlpha(0,.5f),Is.EqualTo(0).Within(1e-4f));
+   Assert.That(OcularTextures.BarkFalloffAlpha(.5f,.5f),Is.EqualTo(.72f).Within(1e-4f));
+   Assert.That(OcularTextures.ConversationBandAlpha(0),Is.GreaterThan(OcularTextures.ConversationBandAlpha(.7f)));
+   Assert.That(OcularTextures.ConversationBandAlpha(1),Is.EqualTo(0).Within(1e-4f));
+   float ua=OcularTextures.UnityAlpha(new Color32(10,13,18,255),.72f);
+   Assert.That(ua,Is.GreaterThan(.72f).And.LessThan(1f),"linear-light dark fill needs higher alpha than sRGB");
+  }
+  [Test]public void UnifiedBarkPauseAndConversationElementsExistInUxml()
+  {
+   var root=Clone();
+   foreach(var n in new[]{"bark-caption","bark-falloff","bark-plate","bark-head","bark-chevron-left","bark-speaker","bark-chevron-right","bark-text","pause-shade","cv-falloff","cv-sep","cv-voice","cv-hints","sys-hints","pause-commands","pause-keys"})
+    Assert.That(root.Q(n),Is.Not.Null,n);
+   Assert.That(root.Q("pause-panel").Q(className:"controls-copy"),Is.Not.Null,"kept for GateNamesTests");
+  }
+  [Test]public void JournalFooterOmitsTrackWhenPinnedCompletedOrOnNotes()
+  {
+   Assert.That(CityHud.JournalFooter((QuestJournal)null,null,true),Is.EqualTo("Wheel · Scroll     J / Esc · Close"));
+   Assert.That(CityHud.JournalFooter((QuestJournal)null,null,false),Is.EqualTo("↑↓ · Mission     J / Esc · Close"));
+   var active1=new Mission{id="q1",title="One",status=MissionStatus.Active};
+   var active2=new Mission{id="q2",title="Two",status=MissionStatus.Active};
+   var done=new Mission{id="q3",title="Three",status=MissionStatus.Complete};
+   Assert.That(CityHud.JournalFooter(active1,"q1",true,false),Does.Not.Contain("T · Track"),"already pinned");
+   Assert.That(CityHud.JournalFooter(active1,"q1",false,false),Does.Contain("T · Track"),"auto-tracked can still be pinned");
+   Assert.That(CityHud.JournalFooter(active2,"q1",true,false),Does.Contain("T · Track"),"unpinned active mission");
+   Assert.That(CityHud.JournalFooter(done,"q1",true,false),Does.Not.Contain("T · Track"),"completed mission");
   }
  }
 }

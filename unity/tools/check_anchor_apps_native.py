@@ -344,6 +344,20 @@ def bar_checks(tag):
     time.sleep(.5)
     I.click('lattice-app-journal')
     ok(wait(lambda: I.state() == 'Journal', 3, 'Journal'), '%s: the bar opens the Journal from the Assistant' % tag, I.state())
+    # Ctrl+Left / Ctrl+Right walk into and out of Map, Journal and Assistant (verify-3 #1)
+    def ctrl(key):
+        qa.hold(['Control_L', key], .08)
+        time.sleep(.55)
+    ctrl('Left')
+    ok(wait(lambda: I.state() == 'Map', 3, 'Map'), '%s: Ctrl+Left from Journal opens Map' % tag, I.state())
+    ctrl('Right')
+    ok(wait(lambda: I.state() == 'Journal', 3, 'Journal'), '%s: Ctrl+Right from Map returns to Journal' % tag, I.state())
+    ctrl('Right')
+    ok(wait(lambda: I.state() == 'Lattice', 3, 'Lattice'), '%s: Ctrl+Right from Journal opens Diagnostics' % tag, I.state())
+    ctrl('Right')
+    ok(wait(lambda: I.state() == 'Slate', 3, 'Slate'), '%s: Ctrl+Right from Diagnostics opens Assistant' % tag, I.state())
+    ctrl('Left')
+    ok(wait(lambda: I.state() == 'Lattice', 3, 'Lattice'), '%s: Ctrl+Left from Assistant returns to Diagnostics' % tag, I.state())
     I.close_app()
 
 

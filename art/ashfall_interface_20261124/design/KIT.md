@@ -33,17 +33,14 @@ root, each station and system screen. It adds the two sheets once, adds class `a
 everything on `:root, .af-tokens`, so `var()` resolves even where the root does not match `:root`) and keeps class
 `af-larger-text` on the root in step with `AshfallKit.LargerText`. In UXML the elements are `AthenHill.<Name>`.
 
-### The two game-wide switches (not wired yet)
+### The two game-wide switches (wired in `CityHud` / `GameSettings`)
 
 ```csharp
 AshfallKit.LargerText = settings.largeText;            // Settings > Interface text: Larger
 AshfallMotion.ReducedMotion = settings.reducedMotion;   // Settings > Reduced Motion
 ```
 
-Nothing sets them yet. **Owner: the Ocular / System screens owner** (whoever owns `GameSession` settings and the
-Settings screen) sets both on load and on change. Until then the HUD document still gets Larger Text from the class
-`lattice-large-text` that `CityHud` sets on its own root (Tokens.uss matches that class too), but the Anchor panel and
-stations get nothing, and kit tweens and pulses ignore the game's Reduced Motion.
+Both are now wired on load and on change through `CityHud` and `GameSettings`: `AshfallKit.LargerText` keeps `af-larger-text` in step on every panel root (HUD, Anchor, stations, system) alongside `CityHud`'s `lattice-large-text`, and `AshfallMotion.ReducedMotion` drives kit tweens and pulses.
 
 ## Tokens
 
@@ -110,7 +107,7 @@ to `--af-tone` from USS (set by `.af-tone-*` on the element or an ancestor), the
 
 ### AshfallIcon
 
-`icon` (name from icons.json: 128, see `design/vector/README.md`), `tone` (default cyan), `halo`, `line-weight` (px
+`icon` (name from icons.json: 129 including `vitals-figure`, see `design/vector/README.md`), `tone` (default cyan), `halo`, `line-weight` (px
 of the kit's 1.5-unit lines, default 1.5: lines stay that weight at any icon size). Class `af-icon` 22 px,
 `af-icon--s` 16, `af-icon--l` 28. Unknown names log once and draw nothing.
 
@@ -224,11 +221,12 @@ exactly concentric (gap 19-24 px). Mirror it with `side="Right"`.
 
 ### KeyCap
 
-A `Label` with a drawn, rounded outline: at least 22 px high (it grows with Larger Text), at least 22 wide, 5 px side
-padding, the label step, 2 px rounding, 1.5 px line. `text` ("R", "Esc", "Tab": single letters in capitals, named keys
-in title case), `tone` (outline; default `--af-tone`, which `.af-keycap` sets to white-dim; a `.af-tone-*` ancestor
-changes it), `halo`, `line-weight`. The icons.json `keycap` glyph is chamfered: it is a pictogram for lists, not a
-key hint.
+A `Label` with a drawn, rounded outline: at least 22 px high (28 x 28 at Larger Text, matching `--af-size-icon-l`, `StartupMenu.uss:126`), at least 22 wide, 5 px side
+padding, 2 px rounding, 1.5 px line. `text` ("R", "Esc", "Tab": single letters in capitals, named keys
+in title case).
+- **Menu / reconciled rules (`boards/RULES.md`):** glyph in the **caption step 14** in the caps 600 face (18 at Larger Text), glyph colour **`white`**, outline **`white-dim`** (`StartupMenu.uss:54, 103-104, 126`). The base `.af-keycap` class in `Kit.uss` keeps the 18 / `white-dim` default for legacy callers while `StartupMenu.uss`, `System.uss`, `Station.uss`, and `Anchor.uss` apply the reconciled 14 / `white` glyph styling.
+- **Hint word:** count size 16 in **Text Regular (400)**, `white-dim`, 8 px after the cap, 24 px between hints (`StartupMenu.uss:55, 101-102, 108`); `white` over a scene falloff (`boards/RULES.md` §7).
+- `tone` (outline; default `--af-tone`, which `.af-keycap` sets to `white-dim`; a `.af-tone-*` ancestor changes it), `halo`, `line-weight`. The `icons.json` `keycap` glyph is chamfered: it is a pictogram for lists, not a key hint.
 
 ```xml
 <AthenHill.KeyCap text="Esc" /> <ui:Label text="Close" class="af-label" />
@@ -236,6 +234,16 @@ key hint.
 ```csharp
 row.Add(new KeyCap("R"));
 ```
+
+## Reconciled patterns (`boards/RULES.md`, 25 Nov 2026)
+
+1. **System focus marker:** a 3 px `cyan-bright` bar, cap height + 4 high, 24 px left of the lettering, opacity 0 to 1 over 140 ms, with the label going to `white` + `glow-text-white` (`StartupMenu.uss:76, 84-85, 115`; shared by Pause, Settings, Credits in `System.uss`).
+2. **Station focus look (`RULES.md` §2.2):** 2.5 px `cyan-bright` left bar + `Bracket` inset -3 + `bg-raised` band (`TradeStationKit.StationButton`, `BenchUiKit`, `Station.uss`).
+3. **Scroll track (`RULES.md` §4):** vertical `Scroller` 8 wide transparent hit area, repeat buttons hidden, 3 px `cyan-faint` tracker at `left: 5px`, 3 px `cyan-dim` dragger (min 40 long, `cyan` on hover/drag), 11 px content right padding.
+4. **System frames:** chamfered `CutFrame` without corner marks (`marks="false"`), keeping the quiet start-menu / System look (`System.uss`, `SystemUi.cs`).
+5. **Text halo alpha:** 0.967 (linear-light equivalent of 0.85 sRGB) over the live 3D scene (`Kit.uss`, `Ocular.uss`); **0.85** on System screens that sit over their own shade (`StartupMenu.uss:60, 75, 108`, `System.uss`).
+6. **Menu tracking tokens:** `--af-type-menu-caps-tracking` (2 px, written `8px` em/100) and `--af-type-menu-caps-wide` (4 px, written `28px` em/100) in `StartupMenu.uss:42-43` and `System.uss`.
+7. **Font references in Unity 6000.6:** both `-unity-font: url("…ttf"); -unity-font-definition: initial` (`StartupMenu.uss`) and `-unity-font-definition: var(--af-type-*-font)` (`Kit.uss`) are verified working in native Linux builds.
 
 ### Bracket
 

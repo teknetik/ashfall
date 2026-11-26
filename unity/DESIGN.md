@@ -1,27 +1,45 @@
 ---
-name: Athen Hill field interface
-description: Worn colony equipment framing an open view of the city.
+name: Ashfall diegetic interface (Lattice HUD, Anchor workspace, Stations & System)
+description: Diegetic ocular Lattice HUD, wrist-projected Anchor workspace, chamfered cyan/amber station overlays, and System screens.
 colors:
-  primary: '#9ad8ab'
-  brass: '#77644a'
-  surface: '#0c1511'
-  text: '#e7ebdf'
-  muted: '#a8b9ac'
-  vitality: '#c65c4f'
+  cyan: '#4CE0E8'
+  cyanBright: '#8CF4FA'
+  amber: '#F2AA45'
+  amberText: '#F5C478'
+  mint: '#5CE6A0'
+  surface: '#08161A'
+  white: '#F4F8F8'
+  whiteDim: '#C2D4D6'
+  vitality: '#E85A4F'
 typography:
   body:
-    fontFamily: Liberation Sans Narrow
-    fontSize: 13px
-    fontWeight: 400
+    fontFamily: Rajdhani / Exo 2 / IBM Plex Mono (Assets/AthenHill/UI/Fonts/)
+    fontSize: 18px
+    fontWeight: 500
   title:
-    fontFamily: Liberation Mono
-    fontSize: 16px
-    fontWeight: 400
+    fontFamily: Exo 2 SemiBold
+    fontSize: 20px
+    fontWeight: 600
 spacing:
   small: 8px
   medium: 16px
   large: 24px
 ---
+
+## Ashfall diegetic interface (25 November 2026)
+
+Supersedes the bronze-and-green terminal look (`CityHUD.uss`, `MerchantPanel.uss`, `LatticeTerminal.uss`, `LatticePack.uss`, `Resources/LatticeShell.uss` retired; active combat/burn-zone defaults and item artwork live in `UI/CombatAndBase.uss`, `UI/ItemIcons.uss`, and `UI/EquipmentIcons.uss`). Source specifications live in [art/ashfall_interface_20261124/ARCHITECTURE.md](../art/ashfall_interface_20261124/ARCHITECTURE.md), [design/KIT.md](../art/ashfall_interface_20261124/design/KIT.md), and [boards/RULES.md](../art/ashfall_interface_20261124/boards/RULES.md).
+
+- **Design kit (`Resources/Interface/Tokens.uss`, `Kit.uss`, `icons.json`, `wordmark.json`):** Single source of palette, linear-light backings (`--af-bg-panel`, `--af-bg-cell`, `--af-bg-raised`), type scale (caption 14 through display 34, 1.25× under Larger Text), 129 vector icons (`AshfallIcon`, including `vitals-figure`), procedural `CutFrame`, `SegmentMeter`, `LineMeter`, `TickRuler`, `ArcSegments`, `KeyCap`, `Bracket`, and `LeaderLine`. Both `AshfallKit.LargerText` and `AshfallMotion.ReducedMotion` are wired to game settings.
+- **Lattice ocular HUD (`Resources/Interface/Ocular.uss`, `Scripts/Interface/Lattice/`):** Information floating directly in the colonist's sight with fine lines, edge-less corner/side/compass falloffs, dark halos, and no rectangular plates by day (only the active comms feed, prompt, radio, and key-hints bands carry soft backings). Includes the `vitals-figure` outline silhouette, compass ticks and tracked diamond, edge gauges, Adaptive quiet fade, unified `#bark-caption` (scene falloff + speaker chevrons in play, amber station plate at benches), and lens-only HUD during station interactions.
+- **Anchor wrist workspace (`Resources/Interface/Anchor.uss`, `Scripts/Interface/Anchor/`):** Nine personal applications (**Inventory**, **Equipment**, **Implants**, **Stats**, **Craft**, **Map**, **Journal**, **Diagnostics**, **Assistant**) rendered on an 870 × 563 world-space panel projected from the colonist's wrist device (`armScale = 0.75`, `strapFit = 0.72`). Switched with `Tab`, `F1`, `J`, `M`, `L`, bar clicks, or `Ctrl+Left` / `Ctrl+Right`. Footer hints follow `RULES.md` §1.1–1.3 (one key per cap, priority class drop order); notices pair an info (`cyan`) or warning (`amber`) icon with status tone; every overflowing column uses a 3 px vertical scroll track.
+- **Conversation & Stations (`Resources/Interface/Station.uss`, `Scripts/Interface/Station/`, `Scripts/Interface/Bench/`):** Lower-third and centred dialogue (conversation camera held across shop transitions), Mira/Brann/Tamsin/Nadje counters, Loot overlay, Home Locker, Bunk Rest, Fabricator, Steady Hands & Armour benches (`AssemblyHud.uss`), and Lattice Jack sector grid. Stations stay anchored in place (non-draggable) and share `RULES.md` §2.2 focus (2.5 px `cyan-bright` bar + corner brackets + `bg-raised` band) and §3 disabled states (0.45 opacity + `lock` icon + reason line).
+- **System screens (`Resources/Interface/System.uss`, `UI/StartupMenu.uss`, `Scripts/Interface/System/`):** Start menu, Pause column, Settings (Audio, Video, Controls, Interface including working Interface Scale, Larger Text, Adaptive HUD, Reduced Motion), Credits, Photo mode, and Knock-down card (`#oc-death.kd-card`) unified to the start menu's dark-slate chamfered look (`marks="false"`), 3 px cyan focus bar, and `0.85` shaded text halo.
+- **Interface audio (`Resources/Audio/Interface/`, `Scripts/CityAudio.cs`):** 49 mastered interface cues (synthesised baseline + 17 ElevenLabs hero cues) wired to Anchor raise/project/app-switch/lower/hum loop, HUD/station/system open/close/hover/click/slider, and Lattice boot sync.
+
+### Historical notes and preserved behavioural contract
+
+The behavioural contracts below (atomic trades, inventory/loadout/socket transactions, keyboard navigation, Adaptive HUD triggers, timed crafting, steady-hands bench, container home, and accessibility) remain in force unless superseded by the Ashfall interface rules above.
 
 ## Overview
 

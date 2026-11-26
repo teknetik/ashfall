@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 
 namespace AthenHill
 {
@@ -30,8 +32,8 @@ namespace AthenHill
         public float CameraShake => Mathf.Clamp(cameraShake, 0, 100) / 100f;
     }
 
-    /// Interface (19 Nov 2026; Adaptive default since 21 Nov 2026): the conversation camera switch and the HUD mode.
-    /// Saved like the controls; a missing key keeps these defaults.
+    /// Interface (19 Nov 2026; Adaptive default since 21 Nov 2026; scale added 25 Nov 2026): the conversation camera
+    /// switch, HUD mode, Larger Text, minimap defaults and Interface scale. Saved like controls; missing keys keep defaults.
     [Serializable]
     public sealed class InterfaceOptions
     {
@@ -42,6 +44,28 @@ namespace AthenHill
         /// <see cref="InterfaceMode"/>: 0 Full, 1 Adaptive (default).
         public int mode = (int)InterfaceMode.Adaptive;
         public InterfaceMode Mode => mode == (int)InterfaceMode.Full ? InterfaceMode.Full : InterfaceMode.Adaptive;
+        /// Interface scale percent (boards/system/SPEC.md §4): 90, 100, 110 or 125. Additive field; defaults to 100.
+        public int scale = 100;
+        public const int MinScale = 90, MaxScale = 125;
+        public static readonly int[] ScaleValues = { 90, 100, 110, 125 };
+        public static readonly string[] ScaleLabels = { "90%", "100%", "110%", "125%" };
+        public static int SanitizeScale(int percent)
+        {
+            int best = 100, bestDiff = int.MaxValue;
+            foreach (int v in ScaleValues)
+            {
+                int d = Mathf.Abs(percent - v);
+                if (d < bestDiff) { bestDiff = d; best = v; }
+            }
+            return best;
+        }
+        /// On small windows (< 1500x900) 90% drops 720p captions to 10.8 px (< 12 px), so clamp to >= 100% (SPEC §4.1 #6).
+        public static int EffectiveScale(int percent, bool smallWindow)
+        {
+            int s = SanitizeScale(percent);
+            return smallWindow && s < 100 ? 100 : s;
+        }
+        public int EffectiveScale(bool smallWindow) => EffectiveScale(scale, smallWindow);
     }
 
     [Serializable]
@@ -79,6 +103,7 @@ namespace AthenHill
         public VideoOptions Draft { get; private set; }
         public bool Previewing { get; private set; }
         public int SecondsRemaining => Mathf.Max(0, Mathf.CeilToInt(deadline - Time.realtimeSinceStartup));
+        public float SecondsRemainingPrecise => Mathf.Max(0f, deadline - Time.realtimeSinceStartup);
         public bool HasChanges => !Draft.SameAs(Video);
         public event Action Changed;
         public string VideoMessage { get; private set; } = "";
@@ -94,6 +119,18 @@ namespace AthenHill
         float deadline;
         bool previousRunInBackground;
         VideoOptions beforePreview;
+        PanelSettings hudPanelSettings;
+        Vector2Int originalPanelReferenceResolution;
+        float originalPanelScale = 1f;
+        bool panelCaptured, hudStarted, lastSmallWindow;
+        int lastAppliedScale = -1;
+        static bool? panelScalePropertyWorks;
+
+        /// Effective HUD interface scale currently applied (percent; 90, 100, 110, 125).
+        public int EffectiveInterfaceScale => Interface.EffectiveScale(IsSmallWindow);
+        /// Diagnostic: whether Unity's PanelSettings.scale works in ScaleWithScreenSize mode (vs referenceResolution fallback).
+        public static bool PanelSettingsScalePropertyWorks => panelScalePropertyWorks ?? ProbePanelScaleProperty();
+        static bool IsSmallWindow => Screen.width < 1500 || Screen.height < 900;
 
         void Awake()
         {
@@ -107,6 +144,7 @@ namespace AthenHill
             Interface = Read("Interface", new InterfaceOptions());
             Interface.mode = (int)Interface.Mode;
             Interface.minimapZoom = Mathf.Clamp(Interface.minimapZoom, 0, 2);
+            Interface.scale = InterfaceOptions.SanitizeScale(Interface.scale);
             ApplyInterface();
             var defaults = new VideoOptions { width = Screen.width, height = Screen.height, windowMode = Screen.fullScreen ? 1 : 0 };
             Video = Read("Video", defaults);
@@ -163,13 +201,88 @@ namespace AthenHill
         public void SaveInterface()
         {
             Interface.mode = (int)Interface.Mode;
+            Interface.scale = InterfaceOptions.SanitizeScale(Interface.scale);
             ApplyInterface();
             PlayerPrefs.SetString(prefix + "Interface", JsonUtility.ToJson(Interface));
             Changed?.Invoke();
         }
         public void ResetInterface() { Interface = new InterfaceOptions(); SaveInterface(); }
-        /// The conversation camera reads a static switch (it also has its own serialized one); this keeps it in step.
-        void ApplyInterface() => ConversationCamera.Enabled = Interface.conversationCamera;
+        /// Keeps the conversation camera, design kit Larger Text switch, and HUD PanelSettings scale in step.
+        void ApplyInterface()
+        {
+            ConversationCamera.Enabled = Interface.conversationCamera;
+            AshfallKit.LargerText = Interface.largeText;
+            if (hudStarted) ApplyHudPanelScale();
+        }
+
+        /// Probes whether PanelSettings.scale affects ResolveScale under PanelScaleMode.ScaleWithScreenSize in this Unity.
+        public static bool ProbePanelScaleProperty()
+        {
+            if (panelScalePropertyWorks.HasValue) return panelScalePropertyWorks.Value;
+            bool works = false;
+            var ps = ScriptableObject.CreateInstance<PanelSettings>();
+            try
+            {
+                ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+                ps.referenceResolution = new Vector2Int(1920, 1080);
+                ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+                ps.match = .5f;
+                var m = typeof(PanelSettings).GetMethod("ResolveScale", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(Rect), typeof(float) }, null);
+                if (m != null)
+                {
+                    ps.scale = 1f;
+                    float s1 = (float)m.Invoke(ps, new object[] { new Rect(0, 0, 1920, 1080), 96f });
+                    ps.scale = 1.25f;
+                    float s2 = (float)m.Invoke(ps, new object[] { new Rect(0, 0, 1920, 1080), 96f });
+                    works = Mathf.Abs(s2 - s1 * 1.25f) < .01f;
+                }
+            }
+            catch (Exception) { works = false; }
+            finally
+            {
+                if (Application.isPlaying) Destroy(ps); else DestroyImmediate(ps);
+            }
+            panelScalePropertyWorks = works;
+            return works;
+        }
+
+        /// Applies percent scale (90-125) to a ScaleWithScreenSize PanelSettings without touching the Anchor workspace.
+        public static void ApplyPanelScale(PanelSettings ps, Vector2Int baseRef, float baseScale, int percent, bool useScaleProperty)
+        {
+            if (!ps) return;
+            float factor = Mathf.Clamp(percent, InterfaceOptions.MinScale, InterfaceOptions.MaxScale) / 100f;
+            if (useScaleProperty)
+            {
+                ps.referenceResolution = baseRef;
+                ps.scale = baseScale * factor;
+            }
+            else
+            {
+                ps.scale = baseScale;
+                ps.referenceResolution = new Vector2Int(
+                    Mathf.Max(640, Mathf.RoundToInt(baseRef.x / factor)),
+                    Mathf.Max(360, Mathf.RoundToInt(baseRef.y / factor)));
+            }
+        }
+
+        void ApplyHudPanelScale()
+        {
+            if (!panelCaptured)
+            {
+                var hud = FindAnyObjectByType<CityHud>();
+                var doc = hud ? hud.GetComponent<UIDocument>() : null;
+                hudPanelSettings = doc ? doc.panelSettings : null;
+                if (!hudPanelSettings) return;
+                originalPanelScale = hudPanelSettings.scale;
+                originalPanelReferenceResolution = hudPanelSettings.referenceResolution;
+                panelCaptured = true;
+            }
+            int effective = Interface.EffectiveScale(IsSmallWindow);
+            if (effective == lastAppliedScale) return;
+            lastAppliedScale = effective;
+            lastSmallWindow = IsSmallWindow;
+            ApplyPanelScale(hudPanelSettings, originalPanelReferenceResolution, originalPanelScale, effective, PanelSettingsScalePropertyWorks);
+        }
         public void ApplySound() => AudioListener.volume = Sound.muted ? 0 : Sound.master;
         public void Flush() => PlayerPrefs.Save();
         public void ResetSound() { Sound = new SoundOptions(); SaveSound(); }
@@ -274,10 +387,28 @@ namespace AthenHill
             VideoMessage = "Previous video settings restored."; Changed?.Invoke();
         }
         public void EndEdit() { if (Previewing) RevertVideo(); Draft = Video.Copy(); Flush(); }
-        void Update() { if (Previewing && Time.realtimeSinceStartup >= deadline) RevertVideo(); }
+        void Update()
+        {
+            if (!hudStarted)
+            {
+                // Run after CityHud.Start() has cloned the pristine CityPanel.asset for the Anchor workspace.
+                hudStarted = true;
+                ApplyHudPanelScale();
+            }
+            else if (IsSmallWindow != lastSmallWindow)
+            {
+                ApplyHudPanelScale();
+            }
+            if (Previewing && Time.realtimeSinceStartup >= deadline) RevertVideo();
+        }
         void OnApplicationQuit() => Flush();
         void OnDestroy()
         {
+            if (panelCaptured && hudPanelSettings)
+            {
+                hudPanelSettings.scale = originalPanelScale;
+                hudPanelSettings.referenceResolution = originalPanelReferenceResolution;
+            }
             if (Previewing) Application.runInBackground = previousRunInBackground;
             if (runtimePipeline) { QualitySettings.renderPipeline = originalPipeline; Destroy(runtimePipeline); }
             if (cameras != null)

@@ -330,7 +330,7 @@ def text_rules():
     hints = rect(qa.el(lay, 'key-hints'))
     ok(bool(hints) and hints[2] < 700 * k, 'the key hints box is as wide as its keys (review-2 hud-2: it was 1100)', hints)
     status = rect(qa.el(lay, 'oc-status'))
-    ok(bool(status) and abs(status[2] - 360 * k) < 3 * k, 'the status box has one fixed width (review-2 hud-22)', status)
+    ok(bool(status) and abs(status[2] - 392 * k) < 3 * k, 'the status box has one fixed width (review-2 hud-22; widened to 392 for dust-front spacing, verify-1 #8)', status)
     H.shot('check-text-full')
 
 

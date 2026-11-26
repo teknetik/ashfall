@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+ <Style src="../Resources/Interface/System.uss" />
  <Style src="StartupMenu.uss" />
  <!-- Ashfall start menu, System screen (24 Nov 2026): art/ashfall_interface_20261124/menu/README.md. CityHud.cs binds
       the buttons, shows and hides startup-screen, startup-content, continue-game, startup-actions and new-game-confirm,
@@ -12,7 +13,7 @@
     <AthenHill.AshfallWordmark name="startup-wordmark" picking-mode="Ignore" />
     <ui:Label name="startup-location" text="TIR  //  THE WARD" class="menu-location" picking-mode="Ignore" />
     <ui:VisualElement name="startup-actions">
-     <ui:Button name="continue-game" class="menu-command" tooltip="Resume your saved game"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /><ui:Label text="CONTINUE" class="menu-label" picking-mode="Ignore" /><ui:Label name="continue-summary" class="menu-detail" picking-mode="Ignore" /></ui:Button>
+     <ui:Button name="continue-game" class="menu-command" tooltip="Resume your saved game"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /><ui:Label text="CONTINUE" class="menu-label" picking-mode="Ignore" /><ui:VisualElement class="menu-detail-row" picking-mode="Ignore"><AthenHill.AshfallIcon name="continue-warning" icon="warning" tone="amber" class="af-icon--s menu-detail-warning" style="display: none;" picking-mode="Ignore" /><ui:Label name="continue-summary" class="menu-detail" picking-mode="Ignore" /></ui:VisualElement><ui:Label name="continue-saved-time" class="menu-saved-time" style="display: none;" picking-mode="Ignore" /></ui:Button>
      <ui:Button name="start-game" class="menu-command" tooltip="Enter the city at East Gate"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /><ui:Label name="start-game-label" text="START GAME" class="menu-label" picking-mode="Ignore" /></ui:Button>
      <ui:Button name="startup-settings" class="menu-command" tooltip="Sound, video and accessibility"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /><ui:Label text="SETTINGS" class="menu-label" picking-mode="Ignore" /></ui:Button>
     </ui:VisualElement>
@@ -21,6 +22,7 @@
      <ui:VisualElement class="menu-confirm-mark" picking-mode="Ignore" />
      <ui:Label text="START A NEW GAME?" class="menu-confirm-title" picking-mode="Ignore" />
      <ui:Label name="new-game-confirm-text" text="Your saved progress will be replaced. A copy of the old save is kept beside it." class="menu-confirm-text" picking-mode="Ignore" />
+     <ui:VisualElement name="new-game-confirm-saved" class="menu-confirm-saved" style="display: none;" picking-mode="Ignore"><AthenHill.AshfallIcon icon="warning" tone="amber" class="af-icon--s menu-confirm-saved-icon" picking-mode="Ignore" /><ui:VisualElement class="menu-confirm-saved-lines" picking-mode="Ignore"><ui:Label name="new-game-confirm-saved-main" class="menu-confirm-saved-main" picking-mode="Ignore" /><ui:Label name="new-game-confirm-saved-time" class="menu-saved-time" style="display: none;" picking-mode="Ignore" /></ui:VisualElement></ui:VisualElement>
      <ui:Button name="cancel-new-game" class="menu-command menu-command--text" text="KEEP MY SAVE"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /></ui:Button>
      <ui:Button name="confirm-new-game" class="menu-command menu-command--text" text="START NEW GAME"><ui:VisualElement class="menu-focus-bar" picking-mode="Ignore" /></ui:Button>
      <ui:VisualElement class="menu-hint menu-confirm-hint" picking-mode="Ignore"><ui:Label text="Esc" class="menu-keycap menu-keycap--esc" picking-mode="Ignore" /><ui:Label text="Keep" class="menu-hint-text menu-hint-text--keep" picking-mode="Ignore" /></ui:VisualElement>

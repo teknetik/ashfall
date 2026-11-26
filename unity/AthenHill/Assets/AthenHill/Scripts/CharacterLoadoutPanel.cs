@@ -40,6 +40,7 @@ namespace AthenHill
   LineMeter statMeter;
   readonly List<Button> statRows=new List<Button>();
   int selectedModification=-1;
+  bool scrollAugmentationPane;
   // Stats page head: level, experience, points to spend, vitality, nano charge, carried weight (live, UpdateVitals).
   Label levelValue,xpText,attributePointsText,skillPointsText,vitalityText,nanoText,carryText;
   LineMeter xpMeter,vitalityMeter,nanoMeter,carryMeter;
@@ -329,7 +330,13 @@ namespace AthenHill
     {
      // the rows are measured a few frames on, once the rebuilt content is laid out at the restored offset (measured at
      // once, the first workspace check still showed the inspector cut at both ends after a socket was selected)
-     if(keepInspectorOffset&&nextInspector?.panel!=null){nextInspector.scrollOffset=inspectorOffset;var ni=nextInspector;ni.schedule.Execute(()=>AnchorScrollFit.SnapTop(ni)).StartingIn(80);}
+     if(keepInspectorOffset&&nextInspector?.panel!=null)
+     {
+      nextInspector.scrollOffset=inspectorOffset;
+      var ni=nextInspector;
+      if(selectedModification>=0&&scrollAugmentationPane){scrollAugmentationPane=false;var pane=ni.Q("augmentation-details");if(pane!=null)ni.schedule.Execute(()=>{ni.ScrollTo(pane);AnchorScrollFit.SnapTop(ni);}).StartingIn(80);}
+      else ni.schedule.Execute(()=>AnchorScrollFit.SnapTop(ni)).StartingIn(80);
+     }
      if(keepBodyOffset&&scroll.panel!=null&&focus!=null){scroll.scrollOffset=bodyOffset;scroll.schedule.Execute(()=>AnchorScrollFit.SnapTop(scroll)).StartingIn(80);}
      if(focus==null)return;
      var target=root.Q(focus);if(target!=null&&target.enabledInHierarchy)target.Focus();else root.Q("character-tab-"+section.ToLowerInvariant())?.Focus();
@@ -342,12 +349,16 @@ namespace AthenHill
    foot.style.display=section=="STATS"?DisplayStyle.None:DisplayStyle.Flex;
    root.Q("character-equip").parent.style.display=section=="STATS"?DisplayStyle.None:DisplayStyle.Flex;
    selection.text=selectedModification>=0?SlotName(selectedSlot)+" · "+Character.ModificationSockets(selectedSlot)[selectedModification].label:selectedSlot!=null?SlotName(selectedSlot)+" · "+ItemName(Character.Equipped(selectedSlot)):selectedSocket!=null?Craft?.Data.SlotName(selectedSocket)+" · "+ItemName(Craft?.GetLoadout(selectedWeapon)?.Fitted(selectedSocket)):"";
-   root.Q("character-equip").SetEnabled(section!="STATS"&&(selectedSlot!=null||selectedSocket!=null)&&selectedItem()!=null);
+   string packItem=selectedItem();
+   bool canEquip=section!="STATS"&&(selectedSlot!=null||selectedSocket!=null)&&CanEquipIntoSelection(packItem);
+   bool canRemove=selectedModification>=0?Character.InstalledModification(selectedSlot,selectedModification)!=null:selectedSlot!=null&&Character.Equipped(selectedSlot)!=null&&!IsCoreSlot(selectedSlot)||selectedSocket!=null&&Craft?.GetLoadout(selectedWeapon)?.Fitted(selectedSocket)!=null;
+   var equipButton=root.Q<Button>("character-equip");
+   equipButton.SetEnabled(canEquip);
+   SetButtonLock(equipButton,!canEquip);
    // a Lattice core unit cannot be taken off (CharacterModel.TryUnequip refuses), so Remove is off for it as in the inspector
-   root.Q("character-remove").SetEnabled(selectedModification>=0?Character.InstalledModification(selectedSlot,selectedModification)!=null:selectedSlot!=null&&Character.Equipped(selectedSlot)!=null&&!IsCoreSlot(selectedSlot)||selectedSocket!=null&&Craft?.GetLoadout(selectedWeapon)?.Fitted(selectedSocket)!=null);
-   // The button says what it takes off (24 Nov 2026: Remove on the weapon page took the pistol off while the player meant
-   // its grip): the selected socket's mod, augmentation or component, else the selected slot's piece.
    var removeButton=root.Q<Button>("character-remove");
+   removeButton.SetEnabled(canRemove);
+   SetButtonLock(removeButton,!canRemove);
    string removeLabel=CharacterSheet.RemoveLabel(section,selectedSocket!=null,selectedModification>=0);
    SetButtonLabel(removeButton,removeLabel);
    removeButton.tooltip=selectedModification>=0?$"{removeLabel}: {ItemName(Character.InstalledModification(selectedSlot,selectedModification))} returns to the pack"
@@ -355,6 +366,36 @@ namespace AthenHill
     :selectedSlot!=null?$"{removeLabel}: {ItemName(Character.Equipped(selectedSlot))} returns to the pack":"Select a slot or socket first";
    root.Q("character-upgrade").style.display=section=="IMPLANTS"&&selectedModification<0?DisplayStyle.Flex:DisplayStyle.None;
    root.Q("character-upgrade").SetEnabled(selectedSlot!=null&&Character.Equipped(selectedSlot)!=null);
+  }
+  bool CanEquipIntoSelection(string item)
+  {
+   if(string.IsNullOrEmpty(item)||Character==null)return false;
+   if(selectedModification>=0&&!string.IsNullOrEmpty(selectedSlot))
+    return Character.Modification(item)!=null;
+   if(!string.IsNullOrEmpty(selectedSocket)&&!string.IsNullOrEmpty(selectedWeapon))
+   {
+    var mod=Craft?.Loadout?.Modifier(item);
+    return mod!=null&&mod.slot==selectedSocket;
+   }
+   if(!string.IsNullOrEmpty(selectedSlot))
+   {
+    var def=Character.Equipment(item);
+    return def!=null&&def.slots!=null&&Array.IndexOf(def.slots,selectedSlot)>=0;
+   }
+   return false;
+  }
+  static void SetButtonLock(Button b,bool locked)
+  {
+   if(b==null)return;
+   b.EnableInClassList("anchor-cl-action--locked",locked);
+   var icon=b.Q<AshfallIcon>("action-lock");
+   if(locked&&icon==null)
+   {
+    icon=new AshfallIcon("lock"){name="action-lock",Tone="white-dim",pickingMode=PickingMode.Ignore};
+    icon.AddToClassList("af-icon--s");icon.AddToClassList("anchor-cl-action-lock");
+    b.Insert(Mathf.Min(1,b.childCount),icon);
+   }
+   if(icon!=null)icon.style.display=locked?DisplayStyle.Flex:DisplayStyle.None;
   }
   /// The heading strip: on the Equipment page its three sub-pages, on Implants and Stats only the page's own entry (it
   /// stays focusable, so Down from the Anchor's bar lands on the page); the summary on the right says what is real.
@@ -715,7 +756,7 @@ namespace AthenHill
   {
    selectedSlot=id;selectedSocket=null;selectedWeapon=null;selectedModification=-1;signature=null;Refresh();
   }
-  void ChooseModification(int index){selectedModification=index;signature=null;Refresh();}
+  void ChooseModification(int index){selectedModification=index;scrollAugmentationPane=true;signature=null;Refresh();}
 
   // ------------------------------------------------------------------ requirement and effect rows (shared)
   void RequirementRows(VisualElement parent,string heading,CharacterRequirement[] requirements)

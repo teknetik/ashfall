@@ -185,12 +185,13 @@ namespace AthenHill
    }
    ApplyView();
   }
-  float MinScale=>Mathf.Min(MapView.FitScale(SheetBounds,view.size.x>0?view.size:new Vector2(1200,800),12),2);
-  Rect SheetBounds=>WorldMapMath.DefaultBounds;
+  float MinScale=>renderer.SurveyShown?Mathf.Min(MapView.CoverScale(SheetBounds,view.size.x>0?view.size:new Vector2(1200,800)),2):Mathf.Min(MapView.FitScale(SheetBounds,view.size.x>0?view.size:new Vector2(1200,800),12),2);
+  Rect SheetBounds=>renderer.SurveyShown?renderer.SurveyBounds:WorldMapMath.DefaultBounds;
   void ApplyView()
   {
-   view=view.Clamp(SheetBounds);
    if(view.scale<=0)return;
+   view.scale=Mathf.Clamp(view.scale,MinScale,WorldMapMath.MaxScale);
+   view=renderer.SurveyShown?view.ClampViewport(SheetBounds):view.Clamp(SheetBounds);
    UpdateScale();
    MeasurePlates();
    renderer.Apply(view,WorldMapRenderer.CameraHeading(session));
@@ -198,8 +199,21 @@ namespace AthenHill
   }
   Vector2 PlayerXZ()=>WorldMapRenderer.PlayerXZ(session);
   public void CentreOn(Vector2 world){view.centre=world;ApplyView();}
-  public void CentreOnPlayer()=>CentreOn(PlayerXZ());
-  public void CentreOnTracked(){var m=map?map.Tracked(out _):MapMarker.None;if(m.shown)CentreOn(m.position);}
+  public void CentreOnPlayer()
+  {
+   var p=PlayerXZ();
+   float want=map&&map.InBerms?1.8f:4f;
+   if(view.scale<want)view.scale=want;
+   CentreOn(p);
+  }
+  public void CentreOnTracked()
+  {
+   var m=map?map.Tracked(out _):MapMarker.None;
+   if(!m.shown)return;
+   float want=m.position.x>-70?4.5f:2.2f;
+   if(view.scale<want)view.scale=want;
+   CentreOn(m.position);
+  }
   public void ShowAll(){view.scale=MinScale;view.centre=SheetBounds.center;ApplyView();}
   void Zoom(Vector2 at,float factor){view=view.ZoomAt(at,factor,MinScale,WorldMapMath.MaxScale);ApplyView();}
 
@@ -357,8 +371,9 @@ namespace AthenHill
   static Rect Box(Vector2 c,float r)=>new Rect(c.x-r,c.y-r,r*2,r*2);
   Label LabelFor(MapPlace p)
   {
-   if(placeLabels.TryGetValue(p.id,out var l)){l.text=p.name.ToUpperInvariant();return l;}
-   l=new Label(p.name.ToUpperInvariant()){name="map-label-"+p.id,pickingMode=PickingMode.Ignore};
+   // Keep p.name's contracted casing (tests-contract 6.10, check_showcase_gate_names.py: "East Gate").
+   if(placeLabels.TryGetValue(p.id,out var l)){l.text=p.name;return l;}
+   l=new Label(p.name){name="map-label-"+p.id,pickingMode=PickingMode.Ignore};
    l.AddToClassList("map-label");l.AddToClassList(p.kind.ToString().ToLowerInvariant());l.AddToClassList("af-caption");
    string id=p.id;
    l.RegisterCallback<GeometryChangedEvent>(e=>

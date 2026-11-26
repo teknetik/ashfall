@@ -64,14 +64,15 @@ See [terrain evidence](evidence/terrain/20260908/acceptance.md) and the
 | V | Close-quarters shove (knocks back and staggers nearby droids while armed) |
 | Q | Nano EMP Disruptor pulse (30 nano; stuns nearby droids and strips 50 % flat armour for 8 s) |
 | X | Nano Overcharge (25 nano; boosts fire rate, damage and armour penetration; extended by an Eye implant) |
-| F1 | Open or close the wrist processor. Select hardware to inspect its implant and sockets. Install chips, load programs and bind them to hotbar keys here |
-| Tab in play | Open the Field Pack. Tab again closes it. Use Browse for the item ledger, Fit for equipment and Stats for numeric breakdowns |
-| L | Open the Lattice Assistant and Ward Archive. Enter submits the address or question. On a focused pack item L locks the item |
-| Ctrl + Left / Right | Switch directly between personal Lattice apps |
-| J | Journal (missions, tracking, Ward notes); T tracks the selected mission |
-| M | World map (Ward and the Outer Berms, north up; Berms sites appear once you have been near them). M or Escape closes it |
+| F1 | Open or close the Anchor wrist workspace on **Diagnostics**. Select hardware to inspect its implant and sockets; install chips, load programs and bind them to hotbar keys here |
+| Tab in play | Open or close the Anchor on **Inventory** (Field Pack). Click the bar or press `Ctrl+Left` / `Ctrl+Right` to move between Inventory, Equipment, Implants, Stats, Craft, Map, Journal, Diagnostics and Assistant |
+| L | Open the Anchor on **Assistant** (Ward Archive & Archivist). Enter submits the address or question; Alt+Left/Right walks history. On a focused pack/locker item `L` (or right-click) locks/unlocks the item |
+| Ctrl + Left / Right | Switch directly between the nine Anchor wrist applications |
+| J | Open or close the Anchor on **Journal** (missions, tracking, Ward notes); `T` tracks the selected mission |
+| M | Open or close the Anchor on **Map** (Ward and the Outer Berms, north up; Berms sites appear once visited) |
 | On the map | Drag or arrows / WASD pan (Shift faster) · wheel or + / − zoom (double-click zooms in) · C centre on you · T centre on the tracked target · F whole sheet · Tab reaches the place list (Enter centres on a place) |
-| Escape | Close panel / pause |
+| At a workbench / Steady Hands | `K` pins/unpins the active schematic · `H` toggles legend / hints · hold `R` (1 s) abandons an active hand-assembly job · `Esc` steps back (job stays on the bench) |
+| Escape | Close active Anchor app, dialogue or station / open or close Pause (with Settings, Mute, Reduced Motion, Reset UI positions, Credits, Quit) |
 | R | Return to East Gate |
 | P | Photo mode (plain play only: not in a dialogue or window). Freezes the game; P or Escape closes it and restores the view, time of day and interface |
 | In photo mode | WASD fly · Space / E rise · C / Q fall · Shift fast · Ctrl slow · mouse look · wheel zoom · ↑↓ choose a setting · ←→ adjust (Shift ×5) · Enter toggle / activate · F12 or left click capture (to ~/Pictures/Ashfall, 1x and 2x) · R reset view · H hide panel · hold Left Alt for the pointer |

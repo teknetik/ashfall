@@ -105,6 +105,8 @@ namespace AthenHill
   public OcularState state;
   /// The lower-third conversation: every group gives way (as AdaptiveHudModel).
   public bool lowerThird;
+  /// A station display or overlay (Shop, Loot, Stash, Rest): only the lens stays (trade SPEC 1.2).
+  public bool station;
   /// A window that is not a personal application (dialogue, counter, bench station, pause, settings...).
   public bool window;
   /// The Steady Hands bench: only the mission block and the captions stay (AssemblyHud).
@@ -131,6 +133,7 @@ namespace AthenHill
   public static float Target(OcularGroup g,in OcularFrame f,bool awake)
   {
    if(f.lowerThird)return 0;
+   if(f.station)return g==OcularGroup.Frame?1:0;
    // The bench keeps only the mission's one line (title-less instruction), inside the rectangle the bench's sight
    // contract leaves for it (AssemblyHud.Covered "Field Notes"): the steps and checklist would cover the work.
    if(f.bench)return g==OcularGroup.Mission?(f.hasMission?1:0):0;
@@ -278,6 +281,19 @@ namespace AthenHill
   /// A line the development bridge wrote ("Dev: survival food 85 water 85"): developer wording, never in the player's
   /// feed (a3-hud task 7, verify-1 #10). It stays in the session log.
   public static bool Developer(string line)=>line!=null&&line.StartsWith("Dev:",StringComparison.Ordinal);
+  /// A notice raised by DevBridgeCommands (verify-1 #7: "survival food 20 water 18" reached #notice).
+  public static bool DeveloperNotice(string notice,IReadOnlyList<string> log)
+  {
+   if(string.IsNullOrEmpty(notice))return false;
+   if(notice.StartsWith("Dev:",StringComparison.Ordinal)||notice.StartsWith("dev.",StringComparison.Ordinal)||notice.StartsWith("survival ",StringComparison.Ordinal))return true;
+   if(log!=null)
+    for(int i=log.Count-1;i>=0&&i>=log.Count-4;i--)
+    {
+     var line=log[i];
+     if(line!=null&&line.Length==notice.Length+5&&line.StartsWith("Dev: ",StringComparison.Ordinal)&&line.EndsWith(notice,StringComparison.Ordinal))return true;
+    }
+   return false;
+  }
  }
 
  /// One line of a mission instruction after its first ("• Any servo 0/1"): the text without bullet or rich-text tags, and

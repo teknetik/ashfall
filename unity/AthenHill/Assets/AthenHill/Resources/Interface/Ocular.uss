@@ -17,9 +17,11 @@
 #hud.ocular .oc-corner--tr { right: 0; top: 0; width: 860px; height: 560px; }
 #hud.ocular .oc-corner--bl { left: 0; bottom: 0; width: 760px; height: 600px; }
 #hud.ocular .oc-corner--br { right: 0; bottom: 0; width: 860px; height: 600px; }
-/* The side bands (concept 2 A.1: the left 100 px and right 150 px fall to near black): under the mission, vitals and right column. */
-#hud.ocular .oc-side--l { left: 0; top: 0; bottom: 0; width: 230px; }
-#hud.ocular .oc-side--r { right: 0; top: 0; bottom: 0; width: 260px; }
+/* The side bands (concept 2 A.1 & ARCHITECTURE 4.2): wide edge-less lens falloff behind left/right readouts with no rectangular plates. */
+#hud.ocular .oc-side--l { left: 0; top: 0; bottom: 0; width: 340px; }
+#hud.ocular .oc-side--r { right: 0; top: 0; bottom: 0; width: 340px; }
+/* Wide edge-less elliptical mist behind the top compass tape (replaces rectangular oc-compass-backing plate). */
+#hud.ocular .oc-compass-mist { position: absolute; left: -120px; right: -120px; top: -28px; bottom: -44px; -unity-background-scale-mode: stretch-to-fill; }
 
 /* Screen-edge warning (low vitality, Medical) and the hurt flash: one edge texture, tinted red. */
 #hud.ocular .oc-edge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--af-color-red); opacity: 0; }
@@ -84,8 +86,8 @@
    sun (37 px), a rule, the two lines, the signal bars at the right. The box grows to the left with its lines. */
 /* One fixed width (review-2 hud-22: it followed the signal words, 341 to 385 wide) on a full panel backing; the signal
    bars sit at its right end. */
-#hud.ocular .oc-status { position: absolute; right: 56px; top: 12px; width: 360px; height: 62px; flex-direction: row; align-items: center; padding: 0 16px 0 16px; }
-.af-larger-text #hud.ocular .oc-status, .small-window #hud.ocular .oc-status, .lattice-large-text #hud.ocular .oc-status { width: 440px; }
+#hud.ocular .oc-status { position: absolute; right: 56px; top: 12px; width: 392px; height: 62px; flex-direction: row; align-items: center; padding: 0 16px 0 16px; }
+.af-larger-text #hud.ocular .oc-status, .small-window #hud.ocular .oc-status, .lattice-large-text #hud.ocular .oc-status { width: 472px; }
 .small-window.af-larger-text #hud.ocular .oc-status, .small-window.lattice-large-text #hud.ocular .oc-status { width: 540px; }
 #hud.ocular .oc-status-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
 #hud.ocular .oc-status-sky { width: 36px; height: 36px; margin-right: 12px; flex-shrink: 0; }
@@ -156,7 +158,7 @@
 #hud.ocular .oc-vitals-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
 #hud.ocular .oc-vitals-body { position: absolute; left: 6px; top: 6px; width: 72px; height: 100px; align-items: center; justify-content: center; }
 #hud.ocular .oc-vitals-body-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
-#hud.ocular .oc-vitals-figure { width: 60px; height: 90px; background-image: resource("UI/ImplantBody"); -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: rgba(140, 230, 236, 0.95); }
+#hud.ocular .oc-vitals-figure { width: 56px; height: 84px; background-image: none; background-color: rgba(52, 203, 227, 0.06); }
 #hud.ocular .oc-vitals-head { flex-direction: row; align-items: center; width: 330px; height: 22px; margin-bottom: 4px; }
 #hud.ocular .oc-vitals-title { width: 80px; color: var(--af-color-cyan); }
 #hud.ocular .oc-vitals-rule { flex-grow: 1; height: 1px; background-color: var(--af-color-cyan-dim); opacity: 0.6; }
@@ -220,6 +222,10 @@
 #hud.ocular .oc-level-xp { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 24px; -unity-text-align: middle-right; color: var(--af-color-white); margin-right: 8px; }
 #hud.ocular #xp-value { flex-shrink: 0; -unity-text-align: middle-right; color: var(--af-color-white-dim); font-size: var(--af-type-data-size); -unity-font-definition: var(--af-type-data-font); }
 #hud.ocular #xp-bar { width: 348px; height: 12px; margin-top: 4px; }
+/* At 125% interface scale (1536x864 panel, class oc-short), narrow #xp-row so it stays clear of hotbar slot 1. */
+#hud.ocular.oc-short #xp-row { left: 60px; width: 320px; }
+#hud.ocular.oc-short #xp-level { width: 96px; }
+#hud.ocular.oc-short #xp-bar { width: 308px; }
 #hud.ocular #xp-row.xp-flash #xp-level { color: var(--af-color-cyan-bright); }
 /* The LEVEL UP badge: an amber chip on a dark fill so it reads over sand (measured width, OcularHud). */
 #hud.ocular #level-up-badge { position: absolute; left: 70px; bottom: 90px; color: var(--af-color-amber-text); display: none; background-color: var(--af-bg-panel); border-width: 1.5px; border-color: var(--af-color-amber-dim); border-radius: 2px; padding: 3px 10px 3px 10px; }
@@ -363,17 +369,26 @@
 #hud.ocular .oc-exposed { top: 404px; }
 #hud.ocular .oc-exposed .oc-centre-label { color: var(--af-color-red); }
 #hud.ocular #lattice-signal-diagnostic { position: absolute; left: 50%; top: 150px; bottom: auto; translate: -50% 0; margin: 0; padding: 4px 16px 5px 16px; border-width: 0; -unity-text-align: middle-center; color: var(--af-color-amber-text); font-size: var(--af-type-label-size); -unity-font-definition: var(--af-type-label-font); white-space: nowrap; }
-#hud.ocular .oc-death { position: absolute; left: 50%; top: 220px; width: 520px; margin-left: -260px; padding: 16px 20px 18px 20px; align-items: center; }
-#hud.ocular .oc-death-title { width: 480px; -unity-text-align: middle-center; color: var(--af-color-red); margin-bottom: 6px; }
-#hud.ocular .oc-death-read { width: 480px; white-space: normal; -unity-text-align: upper-center; color: var(--af-color-white); }
 
-/* ---- Low centre: bark captions and the interaction prompt (a key cap and the verb) ---- */
-#hud.ocular #bark-caption { position: absolute; left: 50%; bottom: 214px; width: 760px; margin-left: -380px; align-items: center; }
-#hud.ocular #bark-speaker { width: 760px; -unity-text-align: middle-center; color: var(--af-color-amber-text); background-color: rgba(0, 0, 0, 0); padding: 0; font-size: var(--af-type-caption-size); -unity-font-definition: var(--af-type-caption-font); text-shadow: 0 0 3px rgba(2, 8, 9, 0.967); white-space: nowrap; }
-#hud.ocular #bark-text { width: 760px; -unity-text-align: upper-center; color: var(--af-color-white); background-color: rgba(0, 0, 0, 0); padding: 0; white-space: normal; font-size: var(--af-type-body-size); -unity-font-definition: var(--af-type-body-font); text-shadow: 0 0 3px rgba(2, 8, 9, 0.967); }
-/* The bench keeps its caption band at the top (AssemblyHud.uss; this restates it with this sheet's weight) and the
-   mission block where it was at the bench, top right, clear of the bench's stage line and legend on the left. */
+/* ---- Low centre: bark captions (RULES.md 5: one tree, two looks) and the interaction prompt ---- */
+#hud.ocular #bark-caption { position: absolute; left: 50%; bottom: 214px; width: 760px; margin-left: -380px; align-items: center; overflow: visible; }
+#hud.ocular #bark-caption .bark-falloff { position: absolute; left: -150px; right: -150px; top: -52px; bottom: -46px; -unity-background-scale-mode: stretch-to-fill; }
+#hud.ocular #bark-caption .bark-plate { position: absolute; top: 0; bottom: 0; padding: 0; display: none; }
+#hud.ocular #bark-caption .bark-head { flex-direction: row; align-items: center; justify-content: center; height: 18px; }
+#hud.ocular #bark-speaker { width: auto; flex-shrink: 0; -unity-text-align: middle-center; color: var(--af-color-amber-text); background-color: rgba(0, 0, 0, 0); padding: 0; font-size: var(--af-type-caption-size); -unity-font-definition: var(--af-font-caps-500); letter-spacing: 10.7px; text-shadow: 0 0 3px rgba(2, 8, 9, 0.967); white-space: nowrap; }
+#hud.ocular #bark-caption .bark-chevron { width: 16px; height: 16px; margin: 0 6px; flex-shrink: 0; display: none; }
+#hud.ocular #bark-caption.bark-side-left .bark-chevron--left { display: flex; }
+#hud.ocular #bark-caption.bark-side-right .bark-chevron--right { display: flex; }
+#hud.ocular #bark-text { width: 760px; margin-top: 2px; -unity-text-align: upper-center; color: var(--af-color-white); background-color: rgba(0, 0, 0, 0); padding: 0; white-space: normal; font-size: var(--af-type-title-size); -unity-font-definition: var(--af-font-text-500); text-shadow: 0 0 3px rgba(2, 8, 9, 0.967); }
+.af-larger-text #hud.ocular #bark-caption .bark-head, .small-window #hud.ocular #bark-caption .bark-head, .lattice-large-text #hud.ocular #bark-caption .bark-head { height: 23px; }
+.af-larger-text #hud.ocular #bark-caption .bark-chevron, .small-window #hud.ocular #bark-caption .bark-chevron, .lattice-large-text #hud.ocular #bark-caption .bark-chevron { width: 20px; height: 20px; }
+/* The bench keeps its caption band at the top (AssemblyHud.uss; this restates it with this sheet's weight) and hides the
+   in-play falloff and directional chevrons in favour of the CutFrame plate (RULES.md 5). */
 .assembly-open #hud.ocular #bark-caption { bottom: auto; top: 68px; }
+.assembly-open #hud.ocular #bark-caption.bark-side-left .bark-chevron--left,
+.assembly-open #hud.ocular #bark-caption.bark-side-right .bark-chevron--right,
+.assembly-open #hud.ocular #bark-caption .bark-chevron,
+.assembly-open #hud.ocular #bark-caption .bark-falloff { display: none; }
 /* At the bench only the one line shows (OcularRules: no detail at the bench), and the box is held inside the rectangle
    the bench's sight contract leaves for it (AssemblyHud.Covered "Field Notes": x 1448-1904, y 16-148). */
 .assembly-open #hud.ocular #objective-box { left: auto; right: 20px; top: 20px; max-width: 450px; max-height: 128px; overflow: hidden; }

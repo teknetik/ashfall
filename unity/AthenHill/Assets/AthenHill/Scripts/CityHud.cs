@@ -72,6 +72,28 @@ namespace AthenHill
   ConversationCamera conversation;PlayerCombat playerCombat;
   float dialogueSince=-1,lastHurt=float.NegativeInfinity;
   int lastHp=int.MinValue,lastNano=int.MinValue,lastMaxHp=int.MinValue,lastMaxNano=int.MinValue,adaptiveLogRevision=-1;
+  // ---- Conversation & Pause chrome (25 Nov 2026, BOARDS/conversation/SPEC.md, BOARDS/system/SPEC.md, FIN/a4/REQUESTS.md)
+  sealed class ChoiceRow
+  {
+   public Button button;public OcularDiamond mark;public VisualElement bar,tag;
+   public Bracket bracket;public AshfallIcon tagIcon;public Label tagText;
+   public bool focused,hovered,refused;
+  }
+  sealed class PauseSwitch
+  {
+   public Button button;public CutFrame track,knob;public Label word;public bool on,focused;
+  }
+  VisualElement modalHeading,cvFalloff,cvSep,cvVoice,cvHints,sysHints,dialogueResponses,closeFocusBar;
+  Label modalSubtitle,modalNotice,closeWord,resetDetail;
+  KeyCap closeKey;Bracket closeBracket;
+  AshfallIcon cvNoticeIcon;LineMeter cvVoiceMeter;OcularDiamond cvEmblemDiamond;
+  readonly ChoiceRow[] choiceRows=new ChoiceRow[GameSession.MaxChoices];
+  PauseSwitch muteSwitch,motionSwitch;
+  CityState arrangedFor=CityState.Boot;
+  bool dialogueRefused;string dialogueRefusedNotice,lastDialogueNodeId;int dialogueRefusedFrame=-10;
+  float nextVoiceTick;bool cvVoiceFaded;
+  string lastJournalFooter;
+  AshfallTween dialogueOpenTween,voiceFadeTween;
   void Start()
   {
    root=GetComponent<UIDocument>().rootVisualElement;
@@ -156,6 +178,9 @@ namespace AthenHill
    Bind("reset-ui",()=>{windowLayout.Reset();session.Notify("UI positions reset.");});
    for(int i=0;i<GameSession.MaxChoices;i++){int index=i;Bind("choice"+i,()=>session.Choose(index));}
    for(int i=0;i<3;i++){int index=i;Bind("node"+i,()=>session.SelectDestination(index));}
+   BuildDialogueAndSystemChrome();
+   root.RegisterCallback<KeyDownEvent>(OnDialogueShortcut,TrickleDown.TrickleDown);
+   session.SoundRequested+=OnSoundRequested;
    // The hotbar (5 Oct 2026): 1 primary weapon, 2 sidearm, 3–0 items assigned in the field pack.
    hotbar=new HotbarView(root,session,()=>session.player?session.player.GetComponent<PlayerCombat>():null);
    // Left Alt frees the cursor for the HUD's buttons and is still held while they are clicked, but UI Toolkit's Clickable
@@ -233,11 +258,38 @@ namespace AthenHill
   void GuardNavigation(NavigationMoveEvent e)
   {
    if(session.State==CityState.Play||session.State==CityState.Assembly){GuardPlay(e);return;}
+   if(session.State==CityState.Dialogue&&(e.direction==NavigationMoveEvent.Direction.Up||e.direction==NavigationMoveEvent.Direction.Down))
+   {
+    var dStops=UiNavigation.TabStops(modal);
+    if(dStops.Count>0)
+    {
+     var focused=FocusedElement();
+     int idx=dStops.FindLastIndex(s=>s==focused||focused!=null&&s.Contains(focused));
+     int nxt=UiNavigation.Cycle(idx,dStops.Count,e.direction==NavigationMoveEvent.Direction.Down);
+     dStops[nxt].Focus();
+     UiNavigation.Consume(e,e.currentTarget as VisualElement??root);
+    }
+    return;
+   }
+   if(session.State==CityState.Paused&&(e.direction==NavigationMoveEvent.Direction.Up||e.direction==NavigationMoveEvent.Direction.Down))
+   {
+    var pHost=root.Q("pause-commands");
+    var pStops=UiNavigation.TabStops(pHost??modal);
+    if(pStops.Count>0)
+    {
+     var focused=FocusedElement();
+     int idx=pStops.FindLastIndex(s=>s==focused||focused!=null&&s.Contains(focused));
+     int nxt=UiNavigation.Cycle(idx,pStops.Count,e.direction==NavigationMoveEvent.Direction.Down);
+     pStops[nxt].Focus();
+     UiNavigation.Consume(e,e.currentTarget as VisualElement??root);
+    }
+    return;
+   }
    if(e.direction!=NavigationMoveEvent.Direction.Next&&e.direction!=NavigationMoveEvent.Direction.Previous)return;
    var scope=ModalScope();if(scope==null)return;
    var stops=UiNavigation.TabStops(scope);if(stops.Count==0)return;
-   var focused=FocusedElement();
-   int i=stops.FindLastIndex(s=>s==focused||focused!=null&&s.Contains(focused));
+   var curFocused=FocusedElement();
+   int i=stops.FindLastIndex(s=>s==curFocused||curFocused!=null&&s.Contains(curFocused));
    int next=UiNavigation.Cycle(i,stops.Count,e.direction==NavigationMoveEvent.Direction.Next);
    stops[next].Focus();
    // Consumed in the panel the event is in: the HUD's, or the Anchor workspace's while the modal is hosted there.
@@ -311,7 +363,7 @@ namespace AthenHill
   /// Looks an element up in the HUD document and, while the modal is hosted in the Anchor workspace, in the modal.
   VisualElement Find(string name)=>root.Q(name)??(modalHosted?modal?.Q(name):null);
   T Find<T>(string name) where T:VisualElement=>root.Q<T>(name)??(modalHosted?modal?.Q<T>(name):null);
-  void OnDestroy(){worldMap?.DisposeMinimap();latticeShell?.Dispose();if(session){session.AppKeyboardBusy=null;session.LockKeyOwned=null;}if(journal)journal.Changed-=Refresh;pack?.Closed();SetMenuCamera(false);settingsPanel?.Dispose();windowLayout?.Dispose();if(session){session.Changed-=Refresh;session.input.PointerOverUi=null;session.input.MenuPopupOpen=null;}}
+  void OnDestroy(){worldMap?.DisposeMinimap();latticeShell?.Dispose();if(session){session.AppKeyboardBusy=null;session.LockKeyOwned=null;session.SoundRequested-=OnSoundRequested;}if(journal)journal.Changed-=Refresh;pack?.Closed();SetMenuCamera(false);settingsPanel?.Dispose();windowLayout?.Dispose();if(session){session.Changed-=Refresh;session.input.PointerOverUi=null;session.input.MenuPopupOpen=null;}}
   // The opaque arrival artwork needs no city draw/shadow passes behind it.
   // Keep the saved world loaded, and restore its camera before entering gameplay.
   void SetMenuCamera(bool enabled)
@@ -340,8 +392,10 @@ namespace AthenHill
   void UpdateWindowSize()
   {
    windowWidth=Screen.width;windowHeight=Screen.height;
-   root.EnableInClassList("compact",root.resolvedStyle.width<1780);
+   float scale=session&&session.Settings?session.Settings.EffectiveInterfaceScale/100f:1f;
+   root.EnableInClassList("compact",root.resolvedStyle.width<1780f/scale);
    root.EnableInClassList("small-window",Screen.width<1500||Screen.height<900);
+   if(session&&session.State==CityState.Dialogue)LayoutDialogueChoices();
   }
   public void Refresh()
   {
@@ -350,8 +404,11 @@ namespace AthenHill
    // Anchor workspace panel, every other state's in the HUD. While hosted it is held at its authored place (it fills the
    // workspace and cannot be dragged); its saved screen placement is kept for when it comes back.
    bool hosted=anchor&&anchor.Host(GameSession.IsPersonalApp(session.State));
-   // HudWindowLayout.Hold is one flag with two owners here (hosting and the dialogue lower third): each passes both.
-   if(hosted!=modalHosted){modalHosted=hosted;windowLayout.Hold(modal,hosted||Layout==DialogueLayout.LowerThird);}
+   // HudWindowLayout.Hold covers hosting, conversation, system screens, and station screens.
+   bool sysPaused=session.State==CityState.Paused,sysSettings=session.State==CityState.Settings,sysCredits=session.State==CityState.Credits;
+   bool sysScreen=sysPaused||sysSettings||sysCredits;
+   modalHosted=hosted;
+   windowLayout.Hold(modal,ShouldHoldModal());
    bool isModal=session.State!=CityState.Play;
    bool largeText=session.Settings&&session.Settings.Interface.largeText;
    root.EnableInClassList("lattice-large-text",largeText);
@@ -368,10 +425,25 @@ namespace AthenHill
    Show("startup-screen",startup);Show("startup-content",session.State==CityState.MainMenu);
    root.Q("startup-content")?.SetEnabled(session.State==CityState.MainMenu);
    root.EnableInClassList("startup-settings",startup&&session.State==CityState.Settings);
+   shade?.EnableInClassList("sys-paused",sysPaused);
+   shade?.EnableInClassList("sys-settings",sysSettings);
+   shade?.EnableInClassList("sys-credits",sysCredits);
+   shade?.EnableInClassList("sys-screen",sysScreen);
+   Show("pause-shade",sysPaused);
+   Show("sys-hints",sysScreen);
    // No dark shade behind a personal application: the Anchor workspace floats over the world.
-   Show("shade",isModal&&session.State!=CityState.MainMenu&&!atBench&&!booting&&!modalHosted);Show("notice",!isModal&&!string.IsNullOrEmpty(session.notice));Text("notice-text",session.notice);Text("modal-notice",session.notice);
+   Show("shade",isModal&&session.State!=CityState.MainMenu&&!atBench&&!booting&&!modalHosted);
+   bool showNotice=!string.IsNullOrEmpty(session.notice)&&!CommsRules.DeveloperNotice(session.notice,session.Log);
+   Show("notice",!isModal&&showNotice);Text("notice-text",showNotice?session.notice:"");Text("modal-notice",showNotice?session.notice:"");
+   if(!showNotice||session.State!=CityState.Dialogue||(dialogueRefused&&!string.Equals(session.notice,dialogueRefusedNotice,StringComparison.Ordinal)&&Time.frameCount!=dialogueRefusedFrame))
+   {
+    dialogueRefused=false;dialogueRefusedNotice=null;
+    modalNotice?.EnableInClassList("refused",false);
+    if(cvNoticeIcon!=null){cvNoticeIcon.Icon="info";cvNoticeIcon.Tone="cyan";}
+   }
    bool radioUp=session.HasStarted&&session.RadioLine.Showing;
-   Show("radio",radioUp);
+   // Conversation SPEC 1.2 & 1.6 (VERIFY-1 default #1): hold radio captions while talking; RadioQueue only ticks in Play.
+   Show("radio",radioUp&&session.State!=CityState.Dialogue);
    if(radioUp){Text("radio-text",session.RadioLine.Text);Text("radio-speaker",(session.RadioLine.Speaker??"Radio").ToUpperInvariant()+" · RADIO");}
    modal?.EnableInClassList("wide-modal",session.State==CityState.Fabricator||session.State==CityState.Shop||session.State==CityState.Journal||session.State==CityState.Stash);
    // 23 Nov 2026: the locker and the loot window have three columns (two grids and the item details pane)
@@ -385,11 +457,17 @@ namespace AthenHill
    Show("dialogue-panel",session.State==CityState.Dialogue);Show("shop-panel",session.State==CityState.Shop);Show("fabricator-panel",session.State==CityState.Fabricator);Show("inventory-panel",session.State==CityState.Inventory);Show("grid-panel",session.State==CityState.Grid);Show("pause-panel",session.State==CityState.Paused);Show("text-panel",session.State==CityState.Credits);
    Show("journal-panel",session.State==CityState.Journal);Show("stash-panel",session.State==CityState.Stash);Show("rest-panel",session.State==CityState.Rest);Show("loot-panel",session.State==CityState.Loot);
    if(session.State==CityState.Fabricator)fabricator?.Refresh();
-   Show("modal-notice",session.State!=CityState.Settings&&!string.IsNullOrEmpty(session.notice));
+   Show("modal-notice",session.State!=CityState.Settings&&showNotice);
    bool settingsOpen=session.State==CityState.Settings;
    Show("settings-panel",settingsOpen);Show("modal-scroll",!settingsOpen);modal?.EnableInClassList("settings-modal",settingsOpen);
+   ArrangeModalTree(session.State);
    var closeBtn=Find<Button>("close");
-   if(closeBtn!=null)closeBtn.text=settingsOpen?session.Settings.Previewing?"Revert · Esc":"Back · Esc":session.State==CityState.Inventory?"Close · Tab / Esc":"Close · Esc";
+   if(closeBtn!=null)
+   {
+    bool hintClose=session.State==CityState.Dialogue||sysScreen;
+    closeBtn.text=hintClose?"":session.State==CityState.Inventory?"Close · Tab / Esc":"Close · Esc";
+    if(closeWord!=null)closeWord.text=sysPaused?"Resume":settingsOpen?(session.Settings.Previewing?"Revert":"Back"):"Close";
+   }
    if(footerLeft!=null)footerLeft.text="WARD  /  TIR";
    if(footerRight!=null)footerRight.text="Tab · Select     Enter · Confirm";
    Text("modal-title",session.State.ToString());Text("modal-subtitle","");
@@ -403,9 +481,12 @@ namespace AthenHill
    if(session.State==CityState.Dialogue)
    {
     DialogueHeading();Text("dialogue-text",session.Dialogue.text);
-    var choices=session.Choices;
-    for(int i=0;i<GameSession.MaxChoices;i++){var b=root.Q<Button>("choice"+i);if(b==null)continue;bool on=i<choices.Length;b.style.display=on?DisplayStyle.Flex:DisplayStyle.None;if(on)b.text=choices[i].label;}
+    UpdateDialogueChoices();
+    string nid=session.Dialogue?.id;
+    if(previous==CityState.Dialogue&&nid!=lastDialogueNodeId)UpdateDialogueVoice(true);
+    lastDialogueNodeId=nid;
    }
+   else lastDialogueNodeId=null;
    if(session.State==CityState.Shop)
    {
     var shop=session.ActiveShop;
@@ -415,12 +496,13 @@ namespace AthenHill
    }
    if(session.State==CityState.Grid)
    {
-    Text("modal-title","Sector lattice");Text("modal-subtitle","Lattice Jack · Athen Hill uplink");Text("grid-status",session.GridProgress<1?"Opening the connection…":"Select a destination to establish a link.");root.Q<ProgressBar>("grid-progress").value=session.GridProgress*100;
-    Show("grid-nodes",session.GridProgress>=1);for(int i=0;i<3;i++){var n=session.catalog.destinations[i];root.Q<Button>("node"+i).text=n.name+"\n"+n.description;}
+    Text("modal-title","SECTOR LATTICE");Text("modal-subtitle","Lattice Jack · Athen Hill uplink");Text("grid-status",session.GridProgress<1?"Opening the connection…":"Select a destination to establish a link.");root.Q<ProgressBar>("grid-progress").value=session.GridProgress*100;
+    Show("grid-nodes",session.GridProgress>=1);
+    UpdateGridNodes();
     Text("grid-selection",session.selectedDestination==""?"This city slice ends at the uplink.":"Link established. Your position in Athen Hill is unchanged.");
    }
-   if(settingsOpen){Text("modal-title","Settings");Text("modal-subtitle","Sound and video · Make the city your own");}
-   if(session.State==CityState.Paused){Text("modal-title","City paused");Text("modal-subtitle","Take your time. The hill will be here.");root.Q<Button>("mute").text=session.muted?"Unmute audio":"Mute audio";root.Q<Button>("reduced-motion").text="Reduced motion: "+(session.reducedMotion?"On":"Off");}
+   if(settingsOpen){Text("modal-title","SETTINGS");Text("modal-subtitle","");}
+   if(sysPaused)RefreshPause();
    if(session.State==CityState.Inventory)
    {
     Text("modal-title","Field pack");Text("modal-subtitle","Pack, loadout and colonist");
@@ -430,7 +512,7 @@ namespace AthenHill
    if(session.State==CityState.Journal)
    {
     Text("modal-title","Journal");Text("modal-subtitle","Missions · Ward notes");journalPanel.Refresh();
-    if(footerRight!=null)footerRight.text="↑↓ · Mission     T · Track     J / Esc · Close";
+    UpdateJournalFooter(false);
    }
    worldMap?.Refresh(); // the world map (M) swaps the modal's scroll view for its sheet, and back
    slate?.Refresh(); // so does the Field Slate (L)
@@ -448,7 +530,7 @@ namespace AthenHill
     if(footerRight!=null)footerRight.text=LootPanel.FooterHint;
    }
    if(session.State==CityState.Rest){Text("modal-title","Bunk");Text("modal-subtitle","Rest and save");}
-   if(session.State==CityState.Credits){Text("modal-title","Credits and licences");Text("modal-subtitle","Athen Hill · An original colony city homage");Text("panel-text",session.catalog.credits?session.catalog.credits.text:"Credits unavailable.");}
+   if(sysCredits){Text("modal-title","CREDITS AND LICENCES");Text("modal-subtitle","");Text("panel-text",session.catalog.credits?session.catalog.credits.text:"Credits unavailable.");}
    latticeShell?.Refresh();
    if(session.State==CityState.Lattice)
    {
@@ -460,6 +542,17 @@ namespace AthenHill
     // The Anchor watches the state for the raise and the projection; it needs the edge only for an app switch.
     anchor?.OnStateChanged(previous,session.State);
     if(previous==CityState.Inventory)pack.Closed();
+    if(session.State==CityState.Dialogue)
+    {
+     UpdateDialogueVoice(true);
+     PlayDialogueOpen();
+    }
+    else if(previous==CityState.Dialogue)
+    {
+     dialogueOpenTween?.Complete();
+     voiceFadeTween?.Stop();
+     if(modal!=null){modal.style.opacity=StyleKeyword.Null;modal.style.translate=StyleKeyword.Null;}
+    }
     previous=session.State;HudUnfocusable();
     var modalScroll=Find<ScrollView>("modal-scroll");if(modalScroll!=null)modalScroll.scrollOffset=Vector2.zero;
     if(isModal)
@@ -484,7 +577,7 @@ namespace AthenHill
        if(session.State==CityState.MainMenu)RefreshStartupSave();
        root.schedule.Execute(()=>
        {
-        string target=session.State==CityState.MainMenu?hasSave?"continue-game":"start-game":session.State==CityState.Dialogue?"choice0":session.State==CityState.Fabricator?"fabricator-craft":"close";
+        string target=session.State==CityState.MainMenu?hasSave?"continue-game":"start-game":session.State==CityState.Dialogue?"choice0":session.State==CityState.Paused?"resume":session.State==CityState.Fabricator?"fabricator-craft":"close";
         var btn=Find<Button>(target);
         if(btn!=null&&Usable(btn))btn.Focus();else Find<Button>(session.State==CityState.MainMenu?"start-game":"close")?.Focus();
        });
@@ -509,7 +602,13 @@ namespace AthenHill
    // Larger Text follows the setting in the same frame (a QA command or the Settings screen writes it without a session
    // change); the class is toggled only when it differs.
    bool large=session.Settings&&session.Settings.Interface.largeText;
-   if(root.ClassListContains("lattice-large-text")!=large){root.EnableInClassList("lattice-large-text",large);AshfallKit.LargerText=large;}
+   if(root.ClassListContains("lattice-large-text")!=large){root.EnableInClassList("lattice-large-text",large);AshfallKit.LargerText=large;if(session.State==CityState.Dialogue)LayoutDialogueChoices();}
+   if(session.State==CityState.Dialogue)
+   {
+    if(cvFalloff!=null)cvFalloff.style.opacity=OcularTextures.ConversationFalloffOpacity(ocular!=null?ocular.SunVisibility:1f);
+    if(Time.unscaledTime>=nextVoiceTick){nextVoiceTick=Time.unscaledTime+.25f;UpdateDialogueVoice(false);}
+   }
+   if(session.State==CityState.Journal)UpdateJournalFooter(true);
    string prompt=session.Prompt;
    hotbar?.Tick();
    UpdateDialogueLayout();UpdatePanels(prompt);UpdateAnchorOcclusion();
@@ -540,8 +639,9 @@ namespace AthenHill
    if(!conversation&&session.follow)conversation=session.follow.conversation?session.follow.conversation:session.follow.GetComponent<ConversationCamera>();
    return conversation;
   }
-  /// Lower third only while the conversation camera frames the NPC (DialogueLayoutRule); otherwise the centred window
-  /// over the shade, exactly as before. The class swaps the modal's styling; the saved drag offset waits meanwhile.
+  /// Lower third while the conversation camera frames in third person, Centred in first person or with the camera off
+  /// (DialogueLayoutRule). Both layouts draw the same bottom-centred block (BOARDS/conversation/SPEC.md) and hold the
+  /// modal in place so station drag offsets never move subtitles.
   void UpdateDialogueLayout()
   {
    if(shade==null)return;
@@ -551,19 +651,27 @@ namespace AthenHill
    bool cameraOn=ConversationCamera.Enabled&&cam&&cam.isActiveAndEnabled&&cam.framingEnabled&&!PhotoMode.Active;
    var next=DialogueLayoutRule.Choose(open,cameraOn,follow&&follow.FixedView,follow&&follow.FirstPerson,cam&&cam.Engaged,cam&&cam.Framing,open?Time.unscaledTime-dialogueSince:0);
    if(next==Layout)return;
-   Layout=next;bool lower=next==DialogueLayout.LowerThird;
+   Layout=next;bool lower=next==DialogueLayout.LowerThird,centred=next==DialogueLayout.Centred;
    shade.EnableInClassList("dialogue-lower-third",lower);
-   windowLayout.Hold(modal,lower||modalHosted);
+   shade.EnableInClassList("dialogue-centred",centred);
+   windowLayout.Hold(modal,ShouldHoldModal());
    if(open)DialogueHeading();
   }
-  /// Centred: the colonist's name over the topic, as before. Lower third: a name plate (name in capitals, role · topic).
+  bool ShouldHoldModal()
+  {
+   if(modalHosted||Layout!=DialogueLayout.None)return true;
+   if(session==null)return false;
+   var s=session.State;
+   return s==CityState.Dialogue||s==CityState.Paused||s==CityState.Settings||s==CityState.Credits||s==CityState.Shop||s==CityState.Loot||s==CityState.Stash||s==CityState.Rest;
+  }
+  /// Speaker name in capitals; role · topic once met (BOARDS/conversation/SPEC.md 1.2, 1.3; both layouts).
   void DialogueHeading()
   {
    var npc=session.ActiveNpc;var node=session.Dialogue;if(!npc||npc.definition==null||node==null)return;
    var d=npc.definition;
-   if(Layout!=DialogueLayout.LowerThird){Text("modal-title",d.displayName);Text("modal-subtitle",node.title);return;}
    Text("modal-title",(d.displayName??"").ToUpperInvariant());
-   Text("modal-subtitle",DialogueLayoutRule.NamePlateSubtitle(d.role,node.title));
+   bool met=session.Device!=null?session.Device.HasDiscovery("npc:"+d.id):session.Spoken.Contains(d.id);
+   Text("modal-subtitle",met?DialogueLayoutRule.NamePlateSubtitle(d.role,node.title):(node.title??""));
   }
   PlayerCombat Combat(){if(!playerCombat&&session.player)playerCombat=session.player.GetComponent<PlayerCombat>();return playerCombat;}
   /// Feeds the adaptive model what changed this frame, then the ocular HUD, which decides its presentation state and
@@ -611,7 +719,7 @@ namespace AthenHill
    if(adaptiveLogRevision!=session.LogRevision){adaptiveLogRevision=session.LogRevision;adaptive.Wake(HudPanel.Log,now);}
    var frame=new HudFrame
    {
-    mode=Mode,lowerThird=Layout==DialogueLayout.LowerThird,windowOpen=session.State!=CityState.Play,
+    mode=Mode,lowerThird=Layout!=DialogueLayout.None,windowOpen=session.State!=CityState.Play,
     combat=(combat&&(combat.Armed||overcharge))||now-lastHurt<hurtHoldSeconds,altHeld=session.input&&session.input.CursorFreed,
     prompt=hasPrompt,vitalsActive=overclock||overcharge||lowVitality,reducedMotion=session.reducedMotion
    };
@@ -624,10 +732,462 @@ namespace AthenHill
    if(ocular==null)return;
    ocular.Tick(new OcularTick
    {
-    mode=Mode,lowerThird=Layout==DialogueLayout.LowerThird,altHeld=session.input&&session.input.CursorFreed,
+    mode=Mode,lowerThird=Layout!=DialogueLayout.None,altHeld=session.input&&session.input.CursorFreed,
     hurtRecently=Time.unscaledTime-lastHurt<hurtHoldSeconds,reducedMotion=session.reducedMotion,bench=session.State==CityState.Assembly,
     bootStage=bootStage,prompt=prompt,prompted=prompted,adaptive=adaptive
    });
+  }
+  bool closeFocused,closeHovered;
+  void BuildDialogueAndSystemChrome()
+  {
+   if(modal==null)return;
+   cvFalloff=modal.Q("cv-falloff");
+   if(cvFalloff!=null)cvFalloff.style.backgroundImage=new StyleBackground(OcularTextures.ConversationFalloffTexture());
+   modalHeading=modal.Q(className:"modal-heading");
+   modalSubtitle=modal.Q<Label>("modal-subtitle");
+   cvSep=modal.Q("cv-sep");
+   cvVoice=modal.Q("cv-voice");
+   cvVoiceMeter=modal.Q<LineMeter>("cv-voice-meter");
+   cvHints=modal.Q("cv-hints");
+   sysHints=modal.Q("sys-hints");
+   modalNotice=modal.Q<Label>("modal-notice");
+   dialogueResponses=modal.Q("dialogue-responses");
+   var emblem=modalHeading?.Q(className:"modal-emblem");
+   if(emblem!=null)
+   {
+    cvEmblemDiamond=new OcularDiamond{Tone="cyan",Inner=true,Halo=true,pickingMode=PickingMode.Ignore};
+    cvEmblemDiamond.AddToClassList("cv-emblem-diamond");
+    emblem.Add(cvEmblemDiamond);
+   }
+   if(modalNotice!=null)
+   {
+    cvNoticeIcon=new AshfallIcon("info"){name="cv-notice-icon",Tone="cyan",Halo=true,pickingMode=PickingMode.Ignore};
+    cvNoticeIcon.AddToClassList("cv-notice-icon");
+    modalNotice.Insert(0,cvNoticeIcon);
+   }
+   var closeBtn=root.Q<Button>("close");
+   if(closeBtn!=null)
+   {
+    closeFocusBar=new VisualElement{name="close-focus-bar",pickingMode=PickingMode.Ignore};closeFocusBar.AddToClassList("sys-focus-bar");closeFocusBar.style.display=DisplayStyle.None;
+    closeKey=new KeyCap("Esc"){name="close-key",Tone="white-dim",Halo=true,pickingMode=PickingMode.Ignore};closeKey.AddToClassList("sys-keycap");closeKey.style.display=DisplayStyle.None;
+    closeWord=new Label("Close"){name="close-word",pickingMode=PickingMode.Ignore};closeWord.AddToClassList("cv-hint-word");closeWord.AddToClassList("sys-hint-word");closeWord.style.display=DisplayStyle.None;
+    closeBracket=new Bracket{name="close-bracket",Length=6,LineWeight=1.5f,Tone="cyan-bright",Halo=true,pickingMode=PickingMode.Ignore};closeBracket.AddToClassList("cv-bracket");closeBracket.style.display=DisplayStyle.None;
+    closeBtn.Add(closeFocusBar);closeBtn.Add(closeKey);closeBtn.Add(closeWord);closeBtn.Add(closeBracket);
+    closeBtn.RegisterCallback<FocusInEvent>(_=>{closeFocused=true;UpdateCloseVisual();if(session&&session.State==CityState.Dialogue)closeBracket.PlayLock();});
+    closeBtn.RegisterCallback<FocusOutEvent>(_=>{closeFocused=false;UpdateCloseVisual();});
+    closeBtn.RegisterCallback<PointerEnterEvent>(_=>{closeHovered=true;if(session&&session.State==CityState.Paused)closeBtn.Focus();UpdateCloseVisual();});
+    closeBtn.RegisterCallback<PointerLeaveEvent>(_=>{closeHovered=false;UpdateCloseVisual();});
+   }
+   for(int i=0;i<GameSession.MaxChoices;i++)
+   {
+    var b=modal.Q<Button>("choice"+i);
+    if(b==null)continue;
+    b.AddToClassList("cv-reply");
+    var row=new ChoiceRow{button=b};
+    row.mark=new OcularDiamond{Inner=false,Tone="cyan-dim",Halo=true,pickingMode=PickingMode.Ignore};row.mark.AddToClassList("cv-mark");
+    row.bar=new VisualElement{pickingMode=PickingMode.Ignore};row.bar.AddToClassList("cv-bar");
+    row.bracket=new Bracket{Length=8,LineWeight=1f,Tone="cyan",Halo=true,pickingMode=PickingMode.Ignore};row.bracket.AddToClassList("cv-bracket");
+    row.tag=new VisualElement{pickingMode=PickingMode.Ignore};row.tag.AddToClassList("cv-tag");row.tag.style.display=DisplayStyle.None;
+    row.tagIcon=new AshfallIcon("close"){Tone="white-dim",Halo=true,pickingMode=PickingMode.Ignore};row.tagIcon.AddToClassList("cv-tag-icon");
+    row.tagText=new Label{pickingMode=PickingMode.Ignore};row.tagText.AddToClassList("cv-tag-text");
+    row.tag.Add(row.tagIcon);row.tag.Add(row.tagText);
+    b.Add(row.mark);b.Add(row.bar);b.Add(row.bracket);b.Add(row.tag);
+    b.RegisterCallback<FocusInEvent>(_=>{row.focused=true;row.bracket.PlayLock();UpdateChoiceVisual(row);});
+    b.RegisterCallback<FocusOutEvent>(_=>{row.focused=false;UpdateChoiceVisual(row);});
+    b.RegisterCallback<PointerEnterEvent>(_=>{row.hovered=true;UpdateChoiceVisual(row);});
+    b.RegisterCallback<PointerLeaveEvent>(_=>{row.hovered=false;UpdateChoiceVisual(row);});
+    choiceRows[i]=row;
+   }
+   dialogueResponses?.RegisterCallback<GeometryChangedEvent>(_=>{if(session&&session.State==CityState.Dialogue)LayoutDialogueChoices();});
+   BuildPauseChrome();
+  }
+  void UpdateCloseVisual()
+  {
+   if(closeKey==null)return;
+   bool inDialogue=session&&session.State==CityState.Dialogue;
+   bool inSys=session&&(session.State==CityState.Paused||session.State==CityState.Settings||session.State==CityState.Credits);
+   if(closeFocused&&(inDialogue||inSys))closeKey.Tone="white";
+   else if(closeHovered&&inDialogue)closeKey.Tone="cyan";
+   else closeKey.Tone="white-dim";
+  }
+  void UpdateChoiceVisual(ChoiceRow row)
+  {
+   if(row==null)return;
+   row.mark.Tone=row.hovered?"cyan":"cyan-dim";
+   row.bracket.Tone=row.refused?"amber":"cyan";
+   if(row.focused)
+   {
+    row.button.style.backgroundImage=new StyleBackground(OcularTextures.ConversationBandTexture());
+    row.button.style.unityBackgroundImageTintColor=Color.white;
+   }
+   else if(row.hovered)
+   {
+    row.button.style.backgroundImage=new StyleBackground(OcularTextures.ConversationBandTexture());
+    row.button.style.unityBackgroundImageTintColor=new Color(1,1,1,.45f);
+   }
+   else
+   {
+    row.button.style.backgroundImage=StyleKeyword.Null;
+    row.button.style.unityBackgroundImageTintColor=StyleKeyword.Null;
+   }
+  }
+  /// Moves modal-subtitle and #close between their authored places and Dialogue / Paused / Settings / Credits
+  /// locations so stations and the Anchor see the UXML tree unchanged (BOARDS/conversation/SPEC.md 1.2, FIN/a4/REQUESTS.md).
+  void ArrangeModalTree(CityState state)
+  {
+   if(modal==null||modalHeading==null)return;
+   var mode=state==CityState.Dialogue?CityState.Dialogue:state==CityState.Paused?CityState.Paused:(state==CityState.Settings||state==CityState.Credits)?CityState.Settings:CityState.Play;
+   if(mode==arrangedFor)return;
+   arrangedFor=mode;
+   var closeBtn=Find<Button>("close");
+   if(modalSubtitle!=null)
+   {
+    if(mode==CityState.Dialogue)
+    {
+     if(modalSubtitle.parent!=modalHeading)
+     {
+      modalSubtitle.RemoveFromHierarchy();
+      int after=cvSep!=null&&cvSep.parent==modalHeading?modalHeading.IndexOf(cvSep)+1:modalHeading.childCount;
+      modalHeading.Insert(after,modalSubtitle);
+     }
+    }
+    else if(modalSubtitle.parent!=modal)
+    {
+     modalSubtitle.RemoveFromHierarchy();
+     int after=modalHeading.parent==modal?modal.IndexOf(modalHeading)+1:1;
+     modal.Insert(Mathf.Min(after,modal.childCount),modalSubtitle);
+    }
+   }
+   if(closeBtn!=null)
+   {
+    closeBtn.RemoveFromClassList("cv-hint");closeBtn.RemoveFromClassList("button");
+    closeBtn.RemoveFromClassList("sys-hint");closeBtn.RemoveFromClassList("sys-hint--close");
+    if(mode==CityState.Dialogue&&cvHints!=null)
+    {
+     if(closeBtn.parent!=cvHints){closeBtn.RemoveFromHierarchy();cvHints.Add(closeBtn);}
+     closeBtn.AddToClassList("cv-hint");closeBtn.AddToClassList("button");
+     Show(closeKey,true);Show(closeWord,true);Show(closeFocusBar,false);if(closeBracket!=null)closeBracket.style.display=StyleKeyword.Null;
+    }
+    else if(mode==CityState.Paused&&sysHints!=null)
+    {
+     if(closeBtn.parent!=sysHints){closeBtn.RemoveFromHierarchy();sysHints.Add(closeBtn);}
+     closeBtn.AddToClassList("sys-hint");closeBtn.AddToClassList("sys-hint--close");
+     Show(closeKey,true);Show(closeWord,true);if(closeFocusBar!=null)closeFocusBar.style.display=StyleKeyword.Null;Show(closeBracket,false);
+    }
+    else if(mode==CityState.Settings)
+    {
+     RestoreCloseToHeading(closeBtn);
+     closeBtn.AddToClassList("sys-hint--close");
+     Show(closeKey,true);Show(closeWord,true);if(closeFocusBar!=null)closeFocusBar.style.display=StyleKeyword.Null;Show(closeBracket,false);
+    }
+    else
+    {
+     RestoreCloseToHeading(closeBtn);
+     Show(closeKey,false);Show(closeWord,false);Show(closeFocusBar,false);Show(closeBracket,false);
+    }
+    UpdateCloseVisual();
+   }
+  }
+  void RestoreCloseToHeading(Button closeBtn)
+  {
+   if(closeBtn.parent==modalHeading)return;
+   closeBtn.RemoveFromHierarchy();
+   int idx=cvSep!=null&&cvSep.parent==modalHeading?modalHeading.IndexOf(cvSep):modalHeading.childCount;
+   modalHeading.Insert(idx,closeBtn);
+  }
+  static void Show(VisualElement e,bool show){if(e!=null)e.style.display=show?DisplayStyle.Flex:DisplayStyle.None;}
+  void UpdateDialogueChoices()
+  {
+   var choices=session.Choices;
+   for(int i=0;i<GameSession.MaxChoices;i++)
+   {
+    var row=choiceRows[i];if(row==null)continue;
+    bool on=i<choices.Length;
+    row.button.style.display=on?DisplayStyle.Flex:DisplayStyle.None;
+    if(!on)continue;
+    var c=choices[i];
+    row.button.text=c.label;
+    ApplyChoiceTag(row,c.action);
+   }
+   LayoutDialogueChoices();
+   dialogueResponses?.schedule.Execute(LayoutDialogueChoices);
+  }
+  void ApplyChoiceTag(ChoiceRow row,string action)
+  {
+   string icon=null,tone="cyan",text=null;bool isShort=false;
+   if(action=="shop")
+   {
+    icon="trade";
+    string title=session.ActiveNpc&&session.ActiveNpc.definition!=null&&session.ActiveNpc.definition.shop!=null?session.ActiveNpc.definition.shop.title:"Counter";
+    text=(title??"Counter").ToUpperInvariant();
+   }
+   else if(action=="fabricator")
+   {
+    icon="bench";
+    string title=session.ActiveNpc&&session.ActiveNpc.workbench?session.ActiveNpc.workbench.title:"Workbench";
+    text=(title??"Workbench").ToUpperInvariant();
+   }
+   else if(action=="lease_home")
+   {
+    var h=session.Home;int price=h?h.leasePrice:40;int credits=session.Shop!=null?session.Shop.Credits:0;
+    if(credits<price){icon="warning";tone="amber-text";text=$"NEED {price-credits} MORE";isShort=true;}
+    else{icon="home";tone="cyan";text=(h&&!string.IsNullOrEmpty(h.displayName)?h.displayName:"Container home").ToUpperInvariant();}
+   }
+   else if(action=="close"){icon="close";tone="white-dim";text="CLOSE";}
+   bool show=icon!=null;
+   row.tag.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
+   row.tag.EnableInClassList("short",isShort);
+   if(!show)return;
+   row.tagIcon.Icon=icon;row.tagIcon.Tone=tone;
+   row.tagText.text=text??"";
+  }
+  void LayoutDialogueChoices()
+  {
+   if(dialogueResponses==null||session==null||session.State!=CityState.Dialogue)return;
+   bool large=root.ClassListContains("lattice-large-text")||root.ClassListContains("af-larger-text")||root.ClassListContains("small-window");
+   float minCol=420f,maxCol=large?760f:640f,iconW=large?20f:16f,widest=0f;
+   for(int i=0;i<GameSession.MaxChoices;i++)
+   {
+    var row=choiceRows[i];if(row==null||row.button.style.display==DisplayStyle.None)continue;
+    string label=row.button.text??"";
+    float lw=row.button.panel!=null?row.button.MeasureTextSize(label,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined).x:0;
+    if(float.IsNaN(lw)||lw<=1)lw=label.Length*(large?11.5f:9.5f);
+    lw=Mathf.Ceil(lw);
+    float tagW=0f;
+    if(row.tag.style.display==DisplayStyle.Flex)
+    {
+     string tt=row.tagText.text??"";
+     float tw=row.tagText.panel!=null?row.tagText.MeasureTextSize(tt,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined).x:0;
+     if(float.IsNaN(tw)||tw<=1)tw=tt.Length*(large?9f:7.2f);
+     tagW=14f+iconW+6f+Mathf.Ceil(tw)+4f;
+     row.tag.style.left=Mathf.Min(28f+lw+14f,maxCol-tagW);
+    }
+    float total=28f+lw+tagW+16f;
+    bool wraps=total>maxCol;
+    row.button.EnableInClassList("cv-reply--wrap",wraps);
+    widest=Mathf.Max(widest,total);
+   }
+   dialogueResponses.style.width=Mathf.Clamp(Mathf.Ceil(widest),minCol,maxCol);
+  }
+  void UpdateDialogueVoice(bool fresh)
+  {
+   if(cvVoice==null||cvVoiceMeter==null)return;
+   var node=session?.Dialogue;var npc=session?.ActiveNpc;
+   if(session==null||session.State!=CityState.Dialogue||node==null||!node.voice||!npc)
+   {
+    voiceFadeTween?.Stop();
+    cvVoice.style.display=DisplayStyle.None;
+    cvVoice.style.opacity=1;cvVoiceFaded=false;
+    return;
+   }
+   var src=npc.transform.Find("Dialogue voice")?.GetComponent<AudioSource>();
+   bool playing=src&&src.isPlaying&&src.clip&&src.clip.length>0;
+   if(playing)
+   {
+    voiceFadeTween?.Stop();
+    cvVoice.style.display=DisplayStyle.Flex;
+    cvVoice.style.opacity=1;cvVoiceFaded=false;
+    cvVoiceMeter.Value=Mathf.Clamp01(src.time/src.clip.length);
+   }
+   else if(fresh)
+   {
+    // Node has a voice asset that may start in the same frame; show at 0 until playback starts or fades.
+    voiceFadeTween?.Stop();
+    cvVoice.style.display=DisplayStyle.Flex;
+    cvVoice.style.opacity=1;cvVoiceFaded=false;
+    cvVoiceMeter.Value=0;
+   }
+   else if(cvVoice.style.display==DisplayStyle.Flex&&!cvVoiceFaded)
+   {
+    cvVoiceFaded=true;
+    voiceFadeTween??=new AshfallTween(cvVoice,t=>cvVoice.style.opacity=1-t,()=>cvVoice.style.opacity=0);
+    voiceFadeTween.Play(AshfallTokens.Motion.PanelFold);
+   }
+  }
+  void PlayDialogueOpen()
+  {
+   if(modal==null||modal.panel==null)return;
+   dialogueOpenTween??=new AshfallTween(modal,t=>modal.style.opacity=t,()=>{modal.style.opacity=StyleKeyword.Null;modal.style.translate=StyleKeyword.Null;},t=>modal.style.translate=new Translate(0,8f*(1-t),0));
+   dialogueOpenTween.Play(AshfallTokens.Motion.NoticeIn);
+  }
+  void OnDialogueShortcut(KeyDownEvent e)
+  {
+   if(session==null||session.State!=CityState.Dialogue||AppKeyboardBusy()||e.ctrlKey||e.altKey)return;
+   int idx=-1;
+   switch(e.keyCode)
+   {
+    case KeyCode.Alpha1:case KeyCode.Keypad1:idx=0;break;
+    case KeyCode.Alpha2:case KeyCode.Keypad2:idx=1;break;
+    case KeyCode.Alpha3:case KeyCode.Keypad3:idx=2;break;
+    case KeyCode.Alpha4:case KeyCode.Keypad4:idx=3;break;
+   }
+   if(idx<0||idx>=session.Choices.Length)return;
+   session.Choose(idx);
+   e.StopPropagation();
+  }
+  void OnSoundRequested(CitySoundCue cue)
+  {
+   if(cue!=CitySoundCue.Unavailable||session==null||session.State!=CityState.Dialogue)return;
+   dialogueRefused=true;dialogueRefusedNotice=session.notice;dialogueRefusedFrame=Time.frameCount;
+   modalNotice?.EnableInClassList("refused",true);
+   if(cvNoticeIcon!=null){cvNoticeIcon.Icon="warning";cvNoticeIcon.Tone="amber";}
+   var focused=FocusedElement();
+   ChoiceRow hit=null;
+   foreach(var r in choiceRows)if(r!=null&&r.button==focused){hit=r;break;}
+   if(hit!=null)
+   {
+    hit.refused=true;hit.button.EnableInClassList("refused",true);UpdateChoiceVisual(hit);
+    hit.button.schedule.Execute(()=>{hit.refused=false;hit.button.EnableInClassList("refused",false);UpdateChoiceVisual(hit);}).StartingIn(60);
+   }
+  }
+  void BuildPauseChrome()
+  {
+   foreach(var id in new[]{"resume","reset","settings-button","mute","reduced-motion","reset-ui","credits-button","quit"})
+   {
+    var b=root.Q<Button>(id);if(b==null)continue;
+    var bar=new VisualElement{pickingMode=PickingMode.Ignore};bar.AddToClassList("sys-focus-bar");
+    b.Insert(0,bar);
+    var capBtn=b;
+    b.RegisterCallback<PointerEnterEvent>(_=>{if(session&&session.State==CityState.Paused)capBtn.Focus();});
+   }
+   var resetBtn=root.Q<Button>("reset");
+   if(resetBtn!=null)
+   {
+    resetDetail=new Label("Outside Ward the only way home is on foot."){name="reset-detail",pickingMode=PickingMode.Ignore};
+    resetDetail.AddToClassList("sys-cmd-detail");resetDetail.style.display=DisplayStyle.None;
+    resetBtn.Add(resetDetail);
+   }
+   muteSwitch=AttachPauseSwitch(root.Q<Button>("mute"));
+   motionSwitch=AttachPauseSwitch(root.Q<Button>("reduced-motion"));
+   BuildPauseKeys(root.Q("pause-keys"));
+  }
+  PauseSwitch AttachPauseSwitch(Button b)
+  {
+   if(b==null)return null;
+   var state=new VisualElement{pickingMode=PickingMode.Ignore};state.AddToClassList("sys-cmd-state");
+   var track=new CutFrame{Cuts="4 0 4 0",LineWeight=1.5f,Tone="cyan-dim",Fill="bg-cell",pickingMode=PickingMode.Ignore};track.AddToClassList("sys-switch");track.style.paddingLeft=track.style.paddingRight=track.style.paddingTop=track.style.paddingBottom=0;
+   var knob=new CutFrame{Cuts="3 0 3 0",LineWeight=0,Fill="grey",pickingMode=PickingMode.Ignore};knob.AddToClassList("sys-switch-knob");knob.style.paddingLeft=knob.style.paddingRight=knob.style.paddingTop=knob.style.paddingBottom=0;
+   track.Add(knob);
+   var word=new Label("OFF"){pickingMode=PickingMode.Ignore};word.AddToClassList("sys-cmd-word");
+   state.Add(track);state.Add(word);b.Add(state);
+   var sw=new PauseSwitch{button=b,track=track,knob=knob,word=word};
+   b.RegisterCallback<FocusInEvent>(_=>{sw.focused=true;ApplyPauseSwitch(sw);});
+   b.RegisterCallback<FocusOutEvent>(_=>{sw.focused=false;ApplyPauseSwitch(sw);});
+   return sw;
+  }
+  static void ApplyPauseSwitch(PauseSwitch sw)
+  {
+   if(sw==null)return;
+   sw.button.EnableInClassList("sys-cmd--on",sw.on);
+   sw.track.Tone=sw.focused?"cyan":"cyan-dim";
+   sw.track.Fill=sw.on?"bg-raised":"bg-cell";
+   sw.knob.Fill=sw.on?"cyan-bright":"grey";
+   sw.word.text=sw.on?"ON":"OFF";
+  }
+  void RefreshPause()
+  {
+   Text("modal-title","PAUSED");
+   Text("modal-subtitle",ocular!=null?ocular.CurrentSector:"TIR  //  THE WARD");
+   SetButtonText("resume","RESUME");
+   bool inBerms=Combat()&&Combat().InBerms;
+   var resetBtn=root.Q<Button>("reset");
+   if(resetBtn!=null)
+   {
+    resetBtn.text=inBerms?"BACK TO LAST FOOTING":"RETURN TO EAST GATE";
+    resetBtn.EnableInClassList("sys-cmd--tall",inBerms);
+    if(resetDetail!=null)resetDetail.style.display=inBerms?DisplayStyle.Flex:DisplayStyle.None;
+   }
+   SetButtonText("settings-button","SETTINGS");
+   SetButtonText("mute","MUTE AUDIO");
+   if(muteSwitch!=null){muteSwitch.on=session.muted;ApplyPauseSwitch(muteSwitch);}
+   SetButtonText("reduced-motion","REDUCED MOTION");
+   if(motionSwitch!=null){motionSwitch.on=session.reducedMotion;ApplyPauseSwitch(motionSwitch);}
+   SetButtonText("reset-ui","RESET UI POSITIONS");
+   SetButtonText("credits-button","CREDITS AND LICENCES");
+   SetButtonText("quit","QUIT GAME");
+  }
+  void SetButtonText(string id,string value){var b=root.Q<Button>(id);if(b!=null)b.text=value;}
+  static void BuildPauseKeys(VisualElement host)
+  {
+   if(host==null)return;
+   host.Clear();
+   var title=new Label("KEYS"){pickingMode=PickingMode.Ignore};title.AddToClassList("sys-keys-title");host.Add(title);
+   void Row(string what,params string[] tokens)
+   {
+    var row=new VisualElement{pickingMode=PickingMode.Ignore};row.AddToClassList("sys-key-row");
+    var caps=new VisualElement{pickingMode=PickingMode.Ignore};caps.AddToClassList("sys-key-caps");
+    bool prevWasCap=false;
+    foreach(var tk in tokens)
+    {
+     if(tk=="/"||tk=="–"||tk=="+"||tk=="Hold")
+     {
+      var sep=new Label(tk){pickingMode=PickingMode.Ignore};sep.AddToClassList("sys-key-sep");
+      caps.Add(sep);prevWasCap=false;
+     }
+     else
+     {
+      var cap=new KeyCap(tk){Tone="white-dim",Halo=true,pickingMode=PickingMode.Ignore};
+      cap.AddToClassList("sys-keycap");
+      if(tk=="Mouse"||tk=="Wheel"||tk=="Drag")cap.AddToClassList("sys-keycap--word");
+      if(prevWasCap)cap.AddToClassList("sys-keycap--next");
+      caps.Add(cap);prevWasCap=true;
+     }
+    }
+    var w=new Label(what){pickingMode=PickingMode.Ignore};w.AddToClassList("sys-key-what");
+    row.Add(caps);row.Add(w);host.Add(row);
+   }
+   Row("Move","W","A","S","D","/","↑","↓","←","→");
+   Row("Run","Shift");
+   Row("Jump","Space");
+   Row("Look (hold Left Alt for a pointer)","Mouse");
+   Row("Zoom / first person","Wheel");
+   Row("Interact","E");
+   Row("Weapons","1","/","2");
+   Row("Hotbar items","3","–","0");
+   Row("Return to East Gate","Hold","R");
+   Row("Move UI (frames / headers)","Drag");
+   Row("Move from any control","Ctrl","+","Drag");
+  }
+  void UpdateGridNodes()
+  {
+   // LatticeGridPresenter (owned by fabricator's BenchStationChrome) builds and updates styled two-level rows.
+   if(fabricator!=null)return;
+   for(int i=0;i<3;i++)
+   {
+    var b=root.Q<Button>("node"+i);if(b==null||b.ClassListContains("grid-node-row"))continue;
+    var n=session.catalog.destinations[i];
+    var nameLbl=b.Q<Label>("node"+i+"-name");
+    var descLbl=b.Q<Label>("node"+i+"-desc");
+    if(nameLbl==null)
+    {
+     nameLbl=new Label{name="node"+i+"-name",pickingMode=PickingMode.Ignore};nameLbl.AddToClassList("grid-node-name");
+     descLbl=new Label{name="node"+i+"-desc",pickingMode=PickingMode.Ignore};descLbl.AddToClassList("grid-node-desc");
+     b.Add(nameLbl);b.Add(descLbl);
+    }
+    b.text="";
+    nameLbl.text=n.name??"";
+    descLbl.text=n.description??"";
+    b.EnableInClassList("grid-node--linked",!string.IsNullOrEmpty(session.selectedDestination)&&session.selectedDestination==n.id);
+   }
+  }
+  /// Dynamic Journal footer string (BOARDS/apps/SPEC.md & CHANGES-2.md): omits "T · Track" when on Ward Notes or when
+  /// the selected mission is pinned or completed (RULES 3: never offer an unavailable key). Pure; tested.
+  public static string JournalFooter(QuestJournal journal,string selectedId,bool notesShown)
+   =>JournalFooter(journal!=null&&!string.IsNullOrEmpty(selectedId)?journal.Find(selectedId):null,journal?.TrackedId,journal!=null&&journal.TrackedChosen,notesShown);
+  public static string JournalFooter(Mission selected,string trackedId,bool trackedChosen,bool notesShown)
+  {
+   if(notesShown)return "Wheel · Scroll     J / Esc · Close";
+   bool canTrack=selected!=null&&selected.Active&&!(trackedId==selected.id&&trackedChosen);
+   return canTrack?"↑↓ · Mission     T · Track     J / Esc · Close":"↑↓ · Mission     J / Esc · Close";
+  }
+  void UpdateJournalFooter(bool notifyShell)
+  {
+   if(footerRight==null||journalPanel==null)return;
+   string want=JournalFooter(journal,journalPanel.Selected,journalPanel.NotesShown);
+   if(want==lastJournalFooter&&footerRight.text==want)return;
+   lastJournalFooter=want;
+   footerRight.text=want;
+   if(notifyShell)latticeShell?.Refresh();
   }
   /// Dev-bridge state (snapshot.json → hud): dialogue layout, interface mode, panel opacity and which are hidden.
   public static object Qa(){var hud=FindAnyObjectByType<CityHud>();return hud?hud.QaState():null;}

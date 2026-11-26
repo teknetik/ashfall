@@ -22,6 +22,7 @@ namespace AthenHill
   float orientation, heading;
   bool surveyBuilt, surveyDirty, hasOverview;
   public bool SurveyShown => surveyImages.Count > 0;
+  public Rect SurveyBounds { get; private set; } = WorldMapMath.DefaultBounds;
   public string SurveyDate { get; private set; }
   public LatticeSensors Sensors { get; set; }
   readonly bool ownMarks;
@@ -64,6 +65,8 @@ namespace AthenHill
    surveyBuilt = true;
    var survey = map ? map.Survey : null;
    if (!survey || survey.layers == null) return;
+   bool anyBounds = false;
+   Rect bounds = WorldMapMath.DefaultBounds;
    foreach (var layer in survey.layers.Where(survey.Usable).OrderBy(layer => layer.order))
    {
     var image = new VisualElement
@@ -88,9 +91,12 @@ namespace AthenHill
     }
     surveyLayer.Add(image);
     surveyImages.Add(image);
+    if (!anyBounds) { bounds = layer.worldRect; anyBounds = true; }
+    else bounds = Rect.MinMaxRect(Mathf.Min(bounds.xMin, layer.worldRect.xMin), Mathf.Min(bounds.yMin, layer.worldRect.yMin), Mathf.Max(bounds.xMax, layer.worldRect.xMax), Mathf.Max(bounds.yMax, layer.worldRect.yMax));
     hasOverview |= layer.worldRect.Contains(WorldMapMath.DefaultBounds.min)
      && layer.worldRect.xMax >= WorldMapMath.DefaultBounds.xMax && layer.worldRect.yMax >= WorldMapMath.DefaultBounds.yMax;
    }
+   SurveyBounds = anyBounds ? bounds : WorldMapMath.DefaultBounds;
    surveyDirty = SurveyShown;
    SurveyDate = survey.renderedUtc?.Split('T')[0];
   }

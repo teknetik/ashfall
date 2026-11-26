@@ -80,7 +80,7 @@ namespace AthenHill
             if (!session) session = FindAnyObjectByType<GameSession>();
         }
 
-        bool Wanted => Enabled && framingEnabled && session && session.State == CityState.Dialogue && session.ActiveNpc && !CinematicCamera.PhotoActive;
+        bool Wanted => Enabled && framingEnabled && session && (session.State == CityState.Dialogue || session.State == CityState.Shop) && session.ActiveNpc && !CinematicCamera.PhotoActive;
 
         /// Called by FollowCamera every LateUpdate with the gameplay pose it is about to write. Returns the eased weight.
         public float Compose(Vector3 playerFeet, bool firstPersonView, ref Vector3 position, ref Quaternion rotation, ref float fieldOfView)

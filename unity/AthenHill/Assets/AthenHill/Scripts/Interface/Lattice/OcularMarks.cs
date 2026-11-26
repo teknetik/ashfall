@@ -23,7 +23,7 @@ namespace AthenHill
   struct Run{public EdgeAnchor anchor;public Vector2[] pts;public float weight;public Color colour;public int plate;}
   static Run[] runs;
   Vector2[] scratch=new Vector2[64],glass=new Vector2[128];
-  bool halo=true,quiet;
+  bool halo=true,quiet,lens;
   readonly Rect[] plateRects=new Rect[3];
   readonly float[] plateAlpha={1,1,1};
 
@@ -33,6 +33,9 @@ namespace AthenHill
   /// The Anchor's Device state. The workspace ends at x 1765 (1080p) and every run of the lens lies outside it
   /// (x under 300 or over 1840), so the lens stays on both sides as in concept 1 (review-2 hud-23); kept for callers.
   public bool Quiet{get=>quiet;set=>Change(ref quiet,value);}
+  /// Station states (Shop, Loot, Stash, Rest; trade SPEC 1.2): draw only the lens (corner cuts, side lens arcs, boxes
+  /// and lower lens curves); skip the compass runs, hotbar base, level plate and needs plate.
+  public bool Lens{get=>lens;set=>Change(ref lens,value);}
   /// A plate's block bounds (in this element's space) and its group's opacity: the plate's outline is drawn round the
   /// block at that opacity (an empty rectangle keeps the authored 1080p outline).
   public void SetPlate(Plate plate,Rect bounds,float alpha)
@@ -219,6 +222,7 @@ namespace AthenHill
    }
    foreach(var run in runs)
    {
+    if(lens&&(run.anchor==EdgeAnchor.TopCentre||run.anchor==EdgeAnchor.BottomCentre||run.plate>=0))continue;
     var colour=run.colour;
     if(run.plate>=0){colour.a*=plateAlpha[run.plate];if(colour.a<.01f)continue;}
     int n=run.pts.Length;
@@ -233,7 +237,7 @@ namespace AthenHill
    }
    var plateColour=A(AshfallTokens.Palette.Cyan,.55f);
    // the level and needs plates round their blocks, at their groups' opacity
-   float la=plateAlpha[(int)Plate.Level],na=plateAlpha[(int)Plate.Needs];
+   float la=lens?0:plateAlpha[(int)Plate.Level],na=lens?0:plateAlpha[(int)Plate.Needs];
    if(la>.01f){int n=LevelPlate(plateRects[(int)Plate.Level],r,scratch);AshfallDraw.Polyline(p,scratch,n,false,2.3f,A(plateColour,plateColour.a*la),halo);}
    if(na>.01f){int n=NeedsPlate(plateRects[(int)Plate.Needs],r,scratch);AshfallDraw.Polyline(p,scratch,n,false,2.3f,A(plateColour,plateColour.a*na),halo);}
    // the lit segments on the lens band (F05, F08), with a soft glow, and the glass side plate round the lower one
@@ -251,8 +255,11 @@ namespace AthenHill
     AshfallDraw.Polyline(p,scratch,4,false,1.5f,A(AshfallTokens.Palette.CyanDim,.85f),halo);
    }
    // A bright node at the start of each top run (concept 2: the 3 px dot at its outer end).
-   AshfallDraw.FillCircle(p,Place(new Vector2(452,8),EdgeAnchor.TopCentre,r),2.2f,AshfallTokens.Palette.CyanBright);
-   AshfallDraw.FillCircle(p,Place(new Vector2(1468,8),EdgeAnchor.TopCentre,r),2.2f,AshfallTokens.Palette.CyanBright);
+   if(!lens)
+   {
+    AshfallDraw.FillCircle(p,Place(new Vector2(452,8),EdgeAnchor.TopCentre,r),2.2f,AshfallTokens.Palette.CyanBright);
+    AshfallDraw.FillCircle(p,Place(new Vector2(1468,8),EdgeAnchor.TopCentre,r),2.2f,AshfallTokens.Palette.CyanBright);
+   }
   }
   void LitSegment(Painter2D p,Rect r,bool left,EdgeAnchor anchor,float y0,float y1)
   {

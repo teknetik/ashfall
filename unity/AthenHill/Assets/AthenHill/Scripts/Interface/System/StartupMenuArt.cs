@@ -28,8 +28,9 @@ namespace AthenHill
   const float DriftScale=1.025f,DriftScaleSwing=.012f,DriftPanX=10f,DriftPanY=4f;
 
   IVisualElementScheduledItem tick;
-  VisualElement screen,content,column,hints,build,actions,confirm;
-  Label startLabel;
+  VisualElement screen,content,column,hints,build,actions,confirm,confirmSaved,continueWarning;
+  Label startLabel,continueSummary,continueSavedTime,confirmSavedMain,confirmSavedTime;
+  string lastSummaryRaw;
   GameSession session;
   float nextSessionSearch,arriveStart=-1,switchStart=-1;
   bool contentShown,arrivedOnce,confirmShown,wired,reduced;
@@ -52,9 +53,19 @@ namespace AthenHill
   {
    for(var e=parent;e!=null;e=e.parent)if(e.name=="startup-screen"){screen=e;break;}
    if(screen==null)return;
+   // Ensure System.uss + kit tokens are loaded on the start menu so Settings from menu and from pause share one sheet.
+   AshfallKit.Attach(screen);
+   var sysSheet=Resources.Load<StyleSheet>("Interface/System");
+   if(sysSheet!=null&&!screen.styleSheets.Contains(sysSheet))screen.styleSheets.Add(sysSheet);
    content=screen.Q("startup-content");column=screen.Q("startup-column");hints=screen.Q("startup-hints");
    build=screen.Q("startup-build");actions=screen.Q("startup-actions");confirm=screen.Q("new-game-confirm");
    startLabel=screen.Q<Label>("start-game-label");
+   continueSummary=screen.Q<Label>("continue-summary");
+   continueSavedTime=screen.Q<Label>("continue-saved-time");
+   continueWarning=screen.Q("continue-warning");
+   confirmSaved=screen.Q("new-game-confirm-saved");
+   confirmSavedMain=screen.Q<Label>("new-game-confirm-saved-main");
+   confirmSavedTime=screen.Q<Label>("new-game-confirm-saved-time");
    // Hover moves keyboard focus, so two commands are never highlighted at once (USS styles :focus only). Only a real
    // pointer movement counts, and not in the first moments after the menu appears: a pointer resting where a command
    // happens to appear must not take focus from the default command before Return is pressed.
@@ -65,6 +76,45 @@ namespace AthenHill
    }));
    if(build is Label label)label.text=BuildLabel(Application.version,Debug.isDebugBuild);
    wired=true;
+  }
+
+  /// Splits WardSaveGame.Summary() into main progress/lead line and optional "Saved <time>" line (SPEC §5.2 & §6).
+  public static (string main,string saved,bool unreadable) SplitContinueSummary(string raw)
+  {
+   if(string.IsNullOrEmpty(raw))return ("","",false);
+   bool unreadable=raw.IndexOf("cannot be read",StringComparison.OrdinalIgnoreCase)>=0;
+   const string marker=" · saved ";
+   int idx=raw.LastIndexOf(marker,StringComparison.Ordinal);
+   if(idx>0)return (raw.Substring(0,idx),"Saved "+raw.Substring(idx+marker.Length),unreadable);
+   return (raw,"",unreadable);
+  }
+
+  void SyncContinueSummary()
+  {
+   if(continueSummary==null)return;
+   string raw=continueSummary.text??"";
+   if(raw==lastSummaryRaw)return;
+   var (main,saved,unreadable)=SplitContinueSummary(raw);
+   lastSummaryRaw=main;
+   if(main!=raw)continueSummary.text=main;
+   continueSummary.EnableInClassList("menu-detail--error",unreadable);
+   if(continueWarning!=null)continueWarning.style.display=unreadable?DisplayStyle.Flex:DisplayStyle.None;
+   if(continueSavedTime!=null)
+   {
+    continueSavedTime.text=saved;
+    continueSavedTime.style.display=string.IsNullOrEmpty(saved)?DisplayStyle.None:DisplayStyle.Flex;
+   }
+   if(confirmSaved!=null)
+   {
+    bool has=!string.IsNullOrEmpty(main);
+    confirmSaved.style.display=has?DisplayStyle.Flex:DisplayStyle.None;
+    if(confirmSavedMain!=null)confirmSavedMain.text=main;
+    if(confirmSavedTime!=null)
+    {
+     confirmSavedTime.text=saved;
+     confirmSavedTime.style.display=string.IsNullOrEmpty(saved)?DisplayStyle.None:DisplayStyle.Flex;
+    }
+   }
   }
 
   /// The corner label: the player's version, and whether it is a development build.
@@ -100,6 +150,7 @@ namespace AthenHill
     string upper=startLabel.text.ToUpperInvariant();
     if(upper!=startLabel.text)startLabel.text=upper;
    }
+   SyncContinueSummary();
 
    // Arrival of the column and the corners whenever the menu's content is shown (first time with a short rise).
    bool shown=Displayed(content);
@@ -144,6 +195,12 @@ namespace AthenHill
   static readonly Color32 Halo=new Color32(2,8,9,255);   // --af-color-halo
   public const float LeftAlpha=.86f,LeftStart=.10f,LeftEnd=.68f,BottomAlpha=.55f,BottomHeight=.22f;
   const int Steps=40;
+  bool linearCompensated;
+
+  /// When true (or when carrying class sys-pause-shade), maps each vertex alpha from board sRGB to Unity linear light
+  /// over reference sand (SPEC §1, tools/unity_alpha.py). The start menu keeps its accepted values (false).
+  [UxmlAttribute]
+  public bool LinearCompensated{get=>linearCompensated;set{if(linearCompensated==value)return;linearCompensated=value;MarkDirtyRepaint();}}
 
   public StartupMenuShade()
   {
@@ -158,21 +215,36 @@ namespace AthenHill
   /// Alpha of the bottom shade at a fraction of the band's height (0 at its top, 1 at the bottom edge).
   public static float BottomAt(float v)=>BottomAlpha*Smooth(0,1,v);
 
+  static float SrgbToLin(float c){c/=255f;return c<=0.04045f?c/12.92f:Mathf.Pow((c+0.055f)/1.055f,2.4f);}
+  static float Lum(float r,float g,float b)=>0.2126f*SrgbToLin(r)+0.7152f*SrgbToLin(g)+0.0722f*SrgbToLin(b);
+  static readonly float SandLum=Lum(0xA8,0x84,0x62),HaloLum=Lum(2,8,9);
+
+  /// Linear-light alpha matching a board sRGB alpha of halo (#020809) over reference sand (#A88462).
+  public static float UnityAlpha(float boardAlpha)
+  {
+   boardAlpha=Mathf.Clamp01(boardAlpha);
+   if(boardAlpha<=0f)return 0f;
+   float target=Lum(boardAlpha*2+(1-boardAlpha)*0xA8,boardAlpha*8+(1-boardAlpha)*0x84,boardAlpha*9+(1-boardAlpha)*0x62);
+   return Mathf.Clamp01(Mathf.Max(boardAlpha,(SandLum-target)/(SandLum-HaloLum)));
+  }
+
   void Draw(MeshGenerationContext ctx)
   {
    var r=contentRect;if(r.width<1||r.height<1)return;
+   bool map=linearCompensated||ClassListContains("sys-pause-shade");
+   float Map(float a)=>map?UnityAlpha(a):a;
    // Left: Steps+1 columns of two vertices, x from 0 to LeftEnd of the width.
    Strip(ctx,Steps,i=>
    {
     float u=LeftEnd*i/Steps;
-    return (new Vector2(r.xMin+u*r.width,r.yMin),new Vector2(r.xMin+u*r.width,r.yMax),LeftAt(u));
+    return (new Vector2(r.xMin+u*r.width,r.yMin),new Vector2(r.xMin+u*r.width,r.yMax),Map(LeftAt(u)));
    },true);
    // Bottom: Steps+1 rows of two vertices across the full width.
    float top=r.yMax-BottomHeight*r.height;
    Strip(ctx,Steps,i=>
    {
     float v=(float)i/Steps;float y=top+v*BottomHeight*r.height;
-    return (new Vector2(r.xMin,y),new Vector2(r.xMax,y),BottomAt(v));
+    return (new Vector2(r.xMin,y),new Vector2(r.xMax,y),Map(BottomAt(v)));
    },false);
   }
 

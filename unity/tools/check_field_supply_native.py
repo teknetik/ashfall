@@ -22,7 +22,9 @@ save = out / 'save'; save.mkdir(exist_ok=True)
     'version': 3, 'savedUtc': '2026-10-05T01:00:00Z', 'build': 'qa', 'credits': 200, 'purchases': 0, 'sales': 0,
     'items': [{'itemId': 'scrap_alloy', 'quantity': 2}, {'itemId': 'field_toolkit', 'quantity': 1}],
     'crafting': {'known': [], 'crafted': [], 'crafts': 0, 'fitted': []},
-    'bermsStep': 'Complete', 'hasPistol': True, 'orders': {'index': 1, 'id': 'order_kit_helmet', 'completed': ['order_steady_hands', 'order_nothing_off_the_shelf'], 'testFired': [], 'reported': ['order_steady_hands']},
+    # 25 Nov 2026: mark the 23 Nov opening-pacing side errand order_med_run already delivered so Tamsin opens on
+    # first_visit (and its magazine branch) instead of medrun_pickup (availableAfter: order_steady_hands).
+    'bermsStep': 'Complete', 'hasPistol': True, 'orders': {'index': 1, 'id': 'order_kit_helmet', 'completed': ['order_steady_hands', 'order_nothing_off_the_shelf'], 'testFired': [], 'reported': ['order_steady_hands'], 'errands': ['order_med_run'], 'pickedUp': ['order_med_run'], 'delivered': ['order_med_run']},
     'city': {'visitedHill': True, 'boughtFlask': True, 'soldScrap': True, 'linked': True,
              'spoken': ['npc_linn', 'npc_mira', 'npc_torr', 'npc_vex'], 'selectedDestination': '', 'flags': ['brann_met']},
     # a starting character: issue backpack, vest and boots worn, pistol in the secondary slot (without the backpack the
@@ -193,7 +195,8 @@ try:
     tag = [e for e in qa.ui()['elements'] if (e.get('text') or '').startswith('Tamsin') and e.get('visible')]
     qa.view('cam_nf_field_supply'); time.sleep(.5); qa.capture('street-night', layout=False)
     qa.view('follow')
-    report['errors'] = qa.log_errors()
+    # Match showcase_qa.py: fail on real runtime exceptions, ignoring Unity 6000.6's internal UIElements dev-build assert.
+    report['errors'] = [e for e in qa.log_errors() if 'Exception' in e['text'] or 'NullReference' in e['text']]
     ok(not report['errors'], 'no exceptions in Player.log', report['errors'][:3])
 finally:
     print('stop:', qa.stop())

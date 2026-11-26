@@ -1,86 +1,382 @@
-/* Steady Hands bench (20 Nov 2026, AssemblyHud). No panels for the core work: a key legend on first use, the way out,
-   a hold-to-abandon control, and a stage line for detached QA jobs. Palette from unity/DESIGN.md (bronze structure,
-   warm white text, dark enamel). While the bench is open the play HUD keeps only Field Notes and the caption strip. */
+/* Steady Hands & Armour benches (AssemblyHud, boards a1-a9, RULES.md §§1, 2.2, 5).
+   Restyled on the Ashfall design kit (Tokens.uss + Kit.uss) while preserving every AssemblyHud.Covered rectangle
+   and sightline contract. While the bench is open the play HUD keeps only Field Notes and the caption strip. */
 .assembly-open #quickbar, .assembly-open #key-hints, .assembly-open #chat, .assembly-open #compass, .assembly-open #identity,
 .assembly-open #top-actions, .assembly-open #nametags { display: none; }
 
 /* Brann's captions at the bench: a band at the top centre, under the stage line, where no work is (in play they sit low
-   in the middle of the picture, which at the bench is the work mat). AssemblySightCheck holds the same rectangle. */
+   in the middle of the picture, which at the bench is the work mat). AssemblySightCheck holds the same rectangle.
+   Line 9 kept verbatim for AssemblyBenchTests.cs:375! */
 .assembly-open #bark-caption { bottom: auto; top: 68px; }
 
-.assembly-stage { position: absolute; left: 28px; top: 24px; font-size: 18px; color: #e7ebdf; letter-spacing: 2px;
-  background-color: rgba(12,21,17,0.94); padding: 6px 16px; border-left-width: 3px; border-left-color: #a48a62; display: none; }
+/* RULES.md §5: Shared #bark-caption plate look under .assembly-open (carries #hud.ocular prefix to win over Ocular.uss). */
+.bark-plate { display: none; position: absolute; top: 0; bottom: 0; }
+.assembly-open #hud.ocular #bark-caption { bottom: auto; top: 68px; padding: 8px 0 8px 0; min-height: 59px; align-items: center; }
+.af-larger-text.assembly-open #hud.ocular #bark-caption,
+.lattice-large-text.assembly-open #hud.ocular #bark-caption { padding: 6px 0 6px 0; min-height: 66px; }
+.assembly-open #hud.ocular #bark-caption .bark-plate { display: flex; }
+.assembly-open #hud.ocular #bark-caption .bark-falloff,
+.assembly-open #hud.ocular #bark-caption .bark-chevron { display: none; }
+.assembly-open #hud.ocular #bark-speaker {
+    font-size: var(--af-type-caption-size);
+    -unity-font-definition: var(--af-font-caps-500);
+    letter-spacing: 10.7px;
+    color: var(--af-color-amber-text);
+    text-shadow: 0 0 6px rgba(242, 170, 69, 0.48);
+}
+.assembly-open #hud.ocular #bark-text {
+    width: 720px;
+    margin-top: 3px;
+    font-size: var(--af-type-body-size);
+    -unity-font-definition: var(--af-font-text-500);
+    color: var(--af-color-white);
+    text-shadow: 0 0 6px rgba(207, 251, 255, 0.38);
+    white-space: normal;
+    -unity-text-align: upper-center;
+}
 
-.assembly-legend { position: absolute; left: 28px; bottom: 96px; width: 470px; background-color: rgba(12,21,17,0.94);
-  border-top-width: 2px; border-top-color: #a48a62; padding: 12px 18px 12px; }
-.assembly-legend-title { font-size: 12px; color: #a48a62; letter-spacing: 3px; margin-bottom: 6px; }
-.assembly-legend-row { flex-direction: row; margin-top: 2px; }
-.assembly-legend-keys { width: 232px; font-size: 14px; color: #e7ebdf; }
-.assembly-legend-what { font-size: 14px; color: #bca581; flex-grow: 1; white-space: normal; }
+/* Shared absolute plate CutFrame background inside AssemblyHud elements. */
+.assembly-plate-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
 
-.assembly-leave { position: absolute; left: 28px; bottom: 30px; font-size: 14px; color: #bca581; letter-spacing: 1px;
-  background-color: rgba(12,20,19,0.7); padding: 5px 12px; }
+/* Stage line (detached QA jobs only): (28, 24, 470, 40) */
+.assembly-stage {
+    position: absolute;
+    left: 28px;
+    top: 28px;
+    height: 32px;
+    padding: 6px 16px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: var(--af-color-cyan);
+    display: none;
+    -unity-text-align: middle-left;
+}
 
-.assembly-abandon { position: absolute; right: 28px; bottom: 30px; width: 300px; height: 34px;
-  background-color: rgba(12,20,19,0.7); border-width: 1px; border-color: rgba(164,138,98,0.55); justify-content: center; }
-.assembly-abandon:hover { border-color: #a48a62; }
-.assembly-abandon-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background-color: rgba(198,92,79,0.55); }
-.assembly-abandon-label { font-size: 13px; color: #bca581; -unity-text-align: middle-center; letter-spacing: 1px; }
-.assembly-abandon--held .assembly-abandon-label { color: #e7ebdf; }
+/* Action line: top left inside (28, 66, 552, 88) / Larger (28, 66, 552, 94) */
+.assembly-guide {
+    position: absolute;
+    left: 28px;
+    top: 66px;
+    width: 552px;
+    align-items: flex-start;
+}
+.assembly-action {
+    position: relative;
+    max-width: 552px;
+    min-width: 240px;
+    padding: 8px 14px 8px 14px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    font-size: 1px;
+    color: rgba(0, 0, 0, 0);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.assembly-action-bar {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    background-color: var(--af-color-cyan-bright);
+}
+.assembly-action--recovery .assembly-action-bar,
+.assembly-action--refused .assembly-action-bar { background-color: var(--af-color-amber); }
 
-.small-window .assembly-legend { width: 420px; bottom: 84px; }
-.small-window .assembly-legend-keys { width: 200px; font-size: 13px; }
-.small-window .assembly-legend-what { font-size: 13px; }
+.assembly-action-body {
+    flex-direction: row;
+    align-items: flex-start;
+}
+.assembly-action-icon {
+    width: 18px;
+    height: 18px;
+    margin: 2px 10px 0 0;
+    flex-shrink: 0;
+}
+.af-larger-text .assembly-action-icon,
+.lattice-large-text .assembly-action-icon { width: 22px; height: 22px; }
+.assembly-action-copy { flex-shrink: 1; max-width: 492px; }
+.assembly-action-text { white-space: normal; color: var(--af-color-white); }
+.assembly-action-tail {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+}
+.assembly-action-tail-icon { width: 14px; height: 14px; margin-right: 6px; flex-shrink: 0; }
+.assembly-action-tail-segs { height: 7px; margin-right: 8px; flex-shrink: 0; }
+.assembly-action-tail-label { color: var(--af-color-cyan); }
 
-/* the action line (21 Nov): what to do now, under the stage line and kept LEFT of Brann's caption band (x 580 on): at most
-   540 px wide, it wraps to a second line instead of running under the caption (they collided at 700 px wide) */
-.assembly-guide { position: absolute; left: 28px; top: 70px; width: 540px; align-items: flex-start; }
-.assembly-action { max-width: 540px; white-space: normal; font-size: 19px; color: #f2ead6; padding: 6px 14px;
-    background-color: rgba(14, 13, 11, 0.62); border-left-width: 3px; border-left-color: #c98a3e; -unity-font-style: bold; }
+/* Live cue and gauge: (1000, 1004, 580, 62); Larger Text (560, 1000, 1020, 34) one row! */
+.assembly-cue-box {
+    position: absolute;
+    left: 1000px;
+    top: 1004px;
+    width: 580px;
+    height: 62px;
+    padding: 6px 14px 6px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+.assembly-cue-bar {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 3px;
+    background-color: var(--af-color-cyan);
+}
+.assembly-cue-box.assembly-cue--good .assembly-cue-bar { background-color: var(--af-color-mint); }
+.assembly-cue-box.assembly-cue--warn .assembly-cue-bar { background-color: var(--af-color-amber); }
+.assembly-cue-box.assembly-cue--wrong .assembly-cue-bar { background-color: var(--af-color-red); }
+.assembly-cue-box.assembly-cue--below.assembly-cue--warn .assembly-cue-bar { background-color: var(--af-color-cyan); }
 
-/* the live cue and gauge (23 Nov 2026, Carl: "more on screen guidance"): what is happening now, bottom middle in the band
-   kept clear of the work (y 1000 on at 1080p), between the way out and the pack-it-in control. */
-.assembly-cue-box { position: absolute; left: 52.1%; width: 30.2%; bottom: 14px; height: 62px; align-items: flex-start; justify-content: flex-end; }
-/*
-   Green when it is right, amber when it needs a correction, red when it is wrong. AssemblySightCheck holds the rectangle. */
-.assembly-cue { max-width: 580px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; color: #e8e0cc; padding: 4px 14px;
-    background-color: rgba(14, 13, 11, 0.72); border-left-width: 3px; border-left-color: #8a8170; -unity-font-style: bold; }
-.assembly-cue--good { border-left-color: #4fc488; color: #c4f2d4; }
-.assembly-cue--warn { border-left-color: #e0a04a; color: #ffdca6; }
-.assembly-cue--wrong { border-left-color: #e5523f; color: #ffc0b4; background-color: rgba(64, 14, 9, 0.82); }
-.assembly-gauge { margin-top: 5px; width: 320px; height: 14px; background-color: rgba(14, 13, 11, 0.78); border-width: 1px; border-color: rgba(164, 138, 98, 0.7); }
-.assembly-gauge-band { position: absolute; top: 0; bottom: 0; background-color: rgba(79, 196, 136, 0.42); border-left-width: 1px; border-right-width: 1px; border-color: #4fc488; }
-.assembly-gauge-fill { position: absolute; left: 0; top: 3px; bottom: 3px; width: 0; background-color: #e8e0cc; }
-.assembly-gauge--in .assembly-gauge-fill { background-color: #6fe0a0; }
-.assembly-gauge--over .assembly-gauge-fill { background-color: #e5523f; }
+.assembly-cue {
+    max-width: 550px;
+    padding: 0;
+    margin: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    font-size: 1px;
+    color: rgba(0, 0, 0, 0);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.assembly-cue-row { flex-direction: row; align-items: center; }
+.assembly-cue-icon { width: 18px; height: 18px; margin-right: 8px; flex-shrink: 0; }
+.assembly-cue-text { color: var(--af-color-white); white-space: nowrap; }
+.assembly-cue--good .assembly-cue-text { color: var(--af-color-mint); }
+.assembly-cue--warn .assembly-cue-text { color: var(--af-color-amber-text); }
+.assembly-cue--wrong .assembly-cue-text { color: var(--af-color-red); }
+.assembly-cue--below.assembly-cue--warn .assembly-cue-text { color: var(--af-color-white); }
 
-/* the bit button and the ring round a small target (22 Nov): bottom middle, between the way out and the pack-it-in control */
-.assembly-bit { position: absolute; left: 50%; translate: -50% 0; bottom: 78px; align-items: center; padding: 8px 22px;
-    background-color: rgba(14, 13, 11, 0.9); border-width: 3px; border-color: #e0a04a; }
-.assembly-bit--fitted { border-color: #9ad8ab; }
-.assembly-bit-state { font-size: 14px; color: #bca581; letter-spacing: 2px; }
-.assembly-bit--fitted .assembly-bit-state { color: #a6e8b6; }
-.assembly-bit-do { font-size: 22px; color: #f2ead6; -unity-font-style: bold; }
+.assembly-gauge {
+    position: relative;
+    margin-top: 6px;
+    width: 320px;
+    height: 14px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    justify-content: center;
+}
+.assembly-gauge-meter { width: 320px; height: 14px; }
+.assembly-gauge-band {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.assembly-gauge-fill { display: none; }
 
-.assembly-target { position: absolute; border-width: 3px; border-color: #ffd98a; border-radius: 50%; }
-.assembly-target-label { position: absolute; left: 100%; top: 100%; margin-left: 4px; white-space: nowrap; font-size: 16px; color: #f2ead6;
-    background-color: rgba(14, 13, 11, 0.82); padding: 4px 10px; border-left-width: 3px; border-left-color: #ffd98a; -unity-font-style: bold; }
+/* Larger Text cue box: (1000, 1000, 580, 34), keeping x=960 (vise_screw) clear while holding cue + gauge on one row. */
+.af-larger-text .assembly-cue-box,
+.lattice-large-text .assembly-cue-box {
+    left: 1000px;
+    top: 1000px;
+    width: 580px;
+    height: 34px;
+    padding: 0 12px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.af-larger-text .assembly-gauge,
+.lattice-large-text .assembly-gauge { margin-top: 0; margin-left: 16px; flex-shrink: 0; }
 
-.assembly-hud .assembly-pin {
+/* Way out plate: (28, 1010, 760, 44); Larger Text (28, 1038, 920, 34) */
+.assembly-leave {
+    position: absolute;
+    left: 28px;
+    top: 1012px;
+    height: 40px;
+    padding: 0 14px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    font-size: 1px;
+    color: rgba(0, 0, 0, 0);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    justify-content: center;
+}
+.assembly-leave-row { flex-direction: row; align-items: center; }
+.af-larger-text .assembly-leave,
+.lattice-large-text .assembly-leave { top: 1038px; height: 34px; max-width: 920px; }
+
+/* Recipe pin button: (798, 1010, 148, 44); Larger Text (960, 1038, 192, 34) */
+.assembly-hud .assembly-pin,
+.assembly-hud .assembly-pin:hover,
+.assembly-hud .assembly-pin:focus,
+.assembly-hud .assembly-pin:active {
     position: absolute;
     left: 798px;
-    bottom: 26px;
+    top: 1012px;
+    bottom: auto;
     width: 148px;
-    height: 44px;
+    height: 40px;
+    min-height: 40px;
     margin: 0;
-    padding: 0;
-    font-size: 16px;
+    padding: 0 10px;
     background-image: none;
-    background-color: #142322;
-    border-width: 1px;
-    border-color: #5e7872;
-    color: #e2e8dc;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    font-size: 1px;
+    color: rgba(0, 0, 0, 0);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    align-items: center;
+    justify-content: center;
 }
-.assembly-hud .assembly-pin:hover {
-    background-color: #244443;
+.assembly-pin-row { flex-direction: row; align-items: center; justify-content: center; }
+.assembly-hud .assembly-pin:hover .bench-hint-word { color: var(--af-color-white); }
+.assembly-hud .assembly-pin.assembly-pin--pinned .bench-hint-word { color: var(--af-color-cyan-bright); }
+.af-larger-text .assembly-hud .assembly-pin,
+.lattice-large-text .assembly-hud .assembly-pin {
+    left: 960px;
+    top: 1038px;
+    width: 192px;
+    height: 34px;
+    min-height: 34px;
+}
+
+/* Pack-it-in (hold-to-abandon): (1588, 1010, 308, 44); Larger Text (1588, 1000, 308, 72) */
+.assembly-abandon {
+    position: absolute;
+    left: 1588px;
+    top: 1012px;
+    right: auto;
+    bottom: auto;
+    width: 308px;
+    height: 40px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+.assembly-abandon-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background-color: rgba(242, 88, 76, 0.35);
+}
+.assembly-abandon-label {
+    font-size: 1px;
+    color: rgba(0, 0, 0, 0);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    align-items: center;
+    justify-content: center;
+}
+.assembly-abandon-row { flex-direction: column; align-items: center; justify-content: center; }
+.assembly-abandon-top { flex-direction: row; align-items: center; justify-content: center; }
+.assembly-abandon-stacked,
+.assembly-abandon-stacked-bottom { display: none; }
+.assembly-abandon:hover .bench-hint-word,
+.assembly-abandon--held .bench-hint-word { color: var(--af-color-white); }
+.assembly-abandon-meter {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 2px;
+    width: 284px;
+    height: 6px;
+}
+
+.af-larger-text .assembly-abandon,
+.lattice-large-text .assembly-abandon {
+    left: 1588px;
+    top: 1000px;
+    width: 308px;
+    height: 72px;
+}
+.af-larger-text .assembly-abandon-inline,
+.lattice-large-text .assembly-abandon-inline { display: none; }
+.af-larger-text .assembly-abandon-stacked,
+.lattice-large-text .assembly-abandon-stacked,
+.af-larger-text .assembly-abandon-stacked-bottom,
+.lattice-large-text .assembly-abandon-stacked-bottom { display: flex; }
+.af-larger-text .assembly-abandon-stacked-bottom,
+.lattice-large-text .assembly-abandon-stacked-bottom { margin-top: 2px; }
+
+/* First-use key legend (bottom left above way out, 600 wide, SPEC 2.4) */
+.assembly-legend {
+    position: absolute;
+    left: 28px;
+    bottom: 84px;
+    width: 600px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    padding: 14px 18px;
+}
+.assembly-legend-head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.assembly-legend-icon { width: 18px; height: 18px; margin-right: 8px; }
+.assembly-legend-title { color: var(--af-color-cyan); margin: 0; }
+.assembly-legend-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 28px;
+    margin-top: 2px;
+}
+.assembly-legend-keys {
+    width: 284px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 12px;
+}
+.assembly-legend-what { flex-grow: 1; white-space: normal; color: var(--af-color-white); }
+.small-window .assembly-legend { width: 540px; bottom: 84px; }
+.small-window .assembly-legend-keys { width: 256px; }
+
+/* Bit button (transient, centred bottom 78, 600 wide, SPEC 2.4 / board a5) */
+.assembly-bit {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    bottom: 78px;
+    width: 600px;
+    align-items: center;
+    padding: 10px 22px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.assembly-bit-state { color: var(--af-color-amber-text); letter-spacing: 3px; margin-bottom: 4px; }
+.assembly-bit--fitted .assembly-bit-state { color: var(--af-color-mint); }
+.assembly-bit-do {
+    font-size: 1px;
+    color: rgba(0, 0, 0, 0);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.assembly-bit-do-row { flex-direction: row; align-items: center; justify-content: center; }
+.assembly-bit-do-text { color: var(--af-color-white); }
+
+/* Target ring (transient, Bracket 16 / 2 amber halo + 6px diamond + label strip, board a4) */
+.assembly-target {
+    position: absolute;
+    border-width: 0;
+    border-radius: 0;
+    align-items: center;
+    justify-content: center;
+}
+.assembly-target-bracket { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.assembly-target-diamond {
+    width: 6px;
+    height: 6px;
+    background-color: var(--af-color-amber);
+    rotate: 45deg;
+}
+.assembly-target-label {
+    position: absolute;
+    left: 100%;
+    top: 100%;
+    margin-left: 6px;
+    white-space: nowrap;
+    background-color: var(--af-bg-panel-deep);
+    padding: 4px 10px;
+    border-left-width: 3px;
+    border-left-color: var(--af-color-amber);
+    color: var(--af-color-amber-text);
 }

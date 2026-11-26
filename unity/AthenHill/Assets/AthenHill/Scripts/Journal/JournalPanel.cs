@@ -27,10 +27,36 @@ namespace AthenHill
   string selected,signature,shownDetail;bool notes;
   public string Selected=>selected;
   public bool NotesShown=>notes;
+  /// Whether T can currently track the selected mission (active and not already pinned).
+  public bool CanTrackSelected
+  {
+   get
+   {
+    if(notes||journal==null||selected==null)return false;
+    var m=journal.Find(selected);
+    bool pinned=m!=null&&journal.TrackedId==m.id&&journal.TrackedChosen;
+    return m!=null&&m.Active&&!pinned;
+   }
+  }
+  /// Change token for LatticeShell footer hints (omits T Track on pinned/completed/Ward notes per verify-3 #3).
+  public string FooterHintKey=>(notes?"notes":"m:"+(selected??"")+":"+(CanTrackSelected?"1":"0"));
+  /// Contextual footer hints for the current Journal tab and mission state (boards/RULES.md 1.1, 1.3, 3; apps SPEC 2.1).
+  public List<AnchorHint> Hints()
+  {
+   var list=new List<AnchorHint>();
+   if(notes)list.Add(AnchorHint.Mouse("mouse-wheel","Scroll",AnchorHintClass.ScreenKey));
+   else
+   {
+    list.Add(AnchorHint.Keys("Mission",AnchorHintClass.Nav,"↑","↓"));
+    if(CanTrackSelected)list.Add(AnchorHint.Keys("Track",AnchorHintClass.ScreenKey,"T"));
+   }
+   return list;
+  }
   public JournalPanel(VisualElement panel,GameSession session,QuestJournal journal)
   {
    this.panel=panel;this.session=session;this.journal=journal;
    if(panel==null)return;
+   panel.userData=this;
    panel.AddToClassList("anchor-journal");
    var tabs=new VisualElement{name="journal-tabs"};tabs.AddToClassList("journal-tabs");panel.Add(tabs);
    tabMissions=Tab(tabs,"journal-tab-missions","MISSIONS",()=>ShowNotes(false),out tabMissionsFrame);
@@ -185,9 +211,30 @@ namespace AthenHill
    {
     string wardNotes=session?.catalog!=null&&!string.IsNullOrWhiteSpace(session.catalog.notes)?session.catalog.notes:"No Ward notes recorded yet.";
     string evidence=FreightFieldNotes.Entries(session?.Flags);
-    notesText.text=EvidenceText(evidence);
-    notesText.style.display=string.IsNullOrEmpty(evidence)?DisplayStyle.None:DisplayStyle.Flex;
-    wardNotesText.text=wardNotes;
+    if(string.IsNullOrEmpty(evidence))
+    {
+     // No freight evidence yet: catalog Ward notes live under journal-notes-text so native checks
+     // (check_showcase_gate_names.py, tests-contract 6.10) always read them from that contracted id.
+     notesText.text=wardNotes;
+     notesText.AddToClassList("journal-ward-notes");
+     notesText.style.display=DisplayStyle.Flex;
+     wardNotesHead.style.display=DisplayStyle.Flex;
+     wardNotesText.text="";
+     wardNotesText.style.display=DisplayStyle.None;
+     if(wardNotesHead.parent==notesText.parent&&wardNotesHead.parent.IndexOf(wardNotesHead)>wardNotesHead.parent.IndexOf(notesText))
+      wardNotesHead.PlaceBehind(notesText);
+    }
+    else
+    {
+     notesText.text=EvidenceText(evidence);
+     notesText.RemoveFromClassList("journal-ward-notes");
+     notesText.style.display=DisplayStyle.Flex;
+     wardNotesHead.style.display=DisplayStyle.Flex;
+     wardNotesText.text=wardNotes;
+     wardNotesText.style.display=DisplayStyle.Flex;
+     if(wardNotesHead.parent==notesText.parent&&wardNotesHead.parent.IndexOf(wardNotesHead)<wardNotesHead.parent.IndexOf(notesText))
+      wardNotesHead.PlaceInFront(notesText);
+    }
     bool sketchShown=session&&session.HasFlag(FreightInvestigation.Notebook);
     sketch.style.display=sketchShown?DisplayStyle.Flex:DisplayStyle.None;sketchPlate.style.display=sketch.style.display;
     bool knowsStamp=session&&session.HasFlag(FreightInvestigation.Sketch);

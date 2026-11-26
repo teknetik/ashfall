@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace AthenHill
@@ -11,21 +12,113 @@ namespace AthenHill
     /// Inventory state; the other four are states of their own. No CityState was added.
     public enum AnchorApp { Inventory, Equipment, Implants, Stats, Craft, Map, Journal, Diagnostics, Assistant }
 
-    /// One key hint in the Anchor footer: key caps (or a mouse glyph) and what they do.
+    /// Drop priority of a footer key hint (boards/RULES.md rule 1.3): lower values survive longer.
+    /// Drop order: Nav (E) -> Confirm (D) -> ScreenKey (C) -> Action (B); Close (A) never drops.
+    public enum AnchorHintClass { Close = 0, Action = 1, ScreenKey = 2, Confirm = 3, Nav = 4 }
+
+    /// One visual element in a key hint's key run: a single KeyCap, a mouse glyph, or a separator ("/", "+", "–").
+    public readonly struct AnchorHintToken
+    {
+        public readonly string value;
+        public readonly bool isMouse;
+        public readonly bool isSeparator;
+        public AnchorHintToken(string value, bool isMouse = false, bool isSeparator = false)
+        {
+            this.value = value ?? "";
+            this.isMouse = isMouse;
+            this.isSeparator = isSeparator;
+        }
+        public static AnchorHintToken Key(string k) => new AnchorHintToken(k);
+        public static AnchorHintToken Mouse(string icon) => new AnchorHintToken(icon, isMouse: true);
+        public static AnchorHintToken Sep(string s) => new AnchorHintToken(s, isSeparator: true);
+    }
+
+    /// One key hint in the Anchor footer: key caps (one key per cap, RULES 1.1), optional mouse glyph, and what they do.
     public readonly struct AnchorHint
     {
         public readonly string[] keys;
         public readonly string label;
         /// An icons.json mouse glyph ("mouse-left", "mouse-right", "mouse-wheel") instead of, or before, the keys.
         public readonly string mouse;
-        public AnchorHint(string[] keys, string label, string mouse = null)
+        public readonly AnchorHintClass priority;
+        public readonly AnchorHintToken[] tokens;
+        public AnchorHint(string[] keys, string label, string mouse = null, AnchorHintClass priority = AnchorHintClass.Action, AnchorHintToken[] tokens = null)
         {
-            this.keys = keys ?? Array.Empty<string>();
             this.label = label ?? "";
-            this.mouse = mouse;
+            this.priority = priority;
+            if (tokens != null && tokens.Length > 0)
+            {
+                this.tokens = tokens;
+                var ks = new List<string>();
+                string firstMouse = mouse;
+                foreach (var t in tokens)
+                {
+                    if (t.isMouse) { if (firstMouse == null) firstMouse = t.value; }
+                    else if (!t.isSeparator && t.value.Length > 0) ks.Add(t.value);
+                }
+                this.keys = ks.ToArray();
+                this.mouse = firstMouse;
+            }
+            else
+            {
+                var expanded = new List<AnchorHintToken>();
+                if (!string.IsNullOrEmpty(mouse)) expanded.Add(AnchorHintToken.Mouse(mouse));
+                if (keys != null) ExpandRawKeys(keys, expanded);
+                this.tokens = expanded.ToArray();
+                var ks = new List<string>();
+                foreach (var t in expanded) if (!t.isMouse && !t.isSeparator && t.value.Length > 0) ks.Add(t.value);
+                this.keys = ks.ToArray();
+                this.mouse = mouse;
+            }
         }
-        public static AnchorHint Keys(string label, params string[] keys) => new AnchorHint(keys, label);
-        public static AnchorHint Mouse(string mouse, string label) => new AnchorHint(null, label, mouse);
+        static void ExpandRawKeys(string[] rawKeys, List<AnchorHintToken> into)
+        {
+            for (int i = 0; i < rawKeys.Length; i++)
+            {
+                var raw = (rawKeys[i] ?? "").Trim();
+                if (raw.Length == 0) continue;
+                // Chord modifier followed by another key gets a "+" separator (RULES 1.1: Ctrl + ← →, Alt + ← →).
+                if ((raw == "Ctrl" || raw == "Alt" || raw == "Shift") && i + 1 < rawKeys.Length)
+                {
+                    into.Add(AnchorHintToken.Key(raw));
+                    into.Add(AnchorHintToken.Sep("+"));
+                    continue;
+                }
+                ExpandPiece(raw, into);
+            }
+        }
+        internal static void ExpandPiece(string p, List<AnchorHintToken> into)
+        {
+            p = (p ?? "").Trim();
+            if (p.Length == 0) return;
+            if (string.Equals(p, "Drag", StringComparison.OrdinalIgnoreCase)) { into.Add(AnchorHintToken.Mouse("mouse-left")); return; }
+            if (string.Equals(p, "Wheel", StringComparison.OrdinalIgnoreCase)) { into.Add(AnchorHintToken.Mouse("mouse-wheel")); return; }
+            if (string.Equals(p, "arrows", StringComparison.OrdinalIgnoreCase)) { into.Add(AnchorHintToken.Key("←")); into.Add(AnchorHintToken.Key("→")); return; }
+            if (p == "↑↓" || p == "↑ ↓") { into.Add(AnchorHintToken.Key("↑")); into.Add(AnchorHintToken.Key("↓")); return; }
+            if (p == "←→" || p == "← →") { into.Add(AnchorHintToken.Key("←")); into.Add(AnchorHintToken.Key("→")); return; }
+            if (p == "+−" || p == "+ −" || p == "+-" || p == "+ -") { into.Add(AnchorHintToken.Key("+")); into.Add(AnchorHintToken.Key("−")); return; }
+            // Ranges like "3–0" or "1–0": separate caps joined by en-dash (RULES 1.1).
+            int dash = p.IndexOf('–');
+            if (dash > 0 && dash < p.Length - 1)
+            {
+                into.Add(AnchorHintToken.Key(p.Substring(0, dash).Trim()));
+                into.Add(AnchorHintToken.Sep("–"));
+                into.Add(AnchorHintToken.Key(p.Substring(dash + 1).Trim()));
+                return;
+            }
+            var m = Regex.Match(p, @"^(Alt|Ctrl|Shift)\s+(.+)$");
+            if (m.Success)
+            {
+                into.Add(AnchorHintToken.Key(m.Groups[1].Value));
+                into.Add(AnchorHintToken.Sep("+"));
+                ExpandPiece(m.Groups[2].Value, into);
+                return;
+            }
+            into.Add(AnchorHintToken.Key(p));
+        }
+        public static AnchorHint Keys(string label, params string[] keys) => new AnchorHint(keys, label, priority: AnchorApps.ClassifyHint(keys, label, null));
+        public static AnchorHint Keys(string label, AnchorHintClass priority, params string[] keys) => new AnchorHint(keys, label, priority: priority);
+        public static AnchorHint Mouse(string mouse, string label, AnchorHintClass priority = AnchorHintClass.Action) => new AnchorHint(null, label, mouse, priority);
         public override string ToString() => (mouse != null ? "[" + mouse + "] " : "") + string.Join(" ", keys) + " " + label;
     }
 
@@ -171,9 +264,9 @@ namespace AthenHill
         static readonly Regex Items = new Regex(@"\s{3,}|\n");
 
         /// The key hints of a footer line written as "keys · what     keys · what" (the form CityHud and the panels use,
-        /// for example "↑↓ · Mission     T · Track     J / Esc · Close"). Keys split at " / " and " + "; a modifier word
-        /// before arrows becomes its own cap ("Alt ← →" → Alt, ← →); "arrows" reads as ← →. Items without " · " keep their
-        /// text as the label with no keys.
+        /// for example "↑↓ · Mission     T · Track     J / Esc · Close"). Follows boards/RULES.md 1.1 & 1.3: one key per
+        /// cap ([↑] [↓], [←] [→], [+] [−]), mouse glyphs for Drag/Wheel, "/" between alternatives, "+" in chords, and
+        /// class-based drop priority (Nav -> Confirm -> ScreenKey -> Action -> Close).
         public static List<AnchorHint> ParseHints(string footer)
         {
             var list = new List<AnchorHint>();
@@ -183,29 +276,74 @@ namespace AthenHill
                 var part = raw.Trim();
                 if (part.Length == 0) continue;
                 int dot = part.IndexOf(" · ", StringComparison.Ordinal);
-                if (dot < 0) { list.Add(new AnchorHint(null, part)); continue; }
-                list.Add(new AnchorHint(SplitKeys(part.Substring(0, dot)), part.Substring(dot + 3).Trim()));
+                if (dot < 0) { list.Add(new AnchorHint(null, part, priority: AnchorHintClass.Confirm)); continue; }
+                string keySpec = part.Substring(0, dot);
+                string label = part.Substring(dot + 3).Trim();
+                var tokens = SplitTokens(keySpec);
+                var hint = new AnchorHint(null, label, tokens: tokens, priority: ClassifyHint(null, label, tokens));
+                list.Add(hint);
             }
             return list;
         }
 
-        static string[] SplitKeys(string keys)
+        static AnchorHintToken[] SplitTokens(string keys)
         {
-            var caps = new List<string>();
-            foreach (var alt in keys.Split(new[] { " / " }, StringSplitOptions.RemoveEmptyEntries))
-                foreach (var piece in alt.Split(new[] { " + " }, StringSplitOptions.RemoveEmptyEntries))
+            var tokens = new List<AnchorHintToken>();
+            var alts = keys.Split(new[] { " / " }, StringSplitOptions.RemoveEmptyEntries);
+            for (int a = 0; a < alts.Length; a++)
+            {
+                if (a > 0) tokens.Add(AnchorHintToken.Sep("/"));
+                var chords = alts[a].Split(new[] { " + " }, StringSplitOptions.RemoveEmptyEntries);
+                for (int c = 0; c < chords.Length; c++)
                 {
-                    var p = piece.Trim().Replace("arrows", "← →");
-                    if (p.Length == 0) continue;
-                    var m = Regex.Match(p, @"^(Alt|Ctrl|Shift)\s+(.+)$");
-                    if (m.Success) { caps.Add(m.Groups[1].Value); caps.Add(m.Groups[2].Value); }
-                    else caps.Add(p);
+                    if (c > 0) tokens.Add(AnchorHintToken.Sep("+"));
+                    AnchorHint.ExpandPiece(chords[c], tokens);
                 }
-            return caps.ToArray();
+            }
+            return tokens.ToArray();
+        }
+
+        /// Drop priority for boards/RULES.md 1.3: Nav (E) drops first, then Confirm (D), ScreenKey (C), Action (B); Close (A) never drops.
+        public static AnchorHintClass ClassifyHint(string[] rawKeys, string label, AnchorHintToken[] tokens)
+        {
+            string l = (label ?? "").Trim();
+            if (l.IndexOf("close", StringComparison.OrdinalIgnoreCase) >= 0) return AnchorHintClass.Close;
+            if (string.Equals(l, "Mission", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Move", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Browse", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Tools", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Slot", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Pack", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Actions", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Back", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Into", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Leave", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Application", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Switch app", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Back / forward", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Next field", StringComparison.OrdinalIgnoreCase))
+                return AnchorHintClass.Nav;
+            if (string.Equals(l, "Select", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Open", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "You", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Tracked", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "To the pack", StringComparison.OrdinalIgnoreCase) ||
+                l.StartsWith("Made at ", StringComparison.OrdinalIgnoreCase))
+                return AnchorHintClass.Confirm;
+            if (string.Equals(l, "Track", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Pin", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Take all", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Scroll", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Hotbar", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Move to", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Lock", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(l, "Unlock", StringComparison.OrdinalIgnoreCase))
+                return AnchorHintClass.ScreenKey;
+            return AnchorHintClass.Action;
         }
 
         /// Whether a hint closes the application (the footer always ends with its own Close hint).
-        public static bool IsCloseHint(AnchorHint hint) => hint.label.IndexOf("close", StringComparison.OrdinalIgnoreCase) >= 0;
+        public static bool IsCloseHint(AnchorHint hint) => hint.priority == AnchorHintClass.Close || hint.label.IndexOf("close", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     /// The Anchor mark: the A of the wordmark (design/vector/wordmark.json) with its accent triangle, drawn upright for
@@ -514,6 +652,8 @@ namespace AthenHill
         readonly Dictionary<AnchorApp, Label> entryLabels = new Dictionary<AnchorApp, Label>();
         readonly VisualElement barPrev, barNext;
         readonly List<float> hintWidths = new List<float>();
+        readonly List<int> hintPriorities = new List<int>();
+        bool[] hintKept = Array.Empty<bool>();
         // The footer's last drawn numbers and the hint inputs: Tick compares these every frame and formats only on a change.
         int shownCredits = int.MinValue;
         float shownCarry = float.NaN, shownCapacity = float.NaN, nextCarryRead;
@@ -527,6 +667,7 @@ namespace AthenHill
         readonly CityTimeOfDay clock;
         LatticeModel device;
         PackPanel pack;
+        JournalPanel journalPanel;
         Label footerSource;
         string currentAppClass;
         int minute = -1, bootCount = -1;
@@ -552,16 +693,28 @@ namespace AthenHill
             this.session = session;
             this.inspect = inspect;
             clock = UnityEngine.Object.FindFirstObjectByType<CityTimeOfDay>();
-            var style = Resources.Load<StyleSheet>("LatticeShell");
-            if (style) root.styleSheets.Add(style);
-            // The design kit, then the Anchor sheet after every older sheet (the workspace panel copies the HUD root's
-            // sheets in this order when it hosts the modal).
+            // The design kit, then the Anchor sheet (the workspace panel copies the HUD root's
+            // sheets in this order when it hosts the modal). Retired legacy LatticeShell.uss removed 25 Nov 2026.
             AshfallKit.Attach(root);
             var anchorStyle = Resources.Load<StyleSheet>(StylePath);
             if (anchorStyle && !root.styleSheets.Contains(anchorStyle)) root.styleSheets.Add(anchorStyle);
             else if (!anchorStyle) Debug.LogWarning("Anchor shell styles missing: Resources/" + StylePath + ".uss");
             modal = root.Q("modal");
             modal.AddToClassList(AshfallKit.TokensClass);
+            // Ctrl+Left / Ctrl+Right walk the Anchor's application bar (GameSession.HandleDeviceShortcut). Consume the
+            // matching UI Toolkit NavigationMoveEvent while not in a TextField so the arrow never spatially focuses an
+            // input field (verify-3 #1: Ctrl+Right into Assistant moved focus into slate-question/slate-address and
+            // trapped Ctrl+Left and F1 behind AppKeyboardBusy).
+            modal.RegisterCallback<NavigationMoveEvent>(e =>
+            {
+                if (!GameSession.IsPersonalApp(session.State)) return;
+                if (e.direction != NavigationMoveEvent.Direction.Left && e.direction != NavigationMoveEvent.Direction.Right) return;
+                var k = Keyboard.current;
+                if (k == null || !k.ctrlKey.isPressed) return;
+                var focused = modal.focusController?.focusedElement as VisualElement;
+                if (focused is TextField || focused?.GetFirstAncestorOfType<TextField>() != null) return;
+                UiNavigation.Consume(e, modal);
+            }, TrickleDown.TrickleDown);
             // The modal's Close is the close box at the top right while an application is open (Anchor.uss hides its
             // text there and shows this glyph; elsewhere the glyph is hidden and the button reads as before).
             var close = modal.Q<Button>("close");
@@ -727,6 +880,14 @@ namespace AthenHill
             {
                 if (pack == null) pack = modal.Q("inventory-panel")?.userData as PackPanel;
                 return pack;
+            }
+        }
+        JournalPanel Journal
+        {
+            get
+            {
+                if (journalPanel == null) journalPanel = modal.Q("journal-panel")?.userData as JournalPanel;
+                return journalPanel;
             }
         }
 
@@ -927,26 +1088,69 @@ namespace AthenHill
 
         // The Anchor's notice line says only what concerns the Anchor (review-2 finding 2): a notice still on show from
         // before the application opened (a weapon drawn, a door) and the development echo ("Dev") stay off it. CityHud
-        // writes the line's text and display; this sets class anchor-notice-foreign (Anchor.uss hides it by visibility).
+        // writes the line's text and display; this sets class anchor-notice-foreign (Anchor.uss hides it by visibility),
+        // and pairs an info (cyan + white text) or warning (amber + amber-text) glyph per boards/RULES.md 3 & 7 (verify-3 #9).
         Label noticeLine;
+        AshfallIcon noticeIcon;
         string noticeAtOpen, noticeSeen;
         int noticeRevision = -1;
         bool noticeWatch, noticeForeign;
         void UpdateNotice()
         {
-            if (noticeLine == null) noticeLine = modal.Q<Label>("modal-notice");
+            if (noticeLine == null)
+            {
+                noticeLine = modal.Q<Label>("modal-notice");
+                if (noticeLine != null && noticeLine.parent != null)
+                {
+                    noticeIcon = new AshfallIcon("info") { name = "anchor-notice-icon", Tone = "cyan", pickingMode = PickingMode.Ignore };
+                    noticeIcon.AddToClassList("anchor-notice-icon");
+                    noticeLine.parent.Insert(noticeLine.parent.IndexOf(noticeLine), noticeIcon);
+                }
+            }
             if (noticeLine == null) return;
             string now = session.notice;
             if (!noticeWatch) { noticeWatch = true; noticeAtOpen = now; noticeSeen = null; noticeRevision = -1; }
             if (ReferenceEquals(now, noticeSeen) && noticeRevision == session.LogRevision) return;
             noticeSeen = now;
             noticeRevision = session.LogRevision;
-            bool foreign = !string.IsNullOrEmpty(now) && (string.Equals(now, noticeAtOpen) || FromDev(now));
+            bool empty = string.IsNullOrWhiteSpace(now);
+            bool foreign = !empty && (string.Equals(now, noticeAtOpen) || FromDev(now));
             if (foreign != noticeForeign || noticeLine.ClassListContains("anchor-notice-foreign") != foreign)
             {
                 noticeForeign = foreign;
                 noticeLine.EnableInClassList("anchor-notice-foreign", foreign);
             }
+            bool warn = !empty && !foreign && IsNoticeWarning(now);
+            noticeLine.EnableInClassList("anchor-notice-warn", warn);
+            if (noticeIcon != null)
+            {
+                bool showIcon = !empty && !foreign;
+                noticeIcon.style.display = showIcon ? DisplayStyle.Flex : DisplayStyle.None;
+                if (showIcon)
+                {
+                    noticeIcon.Icon = warn ? "warning" : "info";
+                    noticeIcon.Tone = warn ? "amber" : "cyan";
+                }
+            }
+        }
+        static bool IsNoticeWarning(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            return text.IndexOf("cannot", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("can't", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("requires", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("need ", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("short", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("drop onto", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("worn-kit box", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("over ", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("full", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("refused", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("not enough", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("unavailable", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("failed", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("no room", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   text.IndexOf("does not fit", StringComparison.OrdinalIgnoreCase) >= 0;
         }
         /// The latest log line is the development echo of this notice ("Dev: …", GameSession.DevChanged).
         bool FromDev(string notice)
@@ -957,17 +1161,19 @@ namespace AthenHill
             return last.Length == notice.Length + 5 && last.StartsWith("Dev: ", StringComparison.Ordinal) && last.EndsWith(notice, StringComparison.Ordinal);
         }
 
-        /// The hints for what has focus: the pack's own for the Inventory pages, otherwise the application's footer line
-        /// (the text CityHud and the panels already write, read back as key caps). Rebuilt only when the state, the focused
-        /// element, the pack's selection (a value compare, nothing allocated) or the footer text changed.
+        /// The hints for what has focus: the pack's own for the Inventory pages, Journal's own per-tab/per-mission hints
+        /// (verify-3 #3), otherwise the application's footer line read back as key caps. Rebuilt only when the state,
+        /// focused element, selection or footer text changed.
         void UpdateHints(bool force = false)
         {
             var state = session.State;
             var focused = modal.focusController?.focusedElement as VisualElement;
             var p = Pack;
+            var j = state == CityState.Journal ? Journal : null;
             bool packHints = state == CityState.Inventory && p != null;
+            bool journalHints = j != null;
             if (footerSource == null) footerSource = modal.Q<Label>("modal-footer-right");
-            string footerText = packHints ? null : footerSource?.text ?? "";
+            string footerText = packHints ? null : journalHints ? j.FooterHintKey : footerSource?.text ?? "";
             var key = packHints ? p.HintState : default;
             if (!force && hintsValid && state == hintState && focused == hintFocus && key.Equals(hintPack) && string.Equals(footerText, hintFooter)) return;
             hintsValid = true;
@@ -975,19 +1181,21 @@ namespace AthenHill
             hintFocus = focused;
             hintPack = key;
             hintFooter = footerText;
-            List<AnchorHint> list = packHints ? p.Hints(focused) : AnchorApps.ParseHints(footerText);
+            List<AnchorHint> list = packHints ? p.Hints(focused) : journalHints ? j.Hints() : AnchorApps.ParseHints(footerText);
             hints.Clear();
+            hintPriorities.Clear();
             int shown = 0;
             foreach (var hint in list)
             {
                 if (AnchorApps.IsCloseHint(hint) || shown >= 5) continue;
                 hints.Add(Hint(hint));
+                hintPriorities.Add((int)hint.priority);
                 shown++;
             }
             closeHint.Clear();
             // Concept 1's "[Esc] Close": the application's own key is the header's chip and the tooltip (review-2
             // finding 19: the footer had room for one verb beside "Tab Esc Close").
-            FillHint(closeHint, new AnchorHint(new[] { "Esc" }, "Close"));
+            FillHint(closeHint, new AnchorHint(new[] { "Esc" }, "Close", priority: AnchorHintClass.Close));
             closeHint.tooltip = AnchorApps.CloseKey(state) is string closeKey ? closeKey + " or Esc closes" : "Esc closes";
         }
 
@@ -1000,8 +1208,8 @@ namespace AthenHill
             return box;
         }
 
-        /// Keeps the leading hints that fit the footer whole and hides the rest (a cut key cap reads as a different key).
-        /// Widths are remembered from when each hint was last shown, so a hidden one can come back when room returns.
+        /// Drops whole hints by RULES 1.3 priority class (Nav -> Confirm -> ScreenKey -> Action; Close never drops),
+        /// rightmost first within each class, preserving surviving hints in their original order (verify-3 #4).
         void FitHints()
         {
             float available = hints.contentRect.width;
@@ -1017,11 +1225,12 @@ namespace AthenHill
                 }
                 hintWidths.Add(width);
             }
-            int fit = AnchorInventoryLayout.FitCount(hintWidths, available, 0);
+            AnchorInventoryLayout.FitByClass(hintWidths, hintPriorities, available, 0, ref hintKept);
             int i = 0;
             foreach (var child in hints.Children())
             {
-                var display = i++ < fit ? DisplayStyle.Flex : DisplayStyle.None;
+                var display = i < hintKept.Length && hintKept[i] ? DisplayStyle.Flex : DisplayStyle.None;
+                i++;
                 if (child.resolvedStyle.display != display) child.style.display = display;
             }
         }
@@ -1060,19 +1269,30 @@ namespace AthenHill
 
         static void FillHint(VisualElement box, AnchorHint hint)
         {
-            if (hint.mouse != null)
+            if (hint.tokens != null && hint.tokens.Length > 0)
             {
-                var m = new AshfallIcon(hint.mouse) { Tone = "white-dim" };
-                m.AddToClassList("anchor-hint-mouse");
-                box.Add(m);
+                foreach (var t in hint.tokens)
+                {
+                    if (t.isMouse)
+                    {
+                        var m = new AshfallIcon(t.value) { Tone = "white-dim", pickingMode = PickingMode.Ignore };
+                        m.AddToClassList("anchor-hint-mouse");
+                        box.Add(m);
+                    }
+                    else if (t.isSeparator)
+                    {
+                        var sep = Text(box, t.value, "anchor-hint-sep");
+                        sep.pickingMode = PickingMode.Ignore;
+                    }
+                    else if (t.value.Length > 0)
+                    {
+                        var cap = new KeyCap(t.value) { pickingMode = PickingMode.Ignore };
+                        cap.AddToClassList("anchor-hint-key");
+                        box.Add(cap);
+                    }
+                }
             }
-            foreach (var k in hint.keys)
-            {
-                var cap = new KeyCap(k) { pickingMode = PickingMode.Ignore };
-                cap.AddToClassList("anchor-hint-key");
-                box.Add(cap);
-            }
-            if (hint.label.Length > 0) Text(box, hint.label, "af-caption").AddToClassList("anchor-hint-label");
+            if (hint.label.Length > 0) Text(box, hint.label, "anchor-hint-label");
         }
 
         public void Tick()

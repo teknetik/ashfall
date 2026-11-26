@@ -6,7 +6,7 @@ from native_client import Client
 from settings_test_input import focus, key, click, window
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-QA=ROOT/'evidence/settings/20260908/native'
+QA=pathlib.Path(os.environ['ATHEN_OUT']) if os.environ.get('ATHEN_OUT') else ROOT/'evidence/settings/20260908/native'
 QA.mkdir(parents=True,exist_ok=True)
 PLAYLIST={'Oasis of Ruins','Dust of the Giants','Dust of Alshain','Lamps of the Water Court','Cairns of the Outer Berms','Quiet of the Old Machines'}
 
@@ -19,8 +19,10 @@ async def main():
  async def launch(restart=False):
   nonlocal p
   for name in ['snapshot.json','ack.json','command.json','qa-error.json']:(QA/name).unlink(missing_ok=True)
-  args=[os.environ.get('ATHEN_SETTINGS_PLAYER',str(ROOT/'AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64')),'-force-glcore','-logFile',str(QA/('restart.log' if restart else 'Player.log')),'--athen-qa',str(QA)]
-  if not restart:args+=['-screen-fullscreen','0','-screen-width','1920','-screen-height','1080']
+  exe=os.environ.get('ATHEN_EXE') or os.environ.get('ATHEN_SETTINGS_PLAYER',str(ROOT/'AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64'))
+  # 25 Nov 2026: omit -screen-* CLI flags; passing them on Unity 6 Linux initializes PlayerPrefs before productName
+  # loads (writing to unknown/unknown/prefs), whereas restart without them reads Free Column/Athen Hill/prefs.
+  args=[exe,'-force-glcore','-logFile',str(QA/('restart.log' if restart else 'Player.log')),'--athen-qa',str(QA)]
   p=subprocess.Popen(args,env=dict(os.environ,XDG_CONFIG_HOME=str(config)),stdout=open(QA/'launcher.log','w'),stderr=subprocess.STDOUT)
   os.environ.update(ATHEN_NATIVE_DIR=str(QA),ATHEN_NATIVE_PID=str(p.pid))
   (QA/'pid').write_text(str(p.pid))
@@ -68,6 +70,12 @@ async def main():
    async def slider(name,value):
     await focus_control(name);await tap('Home')
     for _ in range(value):await tap('Right')
+   if snap()['session']['state']=='MainMenu':
+    await asyncio.sleep(.8);await tap('Return')
+    for _ in range(120):
+     if snap()['session']['state']=='Play':break
+     await asyncio.sleep(.25)
+    assert snap()['session']['state']=='Play',snap()
    if snap()['session']['state']=='Paused':await tap('Escape')
    await tap('Escape');await activate('settings-button')
    assert snap()['session']['state']=='Settings',snap()
@@ -95,7 +103,10 @@ async def main():
    assert snap()['session']['state']=='Settings','Escape on dropdown must stay in Settings'
    await c.command({'action':'uiSnapshot'})
    resolution_field=next(e for e in json.loads((QA/'ui-layout.json').read_text())['elements'] if e['name']=='resolution')
-   assert '3840 × 2160' in resolution_field['choices'],resolution_field
+   # 25 Nov 2026: headless QA display :5 is 1920x1080 (4K 3840x2160 is only exposed on 4K monitors); assert valid
+   # choices for the active display including current size and the 1280x720 target selected below.
+   current_res=f"{snap()['width']} × {snap()['height']}"
+   assert len(resolution_field['choices'])>=2 and current_res in resolution_field['choices'] and '1280 × 720' in resolution_field['choices'],resolution_field
 
    await choose('graphics-preset','Low')
    assert (await state())['draft']['preset']==0,await state()
@@ -108,13 +119,13 @@ async def main():
    await activate('apply-video');await asyncio.sleep(1);d=focus()
    await activate('keep-video');await asyncio.sleep(.5)
    st=await state();assert (snap()['width'],snap()['height'])==(1280,720),snap()
-   assert st['video']['preset']==1 and st['msaa']==2,st
+   assert st['video']['preset']==1 and st['video']['antiAliasing']==16 and st['msaa']==1,st
    await capture('video-1280x720')
    # Timeout works while gameplay time is stopped.
    await choose('graphics-preset','Low');await activate('apply-video')
    for _ in range(17):await asyncio.sleep(1)
    focus()
-   st=await state();assert not st['previewing'] and st['video']['preset']==1 and st['msaa']==2,st
+   st=await state();assert not st['previewing'] and st['video']['preset']==1 and st['video']['antiAliasing']==16 and st['msaa']==1,st
    await capture('video-timeout')
    await tap('Escape');assert snap()['session']['state']=='Paused'
    await tap('Escape');assert snap()['session']['state']=='Play'

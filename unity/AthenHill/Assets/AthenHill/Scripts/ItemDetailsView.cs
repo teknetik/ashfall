@@ -500,6 +500,7 @@ namespace AthenHill
    if(shownSubject!=v.subject){shownSubject=v.subject;moreOpen=false;}
    signature=next;
    Set(kind,v.kind);Set(tag,v.tag);Set(rarity,v.rarity);Set(socketsTitle,v.socketsTitle);Set(compare,v.compare);
+   tag?.EnableInClassList("details-tag--warn",string.Equals(v.tag,"PARTS SHORT",StringComparison.OrdinalIgnoreCase));
    if(requires!=null)requires.text=v.requires??"";
    if(chipGlyph!=null)chipGlyph.Icon=string.IsNullOrEmpty(v.chipIcon)?"misc":v.chipIcon;
    BuildSockets(v,model);BuildNumbers(v);BuildBars(v);BuildActions(v);

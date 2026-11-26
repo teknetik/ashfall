@@ -203,8 +203,83 @@ namespace AthenHill.Tests
     Assert.That(root.Q("controls-page").Contains(camera)&&root.Q("controls-page").Contains(mode),"camera and interface sit on the Controls tab");
     Assert.That(root.Q("sound-page").Contains(captions),"captions sit with Reduced motion under Accessibility");
     Assert.That(root.Q<Toggle>("hit-markers"),Is.Not.Null,"the combat feedback rows are kept");
+    var scale=root.Q<DropdownField>("interface-scale");
+    Assert.That(scale,Is.Not.Null,"Interface scale dropdown exists");
+    Assert.That(root.Q("controls-page").Contains(scale),"Interface scale sits on Controls tab");
+    Assert.That(scale.choices,Is.EqualTo(new[]{"90%","100%","110%","125%"}));
+    Assert.That(scale.value,Is.EqualTo("100%"));
+    // Reworded strings (VERIFY-1 item 3, boards/system/SPEC.md §3).
+    s.Sound.muted=true;s.SaveSound();
+    Assert.That(root.Q<Label>("settings-status").text,Does.Contain("Switch off Mute all audio").And.Not.Contain("Uncheck"));
+    var notes=root.Q("controls-page").Query<Label>(className:"settings-note").ToList().Select(l=>l.text).ToList();
+    Assert.That(notes.Any(n=>n.Contains("Adaptive keeps the compass, hotbar and current mission")),Is.True,"Adaptive HUD note updated");
+    Assert.That(notes.Any(n=>n.Contains("colonist panel")),Is.False,"stale colonist panel wording removed");
+    // VSync disables Frame limit and turns the note underneath into the amber reason line.
+    s.Edit(v=>v.vSync=true);
+    Assert.That(root.Q<DropdownField>("frame-limit").enabledSelf,Is.False);
+    Assert.That(root.Q("video-page").Q(className:"sys-note-wrap--reason"),Is.Not.Null,"VSync reason line active");
    }
    finally{panel.Dispose();}
+  }
+
+  [Test]public void InterfaceScaleClampsPersistsResetsAndProbesPanelSettings()
+  {
+   var o=new InterfaceOptions();
+   Assert.That(o.scale,Is.EqualTo(100));
+   Assert.That(JsonUtility.FromJson<InterfaceOptions>("{}").scale,Is.EqualTo(100),"older prefs default to 100");
+   Assert.That(InterfaceOptions.SanitizeScale(50),Is.EqualTo(90));
+   Assert.That(InterfaceOptions.SanitizeScale(200),Is.EqualTo(125));
+   Assert.That(InterfaceOptions.EffectiveScale(90,smallWindow:false),Is.EqualTo(90),"90% allowed at 1080p (14*0.9=12.6px >= 12px)");
+   Assert.That(InterfaceOptions.EffectiveScale(90,smallWindow:true),Is.EqualTo(100),"90% clamped to 100% on small windows so captions stay >= 12px");
+
+   var s=Settings();
+   s.Interface.scale=125;s.SaveInterface();
+   Assert.That(ReadInterface(Settings()).scale,Is.EqualTo(125));
+   s.ResetInterface();
+   Assert.That(ReadInterface(Settings()).scale,Is.EqualTo(100));
+
+   bool propWorks=GameSettings.ProbePanelScaleProperty();
+   Debug.Log("[InterfacePresentationTests] PanelSettings.scale in ScaleWithScreenSize works=" + propWorks);
+   var ps=ScriptableObject.CreateInstance<PanelSettings>();
+   try
+   {
+    ps.scaleMode=PanelScaleMode.ScaleWithScreenSize;
+    ps.referenceResolution=new Vector2Int(1920,1080);
+    ps.scale=1f;
+    GameSettings.ApplyPanelScale(ps,new Vector2Int(1920,1080),1f,125,propWorks);
+    if(propWorks)
+    {
+     Assert.That(ps.scale,Is.EqualTo(1.25f).Within(1e-3f));
+     Assert.That(ps.referenceResolution,Is.EqualTo(new Vector2Int(1920,1080)));
+    }
+    else
+    {
+     Assert.That(ps.scale,Is.EqualTo(1f).Within(1e-3f));
+     Assert.That(ps.referenceResolution,Is.EqualTo(new Vector2Int(1536,864)));
+    }
+   }
+   finally{UnityEngine.Object.DestroyImmediate(ps);}
+  }
+
+  [Test]public void CreditsParserAndMenuSummarySplitAndShadeLinearAlphaWork()
+  {
+   var blocks=SystemCreditsParser.Parse("# Title\n\n## Section\nA **bold** `code` [link](https://example.com) line.\n- Item one");
+   Assert.That(blocks.Select(b=>b.Kind),Is.EqualTo(new[]{CreditsBlockKind.H1,CreditsBlockKind.H2,CreditsBlockKind.Paragraph,CreditsBlockKind.ListItem}));
+   Assert.That(blocks[0].Text,Is.EqualTo("TITLE"));
+   Assert.That(blocks[1].Text,Is.EqualTo("SECTION"));
+   Assert.That(blocks[2].Text,Is.EqualTo("A bold code link line."));
+   Assert.That(blocks[2].Url,Is.EqualTo("https://example.com"));
+   Assert.That(SystemCreditsParser.Parse("").Single().Text,Is.EqualTo("Credits unavailable."));
+
+   var split=StartupMenuArt.SplitContinueSummary("Delivery record · Field order 10/13 · 1240 cr · saved 24 Nov 20:24");
+   Assert.That(split.main,Is.EqualTo("Delivery record · Field order 10/13 · 1240 cr"));
+   Assert.That(split.saved,Is.EqualTo("Saved 24 Nov 20:24"));
+   Assert.That(split.unreadable,Is.False);
+   var bad=StartupMenuArt.SplitContinueSummary("The saved game cannot be read; Continue starts a new game.");
+   Assert.That(bad.unreadable,Is.True);
+
+   Assert.That(StartupMenuShade.UnityAlpha(0.62f),Is.EqualTo(0.850f).Within(0.01f),"board 0.62 -> Unity linear 0.850");
+   Assert.That(StartupMenuShade.UnityAlpha(0.55f),Is.EqualTo(0.795f).Within(0.01f),"board 0.55 -> Unity linear 0.795");
   }
 
   // ---- UXML and window hold

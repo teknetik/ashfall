@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 namespace AthenHill.Tests
 {
     /// The Steady Hands bench played on the installed greybox prefab (20 Nov 2026): the slice by mouse and by keyboard
@@ -371,8 +372,66 @@ namespace AthenHill.Tests
             Assert.That(AssemblyHud.CoveredBy(new Vector2(960, 540)), Is.Null, "the middle of the picture is the work's");
             Assert.That(AssemblyHud.CoveredBy(new Vector2(960, 100)), Is.EqualTo("Brann's captions")); Assert.That(AssemblyHud.CoveredBy(new Vector2(1700, 1030)), Is.EqualTo("the pack-it-in control"));
             foreach (var c in AssemblyHud.Covered) Assert.That(c.rect.yMax <= 160 || c.rect.yMin >= 1000, Is.True, c.name + " reaches into the work");
+            // Larger Text second covered-rectangle set (VERIFY-1 default #6, SPEC 2.4)
+            Assert.That(AssemblyHud.CoveredBy(new Vector2(960, 540), true), Is.Null, "Larger Text keeps the middle clear");
+            Assert.That(AssemblyHud.CoveredBy(new Vector2(960, 100), true), Is.EqualTo("Brann's captions"));
+            Assert.That(AssemblyHud.CoveredBy(new Vector2(1700, 1030), true), Is.EqualTo("the pack-it-in control"));
+            foreach (var c in AssemblyHud.CoveredLarger)
+            {
+                Assert.That(c.rect.yMax <= 160 || c.rect.yMin >= 1000, Is.True, "Larger Text: " + c.name + " reaches into the work");
+                Assert.That(c.rect.yMax, Is.LessThanOrEqualTo(1072), "Larger Text: " + c.name + " stays 8px above screen edge");
+            }
             string style = File.ReadAllText(Path.Combine(Application.dataPath, "AthenHill/Data/Assembly/AssemblyHud.uss"));
             Assert.That(style, Does.Contain(".assembly-open #bark-caption { bottom: auto; top: 68px; }"), "the caption strip moves to the top band while the bench is open");
+            Assert.That(style, Does.Contain(".assembly-open #hud.ocular #bark-caption .bark-plate { display: flex; }"), "RULES 5 bark plate rule");
+            Assert.That(style, Does.Contain(".assembly-open #hud.ocular #bark-caption .bark-falloff"), "RULES 5 bark falloff hidden at bench");
+            Assert.That(style, Does.Contain(".assembly-open #hud.ocular #bark-caption .bark-chevron"), "RULES 5 bark chevron hidden at bench");
+        }
+
+        [Test] public void AssemblyHudRestylePreservesContractsAndAddsKitStates()
+        {
+            var root = new UnityEngine.UIElements.VisualElement();
+            var hudRoot = new UnityEngine.UIElements.VisualElement { name = "hud" };
+            var bark = new UnityEngine.UIElements.VisualElement { name = "bark-caption" };
+            bark.Add(new UnityEngine.UIElements.Label { name = "bark-speaker" });
+            bark.Add(new UnityEngine.UIElements.Label { name = "bark-text" });
+            hudRoot.Add(bark); root.Add(hudRoot);
+
+            var hud = new AssemblyHud(root, null);
+            hud.Show(true, true);
+            Assert.That(bark.Q<CutFrame>(className: "bark-plate"), Is.Not.Null, "RULES 5 bark plate created under #bark-caption");
+            hud.SetAction("Take the pliers", AssemblyHud.ActionKind.Recovery);
+            Assert.That(root.Q("assembly-action").ClassListContains("assembly-action--recovery"), Is.True);
+            Assert.That(hud.ActionText, Is.EqualTo("Take the pliers"));
+            hud.SetAction("Wrong bit for this screw: press R", AssemblyHud.ActionKind.Refused);
+            Assert.That(root.Q("assembly-action").ClassListContains("assembly-action--refused"), Is.True);
+            hud.SetCue("Draw back… let go in the green", "warn");
+            hud.SetGauge(0.2f, 0.5f, 0.8f);
+            Assert.That(hud.CueTone, Is.EqualTo("warn"), "CueTone stays unchanged for QA");
+            Assert.That(root.Q("assembly-cue").ClassListContains("assembly-cue--below"), Is.True, "below-band class added");
+            hud.SetPin(true, false);
+            Assert.That(root.Q<UnityEngine.UIElements.Button>("assembly-pin").text, Is.EqualTo("Pin recipe · K"));
+            hud.SetPin(true, true);
+            Assert.That(root.Q<UnityEngine.UIElements.Button>("assembly-pin").text, Is.EqualTo("Unpin recipe · K"));
+            hud.Dispose();
+        }
+
+        [Test] public void TheSightCheckPassesUnderLargerTextRectangles()
+        {
+            var type = Type.GetType("AthenHill.Editor.AssemblySightCheck, Assembly-CSharp-Editor"); Assert.That(type, Is.Not.Null);
+            session.Close(false); AssemblyCraftLink.ForgetDetached();
+            bool prevLarge = AshfallKit.LargerText;
+            try
+            {
+                AshfallKit.LargerText = true;
+                var layout = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "../../..")), "art/steady_hands_bench_20261120/data/layout.json")));
+                var report = (Newtonsoft.Json.Linq.JObject)type.GetMethod("Run").Invoke(null, new object[] { bench, layout, "the stand-in bench (larger text)" });
+                Assert.That((string)report["error"], Is.Null);
+                var fails = (Newtonsoft.Json.Linq.JArray)report["failures"];
+                string underList = string.Join("\n", fails.Where(f => ((string)f["why"]).StartsWith("under")).Select(f => $"{(string)f["action"]}: {(string)f["what"]} {(string)f["why"]} in {(string)f["shot"]}"));
+                Assert.That(fails.Count(f => ((string)f["why"]).StartsWith("under")), Is.EqualTo(0), "no bench work under Larger Text interface:\n" + underList);
+            }
+            finally { AshfallKit.LargerText = prevLarge; }
         }
 
         [Test] public void AHeldSoundThatIsNotALoopIsStruckNotLooped()

@@ -6,6 +6,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 namespace AthenHill.Tests
 {
  /// Milestone 3 (22 Nov 2026): key-gated Field Lattice Terminal, permanent unlock, combat safety lock,
@@ -292,6 +293,52 @@ namespace AthenHill.Tests
    // Verify implied terminal discovery on save restore.
    var implied=WorldMapDiscovery.ImpliedTerminals(new[]{"berms_mid"}).ToList();
    Assert.That(implied,Is.EqualTo(new[]{"lattice:berms_mid"}));
+  }
+
+  [Test] public void LatticeGridPresenterBuildsArcsTwoLevelNodesLinkedAndUnavailableStates()
+  {
+   using var rig=new Rig(folder);
+   rig.session.StartGame();
+   rig.session.UnlockTerminal("berms_mid");
+   Set(rig.session,"State",CityState.Grid);
+   Set(rig.session,"GridProgress",1f);
+
+   var root=AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>("Assets/AthenHill/UI/CityHUD.uxml").CloneTree();
+   var modal=root.Q("modal");
+   var presenter=new LatticeGridPresenter(root,modal,rig.session);
+   presenter.Sync(true);
+
+   Assert.That(modal.Q<ArcSegments>("grid-arc-left"),Is.Not.Null);
+   Assert.That(modal.Q<ArcSegments>("grid-arc-right"),Is.Not.Null);
+   Assert.That(root.Q<LineMeter>("grid-progress-meter"),Is.Not.Null);
+   Assert.That(root.Q<UnityEngine.UIElements.Label>("node0-name").text,Is.EqualTo("CROSSWIND REACH"));
+   Assert.That(root.Q<UnityEngine.UIElements.Button>("node0").text,Is.EqualTo(""),"button text emptied for two-level labels");
+   Assert.That(root.Q<UnityEngine.UIElements.Button>("node3"),Is.Not.Null,"unlocked fast-travel relay rendered");
+
+   // Select sector 0 -> linked mint state.
+   rig.session.SelectDestination(0);
+   presenter.Sync(true);
+   Assert.That(root.Q<UnityEngine.UIElements.Button>("node0").ClassListContains("grid-node--linked"),Is.True);
+
+   // Engaged droid makes fast-travel node unavailable (RULES 3 lock + amber reason).
+   var droidGo=new GameObject("grid_droid");
+   FeralDroid droid=null;
+   try
+   {
+    droid=droidGo.AddComponent<FeralDroid>();
+    typeof(FeralDroid).GetMethod("OnEnable",Any).Invoke(droid,null);
+    Set(droid,"State",DroidState.Chase);
+    presenter.Sync(true);
+    var node3=root.Q<UnityEngine.UIElements.Button>("node3");
+    Assert.That(node3.ClassListContains("grid-node--unavailable"),Is.True);
+    Assert.That(node3.enabledSelf,Is.False);
+    Assert.That(root.Q("node3-reason").style.display.value,Is.EqualTo(UnityEngine.UIElements.DisplayStyle.Flex));
+   }
+   finally
+   {
+    if(droid)typeof(FeralDroid).GetMethod("OnDisable",Any).Invoke(droid,null);
+    Object.DestroyImmediate(droidGo);
+   }
   }
  }
 

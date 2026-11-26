@@ -22,9 +22,11 @@ namespace AthenHill
   Label departureText;
   VisualElement departureCard;
   float nextDepartureRefresh;
-  VisualElement root,hud,world,identity,status,heatRow,doseRow,card,work,death,reticle;
-  SegmentMeter heatMeter,doseMeter;LineMeter workFill,reticleFill;
-  Label zoneLine,loadLine,treatLine,cardTitle,cardState,cardRead,workLabel,deathBody,reticleText,heatValue,doseValue;
+  VisualElement root,hud,world,identity,status,heatRow,doseRow,card,work,death,deathList,reticle;
+  SegmentMeter heatMeter,doseMeter;LineMeter workFill,reticleFill,deathMeter;
+  Label zoneLine,loadLine,treatLine,cardTitle,cardState,cardRead,workLabel,deathMore,deathEmpty,deathKept,deathFound,reticleText,heatValue,doseValue;
+  bool deathBuiltCompact;
+  AshfallTween deathTween;
   readonly Dictionary<BurnHazard,Label> tags=new Dictionary<BurnHazard,Label>();
 
   public bool StatusShown=>status!=null&&status.style.display==DisplayStyle.Flex;
@@ -96,9 +98,20 @@ namespace AthenHill
    workFill=new LineMeter{Halo=true,Animate=false};workFill.AddToClassList("oc-centre-meter");work.Add(workFill);
    reticle=Box("oc-centre-read oc-burn-reticle",hud);reticleText=Text("af-label oc-centre-label",reticle);
    reticleFill=new LineMeter{Halo=true,Animate=false};reticleFill.AddToClassList("oc-centre-meter");reticle.Add(reticleFill);
-   death=Box("oc-death",hud);
-   Frame(death,"18 10 18 10","red-dim","bg-panel/0.8");
-   Text("af-heading oc-death-title",death,"LOST IN THE BERMS");deathBody=Text("af-body oc-death-read",death);
+   // Knock-down card (Lattice notice, BOARDS/system/SPEC.md 7, FIN/a4/REQUESTS.md): last child of #oc-right after #notice.
+   death=Box("oc-death kd-card",column??hud);death.name="oc-death";
+   var kdFrame=Frame(death,"20 9 10 26","red-dim","bg-panel");kdFrame.AddToClassList("kd-frame");kdFrame.LineWeight=AshfallTokens.Line.Plate;
+   var kdHead=Box("kd-head",death);
+   var kdIcon=new AshfallIcon("warning"){Tone="red",Halo=true,pickingMode=PickingMode.Ignore};kdIcon.AddToClassList("kd-icon");kdHead.Add(kdIcon);
+   Text("af-title kd-title",kdHead,"LOST IN THE BERMS");
+   Box("kd-rule",death);
+   deathList=Box("kd-list",death);
+   deathMore=Text("kd-more",deathList);Show(deathMore,false);
+   deathEmpty=Text("kd-empty",death,"You carried nothing they could take.");Show(deathEmpty,false);
+   deathKept=Text("kd-kept",death,"Kept: credits, skills, schematics, your locker, implants, pistol and issue pack.");
+   deathFound=Text("kd-found",death);Show(deathFound,false);
+   deathMeter=new LineMeter{Thickness=4,Tick=false,Animate=false,Pulse=false,Low=0,Critical=0,Tone="grey",TrackTone="cyan-faint",Halo=true,pickingMode=PickingMode.Ignore};
+   deathMeter.AddToClassList("kd-meter");death.Add(deathMeter);
    foreach(var e in new[]{status,card,work,reticle,death})Show(e,false);
   }
   void PlaceRiskBelowIdentity(GeometryChangedEvent change)=>PlaceRiskBelowIdentity(change.newRect);
@@ -196,8 +209,26 @@ namespace AthenHill
    }
    UpdateTags(play);
    bool dead=play&&expedition&&expedition.LastDeath!=null&&Time.unscaledTime-expedition.LastDeathAt<deathSeconds;
-   if(dead&&!DeathShown)deathBody.text=Describe(expedition.LastDeath);
-   Show(death,dead);
+   bool compactKd=AshfallKit.LargerText||root.ClassListContains("small-window");
+   if(dead)
+   {
+    bool opening=!DeathShown;
+    if(opening||compactKd!=deathBuiltCompact){deathBuiltCompact=compactKd;FillDeathCard(expedition.LastDeath,compactKd);}
+    float left=Mathf.Max(0,deathSeconds-(Time.unscaledTime-expedition.LastDeathAt));
+    if(AshfallMotion.ReducedMotion)left=Mathf.Ceil(left);
+    if(deathMeter!=null)deathMeter.Value=Mathf.Clamp01(left/deathSeconds);
+    Show(death,true);
+    if(opening&&death.panel!=null)
+    {
+     deathTween??=new AshfallTween(death,t=>death.style.opacity=t,()=>{death.style.opacity=StyleKeyword.Null;death.style.translate=StyleKeyword.Null;},t=>death.style.translate=new Translate(0,-6f*(1-t),0));
+     deathTween.Play(AshfallTokens.Motion.NoticeIn);
+    }
+   }
+   else
+   {
+    if(DeathShown){deathTween?.Stop();death.style.opacity=StyleKeyword.Null;death.style.translate=StyleKeyword.Null;}
+    Show(death,false);
+   }
   }
   string DepartureBrief()
   {
@@ -268,21 +299,37 @@ namespace AthenHill
     tag.style.left=p.x-100;tag.style.top=p.y-10;
    }
   }
-  string Describe(ExpeditionDeath d)
+  void FillDeathCard(ExpeditionDeath d,bool compact)
   {
    var shop=session.Shop;
    string Name(string id)=>shop?.Spec(id)?.name??id;
-   var text=new StringBuilder();
-   if(d.lost.Count==0)text.Append("You carried nothing they could take.");
+   // Remove old item rows while keeping deathMore at the end of deathList.
+   for(int i=deathList.childCount-1;i>=0;i--)if(deathList[i]!=deathMore)deathList.RemoveAt(i);
+   if(d.lost.Count==0)
+   {
+    Show(deathList,false);Show(deathMore,false);Show(deathEmpty,true);
+   }
    else
    {
+    Show(deathEmpty,false);Show(deathList,true);
+    int limit=compact?3:6;
     var grouped=d.lost.GroupBy(x=>x.itemId).Select(g=>(id:g.Key,n:g.Sum(x=>x.quantity))).ToList();
-    text.Append(string.Join("\n",grouped.Take(9).Select(x=>$"{x.n} × {Name(x.id)}")));
-    if(grouped.Count>9)text.Append($"\nand {grouped.Count-9} more");
+    int idx=0;
+    foreach(var x in grouped.Take(limit))
+    {
+     var row=new VisualElement{pickingMode=PickingMode.Ignore};row.AddToClassList("kd-row");
+     Text("af-data kd-n",row,x.n.ToString());
+     Text("kd-x",row,"×");
+     Text("af-body kd-name",row,Name(x.id));
+     deathList.Insert(idx++,row);
+    }
+    bool more=grouped.Count>limit;
+    Show(deathMore,more);
+    if(more)deathMore.text=$"and {grouped.Count-limit} more";
    }
-   text.Append("\n\nKept: credits, skills, schematics, your locker, implants, pistol and issue pack.");
-   if(d.returning.Count>0)text.Append("\nCan be found again: "+string.Join(", ",d.returning.Select(Name))+".");
-   return text.ToString();
+   bool hasFound=d.returning.Count>0;
+   Show(deathFound,hasFound);
+   if(hasFound)deathFound.text="Can be found again: "+string.Join(", ",d.returning.Select(Name))+".";
   }
  }
 }

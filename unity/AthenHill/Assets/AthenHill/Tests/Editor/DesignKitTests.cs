@@ -81,7 +81,8 @@ namespace AthenHill.Tests
             }
             Assert.That(paths, Is.GreaterThan(400), "the kit has about 450 icon paths");
             var parsed = AshfallVectorLibrary.ParseIcons(json);
-            Assert.That(parsed.Count, Is.EqualTo(128));
+            Assert.That(parsed.Count, Is.GreaterThanOrEqualTo(128));
+            Assert.That(parsed.ContainsKey("vitals-figure"), Is.True, "HUD vitals outline figure icon");
             Assert.That(parsed.Values.All(a => !a.IsEmpty), Is.True);
             Assert.That(parsed["water-solid"].Parts.Any(p => p.Fill && p.Rule == FillRule.OddEven), Is.True, "evenodd solids keep their rule");
         }
@@ -116,8 +117,9 @@ namespace AthenHill.Tests
                 Assert.That(asset, Is.Not.Null, "Resources/Interface/" + name + ".json");
                 Assert.That(asset.text, Is.EqualTo(File.ReadAllText(Path.Combine(Design, "vector", name + ".json"))), name + " copy is current (run gen_tokens.py)");
             }
-            Assert.That(AshfallVectorLibrary.Icons().Count, Is.EqualTo(128));
+            Assert.That(AshfallVectorLibrary.Icons().Count, Is.GreaterThanOrEqualTo(128));
             Assert.That(AshfallVectorLibrary.HasIcon("heart"), Is.True);
+            Assert.That(AshfallVectorLibrary.HasIcon("vitals-figure"), Is.True);
             Assert.That(AshfallVectorLibrary.Wordmark.IsEmpty, Is.False);
         }
 

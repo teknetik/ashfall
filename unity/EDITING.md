@@ -68,9 +68,8 @@ assets; changing a material on a variant is safer than editing importer sub-asse
 - Move NPC prefab instances under **Colonists** in Scene View. Their interaction
   position follows the object. Select a walker to adjust speed and its waypoint list;
   move the numbered objects in its route group to reshape the path.
-- Open **UI/CityHUD.uxml** in UI Builder. Its **CityHUD.uss** controls colours,
-  spacing, fonts and panels. Keep element names used by CityHud bindings when
-  rearranging controls. **CityPanel.asset** controls reference resolution and scaling.
+- Open **UI/CityHUD.uxml** in UI Builder. Base layout and Outer Berms combat HUD rules live in **UI/CombatAndBase.uss**; item artwork classes live in **UI/ItemIcons.uss** and **UI/EquipmentIcons.uss**. The Ashfall interface stylesheets live under **Resources/Interface/**: `Tokens.uss` (generated from `art/ashfall_interface_20261124/design/tokens.json` via `design/tools/gen_tokens.py`), `Kit.uss`, `Ocular.uss` (Lattice HUD), `Anchor.uss` / `AnchorHost.uss` (wrist workspace), `Station.uss` (dialogue, counters, loot, locker, rest, benches, Lattice Jack), and `System.uss` (pause, settings, credits, photo mode, knock-down). `UI/StartupMenu.uxml` + `UI/StartupMenu.uss` style the start menu; `Data/Assembly/AssemblyHud.uss` styles the hand-assembly bench HUD. Keep element names used by `CityHud` and QA bindings when rearranging controls. **CityPanel.asset** controls reference resolution and scaling; **Resources/Interface/AnchorTuning.asset** (or `AnchorTuning.cs` defaults) tunes wrist arm scale, strap fit, beam and projection backing.
+- Interface audio clips live in **Resources/Audio/Interface/** (49 mastered WAVs wired via `CityAudio.cs`). Keep `Resources/Interface/icons.json` byte-identical to `art/ashfall_interface_20261124/design/vector/icons.json` (`DesignKitTests` verifies sync).
 - Import/assembly commands create initial assets only; they refuse to recreate an
   existing city loop. Editing the scene does not require rerunning the scripts or
   changing the original TypeScript files.

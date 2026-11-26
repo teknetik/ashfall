@@ -38,11 +38,29 @@ namespace AthenHill
   }
   /// Keeps the view's centre inside the world bounds (the sheet can be pushed to its edge, never lost off screen).
   public MapView Clamp(Rect bounds){var v=this;v.centre=new Vector2(Mathf.Clamp(centre.x,bounds.xMin,bounds.xMax),Mathf.Clamp(centre.y,bounds.yMin,bounds.yMax));return v;}
+  /// Keeps the whole viewport inside bounds so no empty strip shows past the survey's edges (verify-3 #12).
+  /// When the viewport is wider or taller than bounds at the current scale, that axis centres on bounds.
+  public MapView ClampViewport(Rect bounds)
+  {
+   var v=this;
+   if(scale<=1e-5f||size.x<=0||size.y<=0)return v.Clamp(bounds);
+   float hw=size.x*.5f/scale,hh=size.y*.5f/scale;
+   float cx=hw*2>=bounds.width?bounds.center.x:Mathf.Clamp(centre.x,bounds.xMin+hw,bounds.xMax-hw);
+   float cy=hh*2>=bounds.height?bounds.center.y:Mathf.Clamp(centre.y,bounds.yMin+hh,bounds.yMax-hh);
+   v.centre=new Vector2(cx,cy);
+   return v;
+  }
   /// The scale at which bounds fill the viewport (with a margin in pixels).
   public static float FitScale(Rect bounds,Vector2 size,float margin=24)
   {
    if(bounds.width<=0||bounds.height<=0||size.x<=0||size.y<=0)return 1;
    return Mathf.Max(.01f,Mathf.Min((size.x-margin*2)/bounds.width,(size.y-margin*2)/bounds.height));
+  }
+  /// The minimum scale at which bounds cover the entire viewport with no empty margin on any side.
+  public static float CoverScale(Rect bounds,Vector2 size)
+  {
+   if(bounds.width<=0||bounds.height<=0||size.x<=0||size.y<=0)return 1;
+   return Mathf.Max(.01f,Mathf.Max(size.x/bounds.width,size.y/bounds.height));
   }
  }
 

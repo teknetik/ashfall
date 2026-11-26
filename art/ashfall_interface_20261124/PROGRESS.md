@@ -362,6 +362,26 @@ the work up next. Newest entries last.
   check above ran) copied unchanged to `~/code/ao2/unity/AthenHill/Builds/batch-interface-20261125`. Not launched
   again after the copy. `batch-final-20261124` was left beside it, against the one-build rule, because nobody has
   played the new one; Carl decides which goes.
+- 06:35 Committed as `3c866e490` at Carl's request, not pushed (under `art/` only what `.gitignore` versions, plus
+  the boards' and kit's HTML, CSS and SVG sources added by hand).
+- 06:58 to 07:12 About 45 files in this worktree were changed and several added by a session that is not this one
+  (this run's agents had stopped at 06:29:26 by their transcripts): a partial build of the counters, benches,
+  system screens and conversation, following the wave 2a brief. They are uncommitted, they do not compile
+  (`SlatePanel.cs:112`, `LatticeShell.cs:1133`), and nobody here has touched them.
+- 10:58 Carl: "can you trigger a mac build?", then "Yes, install it". No Mac path existed (Linux build support
+  only, one Linux build script, no CI). Unity Hub refused the module ("only supported for editors installed with
+  Unity Hub"), so `UnitySetup-Mac-Mono-Support-for-Editor-6000.6.0f1.pkg` (752,221,307 bytes, address and MD5 from
+  Unity's release service, MD5 verified) was downloaded from Unity's server and unpacked into
+  `~/Unity/Hub/Editor/6000.6.0f1/Editor/Data/PlaybackEngines/MacStandaloneSupport` (scripts and the download in
+  `~/.local/state/ward-programme/ashfall-interface-20261124/`: `install_mac_module.sh`, `downloads/mac-mono/`).
+  A clean checkout of `3c866e490` was made at `unity/AthenHill/Builds/mac-src` (a git worktree inside the ignored
+  Builds folder, with a copy-on-write copy of the import cache) and given `Assets/AthenHill/Editor/MacBuild.cs`
+  (uncommitted): a development player for Intel and Apple silicon on the Mac's default graphics API. Wrapper
+  `build_mac.sh`.
+- 12:12 The first Mac build never started: the memory gate stayed shut for an hour (9 to 11 GB available, 24 to
+  26 GB of swap in use, the desktop busy and a Steam game running). Queued again as `mac2` at 12:13 to start by
+  itself when no Steam game is running, 14 GB is available and swap is under 30 GB; it holds the Unity lock while
+  it waits. No Mac player exists yet, and the game has never been run on a Mac.
 - 06:40 [HANDOVER.md](HANDOVER.md) written: the build, the state of the code, what is left in order, the
   post-processing finding, what not to repeat. Nothing is committed.
 - Correction to my own wording: the briefs for the boards call the rebuilt start menu "accepted". Carl was sent

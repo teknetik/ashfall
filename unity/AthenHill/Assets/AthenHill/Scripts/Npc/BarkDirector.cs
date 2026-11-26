@@ -129,9 +129,22 @@ namespace AthenHill
             captionLeft -= Time.deltaTime;
             bool speaking = active.Speaking;
             if (captionLeft <= 0 && !speaking) { Finish(); return; }
-            if (!captionShown && captionLeft > 0 && CaptionsEnabled && caption != null) { caption.Show(active.DisplayName, activeLine.text); captionShown = true; }
+            if (!captionShown && captionLeft > 0 && CaptionsEnabled && caption != null) { caption.Show(active.DisplayName, activeLine.text, SpeakerSide(active)); captionShown = true; }
+            else if (captionShown && captionLeft > 0 && CaptionsEnabled && caption != null) caption.SetSide(SpeakerSide(active));
             if (captionShown && (captionLeft <= 0 || !CaptionsEnabled)) { caption.Hide(); captionShown = false; }
             if (active.agent) active.agent.barking = speaking || !activeVoiced && captionLeft > 0;
+        }
+        /// -1 when the speaker is off screen to the left, +1 to the right, 0 when on screen (RULES 5, conversation SPEC 2.2).
+        int SpeakerSide(NpcBarker s)
+        {
+            if (!s) return 0;
+            Camera cam = session && session.follow ? session.follow.GetComponent<Camera>() : null;
+            if (!cam) cam = Camera.main;
+            if (!cam) return 0;
+            var pos = s.Mouth;
+            var vp = cam.WorldToViewportPoint(pos);
+            if (vp.z > 0 && vp.x >= .08f && vp.x <= .92f && vp.y >= .05f && vp.y <= .95f) return 0;
+            return Vector3.Dot(cam.transform.right, pos - cam.transform.position) < 0 ? -1 : 1;
         }
         void Finish()
         {

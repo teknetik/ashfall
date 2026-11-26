@@ -133,23 +133,36 @@
 }
 /* A refusal or notice from the game: a line of its own between the bar and the application (the HUD's own notice is
    hidden while a window is open). In the header it ran over the telemetry. */
-#modal.anchor-app #modal-notice {
+#modal.anchor-app #anchor-notice-icon {
     position: absolute;
     top: 98px;
     left: 17px;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    padding: 0;
+    display: none;
+}
+#modal.anchor-app #modal-notice {
+    position: absolute;
+    top: 98px;
+    left: 36px;
     right: 17px;
     height: 15px;
     margin: 0;
     padding: 0;
     font-size: var(--af-type-caption-size);
     -unity-font-definition: var(--af-type-caption-font);
-    color: var(--af-color-amber-text);
+    color: var(--af-color-white);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     -unity-text-align: middle-center;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
+}
+#modal.anchor-app #modal-notice.anchor-notice-warn {
+    color: var(--af-color-amber-text);
 }
 /* The modal's own Close button is the close box at the top right (concept 1); its text is the HUD's ("Close · Tab /
    Esc") and is hidden here, the shell's X glyph inside it shows instead. */
@@ -583,11 +596,13 @@
     display: none;
 }
 #modal.anchor-app #inventory-panel #pack-hotbar .packbar-slot .slot-count {
+    position: absolute;
     top: auto;
     bottom: 0;
     right: 3px;
     font-size: var(--af-type-caption-size);
     -unity-font-definition: var(--af-font-num);
+    color: var(--af-color-white);
 }
 #modal.anchor-app #inventory-panel #pack-hotbar .packbar-slot .empty-slot-marker {
     color: var(--af-color-cyan-dim);
@@ -699,6 +714,8 @@
     margin: 0;
 }
 #modal.anchor-app #inventory-panel .pack-tools .pack-search-box {
+    flex-direction: row;
+    align-items: center;
     flex-grow: 0;
     flex-shrink: 1;
     width: 130px;
@@ -707,6 +724,7 @@
     height: 22px;
     min-height: 22px;
     margin: 0 8px 0 0;
+    overflow: hidden;
     background-color: var(--af-bg-cell);
     border-width: 1px;
     border-color: var(--af-color-cyan-faint);
@@ -728,6 +746,11 @@
     height: 100%;
 }
 #modal.anchor-app #inventory-panel .pack-search {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
     font-size: var(--af-type-caption-size);
 }
 #modal.anchor-app #inventory-panel .pack-search > .unity-base-text-field__input,
@@ -742,6 +765,7 @@
     --unity-selection-color: rgba(140, 230, 236, 0.35);
 }
 #modal.anchor-app #inventory-panel .pack-search-placeholder {
+    position: absolute;
     left: 25px;
     top: 2px;
     font-size: var(--af-type-caption-size);
@@ -842,6 +866,20 @@
     font-size: var(--af-type-caption-size);
     -unity-font-definition: var(--af-type-caption-font);
     color: var(--af-color-grey);
+}
+#modal.anchor-app #inventory-panel #pack-ledger-header .pack-ledger-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+#modal.anchor-app #inventory-panel #pack-ledger-header .pack-ledger-quantity,
+#modal.anchor-app #inventory-panel #pack-ledger-header .pack-ledger-mass {
+    width: 70px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+}
+#modal.anchor-app #inventory-panel.pack-fit-view .pack-ledger-mass {
+    display: none;
 }
 
 /* the grid of item pictures: five cells a row (concept 1), three rows in view, cut corners, counts at the bottom right */
@@ -985,10 +1023,19 @@
     display: none;
 }
 #modal.anchor-app #inventory-panel #inventory-grid .inventory-tile-bar {
+    position: absolute;
     left: 10px;
     right: 10px;
     bottom: 2px;
     height: 2px;
+    background-color: var(--af-color-cyan-faint);
+}
+#modal.anchor-app #inventory-panel #inventory-grid .inventory-tile.tile-uncommon .inventory-tile-bar,
+#modal.anchor-app #inventory-panel #inventory-grid .inventory-tile.ready .inventory-tile-bar {
+    background-color: var(--af-color-mint);
+}
+#modal.anchor-app #inventory-panel #inventory-grid .inventory-tile.tile-rare .inventory-tile-bar {
+    background-color: var(--af-color-amber);
 }
 #modal.anchor-app #inventory-panel #inventory-grid .tile-lock {
     display: none;
@@ -1078,6 +1125,11 @@
 #modal.anchor-app #inventory-panel #inventory-grid.pack-ledger .pack-tile-hotkey {
     right: 150px;
     top: 5px;
+}
+#modal.anchor-app #inventory-panel .inventory-empty {
+    display: none;
+    flex-direction: column;
+    padding: 18px 6px;
 }
 #modal.anchor-app #inventory-panel .inventory-empty .body-copy,
 #modal.anchor-app #inventory-panel .inventory-empty .muted {
@@ -1462,6 +1514,9 @@
     min-height: 0;
     margin-top: 2px;
 }
+#modal.anchor-app #inventory-panel #inventory-details #details-scroll .unity-scroll-view__content-viewport {
+    overflow: hidden;
+}
 #modal.anchor-app #inventory-panel #inventory-details #details-compare {
     margin: 0 0 2px 0;
     font-size: var(--af-type-caption-size);
@@ -1577,6 +1632,7 @@
    the thumb 3 wide in cyan-dim, at least 40 long, cyan while hovered or dragged. Shown whenever the content is taller
    than the view (the scroll views' visibility is Auto); it stands beside the view, never over the text. Every scroll
    view of the workspace takes it: the grid and the card here, the character pages and Diagnostics below. */
+#modal.anchor-app #modal-scroll .unity-scroller--vertical,
 #modal.anchor-app #inventory-panel #inventory-scroll .unity-scroller--vertical,
 #modal.anchor-app #inventory-panel #inventory-details #details-scroll .unity-scroller--vertical {
     width: 8px;
@@ -1586,10 +1642,15 @@
     border-width: 0;
     background-color: rgba(0, 0, 0, 0);
 }
+#modal.anchor-app #modal-scroll .unity-scroller--horizontal {
+    display: none;
+}
+#modal.anchor-app #modal-scroll .unity-scroller--vertical .unity-repeat-button,
 #modal.anchor-app #inventory-panel #inventory-scroll .unity-scroller--vertical .unity-repeat-button,
 #modal.anchor-app #inventory-panel #inventory-details #details-scroll .unity-scroller--vertical .unity-repeat-button {
     display: none;
 }
+#modal.anchor-app #modal-scroll .unity-scroller--vertical .unity-base-slider__tracker,
 #modal.anchor-app #inventory-panel #inventory-scroll .unity-scroller--vertical .unity-base-slider__tracker,
 #modal.anchor-app #inventory-panel #inventory-details #details-scroll .unity-scroller--vertical .unity-base-slider__tracker {
     left: 5px;
@@ -1598,6 +1659,12 @@
     border-width: 0;
     border-radius: 0;
 }
+#modal.anchor-app #modal-scroll .unity-scroller--vertical .unity-base-slider__dragger-border,
+#modal.anchor-app #inventory-panel #inventory-scroll .unity-scroller--vertical .unity-base-slider__dragger-border,
+#modal.anchor-app #inventory-panel #inventory-details #details-scroll .unity-scroller--vertical .unity-base-slider__dragger-border {
+    display: none;
+}
+#modal.anchor-app #modal-scroll .unity-scroller--vertical .unity-base-slider__dragger,
 #modal.anchor-app #inventory-panel #inventory-scroll .unity-scroller--vertical .unity-base-slider__dragger,
 #modal.anchor-app #inventory-panel #inventory-details #details-scroll .unity-scroller--vertical .unity-base-slider__dragger {
     left: 5px;
@@ -1607,6 +1674,8 @@
     border-width: 0;
     border-radius: 0;
 }
+#modal.anchor-app #modal-scroll .unity-scroller--vertical .unity-base-slider__dragger:hover,
+#modal.anchor-app #modal-scroll .unity-scroller--vertical .unity-base-slider__dragger:active,
 #modal.anchor-app #inventory-panel #inventory-scroll .unity-scroller--vertical .unity-base-slider__dragger:hover,
 #modal.anchor-app #inventory-panel #inventory-scroll .unity-scroller--vertical .unity-base-slider__dragger:active,
 #modal.anchor-app #inventory-panel #inventory-details #details-scroll .unity-scroller--vertical .unity-base-slider__dragger:hover,
@@ -1626,8 +1695,15 @@
    most). No type selectors: the kit's lettering classes size the text, restated here where an older id rule set a size.
    Frame tones are --af-tone on the CutFrame by state (the frames have no tone attribute). */
 
-/* ---- the pack's column on the character pages: the loadout fills it, drawn by its own frame ---- */
-#modal.anchor-app #inventory-panel.pack-fit-view #you-col {
+/* ---- the pack's column on the character pages: hidden on Items/Craft, shown on Fit/Stats ---- */
+#modal.anchor-app #inventory-panel #you-col,
+#modal.anchor-app #inventory-panel .character-legacy-hidden,
+#modal.anchor-app #inventory-panel .character-preview-only {
+    display: none;
+}
+#modal.anchor-app #inventory-panel.pack-fit-view #you-col,
+#modal.anchor-app #inventory-panel.pack-stats-view #you-col {
+    display: flex;
     flex-grow: 1;
     flex-shrink: 1;
     flex-basis: 0;
@@ -1642,7 +1718,8 @@
 #modal.anchor-app #inventory-panel.pack-stats-view #you-col {
     margin-left: 0;
 }
-#modal.anchor-app #inventory-panel.pack-fit-view #you-col > .pack-tabs {
+#modal.anchor-app #inventory-panel.pack-fit-view #you-col > .pack-tabs,
+#modal.anchor-app #inventory-panel.pack-stats-view #you-col > .pack-tabs {
     display: none;
 }
 /* the turning weapon beside the weapon pages: on the panel's own backing (with none, the street showed through the
@@ -1650,6 +1727,7 @@
 #modal.anchor-app #inventory-panel.pack-fit-view #preview-col {
     width: 20%;
     flex-shrink: 0;
+    min-height: 0;
     margin: 0 0 0 12px;
     padding: 0;
     /* the fill and outline are its section frame (PackPanel: bg-panel, cyan-dim, cyan corner marks), as every other
@@ -1659,14 +1737,36 @@
     border-width: 0;
     border-top-right-radius: 0;
 }
+#modal.anchor-app #inventory-panel #preview-col .preview-view {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 16px;
+    bottom: 44px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+#modal.anchor-app #inventory-panel #preview-col .preview-fallback {
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    top: 30%;
+    bottom: 40%;
+    opacity: 0.35;
+    margin: 0;
+    width: auto;
+    height: auto;
+}
 /* the old sheet's mint corner brackets (CityHUD.uss .preview-corner) */
 #modal.anchor-app #inventory-panel.pack-fit-view #preview-col .preview-corner {
     display: none;
 }
 #modal.anchor-app #inventory-panel.pack-fit-view #preview-col .preview-caption {
+    position: absolute;
     left: 14px;
     right: 14px;
     bottom: 12px;
+    flex-direction: column;
+    align-items: flex-start;
 }
 /* The pack column's tools and grid on these pages and the Craft page (the pack's schematics) are the inventory
    section's (review-2 findings 3 and 18 went to the inventory owner, who restyled both on 25 Nov 2026, after the
@@ -1793,6 +1893,17 @@
     flex-shrink: 1;
     min-width: 0;
     min-height: 0;
+}
+#modal.anchor-app #character-loadout #character-scroll .unity-scroll-view__content-container {
+    flex-grow: 1;
+}
+#modal.anchor-app #character-loadout #character-scroll .unity-scroll-view__content-container > *,
+#modal.anchor-app #character-loadout .equipment-inspector > *,
+#modal.anchor-app #character-loadout .augmentation-details > * {
+    flex-shrink: 0;
+}
+#modal.anchor-app #character-loadout .equipment-inspector-scroll .unity-scroll-view__content-viewport {
+    overflow: hidden;
 }
 /* the scroll track (rule 4; see the grid's rule above): 8-unit hit area, a 3-unit cyan-faint track, a 3-unit thumb at
    least 40 long */
@@ -3745,9 +3856,16 @@
     top: 44px;
     height: 62px;
 }
+.lattice-large-text #modal.anchor-app #anchor-notice-icon,
+.af-larger-text #modal.anchor-app #anchor-notice-icon {
+    top: 109px;
+    width: 16px;
+    height: 16px;
+}
 .lattice-large-text #modal.anchor-app #modal-notice,
 .af-larger-text #modal.anchor-app #modal-notice {
     top: 108px;
+    left: 38px;
     height: 19px;
 }
 .lattice-large-text #modal.anchor-app #anchor-footer,
@@ -4489,9 +4607,11 @@
     flex-basis: 0;
     margin: 0 3px;
 }
+/* Keep NCU visible under Larger Text (verify-3 #11): tighten status gap rather than hiding #anchor-capacity */
 .lattice-large-text #modal.anchor-app #lattice-status #anchor-capacity,
 .af-larger-text #modal.anchor-app #lattice-status #anchor-capacity {
-    display: none;
+    display: flex;
+    margin-left: 6px;
 }
 
 /* ================================================================== workspace pass (25 Nov 2026, task workspace; owner:
@@ -4967,7 +5087,8 @@
 }
 #modal.anchor-app #journal-panel .journal-step.current {
     border-left-color: var(--af-color-amber);
-    background-color: rgba(242, 170, 69, 0.08);
+    /* Linear-light compensation for board's 8 % sRGB amber band (verify-3 #7) */
+    background-color: rgba(242, 170, 69, 0.025);
 }
 #modal.anchor-app #journal-panel .journal-step .journal-step-mark {
     width: 18px;
@@ -5938,4 +6059,113 @@
 #modal.anchor-app #inventory-panel #inventory-details .details-picture-foot {
     justify-content: flex-end;
     margin-top: 4px;
+}
+
+/* ================================================================== Wave 1E verify-2 / verify-3 fixes (25 Nov 2026) */
+/* verify-2 #1: Larger Text Craft part names wrap cleanly onto their own line above hatched meters */
+.lattice-large-text #modal.anchor-app #inventory-panel #inventory-details .details-bar,
+.af-larger-text #modal.anchor-app #inventory-panel #inventory-details .details-bar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 2px 0;
+}
+.lattice-large-text #modal.anchor-app #inventory-panel #inventory-details .details-bar-label,
+.af-larger-text #modal.anchor-app #inventory-panel #inventory-details .details-bar-label {
+    width: 100%;
+    flex-basis: 100%;
+    white-space: normal;
+    overflow: visible;
+    margin-bottom: 2px;
+}
+/* verify-2 #2: Equipment foot buttons never overflow #character-loadout into #preview-col */
+#modal.anchor-app #character-loadout .anchor-cl-foot {
+    flex-wrap: wrap;
+    overflow: hidden;
+}
+#modal.anchor-app #character-loadout .anchor-cl-selection {
+    min-width: 72px;
+    flex-shrink: 1;
+}
+#modal.anchor-app #character-loadout .anchor-cl-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+/* verify-2 #4: Larger Text ARMOUR inspector rows stack instead of collapsing one glyph per line */
+.lattice-large-text #modal.anchor-app #character-loadout .equipment-inspector-scroll .item-fact,
+.af-larger-text #modal.anchor-app #character-loadout .equipment-inspector-scroll .item-fact {
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+}
+.lattice-large-text #modal.anchor-app #character-loadout .equipment-inspector-scroll Label,
+.af-larger-text #modal.anchor-app #character-loadout .equipment-inspector-scroll Label {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+}
+/* verify-2 #5: Larger Text Diagnostics software viewport keeps rows visible */
+.lattice-large-text #modal.anchor-app #lattice-home #lattice-software-scroll,
+.af-larger-text #modal.anchor-app #lattice-home #lattice-software-scroll {
+    min-height: 150px;
+}
+.lattice-large-text #modal.anchor-app #lattice-home .anchor-diag-row,
+.af-larger-text #modal.anchor-app #lattice-home .anchor-diag-row {
+    min-height: 28px;
+    padding: 2px 4px;
+}
+/* verify-2 #7: Larger Text Items header wraps cleanly so pack-weight-meter stays inside section */
+.lattice-large-text #modal.anchor-app #inventory-panel #pack-capacity,
+.af-larger-text #modal.anchor-app #inventory-panel #pack-capacity {
+    flex-wrap: wrap;
+    height: auto;
+}
+.lattice-large-text #modal.anchor-app #inventory-panel #pack-capacity .pack-weight-meter,
+.af-larger-text #modal.anchor-app #inventory-panel #pack-capacity .pack-weight-meter {
+    width: 32px;
+    margin-left: 6px;
+}
+/* verify-2 #8: Equipment preview hint >= 14 units and scaling with Larger Text */
+#modal.anchor-app #inventory-panel.pack-fit-view #preview-col .preview-hint,
+#modal.anchor-app #inventory-panel #preview-col .preview-hint {
+    font-size: var(--af-type-caption-size);
+    color: var(--af-color-grey);
+    white-space: normal;
+}
+#modal.anchor-app #inventory-panel.pack-fit-view #preview-col .preview-name,
+#modal.anchor-app #inventory-panel #preview-col .preview-name {
+    font-size: var(--af-type-count-size);
+    color: var(--af-color-white);
+    white-space: normal;
+    letter-spacing: 0;
+}
+/* verify-2 #9: ScrollView dragger strictly 3 units wide per RULES 4 */
+#modal.anchor-app .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 5px;
+    right: 0;
+    width: 3px;
+    max-width: 3px;
+    margin: 0;
+    border-width: 0;
+}
+/* verify-2 #13: PARTS SHORT chip uses amber warning tone rather than mint */
+#modal.anchor-app #inventory-panel #inventory-details #details-tag.details-tag--warn {
+    color: var(--af-color-amber-text);
+    background-color: rgba(242, 170, 69, 0.14);
+    border-color: var(--af-color-amber-dim);
+}
+/* verify-2 #14: RULES 3 disabled action lock icon spacing */
+#modal.anchor-app #character-loadout .anchor-cl-action-lock {
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+/* verify-3 #5: Assistant answer explicit inset clearing left rule and right 11-unit scroller */
+#modal.anchor-app #slate-panel #slate-answer .slate-body {
+    padding: 8px 14px 8px 12px;
+}
+/* verify-3 #11: Question input text clips cleanly with ellipsis when wider than field */
+#modal.anchor-app #slate-panel #slate-question .unity-text-element {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

@@ -65,8 +65,8 @@ namespace AthenHill.Tests
    Assert.That(root.Q<TextField>("pack-search"),Is.Not.Null);
    foreach(var name in new[]{"pack-filters","inventory-grid","inventory-overview","loadout-left","loadout-right","colonist-facts","you-stats","preview-view","you-progress-fill"})Assert.That(root.Q(name),Is.Not.Null,name);
    Assert.That(root.Q("pack-col").Contains(root.Q("inventory-scroll")));
-   var uss=System.IO.File.ReadAllText("Assets/AthenHill/UI/CityHUD.uss");
-   Assert.That(uss,Does.Contain("#modal.pack-modal"));
+   var uss=System.IO.File.ReadAllText("Assets/AthenHill/Resources/Interface/Anchor.uss");
+   Assert.That(uss,Does.Contain("#modal.anchor-app"));
    Assert.That(AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AthenHill/UI/Art/preview-grid.png"),Is.Not.Null);
   }
 
@@ -553,21 +553,26 @@ namespace AthenHill.Tests
   {
    var widths=new List<float>{100,80,120,60};
    Assert.That(AnchorInventoryLayout.FitCount(widths,400,0),Is.EqualTo(4));
-   Assert.That(AnchorInventoryLayout.FitCount(widths,300,0),Is.EqualTo(2),"the third would cross the edge");
+   Assert.That(AnchorInventoryLayout.FitCount(widths,300,0),Is.EqualTo(3),"exact fit");
+   Assert.That(AnchorInventoryLayout.FitCount(widths,299,0),Is.EqualTo(2),"the third would cross the edge");
    Assert.That(AnchorInventoryLayout.FitCount(widths,99,0),Is.EqualTo(0));
    Assert.That(AnchorInventoryLayout.FitCount(widths,310,10),Is.EqualTo(2),"gaps count");
    Assert.That(AnchorInventoryLayout.FitCount(null,300,0),Is.EqualTo(0));
+   bool[] kept=null;
+   int n=AnchorInventoryLayout.FitByClass(new float[]{90,80,70},new[]{4,2,0},170,10,ref kept);
+   Assert.That(n,Is.EqualTo(2),"Nav drops before ScreenKey and Close (RULES 1.3)");
+   Assert.That(kept,Is.EqualTo(new[]{false,true,true}));
   }
 
   [Test] public void FooterLinesBecomeKeyHints()
   {
    var hints=AnchorApps.ParseHints("↑↓ · Mission     T · Track     J / Esc · Close");
    Assert.That(hints.Count,Is.EqualTo(3));
-   Assert.That(hints[0].keys,Is.EqualTo(new[]{"↑↓"}));Assert.That(hints[0].label,Is.EqualTo("Mission"));
+   Assert.That(hints[0].keys,Is.EqualTo(new[]{"↑","↓"}));Assert.That(hints[0].label,Is.EqualTo("Mission"));
    Assert.That(hints[2].keys,Is.EqualTo(new[]{"J","Esc"}));Assert.That(AnchorApps.IsCloseHint(hints[2]));
    var slate=AnchorApps.ParseHints("Enter · Open / search     Alt ← → · Back / forward     L / Esc · Close");
-   Assert.That(slate[1].keys,Is.EqualTo(new[]{"Alt","← →"}));Assert.That(slate[1].label,Is.EqualTo("Back / forward"));
-   Assert.That(AnchorApps.ParseHints("Ctrl + arrows · Switch app")[0].keys,Is.EqualTo(new[]{"Ctrl","← →"}));
+   Assert.That(slate[1].keys,Is.EqualTo(new[]{"Alt","←","→"}));Assert.That(slate[1].label,Is.EqualTo("Back / forward"));
+   Assert.That(AnchorApps.ParseHints("Ctrl + arrows · Switch app")[0].keys,Is.EqualTo(new[]{"Ctrl","←","→"}));
    Assert.That(AnchorApps.ParseHints("Select to inspect")[0].keys,Is.Empty);
    Assert.That(AnchorApps.ParseHints(null),Is.Empty);
   }
@@ -649,10 +654,10 @@ namespace AthenHill.Tests
    Assert.That(e.x,Is.EqualTo(77).Within(.01f),"the left box's leader stops 3 units off the left edge");Assert.That(e.y,Is.EqualTo(100).Within(.01f));
    Assert.That(AnchorInventoryLayout.EdgeEnd(new Vector2(180,100),new Vector2(100,100),true,span,8,3,out e),Is.True);
    Assert.That(e.x,Is.EqualTo(123).Within(.01f),"the right box's from the right edge");
-   // a part far above the box: the end rises only as far as the route can reach, and stays outside the body
+   // a part far above the box (verify-2 #3): the end stays at the body part's true height on the outline, never clamped away to a lower limb
    Assert.That(AnchorInventoryLayout.EdgeEnd(new Vector2(20,180),new Vector2(100,20),false,span,8,3,out e),Is.True);
    Assert.That(e.x,Is.LessThanOrEqualTo(span(e.y).Item2-2.9f),"outside the outline at its height");
-   Assert.That(180-e.y,Is.LessThanOrEqualTo(e.x-20-8+.5f),"no longer run across than along (45 degrees at most)");
+   Assert.That(e.y,Is.EqualTo(20).Within(.01f),"ends at the body part's true height (verify-2 #3)");
    // nothing of the body: no end
    Assert.That(AnchorInventoryLayout.EdgeEnd(new Vector2(20,300),new Vector2(100,400),false,_=>(false,0f,0f),8,3,out _),Is.False);
   }

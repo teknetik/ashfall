@@ -100,15 +100,12 @@ Shader "Ashfall/Anchor Beam"
                 }
 
                 float u = saturate(input.uv.x), v = saturate(input.uv.y);
-                // Soft sides: each side fades over _Softness of the width, eased twice so there is no straight hard
-                // edge; near the light the fan is the light edge itself, which stays whole.
+                // Soft sides: single smoothstep over _Softness so the left-leaning cone wedge stays lit to u 0.03-0.28 (verify-0 #2).
                 float soft = max(_Softness, 0.01);
                 float sides = smoothstep(0, soft, u) * smoothstep(0, soft, 1 - u);
-                sides = sides * sides * (3 - 2 * sides);
-                sides = lerp(1, sides, smoothstep(0.02, 0.3, v));
-                // A gentle swell toward the middle of the fan, which keeps its strength over the left two thirds and
-                // fades toward its right end (concept 3's fan; SHOT-v2 3.5).
-                float centre = (0.65 + 0.35 * exp(-pow((u - 0.42) / 0.34, 2))) * lerp(1, 0.6, smoothstep(0.6, 1, u));
+                sides = lerp(1, sides, smoothstep(0.02, 0.28, v));
+                // A gentle swell toward the left-centre of the cone, fading toward its right end (concept 3's spreading cone).
+                float centre = (0.72 + 0.28 * exp(-pow((u - 0.36) / 0.36, 2))) * lerp(1, 0.55, smoothstep(0.62, 1, u));
 
                 // Broad soft streaks (raised cosine bumps), merged near the source.
                 float s = u * max(_Rays, 1);

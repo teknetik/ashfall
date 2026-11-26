@@ -37,6 +37,37 @@ def wheel(n, up=True):
         xtest.fake_input(d, X.ButtonPress, b); xtest.fake_input(d, X.ButtonRelease, b); d.sync(); time.sleep(.06)
 
 
+def screen_center(el, lay):
+    """Window-pixel centre for an element (uses Anchor screenCenter/screen when hosted on the 3D workspace)."""
+    if el.get('screenCenter'):
+        return el['screenCenter'][0], el['screenCenter'][1]
+    if el.get('screen'):
+        b = el['screen']
+        return b[0] + b[2] / 2, b[1] + b[3] / 2
+    hudb = (qa.el(lay, 'hud') or {}).get('bounds') or [0, 0, 1920, 1080]
+    sc = S.snap()['width'] / hudb[2]
+    b = el['bounds']
+    return (b[0] + b[2] / 2) * sc, (b[1] + b[3] / 2) * sc
+
+
+def clamped_target(world_xz, view):
+    """Expected view centre after WorldMapMath.ClampViewport against the survey sheet (-600..80, -260..240)."""
+    hw = view['size'][0] * 0.5 / view['scale']
+    hh = view['size'][1] * 0.5 / view['scale']
+    cx = -260.0 if hw * 2 >= 680.0 else max(-600.0 + hw, min(80.0 - hw, world_xz[0]))
+    cy = -10.0 if hh * 2 >= 500.0 else max(-260.0 + hh, min(240.0 - hh, world_xz[1]))
+    return cx, cy
+
+
+def click_at(x, y):
+    qa.focus(center=False)
+    move(x, y)
+    qa.button(1, True)
+    time.sleep(.05)
+    qa.button(1, False)
+    time.sleep(.35)
+
+
 def body():
     S.launch(save=SAVE)
     S.start()
@@ -68,6 +99,15 @@ def body():
     cap('map-open-city')
     lay = qa.ui()
     jack, dock, tbtn = (qa.el(lay, 'map-label-city:lattice_jack') or {}), (qa.el(lay, 'map-label-city:goods_dock') or {}), (qa.el(lay, 'map-centre-tracked') or {})
+    # 25 Nov 2026: on the Anchor's 490x406 viewport at scale 6, opening at East Gate (43, 0) puts the northern court
+    # (z ~33-35) outside the viewport; select Lattice Jack in the place list to bring both places into view for declutter.
+    if not jack.get('visible') and not dock.get('visible'):
+        jp = qa.el(lay, 'map-place-city:lattice_jack')
+        if jp and jp.get('visible'):
+            jx, jy = screen_center(jp, lay)
+            click_at(jx, jy)
+            lay = qa.ui()
+            jack, dock = (qa.el(lay, 'map-label-city:lattice_jack') or {}), (qa.el(lay, 'map-label-city:goods_dock') or {})
     note('labels at the opening scale', {'jack': jack.get('visible'), 'dock': dock.get('visible'), 'jackBounds': jack.get('bounds'), 'dockBounds': dock.get('bounds')})
     if jack.get('visible') and dock.get('visible'):
         jb, db = jack['bounds'], dock['bounds']
@@ -85,33 +125,36 @@ def body():
     # ---- 3. drag, wheel, keys
     qa.tap('m', settle=.8)
     lay = qa.ui()
-    vp = qa.el(lay, 'map-viewport'); modal0 = (qa.el(lay, 'modal') or {}).get('bounds')
+    vp = qa.el(lay, 'map-viewport'); modal0 = (qa.el(lay, 'modal') or {}).get('screen') or (qa.el(lay, 'modal') or {}).get('bounds')
     v0 = m()['view']
-    hudb = (qa.el(lay, 'hud') or {}).get('bounds') or [0, 0, 1920, 1080]
-    sc = S.snap()['width'] / hudb[2]
-    cx, cy = (vp['bounds'][0] + vp['bounds'][2] / 2) * sc, (vp['bounds'][1] + vp['bounds'][3] / 2) * sc
+    # 25 Nov 2026: map-viewport lives on the Anchor world-space panel (panel == 'anchor'), so use window-pixel screenCenter.
+    cx, cy = screen_center(vp, lay)
     qa.focus(center=False); move(cx, cy); qa.button(1, True)
     for i in range(1, 11):
-        move(cx + 20 * i, cy + 8 * i)
+        move(cx + 12 * i, cy + 5 * i)
     qa.button(1, False); time.sleep(.4)
-    v1 = m()['view']; modal1 = (qa.el(qa.ui(), 'modal') or {}).get('bounds')
+    v1 = m()['view']; modal1 = (qa.el(qa.ui(), 'modal') or {}).get('screen') or (qa.el(qa.ui(), 'modal') or {}).get('bounds')
     ok(v1['centre'] != v0['centre'], 'drag pans the sheet', {'before': v0['centre'], 'after': v1['centre']})
     ok(modal1 == modal0, 'drag does not move the window', {'before': modal0, 'after': modal1})
     move(cx, cy); wheel(4, True); time.sleep(.3)
     v2 = m()['view']
     ok(v2['scale'] > v1['scale'], 'wheel up zooms in', (v1['scale'], v2['scale']))
-    qa.hold('Right', 1.0); v3 = m()['view']
+    # Pan west (Left) so the check never starts pinned against the eastern sheet clamp (xMax = 80).
+    qa.hold('Left', 1.0); v3 = m()['view']
     ok(v3['centre'] != v2['centre'], 'arrow keys pan', (v2['centre'], v3['centre']))
     qa.tap('f', settle=.4); vf = m()['view']
     qa.tap('c', settle=.4); vc = m()['view']
     p = S.snap()['player']['position']
     ok(vf['scale'] < v2['scale'], 'F shows the whole sheet', (v2['scale'], vf['scale']))
-    ok(math.hypot(vc['centre'][0] - p[0], vc['centre'][1] - p[2]) < 5, 'C centres on the player', {'centre': vc['centre'], 'player': [p[0], p[2]]})
+    # WorldMapMath.ClampViewport keeps the viewport inside the survey edges when the target sits near East Gate (x = 43).
+    pcx, pcy = clamped_target([p[0], p[2]], vc)
+    ok(math.hypot(vc['centre'][0] - pcx, vc['centre'][1] - pcy) < 5, 'C centres on the player (clamped to sheet edges)', {'centre': vc['centre'], 'expected': [pcx, pcy], 'player': [p[0], p[2]]})
     tr = m()['tracked']
     S.report['tracked'] = tr
     if tr['shown']:
         qa.tap('t', settle=.4); vt = m()['view']
-        ok(math.hypot(vt['centre'][0] - tr['world'][0], vt['centre'][1] - tr['world'][1]) < 5, 'T centres on the tracked target', {'centre': vt['centre'], 'tracked': tr})
+        tcx, tcy = clamped_target(tr['world'], vt)
+        ok(math.hypot(vt['centre'][0] - tcx, vt['centre'][1] - tcy) < 5, 'T centres on the tracked target (clamped to sheet edges)', {'centre': vt['centre'], 'expected': [tcx, tcy], 'tracked': tr})
     else:
         note('no tracked marker in this save', tr)
     cap('map-zoomed')

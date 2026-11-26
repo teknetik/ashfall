@@ -199,5 +199,142 @@ namespace AthenHill
    float a=Mathf.Lerp(AshfallTokens.Alpha.VignetteNight,AshfallTokens.Alpha.VignetteDay,Mathf.Clamp01(sunVisibility));
    return interior?a*.6f:a;
   }
+
+  // ------------------------------------------------------------------ conversation & bark falloffs and reply band
+  // Linear-light alpha compensation (KIT.md "Linear blending", design/tools/gen_tokens.py unity_alpha) against the
+  // reference sunlit sand (#A88462), so UI Toolkit linear blending matches the HTML boards' sRGB luminance.
+  static readonly Color32 RefSand=new Color32(168,132,98,255);
+  static readonly Color32 HaloRgb=new Color32(2,8,9,255);
+  static readonly Color32 RaisedRgb=new Color32(11,38,43,255);
+
+  static float SrgbToLinear(float c)
+  {
+   c/=255f;
+   return c<=.04045f?c/12.92f:Mathf.Pow((c+.055f)/1.055f,2.4f);
+  }
+  static float Lum(float r,float g,float b)=>0.2126f*SrgbToLinear(r)+0.7152f*SrgbToLinear(g)+0.0722f*SrgbToLinear(b);
+
+  /// The alpha that, blended in linear light over reference sand, gives the same luminance as sRGB boardAlpha.
+  public static float UnityAlpha(Color32 fg,float boardAlpha)
+  {
+   boardAlpha=Mathf.Clamp01(boardAlpha);
+   if(boardAlpha<=0)return 0;
+   if(boardAlpha>=1)return 1;
+   float target=Lum(boardAlpha*fg.r+(1-boardAlpha)*RefSand.r,boardAlpha*fg.g+(1-boardAlpha)*RefSand.g,boardAlpha*fg.b+(1-boardAlpha)*RefSand.b);
+   float yb=Lum(RefSand.r,RefSand.g,RefSand.b),yf=Lum(fg.r,fg.g,fg.b);
+   if(Mathf.Abs(yb-yf)<1e-6f)return boardAlpha;
+   return Mathf.Clamp((yb-target)/(yb-yf),boardAlpha,1f);
+  }
+
+  /// Elliptical falloff behind the conversation block (conversation SPEC 1.4, centre 50% x 52%): board sRGB alpha.
+  public static float ConversationFalloffAlpha(float u,float v)
+  {
+   float dx=(u-.5f)*2f,dy=(v-.52f)*2f;
+   float r=Mathf.Sqrt(dx*dx+dy*dy);
+   if(r>=1f)return 0f;
+   if(r<=.56f)return Mathf.Lerp(.72f,.66f,r/.56f);
+   if(r<=.78f)return Mathf.Lerp(.66f,.50f,(r-.56f)/.22f);
+   return Mathf.Lerp(.50f,0f,(r-.78f)/.22f);
+  }
+
+  /// Elliptical falloff behind the in-play bark caption (RULES 5, conversation SPEC 2.2): board sRGB alpha.
+  public static float BarkFalloffAlpha(float u,float v)
+  {
+   float dx=(u-.5f)*2f,dy=(v-.5f)*2f;
+   float r=Mathf.Sqrt(dx*dx+dy*dy);
+   if(r>=1f)return 0f;
+   if(r<=.50f)return Mathf.Lerp(.72f,.70f,r/.50f);
+   if(r<=.72f)return Mathf.Lerp(.70f,.60f,(r-.50f)/.22f);
+   return Mathf.Lerp(.60f,0f,(r-.72f)/.28f);
+  }
+
+  /// Horizontal focus/hover band behind a conversation reply row (conversation SPEC 1.4): board sRGB alpha.
+  public static float ConversationBandAlpha(float u)
+  {
+   u=Mathf.Clamp01(u);
+   if(u<=.62f)return Mathf.Lerp(.82f,.60f,u/.62f);
+   return Mathf.Lerp(.60f,0f,(u-.62f)/.38f);
+  }
+
+  static Texture2D cvFalloff,barkFalloff,cvBand,compassMist;
+
+  /// Soft edge-less elliptical mist behind the top compass tape (ARCHITECTURE 4.2: no rectangular plate by day).
+  public static float CompassMistAlpha(float u,float v)
+  {
+   float dx=(u-.5f)*2f,dy=(v-.28f)*2f;
+   float r=Mathf.Sqrt(dx*dx+dy*dy);
+   float t=Mathf.Clamp01(1f-r);
+   return t*t*(3f-2f*t)*.46f;
+  }
+
+  public static Texture2D CompassMistTexture()
+  {
+   if(compassMist)return compassMist;
+   var t=New("Ocular compass mist");
+   var px=new Color32[Size*Size];
+   for(int y=0;y<Size;y++)
+   for(int x=0;x<Size;x++)
+   {
+    float u=(x+.5f)/Size,v=1f-(y+.5f)/Size;
+    float a=UnityAlpha(HaloRgb,CompassMistAlpha(u,v));
+    px[y*Size+x]=new Color32(HaloRgb.r,HaloRgb.g,HaloRgb.b,(byte)Mathf.RoundToInt(a*255));
+   }
+   t.SetPixels32(px);t.Apply(false,true);
+   return compassMist=t;
+  }
+
+  public static Texture2D ConversationFalloffTexture()
+  {
+   if(cvFalloff)return cvFalloff;
+   var t=New("Conversation falloff");
+   var px=new Color32[Size*Size];
+   for(int y=0;y<Size;y++)
+   for(int x=0;x<Size;x++)
+   {
+    float u=(x+.5f)/Size,v=1f-(y+.5f)/Size;
+    float a=UnityAlpha(HaloRgb,ConversationFalloffAlpha(u,v));
+    px[y*Size+x]=new Color32(HaloRgb.r,HaloRgb.g,HaloRgb.b,(byte)Mathf.RoundToInt(a*255));
+   }
+   t.SetPixels32(px);t.Apply(false,true);
+   return cvFalloff=t;
+  }
+
+  public static Texture2D BarkFalloffTexture()
+  {
+   if(barkFalloff)return barkFalloff;
+   var t=New("Bark falloff");
+   var px=new Color32[Size*Size];
+   for(int y=0;y<Size;y++)
+   for(int x=0;x<Size;x++)
+   {
+    float u=(x+.5f)/Size,v=1f-(y+.5f)/Size;
+    float a=UnityAlpha(HaloRgb,BarkFalloffAlpha(u,v));
+    px[y*Size+x]=new Color32(HaloRgb.r,HaloRgb.g,HaloRgb.b,(byte)Mathf.RoundToInt(a*255));
+   }
+   t.SetPixels32(px);t.Apply(false,true);
+   return barkFalloff=t;
+  }
+
+  public static Texture2D ConversationBandTexture()
+  {
+   if(cvBand)return cvBand;
+   const int w=128,h=4;
+   var t=new Texture2D(w,h,TextureFormat.RGBA32,false,false){name="Conversation reply band",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave};
+   var px=new Color32[w*h];
+   for(int x=0;x<w;x++)
+   {
+    float u=(x+.5f)/w;
+    float a=UnityAlpha(RaisedRgb,ConversationBandAlpha(u));
+    var c=new Color32(RaisedRgb.r,RaisedRgb.g,RaisedRgb.b,(byte)Mathf.RoundToInt(a*255));
+    for(int y=0;y<h;y++)px[y*w+x]=c;
+   }
+   t.SetPixels32(px);t.Apply(false,true);
+   return cvBand=t;
+  }
+
+  /// Day/night opacity multiplier for the conversation falloff (day 0.72, night 0.50).
+  public static float ConversationFalloffOpacity(float sunVisibility)=>Mathf.Lerp(.50f/.72f,1f,Mathf.Clamp01(sunVisibility));
+  /// Day/night opacity multiplier for the bark falloff (day 0.72, night 0.46).
+  public static float BarkFalloffOpacity(float sunVisibility)=>Mathf.Lerp(.46f/.72f,1f,Mathf.Clamp01(sunVisibility));
  }
 }

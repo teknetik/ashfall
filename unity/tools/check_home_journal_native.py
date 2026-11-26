@@ -77,11 +77,15 @@ def cursor():
     return snap().get('cursor') or {}
 
 
+def rect_of(e):
+    return e['screen'] if e.get('panel') == 'anchor' and e.get('screen') else e['bounds']
+
+
 def centre(layout, name):
     e = qa.el(layout, name)
     if not e or not e.get('visible'):
         raise AssertionError(f'{name} is not visible')
-    x, y, w, h = e['bounds']
+    x, y, w, h = rect_of(e)
     return x + w / 2, y + h / 2
 
 
@@ -98,7 +102,7 @@ def inventory_row_centre(name):
     for _ in range(30):
         layout = qa.ui()
         point = centre(layout, name)
-        viewport = qa.el(layout, 'inventory-scroll')['bounds']
+        viewport = rect_of(qa.el(layout, 'inventory-scroll'))
         top, bottom = viewport[1], viewport[1] + viewport[3]
         if top + 3 <= point[1] <= bottom - 3:
             return point

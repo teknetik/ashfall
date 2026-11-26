@@ -79,10 +79,8 @@ namespace AthenHill
    var pageFrame=new VisualElement{name="slate-page-frame"};pageFrame.AddToClassList("slate-page-frame");columns.Add(pageFrame);
    var pf=new CutFrame{Cuts="10 0 0 0",Tone="cyan-faint",Fill="bg-cell",LineWeight=1,pickingMode=PickingMode.Ignore};pf.AddToClassList("anchor-fill");pageFrame.Add(pf);
    pageScroll=AnchorAppKit.Scroll("slate-page","slate-page");pageFrame.Add(pageScroll);
-   // the page takes focus (Opened, and after a link replaced the focused element), so Alt+arrows keep working
-   pageScroll.focusable=true;pageScroll.tabIndex=0;
-   pageScroll.RegisterCallback<FocusInEvent>(e=>{if(e.target==pageScroll){pf.Tone="white";pf.LineWeight=2.5f;}});
-   pageScroll.RegisterCallback<FocusOutEvent>(e=>{if(e.target==pageScroll){pf.Tone="cyan-faint";pf.LineWeight=1;}});
+   // The page is a reading surface, never a focus box (verify-3 item 10: no full-page white focus frame).
+   pageScroll.focusable=false;pageScroll.tabIndex=-1;
    pageBody=new VisualElement();pageBody.AddToClassList("slate-body");pageScroll.Add(pageBody);
 
    var side=new VisualElement{name="slate-ask"};side.AddToClassList("slate-ask");columns.Add(side);
@@ -102,7 +100,29 @@ namespace AthenHill
    var answerFrame=new VisualElement{name="slate-answer-frame"};answerFrame.AddToClassList("slate-answer-frame");side.Add(answerFrame);
    answerScroll=AnchorAppKit.Scroll("slate-answer","slate-answer");answerFrame.Add(answerScroll);
    answerBody=new VisualElement();answerBody.AddToClassList("slate-body");answerScroll.Add(answerBody);
-   panel.RegisterCallback<KeyDownEvent>(e=>{if(!e.altKey)return;if(e.keyCode==KeyCode.LeftArrow){Back();e.StopPropagation();}else if(e.keyCode==KeyCode.RightArrow){Forward();e.StopPropagation();}},TrickleDown.TrickleDown);
+   void OnAltHistoryKey(KeyDownEvent e)
+   {
+    if(!shown||!e.altKey)return;
+    if(e.keyCode==KeyCode.LeftArrow){Back();e.StopPropagation();}
+    else if(e.keyCode==KeyCode.RightArrow){Forward();e.StopPropagation();}
+   }
+   void OnAltHistoryMove(NavigationMoveEvent e)
+   {
+    if(!shown||Typing)return;
+    var k=UnityEngine.InputSystem.Keyboard.current;
+    if(k!=null&&k.altKey.isPressed&&(e.direction==NavigationMoveEvent.Direction.Left||e.direction==NavigationMoveEvent.Direction.Right))
+     UiNavigation.Consume(e,panel);
+   }
+   if(modal!=null)
+   {
+    modal.RegisterCallback<KeyDownEvent>(OnAltHistoryKey,TrickleDown.TrickleDown);
+    modal.RegisterCallback<NavigationMoveEvent>(OnAltHistoryMove,TrickleDown.TrickleDown);
+   }
+   else
+   {
+    panel.RegisterCallback<KeyDownEvent>(OnAltHistoryKey,TrickleDown.TrickleDown);
+    panel.RegisterCallback<NavigationMoveEvent>(OnAltHistoryMove,TrickleDown.TrickleDown);
+   }
    Render(answerBody,"<p class=\"muted-answer\">Ask in plain words. The Archivist answers from the pages you hold.</p>");
   }
 
@@ -164,7 +184,7 @@ namespace AthenHill
    Archive.ClearCaches();
    if(historyAt<0)Go(Archive.Home);else Show(CurrentPath,false);
    online.style.display=SlateAssistant.OnlineAvailable?DisplayStyle.Flex:DisplayStyle.None;
-   panel.schedule.Execute(()=>pageScroll.Focus());
+   panel.schedule.Execute(()=>{if(shown&&!Typing)home.Focus();});
   }
 
   /// Opens an archive address, or searches when the text is not an address.
@@ -191,9 +211,9 @@ namespace AthenHill
 
   void Show(string p,bool scrollTop)
   {
-   // a link or result row that had focus is about to be replaced: the page keeps the keyboard instead
+   // a link or result row that had focus is about to be replaced: keep keyboard focus on a bar button (never a TextField)
    var focusedNow=panel.focusController?.focusedElement as VisualElement;
-   if(focusedNow!=null&&pageBody.Contains(focusedNow))panel.schedule.Execute(()=>{if(panel.focusController?.focusedElement==null||!panel.Contains(panel.focusController.focusedElement as VisualElement))pageScroll.Focus();});
+   if(focusedNow!=null&&pageBody.Contains(focusedNow))panel.schedule.Execute(()=>{if(shown&&!Typing&&(panel.focusController?.focusedElement==null||!panel.Contains(panel.focusController.focusedElement as VisualElement)))home.Focus();});
    if(p.StartsWith("search?"))
    {
     string query=p.Substring(7);

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 namespace AthenHill.Tests
 {
     /// NPC life pass (19 Nov 2026): bark line choice, hour windows, once-only lines, no-repeat, cooldowns and the
@@ -145,6 +147,34 @@ namespace AthenHill.Tests
                 Assert.That(set.Has(BarkTrigger.Greeting)); Assert.That(set.Has(BarkTrigger.Weapon), Is.False);
             }
             finally { Object.DestroyImmediate(set); }
+        }
+
+        [Test]
+        public void UnifiedBarkCaptionBindsShowsChevronsAndSizesFalloff()
+        {
+            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/AthenHill/UI/CityHUD.uxml").CloneTree();
+            var view = BarkCaptionView.Bind(tree);
+            Assert.That(view, Is.Not.Null);
+            view.Show("Mira", "Keep your flask topped up.", -1);
+            var root = tree.Q("bark-caption");
+            Assert.That(root.style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(view.Text, Is.EqualTo("Keep your flask topped up."));
+            Assert.That(tree.Q<Label>("bark-speaker").text, Is.EqualTo("MIRA"));
+            Assert.That(tree.Q<Label>("bark-text").text, Is.EqualTo("Keep your flask topped up."));
+            Assert.That(root.ClassListContains("bark-side-left"), Is.True);
+            Assert.That(root.ClassListContains("bark-side-right"), Is.False);
+            view.SetSide(1);
+            Assert.That(root.ClassListContains("bark-side-left"), Is.False);
+            Assert.That(root.ClassListContains("bark-side-right"), Is.True);
+            view.SetSide(0);
+            Assert.That(root.ClassListContains("bark-side-left"), Is.False);
+            Assert.That(root.ClassListContains("bark-side-right"), Is.False);
+            BarkCaptionView.ComputeWidths(260f, out float falloffInset, out float plateWidth, out float plateLeft);
+            Assert.That(plateWidth, Is.GreaterThanOrEqualTo(260f));
+            Assert.That(plateLeft, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(BarkCaptionView.StripWidth - 2f * falloffInset, Is.GreaterThan(plateWidth));
+            view.Hide();
+            Assert.That(root.style.display.value, Is.EqualTo(DisplayStyle.None));
         }
     }
 }

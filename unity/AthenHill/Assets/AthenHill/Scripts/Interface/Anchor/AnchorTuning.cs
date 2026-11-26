@@ -96,8 +96,8 @@ namespace AthenHill
         // the bare forearm runs from the elbow at x ~610 px to the strap as concept 3's bare forearm runs from its cuff,
         // and the hand is about 0.8 of the painted one's height; 0.68 brought the forearm to 1.07 but the hand to 0.7.
         public float armScale = .75f;
-        [Tooltip("The device's strap (the part of the device below the module's underside) scaled across the forearm by this, on top of armScale, so it sits flush on the wrist (task a3-shot: the hand-side ring stood 10-15 px proud of the wrist). The module keeps its size. 1 = as modelled.")]
-        public float strapFit = .8f;
+        [Tooltip("The device's strap (the part of the device below the module's underside) scaled across the forearm by this, on top of armScale, so it sits flush on the wrist (verify-0 #5: 0.72 seats the hand-side ring flush on the 0.75 arm). The module keeps its size. 1 = as modelled.")]
+        public float strapFit = .72f;
         [Tooltip("Metres below the module's underside over which the strap's scale blends in from the module's own (so strap and module do not tear apart).")]
         public float strapBlend = .006f;
         [Tooltip("Turn of the cloned rig's body about the left shoulder (lens-space Euler degrees) before the arm is solved. Scaling the arm about the wrist brings the whole clone nearer the wrist, and below armScale 0.8 its right shoulder came into the bottom of the frame (task a3-shot, run rig-t1): a roll about the view axis (z negative) swings the right side down and out. The left arm's solve does not depend on it.")]
@@ -187,12 +187,12 @@ namespace AthenHill
         public bool contentPremultiplied = true;
 
         [Header("Look")]
-        [Tooltip("Concept 1's blue-slate plate (#13292E, blue above green; review-2 finding 16).")]
-        public Color backingColor = new Color32(0x13, 0x29, 0x2E, 0xFF);
+        [Tooltip("Concept 1's blue-slate plate (#102832, blue above green; verify-2 #11).")]
+        public Color backingColor = new Color32(0x10, 0x28, 0x32, 0xFF);
         [Tooltip("Backing opacity in full daylight.")]
         public float backingDay = .84f;
-        [Tooltip("Backing opacity at night and indoors.")]
-        public float backingNight = .68f;
+        [Tooltip("Backing opacity at night and indoors (verify-2 #11 / verify-3 #13: prevents street lamps bleeding through header text).")]
+        public float backingNight = .78f;
         public Color edgeColor = new Color32(0x27, 0xC6, 0xCB, 0xFF);
         public Color edgeCore = new Color32(0xE3, 0xFF, 0xFF, 0xFF);
         [Tooltip("Width of the inner edge light (metres): about 6 panel units as concept 1 draws it (review-2 finding 16; it was 0.0083 m, about 22 units, which washed the rim, header and footer milky green).")]
@@ -232,8 +232,8 @@ namespace AthenHill
         public float beamIntensity = .5f;
         [Tooltip("Number of broad soft streaks across the fan (not hard rays).")]
         public int beamRays = 7;
-        [Tooltip("Share of the fan's width over which each side fades out (0-0.5): soft edges instead of a hard wedge, while the fan still spans the cut as concept 3's does.")]
-        public float beamSoftness = .26f;
+        [Tooltip("Share of the fan's width over which each side fades out (0-0.5): soft edges instead of a hard wedge, while filling concept 3's left-leaning cone wedge (verify-0 #2).")]
+        public float beamSoftness = .18f;
         [Tooltip("Strength of the broad streaks (0 = an even veil of light).")]
         public float beamStreaks = .55f;
         [Tooltip("The fan's additive colour. Little red (review-2 finding 5): a red half summed with the warm sand toward white; with less red the light stays cyan over sand.")]
@@ -265,9 +265,9 @@ namespace AthenHill
         [Header("Light at the emitter")]
         public Color lightColor = new Color32(0x34, 0xCB, 0xE3, 0xFF);
         [Tooltip("The emitter sits a few centimetres off the arm, so a little goes a long way: 0.15 already turned the whole sleeve cyan on game frames (24 Nov 2026). Concept 1 has only a faint cyan touch on the cuff; at 0.006 nothing showed at all (review-2 finding 12).")]
-        public float lightIntensity = .02f;
-        [Tooltip("The emitter light's share of lightIntensity in full daylight (all of it at night and indoors): by day the cyan on the shaded back of the hand read too strong, at night it is the light concept 3 shows on the wrist.")]
-        public float lightDay = .4f;
+        public float lightIntensity = .028f;
+        [Tooltip("The emitter light's share of lightIntensity in full daylight (verify-0 #7: 0.18 avoids daytime cyan stain on shaded forearm skin while keeping clear night wrist light).")]
+        public float lightDay = .18f;
         public float lightRange = .25f;
         [Tooltip("Rendering layer bit the light uses; the arm and device get it, nothing else does (bits 1-6 are free).")]
         public int lightRenderingLayer = 5;

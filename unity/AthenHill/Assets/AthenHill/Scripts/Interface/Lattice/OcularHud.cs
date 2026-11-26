@@ -68,7 +68,11 @@ namespace AthenHill
   BurnZone lastSectorZone;
   int lastNeedsSignature=int.MinValue,lastLevelSignature=int.MinValue;
   int shownEnergy=int.MinValue,shownWater=int.MinValue,shownFood=int.MinValue,shownCarry=int.MinValue,shownCapacity=int.MinValue;
-  bool hasReturns,droidEngaged,hasMission,needEmpty,lastArmedClass,lastShortClass,lastMedicalClass,lastLineClass,lastTallCompass,lastDeviceFrame,lastDeviceClass;
+  bool hasReturns,droidEngaged,hasMission,needEmpty,lastArmedClass,lastShortClass,lastMedicalClass,lastLineClass,lastTallCompass,lastDeviceFrame,lastStationFrame,lastDeviceClass;
+  /// Daylight factor 0..1 from the day clock (shared with conversation and bark falloffs).
+  public float SunVisibility=>clock?clock.SunVisibility:1f;
+  /// Current sector caption ("TIR  //  THE WARD" / "TIR  //  OUTER BERMS" / burn zone title).
+  public string CurrentSector=>sector!=null&&!string.IsNullOrEmpty(sector.text)?sector.text:"TIR  //  THE WARD";
   readonly List<FocusCandidate> candidates=new List<FocusCandidate>();
   readonly RaycastHit[] hits=new RaycastHit[8];
   SalvageNode[] salvageNodes=new SalvageNode[0];CraftingStationMarker[] stations=new CraftingStationMarker[0];float nextSceneScan;
@@ -157,15 +161,11 @@ namespace AthenHill
    G(OcularGroup.World,"nametags","oc-world");
    BuildCompassLetters();
    BuildNametags();
-   // Feathered backings with the scan card's strength under the blocks of small lettering (review-2 hud-4: the vitals,
-   // mission, level plate, threats and key hints darkened 13:00 sand by 27 to 41 % or not at all).
-   OcularTextures.AddBacking(objectiveBox,14,"oc-mission-backing");
-   OcularTextures.AddBacking(identity,14,"oc-vitals-backing");
-   OcularTextures.AddBacking(hud.Q("oc-threats"),12,"oc-threats-backing");
-   OcularTextures.AddBacking(hud.Q("xp-row"),14,"oc-level-backing");
+   // ARCHITECTURE 4.2 (Decision A2, 25 Nov 2026): no dark rectangular plates under daytime HUD blocks (mission,
+   // vitals, threats, level, needs, mark, compass). Edge readouts ride on the four soft corner falloffs and wide
+   // edge-less side bands; the top compass gets a wide edge-less elliptical mist; only single-line scene overlays
+   // (prompt, key hints, radio, feed) keep soft fitted text backings.
    hintsBacking=OcularTextures.AddBacking(hud.Q("key-hints"),10,"oc-hints-backing");
-   // the needs: one backing inside the plate's outline (the frame lines draw the outline round the block)
-   OcularTextures.AddBacking(needs,10,"oc-needs-backing");
    // The prompt's lozenge (review-2 hud-5): the halo is clipped by the fonts' padding and does nothing over sand.
    // A child sized to the key cap and the words (the button keeps its fixed box: a dragged window is moved by translate).
    if(interaction!=null)
@@ -178,18 +178,19 @@ namespace AthenHill
     interactionKey?.RegisterCallback<GeometryChangedEvent>(_=>FitPromptBacking());
    }
    for(int i=0;i<4;i++){var l=new Label{pickingMode=PickingMode.Ignore};l.AddToClassList("af-caption");l.AddToClassList("oc-comms-line");l.style.display=DisplayStyle.None;commsLines?.Add(l);commsLabels.Add(l);}
-   // Lettering over the scene gets a soft backing fitted to its words (a3-hud, verify-1 #4: the feed, the bark and radio
-   // captions read at 1.7-2.6:1 over 13:00 sand). The mark block (wordmark, sector, link) gets a block backing: its
-   // warm-grey sector line read 2.3:1 over sky.
+   // Lettering over the scene gets a soft backing fitted to its words (feed, radio; bark uses its own elliptical falloff).
    var chatHost=hud.Q("chat");
    if(chatHost!=null){var feed=new List<VisualElement>{chatHeading};feed.AddRange(commsLabels);textBackings.Add(new TextBacking(chatHost,"oc-comms-backing",12,6,feed.ToArray()));}
-   var barkHost=hud.Q("bark-caption");
-   if(barkHost!=null)textBackings.Add(new TextBacking(barkHost,"oc-bark-backing",16,6,barkHost.Q<Label>("bark-speaker"),barkHost.Q<Label>("bark-text")));
+   barkFalloff=hud.Q("bark-falloff");
    var radioHost=hud.Q("radio");
    if(radioHost!=null)textBackings.Add(new TextBacking(radioHost,"oc-radio-backing",16,6,radioHost.Q(className:"af-icon--s"),radioHost.Q<Label>("radio-speaker"),radioHost.Q<Label>("radio-text")));
-   OcularTextures.AddBacking(hud.Q("oc-mark"),12,"oc-mark-backing");
-   // and the compass tape (verify-1 #14: the letters toward its ends read 1.4-1.5:1 over bright sky)
-   OcularTextures.AddBacking(compass,8,"oc-compass-backing");
+   if(compass!=null)
+   {
+    compassMist=new VisualElement{name="oc-compass-mist",pickingMode=PickingMode.Ignore};
+    compassMist.AddToClassList("oc-compass-mist");
+    compassMist.style.backgroundImage=new StyleBackground(OcularTextures.CompassMistTexture());
+    compass.Insert(0,compassMist);
+   }
    // the scan card's still (OcularStills): over the portrait frame, in the icon's place
    var portrait=hud.Q(className:"oc-scan-portrait");
    if(portrait!=null){scanStill=new VisualElement{name="oc-scan-still",pickingMode=PickingMode.Ignore};scanStill.AddToClassList("oc-scan-still");scanStill.style.display=DisplayStyle.None;portrait.Add(scanStill);}
@@ -198,7 +199,7 @@ namespace AthenHill
    presentation.WakeAll(Time.unscaledTime);
   }
   readonly List<TextBacking> textBackings=new List<TextBacking>();
-  VisualElement scanStill;Label returnsTitle;
+  VisualElement scanStill,barkFalloff,compassMist;Label returnsTitle;
 
   void G(OcularGroup g,params string[] names)
   {
@@ -337,6 +338,8 @@ namespace AthenHill
   readonly List<Rect> blockScratch=new List<Rect>();
   /// The most a nametag slides sideways off a readout block before it is left out instead (panel units).
   public const float MaxTagSlide=220,TagGap=6;
+  /// Width reserved on the left and right edges for the lens band and side boxes (verify-1 #6: nametags never cross them).
+  public const float LensExclusion=64;
   /// The readout blocks a nametag (or an edge mark) keeps out of.
   public static readonly string[] ReadoutBlocks={"objective-box","oc-threats","identity","burn-risk","burn-departure","minimap","oc-right","chat","oc-needs","oc-weapon","key-hints","xp-row","level-up-badge","quickbar","oc-mark","oc-status","radio","lattice-signal-diagnostic","bark-caption","interaction"};
   VisualElement[] readoutBlocks;
@@ -352,6 +355,14 @@ namespace AthenHill
     var r=b.worldBound;if(r.width<=1||r.height<=1||float.IsNaN(r.width))continue;
     r.position-=origin;into.Add(r);
    }
+   AddLensBlocks(into,hud.layout.width>1?hud.layout.width:1920,hud.layout.height>1?hud.layout.height:1080);
+  }
+  /// Left and right lens-band exclusion strips (verify-1 #6: prevents nametags from crossing the lens band). Pure; tested.
+  public static void AddLensBlocks(List<Rect> into,float width,float height)
+  {
+   if(into==null||width<=LensExclusion*2||height<=1)return;
+   into.Add(new Rect(0,0,LensExclusion,height));
+   into.Add(new Rect(width-LensExclusion,0,LensExclusion,height));
   }
   /// Where a nametag goes (pure; tested): its own place when it overlaps no block and no tag placed before it; off a side
   /// block toward the middle by at most maxSlide; false (not drawn) when it lies on a block across the middle, would
@@ -401,7 +412,9 @@ namespace AthenHill
    var combat=Combat;var cam=cameraOf?.Invoke();
    bool play=session.State==CityState.Play;
    bool device=GameSession.IsPersonalApp(session.State);
+   bool station=session.State==CityState.Shop||session.State==CityState.Loot||session.State==CityState.Stash||session.State==CityState.Rest;
    bool window=session.State!=CityState.Play&&!device&&session.State!=CityState.Assembly&&session.State!=CityState.LatticeBoot;
+   bool deathUp=burn&&burn.DeathShown;
    // Heaps and stations have no registry of their own. Most are placed in the scene, but passes switch whole areas on
    // and off (burn zones), so the lists, inactive ones included, are refreshed every 30 s; isActiveAndEnabled filters.
    if(now>=nextSceneScan)
@@ -431,8 +444,8 @@ namespace AthenHill
    var character=session.Character;
    var frame=new OcularFrame
    {
-    mode=t.mode,state=State,lowerThird=t.lowerThird,window=window,bench=t.bench,altHeld=t.altHeld,armed=inputs.armed&&play,
-    hasMission=hasMission,hasScan=selector.Current!=null&&!(burn&&burn.CardShown),hasReturns=hasReturns,hasCharacter=character!=null,
+    mode=t.mode,state=State,lowerThird=t.lowerThird,station=station,window=window,bench=t.bench,altHeld=t.altHeld,armed=inputs.armed&&play,
+    hasMission=hasMission,hasScan=selector.Current!=null&&!(burn&&burn.CardShown)&&!deathUp,hasReturns=hasReturns&&!deathUp,hasCharacter=character!=null,
     levelBadge=character!=null&&CombatHud.LevelBadge(character.Level,character.AttributePoints,character.SkillPoints),
     survival=session.Survival&&session.Survival.Enabled,reducedMotion=t.reducedMotion
    };
@@ -443,8 +456,9 @@ namespace AthenHill
    // Content.
    UpdateMark(combat,now);UpdateStatus(now,device);UpdateCompass(cam);UpdatePlace(combat,now);
    UpdateComms(now,t.reducedMotion);UpdateNeeds(combat,now);UpdateLevelWake(character,now);
-   UpdateScanCard(cam,combat,now);UpdatePrompt(t.prompt,play);UpdateHints(t.mode,t.altHeld,inputs.armed);
-   UpdateVignette(device);UpdateLayoutClasses(frame.armed,State==OcularState.Medical,device);
+   UpdateScanCard(cam,combat,now,deathUp);UpdatePrompt(t.prompt,play);UpdateHints(t.mode,t.altHeld,inputs.armed);
+   if(deathUp)Show(returns,false);
+   UpdateVignette(device,station);UpdateLayoutClasses(frame.armed,State==OcularState.Medical,device);
    UpdateNametags(cam,play&&!device,t.prompted);
    KeepClear();
    foreach(var b in textBackings)b.Update();
@@ -755,21 +769,21 @@ namespace AthenHill
   /// the right side band go (they would lie on the projected workspace, which the HUD panel draws over); the left ones,
   /// clear of it, stay as in play, and so does the whole lens on both sides (OcularFrameLines). The lozenges behind
   /// single lines follow the same clock.
-  void UpdateVignette(bool device)
+  void UpdateVignette(bool device,bool station)
   {
-   if(device!=lastDeviceFrame)
+   if(device!=lastDeviceFrame||station!=lastStationFrame)
    {
-    lastDeviceFrame=device;
-    if(frameLines!=null)frameLines.Quiet=device;
-    // a device change rewrites the corners even when the clock has not moved (code review H1: the early return below
-    // left the right corner over the workspace, and off after closing it, until the sun moved)
+    lastDeviceFrame=device;lastStationFrame=station;
+    if(frameLines!=null){frameLines.Quiet=device;frameLines.Lens=station;}
+    // a device or station change rewrites the corners even when the clock has not moved
     lastSun=-1;lastVignette=-1;
    }
    float sun=clock?clock.SunVisibility:1;
    if(Mathf.Abs(sun-lastSun)<.01f)return;
    lastSun=sun;
    UpdateLozenges(sun);
-   float a=Mathf.Clamp01(OcularTextures.CornerOpacity(sun)*CornerGain);
+   if(barkFalloff!=null)barkFalloff.style.opacity=OcularTextures.BarkFalloffOpacity(sun);
+   float a=station?0:Mathf.Clamp01(OcularTextures.CornerOpacity(sun)*CornerGain);
    if(Mathf.Abs(a-lastVignette)<.002f)return;
    lastVignette=a;
    // SHOT-v2: the workspace spans x 885-1775, y 87-658 at 1080p.
@@ -779,9 +793,10 @@ namespace AthenHill
     bool right=i==1||i==3;
     corners[i].style.opacity=device&&right?0:a;
    }
-   float side=Mathf.Clamp01(a*SideShare);
+   float side=station?0:Mathf.Clamp01(a*SideShare);
    if(sideBands[0]!=null)sideBands[0].style.opacity=side;
    if(sideBands[1]!=null)sideBands[1].style.opacity=device?0:side;
+   if(compassMist!=null)compassMist.style.opacity=station?0:Mathf.Lerp(.25f,.95f,Mathf.Clamp01(sun));
   }
   readonly VisualElement[] sideBands=new VisualElement[2];
   void UpdateLozenges(float sun)
@@ -1121,11 +1136,11 @@ namespace AthenHill
 
   static Transform TargetTransform(object o)=>o is Component c&&c?c.transform:null;
 
-  void UpdateScanCard(Camera cam,PlayerCombat combat,float now)
+  void UpdateScanCard(Camera cam,PlayerCombat combat,float now,bool deathUp)
   {
    var target=selector.Current;
    if(target is UnityEngine.Object uo&&!uo){selector.Clear();target=null;}
-   if(target==null||!cam||!session.player){Show(brackets,false);Show(scan,false);cardTarget=null;return;}
+   if(target==null||!cam||!session.player||deathUp){Show(brackets,false);Show(scan,false);if(target==null)cardTarget=null;return;}
    bool fresh=!ReferenceEquals(target,cardTarget);
    if(fresh||now>=nextCard)
    {
@@ -1406,7 +1421,7 @@ namespace AthenHill
    Show(threats,hostile+unaware>0);
    Text(threatsHostile,hostile.ToString());Text(threatsUnaware,unaware.ToString());
    threats?.EnableInClassList("oc-hostile",hostile>0);
-   Show(returns,returnRows.Count>0);
+   Show(returns,returnRows.Count>0&&!(burn&&burn.DeathShown));
    int key=((hostile*64+unaware)*8+returnRows.Count)*31+(returnRows.Count>0?(returnRows[0].name??"").GetHashCode()&0x3FF:0);
    if(key!=lastReturnsKey){lastReturnsKey=key;presentation.Wake(OcularGroup.Returns,now,"returns");}
    hostile=unaware=0; // counted above; the card's rows are the places only

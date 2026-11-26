@@ -59,9 +59,10 @@ namespace AthenHill.Tests
    Assert.That(root.Q("merchant-columns").Children().Select(c=>c.name),Is.EqualTo(new[]{"merchant-browser","merchant-detail"}),"scrollable stock stays left of its inspector");
    Assert.That(root.Q("inventory-details").parent,Is.EqualTo(root.Q("inventory-content")));
    Assert.That(root.Q("inventory-content").Children().Take(2).Select(c=>c.name),Is.EqualTo(new[]{"pack-col","inventory-details"}),"item detail is immediately beside the grid");
-   var uss=System.IO.File.ReadAllText("Assets/AthenHill/UI/CityHUD.uss");
-   Assert.That(uss,Does.Contain("#fabricator-craft:disabled"));
-   Assert.That(System.Text.RegularExpressions.Regex.Match(uss,@"\.inventory-details \{[^}]*\}").Value,Does.Not.Contain("position: absolute"));
+   var stationUss=System.IO.File.ReadAllText("Assets/AthenHill/Resources/Interface/Station.uss");
+   Assert.That(stationUss,Does.Contain("bench-btn--disabled"));
+   var anchorUss=System.IO.File.ReadAllText("Assets/AthenHill/Resources/Interface/Anchor.uss");
+   Assert.That(System.Text.RegularExpressions.Regex.Match(anchorUss,@"\.inventory-details \{[^}]*\}").Value,Does.Not.Contain("position: absolute"));
   }
 
   // ------------------------------------------------------------------ radio

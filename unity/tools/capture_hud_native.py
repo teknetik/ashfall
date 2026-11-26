@@ -176,6 +176,32 @@ def scan(name, landmark):
     shot(name)
 
 
+def scan_colonist(name):
+    """Turn toward a colonist under the gaze and fail the capture if no scan card appears (verify-1 #3)."""
+    for lm in ('res_nadje', 'res_pell', 'res_oren', 'oa_hill'):
+        try:
+            place(lm)
+        except Exception:  # noqa: BLE001
+            continue
+        time.sleep(1.0)
+        try:
+            qa.cmd('hudStill', kind='list')
+            cols = qa.read('hud-stills.json').get('colonists') or []
+            suffix = lm.split('_')[-1]
+            who = next((c for c in cols if c['id'].endswith(suffix)), None)
+            if who:
+                yaw_to(who['position'])
+                S.wait_for(lambda: (((S.snap().get('hud') or {}).get('ocular') or {}).get('focus') or {}).get('kind') == 'Colonist', 3, what='colonist under gaze')
+        except Exception:  # noqa: BLE001
+            pass
+        f = (((S.snap().get('hud') or {}).get('ocular') or {}).get('focus') or {})
+        if f.get('kind') == 'Colonist':
+            shot(name)
+            return
+    I.couldnt('no colonist scan card appeared for %s' % name)
+    shot(name)
+
+
 HURT_HOLD = 6.6  # CityHud.hurtHoldSeconds: the HUD counts as in combat this long after a hit
 
 
@@ -464,7 +490,7 @@ def body():
     if PHASE != 'explore':
         I.attempt('navigate', navigate)
         I.attempt('merchant', scan, '1300-05-scan-merchant', 'basic_general')
-        I.attempt('colonist', scan, '1300-06-scan-colonist', 'oa_hill')
+        I.attempt('colonist', scan_colonist, '1300-06-scan-colonist')
         I.attempt('armed', armed)
         I.attempt('body states', body_states)
         I.attempt('dust front', dust_front)

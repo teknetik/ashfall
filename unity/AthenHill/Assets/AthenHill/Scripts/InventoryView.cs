@@ -160,9 +160,34 @@ namespace AthenHill
    for(int i=0;i<widths.Count;i++)
    {
     used+=widths[i]+(i>0?gap:0);
-    if(used>available+.5f)return i;
+    if(used>available)return i;
    }
    return widths.Count;
+  }
+  /// Class-based drop order for footer hints (boards/RULES.md rule 1.3): drops highest priority class first (Nav=4,
+  /// Confirm=3, ScreenKey=2, Action=1; Close=0 never drops), rightmost first within a class, keeping surviving hints
+  /// in their original order. Writes true/false into kept (or allocates if null/short) and returns the kept count.
+  public static int FitByClass(IReadOnlyList<float> widths,IReadOnlyList<int> priorities,float available,float gap,ref bool[] kept)
+  {
+   int n=widths?.Count??0;
+   if(kept==null||kept.Length<n)kept=new bool[n];
+   if(n==0)return 0;
+   int active=0;float total=0;
+   for(int i=0;i<n;i++){kept[i]=true;active++;total+=widths[i];}
+   while(active>0&&total+(active-1)*gap>available+.5f)
+   {
+    int drop=-1,worst=-1;
+    for(int i=0;i<n;i++)
+    {
+     if(!kept[i])continue;
+     int p=priorities!=null&&i<priorities.Count?priorities[i]:1;
+     if(p<=0)continue; // Close (0) never drops
+     if(p>=worst){worst=p;drop=i;} // >= picks rightmost within the worst class
+    }
+    if(drop<0)break;
+    kept[drop]=false;active--;total-=widths[drop];
+   }
+   return active;
   }
   static void Column(Rect[] into,int start,int count,float x,float height,float box)
   {
@@ -222,61 +247,83 @@ namespace AthenHill
    return Mathf.Max(0,Mathf.Floor(Mathf.Max(0,available-padding)/rowHeight))*rowHeight;
   }
 
-  /// Where a worn-kit leader ends: on the body's outline, not inside it (task workspace item 2, 25 Nov 2026; concept 1's
-  /// leaders stop at the figure's edge). start is the box's edge facing the figure, part the body part's point, span the
-  /// body's outline at a height (left and right x in the same space, false where nothing of the body is). The end stands
-  /// at the outline on the box's side, at the part's height when the route (along the row, then 45 degrees) can reach it
-  /// without a long run across, else as near to it as the route allows; gap keeps the dot just off the outline. Then the
-  /// route is cut where it would first enter the body (an arm standing out above the end). False when the body has no
-  /// outline near the part's height: the caller keeps its old end.
+  /// Where a worn-kit leader ends: on the body's outline at the body part's true height (verify-2 #3; concept 1's
+  /// leaders stop at the figure's edge at the part they name, never clamped away to a lower/higher limb). start is
+  /// the box's edge facing the figure, part the body part's point, span the body's outline at a height (left and right
+  /// x in the same space, false where nothing of the body is); gap keeps the dot just off the outline. False when the
+  /// body has no outline near the part's height: the caller keeps its old end.
   public static bool EdgeEnd(Vector2 start,Vector2 part,bool fromRight,System.Func<float,(bool ok,float left,float right)> span,float stub,float gap,out Vector2 end)
   {
    end=part;
    if(span==null)return false;
-   float y=part.y;
-   bool found=false;float edge=0;
-   for(int pass=0;pass<4;pass++)
-   {
-    if(!EdgeAt(span,y,fromRight,out edge))return found;
-    found=true;
-    float reach=Mathf.Max(0,(fromRight?start.x-edge:edge-start.x)-gap-stub);
-    float dy=part.y-start.y;
-    float want=start.y+Mathf.Clamp(dy,-reach,reach);
-    if(Mathf.Abs(want-y)<.25f){y=want;break;}
-    y=want;
-   }
-   if(!EdgeAt(span,y,fromRight,out edge))return false;
-   end=new Vector2(fromRight?edge+gap:edge-gap,y);
+   if(!EdgeAt(span,part.y,fromRight,out float edge,out float snappedY))return false;
+   end=new Vector2(fromRight?edge+gap:edge-gap,snappedY);
    // never past the box's own edge (a body that reaches the box column: the leader is a dot at the box)
    if(fromRight?end.x>start.x:end.x<start.x)end.x=start.x;
-   // the first point of the route inside the body
-   var pts=edgeRoute;int n=Route(start,end,false,stub,pts);
-   for(int i=1;i<n;i++)
-   {
-    var a=pts[i-1];var b=pts[i];float len=Vector2.Distance(a,b);int steps=Mathf.Max(1,Mathf.CeilToInt(len/2f));
-    for(int k=1;k<=steps;k++)
-    {
-     var p=Vector2.Lerp(a,b,k/(float)steps);
-     var s=span(p.y);
-     if(s.ok&&p.x>s.left+gap*.5f&&p.x<s.right-gap*.5f){end=Vector2.Lerp(a,b,Mathf.Max(0,k-1)/(float)steps);return true;}
-    }
-   }
    return true;
   }
-  /// The outline's x on one side at height y, searching a few units up and down when the body has no row exactly there.
-  static bool EdgeAt(System.Func<float,(bool ok,float left,float right)> span,float y,bool fromRight,out float edge)
+  /// Routes a worn-kit leader from box edge a to body outline b without crossing the body: uses concept 1's horizontal
+  /// + 45-degree elbow whenever it stays clear of the body; when a protruding arm/limb or steep vertical rise would
+  /// enter the body, routes through the clear gutter between the box column and the body's widest outline in [a.y, b.y].
+  public static int GutterRoute(Vector2 a,Vector2 b,bool fromRight,float stub,System.Func<float,(bool ok,float left,float right)> span,float gap,Vector2[] into)
   {
-   edge=0;
+   int n=Route(a,b,false,stub,into);
+   if(span==null)return n;
+   bool clear=true;
+   if(Mathf.Abs(b.x-a.x)<Mathf.Abs(b.y-a.y)-.5f)clear=false;
+   for(int i=1;clear&&i<n;i++)
+   {
+    var p0=into[i-1];var p1=into[i];float len=Vector2.Distance(p0,p1);int steps=Mathf.Max(1,Mathf.CeilToInt(len/2f));
+    for(int k=1;k<steps;k++)
+    {
+     var p=Vector2.Lerp(p0,p1,k/(float)steps);
+     var s=span(p.y);
+     if(s.ok&&p.x>s.left+gap*.25f&&p.x<s.right-gap*.25f){clear=false;break;}
+    }
+   }
+   if(clear)return n;
+   // Find the outermost body edge across the vertical span so the vertical run stays strictly in the clear gutter.
+   float y0=Mathf.Min(a.y,b.y),y1=Mathf.Max(a.y,b.y);
+   float outer=fromRight?b.x:b.x;
+   int samples=Mathf.Max(2,Mathf.CeilToInt((y1-y0)/3f));
+   for(int k=0;k<=samples;k++)
+   {
+    var s=span(Mathf.Lerp(y0,y1,k/(float)samples));
+    if(!s.ok)continue;
+    outer=fromRight?Mathf.Max(outer,s.right+gap):Mathf.Min(outer,s.left-gap);
+   }
+   float gutterX;
+   if(fromRight)
+   {
+    float hi=a.x-2f,lo=Mathf.Min(hi,outer);
+    gutterX=Mathf.Clamp(a.x-stub,lo,hi);
+    if(gutterX<outer&&outer<=a.x)gutterX=outer;
+   }
+   else
+   {
+    float lo=a.x+2f,hi=Mathf.Max(lo,outer);
+    gutterX=Mathf.Clamp(a.x+stub,lo,hi);
+    if(gutterX>outer&&outer>=a.x)gutterX=outer;
+   }
+   n=0;into[n++]=a;
+   if(Mathf.Abs(gutterX-a.x)>.5f)into[n++]=new Vector2(gutterX,a.y);
+   if(Mathf.Abs(b.y-a.y)>.5f)into[n++]=new Vector2(gutterX,b.y);
+   if((into[n-1]-b).sqrMagnitude>.0001f)into[n++]=b;
+   return n;
+  }
+  /// The outline's x on one side at height y, searching a few units up and down when the body has no row exactly there.
+  static bool EdgeAt(System.Func<float,(bool ok,float left,float right)> span,float y,bool fromRight,out float edge,out float atY)
+  {
+   edge=0;atY=y;
    for(int k=0;k<=16;k++)
    {
-    // 0, +2, -2, +4, -4 … units (the layout runs on the main thread only, so the route buffer below is shared)
+    // 0, +2, -2, +4, -4 … units
     float s=(k+1)/2*(k%2==1?2f:-2f);
     var r=span(y+s);if(!r.ok)continue;
-    edge=fromRight?r.right:r.left;return true;
+    edge=fromRight?r.right:r.left;atY=y+s;return true;
    }
    return false;
   }
-  static readonly Vector2[] edgeRoute=new Vector2[4];
  }
 
  /// Whole rows at the foot of a scroll view (boards/RULES.md rule 4; task workspace item 1, 25 Nov 2026): the view's
@@ -402,10 +449,16 @@ namespace AthenHill
   /// under Larger Text: the page's foot must not cut the inspector's lines either).
   static void Collect(UnityEngine.UIElements.VisualElement parent,float offset,float available,List<Vector2> into)=>
    Collect(parent,offset,available,into,float.NegativeInfinity,float.PositiveInfinity);
+  static bool IsOrphanHeading(UnityEngine.UIElements.VisualElement e)=>
+   e.ClassListContains("anchor-cl-heading")||e.ClassListContains("anchor-cl-stat-group")||
+   e.ClassListContains("anchor-cl-side-links-head")||e.ClassListContains("anchor-cl-sockets-heading")||
+   e.ClassListContains("item-facts-head");
   static void Collect(UnityEngine.UIElements.VisualElement parent,float offset,float available,List<Vector2> into,float clipTop,float clipBottom)
   {
-   foreach(var c in parent.Children())
+   int count=parent.childCount;
+   for(int idx=0;idx<count;idx++)
    {
+    var c=parent[idx];
     var st=c.resolvedStyle;
     if(st.display==UnityEngine.UIElements.DisplayStyle.None||st.visibility==UnityEngine.UIElements.Visibility.Hidden)continue;
     var l=c.layout;if(float.IsNaN(l.height)||l.height<=.5f)continue;
@@ -419,6 +472,22 @@ namespace AthenHill
     }
     else if(limit&&(c.childCount==0||c is UnityEngine.UIElements.Image||c is UnityEngine.UIElements.ScrollView||st.backgroundColor.a>.02f||st.borderTopWidth>0||st.borderBottomWidth>0||c.ClassListContains("af-drawn")))
      Add(into,top,bottom,clipTop,clipBottom);
+    // Keep a section heading paired with its first following visible row so no heading stands orphaned at the foot (verify-2 #6).
+    if(IsOrphanHeading(c))
+    {
+     for(int next=idx+1;next<count;next++)
+     {
+      var s=parent[next];var sst=s.resolvedStyle;
+      if(sst.display==UnityEngine.UIElements.DisplayStyle.None||sst.visibility==UnityEngine.UIElements.Visibility.Hidden)continue;
+      var sl=s.layout;if(float.IsNaN(sl.height)||sl.height<=.5f)continue;
+      float sEnd=offset+sl.y+Mathf.Min(sl.height,available*RowShare*.75f);
+      if(sEnd-top<=available*RowShare)Add(into,top,sEnd,clipTop,clipBottom);
+      break;
+     }
+    }
+    // Keep a socket detail pane's top paired with its title+name so it never appears as an empty open box at the foot.
+    if(c.ClassListContains("anchor-cl-socket-pane")&&l.height>available*RowShare)
+     Add(into,top,Mathf.Min(bottom,top+Mathf.Min(64f,available*RowShare)),clipTop,clipBottom);
     if(c is UnityEngine.UIElements.ScrollView nested)
     {
      // its content moves by its own offset and shows only inside its viewport

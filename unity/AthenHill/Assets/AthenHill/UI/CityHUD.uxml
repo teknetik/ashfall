@@ -1,10 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
  <!-- THESIS: A worn colony field interface frames the city. OWN-WORLD: bronze rails, inset charcoal enamel, ivory lettering and cyan indicators. STORY: locate, meet, trade and connect. FIRST VIEWPORT: identity upper-left, heading centered, notes upper-right; log and illustrated equipment below, open world between. FORM: user-supplied reference composition, 8 September 2026; shared chrome across every menu. -->
- <Style src="CityHUD.uss" />
- <Style src="MerchantPanel.uss" />
+ <Style src="CombatAndBase.uss" />
+ <Style src="ItemIcons.uss" />
  <Style src="EquipmentIcons.uss" />
- <Style src="LatticeTerminal.uss" />
- <Style src="LatticePack.uss" />
  <ui:Template name="StartupMenu" src="StartupMenu.uxml" />
  <!-- The Lattice ocular HUD (24 Nov 2026, art/ashfall_interface_20261124/hud/README.md): information in the colonist's sight, fine lines and lettering with a dark halo, no plates. Styles: Resources/Interface/Ocular.uss (loaded by CityHud after the old sheets and the design kit). Names that code, tests and native tools look up are kept on the elements that still mean the same thing. -->
  <ui:VisualElement usage-hints="DynamicColor" name="hud" class="ocular" picking-mode="Ignore">
@@ -69,7 +67,7 @@
   <ui:VisualElement usage-hints="DynamicColor" name="identity" picking-mode="Ignore">
    <!-- Concept 2 A05: the block outline (top hairline, slanted right end) and the chamfered frame with the body figure at its left. -->
    <AthenHill.CutFrame class="oc-vitals-frame" cuts="0 34 0 0" line-weight="1" tone="cyan-dim/0.75" halo="true" picking-mode="Ignore"/>
-   <ui:VisualElement class="oc-vitals-body" picking-mode="Ignore"><AthenHill.CutFrame class="oc-vitals-body-frame" cut="8" line-weight="1.5" tone="cyan-dim/0.9" fill="bg-panel/0.6" picking-mode="Ignore"/><ui:VisualElement class="oc-vitals-figure" picking-mode="Ignore"/></ui:VisualElement>
+   <ui:VisualElement class="oc-vitals-body" picking-mode="Ignore"><AthenHill.CutFrame class="oc-vitals-body-frame" cut="8" line-weight="1.5" tone="cyan-dim/0.9" fill="bg-panel/0.35" picking-mode="Ignore"/><AthenHill.AshfallIcon icon="vitals-figure" tone="cyan" halo="true" class="oc-vitals-figure" picking-mode="Ignore"/></ui:VisualElement>
    <ui:VisualElement class="oc-vitals-head" picking-mode="Ignore"><ui:Label class="af-caption oc-vitals-title" text="VITALS" picking-mode="Ignore"/><ui:VisualElement class="oc-vitals-rule" picking-mode="Ignore"/></ui:VisualElement>
    <ui:VisualElement name="oc-vitality-row" class="oc-vital-row" picking-mode="Ignore"><AthenHill.AshfallIcon icon="heart" class="oc-vital-icon" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-vital-label" text="VITALITY" picking-mode="Ignore"/><ui:Label name="oc-vitality-value" class="af-value oc-vital-value" text="100" picking-mode="Ignore"/><ui:Label name="oc-vitality-max" class="af-caption oc-vital-unit" text="/ 100" picking-mode="Ignore"/><AthenHill.SegmentMeter name="oc-vitality-meter" class="oc-vital-meter" segments="4" low="0.35" critical="0.15" pulse="true" tone="#64F1F0" halo="true" picking-mode="Ignore"/></ui:VisualElement>
    <ui:VisualElement name="oc-nano-row" class="oc-vital-row" picking-mode="Ignore"><AthenHill.AshfallIcon icon="energy" class="oc-vital-icon" tone="cyan" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-vital-label" text="NANO" picking-mode="Ignore"/><ui:Label name="oc-nano-value" class="af-value oc-vital-value" text="100" picking-mode="Ignore"/><ui:Label name="oc-nano-max" class="af-caption oc-vital-unit" text="/ 100" picking-mode="Ignore"/><AthenHill.SegmentMeter name="oc-nano-meter" class="oc-vital-meter" segments="4" low="0.15" critical="0.05" tone="cyan-bright" halo="true" picking-mode="Ignore"/></ui:VisualElement>
@@ -134,7 +132,7 @@
    <ui:Button name="notes-button" class="oc-action" tooltip="Open journal · J"><AthenHill.KeyCap text="J" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-action-text" text="Journal" picking-mode="Ignore"/></ui:Button>
    <ui:Button name="pause-button" class="oc-action" tooltip="Pause · Esc"><AthenHill.KeyCap text="Esc" halo="true" picking-mode="Ignore"/><ui:Label class="af-caption oc-action-text" text="Pause" picking-mode="Ignore"/></ui:Button>
   </ui:VisualElement>
-  <ui:VisualElement name="bark-caption" picking-mode="Ignore"><ui:Label name="bark-speaker" class="af-caption" picking-mode="Ignore"/><ui:Label name="bark-text" class="af-body" picking-mode="Ignore"/></ui:VisualElement>
+  <ui:VisualElement name="bark-caption" picking-mode="Ignore"><ui:VisualElement name="bark-falloff" class="bark-falloff" picking-mode="Ignore"/><AthenHill.CutFrame name="bark-plate" class="bark-plate" cut="8" line-weight="1" tone="amber-dim/0.7" fill="bg-panel" picking-mode="Ignore"/><ui:VisualElement name="bark-head" class="bark-head" picking-mode="Ignore"><AthenHill.AshfallIcon name="bark-chevron-left" class="bark-chevron bark-chevron--left" icon="back" tone="amber-text" halo="true" picking-mode="Ignore"/><ui:Label name="bark-speaker" class="af-caption" picking-mode="Ignore"/><AthenHill.AshfallIcon name="bark-chevron-right" class="bark-chevron bark-chevron--right" icon="forward" tone="amber-text" halo="true" picking-mode="Ignore"/></ui:VisualElement><ui:Label name="bark-text" class="af-body" picking-mode="Ignore"/></ui:VisualElement>
   <ui:Button usage-hints="DynamicColor" name="interaction" text=""><AthenHill.KeyCap name="interaction-key" text="E" halo="true" picking-mode="Ignore"/><ui:Label name="interaction-text" class="af-label" text="" picking-mode="Ignore"/></ui:Button>
   <ui:VisualElement usage-hints="DynamicColor" name="quickbar" picking-mode="Ignore"><ui:VisualElement name="hotbar" picking-mode="Ignore">
    <ui:Button name="slot1" class="oc-slot oc-slot--weapon empty-slot" tooltip="Primary weapon · 1"/>
@@ -151,8 +149,10 @@
  </ui:VisualElement>
  <ui:Instance template="StartupMenu" name="startup-instance" picking-mode="Ignore" />
  <ui:VisualElement usage-hints="DynamicColor" name="shade">
+  <AthenHill.StartupMenuShade name="pause-shade" class="sys-pause-shade" style="display: none;" picking-mode="Ignore"/>
   <ui:VisualElement usage-hints="DynamicColor" name="modal" class="panel">
-   <ui:VisualElement usage-hints="DynamicColor" class="modal-heading"><ui:VisualElement usage-hints="DynamicColor" class="modal-emblem diamond" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" name="modal-title" class="title"/><ui:Button usage-hints="DynamicColor" name="close" text="Clear"/></ui:VisualElement>
+   <ui:VisualElement name="cv-falloff" class="cv-falloff" picking-mode="Ignore"/>
+   <ui:VisualElement usage-hints="DynamicColor" class="modal-heading"><ui:VisualElement usage-hints="DynamicColor" class="modal-emblem diamond" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" name="modal-title" class="title"/><ui:Button usage-hints="DynamicColor" name="close" text="Clear"/><ui:Label name="cv-sep" class="cv-sep" text="//" picking-mode="Ignore"/><ui:VisualElement name="cv-voice" class="cv-voice" picking-mode="Ignore"><AthenHill.AshfallIcon name="cv-voice-icon" class="cv-voice-icon" icon="speaker" tone="cyan" halo="true" picking-mode="Ignore"/><AthenHill.LineMeter name="cv-voice-meter" class="cv-voice-meter" thickness="2" tick="false" animate="false" pulse="false" low="0" critical="0" tone="cyan" track-tone="cyan-faint" halo="true" picking-mode="Ignore"/></ui:VisualElement></ui:VisualElement>
    <ui:Label usage-hints="DynamicColor" name="modal-subtitle" class="muted"/>
    <ui:VisualElement name="settings-panel"/>
    <ui:ScrollView name="modal-scroll" horizontal-scroller-visibility="Hidden">
@@ -305,7 +305,22 @@
      </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement usage-hints="DynamicColor" name="grid-panel"><ui:Label usage-hints="DynamicColor" name="grid-status" class="body-copy"/><ui:VisualElement usage-hints="DynamicColor" name="tunnel" picking-mode="Ignore"><ui:VisualElement usage-hints="DynamicColor" name="tunnel-ring0" class="tunnel-ring"/><ui:VisualElement usage-hints="DynamicColor" name="tunnel-ring1" class="tunnel-ring"/><ui:VisualElement usage-hints="DynamicColor" name="tunnel-ring2" class="tunnel-ring"/><ui:VisualElement usage-hints="DynamicColor" name="tunnel-ring3" class="tunnel-ring"/></ui:VisualElement><ui:ProgressBar name="grid-progress" low-value="0" high-value="100"/><ui:VisualElement usage-hints="DynamicColor" name="grid-nodes"><ui:Button usage-hints="DynamicColor" name="node0" text="Crosswind Reach"/><ui:Button usage-hints="DynamicColor" name="node1" text="Drywater Works"/><ui:Button usage-hints="DynamicColor" name="node2" text="Beacon Dunes"/></ui:VisualElement><ui:Label usage-hints="DynamicColor" name="grid-selection" class="body-copy"/></ui:VisualElement>
-    <ui:VisualElement usage-hints="DynamicColor" name="pause-panel"><ui:Button usage-hints="DynamicColor" name="resume" text="Return to the city"/><ui:Button usage-hints="DynamicColor" name="reset" text="Return to East Gate"/><ui:Button name="settings-button" text="Settings · Sound, video and controls"/><ui:Button usage-hints="DynamicColor" name="mute" text="Mute audio"/><ui:Button usage-hints="DynamicColor" name="reduced-motion" text="Reduced motion: Off"/><ui:Button usage-hints="DynamicColor" name="reset-ui" text="Reset UI positions"/><ui:Button usage-hints="DynamicColor" name="credits-button" text="Credits and licences"/><ui:Button usage-hints="DynamicColor" name="quit" text="Quit game"/><ui:Label usage-hints="DynamicColor" text="WASD / arrows · Move     Shift · Run     Space · Jump&#10;Mouse · Look (hold Left Alt for a pointer)     Wheel · Zoom / first person&#10;E · Interact     1 / 2 · Weapons     3–0 · Hotbar items     Hold R · Return to East Gate&#10;Drag frames / headers · Move UI     Ctrl-drag · Move from any control" class="controls-copy muted"/></ui:VisualElement>
+    <ui:VisualElement usage-hints="DynamicColor" name="pause-panel" class="sys-pause">
+     <ui:VisualElement name="pause-commands" class="sys-pause-commands">
+      <ui:Button usage-hints="DynamicColor" name="resume" class="sys-cmd" text="Return to the city"/>
+      <ui:Button usage-hints="DynamicColor" name="reset" class="sys-cmd" text="Return to East Gate"/>
+      <ui:VisualElement class="sys-cmd-gap" picking-mode="Ignore"/>
+      <ui:Button name="settings-button" class="sys-cmd" text="Settings · Sound, video and controls"/>
+      <ui:Button usage-hints="DynamicColor" name="mute" class="sys-cmd sys-cmd--switch" text="Mute audio"/>
+      <ui:Button usage-hints="DynamicColor" name="reduced-motion" class="sys-cmd sys-cmd--switch" text="Reduced motion: Off"/>
+      <ui:Button usage-hints="DynamicColor" name="reset-ui" class="sys-cmd" text="Reset UI positions"/>
+      <ui:VisualElement class="sys-cmd-gap" picking-mode="Ignore"/>
+      <ui:Button usage-hints="DynamicColor" name="credits-button" class="sys-cmd" text="Credits and licences"/>
+      <ui:Button usage-hints="DynamicColor" name="quit" class="sys-cmd" text="Quit game"/>
+     </ui:VisualElement>
+     <ui:VisualElement name="pause-keys" class="sys-keys" picking-mode="Ignore"/>
+     <ui:Label usage-hints="DynamicColor" text="WASD / arrows · Move     Shift · Run     Space · Jump&#10;Mouse · Look (hold Left Alt for a pointer)     Wheel · Zoom / first person&#10;E · Interact     1 / 2 · Weapons     3–0 · Hotbar items     Hold R · Return to East Gate&#10;Drag frames / headers · Move UI     Ctrl-drag · Move from any control" class="controls-copy muted"/>
+    </ui:VisualElement>
     <ui:VisualElement usage-hints="DynamicColor" name="text-panel"><ui:Label usage-hints="DynamicColor" name="panel-text" class="body-copy"/></ui:VisualElement>
     <ui:VisualElement usage-hints="DynamicColor" name="journal-panel" class="journal-panel"/>
     <ui:VisualElement usage-hints="DynamicColor" name="stash-panel" class="stash-panel"/>
@@ -314,6 +329,14 @@
     <ui:VisualElement usage-hints="DynamicColor" name="rest-panel" class="rest-panel"/>
    </ui:ScrollView>
    <ui:Label usage-hints="DynamicColor" name="modal-notice" class="feedback"/>
+   <ui:VisualElement name="cv-hints" class="cv-hints" picking-mode="Ignore">
+    <ui:VisualElement class="cv-hint first" picking-mode="Ignore"><AthenHill.KeyCap text="Tab" halo="true" picking-mode="Ignore"/><ui:Label class="cv-hint-word" text="Select" picking-mode="Ignore"/></ui:VisualElement>
+    <ui:VisualElement class="cv-hint" picking-mode="Ignore"><AthenHill.KeyCap text="Enter" halo="true" picking-mode="Ignore"/><ui:Label class="cv-hint-word" text="Confirm" picking-mode="Ignore"/></ui:VisualElement>
+   </ui:VisualElement>
+   <ui:VisualElement name="sys-hints" class="sys-hints" style="display: none;" picking-mode="Ignore">
+    <ui:VisualElement class="sys-hint first" picking-mode="Ignore"><AthenHill.KeyCap class="sys-keycap" text="Tab" halo="true" picking-mode="Ignore"/><ui:Label class="sys-hint-word" text="Select" picking-mode="Ignore"/></ui:VisualElement>
+    <ui:VisualElement class="sys-hint" picking-mode="Ignore"><AthenHill.KeyCap class="sys-keycap" text="Enter" halo="true" picking-mode="Ignore"/><ui:Label class="sys-hint-word" text="Confirm" picking-mode="Ignore"/></ui:VisualElement>
+   </ui:VisualElement>
    <ui:VisualElement usage-hints="DynamicColor" class="modal-footer" picking-mode="Ignore"><ui:Label usage-hints="DynamicColor" name="modal-footer-left" text="WARD  /  TIR" class="small muted"/><ui:Label usage-hints="DynamicColor" name="modal-footer-right" text="Tab · Select     Enter · Confirm" class="small muted"/></ui:VisualElement>
   </ui:VisualElement>
  </ui:VisualElement>

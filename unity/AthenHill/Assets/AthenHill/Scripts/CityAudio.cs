@@ -2,7 +2,20 @@ using UnityEngine;
 
 namespace AthenHill
 {
-    public enum CitySoundCue { Trade, Unavailable, LatticeOpen, LatticeLink }
+    public enum CitySoundCue
+    {
+        Trade, Unavailable, LatticeOpen, LatticeLink,
+        // Wave 2C (25 Nov 2026, ARCHITECTURE §6): Lattice, Anchor & System interface cues (append-only).
+        LatticeNotice, LatticeWarning, LatticeCritical,
+        LatticeScanStart, LatticeScanLock, LatticeScanLost,
+        LatticeObjective, LatticeWaypoint, LatticeLevelUp, LatticeSync,
+        LatticeCombatIn, LatticeCombatOut, LatticeLowVital,
+        AnchorRaise, AnchorProjectOn, AnchorProjectOff, AnchorLower, AnchorApp,
+        AnchorHover, AnchorSelect, AnchorBack, AnchorError,
+        AnchorEquip, AnchorUnequip, AnchorDrop, AnchorDragStart, AnchorDragEnd,
+        AnchorInspect, AnchorRotateTick, AnchorInstall,
+        SystemOpen, SystemClose, SystemMove, SystemSelect, SystemSlider, SystemToggle
+    }
 
     public class CityAudio : MonoBehaviour
     {
@@ -57,6 +70,12 @@ namespace AthenHill
         }
         AudioSource[] levelSources;
         float[] baseLevels;
+        AudioSource uiSource, anchorHum;
+        float anchorHumTarget;
+        readonly System.Collections.Generic.Dictionary<string, AudioClip> uiClips = new System.Collections.Generic.Dictionary<string, AudioClip>();
+        readonly System.Collections.Generic.Dictionary<CitySoundCue, int> roundRobin = new System.Collections.Generic.Dictionary<CitySoundCue, int>();
+        public int InterfaceCueCount { get; private set; }
+        public const string InterfaceAudioRoot = "Audio/Interface/";
         GameSettings settings;
         CityState previous;
 
@@ -67,7 +86,18 @@ namespace AthenHill
             session.Changed += Changed;
             session.SoundRequested += PlayCue;
             settings = session.Settings;
-            levelSources = new[] { ambience, market, latticeHum, ringHum, steps, confirmation, travel };
+            uiSource = new GameObject("Interface audio").AddComponent<AudioSource>();
+            uiSource.transform.SetParent(transform, false);
+            if (confirmation) uiSource.outputAudioMixerGroup = confirmation.outputAudioMixerGroup;
+            uiSource.playOnAwake = false; uiSource.loop = false; uiSource.spatialBlend = 0;
+            uiSource.volume = 1f;
+            anchorHum = new GameObject("Anchor hum loop").AddComponent<AudioSource>();
+            anchorHum.transform.SetParent(transform, false);
+            if (confirmation) anchorHum.outputAudioMixerGroup = confirmation.outputAudioMixerGroup;
+            anchorHum.playOnAwake = false; anchorHum.loop = true; anchorHum.spatialBlend = 0;
+            anchorHum.clip = LoadInterfaceClip("anchor_hum_loop");
+            anchorHum.volume = 0f;
+            levelSources = new[] { ambience, market, latticeHum, ringHum, steps, confirmation, travel, uiSource };
             baseLevels = new float[levelSources.Length];
             for (int i = 0; i < levelSources.Length; i++) if (levelSources[i]) baseLevels[i] = levelSources[i].volume;
             if (settings) settings.Changed += ApplyLevels;
@@ -166,6 +196,14 @@ namespace AthenHill
                 }
                 ApplyMusicLevels();
             }
+            if (anchorHum && anchorHum.clip)
+            {
+                float sfx = settings ? settings.Sound.effects : 1f;
+                float want = AudioListener.pause ? 0f : anchorHumTarget * sfx;
+                if (want > 0.001f && !anchorHum.isPlaying) anchorHum.Play();
+                anchorHum.volume = Mathf.MoveTowards(anchorHum.volume, want, Time.unscaledDeltaTime * 3.5f);
+                if (want <= 0.001f && anchorHum.volume <= 0.001f && anchorHum.isPlaying) anchorHum.Stop();
+            }
             if (footsteps && footsteps.isActiveAndEnabled) return;
             if (session.State != CityState.Play || !session.player || !session.player.Grounded || session.player.Speed < .12f)
             { distance = 0; return; }
@@ -183,11 +221,46 @@ namespace AthenHill
         void Changed()
         {
             if (previous == session.State) return;
+            var now = session.State;
+            bool wasAnchor = GameSession.IsPersonalApp(previous);
+            bool isAnchor = GameSession.IsPersonalApp(now);
+            anchorHumTarget = isAnchor ? 1f : 0f;
             // Travel activation has its own cue. Log/progress refreshes make no sound.
-            if (previous != CityState.Boot && session.State != CityState.Grid)
-                OneShot(confirmation, confirmation ? confirmation.clip : null);
+            if (previous != CityState.Boot)
+            {
+                if (now == CityState.LatticeBoot) PlayInterfaceCue(CitySoundCue.LatticeSync);
+                else if (!wasAnchor && isAnchor)
+                {
+                    PlayInterfaceCue(CitySoundCue.AnchorRaise);
+                    PlayInterfaceCue(CitySoundCue.AnchorProjectOn);
+                }
+                else if (wasAnchor && isAnchor) PlayInterfaceCue(CitySoundCue.AnchorApp);
+                else if (wasAnchor && !isAnchor)
+                {
+                    PlayInterfaceCue(CitySoundCue.AnchorProjectOff);
+                    PlayInterfaceCue(CitySoundCue.AnchorLower);
+                }
+                else if (now == CityState.Paused || now == CityState.Settings || now == CityState.Credits ||
+                         now == CityState.Shop || now == CityState.Loot || now == CityState.Stash ||
+                         now == CityState.Rest || now == CityState.Fabricator)
+                {
+                    // VERIFY-1.json default #5: plain System cues on system screens and stations.
+                    PlayInterfaceCue(CitySoundCue.SystemOpen);
+                }
+                else if (now == CityState.Play && (previous == CityState.Paused || previous == CityState.Settings ||
+                         previous == CityState.Credits || previous == CityState.Shop || previous == CityState.Loot ||
+                         previous == CityState.Stash || previous == CityState.Rest || previous == CityState.Fabricator ||
+                         previous == CityState.Grid))
+                {
+                    PlayInterfaceCue(CitySoundCue.SystemClose);
+                }
+                else if (now != CityState.Grid)
+                {
+                    OneShot(confirmation, confirmation ? confirmation.clip : null);
+                }
+            }
             if (previous == CityState.Grid && travel) travel.Stop();
-            previous = session.State;
+            previous = now;
         }
 
         void OneShot(AudioSource source, AudioClip clip)
@@ -197,14 +270,95 @@ namespace AthenHill
             ClickCount++;
         }
 
+        AudioClip LoadInterfaceClip(string clipName)
+        {
+            if (string.IsNullOrEmpty(clipName)) return null;
+            if (uiClips.TryGetValue(clipName, out var cached)) return cached;
+            var clip = Resources.Load<AudioClip>(InterfaceAudioRoot + clipName);
+            uiClips[clipName] = clip;
+            return clip;
+        }
+
+        public static string ClipNameForCue(CitySoundCue cue, int variant = 0)
+        {
+            string baseName = cue switch
+            {
+                CitySoundCue.LatticeNotice => "lattice_notice",
+                CitySoundCue.LatticeWarning => "lattice_warning",
+                CitySoundCue.LatticeCritical => "lattice_critical",
+                CitySoundCue.LatticeScanStart => "lattice_scan_start",
+                CitySoundCue.LatticeScanLock => "lattice_scan_lock",
+                CitySoundCue.LatticeScanLost => "lattice_scan_lost",
+                CitySoundCue.LatticeObjective => "lattice_objective",
+                CitySoundCue.LatticeWaypoint => "lattice_waypoint",
+                CitySoundCue.LatticeLevelUp => "lattice_level_up",
+                CitySoundCue.LatticeSync => "lattice_sync",
+                CitySoundCue.LatticeCombatIn => "lattice_combat_in",
+                CitySoundCue.LatticeCombatOut => "lattice_combat_out",
+                CitySoundCue.LatticeLowVital => "lattice_low_vital",
+                CitySoundCue.AnchorRaise => "anchor_raise",
+                CitySoundCue.AnchorProjectOn => "anchor_project_on",
+                CitySoundCue.AnchorProjectOff => "anchor_project_off",
+                CitySoundCue.AnchorLower => "anchor_lower",
+                CitySoundCue.AnchorApp => "anchor_app",
+                CitySoundCue.AnchorHover => "anchor_hover",
+                CitySoundCue.AnchorSelect => "anchor_select",
+                CitySoundCue.AnchorBack => "anchor_back",
+                CitySoundCue.AnchorError => "anchor_error",
+                CitySoundCue.AnchorEquip => "anchor_equip",
+                CitySoundCue.AnchorUnequip => "anchor_unequip",
+                CitySoundCue.AnchorDrop => "anchor_drop",
+                CitySoundCue.AnchorDragStart => "anchor_drag_start",
+                CitySoundCue.AnchorDragEnd => "anchor_drag_end",
+                CitySoundCue.AnchorInspect => "anchor_inspect",
+                CitySoundCue.AnchorRotateTick => "anchor_rotate_tick",
+                CitySoundCue.AnchorInstall => "anchor_install",
+                CitySoundCue.SystemOpen => "system_open",
+                CitySoundCue.SystemClose => "system_close",
+                CitySoundCue.SystemMove => "system_move",
+                CitySoundCue.SystemSelect => "system_select",
+                CitySoundCue.SystemSlider => "system_slider",
+                CitySoundCue.SystemToggle => "system_toggle",
+                _ => null
+            };
+            if (baseName == null) return null;
+            bool hasVariants = cue == CitySoundCue.AnchorHover || cue == CitySoundCue.AnchorRotateTick ||
+                               cue == CitySoundCue.SystemMove || cue == CitySoundCue.SystemSlider;
+            if (!hasVariants) return baseName;
+            int idx = ((variant % 4) + 4) % 4;
+            return idx == 0 ? baseName : baseName + (idx == 1 ? "_b" : idx == 2 ? "_c" : "_d");
+        }
+
+        void PlayInterfaceCue(CitySoundCue cue)
+        {
+            roundRobin.TryGetValue(cue, out int v);
+            roundRobin[cue] = (v + 1) & 3;
+            var clip = LoadInterfaceClip(ClipNameForCue(cue, v));
+            if (clip && uiSource)
+            {
+                uiSource.PlayOneShot(clip);
+                InterfaceCueCount++;
+                ClickCount++;
+            }
+        }
+
         void PlayCue(CitySoundCue cue)
         {
             switch (cue)
             {
                 case CitySoundCue.Trade: OneShot(confirmation, tradeConfirm); TradeCount++; break;
-                case CitySoundCue.Unavailable: OneShot(confirmation, unavailable); UnavailableCount++; break;
-                case CitySoundCue.LatticeOpen: OneShot(travel, latticeOpen); TravelOpenCount++; break;
+                case CitySoundCue.Unavailable:
+                    if (session && GameSession.IsPersonalApp(session.State))
+                    {
+                        var err = LoadInterfaceClip("anchor_error");
+                        if (err && uiSource) { uiSource.PlayOneShot(err); InterfaceCueCount++; ClickCount++; UnavailableCount++; break; }
+                    }
+                    OneShot(confirmation, unavailable); UnavailableCount++; break;
+                case CitySoundCue.LatticeOpen:
+                    if (session && GameSession.IsPersonalApp(session.State)) { TravelOpenCount++; break; }
+                    OneShot(travel, latticeOpen); TravelOpenCount++; break;
                 case CitySoundCue.LatticeLink: OneShot(travel, latticeLink); TravelLinkCount++; break;
+                default: PlayInterfaceCue(cue); break;
             }
         }
     }

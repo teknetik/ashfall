@@ -13,14 +13,14 @@ then Tab to the explicit trade action. Exact credit and inventory deltas are ass
 porches and into two door recesses (collision/access check). Lattice: E -> Grid, wait for the link, node0 -> linked.
 Writes city-loop.json (+ captures) into the native dir; raises on any failed check or a stall (6 steps without progress).
 """
-import asyncio, json, math, os, time
+import asyncio, json, math, os, shutil, subprocess, time
 from pathlib import Path
 from native_client import Client, select_merchant_item
 from desktop_input import focus, focus_window, key
 from Xlib import X
 from Xlib.ext import xtest
 
-OUT = Path(os.environ['ATHEN_NATIVE_DIR'])
+OUT = Path(os.environ['ATHEN_NATIVE_DIR']) if os.environ.get('ATHEN_NATIVE_DIR') else (Path(os.environ['ATHEN_OUT']) if os.environ.get('ATHEN_OUT') else None)
 
 
 def snap():
@@ -54,6 +54,8 @@ ROUTES = {
 
 
 async def main():
+    global OUT
+    OUT = Path(os.environ['ATHEN_NATIVE_DIR'])
     d = focus(); c = Client(); log = []; t0 = time.time(); rec = dict(utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), legs={}, stops={})
     milestone_only = os.environ.get('ATHEN_LATTICE_MILESTONE_ONLY') == '1'
 
@@ -105,7 +107,8 @@ async def main():
     focus_trace = []
 
     async def focus_control(name):
-        for attempt in range(40):
+        # 25 Nov 2026: Anchor Inventory exposes ~65 tab stops, so allow up to 120 steps.
+        for attempt in range(120):
             current = await c.snapshot()
             focused = current['session']['focused']
             focus_trace.append(dict(target=name, attempt=attempt, frame=current['frame'], focused=focused))
@@ -143,7 +146,8 @@ async def main():
         for _ in range(8):
             await tap('Return', .12, 1.5)
             if snap()['session']['state'] != 'MainMenu': break
-    for _ in range(100):
+    # Allow up to 30 s so first-start LatticeBoot finishes cleanly into Play on a fresh save.
+    for _ in range(300):
         if snap()['session']['state'] == 'Play': break
         await asyncio.sleep(.1)
     assert snap()['session']['state'] == 'Play', snap()['session']
@@ -197,30 +201,48 @@ async def main():
     if snap()['session']['state'] != 'Play': await tap('Escape')
     assert snap()['session']['state'] == 'Play', snap()['session']
     await capture('basic_general_sign_after_trade', layout=True)
-    await tap('Tab', settle=.65)
+    await tap('Tab', settle=.85)
     assert snap()['session']['state'] == 'Inventory', snap()['session']
-    await focus_and_press('pack-view-browse')
+    await c.command({'action': 'uiSnapshot'})
+    inv_stops = json.loads((OUT / 'ui-layout.json').read_text()).get('modalTabStops') or []
+    # 25 Nov 2026: on Anchor, Tab opens directly into Inventory and pack-view-browse is retired/hidden.
+    if 'pack-view-browse' in inv_stops:
+        await focus_and_press('pack-view-browse')
     await focus_and_press('inv-water_flask')
     await capture('pack_purchased_flask_1080', layout=True)
     layout = json.loads((OUT / 'pack_purchased_flask_1080-layout.json').read_text())
     get_ui = lambda data, name: next((item for item in data['elements'] if item.get('name') == name), {})
     def physical_size(data, name):
+        node = get_ui(data, name)
+        if node.get('panel') == 'anchor' and node.get('screen'):
+            return float(node['screen'][2]), float(node['screen'][3])
         hud_width, hud_height = get_ui(data, 'hud')['bounds'][2:]
-        width, height = get_ui(data, name)['bounds'][2:]
+        width, height = node['bounds'][2:]
         return width * data['width'] / hud_width, height * data['height'] / hud_height
 
     inspector = get_ui(layout, 'details-title')
     assert inspector.get('visible') and inspector.get('text') == 'Water Flask', inspector
+    pack_modal = get_ui(layout, 'modal')
     pack_size = physical_size(layout, 'modal')
-    assert abs(pack_size[0] - 1000) < 70 and abs(pack_size[1] - 512) < 75, pack_size
+    if pack_modal.get('panel') == 'anchor':
+        # Anchor projected workspace at 1080p (~867 x 564 screen px; 870 x 563 panel units).
+        assert abs(pack_size[0] - 870) < 70 and abs(pack_size[1] - 563) < 70, pack_size
+    else:
+        assert abs(pack_size[0] - 1000) < 70 and abs(pack_size[1] - 512) < 75, pack_size
     shop_layout = json.loads((OUT / 'shop_open-layout.json').read_text())
+    shop_modal = get_ui(shop_layout, 'modal')
     shop_size = physical_size(shop_layout, 'modal')
-    assert abs(shop_size[0] - 860) < 70 and abs(shop_size[1] - 440) < 60, shop_size
+    if 'station-counter' in (shop_modal.get('classes') or []):
+        # Ashfall Station.uss merchant counter: 1080 x 830 px at 1080p.
+        assert abs(shop_size[0] - 1080) < 80 and abs(shop_size[1] - 830) < 80, shop_size
+    else:
+        assert abs(shop_size[0] - 860) < 70 and abs(shop_size[1] - 440) < 60, shop_size
     assert physical_size(shop_layout, 'merchant-scroll')[1] >= 100, 'The merchant stock rows are clipped'
     assert physical_size(shop_layout, 'merchant-detail-scroll')[1] >= 90, 'The merchant inspector is clipped'
     assert physical_size(layout, 'inventory-scroll')[1] >= 75, 'The pack list is clipped'
     await c.command({'action':'resize','width':1280,'height':720}); await asyncio.sleep(1.1)
-    await focus_and_press('pack-view-stats')
+    # 25 Nov 2026: on Anchor, switch to Stats via the workspace bar (lattice-app-stats); pack-view-stats is hidden.
+    await focus_and_press('pack-view-stats' if 'pack-view-stats' in inv_stops else 'lattice-app-stats')
     await focus_and_press('character-stat-group-derived')
     await c.command({'action': 'uiSnapshot'})
     tab_stops = json.loads((OUT / 'ui-layout.json').read_text())['modalTabStops']
@@ -234,12 +256,23 @@ async def main():
     await tap('Return', settle=.2)
     await capture('pack_stats_720', layout=True)
     stats_layout = json.loads((OUT / 'pack_stats_720-layout.json').read_text())
+    stats_modal = get_ui(stats_layout, 'modal')
     details = get_ui(stats_layout, 'character-stat-details')
     viewport = get_ui(stats_layout, 'modal-scroll')['bounds']
-    assert details['bounds'][1] + details['bounds'][3] <= viewport[1] + viewport[3] + 2, 'The selected stat explanation is clipped'
     stats_size = physical_size(stats_layout, 'modal')
-    assert abs(stats_size[0] - 784) < 65 and abs(stats_size[1] - 432) < 55, stats_size
-    assert details.get('visible') and all(word in details.get('text', '') for word in ('Movement', 'Base', 'Growth', 'Dependencies', 'Agility', '%')), details
+    if stats_modal.get('panel') == 'anchor':
+        # Anchor Stats renders the breakdown in character-stat-side / character-stat-facts while keeping the summary
+        # text on hidden character-stat-details (CharacterLoadoutPanel.cs:299). Workspace is ~578 x 376 px at 720p.
+        side = get_ui(stats_layout, 'character-stat-side')
+        facts = get_ui(stats_layout, 'character-stat-facts')
+        assert side.get('visible') and facts.get('visible'), (side, facts)
+        assert side['bounds'][1] + side['bounds'][3] <= viewport[1] + viewport[3] + 2, 'The selected stat explanation is clipped'
+        assert abs(stats_size[0] - 578) < 65 and abs(stats_size[1] - 376) < 55, stats_size
+        assert all(word in details.get('text', '') for word in ('Movement', 'Base', 'Growth', 'Dependencies', 'Agility', '%')), details
+    else:
+        assert details['bounds'][1] + details['bounds'][3] <= viewport[1] + viewport[3] + 2, 'The selected stat explanation is clipped'
+        assert abs(stats_size[0] - 784) < 65 and abs(stats_size[1] - 432) < 55, stats_size
+        assert details.get('visible') and all(word in details.get('text', '') for word in ('Movement', 'Base', 'Growth', 'Dependencies', 'Agility', '%')), details
     await tap('Escape')
     assert snap()['session']['state'] == 'Play' and not snap()['cursor']['visible'], snap()
     start = snap()['player']['position']
@@ -309,11 +342,54 @@ async def main():
     rec['complete'] = True; rec['log'] = log
     (OUT / 'city-loop.json').write_text(json.dumps(rec, indent=1)); print('CITY LOOP PASS', flush=True)
 
+def _launch_standalone():
+    """Launch an isolated QA player when invoked directly through $P/native.sh (ATHEN_OUT / ATHEN_EXE)."""
+    root = Path(__file__).resolve().parents[1]
+    base = Path(os.environ.get('ATHEN_OUT', str(root / 'evidence/hall-district/standalone'))).resolve()
+    base.mkdir(parents=True, exist_ok=True)
+    run_dir = base / 'run'; config = base / 'config'; save = base / 'save'
+    for d in (run_dir, config, save):
+        if d.exists(): shutil.rmtree(d)
+        d.mkdir(parents=True)
+    exe = os.environ.get('ATHEN_EXE') or str(root / 'AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64')
+    args = [exe, '-force-glcore', '-screen-fullscreen', '0', '-screen-width', '1920', '-screen-height', '1080',
+            '-logFile', str(run_dir / 'Player.log'), '--athen-qa', str(run_dir), '--athen-save', str(save)]
+    proc = subprocess.Popen(args, env=dict(os.environ, XDG_CONFIG_HOME=str(config)),
+                            stdout=open(run_dir / 'player-stdio.log', 'w'), stderr=subprocess.STDOUT)
+    (run_dir / 'pid').write_text(str(proc.pid))
+    os.environ['ATHEN_NATIVE_DIR'] = str(run_dir)
+    os.environ['ATHEN_NATIVE_PID'] = str(proc.pid)
+    for _ in range(300):
+        if (run_dir / 'snapshot.json').exists():
+            time.sleep(1.0)
+            return proc
+        if proc.poll() is not None:
+            raise RuntimeError('Native player exited before writing snapshot.json')
+        time.sleep(.2)
+    proc.terminate()
+    raise TimeoutError('Timed out waiting for native snapshot.json')
+
+
 if __name__ == '__main__':
+    launched = None
     if not os.environ.get('ATHEN_NATIVE_PID'):
-        raise SystemExit('Run through unity/tools/run_native.sh with the existing QA run directory.')
+        if os.environ.get('ATHEN_OUT') or os.environ.get('ATHEN_EXE'):
+            launched = _launch_standalone()
+        else:
+            raise SystemExit('Run through unity/tools/run_native.sh or $P/native.sh (with ATHEN_OUT/ATHEN_EXE).')
     try:
         asyncio.run(main())
     finally:
-        d = focus()
-        for k in ['w', 'a', 's', 'd', 'e', 'Return', 'Escape', 'Tab', 'Shift_L']: key(d, k, False)
+        try:
+            d = focus()
+            for k in ['w', 'a', 's', 'd', 'e', 'Return', 'Escape', 'Tab', 'Shift_L']: key(d, k, False)
+        except Exception:
+            pass
+        if launched is not None:
+            try:
+                asyncio.run(Client().command({'action': 'quit'}))
+                launched.wait(timeout=15)
+            except Exception:
+                if launched.poll() is None:
+                    launched.terminate()
+                    launched.wait(timeout=10)

@@ -193,5 +193,25 @@ namespace AthenHill.Tests
    Assert.That(CraftingText.Duration(8),Is.EqualTo("8 s"));Assert.That(CraftingText.Duration(3.2f),Is.EqualTo("4 s"));
    Assert.That(CraftingText.Duration(0),Is.EqualTo("0 s"));Assert.That(CraftingText.Duration(65),Is.EqualTo("1:05"));
   }
+
+  [Test] public void FabricatorKitShowsScrollViewsMagazineBlockAndSplitWeaponCondition()
+  {
+   using var rig=new Rig();
+   var root=Hud();var panel=new FabricatorPanel(root,rig.session,rig.crafting);
+   panel.Opened();panel.Refresh();
+   Assert.That(root.Q<ScrollView>("fab-list-scroll"),Is.Not.Null,"schematics column scrolls");
+   Assert.That(root.Q<ScrollView>("fab-detail-scroll"),Is.Not.Null,"detail column scrolls");
+   Assert.That(root.Q<ScrollView>("fab-pistol-scroll"),Is.Not.Null,"weapon column scrolls");
+   Assert.That(root.Q("fab-pistol").Q<Button>("fabricator-remove"),Is.Not.Null,"Remove moved into weapon column");
+   Assert.That(root.Q("fab-pistol").Q<Button>("fabricator-overhaul"),Is.Not.Null,"Overhaul in weapon column");
+   Assert.That(root.Q<Label>("fab-weapon-name"),Is.Not.Null);
+   Assert.That(root.Q<LineMeter>("fab-condition-meter"),Is.Not.Null);
+   // Sealed magazine schematic displays the magazine block (VERIFY-1 default #8) and unknown reason class.
+   var magRecipe=Data().recipes.FirstOrDefault(r=>r.unlocks!=null&&r.unlocks.Any(u=>u.type=="magazine"));
+   Assert.That(magRecipe,Is.Not.Null);
+   panel.Select(magRecipe.id);panel.Refresh();
+   Assert.That(root.Q("fab-magazine").style.display.value,Is.EqualTo(DisplayStyle.Flex),"sealed magazine schematic shows magazine block");
+   Assert.That(root.Q<Label>("fab-reason").ClassListContains("unknown"),Is.True);
+  }
  }
 }

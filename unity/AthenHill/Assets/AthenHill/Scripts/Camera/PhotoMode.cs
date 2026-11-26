@@ -81,10 +81,20 @@ namespace AthenHill
         readonly List<(VisualElement element, StyleEnum<DisplayStyle> display)> hiddenInterface = new List<(VisualElement, StyleEnum<DisplayStyle>)>();
         readonly List<(Task<string> task, bool supersampled)> saves = new List<(Task<string>, bool)>();
         // Panel
-        VisualElement panelRoot, panel, rowsHost;
+        VisualElement panelRoot, panel, rowsHost, statusWrap;
         Label statusLabel;
+        AshfallIcon statusIcon;
         readonly List<RowView> rows = new List<RowView>();
-        sealed class RowView { public PhotoRow row; public VisualElement element; public Slider slider; public Label value; public Button button; }
+        sealed class RowView
+        {
+            public PhotoRow row;
+            public VisualElement element, sliderFill;
+            public Slider slider;
+            public Label value;
+            public Button button;
+            public AshfallIcon lockIcon;
+            public SystemUi.SwitchView toggleSwitch;
+        }
 
         void Awake()
         {
@@ -338,7 +348,6 @@ namespace AthenHill
             else
             {
                 panelRoot = new VisualElement();
-                if (panelStyle) panelRoot.styleSheets.Add(panelStyle);
                 var p = new VisualElement { name = "photo-panel" }; p.AddToClassList("panel"); panelRoot.Add(p);
                 var header = new VisualElement(); header.AddToClassList("photo-header"); p.Add(header);
                 var title = new Label("PHOTO MODE"); title.AddToClassList("photo-title"); header.Add(title);
@@ -347,23 +356,76 @@ namespace AthenHill
                 p.Add(new Label { name = "photo-status" });
                 p.Add(new Label { name = "photo-hints" });
             }
+            // Strip legacy bronze PhotoMode.uss so Resources/Interface/System.uss styles the panel cleanly (SPEC §8).
+            panelRoot.styleSheets.Clear();
+            AshfallKit.Attach(doc.rootVisualElement);
+            var sysSheet = Resources.Load<StyleSheet>("Interface/System");
+            if (sysSheet != null && !doc.rootVisualElement.styleSheets.Contains(sysSheet))
+                doc.rootVisualElement.styleSheets.Add(sysSheet);
+
             panelRoot.name = "photo-mode";
             panelRoot.AddToClassList("photo-mode");
+            panelRoot.AddToClassList("sys-photo-mode");
             panelRoot.pickingMode = PickingMode.Ignore;
             panelRoot.style.position = Position.Absolute; panelRoot.style.left = 0; panelRoot.style.top = 0; panelRoot.style.right = 0; panelRoot.style.bottom = 0;
             panel = panelRoot.Q("photo-panel");
+            if (panel != null && panel.Q("photo-frame") == null)
+                SystemUi.AddFrameChrome(panel, "photo-frame");
             rowsHost = panelRoot.Q("photo-rows");
             statusLabel = panelRoot.Q<Label>("photo-status");
-            statusLabel?.AddToClassList("photo-status");
+            if (statusLabel != null && panel != null)
+            {
+                statusLabel.AddToClassList("photo-status");
+                statusWrap = new VisualElement { name = "photo-status-wrap", pickingMode = PickingMode.Ignore };
+                statusWrap.AddToClassList("sys-ph-status-wrap");
+                statusIcon = new AshfallIcon("clock") { Tone = "cyan", pickingMode = PickingMode.Ignore };
+                statusIcon.AddToClassList("sys-status-icon");
+                statusIcon.style.display = DisplayStyle.None;
+                int idx = panel.IndexOf(statusLabel);
+                statusLabel.RemoveFromHierarchy();
+                statusWrap.Add(statusIcon);
+                statusWrap.Add(statusLabel);
+                if (idx >= 0) panel.Insert(idx, statusWrap); else panel.Add(statusWrap);
+            }
             var hints = panelRoot.Q<Label>("photo-hints");
             if (hints != null)
             {
                 hints.AddToClassList("photo-hints");
                 if (string.IsNullOrEmpty(hints.text)) hints.text = "WASD move · Space/E rise · C/Q fall · Shift fast · Ctrl slow · Mouse look · Wheel zoom\n↑↓ choose · ←→ adjust (Shift ×5) · Enter toggle · R reset view · H hide panel · Hold Alt for the cursor";
             }
+            if (panel != null && panel.Q("photo-hints-grid") == null)
+            {
+                var hintsGrid = new VisualElement { name = "photo-hints-grid", pickingMode = PickingMode.Ignore };
+                hintsGrid.AddToClassList("sys-ph-hints");
+                SystemUi.PopulateHints(hintsGrid,
+                    (new[] { "W", "A", "S", "D" }, "Move"),
+                    (new[] { "Space", "/", "E" }, "Rise"),
+                    (new[] { "C", "/", "Q" }, "Fall"),
+                    (new[] { "Shift" }, "Fast"),
+                    (new[] { "Ctrl" }, "Slow"),
+                    (null, "Mouse look"),
+                    (new[] { "@mouse-wheel" }, "Zoom"),
+                    (new[] { "↑", "↓" }, "Choose"),
+                    (new[] { "←", "→" }, "Adjust (Shift ×5)"),
+                    (new[] { "Enter" }, "Toggle"),
+                    (new[] { "R" }, "Reset view"),
+                    (new[] { "H" }, "Hide panel"),
+                    (new[] { "Alt" }, "Hold for the cursor"));
+                panel.Add(hintsGrid);
+            }
             BuildRows();
+            doc.rootVisualElement.RegisterCallback<GeometryChangedEvent>(_ => ClampPanelHeight(doc.rootVisualElement));
             doc.rootVisualElement.Add(panelRoot);
+            ClampPanelHeight(doc.rootVisualElement);
             SetPanelShown(false);
+        }
+
+        void ClampPanelHeight(VisualElement root)
+        {
+            if (panel == null || root == null) return;
+            float h = root.resolvedStyle.height;
+            if (float.IsNaN(h) || h < 200f) return;
+            panel.style.maxHeight = Mathf.Max(320f, h - 108f);
         }
 
         void BuildRows()
@@ -374,54 +436,144 @@ namespace AthenHill
             for (int i = 0; i < PhotoControls.Rows.Length; i++)
             {
                 var row = PhotoControls.Rows[i]; int index = i;
+                if (row == PhotoRow.DepthOfField || row == PhotoRow.Exposure || row == PhotoRow.Player || row == PhotoRow.Capture)
+                {
+                    var gap = new VisualElement { pickingMode = PickingMode.Ignore };
+                    gap.AddToClassList("sys-ph-gap");
+                    rowsHost.Add(gap);
+                }
+
                 var view = new RowView { row = row, element = new VisualElement { name = "photo-row-" + row } };
                 view.element.AddToClassList("photo-row");
+                SystemUi.AddFocusBar(view.element);
+                var body = new VisualElement();
+                body.AddToClassList("sys-ph-row-body");
+                view.element.Add(body);
+
                 view.element.RegisterCallback<PointerDownEvent>(_ => controls.Selected = index, TrickleDown.TrickleDown);
+                view.element.RegisterCallback<PointerMoveEvent>(e => { if (e.deltaPosition.sqrMagnitude >= .01f) controls.Selected = index; });
+
                 if (PhotoControls.IsAction(row))
                 {
-                    view.button = new Button(() => Activate(row)) { text = PhotoControls.Label(row), focusable = false };
+                    view.element.AddToClassList("photo-row--action");
+                    view.button = new Button(() => Activate(row)) { text = "", focusable = false };
                     view.button.AddToClassList("photo-row-action");
-                    view.element.Add(view.button);
+                    var lblWrap = new VisualElement { pickingMode = PickingMode.Ignore };
+                    lblWrap.AddToClassList("photo-row-label-wrap");
+                    var label = new Label(row == PhotoRow.Capture ? "CAPTURE" : "EXIT") { pickingMode = PickingMode.Ignore };
+                    label.AddToClassList("photo-row-label");
+                    lblWrap.Add(label);
+                    var acts = new VisualElement { pickingMode = PickingMode.Ignore };
+                    acts.AddToClassList("photo-row-acts");
+                    SystemUi.AppendKeyTokens(acts, row == PhotoRow.Capture
+                        ? new[] { "F12", "/", "@mouse-left" }
+                        : new[] { "P", "/", "Esc" });
+                    view.button.Add(lblWrap);
+                    view.button.Add(acts);
+                    body.Add(view.button);
                 }
                 else
                 {
+                    var lblWrap = new VisualElement { pickingMode = PickingMode.Ignore };
+                    lblWrap.AddToClassList("photo-row-label-wrap");
+                    view.lockIcon = new AshfallIcon("lock") { Tone = "white-dim", pickingMode = PickingMode.Ignore };
+                    view.lockIcon.AddToClassList("sys-lock");
+                    view.lockIcon.style.display = DisplayStyle.None;
                     var label = new Label(PhotoControls.Label(row)) { pickingMode = PickingMode.Ignore };
-                    label.AddToClassList("photo-row-label"); view.element.Add(label);
+                    label.AddToClassList("photo-row-label");
+                    lblWrap.Add(view.lockIcon);
+                    lblWrap.Add(label);
+                    body.Add(lblWrap);
+
+                    var ctl = new VisualElement();
+                    ctl.AddToClassList("photo-row-ctl");
                     if (PhotoControls.IsSlider(row))
                     {
                         PhotoControls.SliderRange(row, out float min, out float max);
                         view.slider = new Slider(min, max) { focusable = false };
                         view.slider.AddToClassList("photo-row-slider");
+                        view.sliderFill = new VisualElement { pickingMode = PickingMode.Ignore };
+                        view.sliderFill.AddToClassList("sys-slider-fill");
+                        view.slider.Q(className: "unity-base-slider__drag-container")?.Insert(1, view.sliderFill);
                         view.slider.RegisterValueChangedCallback(e => { controls.Selected = index; controls.SetFromSlider(row, e.newValue); });
-                        view.element.Add(view.slider);
+                        ctl.Add(view.slider);
                     }
                     else
                     {
-                        view.button = new Button(() => { controls.Selected = index; controls.Adjust(row, 1, false); }) { focusable = false };
-                        view.button.AddToClassList("photo-row-toggle"); view.element.Add(view.button);
+                        view.button = new Button(() => { controls.Selected = index; controls.Adjust(row, 1, false); }) { text = "", focusable = false };
+                        view.button.AddToClassList("photo-row-toggle");
+                        view.toggleSwitch = SystemUi.BuildSwitch(view.button);
+                        ctl.Add(view.button);
                     }
+                    body.Add(ctl);
+
                     view.value = new Label { pickingMode = PickingMode.Ignore };
-                    view.value.AddToClassList("photo-row-value"); view.element.Add(view.value);
+                    view.value.AddToClassList("photo-row-value");
+                    if (PhotoControls.IsToggle(row)) view.value.AddToClassList("photo-row-value--word");
+                    body.Add(view.value);
                 }
                 rowsHost.Add(view.element); rows.Add(view);
             }
+        }
+
+        static string FormatPhotoStatus(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            string home = Environment.GetEnvironmentVariable("HOME");
+            if (!string.IsNullOrEmpty(home) && raw.Contains(home)) return raw.Replace(home, "~");
+            return raw;
         }
 
         void RefreshPanel()
         {
             if (!panelShown) return;
             bool hasClock = clock && clock.isActiveAndEnabled;
+            if (panelRoot != null && session != null)
+                panelRoot.EnableInClassList("sys-reduced-motion", session.reducedMotion);
             for (int i = 0; i < rows.Count; i++)
             {
                 var v = rows[i];
-                v.element.EnableInClassList("photo-row--selected", i == controls.Selected);
+                bool selected = i == controls.Selected;
+                v.element.EnableInClassList("photo-row--selected", selected);
                 bool usable = (v.row != PhotoRow.FocusDistance && v.row != PhotoRow.Aperture || controls.DepthOfField) && (v.row != PhotoRow.TimeOfDay || hasClock);
                 v.element.EnableInClassList("photo-row--dim", !usable);
-                if (v.slider != null) v.slider.SetValueWithoutNotify(controls.SliderValue(v.row));
+                if (v.lockIcon != null) v.lockIcon.style.display = usable ? DisplayStyle.None : DisplayStyle.Flex;
+                if (v.slider != null)
+                {
+                    float sv = controls.SliderValue(v.row);
+                    v.slider.SetValueWithoutNotify(sv);
+                    if (v.sliderFill != null)
+                    {
+                        float span = Mathf.Max(1e-5f, v.slider.highValue - v.slider.lowValue);
+                        v.sliderFill.style.width = Length.Percent(Mathf.Clamp01((sv - v.slider.lowValue) / span) * 100f);
+                    }
+                }
+                if (v.toggleSwitch != null)
+                {
+                    bool on = v.row == PhotoRow.DepthOfField ? controls.DepthOfField : v.row == PhotoRow.Player ? controls.PlayerVisible : controls.HudVisible;
+                    v.toggleSwitch.Update(on, selected);
+                }
                 if (v.value != null) v.value.text = v.row == PhotoRow.TimeOfDay && !hasClock ? "n/a" : controls.Value(v.row);
-                if (v.button != null && PhotoControls.IsToggle(v.row)) v.button.text = controls.Value(v.row);
             }
-            if (statusLabel != null && statusLabel.text != Status) statusLabel.text = Status;
+            if (statusLabel != null)
+            {
+                string display = FormatPhotoStatus(Status);
+                if (statusLabel.text != display) statusLabel.text = display;
+                bool failed = !string.IsNullOrEmpty(Status) && Status.StartsWith("Capture failed", StringComparison.Ordinal);
+                bool saved = !string.IsNullOrEmpty(Status) && Status.StartsWith("Saved ", StringComparison.Ordinal);
+                bool busy = !string.IsNullOrEmpty(Status) && !failed && !saved;
+                statusWrap?.EnableInClassList("sys-ph-status-wrap--error", failed);
+                if (statusIcon != null)
+                {
+                    if (string.IsNullOrEmpty(Status)) statusIcon.style.display = DisplayStyle.None;
+                    else
+                    {
+                        statusIcon.style.display = DisplayStyle.Flex;
+                        statusIcon.Icon = failed ? "warning" : saved ? "check" : "clock";
+                        statusIcon.Tone = failed ? "amber" : saved ? "mint" : "cyan";
+                    }
+                }
+            }
         }
 
         // ------------------------------------------------------------------ capture

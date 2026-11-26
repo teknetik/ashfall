@@ -319,9 +319,9 @@ namespace AthenHill
         }
     }
 
-    /// The prompt by the work the first time each kind of action comes up (native sh-real4b: the first one was tiny grey text,
-    /// unreadable at 1080p). Two rows on a dark plate with the bench's bronze edge: a MOUSE chip with the mouse form, a KEYS chip
-    /// with the keyboard form; the control words are bold. It stays until the action is being worked (BenchTutor hides it then).
+    /// The prompt by the work the first time each kind of action comes up (boards a1-a9, SPEC 2.4):
+    /// cyan guidance plate (CutFrame cuts="10 4 10 4" bg-panel-deep cyan-dim 1.5 with cyan marks), MOUSE row with
+    /// mouse-left 20 cyan + MOUSE caption, KEYS row with empty 20 slot + KEYS caption, body text. Place/Safe* untouched.
     public sealed class BenchTutorPrompt
     {
         readonly VisualElement root, box; readonly Label mouse, keys; string shownKey;
@@ -331,14 +331,35 @@ namespace AthenHill
             if (style && !root.styleSheets.Contains(style)) root.styleSheets.Add(style);
             box = new VisualElement { name = "bench-tutor-prompt", pickingMode = PickingMode.Ignore }; box.AddToClassList("bench-tutor-prompt");
             box.style.position = Position.Absolute; box.style.display = DisplayStyle.None;
-            mouse = Row("MOUSE", "bench-tutor-mouse"); keys = Row("KEYS", "bench-tutor-keys");
+            var frame = new CutFrame
+            {
+                Cuts = "10 4 10 4",
+                LineWeight = AshfallTokens.Line.Regular,
+                Tone = "cyan-dim",
+                Fill = "bg-panel-deep",
+                Marks = true,
+                MarkLength = 12f,
+                MarkTone = "cyan",
+                pickingMode = PickingMode.Ignore
+            };
+            frame.AddToClassList("assembly-plate-frame");
+            box.Add(frame);
+            mouse = Row("MOUSE", "bench-tutor-mouse", "mouse-left");
+            keys = Row("KEYS", "bench-tutor-keys", null);
             root.Add(box);
         }
-        Label Row(string chip, string cls)
+        Label Row(string chip, string cls, string iconName)
         {
             var row = new VisualElement { pickingMode = PickingMode.Ignore }; row.AddToClassList("bench-tutor-row"); box.Add(row);
-            var c = new Label(chip) { pickingMode = PickingMode.Ignore }; c.AddToClassList("bench-tutor-chip"); row.Add(c);
-            var t = new Label { pickingMode = PickingMode.Ignore, enableRichText = true }; t.AddToClassList(cls); row.Add(t);
+            var slot = new VisualElement { pickingMode = PickingMode.Ignore }; slot.AddToClassList("bench-tutor-icon-slot"); row.Add(slot);
+            if (!string.IsNullOrEmpty(iconName))
+            {
+                var icon = new AshfallIcon(iconName) { Tone = "cyan", LineWeight = AshfallTokens.Line.Regular, pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("bench-tutor-icon");
+                slot.Add(icon);
+            }
+            var c = new Label(chip) { pickingMode = PickingMode.Ignore }; c.AddToClassList("bench-tutor-chip"); c.AddToClassList("af-caption"); c.AddToClassList("af-tone-cyan"); row.Add(c);
+            var t = new Label { pickingMode = PickingMode.Ignore, enableRichText = true }; t.AddToClassList(cls); t.AddToClassList("af-body"); t.AddToClassList("af-wrap"); row.Add(t);
             return t;
         }
         public bool Visible => box.resolvedStyle.display == DisplayStyle.Flex;
@@ -389,20 +410,27 @@ namespace AthenHill
     /// are the game talking, not Brann. It follows the action line ("assembly-action") when that is on screen.
     public sealed class BenchTutorNote
     {
-        readonly VisualElement root; readonly Label label;
+        readonly VisualElement root; readonly Label label, display;
         public BenchTutorNote(VisualElement root, StyleSheet style)
         {
             this.root = root;
             if (style && !root.styleSheets.Contains(style)) root.styleSheets.Add(style);
             label = new Label { name = "bench-tutor-note", pickingMode = PickingMode.Ignore }; label.AddToClassList("bench-tutor-note");
             label.style.position = Position.Absolute; label.style.display = DisplayStyle.None;
+            var row = new VisualElement { pickingMode = PickingMode.Ignore }; row.AddToClassList("bench-tutor-note-row");
+            var ico = new AshfallIcon("info") { Tone = "cyan", LineWeight = AshfallTokens.Line.Regular, pickingMode = PickingMode.Ignore };
+            ico.AddToClassList("bench-tutor-note-icon");
+            display = new Label { pickingMode = PickingMode.Ignore };
+            display.AddToClassList("af-body"); display.AddToClassList("af-wrap"); display.AddToClassList("af-tone-white-dim"); display.AddToClassList("bench-tutor-note-text");
+            row.Add(ico); row.Add(display);
+            label.Add(row);
             root.Add(label);
         }
         public string Text => label.resolvedStyle.display == DisplayStyle.Flex ? label.text : null;
         public void Show(string text)
         {
             if (string.IsNullOrEmpty(text)) { if (label.style.display != DisplayStyle.None) label.style.display = DisplayStyle.None; return; }
-            if (label.text != text) label.text = text;
+            if (label.text != text) { label.text = text; display.text = text; }
             var action = root.Q<VisualElement>("assembly-action");
             float top = action != null && action.resolvedStyle.display == DisplayStyle.Flex && action.layout.height > 0 ? action.worldBound.yMax - root.worldBound.yMin + 6 : 120;
             label.style.left = 28; label.style.top = top;

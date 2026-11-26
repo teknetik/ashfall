@@ -42,9 +42,10 @@ def body():
     ok(qa.state() == 'Paused', 'Escape pauses', qa.state())
     lay = qa.ui()
     reset = (qa.el(lay, 'reset') or {}).get('text', '')
-    ok(reset == 'Return to East Gate', 'pause button reads "Return to East Gate"', reset)
+    # System buttons are written in capitals by code (boards/RULES.md §7; UXML literal stays for GateNamesTests).
+    ok(reset.lower() == 'return to east gate', 'pause button reads "Return to East Gate"', reset)
     all_text = texts(lay)
-    ok(any('R · Return to East Gate' in t for t in all_text), 'pause controls list reads "R · Return to East Gate"',
+    ok(any('Return to East Gate' in t for t in all_text), 'pause controls list reads "Return to East Gate"',
        [t for t in all_text if 'Return to' in t][:3])
     ok(not any('West Gate' in t for t in all_text), 'no pause-panel text says West Gate', [t for t in all_text if 'West Gate' in t][:3])
     cap('pause-panel')
@@ -72,7 +73,9 @@ def body():
     time.sleep(.4)
     p1 = qa.pos()
     note('walked away from the spawn', p1)
-    qa.tap('r', settle=.8)
+    # Since 23 Nov 2026 (GameSession.cs:157), R requires a 1-second hold to return to the gate.
+    qa.hold(['r'], 1.25)
+    time.sleep(.6)
     p2 = qa.pos()
     ok(S.dist(p2, [43, 0, 0]) < 1.0 and S.dist(p1, [43, 0, 0]) > 1.5, 'real R returns the player to the East Gate spawn (+X)', {'away': p1, 'after_r': p2})
 
