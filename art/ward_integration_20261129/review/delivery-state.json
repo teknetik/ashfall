@@ -1,6 +1,6 @@
 {
-  "atUtc": "2026-11-29T16:53:15.897806+00:00",
-  "status": "Proper R3 full asset build passed; fresh R3 native checks pending",
+  "atUtc": "2026-11-29T17:00:02.894945+00:00",
+  "status": "Proper R3 built; Mule real-control native passed; Hauler native qualification in progress",
   "mainBranch": "main",
   "readySourceCommit": "a415162e4d65d70f471af2078b84704f09e48730",
   "runtimeQaDiagnosticCommit": "87c34fd33",
@@ -36,7 +36,18 @@
       "normal50 city/range regression",
       "byte-verified promotion and installed-path smoke"
     ],
-    "r2SoftwareFeasibility": "Real Continue/50 residents/both vehicle IDs on llvmpipe; ~1FPS after cold warmup, no vehicle qualification; R3 native pending"
+    "r2SoftwareFeasibility": "Real Continue/50 residents/both vehicle IDs on llvmpipe; ~1FPS after cold warmup, no vehicle qualification; R3 native pending",
+    "actualR3MuleControls": {
+      "passed": 11,
+      "total": 11,
+      "jobExitCode": 0,
+      "renderer": "llvmpipe/OpenGLCore",
+      "resolution": "640x360/internal50%/mip2/AAOff1/shadows0",
+      "evidence": "unity/evidence/integration/20261129/cpu-r3-mule-controls-20261129T165600/report.json",
+      "scope": "Actual E entry/steering/forward/brake/reverse/exit, four tyres and hand checks; two actual player-window images",
+      "fullCargoServiceAndInstalledSmoke": "PENDING"
+    },
+    "haulerReservation": "Fresh software-native only through18:00; one player/caps/watchdog/bothlocks, no source or build changes"
   },
   "normalInstalledPlayer": "ground-r5 unchanged and freshly byte/mode/link verified",
   "cleanup": {
