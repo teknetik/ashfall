@@ -1,0 +1,32 @@
+{
+  "acceptedUtc": "2026-11-29T14:42:45.921147+00:00",
+  "ownerThread": "01a226cb-00ce-71b3-b34d-665728b28bec",
+  "status": "READY",
+  "bootId": "87df77a4-4989-48eb-8e43-a600489a627c",
+  "endUtc": "2026-11-29T16:53:00Z",
+  "endEpoch": 1795971180.0,
+  "verifiedIncomingFiles": 405,
+  "incomingSceneSha256": "e62195a93287abc4e628173482a9b7361103b1dac280b2a3ba49f967dfd458da",
+  "apps": [],
+  "watchdog": "active",
+  "gpuUsedFreeMiB": "4495, 7435",
+  "cpuAssetSubslot": {
+    "startUtc": "2026-11-29T15:16:30Z",
+    "endUtc": "2026-11-29T15:26:30Z",
+    "brokerThread": "01a2272f-9451-7f21-814f-5b803b0d36e8",
+    "preemptible": true,
+    "scope": "CPU-only outside Assets; fresh app closure required before native",
+    "status": "RELEASED",
+    "actualReleaseUtc": "2026-11-29T15:25:01Z"
+  },
+  "conditionalHeadroomDeadlineUtc": "2026-11-29T15:45:00Z",
+  "conditionalMinimumFreeMiB": 8700,
+  "counterpartyAgreement": "Mule/Astra broker explicitly agreed conditional extension at15:30UTC; if headroom not measured by15:45, release and freshly reschedule.",
+  "nativeAllowed": false,
+  "mode": "ONE_LOWER_RESIDENT_FULL_ASSET_BUILD",
+  "nativeConditionalReservationStatus": "RELEASED15:45: monitor ended without>=8700MiB free; fresh native scheduling required",
+  "authoringAgreement": "Explicit Mule/Astra broker grant through16:00 for R3 nographics authoring/build; one app/both locks/watchdog/user priority. R3 import/verify narrowed to14Gmax+1Gswap/high12G and >=16GiB headroom; fullbuild retains22Gmax+3Gswap/high20G and >=20GiB.",
+  "authoringExtension": "Mule-side explicit build-only extension through16:35, same20GiB starting headroom/22Gmax+3Gswap/CPU4/watchdog/bothlocks/userpriority; release immediately after build closure.",
+  "delegatedPilotGrant": "/home/teknetik/code/ao2/art/ward_integration_20261129/review/software-r2-feasibility-grant.json",
+  "agreement": "FreshMule-side window16:38\u201316:53 after actualCPU-pilot release16:37:29, independentlyapps/locksrechecked. ONE SerialDevelopment fullR3 attempt with high15/max17GiB+2swap,>=19.5GiBstart,CPU4/sharedwatchdog/userpriority; no repeatednewprofileattemptwithoutnewfacts."
+}

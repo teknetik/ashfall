@@ -1,0 +1,32 @@
+{
+  "atUtc": "2026-11-29T16:45:17.948857+00:00",
+  "job": "build-capped-20261129T164038",
+  "outcome": "Owned additionalpressureguard stopped at16:43:48 after5samples fullavg10>=20; no new build certificate",
+  "last": {
+    "atUtc": "2026-11-29T16:43:48.024210+00:00",
+    "current": 16108187648,
+    "peak": 16134934528,
+    "swap": 2147479552,
+    "swapPeak": 2147483648,
+    "anon": 14319710208,
+    "file": 1704034304,
+    "shmem": 1684959232,
+    "events": {
+      "low": 0,
+      "high": 135891,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "fullAvg10": 21.33,
+    "availableKB": 5265368,
+    "action": "TERM only owned low-budget build: sustained full memory pressure>=20pct or hostAvailable<2GiB"
+  },
+  "maximumResident": 16119062528,
+  "maximumAnon": 14319915008,
+  "maximumShmem": 1700831232,
+  "maximumSwap": 2147483648,
+  "interpretation": "Stalled at soft15GiB while max17GiB unused; high135891/max0/oom0; resident includes~13.34GiB anon+1.57GiBshmem, almost no clean file cache. Does not prove a17GiB hard-ceiling failure."
+}

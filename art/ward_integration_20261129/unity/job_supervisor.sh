@@ -21,8 +21,14 @@ for p in Path('/proc').glob('[0-9]*'):
  if exe.endswith(('/Editor/Unity','/AthenHill.x86_64','/blender')):raise SystemExit('Heavy app/user player already running: '+str(p))
 jobmode=__import__('os').environ.get('WARD_JOB_MODE');jobsteps=__import__('os').environ.get('WARD_JOB_STEPS')
 light=jobmode in ('r3','population') or (jobmode=='residents' and jobsteps=='verify')
-minimum_kb=(16 if light else 20)*1024*1024
-for attempt in range(30):
+minimum_kb=int((19.5 if jobmode=='build-capped' else 16 if light else 20)*1024*1024)
+# A full build may wait for genuine headroom, without starting an Editor.
+wait_seconds=max(0,min(600,int(g['endEpoch']-time.time())-420)) if jobmode in ('build','build-capped') else 30
+for attempt in range(max(1,wait_seconds)):
+ for proc in Path('/proc').glob('[0-9]*'):
+  try:exe=str((proc/'exe').resolve(strict=True))
+  except (OSError,RuntimeError):continue
+  if exe.endswith(('/Editor/Unity','/AthenHill.x86_64','/blender')):raise SystemExit('Heavy app/user player appeared during preflight '+str(proc))
  mem={k:int(v.split()[0]) for k,v in (l.split(':',1) for l in Path('/proc/meminfo').read_text().splitlines())}
  if mem['MemAvailable']>=minimum_kb:break
  time.sleep(1)
@@ -31,6 +37,7 @@ for p in Path('/proc').glob('[0-9]*'):
  try:exe=str((p/'exe').resolve(strict=True))
  except (OSError,RuntimeError):continue
  if exe.endswith(('/Editor/Unity','/AthenHill.x86_64','/blender')):raise SystemExit('Heavy app/user player appeared during memory gate: '+str(p))
+left=min(1800,int(g['endEpoch']-time.time())-12);assert left>60
 print(left)
 PY
 )
@@ -45,17 +52,19 @@ case "$mode" in
  pass) args=(-executeMethod RoadHaulerAuthor20261129.RunBatch --steps "$steps");;
  population) case "$steps" in export,verify|verify);; *) exit 94;; esac; args=(-executeMethod AthenHill.Editor.WardPopulation20261129.RunBatch --steps "$steps");;
  tests) clean=(); for flag in "${flags[@]}"; do [ "$flag" = -quit ] || clean+=("$flag"); done; flags=("${clean[@]}"); args=(-runTests -testPlatform EditMode -testResults "$TASK/review/focused-tests-$key.xml");;
- build) args=(-executeMethod AthenHill.Editor.LinuxBuild.SerialDevelopment);;
+ build|build-capped) args=(-executeMethod AthenHill.Editor.LinuxBuild.SerialDevelopment);;
  residents) args=(-executeMethod AthenHill.Editor.WardPopulationDelivery20261129.RunBatch --steps "$steps" --population "${WARD_BUILD_POPULATION:-50}");;
  *) exit 94;;
 esac
 printf '%s UNITY_START unit=%s supervisor=%s mode=%s steps=%s timeout=%ss\n' "$(date -u --iso-8601=seconds)" "$RH_UNIT" "$$" "$mode" "$steps" "$remaining" >> "$TASK/review/session.log"
 python3 "$TASK/source/watch_owned_job.py" "$RH_UNIT" 7>&- 8>&- &
 watcher=$!
+memwatch=
+if [ "$mode" = build-capped ] || [ "$mode" = build ]; then python3 "$TASK/unity/watch_build_memory.py" "$RH_UNIT" "$key" 7>&- 8>&- & memwatch=$!; fi
 set +e
 timeout --signal=TERM --kill-after=5 "$remaining" "$U" "${flags[@]}" "${args[@]}" 7>&- 8>&-
 rc=$?
-kill "$watcher" >/dev/null 2>&1; wait "$watcher" >/dev/null 2>&1
+kill "$watcher" ${memwatch:-} >/dev/null 2>&1; wait "$watcher" ${memwatch:-} >/dev/null 2>&1
 set -e
 python3 "$TASK/unity/keep_settings.py" restore "$key"
 printf '%s UNITY_CLOSED unit=%s rc=%s\n' "$(date -u --iso-8601=seconds)" "$RH_UNIT" "$rc" >> "$TASK/review/session.log"

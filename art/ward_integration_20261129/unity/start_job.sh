@@ -10,9 +10,10 @@ g=json.loads(Path.home().joinpath('.local/state/ward-programme/integration-20261
 left=min(1800,int(g['endEpoch']-time.time())-12);assert left>60;print(left)
 PY
 )
-prefix=ward-unity;[ "$mode" = build ] && prefix=ward-build
+prefix=ward-unity;case "$mode" in build|build-capped)prefix=ward-build;;esac
 scope="$prefix-integration-$key.scope";unit="ward-integration-$key"
 high=20G;maximum=22G;swap=3G
+if [ "$mode" = build-capped ]; then high=15G;maximum=17G;swap=2G; fi
 if [ "$mode" = r3 ] || [ "$mode" = population ] || { [ "$mode" = residents ] && [ "$steps" = verify ]; }; then high=12G;maximum=14G;swap=1G; fi
 state=/home/teknetik/.local/state/ward-programme/integration-20261129
 mkdir -p "$state/jobs"

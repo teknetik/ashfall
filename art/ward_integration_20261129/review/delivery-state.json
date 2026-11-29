@@ -1,8 +1,8 @@
 {
-  "atUtc": "2026-11-29T15:22:09.826167+00:00",
-  "status": "Built; native qualification awaits greater desktop GPU headroom",
+  "atUtc": "2026-11-29T16:53:15.897806+00:00",
+  "status": "Proper R3 full asset build passed; fresh R3 native checks pending",
   "mainBranch": "main",
-  "readySourceCommit": "4a84e30ee",
+  "readySourceCommit": "a415162e4d65d70f471af2078b84704f09e48730",
   "runtimeQaDiagnosticCommit": "87c34fd33",
   "fullEditMode": {
     "passed": 1103,
@@ -12,9 +12,17 @@
   "completeBuild": {
     "path": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
     "files": 346,
-    "bytes": 13766222071,
+    "bytes": 13788072834,
     "processExitCode": 0,
-    "normalPopulation": 50
+    "normalPopulation": 50,
+    "fullBuildJob": "build-20261129T164727",
+    "packageManifestSha256": "215322a5e6667223a11e7ac556881f9906dae8f3d48204e6598abad34af32606",
+    "fingerprints": {
+      "AthenHill.x86_64": "de3009bc2c3a8a7c25f347c0c0a098a1c49dbbb6ee6ec100562e61fb50cae261",
+      "AthenHill_Data/Managed/AthenHill.Runtime.dll": "5a2f5f44233fdee700150c74f58736d92703092fee6ec7efe189f7f8d0ed74dc",
+      "AthenHill_Data/level0": "8085e0a442da7aba14d7f1b639551560416381bc98e99b233715d06d934639db",
+      "AthenHill_Data/sharedassets0.assets": "4f65a9511cc10768747caa24a226af8cd4307c91885ff5f8ab55e1a04b5ea74b"
+    }
   },
   "native": {
     "gameplayAssertionsRun": 0,
@@ -27,7 +35,8 @@
       "MuleR2 loading/driving/modal and physical contacts",
       "normal50 city/range regression",
       "byte-verified promotion and installed-path smoke"
-    ]
+    ],
+    "r2SoftwareFeasibility": "Real Continue/50 residents/both vehicle IDs on llvmpipe; ~1FPS after cold warmup, no vehicle qualification; R3 native pending"
   },
   "normalInstalledPlayer": "ground-r5 unchanged and freshly byte/mode/link verified",
   "cleanup": {
@@ -38,7 +47,7 @@
     "sourceArtEvidencePreserved": true
   },
   "pushOrDeployment": false,
-  "unrelatedActiveWork": "Isolated R3 art and old playtest notes preserved; not part of the live game build",
+  "unrelatedActiveWork": "Old playtest notes preserved; R3 art is included in current candidate",
   "populationRecommendation": "50 ordinary residents: based on measured25/50/100 trial balance and varied purposeful routines. Carl requested the optimal choice;50 is the recommended/default candidate.",
   "headroomUserReply": "Keep working; user will free GPU memory shortly. No availability inferred."
 }
