@@ -92,7 +92,7 @@ public static class RoadHaulerAuthor20261129
   vehicle.savedEnvelopeCentre=new Vector3(80,1,21);vehicle.savedEnvelopeSize=new Vector3(16,4,64);
   vehicle.bodyQueryCentre=new Vector3(0,1.94f,0);vehicle.bodyQueryHalfSize=new Vector3(1.60f,1.55f,4.72f);vehicle.snapshotBodyHalfSize=new Vector3(1.72f,1.55f,4.72f);
   vehicle.underbodyXs=new[]{-1.30f,-.60f,0,.60f,1.30f};vehicle.underbodyZs=new[]{-4.25f,-3.35f,-1.9f,0,1.9f,2.65f,4.2f};vehicle.underbodyProbeY=.39f;
-  vehicle.allowRearDismount=false;vehicle.entryRange=.85f;vehicle.steeringWheelDegrees=210;vehicle.steeringVisualOverride=Node(model.transform,"RH_steering_wheel");vehicle.steeringVehicleAxis=new Vector3(0,.62f,-.78f);
+  vehicle.allowRearDismount=false;vehicle.entryRange=.85f;vehicle.steeringWheelDegrees=RoadHaulerSteeringReachRepair20261129.VisualWheelDegrees;vehicle.steeringVisualOverride=Node(model.transform,"RH_steering_wheel");vehicle.steeringVehicleAxis=new Vector3(0,.62f,-.78f);
   vehicle.seatHip=Group("Driver hip anchor",owner,owner.InverseTransformPoint(Node(model.transform,"RH_SOCKET_driver_hips").position));
   vehicle.leftHandTarget=Group("Left palm calibrated wrist",vehicle.steeringVisualOverride,Vector3.zero);vehicle.rightHandTarget=Group("Right palm calibrated wrist",vehicle.steeringVisualOverride,Vector3.zero);
   vehicle.leftPedal=Group("Left sole calibrated ankle",Node(model.transform,"RH_brake"),Vector3.zero);vehicle.rightPedal=Group("Right sole calibrated ankle",Node(model.transform,"RH_throttle"),Vector3.zero);

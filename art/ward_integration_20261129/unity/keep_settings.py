@@ -3,7 +3,7 @@ import sys,json,shutil,hashlib
 REPO=Path(__file__).resolve().parents[3]
 STATE=Path.home()/'.local/state/ward-programme/integration-20261129'
 action,key=sys.argv[1:];folder=STATE/'settings'/key
-paths=['unity/AthenHill/ProjectSettings/ProjectSettings.asset','unity/AthenHill/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset','unity/AthenHill/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset.meta']
+paths=['unity/AthenHill/ProjectSettings/DynamicsManager.asset','unity/AthenHill/ProjectSettings/ProjectSettings.asset','unity/AthenHill/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset','unity/AthenHill/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset.meta']
 paths += ['unity/AthenHill/Assets/Resources/'+n for n in ['PerformanceTestRunInfo.json','PerformanceTestRunInfo.json.meta','PerformanceTestRunSettings.json','PerformanceTestRunSettings.json.meta']]
 if action=='save':
     folder.mkdir(parents=True,exist_ok=False);record={}

@@ -16,12 +16,12 @@ public static class RoadHaulerDriverAnimationAuthor
  static float Smooth(float t){t=Mathf.Clamp01(t);return t*t*(3-2*t);}
  static float[] A(Vector3 v)=>new[]{v.x,v.y,v.z};
  static Vector3 V(JToken t)=>new Vector3((float)t[0],(float)t[1],(float)t[2]);
- public static object Author(YardMuleVehicle v)
+ public static object Author(YardMuleVehicle v,bool recalibrate=true)
  {
   if(Application.isPlaying||!v||!v.haulerMechanisms||!v.driverPose||!v.player)throw new InvalidOperationException("Requires a saved hauler with the actual hero and explicit contacts");
   var player=v.player;var pose=v.driverPose;var root=pose.animationRoot;var mechanics=v.haulerMechanisms;
   if(!root||!player.actor||!player.actor.idle)throw new InvalidOperationException("Missing actual current hero idle/animation root");
-  RoadHaulerDriverAnchorCalibration.Calibrate(v,player);pose.SetVehicleForPreview(v,player);
+  if(recalibrate)RoadHaulerDriverAnchorCalibration.Calibrate(v,player);pose.SetVehicleForPreview(v,player);
   var anatomy=JObject.Parse(File.ReadAllText(RoadHaulerDriverAnchorCalibration.ReportPath));
   var all=player.GetComponentsInChildren<Transform>(true);var rest=all.Select(t=>new Rest{t=t,p=t.localPosition,q=t.localRotation,s=t.localScale}).ToArray();
   var visualBones=player.visual.GetComponentsInChildren<Transform>(true);

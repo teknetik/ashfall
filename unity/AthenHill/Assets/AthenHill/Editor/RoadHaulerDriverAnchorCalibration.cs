@@ -83,7 +83,8 @@ public static class RoadHaulerDriverAnchorCalibration
     finally{middle.localRotation=old;}
     float curlDot=Vector3.Dot(palm,curl);
     if(localFingers.sqrMagnitude<.9f||localPalm.sqrMagnitude<.9f||curlDot<.9f)throw new InvalidOperationException(side+" hand anatomical/curl basis is inconsistent: "+curlDot);
-    var radialOut=(left?-1:1)*vehicle.transform.right;
+    float neutralGripDegrees=left?RoadHaulerSteeringReachRepair20261129.LeftGripDegrees:RoadHaulerSteeringReachRepair20261129.RightGripDegrees;
+    var radialOut=Quaternion.AngleAxis(neutralGripDegrees,wheelAxis)*((left?-1:1)*vehicle.transform.right);
     var desiredFingers=-radialOut;var desiredPalm=-wheelAxis;
     var rotation=Quaternion.LookRotation(desiredFingers,desiredPalm)*Quaternion.Inverse(Quaternion.LookRotation(localFingers,localPalm));
     // This is the established RifleHands anatomical palm-centre estimate in world-scaled metres.
@@ -91,7 +92,7 @@ public static class RoadHaulerDriverAnchorCalibration
     var rimContact=wheel.position+radialOut*.226f+wheelAxis*.018f;
     target.SetPositionAndRotation(rimContact-rotation*palmOffset,rotation);
     var actualPalm=target.position+target.rotation*palmOffset;
-    return new{target=target.name,localFingers=V(localFingers),localPalm=V(localPalm),palmOffsetMetres=V(palmOffset),
+    return new{target=target.name,neutralGripDegrees,localFingers=V(localFingers),localPalm=V(localPalm),palmOffsetMetres=V(palmOffset),
      positiveXCurlPalmDot=curlDot,fingersInwardDot=Vector3.Dot(target.rotation*localFingers,desiredFingers),
      palmDownDot=Vector3.Dot(target.rotation*localPalm,desiredPalm),palmContactErrorMetres=Vector3.Distance(actualPalm,rimContact),
      wristVehicleLocal=V(vehicle.transform.InverseTransformPoint(target.position)),worldRotation=Q(target.rotation),
