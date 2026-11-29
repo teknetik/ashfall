@@ -1,0 +1,31 @@
+{
+  "job": "native-normal50-retry-20261129T150901",
+  "candidateSource": "43bbdb736d9ee2bd7c5fcc136d8c77115a5fb333",
+  "outcome": "Stopped by the additional owned-scope GPU ceiling before menu or gameplay assertions",
+  "lastObservedVramMiB": 11083,
+  "ceilingMiB": 11000,
+  "assertionsRun": 0,
+  "appAndScopeClosed": true,
+  "normalPlayerPromoted": false,
+  "nextAction": "Measure guarded pre-scene QA-only mip/budget clamp after proper rebuild; retain source shipping defaults",
+  "baselineDesktopProcesses": {
+    "ChatGPTGpuMiB": 1569,
+    "quickshellMiB": 1155,
+    "HyprlandMiB": 579,
+    "otherAppsRetained": true
+  },
+  "additionalNotes": "No other application was stopped or reconfigured. First wrapper attempt rc127 had no player and used missing xdpyinfo; fixed to Python Xlib health check.",
+  "secondAttempt": {
+    "job": "native-normal50-early-20261129T151256",
+    "sourceCommit": "87c34fd33",
+    "earlyQualityConfirmed": {
+      "phase": "BeforeSplashScreen",
+      "mipmapLimit": 2,
+      "budgetMB": 1024
+    },
+    "lastObservedVramMiB": 11642,
+    "ceilingMiB": 11000,
+    "assertionsRun": 0,
+    "outcome": "Owned-scope ceiling stop; early quality did not provide enough headroom. No further launch before headroom changes."
+  }
+}

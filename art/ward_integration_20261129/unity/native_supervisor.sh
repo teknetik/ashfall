@@ -18,7 +18,7 @@ for p in Path('/proc').glob('[0-9]*'):
  except (OSError,RuntimeError):continue
  if e.endswith(('/Editor/Unity','/AthenHill.x86_64','/blender')):raise SystemExit('Foreign app/user player present '+str(p))
 assert int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0])>=14*1024*1024
-gpu=subprocess.check_output(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],text=True).strip().splitlines();assert len(gpu)==1 and int(gpu[0])>=7300,('Require7300MiB free VRAM for this private native run',gpu)
+gpu=subprocess.check_output(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],text=True).strip().splitlines();assert len(gpu)==1 and int(gpu[0])>=8700,('Require8700MiB free VRAM for this private native run',gpu)
 print(left)
 PY
 )
