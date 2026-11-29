@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-29T21:02:02.176564+00:00",
+  "scope": "ward-native-hauler-software-route-v8-normal-20261129T210149.scope",
+  "units": {
+    "ward-native-hauler-software-route-v8-normal-20261129T210149.scope": "active",
+    "ward-hauler-software-route-v8-normal-20261129T210149.service": "active"
+  },
+  "processes": [
+    {
+      "pid": 1310683,
+      "command": "python /home/teknetik/.local/state/ward-programme/road-hauler-20261129/native-r3-cpu-v8/supervise.py "
+    },
+    {
+      "pid": 1311054,
+      "command": "/home/teknetik/.local/state/ward-programme/mule-workshop/software-display/usr/bin/Xvfb -displayfd 9 -screen 0 640x360x24 -nolisten tcp -noreset "
+    },
+    {
+      "pid": 1311068,
+      "command": "/home/teknetik/.local/share/mise/installs/uv/latest/.mise-bins/uv run --offline --with pillow --with python-xlib python /home/teknetik/.local/state/ward-programme/road-hauler-20261129/native-r3-cpu-v8/driver.py "
+    },
+    {
+      "pid": 1311078,
+      "command": "/home/teknetik/.cache/uv/builds-v0/.tmpqXbUcm/bin/python /home/teknetik/.local/state/ward-programme/road-hauler-20261129/native-r3-cpu-v8/driver.py "
+    },
+    {
+      "pid": 1311080,
+      "command": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261127/AthenHill.x86_64 -force-glcore -screen-width 640 -screen-height 360 -screen-fullscreen 0 -logFile /home/teknetik/code/ao2/unity/evidence/road_hauler/20261129/cpu-route-v8-normal-2026"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "atUtc": "2026-11-29T21:17:19.361313+00:00",
+  "caseStatus": "INCOMPLETE_TIME_LIMIT_NOT_PASS",
+  "northbound": "Full original336point52.330m guide endpoint passed; firstlegphysical metrics retained.",
+  "reverse": "Partial return only, interrupted beforeunitcap under original900s/15min. Not wholebidirectionalpass.",
+  "metrics": {
+    "route-forward": {
+      "uniqueFrames": 351,
+      "firstFrame": 90,
+      "lastFrame": 440,
+      "firstSeconds": 27.638876,
+      "lastSeconds": 144.305542,
+      "firstPosition": [
+        83.0,
+        0.0595624447,
+        -3.99999142
+      ],
+      "lastPosition": [
+        80.35791,
+        0.07247552,
+        47.762207
+      ],
+      "minimumSupportedTyres": 6,
+      "minimumUnderbodyM": 0.42070213,
+      "maximumProxyM": 0.00711065345,
+      "maximumRigidLinkM": 1.218915e-05,
+      "maximumFourDriverContactM": 8.923992e-06,
+      "bodyOverlapSamples": 0,
+      "conditionRange": [
+        100.0,
+        100.0
+      ]
+    },
+    "route-end": {
+      "uniqueFrames": 1,
+      "firstFrame": 443,
+      "lastFrame": 443,
+      "firstSeconds": 145.305542,
+      "lastSeconds": 145.305542,
+      "firstPosition": [
+        80.39728,
+        0.07154539,
+        47.8926239
+      ],
+      "lastPosition": [
+        80.39728,
+        0.07154539,
+        47.8926239
+      ],
+      "minimumSupportedTyres": 6,
+      "minimumUnderbodyM": 0.449490339,
+      "maximumProxyM": 0.005038197,
+      "maximumRigidLinkM": 5.066395e-06,
+      "maximumFourDriverContactM": 3.9321e-06,
+      "bodyOverlapSamples": 0,
+      "conditionRange": [
+        100.0,
+        100.0
+      ]
+    },
+    "route-reverse": {
+      "uniqueFrames": 246,
+      "firstFrame": 445,
+      "lastFrame": 690,
+      "firstSeconds": 145.972214,
+      "lastSeconds": 227.638885,
+      "firstPosition": [
+        80.39728,
+        0.07156229,
+        47.89263
+      ],
+      "lastPosition": [
+        80.1364746,
+        0.0595688224,
+        7.664477
+      ],
+      "minimumSupportedTyres": 6,
+      "minimumUnderbodyM": 0.430184126,
+      "maximumProxyM": 0.00740822358,
+      "maximumRigidLinkM": 1.29342079e-05,
+      "maximumFourDriverContactM": 8.669556e-06,
+      "bodyOverlapSamples": 0,
+      "conditionRange": [
+        100.0,
+        100.0
+      ]
+    }
+  },
+  "controller": {
+    "1": {
+      "samples": 350,
+      "maxRearErrorM": 0.10367061882203633,
+      "sourceIndexRange": [
+        0,
+        332
+      ],
+      "lastSourceIndex": 332
+    },
+    "-1": {
+      "samples": 246,
+      "maxRearErrorM": 0.10396377030914565,
+      "sourceIndexRange": [
+        126,
+        334
+      ],
+      "lastSourceIndex": 126
+    }
+  },
+  "runtimeLogReview": [
+    {
+      "path": "/home/teknetik/code/ao2/unity/evidence/road_hauler/20261129/cpu-route-v8-normal-20261129T210149/run/Player.log",
+      "matches": []
+    }
+  ],
+  "closure": {
+    "observedUtc": "2026-11-29T21:16:50.844815+00:00",
+    "caseStatus": "INCOMPLETE_TIME_LIMIT_NOT_PASS",
+    "playerPid": 1311080,
+    "playerAbsent": true,
+    "driverPid": 1311078,
+    "driverAbsent": true,
+    "units": {
+      "ward-native-hauler-software-route-v8-normal-20261129T210149.scope": "ActiveState=failed\nSubState=failed\nResult=timeout",
+      "ward-hauler-software-route-v8-normal-20261129T210149.service": "ActiveState=inactive\nSubState=dead\nResult=success\nExecMainCode=0\nExecMainStatus=0"
+    },
+    "ownedProcesses": [],
+    "watchdog": "active",
+    "bothLocksTogetherFree": true
+  }
+}
