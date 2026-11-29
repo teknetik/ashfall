@@ -45,6 +45,22 @@ namespace AthenHill
  public class TextureStreamingProbe:MonoBehaviour
  {
   string folder;string[] watch;float nextLine,nextFull;object overrides;
+  // Apply an explicit private QA limit before the first scene uploads textures.
+  // GameSettings.Start is too late to bound that initial upload peak.
+  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+  static void ApplyStartupQualityIfRequested()
+  {
+   if(!Debug.isDebugBuild||Environment.GetEnvironmentVariable("ATHEN_TEXSTREAM_PROBE")!="1")return;
+   var args=Environment.GetCommandLineArgs();int index=Array.IndexOf(args,"--athen-qa");
+   if(index<0||index+1>=args.Length)return;
+   if(!int.TryParse(Environment.GetEnvironmentVariable("ATHEN_QA_STARTUP_MIP_LIMIT"),out int limit)||limit<0||limit>2)return;
+   QualitySettings.globalTextureMipmapLimit=limit;
+   if(float.TryParse(Environment.GetEnvironmentVariable("ATHEN_TEXSTREAM_BUDGET"),out float budget)&&budget>=128&&budget<=3072)
+    QualitySettings.streamingMipmapsMemoryBudget=budget;
+   string path=Path.GetFullPath(args[index+1]);Directory.CreateDirectory(path);
+   File.WriteAllText(Path.Combine(path,"texture-startup-quality.json"),JsonConvert.SerializeObject(new{phase="BeforeSplashScreen",mipmapLimit=QualitySettings.globalTextureMipmapLimit,budgetMB=QualitySettings.streamingMipmapsMemoryBudget},Formatting.Indented));
+  }
+
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
   static void StartIfRequested()
   {
