@@ -110,10 +110,10 @@ public static class RoadHaulerAuthor20261129
   foreach(var row in contract["corners"])
   {
    string key=(string)row["key"];var wheel=Node(model.transform,(string)row["wheel"]);var upright=Node(model.transform,(string)row["upright"]);var hub=owner.InverseTransformPoint(wheel.position);
-   var wheelRoot=Group("Physical wheel "+key,owner,hub+Vector3.up*.09f);var collider=wheelRoot.gameObject.AddComponent<WheelCollider>();collider.radius=(float)parts["tyres"].Single(t=>(string)t["key"]==key)["radius"];collider.mass=85;collider.suspensionDistance=.18f;collider.forceAppPointDistance=.55f;
-   // Gravity compresses the6t sprung body into the18cm range; starting from full extension
-   // leaves bump travel and keeps the lower boarding stringers near their authored ride height.
-   collider.suspensionSpring=new JointSpring{spring=180000,damper=18000,targetPosition=0};
+   var wheelRoot=Group("Physical wheel "+key,owner,hub+Vector3.up*.03f);var collider=wheelRoot.gameObject.AddComponent<WheelCollider>();collider.radius=(float)parts["tyres"].Single(t=>(string)t["key"]==key)["radius"];collider.mass=85;collider.suspensionDistance=.18f;collider.forceAppPointDistance=.55f;
+   // Mid-travel rest retains bump/droop reserve. The mount gives approximately6cm
+   // settled body height, inside the authored visual arc and surveyed underside clearance.
+   collider.suspensionSpring=new JointSpring{spring=180000,damper=18000,targetPosition=.5f};
    var f=collider.forwardFriction;f.extremumSlip=.35f;f.extremumValue=1.2f;f.asymptoteSlip=.8f;f.asymptoteValue=.8f;f.stiffness=1.25f;collider.forwardFriction=f;
    f=collider.sidewaysFriction;f.extremumSlip=.20f;f.extremumValue=1;f.asymptoteSlip=.5f;f.asymptoteValue=.75f;f.stiffness=1.5f;collider.sidewaysFriction=f;
    vehicle.wheels[index++]=new YardMuleVehicle.WheelBinding{collider=collider,visual=wheel,upright=upright};

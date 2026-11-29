@@ -43,6 +43,7 @@ public static class RoadHaulerRouteSurvey
   }
   for(int i=1;i<=195;i++)poses.Add((new Vector3(80.3f,0,9+i*.2f),Quaternion.identity,0));
   var rows=new List<object>();var failures=new List<string>();float minimumUnderbody=float.PositiveInfinity,maxSupportDelta=0,maxSteer=0;
+  float restBodyHeight=hauler.wheels.Max(w=>w.collider.radius-(owner.InverseTransformPoint(w.collider.transform.TransformPoint(w.collider.center)).y-w.collider.suspensionDistance*(1-w.collider.suspensionSpring.targetPosition)));
   var hubLocals=hauler.wheels.Select(w=>owner.InverseTransformPoint(w.visual.position)).ToArray();
   var half=hauler.snapshotBodyHalfSize;var boxCentre=hauler.bodyQueryCentre;
   bool External(Collider c)=>c&&!Owned(c,owner)&&c.gameObject.layer!=8;
@@ -59,7 +60,7 @@ public static class RoadHaulerRouteSurvey
     if(hits.Length>0)supports.Add(hits[0].point);supported&=ok;
     corners.Add(new{point=V(sample),supported=ok,surface=hits.Length>0?Path(hits[0].transform):null,height=hits.Length>0?(float?)hits[0].point.y:null});
    }
-   float height=supports.Count==6?supports.Max(p=>p.y):0;pose.p.y=height+.05f;
+   float height=supports.Count==6?supports.Max(p=>p.y):0;pose.p.y=height+restBodyHeight;
    float delta=supports.Count==6?supports.Max(p=>p.y)-supports.Min(p=>p.y):float.PositiveInfinity;
    maxSupportDelta=Mathf.Max(maxSupportDelta,delta);supported&=delta<=.10f;
    var overlaps=Physics.OverlapBox(pose.p+pose.q*boxCentre,half,pose.q,~0,QueryTriggerInteraction.Ignore).Where(External).Select(c=>Path(c.transform)).Distinct().ToArray();
@@ -82,7 +83,7 @@ public static class RoadHaulerRouteSurvey
    if(CrossesBox(a,b,parkedP,new Vector3(1.60f,1.45f,4.72f),parkedQ,.28f))blockedEdges.Add(new{from=i,to=j,a=V(a),b=V(b),fromLabel=(string)points[i]["label"],toLabel=(string)points[j]["label"]});
   }
   if(blockedEdges.Count>0)failures.Add("parked pedestrian graph");
-  var report=new{scope="Current static colliders,6tyres,35conservative underside rays below the lowest step/stringer, steered/mirror envelope and complete exported parked graph; not continuous or native qualification",passed=failures.Count==0,failures,minimumUnderbody,maxSupportDelta,maxSteer,bodyHalf=V(half),graphPath,graphPoints=points.Length,blockedEdges,rows};
+  var report=new{scope="Current static colliders,6tyres,35conservative underside rays below the lowest step/stringer, steered/mirror envelope and complete exported parked graph; not continuous or native qualification",passed=failures.Count==0,failures,minimumUnderbody,maxSupportDelta,maxSteer,restBodyHeight,bodyHalf=V(half),graphPath,graphPoints=points.Length,blockedEdges,rows};
   File.WriteAllText(System.IO.Path.Combine(RoadHaulerAuthor20261129.Programme,"review/current-scene-route-survey.json"),JsonConvert.SerializeObject(report,Formatting.Indented));return report;
  }
 }
