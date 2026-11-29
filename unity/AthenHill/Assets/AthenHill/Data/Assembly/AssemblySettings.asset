@@ -33,6 +33,36 @@ MonoBehaviour:
   keyboardTolerance: 1
   shudderMm: 1.6
   shudderSeconds: 0.28
+  snapSurfaces:
+  - fixtures.pad
+  - fixtures.workmat
+  - fixtures.partsmat
+  - fixtures.tray
+  - fixtures.dish
+  - fixtures.cradle
+  - fixtures.bin
+  - fixtures.holster
+  - place.roll
+  - fixtures.vise
+  - fixtures.press
+  - place.press.pour
+  snapTurnedWithinDeg: 45
+  snapMargin: 0.07
+  snapAfterMove: 0.025
+  partSources:
+  - component:servo|Worker droids at the machine depot drop servos, past the West Gate
+  - scrap_alloy|Scrap heaps and droids in the Berms give scrap alloy, and Mira buys and sells it
+  - nanite:tier1|Droids leave nanite residue; your home locker may have some
+  ringedParts:
+  - pistol.cell_latch
+  - pistol.lead_plug
+  - pistol.lead
+  - pistol.housing_spring
+  - pistol.housing_pin
+  revealFacing: 0.35
+  revealSeconds: 0.25
+  revealTravel: 12
+  revealClickRadius: 0.03
   turnsPerNotch: 0.125
   keyTurnsPerSecond: 1.15
   circleMinRadiusMm: 7
@@ -47,14 +77,25 @@ MonoBehaviour:
   pointTolMm: 6
   aimSwayScale: 1
   aimSwayPeriod: 2.6
+  aimReach: 0.42
+  aimSide: 0.32
+  aimLow: 0.42
+  aimRaiseSeconds: 0.25
   flickSpeed: 0.45
   flickReversals: 4
   flickWindow: 1.5
   flickHoldSeconds: 0.7
   pathTolMm: 9
   pathKeyPace: 0.05
+  pathCatch: 2
+  pathFollow: 14
+  holdBandSlow: 0.45
   wipeRadiusMm: 14
   wipeDone: 0.9
+  wipeFull: 0.97
+  poorPrecision: 0.8
+  sustainDrift: 0.55
+  sustainVoidSeconds: 2
   hintGlint: 10
   hintVoice: 25
   hintGhost: 45
@@ -69,9 +110,14 @@ MonoBehaviour:
   zoomPerSecond: 0.9
   zoomFollow: 9
   closeDistance: 0.34
+  shimmyReach: 0.5
+  shimmySpeed: 0.65
+  keepInViewX: 0.93
+  keepInViewY: 0.9
   aperture: 4.5
   depthOfField: 1
   abandonHoldSeconds: 2
   maxVoices: 8
   sameEventWindow: 0.04
+  strokeGap: 0.1
   volume: 0.74

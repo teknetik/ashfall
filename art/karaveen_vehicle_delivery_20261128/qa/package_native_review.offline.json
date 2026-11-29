@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "source": "art/karaveen_vehicle_delivery_20261128/qa/package_native_review.py",
+  "sha256": "e9a2f530f9d7248a466c689200cf1204aa9998514070c9eea7513cb9905c0579",
+  "scope": "Tiny CPU fixtures and mocked probes/encoder only; no production media copied, hashed, probed or encoded",
+  "checks": [
+    "Fixed passing metadata selects19PNGs/video/WAV/eight unchanged provenance files and exact launch delta",
+    "Default CLI is metadata-only and never executes copy/probe/encode",
+    "Media references escaping fixed source run are rejected",
+    "No media output is created without successful final integrity",
+    "Active Unity/Blender/player blocks execution before writes",
+    "Tiny mocked execute verifies original hashes and requests streamcopy+AAC160k/one thread with explicit approximate trim",
+    "Every copied tiny fixture retains exact source bytes",
+    "Already verified identical mux is reused without re-encoding",
+    "Derived duration mismatch fails validation",
+    "Different existing original output is never overwritten"
+  ]
+}

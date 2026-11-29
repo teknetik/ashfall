@@ -74,21 +74,21 @@ def wait_quiet(names, timeout=30):
 def states():
     H.place()
     I.set_interface('adaptive')
-    done, o = wait_quiet(('mark', 'status', 'needs'))
+    done, o = wait_quiet(('status', 'needs'))
     quiet_for, s = o.get('quietFor'), set(o.get('shown') or [])
     S.report['adaptiveQuiet'] = quiet_for
-    ok(done, 'the mark, status and needs go their full quiet time without a change (what last woke each is recorded)', quiet_for)
+    ok(done, 'the status and needs go their full quiet time without a change (what last woke each is recorded)', quiet_for)
     ok(o.get('state') in ('exploration', 'scan'), 'exploring: Exploration (or Scan) state', o.get('state'))
     ok({'frame', 'compass', 'hotbar'} <= s, 'Adaptive quiet keeps frame, compass and hotbar', sorted(s))
     # (the level plate stays: the fixture has unspent points, so its LEVEL UP badge holds it up by design)
-    ok(not ({'mark', 'status', 'needs'} & s), 'Adaptive quiet lets the mark, status and needs sleep once each has been quiet its full time (one snapshot)',
+    ok(not ({'mark', 'status', 'needs'} & s), 'Adaptive quiet lets status and needs sleep and keeps mark hidden',
        dict(shown=sorted(s), quietFor=quiet_for))
     plates = oc().get('plates') or {}
-    ok(plates.get('needs', 1) < .05, 'the needs plate outline sleeps with the needs (review-2 hud-8: no empty box)', plates)
+    ok(plates.get('needs', 1) < .05, 'the needs plate outline is absent', plates)
     I.set_interface('full')
     time.sleep(1.0)
     s = shown()
-    ok({'frame', 'mark', 'status', 'compass', 'mission', 'vitals', 'level', 'hotbar', 'needs'} <= s, 'Full shows every edge group', sorted(s))
+    ok({'frame', 'status', 'compass', 'mission', 'vitals', 'level', 'hotbar', 'needs'} <= s and 'mark' not in s, 'Full shows every active edge group without the retired Ashfall logo', sorted(s))
     # Combat (weapons draw only outside the walls: the training range)
     H.place('checkpoint_firingline')
     H.calm()
@@ -330,7 +330,7 @@ def text_rules():
     hints = rect(qa.el(lay, 'key-hints'))
     ok(bool(hints) and hints[2] < 700 * k, 'the key hints box is as wide as its keys (review-2 hud-2: it was 1100)', hints)
     status = rect(qa.el(lay, 'oc-status'))
-    ok(bool(status) and abs(status[2] - 392 * k) < 3 * k, 'the status box has one fixed width (review-2 hud-22; widened to 392 for dust-front spacing, verify-1 #8)', status)
+    ok(bool(status) and abs(status[2] - 310 * k) < 3 * k, 'the status box has one fixed width', status)
     H.shot('check-text-full')
 
 

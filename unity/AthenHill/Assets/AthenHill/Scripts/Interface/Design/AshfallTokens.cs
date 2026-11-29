@@ -107,16 +107,16 @@ namespace AthenHill
   /// Type steps: size in px, weight, tracking in em. LargerTextScale multiplies sizes for Larger Text.
   public static class Type
   {
-   public const float MinSize=12f,UnitRatio=0.68f,LargerTextScale=1.25f;
-   public const float CaptionSize=14f,CaptionTracking=0.03f; public const int CaptionWeight=500;
-   public const float LabelSize=18f,LabelTracking=0.01f; public const int LabelWeight=600;
-   public const float BodySize=18f,BodyTracking=0f; public const int BodyWeight=400;
-   public const float CountSize=16f,CountTracking=0f; public const int CountWeight=600;
-   public const float DataSize=18f,DataTracking=0f; public const int DataWeight=600;
-   public const float TitleSize=20f,TitleTracking=0f; public const int TitleWeight=600;
-   public const float ValueSize=22f,ValueTracking=0f; public const int ValueWeight=600;
-   public const float HeadingSize=24f,HeadingTracking=0f; public const int HeadingWeight=600;
-   public const float DisplaySize=34f,DisplayTracking=0f; public const int DisplayWeight=600;
+   public const float MinSize=10f,UnitRatio=0.68f,LargerTextScale=1.25f;
+   public const float CaptionSize=10f,CaptionTracking=0.03f; public const int CaptionWeight=500;
+   public const float LabelSize=12f,LabelTracking=0.01f; public const int LabelWeight=600;
+   public const float BodySize=12f,BodyTracking=0f; public const int BodyWeight=400;
+   public const float CountSize=11f,CountTracking=0f; public const int CountWeight=600;
+   public const float DataSize=12f,DataTracking=0f; public const int DataWeight=600;
+   public const float TitleSize=13f,TitleTracking=0f; public const int TitleWeight=600;
+   public const float ValueSize=15f,ValueTracking=0f; public const int ValueWeight=600;
+   public const float HeadingSize=16f,HeadingTracking=0f; public const int HeadingWeight=600;
+   public const float DisplaySize=23f,DisplayTracking=0f; public const int DisplayWeight=600;
    public static readonly string[] Steps={"caption","label","body","count","data","title","value","heading","display"};
    /// Size in px of a step by name (caption, label, ...), or 0 for an unknown name.
    public static float Size(string step)
@@ -186,9 +186,9 @@ namespace AthenHill
    public const float IconM=22f;
    public const float IconL=28f;
    public const float Checkbox=16f;
-   public const float KeycapHeight=22f;
-   public const float KeycapMinWidth=22f;
-   public const float KeycapPadX=5f;
+   public const float KeycapHeight=18f;
+   public const float KeycapMinWidth=18f;
+   public const float KeycapPadX=4f;
    public const float KeycapRadius=2f;
    public const float KeycapLine=1.5f;
    public const float ItemCellWidth=80f;

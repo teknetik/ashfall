@@ -138,7 +138,7 @@ namespace AthenHill
    missionDetail=new[]{hud.Q("oc-mission-frame"),hud.Q("oc-mission-head"),missionLines,missionSteps,missionOptional,hud.Q("oc-mission-progress")};
    // Single-line labels whose text changes get a measured width (the lettering rule); the fixed-width ones keep theirs.
    // (the sector line has the wordmark's fixed width, right-aligned under it: concept 2 A01)
-   foreach(var l in new[]{link,statusTime,statusWeather,statusLink,statusSignal,interactionText,hud.Q<Label>("credits")})OcularFit.Watch(l);
+   foreach(var l in new[]{link,statusTime,statusWeather,statusLink,statusSignal,interactionText,carryValue,hud.Q<Label>("credits")})OcularFit.Watch(l);
    foreach(var l in hud.Query<Label>(className:"oc-hint-text").ToList())OcularFit.Watch(l);
    foreach(var l in hud.Query<Label>(className:"oc-action-text").ToList())OcularFit.Watch(l);
    // the mission header's "MISSION //": measured, so the title beside it has the rest of the row at any text size
@@ -454,8 +454,8 @@ namespace AthenHill
    if(t.adaptive!=null){presentation.fadeInSeconds=t.adaptive.fadeInSeconds;presentation.fadeOutSeconds=t.adaptive.fadeOutSeconds;}
 
    // Content.
-   UpdateMark(combat,now);UpdateStatus(now,device);UpdateCompass(cam);UpdatePlace(combat,now);
-   UpdateComms(now,t.reducedMotion);UpdateNeeds(combat,now);UpdateLevelWake(character,now);
+   UpdateMark(combat);UpdateStatus(now,device);UpdateCompass(cam);UpdatePlace(combat,now);
+   UpdateComms(now,t.reducedMotion);UpdateNeeds(combat,now,t.adaptive);UpdateLevelWake(character,now);
    UpdateScanCard(cam,combat,now,deathUp);UpdatePrompt(t.prompt,play);UpdateHints(t.mode,t.altHeld,inputs.armed);
    if(deathUp)Show(returns,false);
    UpdateVignette(device,station);UpdateLayoutClasses(frame.armed,State==OcularState.Medical,device);
@@ -472,7 +472,7 @@ namespace AthenHill
    foreach(var g in OcularPresentation.Groups)
    {
     float a=presentation.Alpha(g);
-    if(t.adaptive!=null&&OcularRules.Panel(g,out var panel))a*=t.adaptive.Alpha(panel);
+    if(t.adaptive!=null&&OcularRules.Panel(g,out var panel)&&!(g==OcularGroup.Vitals&&frame.state==OcularState.Medical))a*=t.adaptive.Alpha(panel);
     groupAlpha[(int)g]=a;
     if(g==OcularGroup.MissionDetail){ApplyDetail(a);continue;}
     if(g==OcularGroup.CompassDetail){ApplyCompassDetail(a);continue;}
@@ -483,24 +483,22 @@ namespace AthenHill
   }
   readonly float[] groupAlpha=new float[OcularPresentation.Groups.Length];
   VisualElement levelBlock;
-  /// The frame's level, needs and hotbar plates follow their blocks' real bounds and fade with their groups (review-2
-  /// hud-8, hud-9): a sleeping group leaves only the outer lens corner, and Larger Text moves the outline with the rows.
+  /// The frame's level and hotbar accents follow their blocks' real bounds and fade with their groups; needs uses
+  /// compact icon-only bars with no corner frame plate.
   void UpdatePlates()
   {
    if(frameLines==null)return;
    levelBlock??=hud.Q("xp-row");
-   frameLines.SetPlate(OcularFrameLines.Plate.Needs,Box(needs),Visible(needs)?groupAlpha[(int)OcularGroup.Needs]:0);
+   frameLines.SetPlate(OcularFrameLines.Plate.Needs,default,0);
    frameLines.SetPlate(OcularFrameLines.Plate.Level,Box(levelBlock),Visible(levelBlock)?groupAlpha[(int)OcularGroup.Level]:0);
    frameLines.SetPlate(OcularFrameLines.Plate.Hotbar,default,groupAlpha[(int)OcularGroup.Hotbar]);
   }
   static Rect Box(VisualElement e)=>e==null?default:e.layout;
   static bool Visible(VisualElement e)=>e!=null&&e.resolvedStyle.display==DisplayStyle.Flex&&e.style.display!=DisplayStyle.None&&e.resolvedStyle.visibility==Visibility.Visible;
 
-  /// Blocks whose text wraps grow downward, so the ones under them are pushed clear (the owner's defect list, 24 Nov
-  /// 2026: the communications line ran over the mission block, mission text was cut off): the vitals stay under the
-  /// mission block, the salvage toast under the communications feed, and the right column (scan card, returns, notice)
-  /// under both. Each push is a top margin computed from the last layout pass (one frame behind, no loop: no pushed
-  /// block feeds the one above it); it is zero while the block above is short enough, so the sheet's positions stand.
+  /// Blocks whose text wraps grow downward, so the ones under them are pushed clear: the vitals stay under the
+  /// mission block, the salvage toast under the communications feed, the right column (scan card, returns, notice)
+  /// under both, and in play the right-side needs under any active right-column cards.
   void KeepClear()
   {
    if(objectiveBox==null)return;
@@ -514,19 +512,27 @@ namespace AthenHill
    float above=feed;
    if(toastBox!=null&&toastBox.resolvedStyle.display==DisplayStyle.Flex)above=Mathf.Max(above,BottomOf(toastBox));
    Push(rightColumn,above,ClearGap);
-   // The bottom-right stack grows upward the same way (review-2 hud-9: the needs rows take their height from the
-   // lettering): the key hints stay over the needs plate's top line, the weapon block over the key hints.
    hintsBox??=hud.Q("key-hints");weaponBox??=hud.Q("oc-weapon");
-   if(needs!=null&&needs.resolvedStyle.display==DisplayStyle.Flex&&!float.IsNaN(needs.layout.y))
+   if(needs!=null)
    {
-    float plateTop=needs.layout.y-NeedsPlateRise;
-    PushUp(hintsBox,plateTop-6);
-    float hintsTop=hintsBox!=null&&hintsBox.resolvedStyle.display==DisplayStyle.Flex&&!float.IsNaN(hintsBox.layout.y)?hintsBox.layout.y:plateTop;
-    PushUp(weaponBox,hintsTop-8);
-    // and the right column (scan card, returns, notice) ends above whichever of them is the top of that stack
-    float stackTop=lastArmedClass&&weaponBox!=null&&!float.IsNaN(weaponBox.layout.y)?weaponBox.layout.y:hintsTop;
-    PushUp(rightColumn,stackTop-12);
+    if(lastDeviceClass)
+    {
+     if(Mathf.Abs(needs.resolvedStyle.marginTop)>.5f)needs.style.marginTop=0;
+    }
+    else
+    {
+     bool rightHasCards=false;
+     if(rightColumn!=null&&rightColumn.resolvedStyle.display==DisplayStyle.Flex)
+      for(int i=0;i<rightColumn.childCount;i++)
+       if(rightColumn[i].resolvedStyle.display==DisplayStyle.Flex&&rightColumn[i].layout.height>1){rightHasCards=true;break;}
+     if(rightHasCards)Push(needs,BottomOf(rightColumn),ClearGap);
+     else if(Mathf.Abs(needs.resolvedStyle.marginTop)>.5f)needs.style.marginTop=0;
+    }
    }
+   float hintsTop=hintsBox!=null&&hintsBox.resolvedStyle.display==DisplayStyle.Flex&&!float.IsNaN(hintsBox.layout.y)?hintsBox.layout.y:float.NaN;
+   if(!float.IsNaN(hintsTop))PushUp(weaponBox,hintsTop-8);
+   float stackTop=lastArmedClass&&weaponBox!=null&&!float.IsNaN(weaponBox.layout.y)?weaponBox.layout.y:hintsTop;
+   if(!float.IsNaN(stackTop))PushUp(rightColumn,stackTop-12);
   }
   VisualElement hintsBox,weaponBox;
   /// The needs plate's top line lies this far over the needs block (OcularFrameLines.NeedsPlate).
@@ -597,7 +603,7 @@ namespace AthenHill
   {
    foreach(var g in OcularPresentation.Groups)
    {
-    bool on=g==OcularGroup.Frame&&stage>=1||g==OcularGroup.Mark&&stage>=1||g==OcularGroup.Vitals&&stage>=1||
+    bool on=g==OcularGroup.Frame&&stage>=1||g==OcularGroup.Vitals&&stage>=1||
      (g==OcularGroup.Compass||g==OcularGroup.CompassDetail)&&stage>=2||g==OcularGroup.Status&&stage>=2||
      (g==OcularGroup.Mission||g==OcularGroup.MissionDetail)&&stage>=3&&hasMission||
      (g==OcularGroup.Hotbar||g==OcularGroup.Needs||g==OcularGroup.Level)&&stage>=4;
@@ -653,25 +659,22 @@ namespace AthenHill
   // ------------------------------------------------------------------ mark and status
   /// The sector and link lines. Each is keyed by what it says (the zone, the region, the device's capacity and modes)
   /// and formatted only when the key changes.
-  void UpdateMark(PlayerCombat combat,float now)
+  void UpdateMark(PlayerCombat combat)
   {
    var zone=BurnZone.Current;
    bool named=zone&&!string.IsNullOrEmpty(zone.title);
    int sectorKey=named?2:combat&&combat.InBerms?1:0;
    if(sectorKey!=lastSectorKey||named&&!ReferenceEquals(zone,lastSectorZone))
    {
-    bool first=lastSectorKey==int.MinValue;
     lastSectorKey=sectorKey;lastSectorZone=named?zone:null;
     string region=zone&&!string.IsNullOrEmpty(zone.title)?zone.title.ToUpperInvariant():combat&&combat.InBerms?"OUTER BERMS":"THE WARD";
     Text(sector,"TIR  //  "+region);
-    if(!first)presentation.Wake(OcularGroup.Mark,now,"sector "+region);
    }
    var d=session.Device;
    int tier=d!=null?d.Tier(LatticeCapability.Minimap):-1;
    bool legacy=d!=null&&d.Has(LatticeCapability.LegacySignal);
    int markKey=d==null?-1:((d.CapacityUsed*1000+d.CapacityMax)*8+(tier+1))*2+(legacy?1:0);
    if(markKey==lastMarkKey)return;
-   bool firstMark=lastMarkKey==int.MinValue;
    lastMarkKey=markKey;
    string l;
    if(d==null)l="LATTICE  ·  OFFLINE";
@@ -682,7 +685,6 @@ namespace AthenHill
     l=$"LATTICE  ·  NCU {d.CapacityUsed} / {d.CapacityMax}  ·  {mode}";
    }
    OcularFit.Text(link,l);
-   if(!firstMark)presentation.Wake(OcularGroup.Mark,now,"link "+l);
   }
 
   static string WeatherWord(WeatherKind k)=>k switch
@@ -956,7 +958,7 @@ namespace AthenHill
    if(!s||!s.Enabled)return false;
    return s.Model.FoodLevel==SurvivalLevel.Empty||s.Model.WaterLevel==SurvivalLevel.Empty;
   }
-  void UpdateNeeds(PlayerCombat combat,float now)
+  void UpdateNeeds(PlayerCombat combat,float now,AdaptiveHudModel adaptive)
   {
    if(needs==null)return;
    // Each value is compared as a whole number first and formatted only when it moves (no strings per frame).
@@ -970,6 +972,7 @@ namespace AthenHill
    }
    var s=session.Survival;bool on=s&&s.Enabled;
    if(survivalRow!=null){var want=on?DisplayStyle.Flex:DisplayStyle.None;if(survivalRow.style.display!=want)survivalRow.style.display=want;}
+   Show(waterRow,on);
    int water=0,food=0;SurvivalLevel wl=SurvivalLevel.Fine,fl=SurvivalLevel.Fine;
    if(on)
    {
@@ -980,6 +983,8 @@ namespace AthenHill
     if(food!=shownFood){shownFood=food;Text(foodValue,food+"%");}
     Level(waterRow,wl);Level(foodRow,fl);
    }
+   int waterSig=(water/5)*31+(int)wl;
+   if(waterSig!=lastWaterSignature){if(lastWaterSignature!=int.MinValue)adaptive?.Wake(HudPanel.Identity,now);lastWaterSignature=waterSig;}
    var ex=session.Expedition;
    int carryTenths=0;
    if(ex&&ex.CapacityKg>0)
@@ -996,10 +1001,11 @@ namespace AthenHill
      carryRow?.EnableInClassList("over",over);
     }
    }
-   // Wake on a step of 10 points in energy, 5 in water or food, a level change, or half a kilogram.
-   int sig=(energy/10)*1000003+(water/5)*10007+(food/5)*101+(int)wl*13+(int)fl*7+carryTenths/5;
-   if(sig!=lastNeedsSignature){if(lastNeedsSignature!=int.MinValue)presentation.Wake(OcularGroup.Needs,now,$"needs energy {energy} water {water} food {food} carry {carryTenths}");lastNeedsSignature=sig;}
+   // Wake right-side needs on a step of 5 in food, a food level change, or half a kilogram.
+   int sig=(food/5)*101+(int)fl*7+carryTenths/5;
+   if(sig!=lastNeedsSignature){if(lastNeedsSignature!=int.MinValue)presentation.Wake(OcularGroup.Needs,now,$"needs food {food} carry {carryTenths}");lastNeedsSignature=sig;}
   }
+  int lastWaterSignature=int.MinValue;
   static void Level(VisualElement row,SurvivalLevel level)
   {
    if(row==null)return;
@@ -1483,7 +1489,7 @@ namespace AthenHill
    if(combatHud)foreach(var r in combatHud.BarRects)barList.Add(new[]{r.x,r.y,r.width,r.height});
    float now=Time.unscaledTime;
    var quiet=new Dictionary<string,object>();
-   foreach(var g in new[]{OcularGroup.Mark,OcularGroup.Status,OcularGroup.Needs,OcularGroup.Level,OcularGroup.Returns,OcularGroup.CompassDetail})
+   foreach(var g in new[]{OcularGroup.Status,OcularGroup.Needs,OcularGroup.Level,OcularGroup.Returns,OcularGroup.CompassDetail})
    {
     float since=presentation.SinceWake(g,now);
     quiet[OcularRules.Id(g)]=new{seconds=float.IsInfinity(since)?-1:Mathf.Round(since*10)/10,reason=presentation.WakeReason[(int)g]};

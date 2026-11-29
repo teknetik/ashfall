@@ -63,8 +63,8 @@ namespace AthenHill.Tests
             Assert.That(data.Validate(), Is.Empty);
             Assert.That(data.id, Is.EqualTo("assembly_grip_stabilised_pistol")); Assert.That(data.craftRecipeId, Is.EqualTo("recipe_grip_stabilised_pistol"));
             var rows = data.stages.Select(s => s.steps.Count(st => !st.recovery)).ToArray();
-            // 23 Nov 2026 (opening pacing): the tray step moved from s0 to the start of s2, when the servo and the alloy come
-            Assert.That(rows, Is.EqualTo(new[] { 5, 10, 12, 16, 6, 9, 5, 4 }), "DESIGN.md section 7: 67 step rows in 8 stages");
+            // 23 Nov 2026 (opening pacing): the tray step moved from s0 to the start of s2; 27 Nov: s1.tape, s2.dust, s3.brush cut
+            Assert.That(rows, Is.EqualTo(new[] { 5, 9, 11, 15, 6, 9, 5, 4 }), "64 step rows in 8 stages");
             foreach (var id in new[] { "s0.pistol", "s0.card_before", "s0.cell", "s1.clamp", "s1.screw_b", "s1.inspect", "s2.swap", "s2.winding", "s3.bath", "s3.strap", "s4.press", "s5.damp", "s6.slide", "s6.cell", "s7.card_after", "s7.leave" })
                 Assert.That(data.Steps.Any(s => s.id == id), Is.True, id);
             // the tray step keeps its s0 id (its voice and tutor lines are keyed by it) but sits at the start of s2 since 23 Nov
@@ -316,7 +316,7 @@ namespace AthenHill.Tests
         {
             var data = Table(); var job = new AssemblyJob(data);
             Assert.That(job.LeaveStep, Is.Null);
-            Assert.That(job.Grant(new[] { "s0", "s1" }, .9f).Count, Is.EqualTo(15), "the tray step is s2's since 23 Nov"); Assert.That(job.StageIndex, Is.EqualTo(2));
+            Assert.That(job.Grant(new[] { "s0", "s1" }, .9f).Count, Is.EqualTo(14), "the tray step is s2's since 23 Nov; s1.tape cut 27 Nov"); Assert.That(job.StageIndex, Is.EqualTo(2));
             Assert.That(job.SpentInputs(), Is.Empty);
             job.Grant(new[] { "s2", "s3", "s4", "s5" }, .9f);
             Assert.That(job.StageIndex, Is.EqualTo(6));

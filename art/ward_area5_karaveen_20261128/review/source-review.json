@@ -1,0 +1,20 @@
+{
+  "stage": "pre-install source review",
+  "architectureGeometryAudit": "review/geometry-audit.json",
+  "gateOpeningAudit": "review/open-gate-clearance.json",
+  "views": [
+    "arrival",
+    "packing",
+    "trade",
+    "repair",
+    "rest",
+    "overview"
+  ],
+  "observedCorrection": "repair front centre post removed; truss/corner supports preserved; repair view refreshed",
+  "previewLimit": "Blender substitute material mapping is partial; WS_Deck patches/posts appear light in preview. Real Unity PBR mapping and dressed native player still require review. Undressed architecture is not a finished zone.",
+  "retainedSourceErrors": [
+    "first helper execution missed stone_tint import; corrected before final exports",
+    "same-call Blender open_mainfile context invalidated selected_objects; split load and modification into separate MCP calls",
+    "first six-view preview retained under review; focused repaired entrance refreshed separately"
+  ]
+}

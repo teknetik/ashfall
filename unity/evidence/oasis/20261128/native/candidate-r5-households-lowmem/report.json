@@ -1,0 +1,37 @@
+{
+ "name": "check_oasis_households_lowmem",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Sat Nov 28 09:45:35 2026",
+ "started": "2026-11-28 10:38:24",
+ "checks": [
+  {
+   "check": "script completed without error",
+   "passed": false,
+   "detail": "TimeoutError('timed out waiting for Play after Continue')"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/.local/state/ward-programme/oasis-20261128/native/candidate-r5-households-lowmem/run/error-state.png"
+ ],
+ "notes": [],
+ "privateProfile": {
+  "resolution": [
+   1920,
+   1080
+  ],
+  "renderScale": 1,
+  "textureLimit": 1,
+  "purpose": "Unchanged traversal and actor assertions only; not full-texture High visual or performance qualification"
+ },
+ "couldNot": [],
+ "manifest": [],
+ "error": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_dressing.py\", line 12, in body\n    I.launch();R.start();I.day();qa.cmd('resize',width=1920,height=1080);I.third_person()\n               ~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py\", line 23, in start\n    qa.wait(lambda:qa.state()=='Play',60,what='Play after Continue')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 227, in wait\n    raise TimeoutError('timed out waiting for ' + what)\nTimeoutError: timed out waiting for Play after Continue\n",
+ "passed": false,
+ "summary": "1/2 passed",
+ "finished": "2026-11-28 10:39:38"
+}

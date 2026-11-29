@@ -1,0 +1,807 @@
+{
+ "name": "check_residential_greybox",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261127/AthenHill.x86_64",
+ "exeMtime": "Fri Nov 27 17:35:43 2026",
+ "started": "2026-11-27 19:06:11",
+ "checks": [
+  {
+   "check": "texture diagnostic scans stopped after private budget applied",
+   "passed": true,
+   "detail": {
+    "prefix": "Texture streaming probe",
+    "active": false,
+    "changed": 1
+   }
+  },
+  {
+   "check": "court_front reached with real movement",
+   "passed": true,
+   "detail": [
+    -9.0,
+    0.0299999267,
+    -51.283886
+   ]
+  },
+  {
+   "check": "court_front stays on the paving datum",
+   "passed": true,
+   "detail": 0.0299999267
+  },
+  {
+   "check": "court_front follow camera clear of solid geometry",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "court_centre reached with real movement",
+   "passed": true,
+   "detail": [
+    -9.0,
+    0.0299999267,
+    -62.77044
+   ]
+  },
+  {
+   "check": "court_centre stays on the paving datum",
+   "passed": true,
+   "detail": 0.0299999267
+  },
+  {
+   "check": "court_centre follow camera clear of solid geometry",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "jump leaves new courtyard ground",
+   "passed": true,
+   "detail": {
+    "before": [
+     -9.0,
+     0.0299998671,
+     -63.0506
+    ],
+    "air": [
+     -9.0,
+     0.9462173,
+     -63.0506
+    ]
+   }
+  },
+  {
+   "check": "jump lands back on the terrace",
+   "passed": true,
+   "detail": [
+    -9.0,
+    0.0299998522,
+    -63.0506
+   ]
+  },
+  {
+   "check": "inventory still blocks movement in new district",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "room_approach reached with real movement",
+   "passed": true,
+   "detail": [
+    -5.173341,
+    0.0299999118,
+    -58.21887
+   ]
+  },
+  {
+   "check": "room_approach stays on the paving datum",
+   "passed": true,
+   "detail": 0.0299999118
+  },
+  {
+   "check": "room_approach follow camera clear of solid geometry",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "room_threshold reached with real movement",
+   "passed": true,
+   "detail": [
+    -1.82974112,
+    0.0549999475,
+    -58.0101051
+   ]
+  },
+  {
+   "check": "room_threshold stays on the paving datum",
+   "passed": true,
+   "detail": 0.0549999475
+  },
+  {
+   "check": "room_threshold follow camera clear of solid geometry",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "room_inside reached with real movement",
+   "passed": true,
+   "detail": [
+    2.2339313,
+    0.0549998879,
+    -58.00184
+   ]
+  },
+  {
+   "check": "room_inside stays on the paving datum",
+   "passed": true,
+   "detail": 0.0549998879
+  },
+  {
+   "check": "room_inside follow camera clear of solid geometry",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "room_exit reached with real movement",
+   "passed": true,
+   "detail": [
+    -7.081385,
+    0.0299999118,
+    -57.9999847
+   ]
+  },
+  {
+   "check": "room_exit stays on the paving datum",
+   "passed": true,
+   "detail": 0.0299999118
+  },
+  {
+   "check": "room_exit follow camera clear of solid geometry",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "room_first_person_entry reached with real movement",
+   "passed": true,
+   "detail": [
+    1.95377147,
+    0.0549999475,
+    -58.0
+   ]
+  },
+  {
+   "check": "room_first_person_entry stays on the paving datum",
+   "passed": true,
+   "detail": 0.0549999475
+  },
+  {
+   "check": "room_first_person_entry follow camera clear of solid geometry",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "room_first_person_exit reached with real movement",
+   "passed": true,
+   "detail": [
+    -6.941305,
+    0.0299999118,
+    -58.0
+   ]
+  },
+  {
+   "check": "room_first_person_exit stays on the paving datum",
+   "passed": true,
+   "detail": 0.0299999118
+  },
+  {
+   "check": "room_first_person_exit follow camera clear of solid geometry",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "script completed without error",
+   "passed": false,
+   "detail": "RuntimeError(\"bridge rejected reviewHud: {'code': 'command_error', 'message': 'Unobstructed companion captures require an actual active dialogue.'}\")"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": false,
+   "detail": [
+    "InvalidOperationException: Unobstructed companion captures require an actual active dialogue.",
+    "UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&) (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:50)",
+    "UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)",
+    "UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)",
+    "UnityEngine.DebugLogHandler:LogException(Exception, Object)",
+    "UnityEngine.Logger:LogException(Exception, Object)",
+    "UnityEngine.Debug:LogException(Exception)"
+   ]
+  }
+ ],
+ "captures": [
+  "/home/teknetik/.local/state/ward-programme/residential-greybox-20261127/native/installed-art-v5/run/02-courtyard-third-person.png",
+  "/home/teknetik/.local/state/ward-programme/residential-greybox-20261127/native/installed-art-v5/run/03-room-third-person.png",
+  "/home/teknetik/.local/state/ward-programme/residential-greybox-20261127/native/installed-art-v5/run/04-room-first-person.png",
+  "/home/teknetik/.local/state/ward-programme/residential-greybox-20261127/native/installed-art-v5/run/error-state.png"
+ ],
+ "notes": [],
+ "couldNot": [],
+ "manifest": [
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": 180.0,
+   "pitch": 12.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": false,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": false,
+    "emitterViewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fingers": 0,
+    "fingerStraightened": [],
+    "armourCopies": 0,
+    "armourCopiesShown": 0,
+    "restBones": 0,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 12,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": false,
+    "beamEdgeMade": false,
+    "beamEdgeLocal": null,
+    "beamEdgeLength": 0.0,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "armFlat": false,
+    "tintSlots": 0,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 1.0,
+    "strapScale": 1.0,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": null,
+    "glass": null
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log",
+     "keyHints"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 0.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 898,
+   "name": "02-courtyard-third-person",
+   "file": "/home/teknetik/.local/state/ward-programme/residential-greybox-20261127/native/installed-art-v5/run/02-courtyard-third-person.png",
+   "captured": true,
+   "utc": "19:06:37"
+  },
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": 90.4499054,
+   "pitch": 12.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": true,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0411080122,
+     0.895840645,
+     -7.053173
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": true,
+    "emitterViewport": [
+     0.0445063971,
+     0.896007836,
+     -7.07135868
+    ],
+    "fingers": 15,
+    "fingerStraightened": [
+     31.74608,
+     37.55532,
+     34.5711823,
+     33.2835541,
+     3.32166052
+    ],
+    "armourCopies": 2,
+    "armourCopiesShown": 2,
+    "restBones": 54,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 16,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": true,
+    "beamEdgeMade": true,
+    "beamEdgeLocal": [
+     0.02920012,
+     0.0204500873,
+     2.19792128e-07
+    ],
+    "beamEdgeLength": 0.0350827,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.45,
+     1.22,
+     1.05
+    ],
+    "armFlat": false,
+    "tintSlots": 10,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 0.75,
+    "strapScale": 0.54,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": {
+     "min": [
+      -0.02920012,
+      0.0159999989,
+      -0.0182998255
+     ],
+     "max": [
+      0.0291999225,
+      0.0172500871,
+      0.0183002651
+     ]
+    },
+    "glass": {
+     "min": [
+      -0.022000121,
+      0.0155000109,
+      -0.0249998271
+     ],
+     "max": [
+      0.0220000241,
+      0.0158000831,
+      0.0250002965
+     ]
+    }
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log",
+     "keyHints"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 0.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 1502,
+   "name": "03-room-third-person",
+   "file": "/home/teknetik/.local/state/ward-programme/residential-greybox-20261127/native/installed-art-v5/run/03-room-third-person.png",
+   "captured": true,
+   "utc": "19:06:52"
+  },
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": true,
+   "boom": 0.0,
+   "yaw": 108.173706,
+   "pitch": 12.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": true,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     -0.105394058,
+     0.7959906,
+     -8.374981
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": true,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": true,
+    "emitterViewport": [
+     -0.102235436,
+     0.796291947,
+     -8.40001
+    ],
+    "fingers": 15,
+    "fingerStraightened": [
+     31.74608,
+     37.55532,
+     34.5711823,
+     33.2835541,
+     3.32166052
+    ],
+    "armourCopies": 2,
+    "armourCopiesShown": 2,
+    "restBones": 54,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 16,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": true,
+    "beamEdgeMade": true,
+    "beamEdgeLocal": [
+     0.02920012,
+     0.0204500873,
+     2.19792128e-07
+    ],
+    "beamEdgeLength": 0.0350827,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.45,
+     1.22,
+     1.05
+    ],
+    "armFlat": false,
+    "tintSlots": 10,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 0.75,
+    "strapScale": 0.54,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": {
+     "min": [
+      -0.02920012,
+      0.0159999989,
+      -0.0182998255
+     ],
+     "max": [
+      0.0291999225,
+      0.0172500871,
+      0.0183002651
+     ]
+    },
+    "glass": {
+     "min": [
+      -0.022000121,
+      0.0155000109,
+      -0.0249998271
+     ],
+     "max": [
+      0.0220000241,
+      0.0158000831,
+      0.0250002965
+     ]
+    }
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "fieldNotes",
+     "log",
+     "keyHints"
+    ],
+    "opacity": {
+     "identity": 1.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 0.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 1907,
+   "name": "04-room-first-person",
+   "file": "/home/teknetik/.local/state/ward-programme/residential-greybox-20261127/native/installed-art-v5/run/04-room-first-person.png",
+   "captured": true,
+   "utc": "19:07:02"
+  }
+ ],
+ "legs": {
+  "court_front": {
+   "position": [
+    -9.0,
+    0.0299999267,
+    -51.283886
+   ],
+   "grounded": true,
+   "camera": {
+    "yaw": 0.0,
+    "pitch": 12.0,
+    "boom": 4.2,
+    "distance": 4.2,
+    "firstPerson": false,
+    "playerHidden": false,
+    "position": [
+     -9.0,
+     2.403229,
+     -55.65901
+    ],
+    "overlaps": []
+   },
+   "seconds": 4.72
+  },
+  "court_centre": {
+   "position": [
+    -9.0,
+    0.0299999267,
+    -62.77044
+   ],
+   "grounded": true,
+   "camera": {
+    "yaw": 180.0,
+    "pitch": 12.0,
+    "boom": 4.2,
+    "distance": 4.2,
+    "firstPerson": false,
+    "playerHidden": false,
+    "position": [
+     -9.0,
+     2.403229,
+     -58.52214
+    ],
+    "overlaps": []
+   },
+   "seconds": 5.28
+  },
+  "room_approach": {
+   "position": [
+    -5.173341,
+    0.0299999118,
+    -58.21887
+   ],
+   "grounded": true,
+   "camera": {
+    "yaw": 38.37865,
+    "pitch": 12.0,
+    "boom": 4.2,
+    "distance": 4.2,
+    "firstPerson": false,
+    "playerHidden": false,
+    "position": [
+     -7.86226654,
+     2.40322924,
+     -61.614048
+    ],
+    "overlaps": []
+   },
+   "seconds": 2.85
+  },
+  "room_threshold": {
+   "position": [
+    -1.82974112,
+    0.0549999475,
+    -58.0101051
+   ],
+   "grounded": true,
+   "camera": {
+    "yaw": 278.187256,
+    "pitch": 12.0,
+    "boom": 4.2,
+    "distance": 4.2,
+    "firstPerson": false,
+    "playerHidden": false,
+    "position": [
+     2.4456625,
+     2.42822886,
+     -58.6252327
+    ],
+    "overlaps": []
+   },
+   "seconds": 6.05
+  },
+  "room_inside": {
+   "position": [
+    2.2339313,
+    0.0549998879,
+    -58.00184
+   ],
+   "grounded": true,
+   "camera": {
+    "yaw": 90.4499054,
+    "pitch": 12.0,
+    "boom": 4.2,
+    "distance": 3.41667032,
+    "firstPerson": false,
+    "playerHidden": false,
+    "position": [
+     -1.28573775,
+     2.2653656,
+     -57.9742
+    ],
+    "overlaps": []
+   },
+   "seconds": 2.3
+  },
+  "room_exit": {
+   "position": [
+    -7.081385,
+    0.0299999118,
+    -57.9999847
+   ],
+   "grounded": true,
+   "camera": {
+    "yaw": 270.0114,
+    "pitch": 12.0,
+    "boom": 4.2,
+    "distance": 4.189943,
+    "firstPerson": false,
+    "playerHidden": false,
+    "position": [
+     -2.77288246,
+     2.40113783,
+     -58.000843
+    ],
+    "overlaps": []
+   },
+   "seconds": 4.31
+  },
+  "room_first_person_entry": {
+   "position": [
+    1.95377147,
+    0.0549999475,
+    -58.0
+   ],
+   "grounded": true,
+   "camera": {
+    "yaw": 90.0004044,
+    "pitch": 12.0,
+    "boom": 0.0,
+    "distance": 0.0,
+    "firstPerson": true,
+    "playerHidden": true,
+    "position": [
+     1.83436763,
+     1.70499992,
+     -58.0
+    ],
+    "overlaps": []
+   },
+   "seconds": 4.23
+  },
+  "room_first_person_exit": {
+   "position": [
+    -6.941305,
+    0.0299999118,
+    -58.0
+   ],
+   "grounded": true,
+   "camera": {
+    "yaw": 270.0,
+    "pitch": 12.0,
+    "boom": 0.0,
+    "distance": 0.0,
+    "firstPerson": true,
+    "playerHidden": true,
+    "position": [
+     -6.76845646,
+     1.67999983,
+     -58.0
+    ],
+    "overlaps": []
+   },
+   "seconds": 4.28
+  }
+ },
+ "error": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py\", line 120, in body\n    I.third_person();qa.goto('residential_court');qa.cmd('reviewHud',hidden=True)\n                                                  ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 184, in cmd\n    raise RuntimeError('bridge rejected %s: %s' % (action, ack.get('error')))\nRuntimeError: bridge rejected reviewHud: {'code': 'command_error', 'message': 'Unobstructed companion captures require an actual active dialogue.'}\n",
+ "passed": false,
+ "summary": "28/30 passed",
+ "finished": "2026-11-27 19:07:10"
+}

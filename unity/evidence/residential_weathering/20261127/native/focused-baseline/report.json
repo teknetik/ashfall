@@ -1,0 +1,111 @@
+{
+ "name": "check_residential_weathering_profile",
+ "exe": "/home/teknetik/.local/state/ward-programme/residential-weathering-20261127/baseline/AthenHill.x86_64",
+ "exeMtime": "Fri Nov 27 20:24:50 2026",
+ "started": "2026-11-27 23:11:39",
+ "checks": [
+  {
+   "check": "texture diagnostic scans stopped after private budget applied",
+   "passed": true,
+   "detail": {
+    "prefix": "Texture streaming probe",
+    "active": false,
+    "changed": 1
+   }
+  },
+  {
+   "check": "longer warmed daylight sample: cam_hill",
+   "passed": true,
+   "detail": {
+    "frames": 608,
+    "seconds": 15.2,
+    "averageFps": 40.1,
+    "p50Ms": 24.67,
+    "p95Ms": 36.28,
+    "p99Ms": 41.42,
+    "maxMs": 57.91,
+    "over16_67": 565,
+    "over33": 51,
+    "cpuMs": {
+     "mean": 24.95,
+     "p95": 36.28,
+     "max": 57.91
+    },
+    "gpuMs": "unavailable",
+    "mainMs": {
+     "mean": 24.94,
+     "p95": 36.28,
+     "max": 57.91
+    },
+    "tris": {
+     "mean": 14674492.92,
+     "p95": 14802353,
+     "max": 14802365
+    },
+    "setPass": {
+     "mean": 571.48,
+     "p95": 572,
+     "max": 573
+    },
+    "batches": "unavailable",
+    "draws": "unavailable",
+    "states": [
+     "Play"
+    ]
+   }
+  },
+  {
+   "check": "longer warmed daylight sample: cam_avenue",
+   "passed": true,
+   "detail": {
+    "frames": 551,
+    "seconds": 15.1,
+    "averageFps": 36.4,
+    "p50Ms": 26.24,
+    "p95Ms": 40.02,
+    "p99Ms": 63.75,
+    "maxMs": 85.83,
+    "over16_67": 546,
+    "over33": 84,
+    "cpuMs": {
+     "mean": 27.48,
+     "p95": 40.02,
+     "max": 85.83
+    },
+    "gpuMs": "unavailable",
+    "mainMs": {
+     "mean": 27.46,
+     "p95": 40.02,
+     "max": 85.82
+    },
+    "tris": {
+     "mean": 16484433.26,
+     "p95": 16553131,
+     "max": 16559151
+    },
+    "setPass": {
+     "mean": 672.6,
+     "p95": 674,
+     "max": 674
+    },
+    "batches": "unavailable",
+    "draws": "unavailable",
+    "states": [
+     "Play"
+    ]
+   }
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [],
+ "notes": [],
+ "couldNot": [],
+ "manifest": [],
+ "passed": true,
+ "summary": "4/4 passed",
+ "finished": "2026-11-27 23:12:46"
+}

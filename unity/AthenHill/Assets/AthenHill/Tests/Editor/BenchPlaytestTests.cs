@@ -224,7 +224,7 @@ namespace AthenHill.Tests
         }
 
         // ---- "Should be able to spin the vise at all times"
-        [TestCase("s0.cell:latch"), TestCase("s1.bind:snip_a"), TestCase("s1.pin:taps"), TestCase("s2.dust:lid")]
+        [TestCase("s0.cell:latch"), TestCase("s1.bind:snip_a"), TestCase("s1.pin:taps"), TestCase("s2.screws:a_turn")]
         public void TheViseTurnsAtAnyStep(string action)
         {
             Reach(action);
@@ -318,6 +318,149 @@ namespace AthenHill.Tests
             Assert.That(scene, Does.Contain("dead scavenger"), "the primer's last line names the find");
             Assert.That(scene, Does.Not.Contain("Bring that salvage back to me at the post"));
             Assert.That(scene, Does.Contain("- key: ossa"), "her marker");
+        }
+
+        // ---- 27 Nov 2026 playtest: picking the gun back up out of the unclamped vise must let you put it right back in
+        [Test] public void PickingThePistolBackOutOfTheUnclampedViseLetsItClickRightBackIn()
+        {
+            Reach("s1.clamp:set");
+            var cam = Shot("vise");
+            var frame = bench.Part("pistol.frame");
+            var work = bench.Marker("fixtures.vise/seat_work").transform.position;
+            CarryTo(cam, frame, work, 90);
+            for (int i = 0; i < 30; i++) Step(cam, Aim(cam, work));
+            Assert.That(frame.place, Is.EqualTo("fixtures.vise/seat_work"));
+            Assert.That(session.Job.ActionDone("s1.clamp", "set"), Is.True);
+
+            // 1. Tap the pistol (even on a seated child part like scale_l or barrel!) in the unclamped vise to pick it back up:
+            // hovering stationary over the vise for 0.75s must keep it in the hand rather than sucking it back in, and clicking the vise re-seats it.
+            var scaleAt = bench.Part("pistol.barrel").GrabPoint;
+            var pickChild = Aim(cam, scaleAt); pickChild.primaryDown = pickChild.primaryHeld = true; Step(cam, pickChild);
+            for (int i = 0; i < 3; i++) { var hold = Aim(cam, scaleAt); hold.primaryHeld = true; Step(cam, hold); }
+            var releasePick = Aim(cam, scaleAt); releasePick.primaryUp = true; Step(cam, releasePick);
+            for (int i = 0; i < 45; i++) Step(cam, Aim(cam, scaleAt));
+            Assert.That(session.HeldPart, Is.EqualTo(frame), "clicking any part on the pistol in the unclamped vise lifts the whole pistol and keeps it held");
+            Assert.That(session.Job.ActionDone("s1.clamp", "set"), Is.False, "the vise seat re-opened so it can click back in");
+            var clickVise = Aim(cam, work); clickVise.primaryDown = clickVise.primaryHeld = true; Step(cam, clickVise);
+            var releaseVise = Aim(cam, work); releaseVise.primaryUp = true; Step(cam, releaseVise);
+            for (int i = 0; i < 30; i++) Step(cam, Aim(cam, work));
+            Assert.That(frame.place, Is.EqualTo("fixtures.vise/seat_work"), "re-clicking on the vise puts the pistol back in");
+            Assert.That(session.Job.ActionDone("s1.clamp", "set"), Is.True);
+
+            // 2. Lift it out, drop it loose on the mat, pick it up again and drag it back over the vise
+            var matPos = bench.Part("fixtures.workmat").transform.position;
+            CarryTo(cam, frame, matPos, 60);
+            Assert.That(frame.place, Is.Not.EqualTo("fixtures.vise/seat_work"));
+            Assert.That(session.Job.ActionDone("s1.clamp", "set"), Is.False);
+            CarryTo(cam, frame, work, 90);
+            for (int i = 0; i < 30; i++) Step(cam, Aim(cam, work));
+            Assert.That(frame.place, Is.EqualTo("fixtures.vise/seat_work"), "after setting down loose, it still snaps back into the vise");
+            Assert.That(session.Job.ActionDone("s1.clamp", "set"), Is.True);
+        }
+
+        // ---- 27 Nov 2026 playtest: cyan circle + square pointer on latch, and square pointers on trigger lead, spring & punch marks
+        [Test] public void TheLatchTriggerLeadSpringAndPunchMarksAreTargetedByOcularPointers()
+        {
+            Reach("s0.cell:latch"); bot.FreeHands(); bot.Wait(Dt);
+            Assert.That(session.SmallTarget(out var at, out var label, out bool cyan), Is.True);
+            Assert.That(cyan, Is.True, "the opening latch gets the blue/cyan circle cue");
+            Assert.That(label, Does.Contain("LATCH"));
+            Assert.That(Vector3.Distance(at, bench.Part("pistol.cell_latch").GrabPoint), Is.LessThan(.002f));
+
+            Reach("s1.lead:unplug"); bot.FreeHands(); bot.Wait(Dt);
+            Assert.That(session.SmallTarget(out at, out label, out cyan), Is.True);
+            Assert.That(cyan, Is.False);
+            Assert.That(label, Is.EqualTo("TRIGGER LEAD TAB"));
+
+            Reach("s1.housing:spring"); bot.FreeHands(); bot.Wait(Dt);
+            Assert.That(session.SmallTarget(out at, out label, out cyan), Is.True);
+            Assert.That(label, Does.Contain("SPRING"));
+
+            Reach("s3.punch:marks"); bot.FreeHands(); bot.Wait(Dt);
+            Assert.That(session.SmallTarget(out _, out label, out _), Is.True);
+            Assert.That(label, Does.StartWith("TAKE THE"));
+            Assert.That(bot.Take("tool:punch"), Is.True, bot.Error); bot.Wait(Dt);
+            Assert.That(session.SmallTarget(out at, out label, out _), Is.True);
+            Assert.That(label, Is.EqualTo("PUNCH MARK  ·  1 OF 4"));
+            Assert.That(Vector3.Distance(at, bench.Marker("materials.sheet_a_plate/punch_1").transform.position), Is.LessThan(.001f));
+        }
+
+        // ---- 27 Nov 2026 playtest: tape and servo scrubbing steps removed, dust/corrosion cleared cleanly
+        [Test] public void TheTapeAndServoScrubbingStepsAreRemovedAndMasksClearCleanly()
+        {
+            foreach (var cut in new[] { "s1.tape", "s2.dust", "s3.brush", "s3.spin.r" })
+                Assert.That(session.Job.Step(cut), Is.Null, cut + " should be removed");
+            Assert.That(bench.Part("pistol.wrap").place, Is.EqualTo("gone"));
+            Reach("s2.screws:a_turn");
+            Assert.That(bench.Wipe("servo.case_lid/dust").Coverage, Is.EqualTo(1), "servo dust cleared without scrubbing");
+            Reach("s3.pick:grit");
+            Assert.That(bench.Wipe("servo.gimbal_race/race").Coverage, Is.EqualTo(1), "gimbal race cleaned in solvent bath without scrubbing");
+        }
+
+        // ---- 27 Nov 2026 playtest: grip template aligns over clamped alloy plate and all 4 punch holes are clear in shot
+        [Test] public void TheGripTemplateAlignsWithTheAlloyPlateAndAllFourPunchHolesAreClearInShot()
+        {
+            Reach("s3.punch:marks");
+            Assert.That(bot.Take("tool:punch"), Is.True, bot.Error); bot.Wait(Dt);
+            Assert.That(session.WantedShotName, Is.EqualTo("punch"));
+            var scale = bench.Part("pistol.scale_l");
+            var plate = bench.Part("materials.sheet_a_plate");
+            Assert.That(scale.place, Is.EqualTo("place.plate.template"));
+            Assert.That(plate.place, Is.EqualTo("fixtures.vise/seat_work#plate"));
+
+            // Verify holes A and B of scale_l sit directly over punch_1 and punch_2 (< 0.5 mm lateral error)
+            var screwA = bench.Part("pistol.screw_grip_a");
+            var screwB = bench.Part("pistol.screw_grip_b");
+            Vector3 holeA = scale.transform.TransformPoint(Quaternion.Inverse(scale.restRotation) * (screwA.restPosition - scale.restPosition));
+            Vector3 holeB = scale.transform.TransformPoint(Quaternion.Inverse(scale.restRotation) * (screwB.restPosition - scale.restPosition));
+            Assert.That(Vector3.ProjectOnPlane(holeA - bench.Marker("materials.sheet_a_plate/punch_1").transform.position, plate.transform.up).magnitude, Is.LessThan(.0005f));
+            Assert.That(Vector3.ProjectOnPlane(holeB - bench.Marker("materials.sheet_a_plate/punch_2").transform.position, plate.transform.up).magnitude, Is.LessThan(.0005f));
+
+            // Raycast from cam_bench_punch to each punch mark against pistol.scale_l's real rendered triangles:
+            // none of the 4 holes may be occluded by the wooden scale mesh!
+            var cam = Shot("punch");
+            Assert.That(cam, Is.Not.Null);
+            for (int i = 1; i <= 4; i++)
+            {
+                var mark = bench.Marker("materials.sheet_a_plate/punch_" + i).transform.position;
+                Vector3 toMark = mark - cam.transform.position;
+                var ray = new Ray(cam.transform.position, toMark.normalized);
+                float hitTri = MeshTriangleRayHit(scale, ray);
+                Assert.That(hitTri < 0 || hitTri >= toMark.magnitude - .001f, Is.True, $"punch_{i} is visually occluded by pistol.scale_l mesh (hit at {hitTri:0.0000} vs mark at {toMark.magnitude:0.0000})");
+            }
+        }
+
+        static float MeshTriangleRayHit(AssemblyPart part, Ray worldRay)
+        {
+            float best = -1f;
+            foreach (var r in part.renderers)
+            {
+                var mf = r ? r.GetComponent<MeshFilter>() : null;
+                var mesh = mf ? mf.sharedMesh : null;
+                if (!mesh) continue;
+                var inv = r.transform.worldToLocalMatrix;
+                Vector3 o = inv.MultiplyPoint3x4(worldRay.origin);
+                Vector3 d = inv.MultiplyVector(worldRay.direction);
+                float scale = d.magnitude; if (scale < 1e-9f) continue; d /= scale;
+                var verts = mesh.vertices; var tris = mesh.triangles;
+                for (int t = 0; t < tris.Length; t += 3)
+                {
+                    Vector3 v0 = verts[tris[t]], e1 = verts[tris[t + 1]] - v0, e2 = verts[tris[t + 2]] - v0;
+                    Vector3 h = Vector3.Cross(d, e2);
+                    float a = Vector3.Dot(e1, h);
+                    if (Mathf.Abs(a) < 1e-8f) continue;
+                    float f = 1f / a;
+                    Vector3 s = o - v0;
+                    float u = f * Vector3.Dot(s, h);
+                    if (u < 0f || u > 1f) continue;
+                    Vector3 q = Vector3.Cross(s, e1);
+                    float v = f * Vector3.Dot(d, q);
+                    if (v < 0f || u + v > 1f) continue;
+                    float dist = f * Vector3.Dot(e2, q) / scale;
+                    if (dist > 1e-5f && (best < 0f || dist < best)) best = dist;
+                }
+            }
+            return best;
         }
     }
 }

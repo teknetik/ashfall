@@ -183,8 +183,7 @@ namespace AthenHill
      if(f.state==OcularState.Medical||f.state==OcularState.Combat)return 1;
      return awake?1:0;
     case OcularGroup.Mark:
-     if(edges||!adaptive)return 1;
-     return f.state==OcularState.Combat?0:awake?1:0;
+     return 0;
     case OcularGroup.Status:
      if(edges||!adaptive)return 1;
      return f.state==OcularState.Combat?0:awake?1:0;
@@ -197,7 +196,7 @@ namespace AthenHill
   }
 
   /// Groups that use their own wake timer (the six legacy panels use AdaptiveHudModel's).
-  public static bool Wakes(OcularGroup g)=>g==OcularGroup.Mark||g==OcularGroup.Status||g==OcularGroup.Level||g==OcularGroup.Needs||g==OcularGroup.Returns||g==OcularGroup.CompassDetail;
+  public static bool Wakes(OcularGroup g)=>g==OcularGroup.Status||g==OcularGroup.Level||g==OcularGroup.Needs||g==OcularGroup.Returns||g==OcularGroup.CompassDetail;
 
   /// The legacy adaptive panel that times a group, if any.
   public static bool Panel(OcularGroup g,out HudPanel panel)

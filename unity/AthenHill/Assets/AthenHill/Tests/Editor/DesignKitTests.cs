@@ -645,7 +645,7 @@ namespace AthenHill.Tests
                 var rootProbe = (Label)Fixed(new Label("x"), 60, 30); rootProbe.AddToClassList("af-display");
                 root.Add(rootProbe);
                 kp.Update();
-                bool rootScope = Mathf.Approximately(rootProbe.resolvedStyle.fontSize, 34);
+                bool rootScope = Mathf.Approximately(rootProbe.resolvedStyle.fontSize, AshfallTokens.Type.DisplaySize);
                 // Recorded, not asserted (screens use AshfallKit.Attach, which adds af-tokens): read it in the Edit Mode log.
                 Debug.Log("[DesignKitTests] :root scope on a UIDocument root: " + (rootScope ? "resolves" : "does NOT resolve (font size " + rootProbe.resolvedStyle.fontSize + ")"));
 
@@ -692,7 +692,7 @@ namespace AthenHill.Tests
                 // Lettering: modifiers win, single lines do not wrap, vars and fonts resolve.
                 Assert.That(wrap.resolvedStyle.whiteSpace, Is.EqualTo(WhiteSpace.Normal), ".af-wrap wins over the lettering class");
                 Assert.That(body.resolvedStyle.whiteSpace, Is.EqualTo(WhiteSpace.NoWrap));
-                Assert.That(body.resolvedStyle.fontSize, Is.EqualTo(18).Within(.01f));
+                Assert.That(body.resolvedStyle.fontSize, Is.EqualTo(AshfallTokens.Type.BodySize).Within(.01f));
                 Assert.That(body.resolvedStyle.color, Is.EqualTo(AshfallTokens.Palette.White));
                 Assert.That(caption.resolvedStyle.color, Is.EqualTo(AshfallTokens.Palette.WhiteDim));
                 var font = body.resolvedStyle.unityFontDefinition;
@@ -707,7 +707,7 @@ namespace AthenHill.Tests
                 Assert.That(body.resolvedStyle.fontSize, Is.EqualTo(AshfallTokens.Type.LargerSize("body")).Within(.01f), "Larger Text scales the body step");
                 AshfallKit.LargerText = false;
                 kp.Update();
-                Assert.That(body.resolvedStyle.fontSize, Is.EqualTo(18).Within(.01f));
+                Assert.That(body.resolvedStyle.fontSize, Is.EqualTo(AshfallTokens.Type.BodySize).Within(.01f));
 
                 // Leader lines: points from the parent's layout space lose the parent's border.
                 leader.SetPointsFromParentLayout(new Vector2(20, 30), new Vector2(100, 60));

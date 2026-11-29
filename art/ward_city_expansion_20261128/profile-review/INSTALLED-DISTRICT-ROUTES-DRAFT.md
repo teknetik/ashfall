@@ -1,0 +1,22 @@
+This unlaunched source candidate replaces the three installed dense-day jobs, after the lead's qualified promotion and package byte-identity/source proof. It does not replace the candidate's full seven day/night connection cases (7,999 assertions), edge/core qualification or final84 evidence. Companion installed Karaveen daytime video and legacy city/range remain separate cases.
+
+[Script](./check_installed_district_routes_draft.py) SHA256: `900caeca4a0fffb3c5588fe121df9f633a1287ca387d898ba80b85c6a2bbce52`. Distinct case ID: `districts-r3b-installed-district-routes`; definition: `installed-authored-endpoints-day-v1`. [Exact route/coverage plan](./installed-district-routes-plan.json) and [static source/API audit](./installed-district-routes-source-audit.json) retain every route point and source identity. There is no alias to full connections, sparse profiles or late14.
+
+| Route order | Exact authored endpoints | Endpoint position/floor/camera assertions |
+| --- | ---: | ---: |
+| Freight | 44 | 132 |
+| Works | 61 | 183 |
+| Growers | 62 | 186 |
+| Total | 167 | 501 |
+
+The actual future report count will also include existing startup/runtime/view/clock checks and any requested final image; no current native pass is claimed. All endpoints are taken directly from pinned `C.ROUTES`, including bends, repetitions and the gate at both ends. No densifier, simplified copy or intermediate transition omission is used. Freight retains both interiors, gantry and Growers link. Works retains all authored grades/landing turns, shop interior and Courts crossing both ways. Growers retains the X13→Z26→X22 core approach, conduit/pylon/north opening, shared-apron loop, nursery/field/channel/packing stops and actual return. Source-reviewed saved route evidence matches the current pinned C hash.
+
+Startup uses unchanged R.start/private source textures/probe budget and scan-stop, paused13, 1920×1080 and third-person follow camera/pitch12. There is exactly one initial inherited East Gate staging (`west_gate` stable QA ID). Each route physically ends at the gate; the next begins there without teleport. Every point delegates to unchanged D.walk_point with run=False, tolerance .25 m/final .30 m, floor tolerance .16 m, expected grade at measured XZ, grounded/camera checks, the same .22 s settling and bounded real-input fine helper. Critical movement/height/camera failures stop through D's existing exception; keys release in `finally`.
+
+The source requires the exact normal installed `ATHEN_EXE` and saved launch path `/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261127/AthenHill.x86_64`, explicit private display:5/mute1/probe1/budget3072/checkpoint-record0 flags and its distinct output case. It pins the original six C/D/R/I/S/qa sources. A normal path alone cannot distinguish the previous r5 package from promoted assets: external candidate byte identity/source proof is mandatory before launch. Expected build/scene fields are declarations, not a fabricated native identity check.
+
+The report records all exact routes/counts/source hashes, definition/selected executable/private startup evidence, successful endpoint progress, completed zones in order and real end positions. D's existing per-leg records preserve actual positions, expected Y, grounded/camera results, fine corrections and seconds. There are no profiles or video. `INSTALLED_ROUTES_FINAL_IMAGE=1` optionally captures one final gate image after all zones, outside any profiling; default0. Shared error capture, if needed, remains the existing harness behavior for a failed case.
+
+Static syntax/AST, helper API/signatures, six source pins, exact 44/61/62 route counts and required transition anchors pass. No draft/C/D/native harness module was imported or executed; route references came from saved reports whose C source hash matches. No extra test suite, engine/native/GPU job, runtime/source/scene/cap/quality change or active-sparse edit occurred.
+
+Actual installed launch/RC/health/log-hash/PID/caps/conditions/source and all 167 leg/progress/coverage rows still need post-run review after the owner promotes and launches. This endpoint smoke does not claim a fresh 2 m matrix, swept-width/shoulder coverage, first-person/input/jump/modal/day-night replay or performance distribution. Candidate full qualification and exact package/source evidence supply their separately recorded scope; installed smoke establishes only its actual future execution. All Kanban operations explicitly use `board="Ashfall"`.

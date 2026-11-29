@@ -362,12 +362,23 @@
     justify-content: center;
 }
 .assembly-target-bracket { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.assembly-target-ring {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    right: 6px;
+    bottom: 6px;
+    border-width: 2px;
+    border-color: var(--af-color-cyan-bright);
+    border-radius: 50%;
+}
 .assembly-target-diamond {
     width: 6px;
     height: 6px;
     background-color: var(--af-color-amber);
     rotate: 45deg;
 }
+.assembly-target--cyan .assembly-target-diamond { background-color: var(--af-color-cyan-bright); }
 .assembly-target-label {
     position: absolute;
     left: 100%;
@@ -379,4 +390,8 @@
     border-left-width: 3px;
     border-left-color: var(--af-color-amber);
     color: var(--af-color-amber-text);
+}
+.assembly-target--cyan .assembly-target-label {
+    border-left-color: var(--af-color-cyan-bright);
+    color: var(--af-color-cyan-bright);
 }

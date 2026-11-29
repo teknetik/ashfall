@@ -1,0 +1,12 @@
+"""Recover legacy exports from the unchanged, pre-task Blender source backup."""
+import bpy,sys,shutil
+from pathlib import Path
+R=Path('/home/teknetik/code/ao2');H=R/'art/ward_residential_dressing_20261127'
+sys.path.insert(0,str(R/'art/ward_masonry_kit'))
+from ward_masonry import export
+bpy.ops.wm.open_mainfile(filepath=str(H/'domestic.blend1'))
+for lod in [0,1]:
+ objects=list(bpy.data.collections['Domestic_LOD'+str(lod)].objects)
+ export(objects,R/'unity/AthenHill/Assets/AthenHill/Art/ResidentialDressing20261127/Models'/('Domestic_LOD'+str(lod)+'.glb'))
+# Preserve the pre-task source file byte for byte, without triggering another Blender save.
+shutil.copy2(H/'domestic.blend1',H/'domestic.blend')

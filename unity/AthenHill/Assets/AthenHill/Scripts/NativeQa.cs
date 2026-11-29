@@ -65,6 +65,8 @@ namespace AthenHill
      switch((string)j["action"])
      {
       case "memorySnapshot":Write("memory.json",MemorySnapshot());break;
+      case "populationSnapshot":Write("population.json",WardPopulationRoster.NativeSnapshot());break;
+      case "vehicleState":Write("vehicle-state.json",KaraveenVehicleQa.State());break;
       case "goto":bridge.Goto((string)j["landmark"]);break;
       case "view":
 #if UNITY_EDITOR || DEBUG

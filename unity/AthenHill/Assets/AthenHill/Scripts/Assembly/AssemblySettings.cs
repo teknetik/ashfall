@@ -41,7 +41,7 @@ namespace AthenHill
         };
 
         [Header("Small targets")]
-        [Tooltip("Parts too small to find by their glow: the work on them is ringed on screen.")] public string[] ringedParts = { "pistol.housing_pin" };
+        [Tooltip("Parts too small to find by their glow: the work on them is ringed on screen.")] public string[] ringedParts = { "pistol.cell_latch", "pistol.lead_plug", "pistol.lead", "pistol.housing_spring", "pistol.housing_pin" };
 
         [Header("Finding a mark (the cracked tang)")]
         [Tooltip("How squarely the mark must face the eye (1 = straight on), and for how long.")] public float revealFacing = .35f;

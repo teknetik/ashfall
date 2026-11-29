@@ -13,7 +13,7 @@ namespace AthenHill
   public const float DefaultLow=.25f,DefaultCritical=.1f,DefaultHighLow=.6f,DefaultHighCritical=.85f;
   float target=1,shown=1,from=1,low=DefaultLow,critical=DefaultCritical;
   bool warnHigh,pulse,animate=true,lowSet,criticalSet,warnedOrder;
-  protected bool halo;
+  protected bool halo,framed;
   protected AshfallTone track,lowTone,criticalTone;
   AshfallTween valueTween,pulseTween;
 
@@ -137,6 +137,7 @@ namespace AthenHill
   [UxmlAttribute] public string LowTone{get=>lowTone.Spec;set=>ChangeTone(ref lowTone,value);}
   [UxmlAttribute] public string CriticalTone{get=>criticalTone.Spec;set=>ChangeTone(ref criticalTone,value);}
   [UxmlAttribute] public bool Halo{get=>halo;set=>Change(ref halo,value);}
+  [UxmlAttribute] public bool Framed{get=>framed;set=>Change(ref framed,value);}
 
   protected override void Paint(Painter2D p,Rect r)
   {
@@ -150,7 +151,11 @@ namespace AthenHill
     var seg=new Rect(r.xMin+i*(segW+gap),r.yMin,segW,r.height);
     if(halo)AshfallDraw.FillRect(p,new Rect(seg.xMin-1,seg.yMin-1,seg.width+2,seg.height+2),AshfallDraw.HaloFor(fillC));
     float f=Mathf.Clamp01(lit-i);
-    if(Level==MeterLevel.Normal)AshfallDraw.FillRect(p,seg,trackC);
+    if(Level==MeterLevel.Normal)
+    {
+     AshfallDraw.FillRect(p,seg,trackC);
+     if(framed)AshfallDraw.StrokeRect(p,new Rect(seg.xMin+.5f,seg.yMin+.5f,seg.width-1,seg.height-1),1,AshfallDraw.WithAlpha(AshfallTokens.Palette.CyanDim,.55f));
+    }
     else if(f<1)
     {
      AshfallDraw.FillRect(p,seg,AshfallDraw.WithAlpha(trackC,trackC.a*.5f));
@@ -199,6 +204,7 @@ namespace AthenHill
   [UxmlAttribute] public string LowTone{get=>lowTone.Spec;set=>ChangeTone(ref lowTone,value);}
   [UxmlAttribute] public string CriticalTone{get=>criticalTone.Spec;set=>ChangeTone(ref criticalTone,value);}
   [UxmlAttribute] public bool Halo{get=>halo;set=>Change(ref halo,value);}
+  [UxmlAttribute] public bool Framed{get=>framed;set=>Change(ref framed,value);}
 
   protected override void Paint(Painter2D p,Rect r)
   {
@@ -207,6 +213,7 @@ namespace AthenHill
    var fillC=LevelTone;
    if(halo)AshfallDraw.FillRect(p,new Rect(bar.xMin-1,bar.yMin-1,bar.width+2,bar.height+2),AshfallDraw.HaloFor(fillC));
    AshfallDraw.FillRect(p,bar,TrackColour);
+   if(framed&&bar.height>=2f)AshfallDraw.StrokeRect(p,new Rect(bar.xMin+.5f,bar.yMin+.5f,bar.width-1,bar.height-1),1,AshfallDraw.WithAlpha(Level==MeterLevel.Normal?AshfallTokens.Palette.CyanDim:fillC,.55f));
    float xf=r.xMin+DisplayedValue*r.width;
    AshfallDraw.FillRect(p,new Rect(r.xMin,top,xf-r.xMin,th),fillC);
    if(Level==MeterLevel.Critical)

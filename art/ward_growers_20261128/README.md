@@ -1,0 +1,13 @@
+> Delivery update,28 November2026: this zone is integrated in the byte-verified **districts-r3b** normal Linux player, with all four Courts/oasis retained. Combined candidate/native/installed scopes pass, with severe pacing/art limits retained. See [current combined source/recovery](../ward_city_expansion_20261128/README.md) and its evidence/zone ledger. The original drafting/install stages below are historical; do not rerun an old whole-scene installer over the finished combined scene.
+
+# Ward Growers — authored source, 28 November 2026
+
+The isolated planning files are historical drafts. The lead executed original source authoring through serial capped Blender MCP, reviewed CPU previews/geometry, imported the models with existing Ward materials, and saved this zone in the combined scene. Current integration source is `../ward_city_expansion_20261128/WardDistrictExpansion20261128.cs`, published in the Unity Editor assembly. Model sources, staged GLBs, layout and source audits remain here; native qualification is under `unity/evidence/districts/20261128` and the Karaveen programme until final collation.
+
+No new paid generation, assets licensed from a new service, residents, dialogue or runtime systems. Reused StreetDressing/Hydroponics/WardLife/weathering/tree assets retain their original repository provenance/licences; original geometry is authored by this programme. Existing PBR and crop/net textures retain source resolution. Decorative work, food, cargo and repair fixtures add no functioning vendors, vehicles, farming or crafting mechanics.
+
+Source checks are provisional until combined native day/night, real-input movement, core regressions, full-texture frame distributions and installed-path identity pass. The installed player is still oasis-r5. See `../ward_city_expansion_20261128/ZONE-LEDGER.md` for current status and retained failures.
+
+Recovery is layered: each zone evidence recovery records the exact current pre-cut mesh GUID/local ID and collider enabled state. Reverse subsequent layers first (natural shoulders, Growers, Works, Freight), restore recorded mesh references/material slots and original collider state, remove only the corresponding owned root/landmarks/lights, prune dead circuit/budget entries, then save and reverify. Do not restore an old whole scene or roll back Karaveen/oasis/Courts accidentally. Keep generated derivative assets for audit unless explicitly cleaning an abandoned owned revision. No rollback has been executed.
+
+Dawn only; current dirty codex/ward-residential-greybox checkout, no reset/switch/commit/push/Day deployment. All Kanban operations board="Ashfall". Carl's in-game verdict remains pending.

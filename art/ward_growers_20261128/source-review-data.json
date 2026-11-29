@@ -1,0 +1,168 @@
+{
+  "status": "AST/recorded-source preflight only; no Blender/Unity execution",
+  "author_sha256": "2537d79eb0854ab05b49f5794d1105f9b8572d40e639cb93600b8c516feccf87",
+  "source_api": {
+    "unresolved_globals": [],
+    "call_binding_issues": [],
+    "signatures_checked": [
+      "Frame",
+      "Frame.P",
+      "Frame.box",
+      "HY.Geo",
+      "HY.basil",
+      "HY.bean_vine",
+      "HY.chard",
+      "HY.cross_card",
+      "HY.lettuce",
+      "HY.tomato_vine",
+      "Part",
+      "Part.bevel_edges",
+      "Part.box",
+      "Part.build",
+      "Part.hexa",
+      "Part.new_block",
+      "Part.tube",
+      "W.U",
+      "W.course_intervals",
+      "W.export",
+      "W.fill_wall",
+      "W.finalize_parts",
+      "W.material",
+      "W.reset_materials",
+      "W.set_state",
+      "W.stone_tint",
+      "W.tri_count",
+      "audit_objects",
+      "box",
+      "buried_header",
+      "channel_frame",
+      "cloth",
+      "crop_to_blender",
+      "crops",
+      "fbox",
+      "finish",
+      "irrigation",
+      "nursery",
+      "packing_shelter",
+      "pitched_plate",
+      "preview_material",
+      "raised_bed",
+      "start",
+      "trellis",
+      "water_manifold"
+    ],
+    "canonical_materials_present": {
+      "HY_Crop": true,
+      "HY_ShadeCloth": true,
+      "HY_Soil": true,
+      "HY_PVC": true,
+      "HY_BlackPlastic": true,
+      "HY_Galv": true,
+      "HY_Hose": true
+    },
+    "textures": [
+      {
+        "path": "art/hydroponics_20261001/textures/HY_CropAtlas.png",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "sha256": "023948673a09e2d2d1e757fa05e6b3bac28db7c41590e1be38ca03c9dc15e7ea",
+        "operation": "read-only source reference"
+      },
+      {
+        "path": "art/hydroponics_20261001/textures/HY_CropAtlas_Normal.png",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "sha256": "305068f539c61fc86f5b93110d1b1f52608dabd00e2702184d221ba7c841c341",
+        "operation": "read-only source reference"
+      },
+      {
+        "path": "art/hydroponics_20261001/textures/HY_ShadeCloth.png",
+        "pixels": [
+          256,
+          256
+        ],
+        "sha256": "826c79d24bb8f6873b3c2e64c38d6111732d3ade5e794f20f269849d1ee2acf9",
+        "operation": "read-only source reference"
+      }
+    ],
+    "runtime_api_limit": "Bpy/RNA shader sockets, color profile enum, crop custom normals/export and actual bmesh geometry remain owner-execution checks. No author or legacy author module imported."
+  },
+  "recorded_live_survey": {
+    "survey": "unity/evidence/karaveen/20261128/survey.json",
+    "survey_file_sha256": "5fb4f9291ddd7dee8f2ff72ae055ad3b59ac411e0439975e520b16088e5b9638",
+    "recorded_rect_xz": [
+      -46.0,
+      38.0,
+      28.0,
+      74.0
+    ],
+    "exact_parcel_recorded_samples": 184,
+    "parcel_basin_terrain_y_min_max": [
+      -1.59067273,
+      -0.278668851
+    ],
+    "parcel_sample_points_with_physics_hit": 0,
+    "routes": [
+      {
+        "name": "Core north passage and east edge",
+        "existing_recorded_body_aabb_intersections": {
+          "AuthoredWorld/COL_BLD_boundary_wall.001": [
+            22.0,
+            0.0,
+            43.761
+          ]
+        }
+      },
+      {
+        "name": "East-west service street",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "North field cross lane",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "West field aisle",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "Middle field aisle",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "Channel service aisle",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "Nursery west approach",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "Nursery east approach",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "Water storage approach",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "Harvest shelter entrance",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "Packing counter work stop",
+        "existing_recorded_body_aabb_intersections": {}
+      },
+      {
+        "name": "Harvest rest approach",
+        "existing_recorded_body_aabb_intersections": {}
+      }
+    ],
+    "protected_corner": "Outer rubble box reaches X-42.3/Z48.2. Keep the notch to X-41.5/Z49.2 and do not claim samples prove this corner empty.",
+    "scope": "Recorded collider AABBs and sparse 3m terrain samples only; body approximation r.3/h1.8, excludes future floors, unsampled/interior/overhead mesh and actual capsule input."
+  }
+}

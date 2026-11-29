@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "scope": "CPU source contracts, AST API/camera checks, height semantics and timeout/failure behavior only; no native/Unity/Blender execution",
+  "routes": [
+    {
+      "zone": "freight",
+      "authoredPoints": 44,
+      "checkpoints": 210,
+      "maxGradePercent": 0
+    },
+    {
+      "zone": "works",
+      "authoredPoints": 61,
+      "checkpoints": 213,
+      "maxGradePercent": 20.0
+    },
+    {
+      "zone": "growers",
+      "authoredPoints": 60,
+      "checkpoints": 278,
+      "maxGradePercent": 0
+    }
+  ],
+  "harnessCalls": [
+    "I.at",
+    "I.day",
+    "I.first_person",
+    "I.follow",
+    "I.hour_tag",
+    "I.launch",
+    "I.shot",
+    "I.third_person",
+    "R.start",
+    "S.run",
+    "S.save_report",
+    "S.snap",
+    "qa.cmd",
+    "qa.face",
+    "qa.hold",
+    "qa.pos",
+    "qa.read",
+    "qa.release_all",
+    "qa.state",
+    "qa.summarize_profile",
+    "qa.tap",
+    "qa.view",
+    "qa.wait",
+    "qa.walk_to",
+    "qa.window"
+  ],
+  "shoulderDataset": {
+    "path": "unity/evidence/districts/20261128/shoulder-returns.json",
+    "sha256": "bb891792a92c5893d27ca00d6204392bbe5cd4f38b0889d2acea3ba794ceaf51",
+    "rows": [
+      {
+        "zone": "freight",
+        "name": "Freight north",
+        "start": [
+          80.0,
+          0.012,
+          67.8
+        ],
+        "end": [
+          80.0,
+          -0.384371549,
+          78.0
+        ],
+        "floorBounds": [
+          -0.734371549,
+          1.512
+        ],
+        "naturalProbe": [
+          80.0,
+          -0.384371549,
+          78.6
+        ]
+      },
+      {
+        "zone": "growers",
+        "name": "Growers west",
+        "start": [
+          -43.8,
+          0.012,
+          54.0
+        ],
+        "end": [
+          -54.0,
+          -1.60212815,
+          54.0
+        ],
+        "floorBounds": [
+          -1.95212815,
+          1.512
+        ],
+        "naturalProbe": [
+          -54.6,
+          -1.60212815,
+          54.0
+        ]
+      },
+      {
+        "zone": "works",
+        "name": "Works east",
+        "start": [
+          143.8,
+          1.216,
+          -42.5
+        ],
+        "end": [
+          153.8,
+          0.887969255,
+          -42.5
+        ],
+        "floorBounds": [
+          0.537969255,
+          2.716
+        ],
+        "naturalProbe": [
+          154.4,
+          0.887969255,
+          -42.5
+        ]
+      }
+    ]
+  },
+  "verified": [
+    "exact Works grades and both directions",
+    "core north and Freight/Growers bidirectional links",
+    "positive Y floor and interpolated grades",
+    "grounded requirement",
+    "timeout key release including edges",
+    "critical check failure stops",
+    "script import avoids native harness",
+    "saved shoulder endpoints and bounded natural probes",
+    "hump accepted without linear Y assertion; falls/airborne/nonfinite rejected",
+    "owner overshoot settling uses at most two bounded keyboard corrections and releases keys on timeout"
+  ],
+  "sourceSha256": {
+    "route_contract.py": "412e147d8d1e6650363c77a5b15e52196d854ce080ec90155b5d0d462e82b35a",
+    "check_ward_districts.py": "92fa1ae1e8da563017cf9475276fc738a7a092a310680b60e050d86c28ceee8b"
+  }
+}

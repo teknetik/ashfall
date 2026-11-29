@@ -1,17 +1,206 @@
 # Ward / Athen Hill — Unity production guide
 
-Updated 28 September 2026; rows and notes added through 23 November 2026. This replaces the historical browser MVP guide.
+Updated 28 September 2026; rows and notes added through 29 November 2026. This replaces the historical browser MVP guide.
 
 ## Branches, builds and run wrappers (23 November 2026)
+
+**Integration in progress,29 November2026:** Carl explicitly authorized local merge, commit, full Linux build and redundant-file cleanup. This supersedes older no-commit notes for this integration only; no push or Day deployment. The frozen source combines accepted city layers, ground-r5, MuleR2, Road HaulerR2 and50 ordinary Ward residents. Full EditMode1103/1103 passed with clean Editor exit0. Native vehicle/population checks and full-package promotion are pending; the normal player remains ground-r5 until qualified. See [integration record](art/ward_integration_20261129/README.md). Preserve unique source/art, required evidence and one verified binary rollback.
+
+
+**Storage cleanup,29 November2026:** cleanup left one current playable build, **yard-mule-r12**, at the normal path. Four obsolete swarm worktrees and23 superseded runnable programme players were removed under Carl's explicit cleanup instruction after package/source verification. Source/assets, uncommitted work, source recovery, Git branch/commit refs and qualification evidence remain. Historical `baseline-*`/`installed-before-*` binary recovery paths below are no longer present. The later ground-r5 repair below retains one fresh R12 rollback outside Builds. [Exact cleanup/recovery record](art/storage_cleanup_20261129/README.md).
 
 - **One branch.** On 23 Nov 2026 everything (next-level, armour crafting phases 2–3, the Steady Hands
   benches, back loadout, burn zones) was merged and `main` and `ward/next-level` point at the same commit.
   The side worktrees (`ao2-integrate`, `ao2-packs`, `ao2-burnzones*`) are gone; uncommitted leftovers from
   them are in `~/code/ao2-archive-20261123/`, old snapshots are `archive/*` tags. Start new work on a branch
   from `main` in `~/code/ao2`; nothing is pushed unless Carl asks.
-- **One build only (Carl, 24–26 Nov 2026).** The playable Linux build is
-  `unity/AthenHill/Builds/batch-final-20261126` (Ashfall diegetic interface rebuild, merged from `claude/ashfall-interface` on 26 Nov 2026). All 1,046 Edit Mode tests and 12/12 core Ashfall native suites (745/745 checks) passed, plus 3-round A/B frame-time parity against `batch-final-20261124` (`-0.11` to `+0.33 ms`) and installed-path smoke checks. Replace the previous player for each
-  new build and keep verification records under `unity/evidence/` and `art/ashfall_interface_20261124/evidence/final-w4/REVIEW.md`. [Lattice verification (previous)](unity/evidence/lattice/20261124/README.md)
+- **Current local player / Karaveen ground and walls (29 November 2026, ground-r5).** The normal player at
+  `unity/AthenHill/Builds/batch-final-20261127` retains Yard Mule R12 and repairs the eastern exit Carl identified.
+  A graded, collidable perimeter replaces the eastern wall and its 30 box supports, blends to actual paving/roads,
+  and seals exposed cut edges. Two strip-wall ends now lose masonry courses and have solid cores and 48 fallen blocks.
+  [Source/recovery](art/karaveen_ground_repair_20261129/README.md),
+  [native evidence and limits](unity/evidence/karaveen_ground_repair/20261129/README.md),
+  [visual review](art/karaveen_ground_repair_20261129/review/NATIVE-REVIEW.md).
+  Reopened floor20,480/vehicle-envelope210 and inherited Karaveen1,044/Freight455/Works646/Growers1,484 pass.
+  Day/walk36, night6, east drive24, freight services120, city/range10 and normal installed-path83 pass.
+  The source-texture east drive has98 samples, four tyres supported, no body overlaps, minimum clearance0.45667m.
+  Visual/drive QA uses mipmapLimit0/private3,072MB; later broad logic checks needed private half/quarter textures after
+  GPU safety kills. Shipping defaults and the R12 runtime DLL are unchanged;285 protected files verified.
+  Private1080p half-texture A/B medians change−0.17/−0.36ms, but candidate tails are worse: B1 has34>50ms,
+  22>100ms/max181.93ms; B2 has17>50ms, zero>100ms/max92.38ms. Repeats do not erase B1; cause unproved,
+  GPU timings unavailable. No new full suite, steady30/default-budget High/whole-city/GTA6 certification.
+  Regular exposed core steps and inherited dim night faces remain art limits; Carl's in-game verdict is pending.
+  Fresh R12 recovery is under `~/.local/state/ward-programme/karaveen-ground-20261129/previous-yard-mule-r12`.
+  Preserve this dirty checkout/current scene; no reset/switch/old whole-scene restore, commit, push or Day deploy.
+- **Yard Mule delivery baseline (28 November 2026 programme, yard-mule-r12; retained by ground-r5).** The normal Linux player at
+  `unity/AthenHill/Builds/batch-final-20261127` now retains districts-r3b and adds the first drivable
+  Yard Mule, a parked work Mule, two fal Rodin 2.5 dock workers on Rodin human rigs, and the
+  three-crate **A Load for Freight** mission (30 credits once). Eight hero handling/cab clips,
+  physical handoffs, steering/pedals, four-wheel suspension, repair, one torque upgrade and free
+  recovery are integrated. Seven ElevenLabs dispatch lines have matched captions and Effects controls.
+  Optional vehicle save data keeps version 4; hand-held cargo restores to its last durable seat.
+  [Programme/source/recovery](art/karaveen_vehicle_delivery_20261128/README.md),
+  [qualification and limits](unity/evidence/vehicle_delivery/20261128/README.md),
+  [visual review](art/karaveen_vehicle_delivery_20261128/review/NATIVE-VISUAL-REVIEW.md).
+  Fresh focused tests 31/31; final R12 native service 120, day delivery/media 271, inherited Karaveen 221,
+  city/range 10 and installed-path smoke 83 pass. Earlier R11 night/Continue 339 and full 1,071 tests
+  retain their earlier scopes; no fresh final full suite is claimed. Expanded apron 1,558 poses/6,232 rays;
+  final loaded route 336 samples, all four tyres supported, minimum underbody 0.459 m, no body overlaps.
+  One complete planted trough moved to clear the depot turn; no ground/support clusters removed.
+  Private 3,072 MB/mipmapLimit0 matched walks 101.1→90.0 FPS day and 77.5→68.6 night. Initial candidate
+  night arrival retains 19 frames >100 ms/max 212.21 ms; two focused repeats have zero >50 ms/max 31.29 ms.
+  Cause remains unproved; clean repeats do not erase the initial cluster. Night yard lighting, sparse
+  receiving dressing, saved-camera obstruction and inherited rigid-armour clipping remain art limits.
+  No whole-city steady 30/60 FPS, default-budget High, per-frame full-resolution residency or GTA6 parity
+  certification. GPU execution timing unavailable. All 346 installed files/modes/links byte-verified;
+  protected inherited source 28,659 unchanged; seven intentional scene/runtime/layer paths changed.
+  Previous runnable district players were retired during the29 November storage cleanup; source recovery remains. Continue this dirty
+  checkout/current scene; no reset/switch/whole-scene restore, commit, push or Day deployment.
+- **Districts baseline (28 November 2026, combined districts; superseded locally by yard-mule-r12).** The delivered Linux player was
+  `unity/AthenHill/Builds/batch-final-20261127`, **districts-r3b**, retaining all four Courts and oasis-r5.
+  Karaveen is outside housing through the actual+X East Gate; Freight receives/stores goods north,
+  Works has a supported graded road and seed-Court dogleg, and Growers opens the core north edge
+  with productive beds/channels/nurseries and a Freight link. Walk-in patched work/rest sheds,
+  static trailers, reused shade trees, planting and broken low remnants are scene/asset work;
+  no new vendors/driving/farming mechanics, residents/dialogue/runtime logic or paid generation.
+  [Source/recovery](art/ward_city_expansion_20261128/README.md),
+  [native evidence and limits](unity/evidence/districts/20261128/README.md),
+  [bounded delivery review](art/ward_city_expansion_20261128/DELIVERY-REVIEW.md).
+  Reopened source centre1,044/455/646/1,484; widths693/1,020/2,259 and shared-apron572;
+  seven inherited verifiers+oasis120 pass. Compile269/237/102; no fresh full EditMode suite.
+  Candidate day/night connections7,999/7,999; bounded shoulder exits/returns4,236/4,236;
+  household92/oasis44/Area4 98/city-range10 declared scopes pass. Installed day walkthrough111/111, three-zone167-endpoint smoke506/506 and city/range10/10 pass.
+  Byte-verified345-file promotion retains old oasis-r5 outside Builds under the Karaveen programme.
+  Source1,286 paths frozen, 2,357 existing protected paths unchanged;
+  scene and this current-build documentation row are intentional changes. Runtime DLL unchanged.
+  Final84 review has84 valid samples/21 matched comparisons, main70+separate late-uptime14;
+  short-c superseded/unrun, sparse Freight2 separate. New fixed views allzero>50ms/slowestmean48.14FPS;
+  Karaveen movingzero>50ms. Dense other-zone moving profiles retain maxima455–609ms and50>100ms
+  frames; candidate-b citywalk adds six>100ms and repeated city means are lower. Late baseline465ms
+  and candidate451ms occur in host windows spanning savedlaunch+600s; exact engine age/timer/cause
+  unproved. Sparse night also retains16>100ms/max161.27ms; clean daylight does not erase it.
+  Observed memory.high: Works shoulder1,070; dense Freightday2,054/night5,131; Growersnight2,407.
+  Observed max/OOM/kill0 with1Hz/final-interval limits; no universal hitch cause. GPU timing unavailable.
+  Private3,072MB streaming target with source textures/mipmapLimit0 and scansoffafterapply;
+  full-resolution residency everyframe, consistent30FPS/default-budget High/whole-city/GTA6 parity
+  are not certified. Shipping defaults unchanged. Original failures/private-display XIO→SIGSEGV
+  and unknown cause retained alongside scoped retries; dim nursery/dark corners/paving stitches
+  remain art limits. Carl's in-game verdict pending. Continue current dirty checkout/current scene;
+  no reset/switch/whole-scene restore. At district delivery the separate Yard Mule source was not integrated; the current player row above supersedes that status. No commit/push/Day deploy.
+- **Oasis delivery record (28 November 2026; superseded locally by districts-r3b).** The delivered Linux player was
+  `unity/AthenHill/Builds/batch-final-20261127`, **oasis-r5**, retaining all four areas.
+  The phase 1 hole behind Vanguard Hall is closed; both skins of the phase 1/2 divider
+  are removed with outer perimeter joins retained. Three environmental food stalls,
+  108 provision/plant props (78 planted containers), 98 climber placements, two living
+  birches, five herb stands and nine facade repairs add oasis use and patchwork.
+  No new trading interactions, residents or runtime logic. [Source/recovery](art/ward_oasis_20261128/README.md),
+  [native evidence/limits](unity/evidence/oasis/20261128/README.md),
+  [coordination ownership](art/ward_city_expansion_20261128/wall-session-status.md).
+  Reopened seam clearance 120; all seven legacy verifiers pass. Compile 269/234/102;
+  no fresh full Edit Mode suite. Full-texture households 92/92, crossings 44/44,
+  city/range 10/10, walkthrough 36/36, installed smoke 44/44. Matched day walk 64.9→64.0 FPS, night
+  70.3→70.0; hill 52.3→50.1, avenue 49.0→49.0. Final matched samples have zero
+  >100 ms frames; GPU timings unavailable. Private 3,072 MB streaming target
+  (`ATHEN_TEXSTREAM_PROBE=1 ATHEN_TEXSTREAM_BUDGET=3072`), shipping defaults and runtime
+  DLL unchanged. Earlier full-texture GPU-guard kills remain recorded; the successful
+  reruns required freed desktop VRAM. Whole-city/default-budget High is not certified;
+  inherited hitch/daylight-hill limits remain. No cloud spend. Carl's in-game verdict
+  is pending. Previous seedcourt-r2 is outside Builds under the oasis programme.
+  Continue the dirty `codex/ward-residential-greybox` checkout and current saved scene;
+  no reset/switch or old whole-scene restoration. Area 5 inherits this pass after explicit release.
+- **Area 4 delivery record (28 November 2026; superseded locally by oasis-r5).** The normal Linux player is
+  `unity/AthenHill/Builds/batch-final-20261127`, **seedcourt-r2**, retaining all three prior areas.
+  Area 4 is a connected 24 × 41 m eastern seed/potting court: staggered homes, a walk-in
+  potting shelter, two raised propagation beds, off-wall packing/seating, one balcony/six
+  textiles, 64 props, 62 sand pieces, 62 plant clumps and 74 decals (five original-alpha papers).
+  [Source/recovery](art/ward_area4_20261128/README.md),
+  [native evidence](unity/evidence/area4/20261128/README.md),
+  [hitch limits](unity/evidence/area4/20261128/HITCH-REVIEW.md).
+  Compile 269/233/102; reopened clearance 871. Area 4 and installed traversal 98/98 each;
+  Area 3 101/101, Area 2 119/119, households/residents 92/92, original links 29/29,
+  city/range 10/10. No fresh full Edit Mode suite. Day route 66.83 FPS, initial night
+  60.50 FPS; **initial night has 22 >100 ms frames, max 228.396 ms, cause unproven**.
+  Fresh night repeat 65.18 FPS / 41.595 ms max; focused bidirectional turns 60.59 FPS /
+  59.471 ms max, both zero >100 ms frames. Repeats do not erase the initial cluster.
+  Two camera pairs add 0.035–0.916 ms p50; isolated city/residential 49.8→48.5 / 54.1→53.3 FPS.
+  Unchanged cistern-r4 baseline also has a night-gate cluster (24 >100 ms, max 257.595 ms)
+  and a 234.784 ms day-gate frame. Area 3's older 276.19/200.92 ms clusters and the inherited
+  daylight hill/default-budget High limits remain. Private 3,072 MB QA budget; shipping
+  defaults/runtime DLL unchanged. Qualified player scopes recorded 3,468 high-water events
+  in candidate-city-2, zero max/OOM/kill events; initial night itself had no pressure events.
+  Zero new cloud spend, residents, dialogue or runtime logic. Agent review accepts the
+  bounded addition with these limits; Carl's in-game verdict is pending. Previous cistern-r4
+  is outside Builds under the Area 4 programme. Continue the existing dirty
+  `codex/ward-residential-greybox` checkout; do not switch/reset or restore an old whole scene.
+- **Area 3 delivery record (28 November 2026; superseded locally by Area 4).** The normal Linux player is
+  `unity/AthenHill/Builds/batch-final-20261127`, **cistern-r4**, retaining both previous areas.
+  Area 3 is a connected 26 × 41 m eastern lane with staggered homes, a communal cistern,
+  open wash shelter, one balcony/eight textiles, 64 reused props, 68 sand pieces,
+  50 plant clumps and 52 decals (five prints of all four existing imagegen papers).
+  [Source/recovery](art/ward_area3_20261128/README.md),
+  [native evidence and limits](unity/evidence/area3/20261128/README.md).
+  Source compile 269/232/102; reopened clearance 842. New-area and installed traversal
+  101/101 each; Area 2 119/119, households/residents 92/92, original connections 29/29,
+  city/range 10/10. No fresh full Edit Mode suite. Day/night walks 66.7 / 65.8 FPS;
+  two camera pairs add 0.425–1.085 ms p50 under the private 3,072 MB budget.
+  Isolated city/residential repeats are 51.0 → 49.4 / 55.8 → 54.0 FPS, with no >100 ms
+  frames. Initial combined camera/capture/walk sequences had candidate hitch clusters
+  up to 276.19 / 200.92 ms; these remain retained and unexplained, not erased by repeats.
+  Runtime DLL and shipping defaults unchanged; inherited slower daylight hill and
+  whole-city/default-budget High limits remain. No new paid generation/residents/dialogue.
+  Agent review accepts the bounded addition with recorded limits; Carl's verdict is pending.
+  Previous repaircourt-r3 is outside Builds under the Area 3 programme. Continue from
+  the existing dirty `codex/ward-residential-greybox` checkout; do not reset/switch or restore an old scene.
+- **Area 2 delivery record (28 November 2026; superseded locally by Area 3).** The delivered Linux player was
+  `unity/AthenHill/Builds/batch-final-20261127`, **repaircourt-r3**. This supersedes
+  accumulation-r3 while retaining all of its accepted south-block/household/resident
+  and wear layers. Area 2 adds a connected 44 × 41 m eastern terrace with two housing
+  rows, a walk-in repair bay, one balcony/five textiles and 82 props, 93 sand pieces,
+  63 plant clumps and 64 decals (six prints of all four existing imagegen designs).
+  [Source/recovery](art/ward_next_area_20261127/README.md),
+  [native evidence and limits](unity/evidence/next_area/20261127/README.md).
+  Reopened clearance 1,218 samples; final and installed traversal 119/119 each;
+  households/residents 92/92, original connections 29/29, city/range 10/10.
+  Source compile 269/231/102; no fresh full Edit Mode suite. New-area walk 59.9 FPS
+  (p50/p95/p99 14.93/27.70/33.48 ms); matched city 50.2 → 49.5 FPS, old residential
+  58.2 → 55.4. Two alternating camera pairs add 0.805–1.640 ms p50 under the private
+  3,072 MB budget. Shipping defaults and runtime DLL are unchanged. The prior slower
+  daylight hill cost remains unresolved; whole-city/default-budget High is not certified.
+  No new fal/Meshy spend, residents or dialogue. Agent review is complete; Carl's
+  in-game verdict is pending. Carl requested **Area 3 in a fresh chat** on 28 Nov:
+  [handover](art/ward_area3_20261128/HANDOVER.md). Continue from the existing dirty
+  `codex/ward-residential-greybox` checkout; do not reset/switch to main or an old scene.
+- **Historical accumulation-r3 record (24–27 Nov 2026).** Before Area 2, the playable Linux build was
+  `unity/AthenHill/Builds/batch-final-20261127`, **accumulation-r3**. The accepted south block,
+  two balconies, nine textiles, 25 household props and four Rodin residents remain. A separate
+  wear layer adds windblown sand, joint/wall growth, old notices, four new imagegen poster designs
+  at nine placements, rubbish and salvage. Carl corrected the perimeter-heavy first layout:
+  the court and lanes now also have off-wall shared seating/stock, litter, weeds and sand tongues.
+  [Available assets, source and recovery](art/ward_residential_weathering_20261127/README.md),
+  [native evidence and limits](unity/evidence/residential_weathering/20261127/README.md).
+  Runtime/Editor/test source compilation passes (269/230/102). Saved/reopened clearance 1,170 samples;
+  native detail/table walk 18/18, connections 29/29, households/residents 92/92, city/range 10/10,
+  installed-path smoke **29/29**. Three alternating camera pairs, both matched walks and longer
+  daylight rechecks are recorded. Runtime DLL and 188 protected existing asset paths are unchanged.
+  This is scene/asset authoring. No new fal/Meshy spend; the new papers use built-in imagegen.
+  Under the private 3,072 MB QA streaming budget, the residential walk is **50.6 -> 50.7 FPS**
+  (p50 16.72 -> 17.90 ms); existing-city walk **41.6 -> 42.5 FPS**. Camera results vary substantially:
+  the daylight hill recheck remains **40.1 -> 30.3 FPS**, unresolved; do not claim all city views
+  are qualified or all camera cost is noise. Shipping graphics defaults are unchanged. Carl relaxed
+  mandatory 60 FPS on 27 Nov; see section 7 for steady-30 / visual-detail direction.
+  Previous installed household-r3 is recoverable outside Builds under the weathering programme.
+  [Household source/recovery](art/ward_residential_dressing_20261127/README.md),
+  [resident provenance and $15 fal ledger](art/courtyard_residents_20261127/README.md).
+  The previous household-r3 native and performance evidence, including the resolved post-reboot
+  installed startup check and earlier common OpenGL failures, remains under
+  `unity/evidence/residential_dressing/20261127`. Carl accepted that layer: “nice, good job”.
+  The earlier base block passed 1,051/1,051 Edit Mode tests before its asset finish; that is dated
+  evidence, not a fresh full Edit Mode result for either household or wear layers. Base records:
+  `art/ward_residential_greybox_20261127`, `unity/evidence/residential_greybox/20261127`.
+  The 26 Nov interface baseline had 1,046 Edit Mode tests and 12/12 core native suites (745/745);
+  those dated results remain in `art/ashfall_interface_20261124/evidence/final-w4/REVIEW.md`.
+  Replace the previous player for each build; keep verification records under `unity/evidence/`.
+  [Lattice verification (previous)](unity/evidence/lattice/20261124/README.md)
 - **Known issues from earlier checks.** `WardArmouryPass20261122 verify` reports Torr's session wiring changed
   after phase 3 gave him a bench. The next-level enemies' `ironclad_camp` pickup and gunner separation checks are flaky.
 - **Run wrappers.** Each programme keeps memory-capped wrappers on the shared Unity lock in
@@ -25,6 +214,30 @@ Updated 28 September 2026; rows and notes added through 23 November 2026. This r
   `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset` after a full reimport.
 - **Kanban:** as of 23 Nov 2026 Claude Code sessions on Dawn have no Kanban tool. Say so instead of
   silently skipping the card (next section).
+
+## Unity MCP connection and manual launch (28 November 2026)
+
+The local MCP for Unity server is version **10.2.0**. Codex's `unityMCP` endpoint is
+`http://127.0.0.1:18081/mcp`. Check `http://127.0.0.1:18081/health` before launching;
+reuse a healthy server rather than starting a duplicate. If it is stopped, Carl's
+manual launch command on Dawn is:
+
+```bash
+/home/teknetik/.local/share/mise/shims/uvx --offline --from "mcpforunityserver==10.2.0" mcp-for-unity --transport http --http-url http\://127.0.0.1:18081 --project-scoped-tools
+```
+
+In Unity, open **Window > MCP for Unity**, select **HTTP Local**, and set the
+**HTTP URL** to `http://127.0.0.1:18081`. **Start Server** launches the server;
+use **Connect** if the Editor session remains disconnected. **Advanced >
+Auto-Start Server on Editor Load** can start it on future Editor launches.
+
+A healthy server alone does not confirm Editor access. Read
+`mcpforunity://custom-tools` and `mcpforunity://instances`, confirm the intended
+`AthenHill` instance, then make a read-only scene query before mutations. On
+28 November 2026, `manage_scene(action="get_active")` successfully reached the
+open AthenHill scene in Unity **6000.6.0f1**. Recheck current state each session.
+If native Unity tools are absent from the chat's tool list, the MCP endpoint may
+still work: a direct MCP HTTP client was verified in this session.
 
 ## Freight investigation review branch (23 November 2026)
 
@@ -88,7 +301,9 @@ nanotech-and-scrap weapons and FPS combat. These are future production milestone
 not permanently forbidden features and not already implemented. This guide update
 does not authorize starting all those systems at once. Establish the district's
 visual standard and preserve its working loop before expanding its scope.
-Multiplayer, accounts, vehicles and extra playable regions are not current tasks.
+Carl explicitly authorised the first Yard Mule vehicle, dock workers and freight mission on
+28 November 2026; that bounded slice is now in the current local player. Multiplayer, accounts,
+additional vehicle fleets and extra playable regions remain outside this task.
 
 **Gate names (Carl, 19 November 2026).** Two gates had both come to be called West Gate. The **West Gate** is the gate
 near the market: the -X portal into the Outer Berms, with Ossa's post beyond it. The +X spawn arches are the
@@ -129,6 +344,11 @@ native evidence uses OpenGL. Do not silently change the graphics API or pipeline
 | Lattice Jack (Meshy ring) | Accepted 12,009-triangle Meshy model (formerly the offline South Ring Gate), open aperture, console, approach step and hum. Since 3 Oct 2026 (Carl: "we just need one lattice jack") it is the only Lattice Jack: the Lattice interaction sits at its console and the offline response is gone; the old glb Jack behind Vanguard Hall is retired (`PlaytestFixes20261003`, `art/playtest_fixes_20261003`, `--steps rollback`). If it reads badly as the Jack in play, rebuild it as a dedicated model. The 6,263-triangle remesh was rejected. |
 | Mission terminals | Three saved Meshy terminal instances and the MissionTerminal prefab. Preserve the mission slab, nearby interaction access and `cam_terminal`; task records are in `meshy/mission-terminal-v1`. Since 1 Oct 2026 the three renderers use the emissive variant `MissionTerminal_Lit` (night lighting row below); `MissionTerminal.mat` is unchanged for rollback. |
 | Shops and salvage | Restored Relay-based shops, Basic General and the community board. The 8 Sep salvage scatter (trash, crates, scrap, generators) is retired and replaced by the street dressing kit (below). |
+| South residential block and courtyard households | 27 Nov 2026 (`art/ward_residential_greybox_20261127`, `art/ward_residential_dressing_20261127`, `art/courtyard_residents_20261127`): a 46 x 41 m terrace south of the hall, U-shaped two/three-storey housing around a 14 x 18 m court, four-metre street loop, both south-wall connections and one walk-in room. Carl accepted the first finished block with "Looks good" before requesting household dressing. Now two supported balconies, nine static textiles and 25 existing Ward props, plus a Rodin grower, mender, boy and girl (1.67 / 1.78 / 1.23 / 1.37 m). All four generated and rigged through fal; 52 joints, near 36K (boy 65K) / far 7K, their own clips and LOD culling. Three short ambient routes, two child play stops, no new dialogue or runtime logic. Fal ledger conservatively books $12.70 of $15; 22 Meshy credits were only for Carl's requested rig comparison. Wider Meshy replacement is a later pass. Root **Ward residential greybox (20261127)** contains separate finish, household and resident layers. Preserve derived mesh and prefab GUIDs; rollback residents, dressing, then base. The boy's failed near reduction was rejected before import; impossible protected-head budgets now fail before export. Native material-order/window-course/corner-joint defects were fixed and reviewed in household-r3. Evidence and limits in `unity/evidence/residential_dressing/20261127/README.md`. Carl accepted the household/resident layer on 27 Nov (“nice, good job”); upper homes remain closed massing. Installed-path smoke subsequently passed 29/29 after Dawn's reboot; the earlier startup failures remain documented. |
+| Residential accumulated wear and posters | 27 Nov 2026 (`art/ward_residential_weathering_20261127`, `Editor/WardResidentialWeathering20261127.cs`): separate **Residential weathering (20261127)** layer under the base block. Reuses the eight-piece sand kit, finished street/SimReady props and CC0 plant geometry; 155 sand pieces, 83 clumps, 113 props/litter and 105 decals, including nine prints of four built-in imagegen designs. Shared table and stock, loose litter, joint weeds and sand also occupy open court/laneway space after Carl’s correction. No new runtime logic or fal/Meshy spend; original assets/Guids retained. Native and installed checks pass as above; daylight hill performance remains flagged. Roll back this layer before households/residents/base. New layer awaits Carl’s in-game feedback. |
+| Seed / potting court — Area 4 | 28 Nov 2026 (`art/ward_area4_20261128`, `Editor/WardAreaFour20261128.cs`): X 86…110 / Z −86…−45, two street links, 6.4/9.6 m homes, 3.2 m open-entry potting room with framed daylight openings, raised beds and packing/seating. Four LOD pairs, 407,526 / 82,268 source triangles, one balcony/six textiles and seven budget-registered lamps. Seedcourt-r2 is installed; initial night cluster and controls are retained above. Own root **Ward seed court (20261128)** and stable derived GUIDs. Scoped rollback restores Area 3 boundary/basin references; roll back Area 4 first. $0 generation; no new residents/dialogue/runtime. |
+| Cistern lane / Area 3 | 28 Nov 2026 (`art/ward_area3_20261128`, `Editor/WardAreaThree20261128.cs`): 26 × 41 m terrace X 60…86 / Z −86…−45, two street links, staggered homes, communal cistern and open wash shelter. One balcony/eight textiles, 64 props, sand/growth and five original-alpha imagegen-paper prints. Four independent LOD pairs; source 352,162 / 69,440 triangles. Installed cistern-r4, verification and qualified limits above. Zero new cloud spend, residents or runtime logic. Preserve root **Ward cistern lane (20261128)**, GUIDs and both prior areas. Scoped rollback restores Area 2 mesh/collider references; roll back Area 3 first. Upper homes remain closed; broader old-route hitch clusters and default-budget qualification remain limited. |
+| East repair court / Area 2 | 27–28 Nov 2026 (`art/ward_next_area_20261127`, `Editor/WardNextArea20261127.cs`): 44 × 41 m terrace east of the first block, two street-end connections, two/three-storey housing rows and a 3.2 m-wide walk-in repair bay. Separate building/boundary LOD pairs, one balcony, five textiles, off-wall shared table/repair island, 82 existing props, sand/growth and six imagegen-paper prints. Delivered as repaircourt-r3 before Area 3; qualification and limits remain in its linked record. No new residents, runtime logic or paid generation. Upper homes remain closed. Preserve root **Ward east repair court (20261127)**, current derived GUIDs and both prior areas; rollback/ownership in the source record. |
 | Vanguard Hall | Rebuilt 30 Sep 2026 from the accepted concept (`art/vanguard_hall_20260930`): authored ashlar hall with LODs, own colliders, lamps on the city light clock, weathering and old battle damage from the shared `art/ward_masonry_kit`. The two facade uplights are Carl's Meshy tripod floodlights (`Prefabs/WardHill/WardFloodlight`, 30 Sep) in place of the modelled boxes. The Meshy hall stays in the scene inactive for rollback. See [EDITING](unity/EDITING.md). |
 | Hall district shops | 30 Sep 2026: Relay Works, Air + Water, Tool Exchange (sci-fi display, Meshy props), Finery and Field Supply rebuilt in modelled stone (`art/hall_district_20260930`) with door recesses, clock-driven lamps and a new sign family (incl. Basic General). Old layers inactive; porch colliders, filter bank and routes kept. Not yet accepted by Carl. |
 | North avenue shops | 30 Sep 2026: Salvage (hoist, rubble-patched breach), Repairs (braced canopy, flue, roof container), Thread + Hide (balcony with cloth and hides, lit display) and the Basic General booth (stone walls and piers, red lintel carrying its family sign) rebuilt on the same masonry kit, signs and weathering (`art/north_avenue_20260930`). Mira, counter dressing, stock, colliders and routes kept; old layers inactive. Not yet accepted by Carl. Salvage is a walk-in shop since 1 Oct (next row). |
@@ -264,8 +484,17 @@ Free/licensed external resources are allowed with provenance and appropriate
 usage rights. Keep original work; do not ship extracted Funcom/Rockstar content,
 copied logos, UI chrome, music or game models.
 
-Use Meshy for generation, Blender for authoring/cleanup/baking where appropriate,
-and Unity for assembly and final verification. There is no Blender-only sourcing
+**Rodin preference (Carl, 27 November 2026):** prefer Rodin through fal for new
+3D generation and rigging. Carl chose Rodin after the one-adult/one-child rig
+comparison (`art/courtyard_residents_20261127/comparison`) and wants anything
+previously generated with Meshy replaced with Rodin **in another round**. Keep
+that wider replacement as a separate pass; preserve current assets, gameplay
+identifiers and working animations until each replacement is reviewed. Meshy
+credit approval above remains available for explicitly requested comparisons or
+necessary supporting work; it is not the default generation route now.
+
+Use Blender for authoring/cleanup/baking where appropriate, and Unity for assembly
+and final verification. There is no Blender-only sourcing
 rule. Use the live Blender MCP for Blender authoring and the working Unity MCP
 for Editor operations. Inspect connection/instance state before mutations; report
 an actual unavailable tool without treating it as a failure of unrelated tools.
@@ -357,11 +586,14 @@ Consult documentation matching installed versions before implementing a feature.
 
 ## 7. Performance and visual acceptance
 
-The first playable performance target is an **average of 60 FPS at native
-1920×1080 on the High preset** (render scale 100 %, no frame generation) on the
-reference machine, the Linux **RTX 3060 12 GB / i9-10850K** host. Revised
-30 September 2026: the 3060 is an older GPU, so occasional frame-time spikes are
-accepted; a p99 or maximum above 16.67 ms is reported, not a failure on its own.
+**Carl, 27 November 2026:** “60 frames can be relaxed its an rtx 3060 its old”.
+Use a **steady 30 FPS as the working floor**, with 60 FPS a stretch target and
+available headroom going toward visual detail, on the reference Linux
+**RTX 3060 12 GB / i9-10850K** host at native **1920×1080 High**
+(render scale 100 %, no frame generation). Judge smooth traversal, frame pacing
+and the measured added cost of each art batch. This supersedes the previous
+mandatory 60 FPS average; historical reports retain their original target.
+Occasional spikes are reported, not an automatic failure on their own.
 Record actual hardware/VRAM, driver, API, quality and render scale for each run.
 A vague medium laptop is not a qualified platform. Establish additional named
 hardware and quality profiles when that becomes a delivery task.
@@ -371,13 +603,14 @@ for the native gameplay target. Do not hide a lower render scale or frame genera
 Measure a warmed, representative standalone traversal with every current actor (the player, eight colonists you can
 talk to, three walkers, the yard mechanic and three residents),
 shadows, HUD and active effects, including shop/travel states. For new quality
-qualification, target average FPS >= 60 on the recorded baseline; report duration,
+qualification, use the recorded 30 FPS working floor and assess pacing; report duration,
 p50/p95/p99/max, hitches, CPU/GPU time when available, memory and loading
 separately. Judge cost with alternating before/after runs of the same walk (this
 desktop drifts about ±1–1.5 ms between runs), once per batch of passes (below),
 and state the change.
-A pass that takes the average below 60 FPS, or adds repeated hitches during normal
-walking, is a regression to fix or explain. Keep uncapped timing samples separate
+A pass that takes sustained play below the working floor, adds repeated hitches
+during normal walking or has a substantial before/after cost needs a fix or an
+explanation. Record existing baseline hitches separately. Keep uncapped timing samples separate
 from VSync-limited play. Report unavailable counters as unavailable, never zero cost.
 Distinguish visible geometry from submitted triangles across shadow/depth/color
 passes; draw calls, batches and SetPass counts are different measurements.
@@ -445,6 +678,10 @@ Show source renderers before editing, then explicitly rebuild render chunks.
 Keep source transforms, collider proxies and prefab links. Do not edit disposable
 chunk meshes directly or bypass the stale-source build guard. Use narrowly scoped
 operations and preserve GUIDs; do not rewrite the entire scene for a visual fix.
+
+At opened district edges, join ground to the actual nearby slabs and terrain rather
+than leaving exposed cut faces or gaps. Remaining wall ends should read as damaged
+masonry with grounded rubble; collision must follow the visible remaining mass.
 
 Current implementation map:
 

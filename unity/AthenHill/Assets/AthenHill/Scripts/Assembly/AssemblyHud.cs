@@ -67,6 +67,7 @@ namespace AthenHill
         readonly LineMeter gaugeMeter, abandonMeter;
         readonly KeyCap pinKeyCap, abandonKeyCap;
         readonly Bracket targetBracket;
+        readonly VisualElement targetRing;
 
         CutFrame barkPlate;
         string lastBarkMeasured;
@@ -347,9 +348,13 @@ namespace AthenHill
             target.AddToClassList("assembly-target"); target.style.display = DisplayStyle.None;
             targetBracket = new Bracket { Length = 16f, LineWeight = AshfallTokens.Line.Emphasis, Tone = "amber", Halo = true, pickingMode = PickingMode.Ignore };
             targetBracket.AddToClassList("assembly-target-bracket");
+            targetRing = new VisualElement { name = "assembly-target-ring", pickingMode = PickingMode.Ignore };
+            targetRing.AddToClassList("assembly-target-ring");
+            targetRing.style.display = DisplayStyle.None;
             var diamond = new VisualElement { pickingMode = PickingMode.Ignore };
             diamond.AddToClassList("assembly-target-diamond");
             target.Add(targetBracket);
+            target.Add(targetRing);
             target.Add(diamond);
 
             targetLabel = new Label { name = "assembly-target-label", pickingMode = PickingMode.Ignore };
@@ -423,7 +428,7 @@ namespace AthenHill
         }
 
         /// A ring round a target too small to find, at a screen point (bottom-left origin).
-        public void SetTarget(Vector2 screen, string text, bool still)
+        public void SetTarget(Vector2 screen, string text, bool still, bool cyanCircle = false)
         {
             if (root.panel == null) return;
             bool wasHidden = target.style.display == DisplayStyle.None;
@@ -431,6 +436,9 @@ namespace AthenHill
             float size = still || AshfallMotion.ReducedMotion ? 64 : 64 + 7 * Mathf.Sin(Time.unscaledTime * 5);
             target.style.width = target.style.height = size;
             target.style.left = at.x - size * .5f; target.style.top = at.y - size * .5f;
+            target.EnableInClassList("assembly-target--cyan", cyanCircle);
+            targetBracket.Tone = cyanCircle ? "cyan-bright" : "amber";
+            targetRing.style.display = cyanCircle ? DisplayStyle.Flex : DisplayStyle.None;
             targetLabel.text = text;
             target.style.display = DisplayStyle.Flex;
             if (wasHidden) targetBracket.PlayLock();

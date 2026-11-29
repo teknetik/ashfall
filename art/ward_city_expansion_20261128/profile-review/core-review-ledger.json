@@ -1,0 +1,1271 @@
+{
+  "reviewedUtc": "2026-11-28T15:39:55.072237+00:00",
+  "scope": "Independent completed saved native attempts only; no diagnosis/native execution",
+  "cases": [
+    {
+      "case": "districts-r3b-households",
+      "healthVerdict": "failed-gameplay-assertion",
+      "reportedPassed": false,
+      "summary": "91/92 passed",
+      "innerRc": "1",
+      "started": "2026-11-28 15:13:43",
+      "finished": "2026-11-28 15:16:04",
+      "reportPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-households/report.json",
+      "reportSha256": "f71ff1d3b793db6617190f094bdae1edcf1fab8e7f242e60fef95f3271b25de8",
+      "nestedFailures": [
+        "$.passed=false",
+        "$.checks[35].passed=false"
+      ],
+      "error": null,
+      "failedChecks": [
+        {
+          "check": "east_households stays on the paving datum",
+          "passed": false,
+          "detail": 0.130306974
+        }
+      ],
+      "managedExceptionCheck": [
+        {
+          "check": "no runtime exceptions in Player.log",
+          "passed": true,
+          "detail": []
+        }
+      ],
+      "nativeCrashMarkers": [],
+      "playerLogPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-households/run/Player.log",
+      "playerLogSha256": "58edd3408468c8e63b48debec54f27c1b38c71441d607c91b0e29a06a4aae42d",
+      "launchPid": 2354546,
+      "pressure": {
+        "available": true,
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-households.player-pressure.jsonl",
+        "sha256": "260a090b6a82afe37ebdb43c82b4e89da60c02902b8525a1b47af49edd68c8f6",
+        "samples": 140,
+        "pids": [
+          2354546
+        ],
+        "launchPidMatches": true,
+        "peakBytesObserved": 10036191232,
+        "maxEventsObserved": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limitation": "1-second observed samples; no claim about unobserved final subsecond interval."
+      },
+      "eastHouseholds": {
+        "position": [
+          -3.40465665,
+          0.130306974,
+          -63.1220551
+        ],
+        "grounded": true,
+        "camera": {
+          "yaw": 182.1849,
+          "pitch": 12.0,
+          "boom": 4.2,
+          "distance": 4.199999,
+          "firstPerson": false,
+          "playerHidden": false,
+          "position": [
+            -3.2480216,
+            2.50342917,
+            -59.01652
+          ],
+          "overlaps": []
+        },
+        "seconds": 1.52
+      }
+    },
+    {
+      "case": "districts-r3b-households-clear-route",
+      "healthVerdict": "passed-recorded-household-case",
+      "reportedPassed": true,
+      "summary": "92/92 passed",
+      "innerRc": "0",
+      "started": "2026-11-28 15:21:32",
+      "finished": "2026-11-28 15:24:00",
+      "reportPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-households-clear-route/report.json",
+      "reportSha256": "dc1e16d65a328abdc33746ac1c116d9423515d623d1b2b48a22942041f32f7c5",
+      "nestedFailures": [],
+      "error": null,
+      "failedChecks": [],
+      "managedExceptionCheck": [
+        {
+          "check": "no runtime exceptions in Player.log",
+          "passed": true,
+          "detail": []
+        }
+      ],
+      "nativeCrashMarkers": [],
+      "playerLogPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-households-clear-route/run/Player.log",
+      "playerLogSha256": "0637233de17629636981c08add322029310d0321988bdf05c99610d154ab825e",
+      "launchPid": 2375208,
+      "pressure": {
+        "available": true,
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-households-clear-route.player-pressure.jsonl",
+        "sha256": "c287dd59cd3e762ccbb5965b1c7123e880aa143ebdcb52b8ba51ddbe25b0a5dc",
+        "samples": 147,
+        "pids": [
+          2375208
+        ],
+        "launchPidMatches": true,
+        "peakBytesObserved": 10738323456,
+        "maxEventsObserved": {
+          "low": 0,
+          "high": 621,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limitation": "1-second observed samples; no claim about unobserved final subsecond interval."
+      },
+      "eastHouseholds": {
+        "position": [
+          -3.84575677,
+          0.0299999267,
+          -62.79494
+        ],
+        "grounded": true,
+        "camera": {
+          "yaw": 194.816681,
+          "pitch": 12.0,
+          "boom": 4.2,
+          "distance": 4.199722,
+          "firstPerson": false,
+          "playerHidden": false,
+          "position": [
+            -2.78168821,
+            2.4031713,
+            -58.7723427
+          ],
+          "overlaps": []
+        },
+        "seconds": 1.2
+      },
+      "routeAdjustment": {
+        "scope": "One QA point only; existing basket, courtyard, assertions and game package unchanged",
+        "originalCase": "districts-r3b-households (91/92,rc1)",
+        "originalXZ": [
+          -3.4,
+          -63
+        ],
+        "reviewedXZ": [
+          -3.9,
+          -63
+        ],
+        "reason": "Saved .35m-radius player capsule intersects old basket at original point;82 samples on revised approach/return have no nonfloor overlap",
+        "floorSurvey": "/home/teknetik/code/ao2/unity/evidence/districts/20261128/household-floor-readonly-survey.json",
+        "capsuleSurvey": "/home/teknetik/code/ao2/unity/evidence/districts/20261128/household-route-capsule-survey.json",
+        "legacySourceSha256": "4b214a1cc443fe644b37dc9fb12a6275c093fc0c9cb1f17abbba1ab221ffe163",
+        "wrapperSha256": "dfcb2152ff715dd174a2772914ed3c09cc7c2a2b9833925753dcddc4f9feedd1"
+      }
+    },
+    {
+      "case": "districts-r3b-oasis-connections",
+      "healthVerdict": "failed-native-attempt",
+      "reportedPassed": false,
+      "summary": "17/18 passed",
+      "innerRc": "1",
+      "started": "2026-11-28 15:24:00",
+      "finished": "2026-11-28 15:24:41",
+      "reportPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-oasis-connections/report.json",
+      "reportSha256": "3aa035e3657f952302b748dbb810defc6b325ee4dce0ddd41e1c8b29417e4fa7",
+      "nestedFailures": [
+        "$.passed=false",
+        "$.checks[16].passed=false"
+      ],
+      "error": "Traceback (most recent call last):\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/protocol/display.py\", line 583, in send_and_recv\n    i = self.socket.send(self.data_send)\nBrokenPipeError: [Errno 32] Broken pipe\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_ward_oasis.py\", line 19, in body\n    for name,x,z in [('shared_north_west',13,-56),('shared_north_east',19,-56),('shared_mid_east',19,-66),('shared_mid_west',13,-66),('shared_south_west',13,-77),('shared_south_east',19,-77),('old_south_link',19,-83),('old_phase1_south',10.5,-83),('phase1_east_lane',10.5,-51),('phase1_court_entry',-9,-51),('food_court',-9,-66),('court_exit',-9,-51)]:R.walk(name,x,z,run=True)\n                                                                                                                                                                                                                                                                                                                                                                ~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py\", line 35, in walk\n    qa.walk_to(x, z, tol=tol, timeout=70, run=run)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 447, in walk_to\n    hold(['Shift_L', 'w'] if run and d > 4 else 'w', min(.6, max(.12, d / 5.5)))\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 375, in hold\n    key(n, False)\n    ~~~^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 353, in key\n    d.sync()\n    ~~~~~~^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/display.py\", line 182, in sync\n    self.get_pointer_control()\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/display.py\", line 833, in get_pointer_control\n    return request.GetPointerControl(display = self.display)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/protocol/rq.py\", line 1368, in __init__\n    self.reply()\n    ~~~~~~~~~~^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/protocol/rq.py\", line 1380, in reply\n    self._display.send_and_recv(request = self._serial)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/protocol/display.py\", line 586, in send_and_recv\n    raise self.socket_error\nXlib.error.ConnectionClosedError: Display connection closed by server: [Errno 32] Broken pipe\n",
+      "failedChecks": [
+        {
+          "check": "script completed without error",
+          "passed": false,
+          "detail": "ConnectionClosedError('server: [Errno 32] Broken pipe')"
+        }
+      ],
+      "managedExceptionCheck": [
+        {
+          "check": "no runtime exceptions in Player.log",
+          "passed": true,
+          "detail": [
+            "/tmp/mono-gdb-commands.2381842:1: Error in sourced command file:"
+          ]
+        }
+      ],
+      "nativeCrashMarkers": [
+        {
+          "line": 238,
+          "text": "XIO:  fatal IO error 2 (No such file or directory) on X server \":5\""
+        },
+        {
+          "line": 242,
+          "text": "\tNative Crash Reporting"
+        },
+        {
+          "line": 244,
+          "text": "Got a SIGSEGV while executing native code. This usually indicates"
+        },
+        {
+          "line": 250,
+          "text": "\tNative stacktrace:"
+        },
+        {
+          "line": 273,
+          "text": "\tNative stacktrace:"
+        }
+      ],
+      "playerLogPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-oasis-connections/run/Player.log",
+      "playerLogSha256": "348ef2b2c265da5b957e4c9961e386af42bbf4aef9b23713aa6274b2f5182734",
+      "launchPid": 2381842,
+      "pressure": {
+        "available": true,
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-oasis-connections.player-pressure.jsonl",
+        "sha256": "fb06a96092962c1d077264b35b113443e601ab41ff48938efe4a724c76810aa1",
+        "samples": 30,
+        "pids": [
+          2381842
+        ],
+        "launchPidMatches": true,
+        "peakBytesObserved": 8052584448,
+        "maxEventsObserved": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limitation": "1-second observed samples; no claim about unobserved final subsecond interval."
+      }
+    },
+    {
+      "case": "districts-r3b-oasis-connections-r2",
+      "healthVerdict": "passed-completed-recorded-core-case",
+      "exactScope": "Full declared daytime shared-wall/old-core/food-court route plus one night_court endpoint/capture; not the full route repeated at night.",
+      "reportedPassed": true,
+      "summary": "44/44 passed",
+      "innerRc": "0",
+      "healthRc": "0",
+      "finished": "2026-11-28 15:29:34",
+      "reportPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-oasis-connections-r2/report.json",
+      "reportSha256": "31376c8e348b3cb953b0e7d418bf39913e4341da32154c9e1b33f566339e55d0",
+      "healthFile": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-oasis-connections-r2.native-health.json",
+      "healthSha256": "e4aa60699a2a96e75bd08cbf55a23e8e0a2c8b849e4fadf3a9613d1194ca5d99",
+      "nativeFatalMarkers": [],
+      "playerLogSha256": "edc422da672a11397c1b961bc5fa565d313fe23ec670eb712954bff7da870923",
+      "sourceReviewedPath": "/home/teknetik/code/ao2/unity/tools/check_ward_oasis.py",
+      "sourceReviewedSha256": "bd46ba5e3280729b96b8df8c7cb788b85b46e6dafc67b5a90b48bf1d515da112",
+      "expectedRecordedLegs": 14,
+      "actualRecordedLegs": 14,
+      "legEvidence": [
+        {
+          "leg": "north_approach",
+          "targetXZ": [
+            10.5,
+            -51
+          ],
+          "actualPosition": [
+            10.5,
+            0.0299999267,
+            -51.1309128
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "shared_north_west",
+          "targetXZ": [
+            13,
+            -56
+          ],
+          "actualPosition": [
+            13.1360426,
+            0.0299999267,
+            -56.2649651
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "shared_north_east",
+          "targetXZ": [
+            19,
+            -56
+          ],
+          "actualPosition": [
+            18.7967014,
+            0.0299999267,
+            -56.0216255
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "shared_mid_east",
+          "targetXZ": [
+            19,
+            -66
+          ],
+          "actualPosition": [
+            18.9975777,
+            0.0299999267,
+            -65.8810959
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "shared_mid_west",
+          "targetXZ": [
+            13,
+            -66
+          ],
+          "actualPosition": [
+            12.8872089,
+            0.0299999863,
+            -65.9902954
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "shared_south_west",
+          "targetXZ": [
+            13,
+            -77
+          ],
+          "actualPosition": [
+            12.9987879,
+            0.0299999267,
+            -76.88176
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "shared_south_east",
+          "targetXZ": [
+            19,
+            -77
+          ],
+          "actualPosition": [
+            19.1201077,
+            0.0299999267,
+            -76.99822
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "old_south_link",
+          "targetXZ": [
+            19,
+            -83
+          ],
+          "actualPosition": [
+            18.9980316,
+            0.0299999267,
+            -83.09836
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "old_phase1_south",
+          "targetXZ": [
+            10.5,
+            -83
+          ],
+          "actualPosition": [
+            10.6077957,
+            0.0299999267,
+            -83.00289
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "phase1_east_lane",
+          "targetXZ": [
+            10.5,
+            -51
+          ],
+          "actualPosition": [
+            10.4996338,
+            0.0299999267,
+            -50.8911247
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "phase1_court_entry",
+          "targetXZ": [
+            -9,
+            -51
+          ],
+          "actualPosition": [
+            -8.790658,
+            0.0299999863,
+            -50.9988327
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "food_court",
+          "targetXZ": [
+            -9,
+            -66
+          ],
+          "actualPosition": [
+            -9.000842,
+            0.0299999267,
+            -65.8197556
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "court_exit",
+          "targetXZ": [
+            -9,
+            -51
+          ],
+          "actualPosition": [
+            -9.000004,
+            0.0299999267,
+            -50.85944
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "night_court",
+          "targetXZ": [
+            -9,
+            -66
+          ],
+          "actualPosition": [
+            -9.0,
+            0.0299999863,
+            -65.7779541
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        }
+      ],
+      "maxRecordedXZError": 0.29784911151918636,
+      "maxRecordedAbsFloorY": 0.0299999863,
+      "finalClock": {
+        "available": true,
+        "hour": 20.5,
+        "paused": true,
+        "speed": 1.0,
+        "defaultHour": 17.0,
+        "ReducedMotionSpeedLimited": false
+      },
+      "launchPid": 2392220,
+      "api": "OpenGLCore",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "pressure": {
+        "available": true,
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-oasis-connections-r2.player-pressure.jsonl",
+        "sha256": "051a83d1725b4eaf155be2107d8faa915aca104c0175ace71ab916174ce252ff",
+        "samples": 70,
+        "pids": [
+          2392220
+        ],
+        "launchPidMatches": true,
+        "peakBytesObserved": 7571558400,
+        "maxEventsObserved": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limitation": "1-second observed samples; no claim about unobserved final subsecond interval."
+      }
+    },
+    {
+      "case": "districts-r3b-area4-connections",
+      "healthVerdict": "passed-completed-recorded-core-case",
+      "exactScope": "Full declared daytime23-stop Seed court traversal plus four first-person approach/entry/exit legs, jump/modal checks and three night return legs; not a full23-stop night loop.",
+      "reportedPassed": true,
+      "summary": "98/98 passed",
+      "innerRc": "0",
+      "healthRc": "0",
+      "finished": "2026-11-28 15:31:34",
+      "reportPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-area4-connections/report.json",
+      "reportSha256": "a7f55c726e9e860a2563c32ca9a49ee6c28045dcc02f018e9e7ed3aaaa4b973f",
+      "healthFile": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-area4-connections.native-health.json",
+      "healthSha256": "bb79ad228e4659c049c9e19bbe4c2e025400b071212b39ee38d1dd5c894afb7e",
+      "nativeFatalMarkers": [],
+      "playerLogSha256": "c6c22bc020084b7ca81d8e0f1fd2d4274e8406f341dc1d2cfc9891c3b89feee3",
+      "sourceReviewedPath": "/home/teknetik/code/ao2/unity/tools/check_seed_court.py",
+      "sourceReviewedSha256": "af37eb3df09cbf6ed64bf88bbea3191b17203f13213367ff74b3b2d8a4bd3834",
+      "expectedRecordedLegs": 31,
+      "actualRecordedLegs": 31,
+      "legEvidence": [
+        {
+          "leg": "north_connection",
+          "targetXZ": [
+            88.5,
+            -51
+          ],
+          "actualPosition": [
+            88.54271,
+            0.0299998671,
+            -51.0
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "north_street",
+          "targetXZ": [
+            108.5,
+            -51
+          ],
+          "actualPosition": [
+            108.273621,
+            0.0499999672,
+            -51.0
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "east_lane",
+          "targetXZ": [
+            108.5,
+            -83
+          ],
+          "actualPosition": [
+            108.499687,
+            0.0299999267,
+            -82.8517151
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "south_connection",
+          "targetXZ": [
+            83.5,
+            -83
+          ],
+          "actualPosition": [
+            83.51807,
+            0.0299998671,
+            -83.0000153
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "west_return",
+          "targetXZ": [
+            88.5,
+            -83
+          ],
+          "actualPosition": [
+            88.4689,
+            0.0299999267,
+            -83.0
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "west_lane",
+          "targetXZ": [
+            88.5,
+            -63.4
+          ],
+          "actualPosition": [
+            88.50002,
+            0.0299999267,
+            -63.3891144
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "court_crossing",
+          "targetXZ": [
+            99.5,
+            -63.4
+          ],
+          "actualPosition": [
+            99.29882,
+            0.0299999267,
+            -63.3954124
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "north_door_front",
+          "targetXZ": [
+            95,
+            -63.4
+          ],
+          "actualPosition": [
+            94.83824,
+            0.0299999267,
+            -63.3997231
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "north_door_approach",
+          "targetXZ": [
+            95,
+            -61.4
+          ],
+          "actualPosition": [
+            94.95305,
+            0.0299999267,
+            -61.378315
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "north_door_return",
+          "targetXZ": [
+            95,
+            -63.4
+          ],
+          "actualPosition": [
+            95.00183,
+            0.0299999267,
+            -63.4789467
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "court_return",
+          "targetXZ": [
+            99.5,
+            -63.4
+          ],
+          "actualPosition": [
+            99.30112,
+            0.0299999267,
+            -63.4305267
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "working_lane",
+          "targetXZ": [
+            99.5,
+            -71.6
+          ],
+          "actualPosition": [
+            99.50143,
+            0.0299999267,
+            -71.65861
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "potting_front",
+          "targetXZ": [
+            93.5,
+            -71.6
+          ],
+          "actualPosition": [
+            93.31378,
+            0.0299999267,
+            -71.59276
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "potting_interior",
+          "targetXZ": [
+            93.5,
+            -76
+          ],
+          "actualPosition": [
+            93.4982758,
+            0.0299999267,
+            -75.9593
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "potting_exit",
+          "targetXZ": [
+            93.5,
+            -71.6
+          ],
+          "actualPosition": [
+            93.50286,
+            0.0299999267,
+            -71.79886
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "working_lane_return",
+          "targetXZ": [
+            99.5,
+            -71.6
+          ],
+          "actualPosition": [
+            99.60067,
+            0.0299999267,
+            -71.60285
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "east_door_front",
+          "targetXZ": [
+            99.5,
+            -75
+          ],
+          "actualPosition": [
+            99.49895,
+            0.0299999267,
+            -75.0313339
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "east_door_approach",
+          "targetXZ": [
+            100.6,
+            -75
+          ],
+          "actualPosition": [
+            100.549126,
+            0.0299999267,
+            -75.00145
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "east_door_return",
+          "targetXZ": [
+            99.5,
+            -75
+          ],
+          "actualPosition": [
+            99.70864,
+            0.0299999267,
+            -75.00029
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "south_return",
+          "targetXZ": [
+            99.5,
+            -83
+          ],
+          "actualPosition": [
+            99.50537,
+            0.0299999267,
+            -83.24828
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "rear_old_link",
+          "targetXZ": [
+            83.5,
+            -83
+          ],
+          "actualPosition": [
+            83.5664139,
+            0.0299999267,
+            -83.00103
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "old_cistern_lane",
+          "targetXZ": [
+            83.5,
+            -51
+          ],
+          "actualPosition": [
+            83.50006,
+            0.0299999863,
+            -51.029232
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "north_return",
+          "targetXZ": [
+            88.5,
+            -51
+          ],
+          "actualPosition": [
+            88.31074,
+            0.0299999267,
+            -51.0011063
+          ],
+          "assertedXZLimit": 0.3,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "existing_north_entry",
+          "targetXZ": [
+            83.5,
+            -51
+          ],
+          "actualPosition": [
+            83.47187,
+            0.0299999863,
+            -51.0
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "first_person_working_lane",
+          "targetXZ": [
+            99.5,
+            -71.6
+          ],
+          "actualPosition": [
+            99.49934,
+            0.0299998671,
+            -71.59493
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "first_person_potting_front",
+          "targetXZ": [
+            93.5,
+            -71.6
+          ],
+          "actualPosition": [
+            93.7080154,
+            0.0299999267,
+            -71.59982
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "first_person_potting_entry",
+          "targetXZ": [
+            93.5,
+            -76
+          ],
+          "actualPosition": [
+            93.50626,
+            0.0299998671,
+            -75.80022
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "first_person_potting_exit",
+          "targetXZ": [
+            93.5,
+            -71.6
+          ],
+          "actualPosition": [
+            93.49968,
+            0.0299999267,
+            -71.3877
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "night_working_lane",
+          "targetXZ": [
+            99.5,
+            -71.6
+          ],
+          "actualPosition": [
+            99.61729,
+            0.0299999267,
+            -71.60415
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "night_south_lane",
+          "targetXZ": [
+            99.5,
+            -83
+          ],
+          "actualPosition": [
+            99.50343,
+            0.0299998671,
+            -82.82526
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        },
+        {
+          "leg": "night_old_connection",
+          "targetXZ": [
+            83.5,
+            -83
+          ],
+          "actualPosition": [
+            83.4734,
+            0.0299999863,
+            -83.00029
+          ],
+          "assertedXZLimit": 0.35,
+          "grounded": true,
+          "cameraClear": true
+        }
+      ],
+      "maxRecordedXZError": 0.24833806655443913,
+      "maxRecordedAbsFloorY": 0.0499999672,
+      "finalClock": {
+        "available": true,
+        "hour": 20.5,
+        "paused": true,
+        "speed": 1.0,
+        "defaultHour": 17.0,
+        "ReducedMotionSpeedLimited": false
+      },
+      "launchPid": 2396160,
+      "api": "OpenGLCore",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "pressure": {
+        "available": true,
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-area4-connections.player-pressure.jsonl",
+        "sha256": "22922bb128e1ccccbcc7092b8cce2c484c12753bfdd8223d4a52140ae19a4c4a",
+        "samples": 119,
+        "pids": [
+          2396160
+        ],
+        "launchPidMatches": true,
+        "peakBytesObserved": 8712695808,
+        "maxEventsObserved": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limitation": "1-second observed samples; no claim about unobserved final subsecond interval."
+      }
+    },
+    {
+      "case": "districts-r3b-city-range",
+      "healthVerdict": "passed-recorded-legacy-functional-case-with-separate-v2-log-review",
+      "reportedPassed": true,
+      "checks": [
+        "Real W movement through west gate",
+        "Named Ossa dialogue; no city-objective count pollution",
+        "Second armed Warden dialogue",
+        "Field briefing board responds to real E input",
+        "Real wheel zoom reaches first person at checkpoint",
+        "Locker issues pistol once; guidance advances and disappears",
+        "Range reset station responds without bypassing tutorial",
+        "Real pistol input knocks down all three replacement plates and advances tutorial",
+        "Returning inside Ward holsters pistol",
+        "Existing city dialogue, trade, travel and modal-input regression"
+      ],
+      "innerRc": "0",
+      "initialHealthV1Rc": "1",
+      "initialHealthV1Reason": "Modern run/Player.log absent for legacy root layout; v1 negative retained without asserting crash.",
+      "separateHealthV2Rc": "0",
+      "reportPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-city-range/report.json",
+      "reportSha256": "e83ab820eaf52766ff14639fb5b601c7cd988fdd0c0c46606a1ba48cc43859d1",
+      "sourceReviewedSha256": "014c1cb842d41815d50d0ea35ccf8780821de1bf64808952905fb66559b86a67",
+      "playerLogPath": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-city-range/Player.log",
+      "playerLogSha256": "ad743fb14a5ae448b135cba978bec149c685352af4111c0cd61a56dbe142f9e5",
+      "nativeFatalMarkers": [],
+      "healthFiles": {
+        "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-city-range.native-health.json": "0c6c28bb30343c803ab6591a52014c64a7e199d627328f6dd82f7b18c2c69d42",
+        "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-city-range.native-health-v2.json": "3b8f4749f9a3c4170017a2c0c45edc74cbedef0b6114b3966d9d5596f5ca7154",
+        "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-city-range.qualification.json": "eda77220fa660530ef3b996d18a11e31979526b46e8bc54752c4c098287aad65"
+      },
+      "nestedCityLoop": {
+        "path": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-city-range/city-loop.json",
+        "sha256": "82068a6dd15c508a96c7f5bdab05659090de2832b428ffd64c5148fa07beee09",
+        "complete": true,
+        "legs": 47,
+        "allReachedAndHeightOk": true,
+        "dialogueModalMoveMetres": {
+          "vex": 0.0,
+          "torr": 0.0,
+          "linn": 0.0,
+          "mira": 0.0
+        },
+        "trade": {
+          "before": {
+            "credits": 25,
+            "waterFlask": 0,
+            "scrapCoil": 1
+          },
+          "afterBuy": {
+            "credits": 21,
+            "waterFlask": 1,
+            "scrapCoil": 1
+          },
+          "afterSell": {
+            "credits": 22,
+            "waterFlask": 1,
+            "scrapCoil": 0
+          }
+        },
+        "lattice": {
+          "prompt": "E \u00b7 Use Lattice Jack",
+          "selectedDestination": "crosswind_reach",
+          "linked": true
+        }
+      },
+      "pressure": {
+        "available": false,
+        "reason": "Empty modern sampler and manual cgroup read raced process exit; no recorded cgroup observation."
+      },
+      "performance": "Incidental legacy profile excluded from formal qualification.",
+      "legacyHardwareNote": "hardware.json contains an incidental process-memory/allocation snapshot before the later city loop; it is not cgroup pressure/event sampling or whole-run/final peak evidence."
+    }
+  ],
+  "householdRetryChecks": {
+    "same92CheckLabelMultiset": true,
+    "sameRecordedLegKeys": true,
+    "newEastTarget": [
+      -3.9,
+      -63
+    ],
+    "actualXZError": 0.212113016104232,
+    "recordedGrounded": true,
+    "recordedCameraClear": true
+  },
+  "limits": [
+    "Oasis managed-exception PASS is not overall health: native SIGSEGV/XIO markers and rc1 invalidate a clean-run claim.",
+    "Display scope loss is owner-reported; causal direction and native crash root cause are not established here.",
+    "Oasis30 pressure observations stop15:24:30Z before report finished15:24:41; zero observed events do not establish final-interval conditions or absence of external/display failures.",
+    "Original household91/92 and failed first Freightedge701/703 remain retained, even after later passes.",
+    "Legacy reports do not embed Python script SHA; current source-reviewed hashes and exact recorded coverage are separate from owner runner provenance.",
+    "Declared core functional cases household92/Oasis44/Area4 98/cityrange10 accepted only in their exact recorded scope. Formal performance and installed checks remain pending."
+  ],
+  "ownerCrashDiagnosis": {
+    "path": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/oasis-private-display-failure-diagnosis.json",
+    "sha256": "90aab7d99ef412c733f53388a462e7b7120242f87f475b07040b12da3dac647d",
+    "record": {
+      "case": "districts-r3b-oasis-connections",
+      "nativeReport": "17/18,rc1",
+      "privateDisplayEnd": "2026-11-28T15:24:30Z,ward-qa-xwayland.scope ended",
+      "nativeLogOrder": [
+        "XIO fatal IO error on X server :5",
+        "Native Crash Reporting",
+        "SIGSEGV",
+        "Secondary Mono telemetry/assertion and failed ptrace of zombie"
+      ],
+      "coreDump": "coredumpctl info2381842/listsameperiod returned no coredumps; no extracted core created",
+      "resourceEvidence": "Player cgroup30 observations through15:24:30: peak8052584448B, no observedhigh/max/OOM/kill. No kernel NVRM/Xid/OOM/NVKMS entry or watchdogkill matching15:24:15..45. Final11seconds unobserved. Hostfreeafterwards is not proof of crash-time state.",
+      "provenMechanism": "Private X5 disconnect is logged before Unity native fault; entirecase rejected despite managedexceptionPASS.",
+      "unknown": "Why private Xwayland ended; nativefaultfunction/underlyingcause cannot be determined from unsymbolizedlog/no core.",
+      "recovery": "Restore only owned private QA display through existing ensure-display wrapper, rerun identical oasis script under newID; no game/source/default/cap changes. Add post-case fatal-signature guard independently of managedexceptioncheck."
+    },
+    "reviewLimit": "Owner evidence record reviewed; no reviewer journal/core/system jobs or independent cause diagnosis."
+  },
+  "nativeSignatureReview": {
+    "reviewedUtc": "2026-11-28T15:29:18.330981+00:00",
+    "guards": {
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/run-case-health.sh": "bb0f8d41a27abf119695f3581f69817c72eadd9bfbf6f8504e8793cc4dfd45e6",
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/check_native_health.py": "eb7f2732f6837d9da0bee4142cf460d63236e9cd332232c6eba64d1ac0658530"
+    },
+    "cases": [
+      {
+        "case": "districts-r3b-freight-connections-13",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-freight-connections-13.native-health.json",
+        "sha256": "b6b876d3d44c89bbbff99bec02317502d46a3181ea651ba044a5334187b9bb2e",
+        "nativeRunnerRc": 0,
+        "signatureReviewPassed": true,
+        "fatalMarkers": [],
+        "matchesSavedLogSha256": true
+      },
+      {
+        "case": "districts-r3b-freight-connections-20p5",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-freight-connections-20p5.native-health.json",
+        "sha256": "9873dfc173c1fe32e0686c4c186676c1c06b6683625e96283da10cae6fecbdd2",
+        "nativeRunnerRc": 0,
+        "signatureReviewPassed": true,
+        "fatalMarkers": [],
+        "matchesSavedLogSha256": true
+      },
+      {
+        "case": "districts-r3b-growers-connections-13",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-growers-connections-13.native-health.json",
+        "sha256": "3bf7e9fd1cfc9a87a6c32e3acfa07835ef12829f5f73dbae30e378dd209cb07f",
+        "nativeRunnerRc": 0,
+        "signatureReviewPassed": true,
+        "fatalMarkers": [],
+        "matchesSavedLogSha256": true
+      },
+      {
+        "case": "districts-r3b-growers-connections-20p5",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-growers-connections-20p5.native-health.json",
+        "sha256": "99544048676798832ce57633129dab9fe3a6e9ef0170ed17c26940eb2b1bc7c0",
+        "nativeRunnerRc": 0,
+        "signatureReviewPassed": true,
+        "fatalMarkers": [],
+        "matchesSavedLogSha256": true
+      },
+      {
+        "case": "districts-r3b-households-clear-route",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-households-clear-route.native-health.json",
+        "sha256": "eecbcfd638cac7dfc4866c7060017e17b55be17a18e21e9fb60666e402e3f32a",
+        "nativeRunnerRc": 0,
+        "signatureReviewPassed": true,
+        "fatalMarkers": [],
+        "matchesSavedLogSha256": true
+      },
+      {
+        "case": "districts-r3b-karaveen-connections",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-karaveen-connections.native-health.json",
+        "sha256": "bb95057a087ef4b4d09fccb1d678839d61e6787ee5f166aacfd702033347dcc1",
+        "nativeRunnerRc": 0,
+        "signatureReviewPassed": true,
+        "fatalMarkers": [],
+        "matchesSavedLogSha256": true
+      },
+      {
+        "case": "districts-r3b-oasis-connections",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-oasis-connections.native-health.json",
+        "sha256": "e6fa73f86ce7de2e2944fbe7d598a9fd3c3a5d97b98b03cac03e53c1f8553741",
+        "nativeRunnerRc": 1,
+        "signatureReviewPassed": false,
+        "fatalMarkers": [
+          {
+            "line": 238,
+            "text": "XIO:  fatal IO error 2 (No such file or directory) on X server \":5\""
+          },
+          {
+            "line": 242,
+            "text": "\tNative Crash Reporting"
+          },
+          {
+            "line": 244,
+            "text": "Got a SIGSEGV while executing native code. This usually indicates"
+          }
+        ],
+        "matchesSavedLogSha256": true
+      },
+      {
+        "case": "districts-r3b-works-connections-13",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-works-connections-13.native-health.json",
+        "sha256": "37416cde9f3fc4b4a799e328cbb3b9817b26add3cc36285e61967594f89633a0",
+        "nativeRunnerRc": 0,
+        "signatureReviewPassed": true,
+        "fatalMarkers": [],
+        "matchesSavedLogSha256": true
+      },
+      {
+        "case": "districts-r3b-works-connections-20p5",
+        "file": "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-works-connections-20p5.native-health.json",
+        "sha256": "099f5793dc461a3fc073857f4cf6621e19b563b39d2b3d685e8f6b6e91ee92de",
+        "nativeRunnerRc": 0,
+        "signatureReviewPassed": true,
+        "fatalMarkers": [],
+        "matchesSavedLogSha256": true
+      }
+    ],
+    "staticScope": "Shell retains native .rc, runs separate signature post-check even if native fails, and returns native failure first; signature check alone is not all-run health.",
+    "limits": "Historical cases have retrospective signature JSON; future wrapper cases also require health.rc. No-marker log cannot prove absence of every native/resource fault."
+  },
+  "legacyCityRangeFormat": {
+    "status": "completed functional10/10 native rc0; separate v2 log review rc0; v1 format negative retained",
+    "layout": "Case-root log/report/PID, no modern run/launch.json; finally-only report",
+    "healthRule": "Retain any modern-layout v1 format failure; compare actual root log with separate v2 result; native assertions/rc stay independent",
+    "pressure": "Unavailable: modern1Hz sampler empty and attempted manual read raced process exit (/proc/2400714 gone). No observation recorded; earlier owner claim of one late partial sample withdrawn. Parent caps/jobs.log only, no observed peak/event/continuous-pressure claim.",
+    "incidentalProfile": "Not formal performance acceptance"
+  },
+  "separateEdgeCompletion": {
+    "evidence": "art/ward_city_expansion_20261128/profile-review/edge-review-completion.json",
+    "recordedAssertions": 4236,
+    "scope": "Three declared day/night physical edge contracts accepted, originalFreightfailure retained, Works high1070 retained; noFPS/installed inference"
+  }
+}

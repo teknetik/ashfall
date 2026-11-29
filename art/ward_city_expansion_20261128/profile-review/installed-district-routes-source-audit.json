@@ -1,0 +1,77 @@
+{
+  "scope": "Static source/route/API/compile review only, no draft/harness/runtime imports or execution and no extra suite",
+  "sourcePath": "/home/teknetik/code/ao2/art/ward_city_expansion_20261128/profile-review/check_installed_district_routes_draft.py",
+  "sourceSha256": "900caeca4a0fffb3c5588fe121df9f633a1287ca387d898ba80b85c6a2bbce52",
+  "caseId": "districts-r3b-installed-district-routes",
+  "checks": {
+    "syntaxCompile": true,
+    "originalSourcePinsMatch": true,
+    "exactEndpointCounts": {
+      "freight": 44,
+      "works": 61,
+      "growers": 62
+    },
+    "total167": 167,
+    "singleInitialFollowCall": true,
+    "noDensifierOrExtraTeleport": true,
+    "unchangedDWalkPointRunFalseTolerancePoint25": true,
+    "noProfilesOrVideo": true,
+    "exactNormalInstalledExeAndPrivateFlagsGuard": true,
+    "finallyKeyReleasePresent": true,
+    "criticalFailureUsesExistingDWalkPointRaise": true,
+    "allRequiredAuthoredTransitionsPreserved": true
+  },
+  "sourceApis": {
+    "art/ward_city_expansion_20261128/native-draft/check_ward_districts.py": {
+      "sha256": "03bb2da4e064c138491b202bd06ec8c8b607b1e5b6bedf9a6022f76a9aaa6631",
+      "functions": {
+        "walk_point": "name, target, a, b, run=False, tolerance=0.25",
+        "require": "condition, label, detail=None"
+      }
+    },
+    "unity/tools/interface_qa.py": {
+      "sha256": "b047a226c66b82a642c79a28a3fd3d96742c811e6267cfe60af8105610b3a85e",
+      "functions": {
+        "launch": "save=None, extra=(), run='run'",
+        "third_person": "boom=THIRD_PERSON_BOOM, timeout=4",
+        "day": "",
+        "follow": "landmark=None, yaw=None, pitch=None",
+        "shot": "name, layout=True, **meta"
+      }
+    },
+    "unity/tools/check_residential_greybox.py": {
+      "sha256": "b2af5cdf5d2493b0b0fd67530f6ef14fb5db2f8a7c25e57c9a70e72b1663d673",
+      "functions": {
+        "start": ""
+      }
+    },
+    "unity/tools/showcase_qa.py": {
+      "sha256": "818e0221fd931f7a102a072bba25a027908768eaad0810ba67b8d7974e5d11c5",
+      "functions": {
+        "run": "body",
+        "dev": "",
+        "save_report": ""
+      }
+    },
+    "unity/evidence/gameplay-v2/20260930-reqa2/qa.py": {
+      "sha256": "28a2bd2312d13cf6b43dceac85b921b976cc0eebd18658a64b47a4d52eb10485",
+      "functions": {
+        "read": "name",
+        "cmd": "action, timeout=10, settle=0.12, **kw",
+        "pos": "",
+        "release_all": ""
+      }
+    }
+  },
+  "routeEvidence": {
+    "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-freight-moving-profile-13/report.json": "b2960d668a87f45f562271537c48b7ecca7ddac120b09d46f9c39609335edebd",
+    "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-works-moving-profile-13/report.json": "67f58a73869b5c75ecdd1e6fb26bc27912c95e1e70ee860bfed28f51f19dc757",
+    "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-growers-moving-profile-13/report.json": "79c7ffe01f6b5b3bf759ef1948d7e9266f6eac445ce97a35e88e01b85304bba9"
+  },
+  "limitations": [
+    "Byteidentity/sourceproof of promotedpackage is external andmandatory; matching normalexepath alone cannot prove candidate assets.",
+    "Actualinstalled/native/RC/health/pressure/167leg report andoptionalimage remain unqualified until rootpromotion/launch.",
+    "Endpointsmoke doesnot requalify dense2m/fullFP/input/daynight/width/shoulder matrices; candidate7999/edge/core evidence and byteproof remain separate.",
+    "No timing/budget/defaultquality acceptance or new runtime behavior inferred."
+  ]
+}

@@ -73,7 +73,8 @@ namespace AthenHill.Tests
    var f=F();
    foreach(var g in new[]{OcularGroup.Frame,OcularGroup.Compass,OcularGroup.Hotbar,OcularGroup.Mission,OcularGroup.World})Assert.That(T(g,f),Is.EqualTo(1),g.ToString());
    foreach(var g in new[]{OcularGroup.Mark,OcularGroup.Status,OcularGroup.Level,OcularGroup.Needs,OcularGroup.Weapon,OcularGroup.Scan,OcularGroup.Returns,OcularGroup.Actions,OcularGroup.CompassDetail})Assert.That(T(g,f),Is.EqualTo(0),g.ToString());
-   foreach(var g in new[]{OcularGroup.Mark,OcularGroup.Status,OcularGroup.Level,OcularGroup.Needs,OcularGroup.CompassDetail})Assert.That(T(g,f,awake:true),Is.EqualTo(1),"woken: "+g);
+   foreach(var g in new[]{OcularGroup.Status,OcularGroup.Level,OcularGroup.Needs,OcularGroup.CompassDetail})Assert.That(T(g,f,awake:true),Is.EqualTo(1),"woken: "+g);
+   Assert.That(T(OcularGroup.Mark,f,awake:true),Is.EqualTo(0),"Ashfall logo retired from HUD");
    Assert.That(T(OcularGroup.Returns,F(returns:true),awake:true),Is.EqualTo(1));
    Assert.That(T(OcularGroup.Mission,F(mission:false)),Is.EqualTo(0),"no tracked mission, no line");
   }
@@ -87,7 +88,8 @@ namespace AthenHill.Tests
   [Test]public void FullModeShowsEverythingThatHasSomethingToShow()
   {
    var f=F(mode:InterfaceMode.Full);
-   foreach(var g in new[]{OcularGroup.Mark,OcularGroup.Status,OcularGroup.Level,OcularGroup.Needs,OcularGroup.MissionDetail,OcularGroup.Mission,OcularGroup.CompassDetail})Assert.That(T(g,f),Is.EqualTo(1),g.ToString());
+   foreach(var g in new[]{OcularGroup.Status,OcularGroup.Level,OcularGroup.Needs,OcularGroup.MissionDetail,OcularGroup.Mission,OcularGroup.CompassDetail})Assert.That(T(g,f),Is.EqualTo(1),g.ToString());
+   Assert.That(T(OcularGroup.Mark,f),Is.EqualTo(0),"Ashfall logo retired from HUD");
    Assert.That(T(OcularGroup.Mission,F(mode:InterfaceMode.Full,mission:false)),Is.EqualTo(1),"Full keeps the line that says how to track a mission");
    Assert.That(T(OcularGroup.MissionDetail,F(mode:InterfaceMode.Full,mission:false)),Is.EqualTo(0),"but no frame or steps round it");
    Assert.That(T(OcularGroup.Weapon,f),Is.EqualTo(0),"no weapon drawn");Assert.That(T(OcularGroup.Weapon,F(mode:InterfaceMode.Full,armed:true)),Is.EqualTo(1));
@@ -161,7 +163,8 @@ namespace AthenHill.Tests
   [Test]public void TheDeviceKeepsTheHudToTheEdges()
   {
    var f=F(OcularState.Device,armed:true,scan:true,returns:true);
-   foreach(var g in new[]{OcularGroup.Mark,OcularGroup.Status,OcularGroup.Level,OcularGroup.Needs,OcularGroup.MissionDetail,OcularGroup.Compass,OcularGroup.Hotbar})Assert.That(T(g,f),Is.EqualTo(1),g.ToString());
+   foreach(var g in new[]{OcularGroup.Status,OcularGroup.Level,OcularGroup.Needs,OcularGroup.MissionDetail,OcularGroup.Compass,OcularGroup.Hotbar})Assert.That(T(g,f),Is.EqualTo(1),g.ToString());
+   Assert.That(T(OcularGroup.Mark,f),Is.EqualTo(0));
    // the heading and place under the tape go: they reach the workspace's top edge (CONTENT-v2 HD7)
    foreach(var g in new[]{OcularGroup.World,OcularGroup.Weapon,OcularGroup.Scan,OcularGroup.Returns,OcularGroup.KeyHints,OcularGroup.Actions,OcularGroup.CompassDetail})Assert.That(T(g,f),Is.EqualTo(0),g.ToString());
   }
@@ -189,11 +192,11 @@ namespace AthenHill.Tests
    var p=new OcularPresentation{quietSeconds=5,fadeInSeconds=.2f,fadeOutSeconds=.5f};
    var f=F();
    float t=Run(p,f,0,1);
-   Assert.That(p.Alpha(OcularGroup.Compass),Is.EqualTo(1));Assert.That(p.Alpha(OcularGroup.Mark),Is.EqualTo(0));
-   p.Wake(OcularGroup.Mark,t);t=Run(p,f,t,t+.1f);
-   Assert.That(p.Alpha(OcularGroup.Mark),Is.GreaterThan(0).And.LessThan(1),"part way in");
-   t=Run(p,f,t,t+4.5f);Assert.That(p.Alpha(OcularGroup.Mark),Is.EqualTo(1));
-   t=Run(p,f,t,t+1);Assert.That(p.Alpha(OcularGroup.Mark),Is.EqualTo(0),"quiet again");
+   Assert.That(p.Alpha(OcularGroup.Compass),Is.EqualTo(1));Assert.That(p.Alpha(OcularGroup.Status),Is.EqualTo(0));
+   p.Wake(OcularGroup.Status,t);t=Run(p,f,t,t+.1f);
+   Assert.That(p.Alpha(OcularGroup.Status),Is.GreaterThan(0).And.LessThan(1),"part way in");
+   t=Run(p,f,t,t+4.5f);Assert.That(p.Alpha(OcularGroup.Status),Is.EqualTo(1));
+   t=Run(p,f,t,t+1);Assert.That(p.Alpha(OcularGroup.Status),Is.EqualTo(0),"quiet again");
   }
   [Test]public void AWindowOrLeftAltHoldsTheWakingGroups()
   {
@@ -432,6 +435,8 @@ namespace AthenHill.Tests
    Assert.That(plated,Is.Empty,"the old .panel chrome (a filled box with a border) is not used under #hud");
    foreach(var n in new[]{"oc-frame-lines","oc-gauge-left","oc-gauge-right","oc-mark","oc-status","oc-needs","oc-weapon","oc-scan","oc-returns","oc-scan-brackets","oc-vitality-meter","oc-nano-meter","oc-heat-row","oc-dose-row","oc-world","oc-corner-tl","oc-edge-warning"})
     Assert.That(hud.Q(n),Is.Not.Null,n);
+   Assert.That(hud.Q("oc-wordmark"),Is.Null,"Ashfall logo lives on the start menu, not the HUD");
+   Assert.That(hud.Q(className:"oc-vitals-figure"),Is.Null,"vitals use icons only, no person figure");
    // A UXML inline style reaches the element's style only once it is in a panel, so the markup is read instead.
    var uxml=System.IO.File.ReadAllText("Assets/AthenHill/UI/CityHUD.uxml");
    Assert.That(System.Text.RegularExpressions.Regex.IsMatch(uxml,"name=\"oc-heat-row\"[^>]*style=\"display: none;\""),"heat shows only in the Berms");
@@ -542,9 +547,9 @@ namespace AthenHill.Tests
   [Test]public void TheLensBandSwellsTowardTheMiddleAndKeepsOutOfTheMissionBlock()
   {
    float mid=OcularFrameLines.LensInner(540)-OcularFrameLines.LensOuter(540),end=OcularFrameLines.LensInner(OcularFrameLines.LeftLensTop)-OcularFrameLines.LensOuter(OcularFrameLines.LeftLensTop);
-   Assert.That(mid,Is.GreaterThanOrEqualTo(22),"concept 1's band is about 25 px at mid-height");
+   Assert.That(mid,Is.InRange(8,14),"delicate secondary optical echo inside the visor curve");
    Assert.That(end,Is.LessThan(mid));
-   Assert.That(OcularFrameLines.LensInner(150),Is.LessThan(64),"clear of the mission block (left 64)");
+   Assert.That(OcularFrameLines.LensInner(150),Is.LessThan(56),"clear of the mission and vitals column (left 56)");
   }
 
   // ---- a4 hud-talk (25 Nov 2026)

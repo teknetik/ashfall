@@ -1,0 +1,180 @@
+{
+  "candidateObserved": "R11",
+  "nativeRun": "mule-native-media-day-r1",
+  "sourceTrace": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r1/worker-contact-trace.json",
+  "reportedResult": "266/267; worker carrying contact assertion failed",
+  "assertionLimitMetres": 0.08,
+  "workers": [
+    {
+      "name": "Karaveen dock loader",
+      "totalSamples": 604,
+      "badCarryingSamples": 56,
+      "plateaus": [
+        {
+          "stage": "CarryToA",
+          "placements": 7,
+          "samples": 19,
+          "firstHostSeconds": 96412.041126072,
+          "lastHostSeconds": 96416.196286835,
+          "elapsedSeconds": 4.155160762995365,
+          "leftErrorRangeMetres": [
+            0.133172855,
+            0.133182541
+          ],
+          "rightErrorRangeMetres": [
+            0.103960566,
+            0.10396532
+          ]
+        },
+        {
+          "stage": "CarryToA",
+          "placements": 9,
+          "samples": 17,
+          "firstHostSeconds": 96436.099876412,
+          "lastHostSeconds": 96440.121499809,
+          "elapsedSeconds": 4.021623396998621,
+          "leftErrorRangeMetres": [
+            0.13562429,
+            0.135631055
+          ],
+          "rightErrorRangeMetres": [
+            0.10651838,
+            0.106521226
+          ]
+        },
+        {
+          "stage": "CarryToB",
+          "placements": 10,
+          "samples": 1,
+          "firstHostSeconds": 96445.649100017,
+          "lastHostSeconds": 96445.649100017,
+          "elapsedSeconds": 0.0,
+          "leftErrorRangeMetres": [
+            0.215412542,
+            0.215412542
+          ],
+          "rightErrorRangeMetres": [
+            0.200910076,
+            0.200910076
+          ]
+        },
+        {
+          "stage": "CarryToB",
+          "placements": 12,
+          "samples": 17,
+          "firstHostSeconds": 96469.535674271,
+          "lastHostSeconds": 96473.556385054,
+          "elapsedSeconds": 4.020710783006507,
+          "leftErrorRangeMetres": [
+            0.195918277,
+            0.19592604
+          ],
+          "rightErrorRangeMetres": [
+            0.1740616,
+            0.1740718
+          ]
+        },
+        {
+          "stage": "CarryToB",
+          "placements": 14,
+          "samples": 2,
+          "firstHostSeconds": 96494.126197675,
+          "lastHostSeconds": 96494.277305146,
+          "elapsedSeconds": 0.15110747099970467,
+          "leftErrorRangeMetres": [
+            0.208471358,
+            0.208475336
+          ],
+          "rightErrorRangeMetres": [
+            0.185545176,
+            0.1855469
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karaveen cargo runner",
+      "totalSamples": 604,
+      "badCarryingSamples": 29,
+      "plateaus": [
+        {
+          "stage": "CarryToB",
+          "placements": 10,
+          "samples": 13,
+          "firstHostSeconds": 96439.116870725,
+          "lastHostSeconds": 96442.131407645,
+          "elapsedSeconds": 3.014536920003593,
+          "leftErrorRangeMetres": [
+            0.192895383,
+            0.192912817
+          ],
+          "rightErrorRangeMetres": [
+            0.190440446,
+            0.1904482
+          ]
+        },
+        {
+          "stage": "CarryToB",
+          "placements": 12,
+          "samples": 13,
+          "firstHostSeconds": 96460.846098983,
+          "lastHostSeconds": 96463.830293176,
+          "elapsedSeconds": 2.9841941929917084,
+          "leftErrorRangeMetres": [
+            0.148402527,
+            0.148412853
+          ],
+          "rightErrorRangeMetres": [
+            0.193260416,
+            0.193271145
+          ]
+        },
+        {
+          "stage": "CarryToA",
+          "placements": 17,
+          "samples": 3,
+          "firstHostSeconds": 96518.598194195,
+          "lastHostSeconds": 96521.516396472,
+          "elapsedSeconds": 2.9182022769964533,
+          "leftErrorRangeMetres": [
+            0.174442351,
+            0.174443766
+          ],
+          "rightErrorRangeMetres": [
+            0.165844724,
+            0.16584526
+          ]
+        }
+      ]
+    }
+  ],
+  "diagnosis": {
+    "mechanism": "Worker Animation is BasedOnRenderers; CargoCarryPose continues after animation and pre-multiplies the current spine rotation by a nonzero bend each LateUpdate. If animation stops refreshing offscreen, those bends accumulate. Carry then sets bend to zero but does not restore that displaced spine base; two-bone arm solving can reach-clamp persistently.",
+    "traceInterpretation": "Multi-second, nearly constant errors persist during both turning and straight carrying, after errors rose during the preceding Lift. This is consistent with displaced shoulder origins; a single stale snapshot or a turn-only reach issue cannot explain those plateaus.",
+    "confidence": "Source mechanism is concrete; culling causality is strongly supported by trace shape but the prior capture lacks visibility/spine/sample-frame telemetry. R12 native regression must confirm the fix.",
+    "timingCaveat": "NativeQa handles vehicleState in Update. Worker stage/position may reflect this Update while hand errors come from the previous late pose sample. This can affect transient samples but does not explain 3\u20134 second plateaus."
+  },
+  "approvedFix": {
+    "files": [
+      "unity/AthenHill/Assets/AthenHill/Scripts/KaraveenVehicles/CargoWorkerLoop.cs",
+      "unity/AthenHill/Assets/AthenHill/Scripts/KaraveenVehicles/CargoCarryPose.cs"
+    ],
+    "change": "CargoWorkerLoop.Start keeps its own bound legacy actor.animationSource at AlwaysAnimate. No global ActorAnimation or scene changes. Renderer updateWhenOffscreen remains false; no serialized fields added.",
+    "diagnostics": [
+      "snapshotFrame",
+      "poseSampleFrame",
+      "poseSampleVersion",
+      "poseWeight",
+      "poseBendDegrees",
+      "animationCulling",
+      "currentClip",
+      "animationPlaying",
+      "rendererVisible"
+    ],
+    "sampleFrameMeaning": "CargoCarryPose.SampleFrame is updated only after both arm solves run.",
+    "visibilityMeaning": "rendererVisible reports any cached worker Renderer.isVisible; any camera may contribute, so this is not a strict player-camera occlusion test.",
+    "validation": "compile_check.py: runtime281 / Editor241 / tests104 source files pass",
+    "frozen": true
+  },
+  "requiredRegression": "Root must run actual native camera-away cycles through at least two lift/carry cycles, then return to workers. Preserve every Carry sample and unchanged .08 m hand-error assertion; inspect new sample-frame/culling/visibility diagnostics. No native regression or performance pass is claimed by this source change."
+}

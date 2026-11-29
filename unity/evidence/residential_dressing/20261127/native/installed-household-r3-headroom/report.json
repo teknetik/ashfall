@@ -1,0 +1,31 @@
+{
+ "name": "check_residential_greybox",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261127/AthenHill.x86_64",
+ "exeMtime": "Fri Nov 27 20:24:50 2026",
+ "started": "2026-11-27 21:33:47",
+ "checks": [
+  {
+   "check": "script completed without error",
+   "passed": false,
+   "detail": "RuntimeError('player exited during startup')"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [],
+ "notes": [
+  {
+   "note": "capture failed: error-state",
+   "detail": "[Errno 2] No such file or directory: '/home/teknetik/.local/state/ward-programme/residential-dressing-20261127/native/installed-household-r3-headroom/run/snapshot.json'"
+  }
+ ],
+ "couldNot": [],
+ "manifest": [],
+ "error": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py\", line 86, in body\n    I.launch(); start(); I.day()\n                ~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py\", line 22, in start\n    qa.wait_menu();qa.release_all();qa.activate('continue-game')\n    ~~~~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 112, in wait_menu\n    raise RuntimeError('player exited during startup')\nRuntimeError: player exited during startup\n",
+ "passed": false,
+ "summary": "1/2 passed",
+ "finished": "2026-11-27 21:33:49"
+}

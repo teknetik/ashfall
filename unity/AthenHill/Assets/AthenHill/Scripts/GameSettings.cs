@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -124,6 +126,9 @@ namespace AthenHill
         float originalPanelScale = 1f;
         bool panelCaptured, hudStarted, lastSmallWindow;
         int lastAppliedScale = -1;
+        float nextWindowCheckTime, lastDisplayApplyTime = -10f;
+        Vector2Int pendingActualWindow;
+        bool initialWindowSynced;
         static bool? panelScalePropertyWorks;
 
         /// Effective HUD interface scale currently applied (percent; 90, 100, 110, 125).
@@ -171,7 +176,29 @@ namespace AthenHill
             ApplyQuality(Video);
             // An explicit launcher resolution is also a way to recover a setup.
             bool launcherDisplay = Environment.GetCommandLineArgs().Any(a => a.StartsWith("-screen-"));
-            if (PlayerPrefs.HasKey(prefix + "Video") && !Application.isEditor && !launcherDisplay) ApplyDisplay(Video);
+            if (PlayerPrefs.HasKey(prefix + "Video") && !Application.isEditor && !launcherDisplay)
+            {
+                // On tiling window managers (Hyprland / Sway / i3), a windowed X11/XWayland surface created at startup
+                // is already clamped to the tile (e.g. 3802x2080 on a 3840x2160 monitor). Re-requesting full monitor
+                // size in Windowed mode leaves Unity's GL viewport larger than the X11 window without a ConfigureNotify,
+                // shifting UI rendering vs pointer coordinates by (Screen.height - actualHeight).
+                if (Video.windowMode == 0 && TryGetActualWindowSize(out int initW, out int initH) &&
+                    (Video.width >= Display.main.systemWidth || Video.height >= Display.main.systemHeight) &&
+                    (initW < Video.width || initH < Video.height))
+                {
+                    Video.width = initW; Video.height = initH;
+                    ApplyDisplay(Video);
+                    initialWindowSynced = true;
+                }
+                else ApplyDisplay(Video);
+            }
+            else if (!Application.isEditor && !launcherDisplay && Screen.fullScreenMode == FullScreenMode.Windowed && !Screen.fullScreen &&
+                     TryGetActualWindowSize(out int curW, out int curH) && (curW != Screen.width || curH != Screen.height))
+            {
+                Screen.SetResolution(curW, curH, FullScreenMode.Windowed);
+                Video.width = curW; Video.height = curH; Video.windowMode = 0;
+                initialWindowSynced = true;
+            }
             else SyncDisplay(Video);
             Draft = Video.Copy();
         }
@@ -320,7 +347,12 @@ namespace AthenHill
             if (!FrameLimits.Contains(value.frameLimit)) value.frameLimit = 60;
         }
         static void SyncDisplay(VideoOptions value) { value.width = Screen.width; value.height = Screen.height; value.windowMode = Screen.fullScreen ? 1 : 0; }
-        static void ApplyDisplay(VideoOptions value) => Screen.SetResolution(value.width, value.height, value.windowMode == 0 ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow);
+        void ApplyDisplay(VideoOptions value)
+        {
+            lastDisplayApplyTime = Time.realtimeSinceStartup;
+            pendingActualWindow = Vector2Int.zero;
+            Screen.SetResolution(value.width, value.height, value.windowMode == 0 ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow);
+        }
         void ApplyQuality(VideoOptions value)
         {
             if (runtimePipeline)
@@ -389,6 +421,7 @@ namespace AthenHill
         public void EndEdit() { if (Previewing) RevertVideo(); Draft = Video.Copy(); Flush(); }
         void Update()
         {
+            PollActualWindowSize();
             if (!hudStarted)
             {
                 // Run after CityHud.Start() has cloned the pristine CityPanel.asset for the Anchor workspace.
@@ -401,9 +434,58 @@ namespace AthenHill
             }
             if (Previewing && Time.realtimeSinceStartup >= deadline) RevertVideo();
         }
+        void PollActualWindowSize()
+        {
+            if (Application.isEditor || Screen.fullScreenMode != FullScreenMode.Windowed || Screen.fullScreen)
+            {
+                pendingActualWindow = Vector2Int.zero;
+                return;
+            }
+            float now = Time.realtimeSinceStartup;
+            if (now < nextWindowCheckTime || now - lastDisplayApplyTime < .3f) return;
+            nextWindowCheckTime = now + .2f;
+            if (!TryGetActualWindowSize(out int winW, out int winH)) return;
+            if (winW == Screen.width && winH == Screen.height)
+            {
+                pendingActualWindow = Vector2Int.zero;
+                initialWindowSynced = true;
+                return;
+            }
+            var observed = new Vector2Int(winW, winH);
+            if (initialWindowSynced && pendingActualWindow != observed)
+            {
+                pendingActualWindow = observed;
+                return;
+            }
+            pendingActualWindow = Vector2Int.zero;
+            initialWindowSynced = true;
+            lastDisplayApplyTime = now;
+            bool hadChanges = HasChanges;
+            Screen.SetResolution(winW, winH, FullScreenMode.Windowed);
+            if (!Previewing)
+            {
+                Video.width = winW; Video.height = winH; Video.windowMode = 0;
+                if (!hadChanges) { Draft.width = winW; Draft.height = winH; Draft.windowMode = 0; }
+                Changed?.Invoke();
+            }
+            else
+            {
+                VideoMessage = $"Window size kept at {winW} × {winH} by the window manager.";
+                Changed?.Invoke();
+            }
+        }
+        public static bool TryGetActualWindowSize(out int width, out int height)
+        {
+            if (Application.platform == RuntimePlatform.LinuxPlayer && !Application.isEditor)
+                return LinuxX11Window.TryGetSize(out width, out height);
+            width = 0; height = 0;
+            return false;
+        }
         void OnApplicationQuit() => Flush();
         void OnDestroy()
         {
+            if (Application.platform == RuntimePlatform.LinuxPlayer && !Application.isEditor)
+                LinuxX11Window.Dispose();
             if (panelCaptured && hudPanelSettings)
             {
                 hudPanelSettings.scale = originalPanelScale;
@@ -416,6 +498,221 @@ namespace AthenHill
                 for (int i = 0; i < cameras.Length; i++) if (cameras[i]) { cameras[i].renderPostProcessing = originalPostProcessing[i]; cameras[i].antialiasing = originalAntialiasing[i]; }
                 QualitySettings.globalTextureMipmapLimit = originalTextureLimit;
                 QualitySettings.vSyncCount = originalVSync; Application.targetFrameRate = originalFrameLimit;
+            }
+        }
+    }
+
+    /// Reads our viewable X11/XWayland client window geometry via an isolated libxcb connection (no global Xlib error
+    /// handler, safe alongside Unity's SDL2 input thread). Used in Windowed mode on Linux tiling window managers where
+    /// XResizeWindow requests are clamped or ignored without emitting a new ConfigureNotify.
+    static class LinuxX11Window
+    {
+        const byte MapStateViewable = 2;
+        const uint AtomCardinal = 6;
+
+        [StructLayout(LayoutKind.Sequential)] struct XcbCookie { public uint sequence; }
+        [StructLayout(LayoutKind.Sequential)] struct XcbScreenIterator { public IntPtr data; public int rem; public int index; }
+        [StructLayout(LayoutKind.Sequential)]
+        struct XcbInternAtomReply
+        {
+            public byte responseType, pad0;
+            public ushort sequence;
+            public uint length, atom;
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        struct XcbWindowAttributesReply
+        {
+            public byte responseType, backingStore;
+            public ushort sequence;
+            public uint length, visual;
+            public ushort winClass;
+            public byte bitGravity, winGravity;
+            public uint backingPlanes, backingPixel;
+            public byte saveUnder, mapIsInstalled, mapState, overrideRedirect;
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        struct XcbGeometryReply
+        {
+            public byte responseType, depth;
+            public ushort sequence;
+            public uint length, root;
+            public short x, y;
+            public ushort width, height, borderWidth, pad0;
+        }
+
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_connect(IntPtr displayname, out int screenp);
+        [DllImport("libxcb.so.1")] static extern int xcb_connection_has_error(IntPtr c);
+        [DllImport("libxcb.so.1")] static extern void xcb_disconnect(IntPtr c);
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_get_setup(IntPtr c);
+        [DllImport("libxcb.so.1")] static extern XcbScreenIterator xcb_setup_roots_iterator(IntPtr r);
+        [DllImport("libxcb.so.1")] static extern XcbCookie xcb_intern_atom_unchecked(IntPtr c, byte onlyIfExists, ushort nameLen, byte[] name);
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_intern_atom_reply(IntPtr c, XcbCookie cookie, IntPtr e);
+        [DllImport("libxcb.so.1")] static extern XcbCookie xcb_query_tree_unchecked(IntPtr c, uint window);
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_query_tree_reply(IntPtr c, XcbCookie cookie, IntPtr e);
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_query_tree_children(IntPtr r);
+        [DllImport("libxcb.so.1")] static extern int xcb_query_tree_children_length(IntPtr r);
+        [DllImport("libxcb.so.1")] static extern XcbCookie xcb_get_property_unchecked(IntPtr c, byte delete, uint window, uint property, uint type, uint longOffset, uint longLength);
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_get_property_reply(IntPtr c, XcbCookie cookie, IntPtr e);
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_get_property_value(IntPtr r);
+        [DllImport("libxcb.so.1")] static extern int xcb_get_property_value_length(IntPtr r);
+        [DllImport("libxcb.so.1")] static extern XcbCookie xcb_get_window_attributes_unchecked(IntPtr c, uint window);
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_get_window_attributes_reply(IntPtr c, XcbCookie cookie, IntPtr e);
+        [DllImport("libxcb.so.1")] static extern XcbCookie xcb_get_geometry_unchecked(IntPtr c, uint drawable);
+        [DllImport("libxcb.so.1")] static extern IntPtr xcb_get_geometry_reply(IntPtr c, XcbCookie cookie, IntPtr e);
+        [DllImport("libc", EntryPoint = "free")] static extern void LibcFree(IntPtr ptr);
+        [DllImport("libc", EntryPoint = "getpid")] static extern int GetPid();
+
+        static IntPtr connection;
+        static uint rootWindow, pidAtom, cachedWindow;
+        static uint selfPid;
+        static bool unavailable;
+
+        public static bool TryGetSize(out int width, out int height)
+        {
+            width = 0; height = 0;
+            if (unavailable) return false;
+            try
+            {
+                if (!EnsureConnection()) return false;
+                if (cachedWindow != 0 && TryReadViewableGeometry(cachedWindow, out width, out height)) return true;
+                cachedWindow = FindWindowByPid(rootWindow, 0);
+                if (cachedWindow != 0 && TryReadViewableGeometry(cachedWindow, out width, out height)) return true;
+                cachedWindow = 0;
+                return false;
+            }
+            catch
+            {
+                Dispose();
+                unavailable = true;
+                return false;
+            }
+        }
+
+        static bool EnsureConnection()
+        {
+            if (connection != IntPtr.Zero)
+            {
+                if (xcb_connection_has_error(connection) == 0) return true;
+                Dispose();
+            }
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY"))) return false;
+            connection = xcb_connect(IntPtr.Zero, out _);
+            if (connection == IntPtr.Zero || xcb_connection_has_error(connection) != 0)
+            {
+                Dispose();
+                unavailable = true;
+                return false;
+            }
+            var setup = xcb_get_setup(connection);
+            var iter = setup != IntPtr.Zero ? xcb_setup_roots_iterator(setup) : default;
+            if (iter.rem <= 0 || iter.data == IntPtr.Zero)
+            {
+                Dispose();
+                unavailable = true;
+                return false;
+            }
+            rootWindow = (uint)Marshal.ReadInt32(iter.data);
+            selfPid = (uint)GetPid();
+            var atomBytes = Encoding.ASCII.GetBytes("_NET_WM_PID");
+            var atomReply = xcb_intern_atom_reply(connection, xcb_intern_atom_unchecked(connection, 1, (ushort)atomBytes.Length, atomBytes), IntPtr.Zero);
+            if (atomReply != IntPtr.Zero)
+            {
+                pidAtom = Marshal.PtrToStructure<XcbInternAtomReply>(atomReply).atom;
+                LibcFree(atomReply);
+            }
+            if (pidAtom == 0)
+            {
+                Dispose();
+                unavailable = true;
+                return false;
+            }
+            return true;
+        }
+
+        static uint FindWindowByPid(uint window, int depth)
+        {
+            if (window == 0 || depth > 6) return 0;
+            if (window != rootWindow && MatchesPid(window) && IsViewable(window)) return window;
+            var treeReply = xcb_query_tree_reply(connection, xcb_query_tree_unchecked(connection, window), IntPtr.Zero);
+            if (treeReply == IntPtr.Zero) return 0;
+            try
+            {
+                int n = xcb_query_tree_children_length(treeReply);
+                if (n <= 0) return 0;
+                var childrenPtr = xcb_query_tree_children(treeReply);
+                var kids = new int[n];
+                Marshal.Copy(childrenPtr, kids, 0, n);
+                for (int i = 0; i < n; i++)
+                {
+                    uint found = FindWindowByPid((uint)kids[i], depth + 1);
+                    if (found != 0) return found;
+                }
+                return 0;
+            }
+            finally
+            {
+                LibcFree(treeReply);
+            }
+        }
+
+        static bool MatchesPid(uint window)
+        {
+            var reply = xcb_get_property_reply(connection, xcb_get_property_unchecked(connection, 0, window, pidAtom, AtomCardinal, 0, 1), IntPtr.Zero);
+            if (reply == IntPtr.Zero) return false;
+            try
+            {
+                if (xcb_get_property_value_length(reply) < 4) return false;
+                var valPtr = xcb_get_property_value(reply);
+                return valPtr != IntPtr.Zero && (uint)Marshal.ReadInt32(valPtr) == selfPid;
+            }
+            finally
+            {
+                LibcFree(reply);
+            }
+        }
+
+        static bool IsViewable(uint window)
+        {
+            var attrReply = xcb_get_window_attributes_reply(connection, xcb_get_window_attributes_unchecked(connection, window), IntPtr.Zero);
+            if (attrReply == IntPtr.Zero) return false;
+            try
+            {
+                var attr = Marshal.PtrToStructure<XcbWindowAttributesReply>(attrReply);
+                return attr.mapState == MapStateViewable && attr.overrideRedirect == 0;
+            }
+            finally
+            {
+                LibcFree(attrReply);
+            }
+        }
+
+        static bool TryReadViewableGeometry(uint window, out int width, out int height)
+        {
+            width = 0; height = 0;
+            if (!IsViewable(window)) return false;
+            var geoReply = xcb_get_geometry_reply(connection, xcb_get_geometry_unchecked(connection, window), IntPtr.Zero);
+            if (geoReply == IntPtr.Zero) return false;
+            try
+            {
+                var geo = Marshal.PtrToStructure<XcbGeometryReply>(geoReply);
+                if (geo.width < 640 || geo.height < 360) return false;
+                width = geo.width;
+                height = geo.height;
+                return true;
+            }
+            finally
+            {
+                LibcFree(geoReply);
+            }
+        }
+
+        public static void Dispose()
+        {
+            cachedWindow = 0; rootWindow = 0; pidAtom = 0;
+            if (connection != IntPtr.Zero)
+            {
+                xcb_disconnect(connection);
+                connection = IntPtr.Zero;
             }
         }
     }

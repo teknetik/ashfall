@@ -171,7 +171,9 @@ namespace AthenHill
         public float HandSpeed => speed;
         /// On its way into its place: letting go now must not stop it.
         public bool Seating => phase == Phase.PullIn;
-        bool canCapture, fromKnown; Vector3 handFrom; float approachFor;
+        /// Picked up out of its own target socket and not yet moved away from where it was taken.
+        public bool LiftedFromTarget => !string.IsNullOrEmpty(originPlace) && originPlace == Target && !movedFromOrigin;
+        bool canCapture, fromKnown, movedFromOrigin; Vector3 handFrom; float approachFor;
         void PullIn(float precision)
         {
             capturePrecision = precision; pullFrom = new Pose(c.part.transform.position, c.part.transform.rotation);
@@ -185,10 +187,18 @@ namespace AthenHill
             if (phase != Phase.Free || !c.bench.TargetPose(c.part, Target, out _, out seated, out approach, out _)) return;
             speed = 0; PullIn(1);
         }
-        public bool CaptureOnRelease()
+        public bool CaptureOnRelease(in AssemblyInputFrame f = default)
         {
-            if (phase != Phase.Free || !canCapture) return false;
-            speed = 0; PullIn(Mathf.Clamp(1 - .35f * nearness, .4f, 1)); return true;
+            if (phase != Phase.Free) return false;
+            if (canCapture) { speed = 0; PullIn(Mathf.Clamp(1 - .35f * nearness, .4f, 1)); return true; }
+            if (f.pointer && !c.hasFocusPoint && c.action != null && c.action.mode != "keyed" && !string.IsNullOrEmpty(Target)
+                && c.bench.TargetPose(c.part, Target, out _, out seated, out approach, out var place) && place
+                && c.bench.OverDropArea(place, f.ray, seated.position))
+            {
+                bool sameFixture = !string.IsNullOrEmpty(originPlace) && originPlace != Target && SameFixture(originPlace, Target);
+                if (!sameFixture) { flipped = false; speed = 0; DistanceMm = 0; YawError = 0; PullIn(1); return true; }
+            }
+            return false;
         }
         /// Both places are on one fixture ("fixtures.vise/seat_work#servo" and "fixtures.vise/seat_work#servo_turned").
         static bool SameFixture(string a, string b)
@@ -213,7 +223,7 @@ namespace AthenHill
         {
             var p = c.part; originPlace = p.place; originPose = new Pose(p.transform.position, p.transform.rotation);
             pos = p.GrabPoint; vel = Vector3.zero; baseRotation = p.transform.rotation; yaw = yawTarget = 0; flipped = false; keyKnown = false;
-            c.fx?.Settle(p); fromKnown = false;
+            c.fx?.Settle(p); fromKnown = false; movedFromOrigin = false;
             if (p.place == "seat" && p.hasClear && p.Travel > 1e-4f) { phase = Phase.Leaving; slide = 0; pressSet = false; }
             else Free();
         }
@@ -294,6 +304,12 @@ namespace AthenHill
             bool hasTarget = !string.IsNullOrEmpty(Target) && bench.TargetPose(p, Target, out _, out seated, out approach, out place);
             float w = 0, tolMm = 0, tolDeg = 0; int symmetry = 1; Vector3 handGrab;
             var planeGrab = usePointer ? bench.OnSurface(f.ray, s.carryLift) : bench.ClampToReach(c.focusPoint + up * (s.carryLift - bench.HeightAbove(c.focusPoint)));
+            if (usePointer)
+            {
+                if (!fromKnown) { handFrom = planeGrab; fromKnown = true; }
+                else if (Vector3.Distance(planeGrab, handFrom) > s.snapAfterMove) movedFromOrigin = true;
+            }
+            bool liftedFromTarget = usePointer && !string.IsNullOrEmpty(originPlace) && originPlace == Target && !movedFromOrigin;
             if (hasTarget)
             {
                 tolMm = c.action.tolMm > 0 ? c.action.tolMm : place && place.tolMm > 0 ? place.tolMm : p.tolMm;
@@ -302,14 +318,12 @@ namespace AthenHill
                 if (usePointer && place && c.action.mode != "keyed")
                 {
                     // over the mat, the pad or the tray it drops into place: no aiming, and it squares itself up (22 Nov, Carl)
-                    var hand = bench.OnSurface(f.ray, s.carryLift);
-                    if (!fromKnown) { handFrom = hand; fromKnown = true; }
-                    if (Vector3.Distance(hand, handFrom) > s.snapAfterMove && bench.OverDropArea(place, f.ray, seated.position))
+                    if (movedFromOrigin && bench.OverDropArea(place, f.ray, seated.position))
                     {
                         // the vise too (23 Nov, Carl: "really need to work on object snapping to the vise"). Taken out of the
                         // same fixture to go back in another way round (the servo turned in the vise): the turn is the lesson,
                         // so it drops in only once turned near enough, and shudders otherwise
-                        bool sameFixture = !string.IsNullOrEmpty(originPlace) && SameFixture(originPlace, Target);
+                        bool sameFixture = !string.IsNullOrEmpty(originPlace) && originPlace != Target && SameFixture(originPlace, Target);
                         float dropErr = 0;
                         if (sameFixture)
                         {
@@ -333,7 +347,7 @@ namespace AthenHill
                 if (usePointer) for (int i = 0; i <= 4; i++) near = Mathf.Min(near, DistanceToRay(f.ray, Vector3.Lerp(approachGrab, seatedGrab, i / 4f), out _));
                 else near = Vector3.Distance(c.focusPoint, seated.position) < .02f || Vector3.Distance(c.focusPoint, approach.position) < .02f ? 0 : Vector3.Distance(Vector3.ProjectOnPlane(c.focusPoint - approachGrab, up), Vector3.zero);
                 float x = Mathf.InverseLerp(inner, reach, near); w = 1 - x * x * (3 - 2 * x); nearness = Mathf.Clamp01(near / inner);
-                handGrab = Vector3.Lerp(planeGrab, approachGrab, w);
+                handGrab = liftedFromTarget ? planeGrab : Vector3.Lerp(planeGrab, approachGrab, w);
             }
             else handGrab = planeGrab;
 
@@ -371,7 +385,7 @@ namespace AthenHill
             DistanceMm = off * 1000; st.value = w; st.progress = .5f + .1f * w;
             bool square = Mathf.Abs(err) <= tolDeg && !flipped;
             canCapture = usePointer && square && w >= .95f;
-            if (off <= tolMm * .001f && square)
+            if (!liftedFromTarget && off <= tolMm * .001f && square)
             {
                 PullIn(Mathf.Clamp(1 - .35f * nearness - .25f * (Mathf.Abs(err) / Mathf.Max(1, tolDeg)), .4f, 1));
             }
@@ -395,12 +409,15 @@ namespace AthenHill
         /// Times the part has refused to seat because it was not square (QA).
         public int Refusals { get; private set; }
         /// Puts the part down where the hand is (not seated). Back to where it came from when that is right under it.
-        public void PutDown()
+        public void PutDown(in AssemblyInputFrame f = default)
         {
             var p = c.part; var bench = c.bench;
             if (phase == Phase.Leaving) { bench.Put(p, "seat"); return; }
             if (phase != Phase.Free) return;
-            if (!string.IsNullOrEmpty(originPlace) && originPlace != "held" && originPlace != "loose" && originPlace != "gone" && Vector3.Distance(Vector3.ProjectOnPlane(p.transform.position - originPose.position, bench.Up), Vector3.zero) < .05f)
+            bool backToOrigin = !string.IsNullOrEmpty(originPlace) && originPlace != "held" && originPlace != "loose" && originPlace != "gone"
+                && (Vector3.Distance(Vector3.ProjectOnPlane(p.transform.position - originPose.position, bench.Up), Vector3.zero) < .05f
+                    || (f.pointer && !c.hasFocusPoint && bench.Marker(originPlace) is AssemblyMarker om && bench.OverDropArea(om, f.ray, originPose.position)));
+            if (backToOrigin)
             { bench.Put(p, originPlace); c.audio?.Contact(p.material, bench.ContactMaterial(p, originPlace), p.GrabPoint, .7f); return; }
             // lower it until it rests on whatever is under it, in sight
             var rot = Quaternion.AngleAxis(yaw, bench.Up) * baseRotation; if (flipped) rot = rot * Quaternion.Euler(0, 0, 180);

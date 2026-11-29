@@ -314,7 +314,9 @@ namespace AthenHill
         {
             PausedForParts = true; WaitingNotice = WaitingLine(waitingFor) + WhereFrom();
             Note(WaitingNotice);
+            int waitStage = Job != null ? Job.StageIndex : -1;
             Shut(true);
+            if (waitStage >= 0) Voice?.Say("stage.wait:" + waitStage, true);
             if (session) session.Close();
         }
 
@@ -641,13 +643,18 @@ namespace AthenHill
         }
 
         /// What to ring while the work is on a part too small to find: the tool to take for it, then where that goes.
-        public bool SmallTarget(out Vector3 at, out string label)
+        public bool SmallTarget(out Vector3 at, out string label) => SmallTarget(out at, out label, out _);
+        public bool SmallTarget(out Vector3 at, out string label, out bool cyanCircle)
         {
-            at = default; label = "";
+            at = default; label = ""; cyanCircle = false;
             if (State != Phase.Working || HeldPart || verb != null && !VerbStatus.waiting) return false;
             var next = NextAction(); if (!next.HasValue) return false;
-            var a = next.Value.action; var place = bench.Marker(a.target);
-            string small = Array.IndexOf(S.ringedParts, a.part) >= 0 ? a.part : place && Array.IndexOf(S.ringedParts, place.ownerPart) >= 0 ? place.ownerPart : null;
+            var r = next.Value; var a = r.action;
+            string markId = a.target;
+            if (a.targets.Length > 0) { marksHit.TryGetValue(r.Id, out var set); markId = a.targets.FirstOrDefault(t => set == null || !set.Contains(t)) ?? a.targets[0]; }
+            var place = bench.Marker(markId);
+            bool punchMark = a.verb == AssemblyVerbKind.Point && !string.IsNullOrEmpty(markId) && markId.Contains("/punch_");
+            string small = Array.IndexOf(S.ringedParts, a.part) >= 0 ? a.part : place && Array.IndexOf(S.ringedParts, place.ownerPart) >= 0 ? place.ownerPart : punchMark && place ? place.ownerPart : null;
             var target = bench.Part(small); if (!target) return false;
             var part = bench.Part(a.part);
             var take = !string.IsNullOrEmpty(a.tool) && a.tool != "*" ? (ToolFits(a.tool, HeldTool) ? null : bench.Tool(a.tool)) : part && part.IsTool && part != HeldTool ? part : null;
@@ -658,21 +665,30 @@ namespace AthenHill
                 if (take.parentId == bench.roles.toolStore && take.OnParent) at += (take.GrabPoint - take.TipPoint) * .5f;
                 return true;
             }
-            at = ActPointFor(next.Value, HeldTool, HeldPart);
+            at = ActPointFor(r, HeldTool, HeldPart);
             var struck = a.mode == "strike" ? bench.Marker(a.target + "/strike") : null;
             if (struck) at = struck.transform.position;
-            label = part && part == HeldTool ? "HOUSING PIN  ·  click to set the punch" : a.mode == "strike" ? "STRIKE HERE" : target.label.ToUpperInvariant();
+            cyanCircle = small == "pistol.cell_latch";
+            if (part && part == HeldTool) label = "HOUSING PIN  ·  click to set the punch";
+            else if (a.mode == "strike") label = "STRIKE HERE";
+            else if (punchMark)
+            {
+                marksHit.TryGetValue(r.Id, out var hitSet); int doneCount = hitSet?.Count ?? 0;
+                label = a.targets.Length > 1 ? $"PUNCH MARK  ·  {doneCount + 1} OF {a.targets.Length}" : "PUNCH MARK";
+            }
+            else if (small == "pistol.lead_plug") label = "TRIGGER LEAD TAB";
+            else label = target.label.ToUpperInvariant();
             return true;
         }
         void ShowTarget()
         {
             if (Hud == null) return;
-            if (Rig.Lens && SmallTarget(out var at, out var label))
+            if (Rig.Lens && SmallTarget(out var at, out var label, out bool cyanCircle))
             {
                 var screen = Rig.Lens.WorldToScreenPoint(at);
                 if (screen.z > 0 && screen.x >= 0 && screen.y >= 0 && screen.x <= Screen.width && screen.y <= Screen.height)
                 {
-                    Hud.SetTarget(new Vector2(screen.x, screen.y), label, session && session.reducedMotion);
+                    Hud.SetTarget(new Vector2(screen.x, screen.y), label, session && session.reducedMotion, cyanCircle);
                     return;
                 }
             }
@@ -782,12 +798,29 @@ namespace AthenHill
             if (FindOpen(a => a.verb != AssemblyVerbKind.Flick && ToolFits(a.tool, HeldTool) && Matches(a, hit)) != null) return true;
             if (p.IsTool) return p.gameObject.activeInHierarchy;   // a tool can always be taken, also in exchange for the one in hand
             if (HeldTool) return FindWaiting(a => ToolFits(a.tool, HeldTool) && Matches(a, hit)) != null || FindOpen(a => Matches(a, hit) && a.verb != AssemblyVerbKind.Flick) != null;
+            if (!p.IsConsumable && CarrierWantedNow(p)) return true;
             if (p.IsFixture || p.IsConsumable) return false;
             // a loose part can always be picked up, unless it is clamped; a seated one answers only when this stage has work
             // for it (it comes off, or it refuses and shows what holds it). Otherwise the press goes through to what it is part of.
             if (!Installed(p)) return !bench.ClampOn(p) || FindOpen(a => a.part == p.id) != null || FindWaiting(a => a.part == p.id) != null;
             return FindOpen(a => a.part == p.id) != null || FindWaiting(a => a.part == p.id) != null || DueThisStage(p);
         }
+
+        bool CarrierWantedNow(AssemblyPart p)
+        {
+            for (int guard = 0; guard < 4 && p && p.OnParent; guard++)
+            {
+                var up = bench.Part(p.parentId); if (!up) break;
+                if (FindOpen(a => a.part == up.id && a.verb == AssemblyVerbKind.Seat && ToolFits(a.tool, HeldTool)) != null || (HeldTool == null && HasUnclampedActiveSeat(up))) return true;
+                p = up;
+            }
+            return false;
+        }
+
+        bool HasUnclampedActiveSeat(AssemblyPart whole) =>
+            whole && !whole.IsFixture && !Installed(whole) && !bench.ClampOn(whole)
+            && !string.IsNullOrEmpty(whole.place) && whole.place != "seat" && whole.place != "loose" && whole.place != "held" && whole.place != "gone"
+            && Job != null && Job.CanReopenSeat(whole.id, whole.place);
 
         /// A part fitted in the one under the pointer that the job wants now, and the job has nothing for the carrier itself (the
         /// rotor to be lifted out of the cradle lying on the mat): where the pointer passes over both, within 3 cm of depth, the
@@ -803,7 +836,7 @@ namespace AthenHill
                 var up = bench.Part(carrier.parentId);
                 for (int guard = 0; guard < 4 && up && carrier.OnParent; guard++)
                 {
-                    if (FindOpen(a => a.part == up.id && a.verb == AssemblyVerbKind.Seat && ToolFits(a.tool, HeldTool)) != null)
+                    if (FindOpen(a => a.part == up.id && a.verb == AssemblyVerbKind.Seat && ToolFits(a.tool, HeldTool)) != null || (HeldTool == null && HasUnclampedActiveSeat(up)))
                     { var h = new AssemblyHit { part = up, distance = hit.distance, point = hit.point }; if (Usable(h)) return h; break; }
                     if (!up.OnParent) break; up = bench.Part(up.parentId);
                 }
@@ -1092,17 +1125,17 @@ namespace AthenHill
             if (!f.primaryUp || carry == null) return;
             bool tap = clock - pressTime < S.tapSeconds && (f.keyboard || (f.screen - pressScreen).magnitude < S.tapPixels);
             if (keyTapPending) { keyTapPending = false; if (tap) PutDownOrRefuse(f); return; }
-            if (pressPicked) { pressPicked = false; if (!tap && !carry.Leaving) PutDownOrRefuse(f); }
+            if (pressPicked) { pressPicked = false; if (!tap && !carry.Leaving && !carry.LiftedFromTarget) PutDownOrRefuse(f); }
         }
 
         void PutDownOrRefuse(in AssemblyInputFrame f)
         {
             if (carry == null || carry.Seating) return;   // it is already going in: letting go does not stop it
-            if (carryHasRef && carry.CaptureOnRelease()) return;
+            if (carryHasRef && carry.CaptureOnRelease(f)) return;
             // onto a place that takes this kind of part but is not where this one goes: swapped plates, the wrong outline
             if (Focus.marker && Focus.marker.kind == AssemblyMarkerKind.Place && !(carryHasRef && carryRef.action.target == Focus.marker.id) && !Focus.marker.Accepts(HeldPart.id))
             { Refuse(HeldPart, null, null, "wrong_place"); return; }
-            carry.PutDown(); StopCarry();
+            carry.PutDown(f); StopCarry();
         }
 
         void PickOrEngage(in AssemblyInputFrame f, Vector3 eye)
@@ -1132,6 +1165,13 @@ namespace AthenHill
             var clamp = bench.ClampOn(p);
             if (clamp) { GrabVise(f); Refuse(p, clamp.target ? clamp.target.GetComponentInParent<AssemblyPart>() : null, null, "blocked"); return; }
             var seat = OpenSeatFor(p, null);
+            if (!seat.HasValue && FindOpen(a => a.verb == AssemblyVerbKind.Seat && a.mode != "inspect" && a.part == p.id) == null
+                && !Installed(p) && !string.IsNullOrEmpty(p.place) && p.place != "seat" && p.place != "loose" && p.place != "held" && p.place != "gone"
+                && Job.ReopenSeat(p.id, p.place))
+            {
+                if (Link != null) Link.Blob = Job.ToBlob();
+                seat = OpenSeatFor(p, null);
+            }
             if (!seat.HasValue)
             {
                 // it is this part's turn, but not for a bare hand (the core fresh from the press is lifted with pliers)
@@ -1146,6 +1186,7 @@ namespace AthenHill
                 for (int guard = 0; guard < 8 && Carrier(whole); guard++) whole = Carrier(whole);
                 if (whole && whole != p && !whole.IsFixture && !Installed(whole) && !bench.ClampOn(whole))
                 {
+                    if (HasUnclampedActiveSeat(whole) && Job.ReopenSeat(whole.id, whole.place) && Link != null) Link.Blob = Job.ToBlob();
                     var wholeSeat = OpenSeatFor(whole, null);
                     if (wholeSeat.HasValue || FindOpen(a => a.part == whole.id && (a.verb == AssemblyVerbKind.Flick || a.mode == "aim" || a.mode == "inspect")) != null) { StartCarry(whole, wholeSeat); pressPicked = true; return; }
                 }
@@ -1352,12 +1393,13 @@ namespace AthenHill
             return model != null && !model.FinishedAtBench(Recipe.craftRecipeId);
         }
         /// Brann's steps that have come up (their requirements met, their stage reached) are done now, one after the other,
-        /// through the same completion as the player's hands (parts move, effects apply, the save is kept), without voice,
-        /// tutor credit or quality. Stops when the job finishes or pauses for parts.
+        /// through the same completion as the player's hands (parts move, effects apply, the save is kept), with Brann's
+        /// first-build voice/caption and without tutor credit or quality. Stops when the job finishes or pauses for parts.
         void BrannTakes()
         {
             if (!FirstBuild || helping || State != Phase.Working || Job == null) return;
             helping = true; bool any = false;
+            var burst = new List<(string id, string caption)>();
             try
             {
                 for (int guard = 0; guard < 64 && State == Phase.Working; guard++)
@@ -1372,8 +1414,7 @@ namespace AthenHill
                     var step = Job.Step(next.step);
                     if (HeldPart && step.actions.Any(a => a.part == HeldPart.id)) DropEverything();
                     Job.MarkHelped(step.id); HelpedThisSitting.Add(step.id); LastHelpCaption = next.caption; any = true;
-                    Voice?.SayCaption(step.id, next.caption);
-                    if (!BarkDirector.CaptionsEnabled && !string.IsNullOrEmpty(next.caption)) Note("Brann: " + next.caption);
+                    burst.Add((step.id, next.caption));
                     for (int k = 0; k <= step.actions.Length && State == Phase.Working && !Job.IsDone(step.id); k++)
                     {
                         var a = step.actions.FirstOrDefault(x => !Job.ActionDone(step.id, x.key) && Job.Blocked(step.id, x.key) == null);
@@ -1381,6 +1422,23 @@ namespace AthenHill
                         Complete(new AssemblyActionRef { step = step, action = a }, 1);
                     }
                     if (State == Phase.Working && !Job.IsDone(step.id)) { Debug.LogWarning($"Steady Hands bench: Brann could not finish {step.id} ({Job.Blocked(step.id, step.actions[0].key)}); it is left to the player."); break; }
+                }
+                if (burst.Count >= 3)
+                {
+                    string burstTrigger = "caption.burst:" + burst[burst.Count - 1].id;
+                    var summary = bench && bench.audioTable ? bench.audioTable.FindLine(burstTrigger) : null;
+                    if (summary != null)
+                    {
+                        foreach (var (id, cap) in burst) Voice?.SayCaption(id, cap, recordOnly: true);
+                        Voice?.Say(burstTrigger);
+                        if (!BarkDirector.CaptionsEnabled && !string.IsNullOrEmpty(summary.text)) Note("Brann: " + summary.text);
+                        burst.Clear();
+                    }
+                }
+                foreach (var (id, cap) in burst)
+                {
+                    Voice?.SayCaption(id, cap);
+                    if (!BarkDirector.CaptionsEnabled && !string.IsNullOrEmpty(cap)) Note("Brann: " + cap);
                 }
             }
             finally { helping = false; }

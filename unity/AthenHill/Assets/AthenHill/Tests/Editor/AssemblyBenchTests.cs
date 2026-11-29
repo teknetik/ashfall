@@ -55,7 +55,7 @@ namespace AthenHill.Tests
             var job = new AssemblyJob(bench.recipe.data); job.Grant(new[] { "s0", "s1", "s2", "s3", "s4", "s5" });
             bench.Rebuild(job);
             Assert.That(bench.Part("pistol.frame").place, Is.EqualTo("fixtures.cradle/seat_frame")); Assert.That(bench.Part("grip.core").place, Is.EqualTo("fixtures.workmat/seat_grip"));
-            Assert.That(bench.Part("pistol.scale_l").place, Is.EqualTo("fixtures.partsmat/seat_pistol_scale_l")); Assert.That(bench.Part("pistol.wrap").place, Is.EqualTo("fixtures.partsmat/seat_pistol_wrap"));
+            Assert.That(bench.Part("pistol.scale_l").place, Is.EqualTo("fixtures.partsmat/seat_pistol_scale_l")); Assert.That(bench.Part("pistol.wrap").place, Is.EqualTo("gone"));
             Assert.That(bench.Part("pistol.screw_grip_a").place, Is.EqualTo("fixtures.dish/slot_00")); Assert.That(bench.Param("tools.roll_unroll").Value, Is.EqualTo(1));
             Assert.That(bench.Part("tools.screwdriver").gameObject.activeInHierarchy, Is.True);
             bench.ResetAsFound();
@@ -73,7 +73,7 @@ namespace AthenHill.Tests
             Assert.That(session.State, Is.EqualTo(AssemblySession.Phase.Closed));
             // what was heard and said along the way
             var heard = session.Audio.Log;
-            foreach (var id in new[] { "asm.amb.bed", "asm.kit.untie", "asm.kit.unroll", "asm.vise.thread", "asm.vise.bite", "asm.cut.snip", "asm.peel.tape", "asm.screw.turn", "asm.screw.dish", "asm.oil.drop", "asm.tap.strike",
+            foreach (var id in new[] { "asm.amb.bed", "asm.kit.untie", "asm.kit.unroll", "asm.vise.thread", "asm.vise.bite", "asm.cut.snip", "asm.screw.turn", "asm.screw.dish", "asm.oil.drop", "asm.tap.strike",
                          "asm.screw.crack_free", "asm.pulse.shot", "asm.latch.snap", "asm.cell.pop", "asm.seat.dovetail", "asm.tap.pin_flush", "asm.screw.seat", "asm.cell.power_up", "asm.damper.settle", "asm.card.clip", "asm.ui.stage", "asm.ui.job" })
                 Assert.That(session.AudioHeard.Contains(id), Is.True, "no sound event " + id + " (heard: " + string.Join(" ", session.AudioHeard.OrderBy(x => x)) + ")");
             Assert.That(session.AudioHeard.Any(id => id.StartsWith("asm.seat.")), Is.True, "seats sound by material pair");
@@ -274,16 +274,16 @@ namespace AthenHill.Tests
 
         [Test] public void AWipeWritesItsZonesMaskAndAFinishedWipeIsCleanWhenTheBenchIsLaidOutAgain()
         {
-            session.DevGrant(new[] { "s0", "s1" }, .95f); var bot = Bot();
-            Assert.That(bot.PlayUntil("s2.dust:lid"), Is.True, Tail(bot));
-            var mask = bench.Wipe("servo.case_lid/dust"); Assert.That(mask.Coverage, Is.EqualTo(0), "as found, the lid is all dust");
+            session.DevGrant(new[] { "s0", "s1", "s2", "s3" }, .95f); var bot = Bot();
+            Assert.That(bot.PlayUntil("s4.mould:brush"), Is.True, Tail(bot));
+            var mask = bench.Wipe("fixtures.mould_tang/cavity"); Assert.That(mask.Coverage, Is.EqualTo(0), "as found, the mould cavity needs brushing");
             int changes = 0; bench.WipeChanged += m => { if (m == mask) changes++; };
             Assert.That(bot.PlayNext(), Is.True, Tail(bot));
             Assert.That(mask.Coverage, Is.GreaterThanOrEqualTo(bench.settings.wipeFull)); Assert.That(changes, Is.GreaterThan(3), "the mask changes stroke by stroke, for the shader to follow");
-            Assert.That(mask.cells.Count(c => c == 255), Is.EqualTo(mask.Cleaned)); Assert.That(bench.Wipe("servo.case_body/dust_l").Coverage, Is.EqualTo(0), "the side has not been touched");
+            Assert.That(mask.cells.Count(c => c == 255), Is.EqualTo(mask.Cleaned));
             bench.Rebuild(session.Job);
-            Assert.That(bench.Wipe("servo.case_lid/dust").Coverage, Is.EqualTo(1), "a finished wipe is clean on a rebuilt bench"); Assert.That(bench.Wipe("servo.case_body/dust_l").Coverage, Is.EqualTo(0));
-            bench.ResetAsFound(); Assert.That(bench.Wipe("servo.case_lid/dust").Coverage, Is.EqualTo(0), "as found again");
+            Assert.That(bench.Wipe("fixtures.mould_tang/cavity").Coverage, Is.EqualTo(1), "a finished wipe is clean on a rebuilt bench");
+            bench.ResetAsFound(); Assert.That(bench.Wipe("fixtures.mould_tang/cavity").Coverage, Is.EqualTo(0), "as found again");
         }
 
         [Test] public void TheWholeJobCanBePlayedByMouseAndByKeyboardAlone()
@@ -296,7 +296,7 @@ namespace AthenHill.Tests
                 Assert.That(session.LastResult.quality, Is.Not.EqualTo(CraftQuality.Rough)); Assert.That(session.LastResult.seconds, Is.GreaterThan(120), "about two hundred actions");
                 foreach (var trigger in new[] { "stage.start:2", "stage.start:3", "stage.start:4", "stage.start:5", "step.start:s4.press", "step.done:s3.spin", "step.done:s5.damp", "stage.start:6", "stage.start:7" })
                     Assert.That(session.VoiceAsked.Contains(trigger), Is.True, "Brann was not asked for " + trigger);
-                foreach (var id in new[] { "asm.brush.dust", "asm.pry.release", "asm.part.gear", "asm.wind.crank", "asm.solvent.swirl", "asm.brush.wire", "asm.spin.true", "asm.solder.flow", "asm.tester.lamp", "asm.scribe.scratch", "asm.shear.bite",
+                foreach (var id in new[] { "asm.pry.release", "asm.part.gear", "asm.wind.crank", "asm.solvent.swirl", "asm.brush.wire", "asm.spin.true", "asm.solder.flow", "asm.tester.lamp", "asm.scribe.scratch", "asm.shear.bite",
                              "asm.file.stroke", "asm.punch.dimple", "asm.drill.through", "asm.bend.yield", "asm.press.knit", "asm.press.vent", "asm.quench.sizzle", "asm.seam.trace", "asm.cure.hum", "asm.damper.settle" })
                     Assert.That(session.AudioHeard.Contains(id), Is.True, "no sound event " + id);
             }
@@ -449,7 +449,7 @@ namespace AthenHill.Tests
             var layout = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "../../..")), "art/steady_hands_bench_20261120/data/layout.json")));
             var report = (Newtonsoft.Json.Linq.JObject)type.GetMethod("Run").Invoke(null, new object[] { bench, layout, "the stand-in bench (test)" });
             Assert.That((string)report["error"], Is.Null); Assert.That((string)report["stopped"], Is.Null, "the walk reaches the end of the job");
-            Assert.That((int)report["actionsChecked"], Is.GreaterThan(195), "every action is looked at, the ways back from mistakes too");
+            Assert.That((int)report["actionsChecked"], Is.GreaterThan(185), "every action is looked at, the ways back from mistakes too");
             var fails = (Newtonsoft.Json.Linq.JArray)report["failures"];
             string List(Func<string, bool> why) => string.Join("\n", fails.Where(f => why((string)f["why"])).Select(f => $"{(string)f["action"]}: {(string)f["what"]} {(string)f["why"]} in {(string)f["shot"]}"));
             Assert.That(fails.Count(f => ((string)f["why"]).StartsWith("under")), Is.EqualTo(0), "work under the bench's own interface:\n" + List(w => w.StartsWith("under")));

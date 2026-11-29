@@ -1,0 +1,37 @@
+{
+  "status": "source-level diagnosis; root is reproducing in private Editor Play Mode",
+  "nativeFailure": {
+    "run": "mule-functional-day-r3",
+    "contactPhase": 0.36,
+    "leftError": 0.150645941,
+    "rightError": 0.230052367,
+    "weight": 1.0,
+    "result": "Contact gate safely aborted and contact_fail voice played"
+  },
+  "ruledOut": [
+    "Duplicate or inactive skeleton selection: actor and carry-pose roots resolve the same single active LeftArm",
+    "Wrong sampled animation root: both are colonist",
+    "Wrong facing frame binding: carry-pose bodyFrame equals player.visual MeshyPlayer",
+    "Stale grip defaults: saved scene has 0.27/0.26/-0.14 and R8 level0 has seven matching serialized triples",
+    "Insufficient authored contact at actual stance: sampled clips pass actual0.70m distance at yaw0 and yaw90"
+  ],
+  "sourceConflict": {
+    "cargoWriter": "CargoPlayerAnimation Begin/Update set motor.TalkYaw=workYaw",
+    "laterWriter": "FollowCamera LateUpdate(default order0) calls ConversationCamera.Compose, which clears TalkYaw outside dialogue",
+    "effect": "Next PlayerMotor FixedUpdate can see null rather than cargo facing; camera yaw changes do not turn the standing body",
+    "minimalFix": "Reassert cargo facing in CargoPlayerAnimation Busy LateUpdate(order600), after the conversation camera writer"
+  },
+  "authoredAlignmentOption": {
+    "lowDistance": 0.70,
+    "lowBaseAboveSettledRoot": 0.12,
+    "hipForward": 0.22,
+    "squat": 0.52,
+    "hipAngle": 30,
+    "spineAngle": 12,
+    "leftError": 0.0000006697239,
+    "rightError": 0.000000828054169,
+    "leftFootError": 0.0000002867264,
+    "rightFootError": 0.00000167490646
+  },
+  "ownership": "No apps launched and no runtime, scene, clip or asset mutations by this agent; only read-only Editor probe methods added and transforms restored in finally"
+}

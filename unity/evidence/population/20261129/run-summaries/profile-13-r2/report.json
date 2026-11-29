@@ -1,0 +1,243 @@
+{
+ "name": "check_ward_population",
+ "exe": "/home/teknetik/.local/state/ward-programme/population-20261129/trial-player/AthenHill.x86_64",
+ "exeMtime": "Sun Nov 29 09:35:00 2026",
+ "started": "2026-11-29 11:47:24",
+ "checks": [
+  {
+   "check": "00-n21 exact population established",
+   "passed": true,
+   "detail": {
+    "total": 21,
+    "baseline": 21,
+    "added": 0,
+    "zones": []
+   }
+  },
+  {
+   "check": "00-n21 at least80pct of added residents move",
+   "passed": true,
+   "detail": {
+    "moved": 0,
+    "added": 0,
+    "journeys": 0
+   }
+  },
+  {
+   "check": "01-n25 exact population established",
+   "passed": true,
+   "detail": {
+    "total": 25,
+    "baseline": 21,
+    "added": 4,
+    "zones": [
+     {
+      "zone": "Works",
+      "count": 1
+     },
+     {
+      "zone": "Growers",
+      "count": 1
+     },
+     {
+      "zone": "Freight",
+      "count": 1
+     },
+     {
+      "zone": "Seed court",
+      "count": 1
+     }
+    ]
+   }
+  },
+  {
+   "check": "01-n25 at least80pct of added residents move",
+   "passed": true,
+   "detail": {
+    "moved": 4,
+    "added": 4,
+    "journeys": 12
+   }
+  },
+  {
+   "check": "02-n21 exact population established",
+   "passed": true,
+   "detail": {
+    "total": 21,
+    "baseline": 21,
+    "added": 0,
+    "zones": []
+   }
+  },
+  {
+   "check": "02-n21 at least80pct of added residents move",
+   "passed": true,
+   "detail": {
+    "moved": 0,
+    "added": 0,
+    "journeys": 0
+   }
+  },
+  {
+   "check": "03-n50 exact population established",
+   "passed": true,
+   "detail": {
+    "total": 50,
+    "baseline": 21,
+    "added": 29,
+    "zones": [
+     {
+      "zone": "Works",
+      "count": 4
+     },
+     {
+      "zone": "Growers",
+      "count": 4
+     },
+     {
+      "zone": "Freight",
+      "count": 3
+     },
+     {
+      "zone": "Seed court",
+      "count": 3
+     },
+     {
+      "zone": "Repair court",
+      "count": 3
+     },
+     {
+      "zone": "Cistern court",
+      "count": 3
+     },
+     {
+      "zone": "South court",
+      "count": 3
+     },
+     {
+      "zone": "Karaveen",
+      "count": 3
+     },
+     {
+      "zone": "Core",
+      "count": 3
+     }
+    ]
+   }
+  },
+  {
+   "check": "03-n50 at least80pct of added residents move",
+   "passed": true,
+   "detail": {
+    "moved": 29,
+    "added": 29,
+    "journeys": 73
+   }
+  },
+  {
+   "check": "04-n21 exact population established",
+   "passed": true,
+   "detail": {
+    "total": 21,
+    "baseline": 21,
+    "added": 0,
+    "zones": []
+   }
+  },
+  {
+   "check": "04-n21 at least80pct of added residents move",
+   "passed": true,
+   "detail": {
+    "moved": 0,
+    "added": 0,
+    "journeys": 0
+   }
+  },
+  {
+   "check": "05-n100 exact population established",
+   "passed": true,
+   "detail": {
+    "total": 100,
+    "baseline": 21,
+    "added": 79,
+    "zones": [
+     {
+      "zone": "Works",
+      "count": 9
+     },
+     {
+      "zone": "Growers",
+      "count": 9
+     },
+     {
+      "zone": "Freight",
+      "count": 9
+     },
+     {
+      "zone": "Seed court",
+      "count": 9
+     },
+     {
+      "zone": "Repair court",
+      "count": 9
+     },
+     {
+      "zone": "Cistern court",
+      "count": 9
+     },
+     {
+      "zone": "South court",
+      "count": 9
+     },
+     {
+      "zone": "Karaveen",
+      "count": 8
+     },
+     {
+      "zone": "Core",
+      "count": 8
+     }
+    ]
+   }
+  },
+  {
+   "check": "05-n100 at least80pct of added residents move",
+   "passed": true,
+   "detail": {
+    "moved": 79,
+    "added": 79,
+    "journeys": 187
+   }
+  },
+  {
+   "check": "06-n21 exact population established",
+   "passed": true,
+   "detail": {
+    "total": 21,
+    "baseline": 21,
+    "added": 0,
+    "zones": []
+   }
+  },
+  {
+   "check": "population trial completed",
+   "passed": false,
+   "detail": "bridge did not acknowledge {'action': 'profileStop', 'id': 'e47e44e14c0c4fad9a5672b6'}"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": [
+    "/tmp/mono-gdb-commands.82640:1: Error in sourced command file:"
+   ]
+  }
+ ],
+ "captures": [],
+ "notes": [],
+ "couldNot": [],
+ "manifest": [],
+ "error": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_ward_population.py\", line 52, in measure\n    try:work()\n        ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_ward_population.py\", line 116, in walk\n    for x,z in route[1:]:qa.walk_to(x,z,tol=.35,timeout=60,run=False)\n                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 446, in walk_to\n    face(x, z)\n    ~~~~^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 435, in face\n    yaw(math.degrees(math.atan2(x - p[0], z - p[2])))\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 273, in yaw\n    cmd('cameraYaw', yaw=float(deg) % 360)\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 191, in cmd\n    raise TimeoutError('bridge did not acknowledge %s' % j)\nTimeoutError: bridge did not acknowledge {'yaw': 270.0000217183656, 'action': 'cameraYaw', 'id': 'a6d98f33dc5d4d61842b3971'}\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/check_ward_population.py\", line 159, in <module>\n    try:body()\n        ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_ward_population.py\", line 117, in body\n    measure(tag+'-'+zone+'-walk',walk)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_ward_population.py\", line 53, in measure\n    finally:qa.release_all();qa.cmd('profileStop')\n                             ~~~~~~^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 191, in cmd\n    raise TimeoutError('bridge did not acknowledge %s' % j)\nTimeoutError: bridge did not acknowledge {'action': 'profileStop', 'id': 'e47e44e14c0c4fad9a5672b6'}\n",
+ "passed": false,
+ "summary": "14/15 passed",
+ "finished": "2026-11-29 12:04:09"
+}

@@ -1,0 +1,1275 @@
+{
+ "name": "check_karaveen_vehicle",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Sat Nov 28 22:07:17 2026",
+ "started": "2026-11-28 23:23:06",
+ "checks": [
+  {
+   "check": "supported day/night test hour",
+   "passed": true,
+   "detail": 13.0
+  },
+  {
+   "check": "video requires an explicitly separate MULE_CAPTURE=1 run",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "voice transcript manifest matches the fixed source contract",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "exactly seven source mission voice lines",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "source voice WAV binding hash: accepted",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/accepted.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: loaded",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/loaded.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: arrival",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/arrival.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: paid",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/paid.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: cancel",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/cancel.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: recover",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/recover.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: contact_fail",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/contact_fail.wav"
+  },
+  {
+   "check": "vehicle telemetry schema present",
+   "passed": true,
+   "detail": [
+    "position",
+    "forward",
+    "yaw",
+    "speedMps",
+    "occupied",
+    "parked",
+    "steering",
+    "condition",
+    "motorUpgraded",
+    "groundedWheelCount",
+    "wheels",
+    "entryDiagnostics",
+    "clearance",
+    "driver",
+    "points"
+   ]
+  },
+  {
+   "check": "four physical wheel observations present",
+   "passed": true,
+   "detail": [
+    {
+     "grounded": true,
+     "compression": 0.504484653,
+     "groundDistance": 0.4179641,
+     "contactNormal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "steerAngle": 0.0,
+     "rpm": 0.0,
+     "position": [
+      82.76,
+      0.4179641,
+      13.02
+     ]
+    },
+    {
+     "grounded": true,
+     "compression": 0.504484653,
+     "groundDistance": 0.417964071,
+     "contactNormal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "steerAngle": 0.0,
+     "rpm": 0.0,
+     "position": [
+      84.24,
+      0.417964071,
+      13.02
+     ]
+    },
+    {
+     "grounded": true,
+     "compression": 0.504484653,
+     "groundDistance": 0.4179641,
+     "contactNormal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "steerAngle": 0.0,
+     "rpm": 0.0,
+     "position": [
+      82.76,
+      0.4179641,
+      10.98
+     ]
+    },
+    {
+     "grounded": true,
+     "compression": 0.504484653,
+     "groundDistance": 0.417964071,
+     "contactNormal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "steerAngle": 0.0,
+     "rpm": 0.0,
+     "position": [
+      84.24,
+      0.417964071,
+      10.98
+     ]
+    }
+   ]
+  },
+  {
+   "check": "clearance and overlap telemetry present",
+   "passed": true,
+   "detail": {
+    "minUnderbodyClearance": 0.479102969,
+    "bodyOverlapPaths": [],
+    "floorSampleY": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "maxFloorDelta": 0.0
+   }
+  },
+  {
+   "check": "cargo animation observations present",
+   "passed": true,
+   "detail": {
+    "accepted": false,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Take a freight run at Karaveen dispatch.",
+    "stage": "offer",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 0,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "lastContact": {
+      "count": 0,
+      "verified": false,
+      "kind": null,
+      "index": -1,
+      "poseWeight": 0.0,
+      "leftHandError": -1.0,
+      "rightHandError": -1.0,
+      "sampleVersion": 0,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 0,
+     "playedCount": 0,
+     "completedCount": 0,
+     "currentKey": null,
+     "currentTag": null,
+     "paused": false,
+     "sourcePlaying": false,
+     "clip": null,
+     "captionTag": null,
+     "captionAllowsPlayback": false,
+     "lastQueuedKey": null,
+     "lastQueuedTag": null,
+     "lastStartedKey": null,
+     "lastStartedTag": null,
+     "events": [],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Take a freight run \u00b7 30 credits",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.089103,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": false
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": false
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.229103,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.229103,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     }
+    ]
+   }
+  },
+  {
+   "check": "actual authored cargo clips are installed",
+   "passed": true,
+   "detail": {
+    "busy": false,
+    "phase": "None",
+    "progress": 0.0,
+    "clip": null,
+    "authoredClips": true,
+    "attached": false,
+    "contacts": 0,
+    "contactWaiting": false,
+    "contactWaitSeconds": 0.0,
+    "poseWeight": 0.0,
+    "leftHandError": 0.0,
+    "rightHandError": 0.0,
+    "lastContact": {
+     "count": 0,
+     "verified": false,
+     "kind": null,
+     "index": -1,
+     "poseWeight": 0.0,
+     "leftHandError": -1.0,
+     "rightHandError": -1.0,
+     "sampleVersion": 0,
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "check": "two dock workers observed",
+   "passed": true,
+   "detail": [
+    {
+     "worker": "Karaveen cargo runner",
+     "stage": "PauseA",
+     "carrying": false,
+     "placements": 0,
+     "pointIndex": 0,
+     "crate": [
+      75.1,
+      0.65,
+      14.8
+     ],
+     "workerPosition": [
+      74.55,
+      0.0,
+      14.8
+     ],
+     "poseReady": true,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0
+    },
+    {
+     "worker": "Karaveen dock loader",
+     "stage": "PauseA",
+     "carrying": false,
+     "placements": 0,
+     "pointIndex": 0,
+     "crate": [
+      72.0,
+      0.65,
+      14.0
+     ],
+     "workerPosition": [
+      71.45,
+      0.0,
+      14.0
+     ],
+     "poseReady": true,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0
+    }
+   ]
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     75.7,
+     0,
+     11.8
+    ],
+    "position": [
+     75.72377,
+     0.0299998671,
+     11.7827139
+    ]
+   }
+  },
+  {
+   "check": "accept freight job with E",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Load provision crates onto the Mule \u00b7 0/3.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 0,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "lastContact": {
+      "count": 0,
+      "verified": false,
+      "kind": null,
+      "index": -1,
+      "poseWeight": 0.0,
+      "leftHandError": -1.0,
+      "rightHandError": -1.0,
+      "sampleVersion": 0,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 1,
+     "playedCount": 1,
+     "completedCount": 0,
+     "currentKey": "accepted",
+     "currentTag": "karaveen:voice:1:accepted:1",
+     "paused": false,
+     "sourcePlaying": true,
+     "clip": "accepted",
+     "captionTag": "karaveen:voice:1:accepted:1",
+     "captionAllowsPlayback": true,
+     "lastQueuedKey": "accepted",
+     "lastQueuedTag": "karaveen:voice:1:accepted:1",
+     "lastStartedKey": "accepted",
+     "lastStartedTag": "karaveen:voice:1:accepted:1",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 665,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 17.4555626
+      },
+      {
+       "serial": 2,
+       "frame": 672,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 17.6031017
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.0891031,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22910309,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22910309,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     }
+    ]
+   }
+  },
+  {
+   "check": "accepted audio playback matches the queued caption tag",
+   "passed": true,
+   "detail": {
+    "queued": [
+     {
+      "run": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-functional-day-r2/run",
+      "serial": 1,
+      "frame": 665,
+      "event": "queued",
+      "key": "accepted",
+      "tag": "karaveen:voice:1:accepted:1",
+      "clipName": "accepted",
+      "captionTag": "karaveen:voice:1:accepted:1",
+      "reason": null,
+      "captionShowing": false,
+      "seconds": 17.4555626
+     }
+    ],
+    "played": [
+     {
+      "run": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-functional-day-r2/run",
+      "serial": 2,
+      "frame": 672,
+      "event": "played",
+      "key": "accepted",
+      "tag": "karaveen:voice:1:accepted:1",
+      "clipName": "accepted",
+      "captionTag": "karaveen:voice:1:accepted:1",
+      "reason": null,
+      "captionShowing": true,
+      "seconds": 17.6031017
+     }
+    ]
+   }
+  },
+  {
+   "check": "source provision crate remains",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": false,
+   "detail": {
+    "target": [
+     76.9,
+     0.0,
+     12.7
+    ],
+    "position": [
+     76.74607,
+     0.0299998671,
+     12.5598021
+    ]
+   }
+  },
+  {
+   "check": "script completed without error",
+   "passed": false,
+   "detail": "AssertionError('real-input foot approach reached')"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-functional-day-r2/run/error-state.png"
+ ],
+ "notes": [],
+ "missionVoiceContract": {
+  "manifestSha256": "b5be34e0fba0313ddf8119c1ddd515a814bfef54146902d5644ef0be68c1cc37",
+  "transcriptSha256": "0438c2b107f590dd6523bc7061257992d8f14d055878aa789933d5e800a410cb",
+  "lines": [
+   {
+    "key": "accepted",
+    "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received."
+   },
+   {
+    "key": "loaded",
+    "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay."
+   },
+   {
+    "key": "arrival",
+    "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets."
+   },
+   {
+    "key": "paid",
+    "text": "All three crates received. Thirty credits transferred. Good work."
+   },
+   {
+    "key": "cancel",
+    "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready."
+   },
+   {
+    "key": "recover",
+    "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained."
+   },
+   {
+    "key": "contact_fail",
+    "text": "Move closer and put both feet on clear, level ground before lifting."
+   }
+  ],
+  "audioSourceBindingCount": 7,
+  "sourceWavHashes": {
+   "accepted": "bfc5a268ed990cbcf4412bf0886202a561de3ed3af492d66c29ab345763f7019",
+   "loaded": "575ce63ab39d9307543c4883ff1ec6095695d08860b5c08091dd65687b87fdca",
+   "arrival": "0199718b6a3db5ce6e0bbd87f920428c8d1c9713c03cae855a1b022d3195edc2",
+   "paid": "472b99cf913236e5b0937dbfd73dfe5d8a73bcbe238662cb0197c62a3619879d",
+   "cancel": "aa6a1b88cff35485725480b6fdc41dd7d7d6e83caa59e74494e59b9e3270245f",
+   "recover": "30029fb6cf56f744810c1ada4d0d647c0504c13ee73f0e9066f9e8f54c962298",
+   "contact_fail": "994ee1fbea1fb3f7850a08343d50912261a1dd6da1c656eaa6dfc2daff370625"
+  },
+  "expectedNativeBindings": {
+   "accepted": {
+    "clipName": "accepted",
+    "clipSamples": 451003,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "loaded": {
+    "clipName": "loaded",
+    "clipSamples": 214323,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "arrival": {
+    "clipName": "arrival",
+    "clipSamples": 216031,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "paid": {
+    "clipName": "paid",
+    "clipSamples": 190266,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "cancel": {
+    "clipName": "cancel",
+    "clipSamples": 240064,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "recover": {
+    "clipName": "recover",
+    "clipSamples": 210525,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "contact_fail": {
+    "clipName": "contact_fail",
+    "clipSamples": 178564,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   }
+  }
+ },
+ "couldNot": [],
+ "manifest": [],
+ "vehicleContract": {
+  "sourceSha256": "7e2ddbb4b9a5b43aca7f986f226dcb3d9165c42844aadff9aae5540095563cb2",
+  "phase": "mission",
+  "hour": 13.0,
+  "setupLandmark": "km_dispatch",
+  "route": [
+   [
+    83.5,
+    0,
+    12
+   ],
+   [
+    80,
+    0,
+    22
+   ],
+   [
+    80,
+    0,
+    28
+   ],
+   [
+    80,
+    0,
+    48
+   ]
+  ],
+  "observedDispatchPosition": [
+   83.5,
+   0.08910302,
+   12.0
+  ],
+  "loadedBidirectional": true,
+  "loadedReverseRoute": [
+   [
+    80,
+    0,
+    48
+   ],
+   [
+    80,
+    0,
+    12
+   ]
+  ],
+  "repeatedOutboundRoute": [
+   [
+    80,
+    0,
+    12
+   ],
+   [
+    80,
+    0,
+    22
+   ],
+   [
+    80,
+    0,
+    28
+   ],
+   [
+    80,
+    0,
+    48
+   ]
+  ],
+  "resumeGateRoute": [
+   [
+    43,
+    0,
+    0
+   ],
+   [
+    54,
+    0,
+    0
+   ],
+   [
+    80,
+    0,
+    0
+   ]
+  ],
+  "resumeSourceRoute": [
+   [
+    78.5,
+    0,
+    0
+   ],
+   [
+    78.5,
+    0,
+    12
+   ]
+  ],
+  "resumeReceivingRoute": [
+   [
+    80,
+    0,
+    28
+   ],
+   [
+    80,
+    0,
+    36
+   ],
+   [
+    78,
+    0,
+    36
+   ],
+   [
+    78,
+    0,
+    48
+   ]
+  ],
+  "captureEnabled": false,
+  "videoEnabled": false,
+  "performanceQualification": true,
+  "teleportPolicy": "initial setup only; every cargo/drive verb uses keys"
+ },
+ "error": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 719, in body\n    try:main_body()\n        ~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 663, in main_body\n    carry_and_load()\n    ~~~~~~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 587, in carry_and_load\n    c=available[0];index=c['index'];approach_slot('sourceSlots',index)\n                                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 409, in approach_slot\n    walk_to(approach,tolerance=.08)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 382, in walk_to\n    require(math.hypot(p[0]-point3[0],p[2]-point3[2]) <= tolerance+.1,\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            'real-input foot approach reached', dict(target=point3,position=p))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 212, in require\n    raise AssertionError(label)\nAssertionError: real-input foot approach reached\n",
+ "passed": false,
+ "summary": "24/26 passed",
+ "finished": "2026-11-28 23:23:30"
+}

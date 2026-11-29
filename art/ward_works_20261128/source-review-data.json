@@ -1,0 +1,122 @@
+{
+  "status": "SOURCE REVIEW \u2014 no Blender/Unity/runtime execution",
+  "author_sha256": "7ff539d6a0825fb32b88cd8dc975261740515b4605d50babdfeb9cf232f57419",
+  "source_api": {
+    "unresolved_global_names": [],
+    "call_binding_issues": [],
+    "signatures_checked": [
+      "Frame",
+      "Frame.P",
+      "Frame.box",
+      "Part",
+      "Part.bevel_edges",
+      "Part.box",
+      "Part.build",
+      "Part.hexa",
+      "Part.new_block",
+      "Part.tube",
+      "box",
+      "fbox",
+      "finish",
+      "open_shade",
+      "plate",
+      "remnants",
+      "repair_shop",
+      "roof",
+      "start",
+      "ward_masonry.course_intervals",
+      "ward_masonry.export",
+      "ward_masonry.fill_wall",
+      "ward_masonry.finalize_parts",
+      "ward_masonry.reset_materials",
+      "ward_masonry.set_state",
+      "ward_masonry.stone_tint",
+      "ward_masonry.tri_count"
+    ],
+    "scope": "AST and existing kit signatures only; no geometry/API execution or Blender runtime check."
+  },
+  "recorded_live_survey": {
+    "survey": "unity/evidence/karaveen/20261128/survey.json",
+    "survey_file_sha256": "5fb4f9291ddd7dee8f2ff72ae055ad3b59ac411e0439975e520b16088e5b9638",
+    "rect_xz": [
+      76.0,
+      -52.0,
+      144.0,
+      -26.0
+    ],
+    "routes": [
+      {
+        "name": "Karaveen south to Works",
+        "terrain_samples_in_ribbon": 25,
+        "maximum_terrain_above_floor_m": -0.5945,
+        "terrain_exceedances_over_25mm": [],
+        "existing_centerline_body_aabb_intersections": {}
+      },
+      {
+        "name": "Courts northeast dogleg to Works",
+        "terrain_samples_in_ribbon": 8,
+        "maximum_terrain_above_floor_m": 0.2763,
+        "terrain_exceedances_over_25mm": [
+          {
+            "x": 112.0,
+            "z": -52.0,
+            "terrain_y": 0.676275969,
+            "floor_y": 0.4,
+            "terrain_above_floor_m": 0.2763,
+            "physics_hits": 0
+          }
+        ],
+        "existing_centerline_body_aabb_intersections": {
+          "Ward seed court (20261128)/Measured greybox and collision/Retaining boundary/East retaining end": {
+            "first_approx_center": [
+              109.7,
+              0.0,
+              -51.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "North landing to yard",
+        "terrain_samples_in_ribbon": 3,
+        "maximum_terrain_above_floor_m": -1.413,
+        "terrain_exceedances_over_25mm": [],
+        "existing_centerline_body_aabb_intersections": {}
+      }
+    ],
+    "proposed_wall_opening_z": [
+      -53.1,
+      -48.9
+    ],
+    "full_width_wall_crossing": [
+      {
+        "x": 110.0,
+        "full_road_ribbon_z": [
+          -52.6,
+          -49.4
+        ],
+        "inside_proposed_opening": true
+      },
+      {
+        "x": 110.15,
+        "full_road_ribbon_z": [
+          -52.6,
+          -49.4
+        ],
+        "inside_proposed_opening": true
+      },
+      {
+        "x": 110.3,
+        "full_road_ribbon_z": [
+          -52.6,
+          -49.4
+        ],
+        "inside_proposed_opening": true
+      }
+    ],
+    "sampled_points_east_of_110": 99,
+    "points_east_of_110_with_any_physics_hit": 0,
+    "coverage_limit": "Live works_links rectangle stops at Z -52. Workshop and much of the rear yard are outside its coverage.",
+    "scope": "Recorded 3 m terrain grid and collider AABBs. Body approximation is radius .3m, height1.8m, 0.1m centerline steps; excludes new collision, exact capsule shape, cross slope, route edge support and unsurveyed areas."
+  }
+}

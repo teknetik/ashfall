@@ -1,0 +1,8814 @@
+{
+ "name": "check_karaveen_vehicle_service",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Sun Nov 29 00:02:01 2026",
+ "started": "2026-11-29 00:45:43",
+ "checks": [
+  {
+   "check": "service QA runs without screenshots or encoding",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "voice transcript manifest matches the fixed source contract",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "exactly seven source mission voice lines",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "source voice WAV binding hash: accepted",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/accepted.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: loaded",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/loaded.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: arrival",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/arrival.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: paid",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/paid.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: cancel",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/cancel.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: recover",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/recover.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: contact_fail",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/contact_fail.wav"
+  },
+  {
+   "check": "vehicle telemetry schema present",
+   "passed": true,
+   "detail": [
+    "position",
+    "forward",
+    "yaw",
+    "speedMps",
+    "occupied",
+    "parked",
+    "steering",
+    "condition",
+    "motorUpgraded",
+    "groundedWheelCount",
+    "wheels",
+    "entryDiagnostics",
+    "clearance",
+    "driver",
+    "points"
+   ]
+  },
+  {
+   "check": "four physical wheel observations present",
+   "passed": true,
+   "detail": [
+    {
+     "grounded": true,
+     "compression": 0.504484653,
+     "groundDistance": 0.417964131,
+     "contactNormal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "steerAngle": 0.0,
+     "rpm": 0.0,
+     "position": [
+      82.76,
+      0.417964131,
+      13.02
+     ]
+    },
+    {
+     "grounded": true,
+     "compression": 0.504484653,
+     "groundDistance": 0.417964071,
+     "contactNormal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "steerAngle": 0.0,
+     "rpm": 0.0,
+     "position": [
+      84.24,
+      0.417964071,
+      13.02
+     ]
+    },
+    {
+     "grounded": true,
+     "compression": 0.504484653,
+     "groundDistance": 0.417964131,
+     "contactNormal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "steerAngle": 0.0,
+     "rpm": 0.0,
+     "position": [
+      82.76,
+      0.417964131,
+      10.98
+     ]
+    },
+    {
+     "grounded": true,
+     "compression": 0.504484653,
+     "groundDistance": 0.417964071,
+     "contactNormal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "steerAngle": 0.0,
+     "rpm": 0.0,
+     "position": [
+      84.24,
+      0.417964071,
+      10.98
+     ]
+    }
+   ]
+  },
+  {
+   "check": "clearance and overlap telemetry present",
+   "passed": true,
+   "detail": {
+    "minUnderbodyClearance": 0.479102969,
+    "bodyOverlapPaths": [],
+    "floorSampleY": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "maxFloorDelta": 0.0
+   }
+  },
+  {
+   "check": "cargo animation observations present",
+   "passed": true,
+   "detail": {
+    "accepted": false,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Take a freight run at Karaveen dispatch.",
+    "stage": "offer",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 0,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "lastContact": {
+      "count": 0,
+      "verified": false,
+      "kind": null,
+      "index": -1,
+      "poseWeight": 0.0,
+      "leftHandError": -1.0,
+      "rightHandError": -1.0,
+      "sampleVersion": 0,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 0,
+     "playedCount": 0,
+     "completedCount": 0,
+     "currentKey": null,
+     "currentTag": null,
+     "paused": false,
+     "sourcePlaying": false,
+     "clip": null,
+     "captionTag": null,
+     "captionAllowsPlayback": false,
+     "lastQueuedKey": null,
+     "lastQueuedTag": null,
+     "lastStartedKey": null,
+     "lastStartedTag": null,
+     "events": [],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Take a freight run \u00b7 30 credits",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.089103,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": false
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": false
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.229103,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.229103,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     }
+    ]
+   }
+  },
+  {
+   "check": "actual authored cargo clips are installed",
+   "passed": true,
+   "detail": {
+    "busy": false,
+    "phase": "None",
+    "progress": 0.0,
+    "clip": null,
+    "authoredClips": true,
+    "attached": false,
+    "contacts": 0,
+    "contactWaiting": false,
+    "contactWaitSeconds": 0.0,
+    "poseWeight": 0.0,
+    "leftHandError": 0.0,
+    "rightHandError": 0.0,
+    "lastContact": {
+     "count": 0,
+     "verified": false,
+     "kind": null,
+     "index": -1,
+     "poseWeight": 0.0,
+     "leftHandError": -1.0,
+     "rightHandError": -1.0,
+     "sampleVersion": 0,
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "check": "two dock workers observed",
+   "passed": true,
+   "detail": [
+    {
+     "worker": "Karaveen cargo runner",
+     "stage": "PauseA",
+     "carrying": false,
+     "placements": 0,
+     "pointIndex": 0,
+     "crate": [
+      75.1,
+      0.65,
+      14.8
+     ],
+     "workerPosition": [
+      74.55,
+      0.0,
+      14.8
+     ],
+     "poseReady": true,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "snapshotFrame": 594,
+     "poseSampleFrame": -1,
+     "poseSampleVersion": 0,
+     "poseWeight": 0.0,
+     "poseBendDegrees": 0.0,
+     "animationCulling": "AlwaysAnimate",
+     "currentClip": "idle",
+     "animationPlaying": true,
+     "rendererVisible": true
+    },
+    {
+     "worker": "Karaveen dock loader",
+     "stage": "PauseA",
+     "carrying": false,
+     "placements": 0,
+     "pointIndex": 0,
+     "crate": [
+      72.0,
+      0.65,
+      14.0
+     ],
+     "workerPosition": [
+      71.45,
+      0.0,
+      14.0
+     ],
+     "poseReady": true,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "snapshotFrame": 594,
+     "poseSampleFrame": -1,
+     "poseSampleVersion": 0,
+     "poseWeight": 0.0,
+     "poseBendDegrees": 0.0,
+     "animationCulling": "AlwaysAnimate",
+     "currentClip": "DockWorker_loader_idle",
+     "animationPlaying": true,
+     "rendererVisible": true
+    }
+   ]
+  },
+  {
+   "check": "private service inventory loaded",
+   "passed": true,
+   "detail": {
+    "coils": 20,
+    "credits": 200
+   }
+  },
+  {
+   "check": "private damaged, unmodified Mule loaded",
+   "passed": true,
+   "detail": {
+    "position": [
+     83.5,
+     0.08910302,
+     12.0
+    ],
+    "forward": [
+     -4.660784e-11,
+     2.33019363e-19,
+     1.0
+    ],
+    "yaw": -2.67043254e-09,
+    "speedMps": 3.12842053e-06,
+    "occupied": false,
+    "parked": true,
+    "steering": 0.0,
+    "condition": 55.0,
+    "motorUpgraded": false,
+    "groundedWheelCount": 4,
+    "wheels": [
+     {
+      "grounded": true,
+      "compression": 0.504484653,
+      "groundDistance": 0.417964131,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       82.76,
+       0.417964131,
+       13.02
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.504484653,
+      "groundDistance": 0.417964071,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       84.24,
+       0.417964071,
+       13.02
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.504484653,
+      "groundDistance": 0.417964131,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       82.76,
+       0.417964131,
+       10.98
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.504484653,
+      "groundDistance": 0.417964071,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       84.24,
+       0.417964071,
+       10.98
+      ]
+     }
+    ],
+    "entryDiagnostics": {
+     "entryAttempts": 0,
+     "lastEntryAttemptAt": -1.0,
+     "lastEntryResult": "not_attempted",
+     "playInput": true,
+     "sessionPresent": true,
+     "hasStarted": true,
+     "sessionState": "Play",
+     "gameplayEnabled": true,
+     "inputPresent": true,
+     "photoMode": false,
+     "playerPresent": true,
+     "seatPresent": true,
+     "driverPresent": true,
+     "driverReady": false,
+     "entryPresent": true,
+     "entryEnabled": true,
+     "entryPriority": 50,
+     "entryDistance": 5.742552,
+     "effectiveEntryRange": 0.8,
+     "cargoBlocksEntry": false,
+     "carryingCrate": false,
+     "handlingCargo": false,
+     "anotherVehicleDriven": false,
+     "exitPending": false
+    },
+    "clearance": {
+     "minUnderbodyClearance": 0.479102969,
+     "bodyOverlapPaths": [],
+     "floorSampleY": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "maxFloorDelta": 0.0
+    },
+    "driver": {
+     "active": false,
+     "exiting": false,
+     "weight": 0.0,
+     "transitioning": false,
+     "ready": false,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "leftFootError": 0.0,
+     "rightFootError": 0.0,
+     "clip": "enter_vehicle"
+    },
+    "points": {
+     "entryApproach": [
+      82.12,
+      0.0891030356,
+      12.15
+     ]
+    }
+   }
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     73.3,
+     0,
+     6.5
+    ],
+    "position": [
+     73.35997,
+     0.0299998671,
+     6.577104
+    ]
+   }
+  },
+  {
+   "check": "repair worn Mule through real service E",
+   "passed": true,
+   "detail": {
+    "accepted": false,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Take a freight run at Karaveen dispatch.",
+    "stage": "offer",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 0,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "lastContact": {
+      "count": 0,
+      "verified": false,
+      "kind": null,
+      "index": -1,
+      "poseWeight": 0.0,
+      "leftHandError": -1.0,
+      "rightHandError": -1.0,
+      "sampleVersion": 0,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 0,
+     "playedCount": 0,
+     "completedCount": 0,
+     "currentKey": null,
+     "currentTag": null,
+     "paused": false,
+     "sourcePlaying": false,
+     "clip": null,
+     "captionTag": null,
+     "captionAllowsPlayback": false,
+     "lastQueuedKey": null,
+     "lastQueuedTag": null,
+     "lastStartedKey": null,
+     "lastStartedTag": null,
+     "events": [],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Take a freight run \u00b7 30 credits",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.08910322,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": false
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": false
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22910321,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22910321,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22910321,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     }
+    ]
+   }
+  },
+  {
+   "check": "repair commits exactly3 coils and zero credits",
+   "passed": true,
+   "detail": {
+    "coils": 17,
+    "credits": 200
+   }
+  },
+  {
+   "check": "healthy repair retry spends nothing",
+   "passed": true,
+   "detail": {
+    "coils": 17,
+    "credits": 200
+   }
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     73.3,
+     0,
+     9.5
+    ],
+    "position": [
+     73.29819,
+     0.0299998671,
+     9.588189
+    ]
+   }
+  },
+  {
+   "check": "fit torque motor through real service E",
+   "passed": true,
+   "detail": {
+    "accepted": false,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Take a freight run at Karaveen dispatch.",
+    "stage": "offer",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 0,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "lastContact": {
+      "count": 0,
+      "verified": false,
+      "kind": null,
+      "index": -1,
+      "poseWeight": 0.0,
+      "leftHandError": -1.0,
+      "rightHandError": -1.0,
+      "sampleVersion": 0,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 0,
+     "playedCount": 0,
+     "completedCount": 0,
+     "currentKey": null,
+     "currentTag": null,
+     "paused": false,
+     "sourcePlaying": false,
+     "clip": null,
+     "captionTag": null,
+     "captionAllowsPlayback": false,
+     "lastQueuedKey": null,
+     "lastQueuedTag": null,
+     "lastStartedKey": null,
+     "lastStartedTag": null,
+     "events": [],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Take a freight run \u00b7 30 credits",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.089103,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": false
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": false
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22910309,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22910309,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     }
+    ]
+   }
+  },
+  {
+   "check": "motor upgrade commits exactly5 coils and20 credits",
+   "passed": true,
+   "detail": {
+    "coils": 12,
+    "credits": 180
+   }
+  },
+  {
+   "check": "installed upgrade retry spends nothing",
+   "passed": true,
+   "detail": {
+    "coils": 12,
+    "credits": 180
+   }
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     75.7,
+     0,
+     11.8
+    ],
+    "position": [
+     75.71971,
+     0.0299998671,
+     11.8181467
+    ]
+   }
+  },
+  {
+   "check": "accept first freight run with real E",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Load provision crates onto the Mule \u00b7 0/3.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 0,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "lastContact": {
+      "count": 0,
+      "verified": false,
+      "kind": null,
+      "index": -1,
+      "poseWeight": 0.0,
+      "leftHandError": -1.0,
+      "rightHandError": -1.0,
+      "sampleVersion": 0,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 1,
+     "playedCount": 1,
+     "completedCount": 0,
+     "currentKey": "accepted",
+     "currentTag": "karaveen:voice:1:accepted:1",
+     "paused": false,
+     "sourcePlaying": true,
+     "clip": "accepted",
+     "captionTag": "karaveen:voice:1:accepted:1",
+     "captionAllowsPlayback": true,
+     "lastQueuedKey": "accepted",
+     "lastQueuedTag": "karaveen:voice:1:accepted:1",
+     "lastStartedKey": "accepted",
+     "lastStartedTag": "karaveen:voice:1:accepted:1",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.0891031,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22910309,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22910309,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     }
+    ]
+   }
+  },
+  {
+   "check": "accepted new spoken line has its own queued caption tag",
+   "passed": true,
+   "detail": [
+    [
+     "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-service-r2/run",
+     "karaveen:voice:1:accepted:1"
+    ]
+   ]
+  },
+  {
+   "check": "source provision crate remains",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     76.9,
+     0.0,
+     12.7
+    ],
+    "position": [
+     76.84188,
+     0.0299998671,
+     12.6565762
+    ]
+   }
+  },
+  {
+   "check": "crate-slot approach stays within1.05m handoff reach",
+   "passed": true,
+   "detail": {
+    "slot": "sourceSlots",
+    "index": 0,
+    "target": [
+     77.6,
+     0.15,
+     12.7
+    ],
+    "approach": [
+     76.9,
+     0.0,
+     12.7
+    ],
+    "actual": [
+     76.84188,
+     0.0299998671,
+     12.6565762
+    ],
+    "distance": 0.7593626016643342
+   }
+  },
+  {
+   "check": "all five authored player cargo clips are bound",
+   "passed": true,
+   "detail": {
+    "busy": false,
+    "phase": "None",
+    "progress": 0.0,
+    "clip": null,
+    "authoredClips": true,
+    "attached": false,
+    "contacts": 0,
+    "contactWaiting": false,
+    "contactWaitSeconds": 0.0,
+    "poseWeight": 0.0,
+    "leftHandError": 0.0,
+    "rightHandError": 0.0,
+    "lastContact": {
+     "count": 0,
+     "verified": false,
+     "kind": null,
+     "index": -1,
+     "poseWeight": 0.0,
+     "leftHandError": -1.0,
+     "rightHandError": -1.0,
+     "sampleVersion": 0,
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "check": "lift provision crate with E records verified physical contact at counter increment",
+   "passed": true,
+   "detail": {
+    "count": 1,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 1.69454438e-06,
+    "rightHandError": 0.0192229971,
+    "sampleVersion": 42,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "lift provision crate with E reaches full contact pose before parenting/release",
+   "passed": true,
+   "detail": {
+    "count": 1,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 1.69454438e-06,
+    "rightHandError": 0.0192229971,
+    "sampleVersion": 42,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "lift provision crate with E contact uses a sampled late hand pose",
+   "passed": true,
+   "detail": {
+    "count": 1,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 1.69454438e-06,
+    "rightHandError": 0.0192229971,
+    "sampleVersion": 42,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "lift provision crate with E contact records the correct handoff direction",
+   "passed": true,
+   "detail": {
+    "count": 1,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 1.69454438e-06,
+    "rightHandError": 0.0192229971,
+    "sampleVersion": 42,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "lift provision crate with E plays authored pickup_low",
+   "passed": true,
+   "detail": [
+    {
+     "busy": true,
+     "phase": "Reaching",
+     "progress": 0.221572667,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 0,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.5577485,
+     "leftHandError": 0.2519606,
+     "rightHandError": 0.267207235,
+     "lastContact": {
+      "count": 0,
+      "verified": false,
+      "kind": null,
+      "index": -1,
+      "poseWeight": 0.0,
+      "leftHandError": -1.0,
+      "rightHandError": -1.0,
+      "sampleVersion": 0,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.372367471,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.13248825e-06,
+     "rightHandError": 0.0182951968,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.528457463,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.013279e-06,
+     "rightHandError": 2.28138674e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.683012247,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.78813934e-07,
+     "rightHandError": 1.39148449e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Recovering",
+     "progress": 0.8404849,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.71926081e-06,
+     "rightHandError": 3.57627869e-07,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": false,
+     "phase": "Carrying",
+     "progress": 0.0,
+     "clip": "carry_box",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 3.881173e-06,
+     "rightHandError": 1.26721216e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "check": "lift provision crate with E has exactly one hand contact/release",
+   "passed": true,
+   "detail": [
+    {
+     "busy": true,
+     "phase": "Reaching",
+     "progress": 0.221572667,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 0,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.5577485,
+     "leftHandError": 0.2519606,
+     "rightHandError": 0.267207235,
+     "lastContact": {
+      "count": 0,
+      "verified": false,
+      "kind": null,
+      "index": -1,
+      "poseWeight": 0.0,
+      "leftHandError": -1.0,
+      "rightHandError": -1.0,
+      "sampleVersion": 0,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.372367471,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.13248825e-06,
+     "rightHandError": 0.0182951968,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.528457463,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.013279e-06,
+     "rightHandError": 2.28138674e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.683012247,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.78813934e-07,
+     "rightHandError": 1.39148449e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Recovering",
+     "progress": 0.8404849,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.71926081e-06,
+     "rightHandError": 3.57627869e-07,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": false,
+     "phase": "Carrying",
+     "progress": 0.0,
+     "clip": "carry_box",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 3.881173e-06,
+     "rightHandError": 1.26721216e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "check": "lift provision crate with E physical contact event was checked",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "lift provision crate with E",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": 0,
+    "objective": "Carry this crate to the Mule's loading rail and press E.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "Carrying",
+     "progress": 0.0,
+     "clip": "carry_box",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 3.881173e-06,
+     "rightHandError": 1.26721216e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 1,
+     "playedCount": 1,
+     "completedCount": 0,
+     "currentKey": "accepted",
+     "currentTag": "karaveen:voice:1:accepted:1",
+     "paused": false,
+     "sourcePlaying": true,
+     "clip": "accepted",
+     "captionTag": "karaveen:voice:1:accepted:1",
+     "captionAllowsPlayback": true,
+     "lastQueuedKey": "accepted",
+     "lastQueuedTag": "karaveen:voice:1:accepted:1",
+     "lastStartedKey": "accepted",
+     "lastStartedTag": "karaveen:voice:1:accepted:1",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.089103,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": true
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.229103,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.229103,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.3011246,
+       0.909999847,
+       12.6828814
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     }
+    ]
+   }
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     82.4,
+     0.0,
+     11.55
+    ],
+    "position": [
+     82.395256,
+     0.0299998671,
+     11.534564
+    ]
+   }
+  },
+  {
+   "check": "crate-slot approach stays within1.05m handoff reach",
+   "passed": true,
+   "detail": {
+    "slot": "cargoSockets",
+    "index": 0,
+    "target": [
+     83.18,
+     1.22910309,
+     11.3
+    ],
+    "approach": [
+     82.4,
+     0.0,
+     11.55
+    ],
+    "actual": [
+     82.395256,
+     0.0299998671,
+     11.534564
+    ],
+    "distance": 0.8190503132482185
+   }
+  },
+  {
+   "check": "all five authored player cargo clips are bound",
+   "passed": true,
+   "detail": {
+    "busy": false,
+    "phase": "Carrying",
+    "progress": 0.0,
+    "clip": "carry_box",
+    "authoredClips": true,
+    "attached": true,
+    "contacts": 1,
+    "contactWaiting": false,
+    "contactWaitSeconds": 0.0,
+    "poseWeight": 1.0,
+    "leftHandError": 4.16380135e-06,
+    "rightHandError": 3.57627869e-07,
+    "lastContact": {
+     "count": 1,
+     "verified": true,
+     "kind": "pickup",
+     "index": 0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.69454438e-06,
+     "rightHandError": 0.0192229971,
+     "sampleVersion": 42,
+     "position": [
+      77.6,
+      0.15,
+      12.7
+     ]
+    }
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E records verified physical contact at counter increment",
+   "passed": true,
+   "detail": {
+    "count": 2,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 2.08190067e-06,
+    "rightHandError": 1.90734863e-06,
+    "sampleVersion": 891,
+    "position": [
+     83.18,
+     1.22910309,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E reaches full contact pose before parenting/release",
+   "passed": true,
+   "detail": {
+    "count": 2,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 2.08190067e-06,
+    "rightHandError": 1.90734863e-06,
+    "sampleVersion": 891,
+    "position": [
+     83.18,
+     1.22910309,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E contact uses a sampled late hand pose",
+   "passed": true,
+   "detail": {
+    "count": 2,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 2.08190067e-06,
+    "rightHandError": 1.90734863e-06,
+    "sampleVersion": 891,
+    "position": [
+     83.18,
+     1.22910309,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E contact records the correct handoff direction",
+   "passed": true,
+   "detail": {
+    "count": 2,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 2.08190067e-06,
+    "rightHandError": 1.90734863e-06,
+    "sampleVersion": 891,
+    "position": [
+     83.18,
+     1.22910309,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E plays authored load_bed",
+   "passed": true,
+   "detail": [
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.239853054,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.614464e-06,
+     "rightHandError": 2.861023e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.4066453,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.07288361e-06,
+     "rightHandError": 2.03704917e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.5806044,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.69739826e-06,
+     "rightHandError": 2.24923633e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Contact",
+     "progress": 0.74,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": true,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.08190067e-06,
+     "rightHandError": 1.90734863e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Recovering",
+     "progress": 0.890541255,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.382479,
+     "leftHandError": 0.289204568,
+     "rightHandError": 0.306456983,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    },
+    {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.8690728,
+     "rightHandError": 0.9258452,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "check": "seat physical crate on Mule with E has exactly one hand contact/release",
+   "passed": true,
+   "detail": [
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.239853054,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.614464e-06,
+     "rightHandError": 2.861023e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.4066453,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.07288361e-06,
+     "rightHandError": 2.03704917e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.5806044,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.69739826e-06,
+     "rightHandError": 2.24923633e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Contact",
+     "progress": 0.74,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 1,
+     "contactWaiting": true,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.08190067e-06,
+     "rightHandError": 1.90734863e-06,
+     "lastContact": {
+      "count": 1,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.69454438e-06,
+      "rightHandError": 0.0192229971,
+      "sampleVersion": 42,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Recovering",
+     "progress": 0.890541255,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.382479,
+     "leftHandError": 0.289204568,
+     "rightHandError": 0.306456983,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    },
+    {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.8690728,
+     "rightHandError": 0.9258452,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "check": "seat physical crate on Mule with E physical contact event was checked",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "seat physical crate on Mule with E",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 1,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Load provision crates onto the Mule \u00b7 1/3.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 18.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.8690728,
+     "rightHandError": 0.9258452,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 1,
+     "playedCount": 1,
+     "completedCount": 1,
+     "currentKey": null,
+     "currentTag": null,
+     "paused": false,
+     "sourcePlaying": false,
+     "clip": "accepted",
+     "captionTag": null,
+     "captionAllowsPlayback": false,
+     "lastQueuedKey": "accepted",
+     "lastQueuedTag": "karaveen:voice:1:accepted:1",
+     "lastStartedKey": "accepted",
+     "lastStartedTag": "karaveen:voice:1:accepted:1",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      },
+      {
+       "serial": 3,
+       "frame": 2540,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 38.3272247
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.08911216,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22911215,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22911215,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22911215,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22911215,
+       11.3
+      ],
+      "onVehicle": true,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     }
+    ]
+   }
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     75.7,
+     0,
+     8.5
+    ],
+    "position": [
+     75.69695,
+     0.0299998671,
+     8.498617
+    ]
+   }
+  },
+  {
+   "check": "cancel unpaid loaded freight with real E",
+   "passed": true,
+   "detail": {
+    "accepted": false,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Take a freight run at Karaveen dispatch.",
+    "stage": "offer",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.8690728,
+     "rightHandError": 0.9258452,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 2,
+     "playedCount": 2,
+     "completedCount": 1,
+     "currentKey": "cancel",
+     "currentTag": "karaveen:voice:1:cancel:2",
+     "paused": false,
+     "sourcePlaying": true,
+     "clip": "cancel",
+     "captionTag": "karaveen:voice:1:cancel:2",
+     "captionAllowsPlayback": true,
+     "lastQueuedKey": "cancel",
+     "lastQueuedTag": "karaveen:voice:1:cancel:2",
+     "lastStartedKey": "cancel",
+     "lastStartedTag": "karaveen:voice:1:cancel:2",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      },
+      {
+       "serial": 3,
+       "frame": 2540,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 38.3272247
+      },
+      {
+       "serial": 4,
+       "frame": 3055,
+       "event": "queued",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 45.6446075
+      },
+      {
+       "serial": 5,
+       "frame": 3067,
+       "event": "played",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 45.7885666
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Take a freight run \u00b7 30 credits",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.0891006,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": false
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": false
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22910058,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22910058,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22910058,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     }
+    ]
+   }
+  },
+  {
+   "check": "cancel physically restores provision crate 0",
+   "passed": true,
+   "detail": {
+    "index": 0,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ],
+    "onVehicle": false,
+    "delivered": false,
+    "interactive": false
+   }
+  },
+  {
+   "check": "cancel physically restores provision crate 1",
+   "passed": true,
+   "detail": {
+    "index": 1,
+    "position": [
+     77.6,
+     0.15,
+     13.55
+    ],
+    "onVehicle": false,
+    "delivered": false,
+    "interactive": false
+   }
+  },
+  {
+   "check": "cancel physically restores provision crate 2",
+   "passed": true,
+   "detail": {
+    "index": 2,
+    "position": [
+     77.6,
+     0.15,
+     14.4
+    ],
+    "onVehicle": false,
+    "delivered": false,
+    "interactive": false
+   }
+  },
+  {
+   "check": "cancel neither spends nor pays money or coils",
+   "passed": true,
+   "detail": {
+    "coils": 12,
+    "credits": 180
+   }
+  },
+  {
+   "check": "cancel new spoken line has its own queued caption tag",
+   "passed": true,
+   "detail": [
+    [
+     "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-service-r2/run",
+     "karaveen:voice:1:cancel:2"
+    ]
+   ]
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     75.7,
+     0,
+     11.8
+    ],
+    "position": [
+     75.70005,
+     0.0299998671,
+     11.8605347
+    ]
+   }
+  },
+  {
+   "check": "accept freight again after cancellation",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Load provision crates onto the Mule \u00b7 0/3.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.8690728,
+     "rightHandError": 0.9258452,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 3,
+     "playedCount": 2,
+     "completedCount": 1,
+     "currentKey": "cancel",
+     "currentTag": "karaveen:voice:1:cancel:2",
+     "paused": false,
+     "sourcePlaying": true,
+     "clip": "cancel",
+     "captionTag": "karaveen:voice:1:cancel:2",
+     "captionAllowsPlayback": true,
+     "lastQueuedKey": "accepted",
+     "lastQueuedTag": "karaveen:voice:2:accepted:3",
+     "lastStartedKey": "cancel",
+     "lastStartedTag": "karaveen:voice:1:cancel:2",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      },
+      {
+       "serial": 3,
+       "frame": 2540,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 38.3272247
+      },
+      {
+       "serial": 4,
+       "frame": 3055,
+       "event": "queued",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 45.6446075
+      },
+      {
+       "serial": 5,
+       "frame": 3067,
+       "event": "played",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 45.7885666
+      },
+      {
+       "serial": 6,
+       "frame": 3434,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 49.1444321
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [
+      "karaveen:voice:2:accepted:3"
+     ],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.08910322,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22910321,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22910321,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22910321,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     }
+    ]
+   }
+  },
+  {
+   "check": "accepted new spoken line has its own queued caption tag",
+   "passed": true,
+   "detail": [
+    [
+     "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-service-r2/run",
+     "karaveen:voice:2:accepted:3"
+    ]
+   ]
+  },
+  {
+   "check": "new acceptance gets a distinct spoken caption tag",
+   "passed": true,
+   "detail": [
+    [
+     "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-service-r2/run",
+     "karaveen:voice:2:accepted:3"
+    ]
+   ]
+  },
+  {
+   "check": "source provision crate remains",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     76.9,
+     0.0,
+     12.7
+    ],
+    "position": [
+     76.84786,
+     0.0299998671,
+     12.6635189
+    ]
+   }
+  },
+  {
+   "check": "crate-slot approach stays within1.05m handoff reach",
+   "passed": true,
+   "detail": {
+    "slot": "sourceSlots",
+    "index": 0,
+    "target": [
+     77.6,
+     0.15,
+     12.7
+    ],
+    "approach": [
+     76.9,
+     0.0,
+     12.7
+    ],
+    "actual": [
+     76.84786,
+     0.0299998671,
+     12.6635189
+    ],
+    "distance": 0.7530242029690717
+   }
+  },
+  {
+   "check": "all five authored player cargo clips are bound",
+   "passed": true,
+   "detail": {
+    "busy": false,
+    "phase": "None",
+    "progress": 0.0,
+    "clip": null,
+    "authoredClips": true,
+    "attached": false,
+    "contacts": 2,
+    "contactWaiting": false,
+    "contactWaitSeconds": 0.0,
+    "poseWeight": 0.0,
+    "leftHandError": 0.8690728,
+    "rightHandError": 0.9258452,
+    "lastContact": {
+     "count": 2,
+     "verified": true,
+     "kind": "placement",
+     "index": 0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.08190067e-06,
+     "rightHandError": 1.90734863e-06,
+     "sampleVersion": 891,
+     "position": [
+      83.18,
+      1.22910309,
+      11.3
+     ]
+    }
+   }
+  },
+  {
+   "check": "lift provision crate with E records verified physical contact at counter increment",
+   "passed": true,
+   "detail": {
+    "count": 3,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 1.00844647e-06,
+    "rightHandError": 0.01610075,
+    "sampleVersion": 964,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "lift provision crate with E reaches full contact pose before parenting/release",
+   "passed": true,
+   "detail": {
+    "count": 3,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 1.00844647e-06,
+    "rightHandError": 0.01610075,
+    "sampleVersion": 964,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "lift provision crate with E contact uses a sampled late hand pose",
+   "passed": true,
+   "detail": {
+    "count": 3,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 1.00844647e-06,
+    "rightHandError": 0.01610075,
+    "sampleVersion": 964,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "lift provision crate with E contact records the correct handoff direction",
+   "passed": true,
+   "detail": {
+    "count": 3,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 1.00844647e-06,
+    "rightHandError": 0.01610075,
+    "sampleVersion": 964,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "lift provision crate with E plays authored pickup_low",
+   "passed": true,
+   "detail": [
+    {
+     "busy": true,
+     "phase": "Reaching",
+     "progress": 0.217926383,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.539595,
+     "leftHandError": 0.259943575,
+     "rightHandError": 0.274145126,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.36,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 9.702933e-07,
+     "rightHandError": 0.01592472,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.501457,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.3481507e-06,
+     "rightHandError": 1.26721216e-06,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.6761844,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 9.555351e-07,
+     "rightHandError": 7.640795e-06,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.829598,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.62142169e-06,
+     "rightHandError": 2.38418579e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Recovering",
+     "progress": 0.9856209,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.81965083e-06,
+     "rightHandError": 5.96046448e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": false,
+     "phase": "Carrying",
+     "progress": 0.0,
+     "clip": "carry_box",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 4.39622136e-06,
+     "rightHandError": 1.1920929e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "check": "lift provision crate with E has exactly one hand contact/release",
+   "passed": true,
+   "detail": [
+    {
+     "busy": true,
+     "phase": "Reaching",
+     "progress": 0.217926383,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 2,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.539595,
+     "leftHandError": 0.259943575,
+     "rightHandError": 0.274145126,
+     "lastContact": {
+      "count": 2,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 2.08190067e-06,
+      "rightHandError": 1.90734863e-06,
+      "sampleVersion": 891,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.36,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 9.702933e-07,
+     "rightHandError": 0.01592472,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.501457,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 2.3481507e-06,
+     "rightHandError": 1.26721216e-06,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.6761844,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 9.555351e-07,
+     "rightHandError": 7.640795e-06,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Lifting",
+     "progress": 0.829598,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.62142169e-06,
+     "rightHandError": 2.38418579e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Recovering",
+     "progress": 0.9856209,
+     "clip": "pickup_low",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.81965083e-06,
+     "rightHandError": 5.96046448e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": false,
+     "phase": "Carrying",
+     "progress": 0.0,
+     "clip": "carry_box",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 4.39622136e-06,
+     "rightHandError": 1.1920929e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "check": "lift provision crate with E physical contact event was checked",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "lift provision crate with E",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 0,
+    "deliveredCount": 0,
+    "carriedIndex": 0,
+    "objective": "Carry this crate to the Mule's loading rail and press E.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 0.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "Carrying",
+     "progress": 0.0,
+     "clip": "carry_box",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 4.39622136e-06,
+     "rightHandError": 1.1920929e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 3,
+     "playedCount": 3,
+     "completedCount": 2,
+     "currentKey": "accepted",
+     "currentTag": "karaveen:voice:2:accepted:3",
+     "paused": false,
+     "sourcePlaying": true,
+     "clip": "accepted",
+     "captionTag": "karaveen:voice:2:accepted:3",
+     "captionAllowsPlayback": true,
+     "lastQueuedKey": "accepted",
+     "lastQueuedTag": "karaveen:voice:2:accepted:3",
+     "lastStartedKey": "accepted",
+     "lastStartedTag": "karaveen:voice:2:accepted:3",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      },
+      {
+       "serial": 3,
+       "frame": 2540,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 38.3272247
+      },
+      {
+       "serial": 4,
+       "frame": 3055,
+       "event": "queued",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 45.6446075
+      },
+      {
+       "serial": 5,
+       "frame": 3067,
+       "event": "played",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 45.7885666
+      },
+      {
+       "serial": 6,
+       "frame": 3434,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 49.1444321
+      },
+      {
+       "serial": 7,
+       "frame": 3637,
+       "event": "completed",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 51.28587
+      },
+      {
+       "serial": 8,
+       "frame": 3822,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:2:accepted:3",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 53.2425842
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.0891031,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": true
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22910309,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22910309,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22910309,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       77.30732,
+       0.909999847,
+       12.6858044
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": false
+     }
+    ]
+   }
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     82.4,
+     0.0,
+     11.55
+    ],
+    "position": [
+     82.34166,
+     0.0299998671,
+     11.5617
+    ]
+   }
+  },
+  {
+   "check": "crate-slot approach stays within1.05m handoff reach",
+   "passed": true,
+   "detail": {
+    "slot": "cargoSockets",
+    "index": 0,
+    "target": [
+     83.18,
+     1.22910309,
+     11.3
+    ],
+    "approach": [
+     82.4,
+     0.0,
+     11.55
+    ],
+    "actual": [
+     82.34166,
+     0.0299998671,
+     11.5617
+    ],
+    "distance": 0.8782373515172328
+   }
+  },
+  {
+   "check": "all five authored player cargo clips are bound",
+   "passed": true,
+   "detail": {
+    "busy": false,
+    "phase": "Carrying",
+    "progress": 0.0,
+    "clip": "carry_box",
+    "authoredClips": true,
+    "attached": true,
+    "contacts": 3,
+    "contactWaiting": false,
+    "contactWaitSeconds": 0.0,
+    "poseWeight": 1.0,
+    "leftHandError": 8.34465e-07,
+    "rightHandError": 7.79978654e-06,
+    "lastContact": {
+     "count": 3,
+     "verified": true,
+     "kind": "pickup",
+     "index": 0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.00844647e-06,
+     "rightHandError": 0.01610075,
+     "sampleVersion": 964,
+     "position": [
+      77.6,
+      0.15,
+      12.7
+     ]
+    }
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E records verified physical contact at counter increment",
+   "passed": true,
+   "detail": {
+    "count": 4,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 3.19872083e-06,
+    "rightHandError": 1.71926081e-06,
+    "sampleVersion": 1706,
+    "position": [
+     83.18,
+     1.229103,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E reaches full contact pose before parenting/release",
+   "passed": true,
+   "detail": {
+    "count": 4,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 3.19872083e-06,
+    "rightHandError": 1.71926081e-06,
+    "sampleVersion": 1706,
+    "position": [
+     83.18,
+     1.229103,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E contact uses a sampled late hand pose",
+   "passed": true,
+   "detail": {
+    "count": 4,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 3.19872083e-06,
+    "rightHandError": 1.71926081e-06,
+    "sampleVersion": 1706,
+    "position": [
+     83.18,
+     1.229103,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E contact records the correct handoff direction",
+   "passed": true,
+   "detail": {
+    "count": 4,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 3.19872083e-06,
+    "rightHandError": 1.71926081e-06,
+    "sampleVersion": 1706,
+    "position": [
+     83.18,
+     1.229103,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "seat physical crate on Mule with E plays authored load_bed",
+   "passed": true,
+   "detail": [
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.23846443,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.96605e-06,
+     "rightHandError": 7.721966e-06,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.4035874,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 4.117469e-06,
+     "rightHandError": 1.1920929e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.5783052,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.26721216e-06,
+     "rightHandError": 0.0,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Contact",
+     "progress": 0.74,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": true,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 3.19872083e-06,
+     "rightHandError": 1.71926081e-06,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Recovering",
+     "progress": 0.903516948,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 4,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.310917556,
+     "leftHandError": 0.4030264,
+     "rightHandError": 0.426608,
+     "lastContact": {
+      "count": 4,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 3.19872083e-06,
+      "rightHandError": 1.71926081e-06,
+      "sampleVersion": 1706,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ]
+     }
+    },
+    {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 4,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.918434739,
+     "rightHandError": 0.97589463,
+     "lastContact": {
+      "count": 4,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 3.19872083e-06,
+      "rightHandError": 1.71926081e-06,
+      "sampleVersion": 1706,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "check": "seat physical crate on Mule with E has exactly one hand contact/release",
+   "passed": true,
+   "detail": [
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.23846443,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.96605e-06,
+     "rightHandError": 7.721966e-06,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.4035874,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 4.117469e-06,
+     "rightHandError": 1.1920929e-07,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Placing",
+     "progress": 0.5783052,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 1.26721216e-06,
+     "rightHandError": 0.0,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Contact",
+     "progress": 0.74,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": true,
+     "contacts": 3,
+     "contactWaiting": true,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 1.0,
+     "leftHandError": 3.19872083e-06,
+     "rightHandError": 1.71926081e-06,
+     "lastContact": {
+      "count": 3,
+      "verified": true,
+      "kind": "pickup",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 1.00844647e-06,
+      "rightHandError": 0.01610075,
+      "sampleVersion": 964,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ]
+     }
+    },
+    {
+     "busy": true,
+     "phase": "Recovering",
+     "progress": 0.903516948,
+     "clip": "load_bed",
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 4,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.310917556,
+     "leftHandError": 0.4030264,
+     "rightHandError": 0.426608,
+     "lastContact": {
+      "count": 4,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 3.19872083e-06,
+      "rightHandError": 1.71926081e-06,
+      "sampleVersion": 1706,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ]
+     }
+    },
+    {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 4,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.918434739,
+     "rightHandError": 0.97589463,
+     "lastContact": {
+      "count": 4,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 3.19872083e-06,
+      "rightHandError": 1.71926081e-06,
+      "sampleVersion": 1706,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "check": "seat physical crate on Mule with E physical contact event was checked",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "seat physical crate on Mule with E",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 1,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Load provision crates onto the Mule \u00b7 1/3.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 18.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 4,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.918434739,
+     "rightHandError": 0.97589463,
+     "lastContact": {
+      "count": 4,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 3.19872083e-06,
+      "rightHandError": 1.71926081e-06,
+      "sampleVersion": 1706,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 3,
+     "playedCount": 3,
+     "completedCount": 3,
+     "currentKey": null,
+     "currentTag": null,
+     "paused": false,
+     "sourcePlaying": false,
+     "clip": "accepted",
+     "captionTag": "karaveen:voice:2:accepted:3",
+     "captionAllowsPlayback": false,
+     "lastQueuedKey": "accepted",
+     "lastQueuedTag": "karaveen:voice:2:accepted:3",
+     "lastStartedKey": "accepted",
+     "lastStartedTag": "karaveen:voice:2:accepted:3",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      },
+      {
+       "serial": 3,
+       "frame": 2540,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 38.3272247
+      },
+      {
+       "serial": 4,
+       "frame": 3055,
+       "event": "queued",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 45.6446075
+      },
+      {
+       "serial": 5,
+       "frame": 3067,
+       "event": "played",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 45.7885666
+      },
+      {
+       "serial": 6,
+       "frame": 3434,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 49.1444321
+      },
+      {
+       "serial": 7,
+       "frame": 3637,
+       "event": "completed",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 51.28587
+      },
+      {
+       "serial": 8,
+       "frame": 3822,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:2:accepted:3",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 53.2425842
+      },
+      {
+       "serial": 9,
+       "frame": 4907,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:2:accepted:3",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 63.4831657
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.089112,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.229112,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.229112,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.229112,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.229112,
+       11.3
+      ],
+      "onVehicle": true,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     }
+    ]
+   }
+  },
+  {
+   "check": "one real crate secured before recovery drive",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     82.12,
+     0.08911131,
+     12.15
+    ],
+    "position": [
+     82.16879,
+     0.0299998671,
+     12.0204945
+    ]
+   }
+  },
+  {
+   "check": "cab entry available while empty-handed outside Mule",
+   "passed": true,
+   "detail": {
+    "entryAttempts": 0,
+    "lastEntryAttemptAt": -1.0,
+    "lastEntryResult": "not_attempted",
+    "playInput": true,
+    "sessionPresent": true,
+    "hasStarted": true,
+    "sessionState": "Play",
+    "gameplayEnabled": true,
+    "inputPresent": true,
+    "photoMode": false,
+    "playerPresent": true,
+    "seatPresent": true,
+    "driverPresent": true,
+    "driverReady": false,
+    "entryPresent": true,
+    "entryEnabled": true,
+    "entryPriority": 50,
+    "entryDistance": 0.681304,
+    "effectiveEntryRange": 0.8,
+    "cargoBlocksEntry": false,
+    "carryingCrate": false,
+    "handlingCargo": false,
+    "anotherVehicleDriven": false,
+    "exitPending": false
+   }
+  },
+  {
+   "check": "enter Mule with real E",
+   "passed": true,
+   "detail": {
+    "position": [
+     83.5,
+     0.08911139,
+     12.0
+    ],
+    "forward": [
+     2.619589e-11,
+     3.18482837e-19,
+     1.0
+    ],
+    "yaw": 1.500914e-09,
+    "speedMps": 3.52310235e-06,
+    "occupied": true,
+    "parked": true,
+    "steering": 0.0,
+    "condition": 100.0,
+    "motorUpgraded": true,
+    "groundedWheelCount": 4,
+    "wheels": [
+     {
+      "grounded": true,
+      "compression": 0.50444293,
+      "groundDistance": 0.417978257,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       82.76,
+       0.417978257,
+       13.02
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.5044427,
+      "groundDistance": 0.4179783,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       84.24,
+       0.4179783,
+       13.02
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.50444293,
+      "groundDistance": 0.417978257,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       82.76,
+       0.417978257,
+       10.98
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.5044427,
+      "groundDistance": 0.4179783,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       84.24,
+       0.4179783,
+       10.98
+      ]
+     }
+    ],
+    "entryDiagnostics": {
+     "entryAttempts": 1,
+     "lastEntryAttemptAt": 65.5592,
+     "lastEntryResult": "entered",
+     "playInput": true,
+     "sessionPresent": true,
+     "hasStarted": true,
+     "sessionState": "Play",
+     "gameplayEnabled": true,
+     "inputPresent": true,
+     "photoMode": false,
+     "playerPresent": true,
+     "seatPresent": true,
+     "driverPresent": true,
+     "driverReady": true,
+     "entryPresent": true,
+     "entryEnabled": false,
+     "entryPriority": 50,
+     "entryDistance": 0.5196187,
+     "effectiveEntryRange": 0.8,
+     "cargoBlocksEntry": false,
+     "carryingCrate": false,
+     "handlingCargo": false,
+     "anotherVehicleDriven": false,
+     "exitPending": false
+    },
+    "clearance": {
+     "minUnderbodyClearance": 0.479111433,
+     "bodyOverlapPaths": [],
+     "floorSampleY": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "maxFloorDelta": 0.0
+    },
+    "driver": {
+     "active": true,
+     "exiting": false,
+     "weight": 0.390490532,
+     "transitioning": true,
+     "ready": true,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "leftFootError": 0.0,
+     "rightFootError": 0.0,
+     "clip": "enter_vehicle"
+    },
+    "points": {
+     "entryApproach": [
+      82.12,
+      0.08911135,
+      12.15
+     ]
+    }
+   }
+  },
+  {
+   "check": "real enter_vehicle animation observed",
+   "passed": true,
+   "detail": [
+    {
+     "active": true,
+     "exiting": false,
+     "weight": 0.715440452,
+     "transitioning": true,
+     "ready": true,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "leftFootError": 0.0,
+     "rightFootError": 0.0,
+     "clip": "enter_vehicle"
+    },
+    {
+     "active": true,
+     "exiting": false,
+     "weight": 0.991773069,
+     "transitioning": true,
+     "ready": true,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "leftFootError": 0.0,
+     "rightFootError": 0.0,
+     "clip": "enter_vehicle"
+    },
+    {
+     "active": true,
+     "exiting": false,
+     "weight": 1.0,
+     "transitioning": false,
+     "ready": true,
+     "leftHandError": 1.1920929e-07,
+     "rightHandError": 1.96605e-06,
+     "leftFootError": 1.1920929e-06,
+     "rightFootError": 2.38418579e-07,
+     "clip": "sit_drive"
+    }
+   ]
+  },
+  {
+   "check": "authored seated driving clip active",
+   "passed": true,
+   "detail": {
+    "active": true,
+    "exiting": false,
+    "weight": 1.0,
+    "transitioning": false,
+    "ready": true,
+    "leftHandError": 1.1920929e-07,
+    "rightHandError": 1.96605e-06,
+    "leftFootError": 1.1920929e-06,
+    "rightFootError": 2.38418579e-07,
+    "clip": "sit_drive"
+   }
+  },
+  {
+   "check": "loaded route target reached by real driving",
+   "passed": true,
+   "detail": {
+    "target": [
+     80,
+     0,
+     22
+    ],
+    "vehicle": {
+     "position": [
+      80.08681,
+      0.08911164,
+      21.7301865
+     ],
+     "forward": [
+      -0.34644857,
+      -0.00159128057,
+      0.9380676
+     ],
+     "yaw": 339.729736,
+     "speedMps": 0.0038035505,
+     "occupied": true,
+     "parked": true,
+     "steering": 0.0,
+     "condition": 100.0,
+     "motorUpgraded": true,
+     "groundedWheelCount": 4,
+     "wheels": [
+      {
+       "grounded": true,
+       "compression": 0.512574553,
+       "groundDistance": 0.417826474,
+       "contactNormal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "steerAngle": 0.0,
+       "rpm": 0.0,
+       "position": [
+        79.03908,
+        0.417825937,
+        22.4311371
+       ]
+      },
+      {
+       "grounded": true,
+       "compression": 0.5125382,
+       "groundDistance": 0.417824745,
+       "contactNormal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "steerAngle": 0.0,
+       "rpm": 0.0,
+       "position": [
+        80.4274139,
+        0.4178242,
+        22.94388
+       ]
+      },
+      {
+       "grounded": true,
+       "compression": 0.4963436,
+       "groundDistance": 0.41813162,
+       "contactNormal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "steerAngle": 0.0,
+       "rpm": 0.0,
+       "position": [
+        79.7458344,
+        0.418131053,
+        20.5174732
+       ]
+      },
+      {
+       "grounded": true,
+       "compression": 0.496307254,
+       "groundDistance": 0.4181299,
+       "contactNormal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "steerAngle": 0.0,
+       "rpm": 0.0,
+       "position": [
+        81.13417,
+        0.418129325,
+        21.0302162
+       ]
+      }
+     ],
+     "entryDiagnostics": {
+      "entryAttempts": 1,
+      "lastEntryAttemptAt": 65.5592,
+      "lastEntryResult": "entered",
+      "playInput": true,
+      "sessionPresent": true,
+      "hasStarted": true,
+      "sessionState": "Play",
+      "gameplayEnabled": true,
+      "inputPresent": true,
+      "photoMode": false,
+      "playerPresent": true,
+      "seatPresent": true,
+      "driverPresent": true,
+      "driverReady": true,
+      "entryPresent": true,
+      "entryEnabled": false,
+      "entryPriority": 50,
+      "entryDistance": 1.120429,
+      "effectiveEntryRange": 0.8,
+      "cargoBlocksEntry": false,
+      "carryingCrate": false,
+      "handlingCargo": false,
+      "anotherVehicleDriven": false,
+      "exitPending": false
+     },
+     "clearance": {
+      "minUnderbodyClearance": 0.477756739,
+      "bodyOverlapPaths": [],
+      "floorSampleY": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "maxFloorDelta": 0.0
+     },
+     "driver": {
+      "active": true,
+      "exiting": false,
+      "weight": 1.0,
+      "transitioning": false,
+      "ready": true,
+      "leftHandError": 1.922192e-06,
+      "rightHandError": 1.96605e-06,
+      "leftFootError": 5.96046448e-07,
+      "rightFootError": 1.54972076e-06,
+      "clip": "sit_drive"
+     },
+     "points": {
+      "entryApproach": [
+       78.7403,
+       0.08886617,
+       21.3927975
+      ]
+     }
+    }
+   }
+  },
+  {
+   "check": "vehicle stopped at route target",
+   "passed": true,
+   "detail": {
+    "position": [
+     80.08681,
+     0.08911164,
+     21.7301865
+    ],
+    "forward": [
+     -0.34644857,
+     -0.00159128057,
+     0.9380676
+    ],
+    "yaw": 339.729736,
+    "speedMps": 0.0038035505,
+    "occupied": true,
+    "parked": true,
+    "steering": 0.0,
+    "condition": 100.0,
+    "motorUpgraded": true,
+    "groundedWheelCount": 4,
+    "wheels": [
+     {
+      "grounded": true,
+      "compression": 0.512574553,
+      "groundDistance": 0.417826474,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       79.03908,
+       0.417825937,
+       22.4311371
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.5125382,
+      "groundDistance": 0.417824745,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       80.4274139,
+       0.4178242,
+       22.94388
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.4963436,
+      "groundDistance": 0.41813162,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       79.7458344,
+       0.418131053,
+       20.5174732
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.496307254,
+      "groundDistance": 0.4181299,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       81.13417,
+       0.418129325,
+       21.0302162
+      ]
+     }
+    ],
+    "entryDiagnostics": {
+     "entryAttempts": 1,
+     "lastEntryAttemptAt": 65.5592,
+     "lastEntryResult": "entered",
+     "playInput": true,
+     "sessionPresent": true,
+     "hasStarted": true,
+     "sessionState": "Play",
+     "gameplayEnabled": true,
+     "inputPresent": true,
+     "photoMode": false,
+     "playerPresent": true,
+     "seatPresent": true,
+     "driverPresent": true,
+     "driverReady": true,
+     "entryPresent": true,
+     "entryEnabled": false,
+     "entryPriority": 50,
+     "entryDistance": 1.120429,
+     "effectiveEntryRange": 0.8,
+     "cargoBlocksEntry": false,
+     "carryingCrate": false,
+     "handlingCargo": false,
+     "anotherVehicleDriven": false,
+     "exitPending": false
+    },
+    "clearance": {
+     "minUnderbodyClearance": 0.477756739,
+     "bodyOverlapPaths": [],
+     "floorSampleY": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "maxFloorDelta": 0.0
+    },
+    "driver": {
+     "active": true,
+     "exiting": false,
+     "weight": 1.0,
+     "transitioning": false,
+     "ready": true,
+     "leftHandError": 1.922192e-06,
+     "rightHandError": 1.96605e-06,
+     "leftFootError": 5.96046448e-07,
+     "rightFootError": 1.54972076e-06,
+     "clip": "sit_drive"
+    },
+    "points": {
+     "entryApproach": [
+      78.7403,
+      0.08886617,
+      21.3927975
+     ]
+    }
+   }
+  },
+  {
+   "check": "real exit_vehicle animation observed",
+   "passed": true,
+   "detail": [
+    {
+     "active": true,
+     "exiting": true,
+     "weight": 0.6169921,
+     "transitioning": true,
+     "ready": true,
+     "leftHandError": 1.1920929e-07,
+     "rightHandError": 8.583069e-06,
+     "leftFootError": 5.96046448e-07,
+     "rightFootError": 2.24923633e-06,
+     "clip": "exit_vehicle"
+    },
+    {
+     "active": true,
+     "exiting": true,
+     "weight": 0.179475725,
+     "transitioning": true,
+     "ready": true,
+     "leftHandError": 1.1920929e-07,
+     "rightHandError": 8.583069e-06,
+     "leftFootError": 5.96046448e-07,
+     "rightFootError": 2.24923633e-06,
+     "clip": "exit_vehicle"
+    },
+    {
+     "active": false,
+     "exiting": false,
+     "weight": 0.0,
+     "transitioning": false,
+     "ready": true,
+     "leftHandError": 1.1920929e-07,
+     "rightHandError": 8.583069e-06,
+     "leftFootError": 5.96046448e-07,
+     "rightFootError": 2.24923633e-06,
+     "clip": "enter_vehicle"
+    }
+   ]
+  },
+  {
+   "check": "safe exit stands on ground",
+   "passed": true,
+   "detail": [
+    78.7402039,
+    0.02999983,
+    21.3930264
+   ]
+  },
+  {
+   "check": "exit position clears vehicle centre",
+   "passed": true,
+   "detail": {
+    "player": [
+     78.7402039,
+     0.02999983,
+     21.3930264
+    ],
+    "vehicle": [
+     80.0867,
+     0.08911155,
+     21.73042
+    ]
+   }
+  },
+  {
+   "check": "recovery begins away from the depot",
+   "passed": true,
+   "detail": [
+    80.0867,
+    0.08911143,
+    21.73042
+   ]
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     80,
+     0,
+     12
+    ],
+    "position": [
+     80.00642,
+     0.02999989,
+     11.9521236
+    ]
+   }
+  },
+  {
+   "check": "walking requested only outside vehicle",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real-input foot approach reached",
+   "passed": true,
+   "detail": {
+    "target": [
+     73.3,
+     0,
+     12.5
+    ],
+    "position": [
+     73.44452,
+     0.02999983,
+     12.4881935
+    ]
+   }
+  },
+  {
+   "check": "recover Mule through real service post E",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 1,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Load provision crates onto the Mule \u00b7 1/3.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 18.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 4,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.918434739,
+     "rightHandError": 0.97589463,
+     "lastContact": {
+      "count": 4,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 3.19872083e-06,
+      "rightHandError": 1.71926081e-06,
+      "sampleVersion": 1706,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 4,
+     "playedCount": 4,
+     "completedCount": 3,
+     "currentKey": "recover",
+     "currentTag": "karaveen:voice:2:recover:4",
+     "paused": false,
+     "sourcePlaying": true,
+     "clip": "recover",
+     "captionTag": "karaveen:voice:2:recover:4",
+     "captionAllowsPlayback": true,
+     "lastQueuedKey": "recover",
+     "lastQueuedTag": "karaveen:voice:2:recover:4",
+     "lastStartedKey": "recover",
+     "lastStartedTag": "karaveen:voice:2:recover:4",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      },
+      {
+       "serial": 3,
+       "frame": 2540,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 38.3272247
+      },
+      {
+       "serial": 4,
+       "frame": 3055,
+       "event": "queued",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 45.6446075
+      },
+      {
+       "serial": 5,
+       "frame": 3067,
+       "event": "played",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 45.7885666
+      },
+      {
+       "serial": 6,
+       "frame": 3434,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 49.1444321
+      },
+      {
+       "serial": 7,
+       "frame": 3637,
+       "event": "completed",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 51.28587
+      },
+      {
+       "serial": 8,
+       "frame": 3822,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:2:accepted:3",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 53.2425842
+      },
+      {
+       "serial": 9,
+       "frame": 4907,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:2:accepted:3",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 63.4831657
+      },
+      {
+       "serial": 10,
+       "frame": 6935,
+       "event": "queued",
+       "key": "recover",
+       "tag": "karaveen:voice:2:recover:4",
+       "clipName": "recover",
+       "captionTag": "karaveen:voice:2:recover:4",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 85.20034
+      },
+      {
+       "serial": 11,
+       "frame": 6947,
+       "event": "played",
+       "key": "recover",
+       "tag": "karaveen:voice:2:recover:4",
+       "clipName": "recover",
+       "captionTag": "karaveen:voice:2:recover:4",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 85.35312
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.08783615,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22783613,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22783613,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22783613,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22783613,
+       11.3
+      ],
+      "onVehicle": true,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     }
+    ]
+   }
+  },
+  {
+   "check": "recovery preserves secured freight without issuing a receipt",
+   "passed": true,
+   "detail": {
+    "accepted": true,
+    "paid": false,
+    "loadedCount": 1,
+    "deliveredCount": 0,
+    "carriedIndex": -1,
+    "objective": "Load provision crates onto the Mule \u00b7 1/3.",
+    "stage": "loading",
+    "vehicleParked": true,
+    "vehicleAtReceiver": false,
+    "loadedMassKg": 18.0,
+    "handlingCargo": false,
+    "animation": {
+     "busy": false,
+     "phase": "None",
+     "progress": 0.0,
+     "clip": null,
+     "authoredClips": true,
+     "attached": false,
+     "contacts": 4,
+     "contactWaiting": false,
+     "contactWaitSeconds": 0.0,
+     "poseWeight": 0.0,
+     "leftHandError": 0.918434739,
+     "rightHandError": 0.97589463,
+     "lastContact": {
+      "count": 4,
+      "verified": true,
+      "kind": "placement",
+      "index": 0,
+      "poseWeight": 1.0,
+      "leftHandError": 3.19872083e-06,
+      "rightHandError": 1.71926081e-06,
+      "sampleVersion": 1706,
+      "position": [
+       83.18,
+       1.229103,
+       11.3
+      ]
+     }
+    },
+    "voice": {
+     "queuedCount": 4,
+     "playedCount": 4,
+     "completedCount": 3,
+     "currentKey": "recover",
+     "currentTag": "karaveen:voice:2:recover:4",
+     "paused": false,
+     "sourcePlaying": true,
+     "clip": "recover",
+     "captionTag": "karaveen:voice:2:recover:4",
+     "captionAllowsPlayback": true,
+     "lastQueuedKey": "recover",
+     "lastQueuedTag": "karaveen:voice:2:recover:4",
+     "lastStartedKey": "recover",
+     "lastStartedTag": "karaveen:voice:2:recover:4",
+     "events": [
+      {
+       "serial": 1,
+       "frame": 1578,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 27.9307346
+      },
+      {
+       "serial": 2,
+       "frame": 1585,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 28.0682411
+      },
+      {
+       "serial": 3,
+       "frame": 2540,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:1:accepted:1",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:accepted:1",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 38.3272247
+      },
+      {
+       "serial": 4,
+       "frame": 3055,
+       "event": "queued",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 45.6446075
+      },
+      {
+       "serial": 5,
+       "frame": 3067,
+       "event": "played",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 45.7885666
+      },
+      {
+       "serial": 6,
+       "frame": 3434,
+       "event": "queued",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 49.1444321
+      },
+      {
+       "serial": 7,
+       "frame": 3637,
+       "event": "completed",
+       "key": "cancel",
+       "tag": "karaveen:voice:1:cancel:2",
+       "clipName": "cancel",
+       "captionTag": "karaveen:voice:1:cancel:2",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 51.28587
+      },
+      {
+       "serial": 8,
+       "frame": 3822,
+       "event": "played",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:2:accepted:3",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 53.2425842
+      },
+      {
+       "serial": 9,
+       "frame": 4907,
+       "event": "completed",
+       "key": "accepted",
+       "tag": "karaveen:voice:2:accepted:3",
+       "clipName": "accepted",
+       "captionTag": "karaveen:voice:2:accepted:3",
+       "reason": "audio_end",
+       "captionShowing": true,
+       "seconds": 63.4831657
+      },
+      {
+       "serial": 10,
+       "frame": 6935,
+       "event": "queued",
+       "key": "recover",
+       "tag": "karaveen:voice:2:recover:4",
+       "clipName": "recover",
+       "captionTag": "karaveen:voice:2:recover:4",
+       "reason": null,
+       "captionShowing": false,
+       "seconds": 85.20034
+      },
+      {
+       "serial": 11,
+       "frame": 6947,
+       "event": "played",
+       "key": "recover",
+       "tag": "karaveen:voice:2:recover:4",
+       "clipName": "recover",
+       "captionTag": "karaveen:voice:2:recover:4",
+       "reason": null,
+       "captionShowing": true,
+       "seconds": 85.35312
+      }
+     ],
+     "sourcePresent": true,
+     "sourceEnabled": true,
+     "sourceActive": true,
+     "sourcePlayOnAwake": false,
+     "sourceLoop": false,
+     "sourceSpatialBlend": 0.0,
+     "sourceVolume": 0.8,
+     "sourceMixerGroup": "UI",
+     "effectsBusPresent": true,
+     "effectsMixerGroup": "UI",
+     "mixerMatchesEffectsBus": true,
+     "pendingOwnTags": [],
+     "lineKeys": [
+      {
+       "key": "accepted",
+       "hasClip": true,
+       "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received.",
+       "clipName": "accepted",
+       "clipSeconds": 10.2268257,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 451003
+      },
+      {
+       "key": "loaded",
+       "hasClip": true,
+       "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay.",
+       "clipName": "loaded",
+       "clipSeconds": 4.859932,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 214323
+      },
+      {
+       "key": "arrival",
+       "hasClip": true,
+       "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets.",
+       "clipName": "arrival",
+       "clipSeconds": 4.898662,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 216031
+      },
+      {
+       "key": "paid",
+       "hasClip": true,
+       "text": "All three crates received. Thirty credits transferred. Good work.",
+       "clipName": "paid",
+       "clipSeconds": 4.31442165,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 190266
+      },
+      {
+       "key": "cancel",
+       "hasClip": true,
+       "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready.",
+       "clipName": "cancel",
+       "clipSeconds": 5.44362831,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 240064
+      },
+      {
+       "key": "recover",
+       "hasClip": true,
+       "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained.",
+       "clipName": "recover",
+       "clipSeconds": 4.77380943,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 210525
+      },
+      {
+       "key": "contact_fail",
+       "hasClip": true,
+       "text": "Move closer and put both feet on clear, level ground before lifting.",
+       "clipName": "contact_fail",
+       "clipSeconds": 4.04907036,
+       "clipFrequency": 44100,
+       "clipChannels": 1,
+       "clipSamples": 178564
+      }
+     ]
+    },
+    "dispatch": {
+     "position": [
+      76.9,
+      0.0,
+      11.8
+     ],
+     "prompt": "E \u00b7 Check or recover freight run",
+     "interactive": true
+    },
+    "loadingPoint": {
+     "position": [
+      83.5,
+      1.08783615,
+      11.1
+     ],
+     "prompt": "E \u00b7 Seat crate on the Mule",
+     "interactive": false
+    },
+    "receiver": {
+     "position": [
+      77.0,
+      0.0,
+      48.0
+     ],
+     "prompt": "E \u00b7 Check freight receiving",
+     "interactive": true
+    },
+    "cancelPost": {
+     "position": [
+      76.9,
+      0.0,
+      8.5
+     ],
+     "prompt": "E \u00b7 Stand down freight run",
+     "interactive": true
+    },
+    "sourceSlots": [
+     {
+      "index": 0,
+      "position": [
+       77.6,
+       0.15,
+       12.7
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       12.7
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       13.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "approachPosition": [
+       76.9,
+       0.0,
+       14.4
+      ]
+     }
+    ],
+    "cargoSockets": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22783613,
+       11.3
+      ],
+      "approachPosition": [
+       82.4,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       83.82,
+       1.22783613,
+       11.3
+      ],
+      "approachPosition": [
+       84.6,
+       0.0,
+       11.55
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       83.5,
+       1.22783613,
+       10.7
+      ],
+      "approachPosition": [
+       83.5,
+       0.0,
+       9.9
+      ]
+     }
+    ],
+    "receiverSlots": [
+     {
+      "index": 0,
+      "position": [
+       76.1,
+       0.15,
+       47.0
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.0
+      ]
+     },
+     {
+      "index": 1,
+      "position": [
+       76.1,
+       0.15,
+       47.85
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       47.85
+      ]
+     },
+     {
+      "index": 2,
+      "position": [
+       76.1,
+       0.15,
+       48.7
+      ],
+      "approachPosition": [
+       75.4,
+       0.0,
+       48.7
+      ]
+     }
+    ],
+    "crates": [
+     {
+      "index": 0,
+      "position": [
+       83.18,
+       1.22783613,
+       11.3
+      ],
+      "onVehicle": true,
+      "delivered": false,
+      "interactive": false
+     },
+     {
+      "index": 1,
+      "position": [
+       77.6,
+       0.15,
+       13.55
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     },
+     {
+      "index": 2,
+      "position": [
+       77.6,
+       0.15,
+       14.4
+      ],
+      "onVehicle": false,
+      "delivered": false,
+      "interactive": true
+     }
+    ]
+   }
+  },
+  {
+   "check": "recovery preserves upgrades and wear and releases driver",
+   "passed": true,
+   "detail": {
+    "position": [
+     83.5,
+     0.08783617,
+     12.0
+    ],
+    "forward": [
+     5.48885156e-12,
+     -8.019974e-20,
+     1.0
+    ],
+    "yaw": 3.14488019e-10,
+    "speedMps": 0.006961377,
+    "occupied": false,
+    "parked": true,
+    "steering": 0.0,
+    "condition": 100.0,
+    "motorUpgraded": true,
+    "groundedWheelCount": 4,
+    "wheels": [
+     {
+      "grounded": true,
+      "compression": 0.510818839,
+      "groundDistance": 0.417999238,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       82.76,
+       0.417999238,
+       13.02
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.510818839,
+      "groundDistance": 0.417999148,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       84.24,
+       0.417999148,
+       13.02
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.510818839,
+      "groundDistance": 0.417999238,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       82.76,
+       0.417999238,
+       10.98
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.510818839,
+      "groundDistance": 0.417999148,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       84.24,
+       0.417999148,
+       10.98
+      ]
+     }
+    ],
+    "entryDiagnostics": {
+     "entryAttempts": 1,
+     "lastEntryAttemptAt": 65.5592,
+     "lastEntryResult": "entered",
+     "playInput": true,
+     "sessionPresent": true,
+     "hasStarted": true,
+     "sessionState": "Play",
+     "gameplayEnabled": true,
+     "inputPresent": true,
+     "photoMode": false,
+     "playerPresent": true,
+     "seatPresent": true,
+     "driverPresent": true,
+     "driverReady": true,
+     "entryPresent": true,
+     "entryEnabled": true,
+     "entryPriority": 50,
+     "entryDistance": 8.949327,
+     "effectiveEntryRange": 0.8,
+     "cargoBlocksEntry": false,
+     "carryingCrate": false,
+     "handlingCargo": false,
+     "anotherVehicleDriven": false,
+     "exitPending": false
+    },
+    "clearance": {
+     "minUnderbodyClearance": 0.477836132,
+     "bodyOverlapPaths": [],
+     "floorSampleY": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "maxFloorDelta": 0.0
+    },
+    "driver": {
+     "active": false,
+     "exiting": false,
+     "weight": 0.0,
+     "transitioning": false,
+     "ready": true,
+     "leftHandError": 1.1920929e-07,
+     "rightHandError": 8.583069e-06,
+     "leftFootError": 5.96046448e-07,
+     "rightFootError": 2.24923633e-06,
+     "clip": "enter_vehicle"
+    },
+    "points": {
+     "entryApproach": [
+      82.12,
+      0.087836206,
+      12.15
+     ]
+    }
+   }
+  },
+  {
+   "check": "recovery is free",
+   "passed": true,
+   "detail": {
+    "coils": 12,
+    "credits": 180
+   }
+  },
+  {
+   "check": "secured crate physically follows recovered vehicle",
+   "passed": true,
+   "detail": {
+    "crate": {
+     "index": 0,
+     "position": [
+      83.18,
+      1.22783613,
+      11.3
+     ],
+     "onVehicle": true,
+     "delivered": false,
+     "interactive": false
+    },
+    "socket": {
+     "index": 0,
+     "position": [
+      83.18,
+      1.22783613,
+      11.3
+     ],
+     "approachPosition": [
+      82.4,
+      0.0,
+      11.55
+     ]
+    }
+   }
+  },
+  {
+   "check": "recover new spoken line has its own queued caption tag",
+   "passed": true,
+   "detail": [
+    [
+     "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-service-r2/run",
+     "karaveen:voice:2:recover:4"
+    ]
+   ]
+  },
+  {
+   "check": "service/cancel/recovery totals contain exactly one repair and upgrade, no payout",
+   "passed": true,
+   "detail": {
+    "coils": 12,
+    "credits": 180
+   }
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [],
+ "notes": [],
+ "missionVoiceContract": {
+  "manifestSha256": "b5be34e0fba0313ddf8119c1ddd515a814bfef54146902d5644ef0be68c1cc37",
+  "transcriptSha256": "0438c2b107f590dd6523bc7061257992d8f14d055878aa789933d5e800a410cb",
+  "lines": [
+   {
+    "key": "accepted",
+    "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received."
+   },
+   {
+    "key": "loaded",
+    "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay."
+   },
+   {
+    "key": "arrival",
+    "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets."
+   },
+   {
+    "key": "paid",
+    "text": "All three crates received. Thirty credits transferred. Good work."
+   },
+   {
+    "key": "cancel",
+    "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready."
+   },
+   {
+    "key": "recover",
+    "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained."
+   },
+   {
+    "key": "contact_fail",
+    "text": "Move closer and put both feet on clear, level ground before lifting."
+   }
+  ],
+  "audioSourceBindingCount": 7,
+  "sourceWavHashes": {
+   "accepted": "bfc5a268ed990cbcf4412bf0886202a561de3ed3af492d66c29ab345763f7019",
+   "loaded": "575ce63ab39d9307543c4883ff1ec6095695d08860b5c08091dd65687b87fdca",
+   "arrival": "0199718b6a3db5ce6e0bbd87f920428c8d1c9713c03cae855a1b022d3195edc2",
+   "paid": "472b99cf913236e5b0937dbfd73dfe5d8a73bcbe238662cb0197c62a3619879d",
+   "cancel": "aa6a1b88cff35485725480b6fdc41dd7d7d6e83caa59e74494e59b9e3270245f",
+   "recover": "30029fb6cf56f744810c1ada4d0d647c0504c13ee73f0e9066f9e8f54c962298",
+   "contact_fail": "994ee1fbea1fb3f7850a08343d50912261a1dd6da1c656eaa6dfc2daff370625"
+  },
+  "expectedNativeBindings": {
+   "accepted": {
+    "clipName": "accepted",
+    "clipSamples": 451003,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "loaded": {
+    "clipName": "loaded",
+    "clipSamples": 214323,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "arrival": {
+    "clipName": "arrival",
+    "clipSamples": 216031,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "paid": {
+    "clipName": "paid",
+    "clipSamples": 190266,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "cancel": {
+    "clipName": "cancel",
+    "clipSamples": 240064,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "recover": {
+    "clipName": "recover",
+    "clipSamples": 210525,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "contact_fail": {
+    "clipName": "contact_fail",
+    "clipSamples": 178564,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   }
+  }
+ },
+ "fixture": {
+  "inventory": {
+   "coils": 20,
+   "credits": 200
+  },
+  "initialVehicle": {
+   "version": 1,
+   "position": {
+    "x": 83.5,
+    "y": 0.1,
+    "z": 12
+   },
+   "yaw": 0,
+   "condition": 55,
+   "motorUpgraded": false
+  },
+  "purpose": "private damaged vehicle for repair-cost test; no in-game condition mutation"
+ },
+ "couldNot": [],
+ "manifest": [],
+ "serviceContract": {
+  "source": "KaraveenVehicleDelivery20261128 service posts",
+  "posts": {
+   "repair": [
+    74.5,
+    0,
+    6.5
+   ],
+   "upgrade": [
+    74.5,
+    0,
+    9.5
+   ],
+   "recovery": [
+    74.5,
+    0,
+    12.5
+   ]
+  },
+  "helperSha256": "2c3c69abdfc15f09db43e77a02d2750a0414a11c76b8f46988d73485f29cfef2",
+  "sharedHarnessSha256": "077eb9c7f42dcd176b437308161a5b496028ab863f32d5a2dbc9584600e6879d",
+  "repairCost": {
+   "coils": 3,
+   "credits": 0
+  },
+  "upgradeCost": {
+   "coils": 5,
+   "credits": 20
+  },
+  "setup": "km_dispatch once",
+  "movement": "ordinary real input after initial staging",
+  "performanceQualification": false
+ },
+ "cabApproaches": [
+  {
+   "vehicle": {
+    "position": [
+     83.5,
+     0.08911137,
+     12.0
+    ],
+    "forward": [
+     2.596093e-11,
+     3.05846283e-19,
+     1.0
+    ],
+    "yaw": 1.48745172e-09,
+    "speedMps": 3.52311758e-06,
+    "occupied": false,
+    "parked": true,
+    "steering": 0.0,
+    "condition": 100.0,
+    "motorUpgraded": true,
+    "groundedWheelCount": 4,
+    "wheels": [
+     {
+      "grounded": true,
+      "compression": 0.50444293,
+      "groundDistance": 0.417978227,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       82.76,
+       0.417978227,
+       13.02
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.50444293,
+      "groundDistance": 0.4179783,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       84.24,
+       0.4179783,
+       13.02
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.50444293,
+      "groundDistance": 0.417978227,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       82.76,
+       0.417978227,
+       10.98
+      ]
+     },
+     {
+      "grounded": true,
+      "compression": 0.50444293,
+      "groundDistance": 0.4179783,
+      "contactNormal": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "steerAngle": 0.0,
+      "rpm": 0.0,
+      "position": [
+       84.24,
+       0.4179783,
+       10.98
+      ]
+     }
+    ],
+    "entryDiagnostics": {
+     "entryAttempts": 0,
+     "lastEntryAttemptAt": -1.0,
+     "lastEntryResult": "not_attempted",
+     "playInput": true,
+     "sessionPresent": true,
+     "hasStarted": true,
+     "sessionState": "Play",
+     "gameplayEnabled": true,
+     "inputPresent": true,
+     "photoMode": false,
+     "playerPresent": true,
+     "seatPresent": true,
+     "driverPresent": true,
+     "driverReady": false,
+     "entryPresent": true,
+     "entryEnabled": true,
+     "entryPriority": 50,
+     "entryDistance": 0.681304,
+     "effectiveEntryRange": 0.8,
+     "cargoBlocksEntry": false,
+     "carryingCrate": false,
+     "handlingCargo": false,
+     "anotherVehicleDriven": false,
+     "exitPending": false
+    },
+    "clearance": {
+     "minUnderbodyClearance": 0.479111433,
+     "bodyOverlapPaths": [],
+     "floorSampleY": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "maxFloorDelta": 0.0
+    },
+    "driver": {
+     "active": false,
+     "exiting": false,
+     "weight": 0.0,
+     "transitioning": false,
+     "ready": false,
+     "leftHandError": 0.0,
+     "rightHandError": 0.0,
+     "leftFootError": 0.0,
+     "rightFootError": 0.0,
+     "clip": "enter_vehicle"
+    },
+    "points": {
+     "entryApproach": [
+      82.12,
+      0.08911134,
+      12.15
+     ]
+    }
+   },
+   "interaction": {
+    "prompt": "E \u00b7 Drive Yard Mule",
+    "npc": null,
+    "node": null,
+    "choices": null,
+    "station": null,
+    "shop": null,
+    "flags": [
+     "brann_met",
+     "tamsin_met",
+     "carry:sling",
+     "karaveen:mule:first:loaded:0",
+     "karaveen:mule:first:accepted"
+    ]
+   },
+   "player": [
+    82.16879,
+    0.0299998671,
+    12.0204945
+   ]
+  }
+ ],
+ "passed": true,
+ "summary": "120/120 passed",
+ "finished": "2026-11-29 00:47:10"
+}

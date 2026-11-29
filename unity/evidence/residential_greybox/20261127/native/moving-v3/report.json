@@ -1,0 +1,28 @@
+{
+ "name": "check_residential_greybox",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Fri Nov 27 17:35:43 2026",
+ "started": "2026-11-27 17:49:28",
+ "checks": [
+  {
+   "check": "script completed without error",
+   "passed": false,
+   "detail": "TimeoutError('timed out waiting for Play')"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/.local/state/ward-programme/residential-greybox-20261127/native/moving-v3/run/error-state.png"
+ ],
+ "notes": [],
+ "couldNot": [],
+ "manifest": [],
+ "error": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py\", line 56, in body\n    I.launch(); I.start(); I.day()\n                ~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/interface_qa.py\", line 104, in start\n    S.start()\n    ~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 73, in start\n    qa.wait(lambda: qa.state() == 'Play', timeout, what='Play')\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 227, in wait\n    raise TimeoutError('timed out waiting for ' + what)\nTimeoutError: timed out waiting for Play\n",
+ "passed": false,
+ "summary": "1/2 passed",
+ "finished": "2026-11-27 17:50:40"
+}

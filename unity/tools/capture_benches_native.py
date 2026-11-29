@@ -168,7 +168,6 @@ def body():
             qa.cmd('dev.assembly.grant', stages=['s0']); time.sleep(0.4)
             qa.cmd('dev.assembly.complete', step='s1.clamp')
             qa.cmd('dev.assembly.complete', step='s1.bind')
-            qa.cmd('dev.assembly.complete', step='s1.tape')
             qa.cmd('dev.assembly.complete', step='s1.screw_a')
             time.sleep(0.4)
             qa.cmd('dev.assembly.fault', step='s1.screw_b', kind='slip')

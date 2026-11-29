@@ -1,0 +1,33 @@
+{
+  "run": "profile-20.5-r2",
+  "complete": false,
+  "samples": 25,
+  "expected": 63,
+  "populationsMeasured": [
+    21,
+    25
+  ],
+  "missing": [
+    50,
+    100
+  ],
+  "stopUtc": "2026-11-29T12:13:20Z",
+  "cause": "Watchdog safety stop on confirmed kernel NVKMS GPU allocation failure, totalVRAM11592MiB",
+  "populationAtStop": 21,
+  "protocol": {
+    "mipmapLimit": 0,
+    "streamingBudgetMB": 3072,
+    "resolution": [
+      1920,
+      1080
+    ]
+  },
+  "observedLimits": [
+    "Night25 core31.530FPS/max1619.76659ms; do not certify that result as stable night capacity",
+    "Later21baseline degraded to20.625FPS in child view and21.762FPS in Growers; resource failure means no reliable population-only cost attribution",
+    "Player cgroup memory pressure events zero around first large25walk spike; cause of that earlier spike itself unproved",
+    "Native scopes stopped; Carl normal player started12:14:09 after this failure, so do not blame it for the12:13failure"
+  ],
+  "retained": "All raw frames, logs and partial report stay in private native run directory",
+  "next": "Wait for Carl player to close; consider explicitly identified lower private streaming-budget retry without relaxing watchdog"
+}

@@ -1,0 +1,173 @@
+{
+  "status": "cause unresolved; read-only evidence and focused repeat protocol",
+  "originalProfilesRetained": true,
+  "observations": {
+    "baseline-night": {
+      "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-profile-baseline-night-r1/cam_kav_arrival-frames.json",
+      "fullFrames": 863,
+      "fullSeconds": 8.156110470629999,
+      "allocatedBytesSum": 53852788,
+      "framesAllocatingOver400KB": 78,
+      "firstFramesWhoseStartIsBefore3Seconds": {
+        "frames": 318,
+        "seconds": 3.00491225415,
+        "medianMs": 9.056891,
+        "maxMs": 28.5818521,
+        "over100": 0,
+        "triangleRange": [
+          4235186,
+          4235868
+        ]
+      },
+      "remainingFrames": {
+        "frames": 545,
+        "seconds": 5.15119821648,
+        "medianMs": 9.046570000000001,
+        "maxMs": 38.8625562,
+        "over100": 0,
+        "triangleRange": [
+          4235178,
+          4235220
+        ]
+      }
+    },
+    "candidate-night": {
+      "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-profile-candidate-night-r1/cam_kav_arrival-frames.json",
+      "fullFrames": 402,
+      "fullSeconds": 8.261816503460004,
+      "allocatedBytesSum": 47247606,
+      "framesAllocatingOver400KB": 72,
+      "firstFramesWhoseStartIsBefore3Seconds": {
+        "frames": 27,
+        "seconds": 3.0247967947,
+        "medianMs": 110.88679,
+        "maxMs": 212.2126,
+        "over100": 19,
+        "triangleRange": [
+          5882771,
+          5883453
+        ]
+      },
+      "remainingFrames": {
+        "frames": 375,
+        "seconds": 5.23701970876,
+        "medianMs": 12.45153,
+        "maxMs": 85.06618,
+        "over100": 0,
+        "triangleRange": [
+          5882769,
+          5882801
+        ]
+      }
+    },
+    "baseline-day": {
+      "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-profile-baseline-day-r1/cam_kav_arrival-frames.json",
+      "fullFrames": 1089,
+      "fullSeconds": 8.159596580040004,
+      "allocatedBytesSum": 56481848,
+      "framesAllocatingOver400KB": 79,
+      "firstFramesWhoseStartIsBefore3Seconds": {
+        "frames": 398,
+        "seconds": 3.00739590313,
+        "medianMs": 6.844487040000001,
+        "maxMs": 23.0417866,
+        "over100": 0,
+        "triangleRange": [
+          2037503,
+          2038147
+        ]
+      },
+      "remainingFrames": {
+        "frames": 691,
+        "seconds": 5.15220067691,
+        "medianMs": 6.9914115599999995,
+        "maxMs": 23.433348199999998,
+        "over100": 0,
+        "triangleRange": [
+          2037489,
+          2037521
+        ]
+      }
+    },
+    "candidate-day": {
+      "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-profile-candidate-day-r1/cam_kav_arrival-frames.json",
+      "fullFrames": 829,
+      "fullSeconds": 8.153459330029998,
+      "allocatedBytesSum": 55181717,
+      "framesAllocatingOver400KB": 77,
+      "firstFramesWhoseStartIsBefore3Seconds": {
+        "frames": 295,
+        "seconds": 3.01804001293,
+        "medianMs": 9.367333,
+        "maxMs": 33.8832624,
+        "over100": 0,
+        "triangleRange": [
+          3189943,
+          3190601
+        ]
+      },
+      "remainingFrames": {
+        "frames": 534,
+        "seconds": 5.1354193171,
+        "medianMs": 9.276722,
+        "maxMs": 25.38643,
+        "over100": 0,
+        "triangleRange": [
+          3129961,
+          3189977
+        ]
+      }
+    }
+  },
+  "findings": [
+    "All19 candidate-night >100ms frames occur at indices0\u201326 and finish by3.0248s of recorded sample; later frame tail has no>100ms frames.",
+    "Roughly500KB allocation bursts also occur in both baselines and candidate day. Candidate-night total recorded allocation is lower than baseline-night, so allocations alone do not establish a candidate-specific leak or GC cause.",
+    "NativeQa.Update writes snapshot/crafting JSON at0.1s intervals; slow frames crossing that interval execute snapshot work nearly every frame, potentially amplifying a slowdown. That is an inference, not an isolated causal test.",
+    "Triangle workload remains near5.8828M throughout the candidate-night cluster and clean tail, versus4.2352M baseline-night. Added render/shadow work is real, but its constant count alone does not explain a transient cluster.",
+    "MainThread duration tracks complete frame duration in baseline and candidate. GPU0/renderThread-1 are unavailable; these counters cannot separate CPU work from GPU/driver waits.",
+    "Current Player.log has no runtime exceptions or explicit shader compilation/streaming stall trace."
+  ],
+  "hypotheses": [
+    {
+      "name": "First-view shader/driver/texture streaming or I/O work",
+      "support": "First arrival is the first sampled view; the excess stalls end after an initial cluster while geometry remains stable.",
+      "limits": "Five-second warm already ran; no shader/upload/GPU counters isolate this cause. LiveI/Opressure is not frame-aligned proof."
+    },
+    {
+      "name": "Periodic JSON diagnostics interacting with a transient stall",
+      "support": "NativeQa snapshots every0.1s and high allocations appear at that cadence.",
+      "limits": "The same baseline path also allocates comparable bytes without hitches. No snapshot-disabled A/B was run."
+    },
+    {
+      "name": "GC or other CPU scheduling work",
+      "support": "Transient main-thread frame durations and allocations could coexist with collection or scheduling.",
+      "limits": "No collection counter/CPU profiler markers captured; lower candidate allocation total and no local memory pressure do not prove or disprove collection."
+    }
+  ],
+  "memoryObservation": {
+    "source": "unity/evidence/vehicle_delivery/20261128/r12-night-arrival-live-diagnostics.json",
+    "innerEvents": "high/max/oom0",
+    "innerSwap": "0",
+    "hostMemAvailableKB": 13044756,
+    "hostMemoryPsiAvg10": 0,
+    "hostIoSomePsiAvg10": 5.58,
+    "alignment": "live observation does not identify exact hitch-frame timing; no local memory/OOM cause shown"
+  },
+  "focusedProtocol": {
+    "helper": "unity/tools/profile_vehicle_arrival_repeat.py",
+    "appsLaunchedByReviewer": false,
+    "hourPerProcess": "13 or20.5",
+    "samples": 2,
+    "warmSecondsEach": 5,
+    "sampleSecondsEach": 8,
+    "unprofiledPauseSeconds": 5,
+    "viewUnchangedBetweenSamples": true,
+    "captures": false,
+    "encoding": false,
+    "preservesFirstFailure": true
+  },
+  "limits": [
+    "A clean repeat would qualify only that repeat window, not erase the original19>100ms frames.",
+    "No runtime or graphics-default changes are proposed without the repeat evidence."
+  ]
+}

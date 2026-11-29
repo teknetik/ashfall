@@ -39,7 +39,7 @@ namespace AthenHill.Tests
             Assert.That(help, Is.Unique); Assert.That(d.firstBuild.All(h => h.caption.Length > 0), "every step Brann does has a caption");
             int all = Required(d).Sum(s => s.actions.Length), helped = Required(d).Where(s => help.Contains(s.id)).Sum(s => s.actions.Length);
             TestContext.WriteLine($"required actions: {all} (later builds), {all - helped} by hand on the first build ({helped} by Brann, {100f * helped / all:0.0} %)");
-            Assert.That(all, Is.EqualTo(192)); Assert.That(helped, Is.EqualTo(50));
+            Assert.That(all, Is.EqualTo(186)); Assert.That(helped, Is.EqualTo(47));
             Assert.That((float)helped / all, Is.InRange(.2f, .35f));
             // Brann never does the first of anything: every verb, tool and bit setting of his steps the player has met before
             var seen = new HashSet<string>();
@@ -147,6 +147,21 @@ namespace AthenHill.Tests
                 Assert.That(session.FirstBuild, Is.False, "the second build is the full job");
             }
             finally { Object.DestroyImmediate(rig); }
+        }
+
+        [Test] public void BrannsFirstBuildAndServoDialogueAreVoiced()
+        {
+            var brann = AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/AthenHill/Data/npc_brann.asset");
+            foreach (var n in brann.nodes) Assert.That(n.voice, Is.Not.Null, "npc_brann/" + n.id + " missing voice clip");
+            var table = AssetDatabase.LoadAssetAtPath<AssemblyAudioTable>("Assets/AthenHill/Data/Assembly/AssemblyAudioTable.asset");
+            Assert.That(table.FindLine("stage.wait:2")?.clip, Is.Not.Null, "stage.wait:2 voiced");
+            Assert.That(table.FindLine("caption.burst:s2.trunnion")?.clip, Is.Not.Null, "caption.burst:s2.trunnion voiced");
+            foreach (var h in Data().firstBuild)
+            {
+                var line = table.FindLine("caption:" + h.step);
+                Assert.That(line, Is.Not.Null, "missing audio table line caption:" + h.step);
+                Assert.That(line.clip, Is.Not.Null, "missing clip on caption:" + h.step);
+            }
         }
     }
 }

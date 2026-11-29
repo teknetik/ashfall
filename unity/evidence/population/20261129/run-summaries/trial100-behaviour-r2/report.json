@@ -1,0 +1,990 @@
+{
+ "name": "check_ward_population",
+ "exe": "/home/teknetik/.local/state/ward-programme/population-20261129/trial-player/AthenHill.x86_64",
+ "exeMtime": "Sun Nov 29 09:35:00 2026",
+ "started": "2026-11-29 11:39:13",
+ "checks": [
+  {
+   "check": "finite delivery motion video captured",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "children routine motion video captured",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "100-NPC population survives soak",
+   "passed": true,
+   "detail": {
+    "actual": 100,
+    "added": 79
+   }
+  },
+  {
+   "check": "at least80pct complete multiple purposeful journeys",
+   "passed": true,
+   "detail": {
+    "completed": 79,
+    "total": 79
+   }
+  },
+  {
+   "check": "both children choose multiple destinations",
+   "passed": true,
+   "detail": [
+    {
+     "name": "Courtyard resident child_a",
+     "identity": 101,
+     "child": true,
+     "homeZone": "Courtyard children",
+     "Activity": "Playing",
+     "goal": 1,
+     "lastGoal": 68,
+     "CompletedActivities": 11,
+     "CompletedJourneys": 10,
+     "PlayActions": 2,
+     "Travelled": 82.01399,
+     "YieldSeconds": 26.2900352,
+     "remaining": 2.809172,
+     "PerformingPlay": false,
+     "position": [
+      -13.6487732,
+      0.0,
+      -63.56247
+     ],
+     "clip": "child_a_idle",
+     "partner": null,
+     "walking": false
+    },
+    {
+     "name": "Courtyard resident child_b",
+     "identity": 102,
+     "child": true,
+     "homeZone": "Courtyard children",
+     "Activity": "Playing",
+     "goal": 109,
+     "lastGoal": 29,
+     "CompletedActivities": 11,
+     "CompletedJourneys": 11,
+     "PlayActions": 2,
+     "Travelled": 109.509323,
+     "YieldSeconds": 7.153981,
+     "remaining": 10.6265583,
+     "PerformingPlay": false,
+     "position": [
+      -4.11618137,
+      0.0,
+      -60.60169
+     ],
+     "clip": "child_b_idle",
+     "partner": null,
+     "walking": false
+    }
+   ]
+  },
+  {
+   "check": "both children perform intermittent single play actions",
+   "passed": true,
+   "detail": [
+    {
+     "name": "Courtyard resident child_a",
+     "identity": 101,
+     "child": true,
+     "homeZone": "Courtyard children",
+     "Activity": "Playing",
+     "goal": 1,
+     "lastGoal": 68,
+     "CompletedActivities": 11,
+     "CompletedJourneys": 10,
+     "PlayActions": 2,
+     "Travelled": 82.01399,
+     "YieldSeconds": 26.2900352,
+     "remaining": 2.809172,
+     "PerformingPlay": false,
+     "position": [
+      -13.6487732,
+      0.0,
+      -63.56247
+     ],
+     "clip": "child_a_idle",
+     "partner": null,
+     "walking": false
+    },
+    {
+     "name": "Courtyard resident child_b",
+     "identity": 102,
+     "child": true,
+     "homeZone": "Courtyard children",
+     "Activity": "Playing",
+     "goal": 109,
+     "lastGoal": 29,
+     "CompletedActivities": 11,
+     "CompletedJourneys": 11,
+     "PlayActions": 2,
+     "Travelled": 109.509323,
+     "YieldSeconds": 7.153981,
+     "remaining": 10.6265583,
+     "PerformingPlay": false,
+     "position": [
+      -4.11618137,
+      0.0,
+      -60.60169
+     ],
+     "clip": "child_b_idle",
+     "partner": null,
+     "walking": false
+    }
+   ]
+  },
+  {
+   "check": "workers leave delivered freight in place and wait for new cargo",
+   "passed": true,
+   "detail": [
+    {
+     "worker": "Karaveen cargo runner",
+     "stage": "AwaitingCargo",
+     "carrying": false,
+     "placements": 1,
+     "repeatLegacyShuttle": false,
+     "job": "Waiting for supplied cargo",
+     "pointIndex": -1,
+     "crate": [
+      73.37,
+      1.14,
+      16.35
+     ],
+     "workerPosition": [
+      85.26143,
+      0.0,
+      -15.999465
+     ],
+     "poseReady": true,
+     "leftHandError": 0.79795146,
+     "rightHandError": 0.819377959,
+     "snapshotFrame": 17741,
+     "poseSampleFrame": 1401,
+     "poseSampleVersion": 406,
+     "poseWeight": 0.0,
+     "poseBendDegrees": 0.0,
+     "animationCulling": "AlwaysAnimate",
+     "currentClip": "walk",
+     "animationPlaying": true,
+     "rendererVisible": true
+    },
+    {
+     "worker": "Karaveen dock loader",
+     "stage": "AwaitingCargo",
+     "carrying": false,
+     "placements": 1,
+     "repeatLegacyShuttle": false,
+     "job": "Waiting for supplied cargo",
+     "pointIndex": -1,
+     "crate": [
+      72.63,
+      1.14,
+      16.35
+     ],
+     "workerPosition": [
+      80.62824,
+      0.0,
+      5.84196949
+     ],
+     "poseReady": true,
+     "leftHandError": 0.7637482,
+     "rightHandError": 0.793249965,
+     "snapshotFrame": 17741,
+     "poseSampleFrame": 1196,
+     "poseSampleVersion": 504,
+     "poseWeight": 0.0,
+     "poseBendDegrees": 0.0,
+     "animationCulling": "AlwaysAnimate",
+     "currentClip": "DockWorker_loader_idle",
+     "animationPlaying": true,
+     "rendererVisible": true
+    }
+   ]
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_hill.png",
+  "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_avenue.png",
+  "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_kav_trade.png",
+  "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_residential_children.png",
+  "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_frt_arrival.png",
+  "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_wrk_shop.png",
+  "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_grw_street.png"
+ ],
+ "notes": [],
+ "couldNot": [],
+ "manifest": [
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": -90.0,
+   "pitch": 17.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": false,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": false,
+    "emitterViewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fingers": 0,
+    "fingerStraightened": [],
+    "armourCopies": 0,
+    "armourCopiesShown": 0,
+    "restBones": 0,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 12,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": false,
+    "beamEdgeMade": false,
+    "beamEdgeLocal": null,
+    "beamEdgeLength": 0.0,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "armFlat": false,
+    "tintSlots": 0,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 1.0,
+    "strapScale": 1.0,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": null,
+    "glass": null
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 1.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 18063,
+   "name": "cam_hill",
+   "file": "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_hill.png",
+   "captured": true,
+   "utc": "11:45:36"
+  },
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": -90.0,
+   "pitch": 17.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": false,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": false,
+    "emitterViewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fingers": 0,
+    "fingerStraightened": [],
+    "armourCopies": 0,
+    "armourCopiesShown": 0,
+    "restBones": 0,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 12,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": false,
+    "beamEdgeMade": false,
+    "beamEdgeLocal": null,
+    "beamEdgeLength": 0.0,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "armFlat": false,
+    "tintSlots": 0,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 1.0,
+    "strapScale": 1.0,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": null,
+    "glass": null
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 1.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 18195,
+   "name": "cam_avenue",
+   "file": "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_avenue.png",
+   "captured": true,
+   "utc": "11:45:39"
+  },
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": -90.0,
+   "pitch": 17.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": false,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": false,
+    "emitterViewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fingers": 0,
+    "fingerStraightened": [],
+    "armourCopies": 0,
+    "armourCopiesShown": 0,
+    "restBones": 0,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 12,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": false,
+    "beamEdgeMade": false,
+    "beamEdgeLocal": null,
+    "beamEdgeLength": 0.0,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "armFlat": false,
+    "tintSlots": 0,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 1.0,
+    "strapScale": 1.0,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": null,
+    "glass": null
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 1.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 18354,
+   "name": "cam_kav_trade",
+   "file": "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_kav_trade.png",
+   "captured": true,
+   "utc": "11:45:42"
+  },
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": -90.0,
+   "pitch": 17.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": false,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": false,
+    "emitterViewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fingers": 0,
+    "fingerStraightened": [],
+    "armourCopies": 0,
+    "armourCopiesShown": 0,
+    "restBones": 0,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 12,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": false,
+    "beamEdgeMade": false,
+    "beamEdgeLocal": null,
+    "beamEdgeLength": 0.0,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "armFlat": false,
+    "tintSlots": 0,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 1.0,
+    "strapScale": 1.0,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": null,
+    "glass": null
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 1.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 18575,
+   "name": "cam_residential_children",
+   "file": "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_residential_children.png",
+   "captured": true,
+   "utc": "11:45:46"
+  },
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": -90.0,
+   "pitch": 17.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": false,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": false,
+    "emitterViewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fingers": 0,
+    "fingerStraightened": [],
+    "armourCopies": 0,
+    "armourCopiesShown": 0,
+    "restBones": 0,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 12,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": false,
+    "beamEdgeMade": false,
+    "beamEdgeLocal": null,
+    "beamEdgeLength": 0.0,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "armFlat": false,
+    "tintSlots": 0,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 1.0,
+    "strapScale": 1.0,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": null,
+    "glass": null
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log",
+     "keyHints"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 0.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 18873,
+   "name": "cam_frt_arrival",
+   "file": "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_frt_arrival.png",
+   "captured": true,
+   "utc": "11:45:49"
+  },
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": -90.0,
+   "pitch": 17.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": false,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": false,
+    "emitterViewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fingers": 0,
+    "fingerStraightened": [],
+    "armourCopies": 0,
+    "armourCopiesShown": 0,
+    "restBones": 0,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 12,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": false,
+    "beamEdgeMade": false,
+    "beamEdgeLocal": null,
+    "beamEdgeLength": 0.0,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "armFlat": false,
+    "tintSlots": 0,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 1.0,
+    "strapScale": 1.0,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": null,
+    "glass": null
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log",
+     "keyHints"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 0.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 19216,
+   "name": "cam_wrk_shop",
+   "file": "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_wrk_shop.png",
+   "captured": true,
+   "utc": "11:45:52"
+  },
+  {
+   "state": "Play",
+   "reducedMotion": false,
+   "firstPerson": false,
+   "boom": 4.2,
+   "yaw": -90.0,
+   "pitch": 17.0,
+   "armed": false,
+   "weaponId": "weapon_scrap_pistol",
+   "viewModelVisible": false,
+   "cursor": "Locked",
+   "wrist": {
+    "active": false,
+    "firstPerson": false,
+    "overlay": false,
+    "body": true,
+    "pistol": false,
+    "rifle": false,
+    "bodyMounted": true,
+    "pistolMounted": true,
+    "rifleMounted": true,
+    "checkMounted": false,
+    "armourFit": 2,
+    "blend": 0.0,
+    "viewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "held": 0.0,
+    "bodyPosed": false,
+    "bodyShadowOnly": false,
+    "device": "Anchor/AnchorDevice",
+    "anchorDevice": true,
+    "emitter": false,
+    "emitterViewport": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "fingers": 0,
+    "fingerStraightened": [],
+    "armourCopies": 0,
+    "armourCopiesShown": 0,
+    "restBones": 0,
+    "arm": null,
+    "cover": null,
+    "deviceLights": 12,
+    "deviceTriangles": {
+     "triangles": 28780,
+     "textures": [
+      "AnchorMetal_BaseColor 4096x4096 BC7",
+      "AnchorMetal_ORM 4096x4096 BC7",
+      "AnchorMetal_Normal 4096x4096 BC7",
+      "AnchorWebbing_BaseColor 2048x2048 BC7",
+      "AnchorWebbing_ORM 2048x2048 BC7",
+      "AnchorWebbing_Normal 2048x2048 BC7",
+      "AnchorScreen_Emissive 1024x1024 BC7",
+      "AnchorGlass_ORM 512x512 BC7"
+     ]
+    },
+    "beamEdge": false,
+    "beamEdgeMade": false,
+    "beamEdgeLocal": null,
+    "beamEdgeLength": 0.0,
+    "beamEdgeViewport": null,
+    "faceViewport": null,
+    "armTint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "armFlat": false,
+    "tintSlots": 0,
+    "thumbViewport": null,
+    "indexViewport": null,
+    "armScale": 1.0,
+    "strapScale": 1.0,
+    "sections": null,
+    "thumbTipViewport": null,
+    "fingertipsViewport": null,
+    "bar": null,
+    "glass": null
+   },
+   "hud": {
+    "interfaceMode": "adaptive",
+    "hidden": [
+     "identity",
+     "fieldNotes",
+     "log",
+     "keyHints"
+    ],
+    "opacity": {
+     "identity": 0.0,
+     "fieldNotes": 0.0,
+     "log": 0.0,
+     "keyHints": 0.0,
+     "hotbar": 1.0,
+     "compass": 1.0
+    }
+   },
+   "width": 1920,
+   "height": 1080,
+   "frame": 19423,
+   "name": "cam_grw_street",
+   "file": "/home/teknetik/.local/state/ward-programme/population-20261129/native/trial100-behaviour-r2/run/cam_grw_street.png",
+   "captured": true,
+   "utc": "11:45:55"
+  }
+ ],
+ "passed": true,
+ "summary": "8/8 passed",
+ "finished": "2026-11-29 11:45:56"
+}

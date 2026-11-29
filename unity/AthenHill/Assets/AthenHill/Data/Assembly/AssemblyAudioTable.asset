@@ -997,6 +997,91 @@ MonoBehaviour:
     trigger: order.testfire.complete
     text: Steady. I'll log the order. Keep that grip clean.
     clip: {fileID: 8300000, guid: dd08fcb2e3ba67c31ca21ad689b83530, type: 3}
+  - id: wait_servo
+    speaker: npc_brann
+    trigger: stage.wait:2
+    text: Frame's stripped. Leave it on the bench and bring me a worker servo, alloy and nanites.
+    clip: {fileID: 8300000, guid: 7f9fb9f30bca7862ea72c876cb389d84, type: 3}
+  - id: help_s2_strip
+    speaker: npc_brann
+    trigger: caption.burst:s2.trunnion
+    text: "Leads, burnt board, circlip and gears are out\u2014and out comes the gimbal."
+    clip: {fileID: 8300000, guid: ff3204e786ee3a3e676c1e84c2cebd5d, type: 3}
+  - id: help_s1_scales
+    speaker: npc_brann
+    trigger: caption:s1.scales
+    text: I'll lift the scales off. Watch which way they come.
+    clip: {fileID: 8300000, guid: bc84b1a7340333bc07c35dcc868d1ac6, type: 3}
+  - id: help_s0_salvage
+    speaker: npc_brann
+    trigger: caption:s0.salvage
+    text: I'll lay out the tray. You watch the vise.
+    clip: {fileID: 8300000, guid: 515cd99676d19240906e266ba42e29ef, type: 3}
+  - id: help_s2_leads
+    speaker: npc_brann
+    trigger: caption:s2.leads
+    text: I'll snip those leads at the bands.
+    clip: {fileID: 8300000, guid: e6aaf76507d9171ee7464ddfc69ea684, type: 3}
+  - id: help_s2_board
+    speaker: npc_brann
+    trigger: caption:s2.board
+    text: Burnt board. I'll have it out and keep the resistor.
+    clip: {fileID: 8300000, guid: 72486a380ee24e41454ceb17ad81896a, type: 3}
+  - id: help_s2_circlip
+    speaker: npc_brann
+    trigger: caption:s2.circlip
+    text: Circlips bite. I'll spring that one.
+    clip: {fileID: 8300000, guid: 1ac627b3440b17b61e8fe540611bac64, type: 3}
+  - id: help_s2_gears
+    speaker: npc_brann
+    trigger: caption:s2.gears
+    text: Gears are scrap. I'll bin them.
+    clip: {fileID: 8300000, guid: 268b46dc1dbc8af8274e62e3445ecea6, type: 3}
+  - id: help_s2_trunnion
+    speaker: npc_brann
+    trigger: caption:s2.trunnion
+    text: Trunnion screws are mine. Out comes the gimbal.
+    clip: {fileID: 8300000, guid: cea56c9b4f5e5faf522b4906c8344e70, type: 3}
+  - id: help_s3_oil
+    speaker: npc_brann
+    trigger: caption:s3.oil
+    text: A drop on each trunnion. Done.
+    clip: {fileID: 8300000, guid: 214b74a3a7faa3fa8923c346c0aa2101, type: 3}
+  - id: help_s3_trim
+    speaker: npc_brann
+    trigger: caption:s3.trim
+    text: I'll trim the leads to the mark.
+    clip: {fileID: 8300000, guid: 4f854c06ff287a8f8f69d5ad15b70727, type: 3}
+  - id: help_s4_open
+    speaker: npc_brann
+    trigger: caption:s4.open
+    text: Hot work. I'll vent it and quench the core.
+    clip: {fileID: 8300000, guid: 222cc5bc4a10bc36ce42956730f67794, type: 3}
+  - id: help_s5_plates
+    speaker: npc_brann
+    trigger: caption:s5.plates
+    text: Plates on their pegs. I've got them.
+    clip: {fileID: 8300000, guid: 14870b262b1e6f319c36c1d6e12edbd6, type: 3}
+  - id: help_s5_start
+    speaker: npc_brann
+    trigger: caption:s5.start
+    text: I'll start the screws. You drive them home.
+    clip: {fileID: 8300000, guid: 33f67385275346e30019316f40b2ff43, type: 3}
+  - id: help_s6_screws
+    speaker: npc_brann
+    trigger: caption:s6.screws
+    text: Grip screws are in. Next one's all yours.
+    clip: {fileID: 8300000, guid: f3e7a69461d8fae8c8854e5c9b41057e, type: 3}
+  - id: help_s6_cell
+    speaker: npc_brann
+    trigger: caption:s6.cell
+    text: I'll clear the vise and put the cell back.
+    clip: {fileID: 8300000, guid: edb1cfe56df004d62b668d9d9ebb6241, type: 3}
+  - id: help_s7_shake
+    speaker: npc_brann
+    trigger: caption:s7.shake
+    text: Gave it a shake. Nothing rattles.
+    clip: {fileID: 8300000, guid: 51933032d5d91b0fa47b1af3405f5a4f, type: 3}
   contacts:
   - part: steel
     surface: rubber
@@ -1070,4 +1155,4 @@ MonoBehaviour:
   - part: plastic
     surface: '*'
     eventId: asm.seat.plastic_rubber
-  sourceHash: 23c3967a75fe2459fcaac3d2ea7ed4f4919e265cd4c9cd11f6ccc57514ce61447246e06cefaf0339
+  sourceHash: 540a54cdf99be1129a9f5864eb66b843b62667c19aaa59259c1adba146b07251ad324afccf9117db

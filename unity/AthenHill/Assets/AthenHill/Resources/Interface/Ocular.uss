@@ -38,13 +38,9 @@
 #hud.ocular .oc-gauge--left { left: 2px; }
 #hud.ocular .oc-gauge--right { right: 2px; }
 
-/* ---- Top left: mark, sector and link ---- */
-/* The sector and link lines have measured widths (OcularFit): the block is as wide as its longest line. */
-#hud.ocular .oc-mark { position: absolute; left: 84px; top: 20px; }
-/* Concept 2 A01: cap 24, 294 wide (letters spread to a pitch of about 1.75 x the cap and thinned: OcularWordmark);
-   the sector line right-aligned under it in warm grey (#9A948F, review-2 hud-17). */
-#hud.ocular .oc-wordmark { width: 294px; height: 24px; margin-bottom: 6px; }
-/* a lighter warm grey on the mark's backing (a3-hud task 5: #9A948F read 2.3:1 over sky) */
+/* ---- Top left: mark retired in play (Ashfall logo lives on the main menu) ---- */
+#hud.ocular .oc-mark { position: absolute; left: 84px; top: 20px; display: none; }
+#hud.ocular .oc-wordmark { width: 294px; height: 24px; display: none; }
 #hud.ocular .oc-sector { width: 294px; -unity-text-align: middle-right; color: rgb(196, 190, 182); }
 #hud.ocular .oc-link-row { flex-direction: row; align-items: center; margin-top: 3px; }
 #hud.ocular .oc-link-row .af-icon { margin-right: 6px; flex-shrink: 0; }
@@ -86,12 +82,12 @@
    sun (37 px), a rule, the two lines, the signal bars at the right. The box grows to the left with its lines. */
 /* One fixed width (review-2 hud-22: it followed the signal words, 341 to 385 wide) on a full panel backing; the signal
    bars sit at its right end. */
-#hud.ocular .oc-status { position: absolute; right: 56px; top: 12px; width: 392px; height: 62px; flex-direction: row; align-items: center; padding: 0 16px 0 16px; }
-.af-larger-text #hud.ocular .oc-status, .small-window #hud.ocular .oc-status, .lattice-large-text #hud.ocular .oc-status { width: 472px; }
-.small-window.af-larger-text #hud.ocular .oc-status, .small-window.lattice-large-text #hud.ocular .oc-status { width: 540px; }
+#hud.ocular .oc-status { position: absolute; right: 58px; top: 12px; width: 310px; height: 48px; flex-direction: row; align-items: center; padding: 0 14px 0 14px; }
+.af-larger-text #hud.ocular .oc-status, .small-window #hud.ocular .oc-status, .lattice-large-text #hud.ocular .oc-status { width: 376px; }
+.small-window.af-larger-text #hud.ocular .oc-status, .small-window.lattice-large-text #hud.ocular .oc-status { width: 436px; }
 #hud.ocular .oc-status-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
-#hud.ocular .oc-status-sky { width: 36px; height: 36px; margin-right: 12px; flex-shrink: 0; }
-#hud.ocular .oc-status-rule { width: 1px; height: 38px; background-color: var(--af-color-cyan-dim); opacity: 0.8; margin: 0 14px 0 0; flex-shrink: 0; }
+#hud.ocular .oc-status-sky { width: 28px; height: 28px; margin-right: 10px; flex-shrink: 0; }
+#hud.ocular .oc-status-rule { width: 1px; height: 28px; background-color: var(--af-color-cyan-dim); opacity: 0.8; margin: 0 12px 0 0; flex-shrink: 0; }
 #hud.ocular .oc-status-text { flex-shrink: 0; align-items: flex-start; }
 #hud.ocular .oc-status-line { flex-direction: row; align-items: center; flex-shrink: 0; }
 #hud.ocular .oc-status-link { color: var(--af-color-mint); }
@@ -112,72 +108,53 @@
 /* white on the feed's own soft backing (TextBacking; a3-hud task 5: white-dim read 1.7-2.3:1 over sand) */
 #hud.ocular .oc-comms-line { width: 460px; -unity-text-align: upper-right; color: var(--af-color-white); white-space: normal; margin-bottom: 2px; }
 
-/* ---- Left, upper: the tracked mission ---- */
-#hud.ocular #objective-box { position: absolute; left: 64px; top: 150px; width: 340px; min-height: 0; padding: 10px 14px 10px 14px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+/* ---- Left, upper: the tracked mission (moved up into top-left space) ---- */
+#hud.ocular #objective-box { position: absolute; left: 62px; top: 88px; width: 310px; min-height: 0; padding: 8px 12px 8px 12px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 /* The one-line mission (detail asleep, no frame): no padding, so its box is the line it shows. */
-#hud.ocular #objective-box.oc-mission--line { padding: 2px 14px 2px 14px; }
-/* Concept 2 A03a: a "[" bracket line 2 px, 21 tall, beside the header (mint-cyan #7cc7c6), and A03c: a hairline rule
-   under the header from about a third of its width to the block's right edge, fading. */
+#hud.ocular #objective-box.oc-mission--line { padding: 2px 12px 2px 12px; }
 #hud.ocular .oc-mission-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
-#hud.ocular .oc-mission-bracket { position: absolute; left: 0; top: 10px; width: 8px; height: 22px; border-left-width: 2px; border-top-width: 2px; border-bottom-width: 2px; border-color: rgba(124, 199, 198, 0.95); }
+#hud.ocular .oc-mission-bracket { position: absolute; left: 0; top: 8px; width: 7px; height: 18px; border-left-width: 1.5px; border-top-width: 1.5px; border-bottom-width: 1.5px; border-color: rgba(124, 199, 198, 0.9); }
 #hud.ocular #objective-box.oc-mission--line .oc-mission-bracket { top: 2px; }
-#hud.ocular .oc-mission-rule { position: absolute; left: 74px; right: -8px; bottom: -4px; height: 1px; background-color: rgba(97, 167, 171, 0.75); }
-/* Nothing in the mission block is cut off (the owner's defect list, 24 Nov 2026): the title, the instruction and every
-   row wrap inside their fixed widths and the block grows downward; OcularHud keeps the vitals under it. */
-#hud.ocular .oc-mission-head { flex-direction: row; align-items: flex-start; width: 312px; margin-bottom: 10px; }
-#hud.ocular .oc-mission-kind { flex-shrink: 0; margin-right: 8px; color: var(--af-color-cyan); }
-/* The title takes the rest of the header row (a basis of 0 and grow: its width never depends on its text, so it cannot collapse) and wraps. */
+#hud.ocular .oc-mission-rule { position: absolute; left: 60px; right: -6px; bottom: -4px; height: 1px; background-color: rgba(97, 167, 171, 0.7); }
+#hud.ocular .oc-mission-head { flex-direction: row; align-items: flex-start; width: 286px; margin-bottom: 8px; }
+#hud.ocular .oc-mission-kind { flex-shrink: 0; margin-right: 6px; color: var(--af-color-cyan); }
 #hud.ocular #objective-title { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 80px; color: var(--af-color-cyan); white-space: normal; overflow: visible; }
-#hud.ocular .oc-mission-now { flex-direction: row; align-items: flex-start; width: 312px; }
-#hud.ocular .oc-mission-diamond { width: 18px; height: 18px; margin: 2px 8px 0 0; flex-shrink: 0; }
-#hud.ocular #objective { width: 286px; flex-shrink: 0; white-space: normal; overflow: visible; color: var(--af-color-white); font-size: var(--af-type-body-size); -unity-font-definition: var(--af-type-body-font); }
-/* The instruction's checklist (a field order's "• Any servo 0/1" lines) and the journal steps: 22 px rows, so the block
-   ends above the vitals (y 384) with four checklist rows and an errand (about y 375). */
-#hud.ocular .oc-mission-lines { margin: 4px 0 0 26px; width: 286px; }
-#hud.ocular .oc-mission-steps { margin: 4px 0 0 26px; width: 286px; }
-#hud.ocular .oc-step { flex-direction: row; align-items: flex-start; min-height: 22px; width: 286px; padding: 2px 0 2px 0; }
-#hud.ocular .oc-step .af-icon { margin: 1px 8px 0 0; flex-shrink: 0; }
-#hud.ocular .oc-step-text { width: 262px; flex-shrink: 0; white-space: normal; overflow: visible; color: var(--af-color-white-dim); }
+#hud.ocular .oc-mission-now { flex-direction: row; align-items: flex-start; width: 286px; }
+#hud.ocular .oc-mission-diamond { width: 15px; height: 15px; margin: 1px 7px 0 0; flex-shrink: 0; }
+#hud.ocular #objective { width: 264px; flex-shrink: 0; white-space: normal; overflow: visible; color: var(--af-color-white); font-size: var(--af-type-body-size); -unity-font-definition: var(--af-type-body-font); }
+#hud.ocular .oc-mission-lines { margin: 3px 0 0 22px; width: 264px; }
+#hud.ocular .oc-mission-steps { margin: 3px 0 0 22px; width: 264px; }
+#hud.ocular .oc-step { flex-direction: row; align-items: flex-start; min-height: 18px; width: 264px; padding: 1px 0 1px 0; }
+#hud.ocular .oc-step .af-icon { margin: 1px 7px 0 0; flex-shrink: 0; }
+#hud.ocular .oc-step-text { width: 240px; flex-shrink: 0; white-space: normal; overflow: visible; color: var(--af-color-white-dim); }
 #hud.ocular .oc-step--done .oc-step-text { color: var(--af-color-grey); }
 #hud.ocular .oc-step--current .oc-step-text { color: var(--af-color-white); }
 #hud.ocular .oc-step--note .af-icon { opacity: 0; }
-#hud.ocular .oc-mission-more { width: 286px; min-height: 22px; -unity-text-align: middle-left; color: var(--af-color-grey); white-space: normal; }
-#hud.ocular .oc-mission-optional { margin: 6px 0 0 0; width: 312px; }
-#hud.ocular .oc-mission-optional-title { width: 312px; color: var(--af-color-mint); padding-top: 4px; border-top-width: 1px; border-top-color: var(--af-color-cyan-faint); }
-#hud.ocular .oc-mission-progress { flex-direction: row; align-items: center; margin-top: 6px; width: 312px; }
-#hud.ocular #progress { width: 150px; color: var(--af-color-grey); font-size: var(--af-type-caption-size); -unity-font-definition: var(--af-type-caption-font); flex-grow: 0; }
-/* the step marks are not drawn: a lone dash after "0 / 1 · J journal" read as a stray line (review-2 hud-25) */
-#hud.ocular #progress-marks { flex-direction: row; align-items: center; width: 160px; display: none; }
+#hud.ocular .oc-mission-more { width: 264px; min-height: 18px; -unity-text-align: middle-left; color: var(--af-color-grey); white-space: normal; }
+#hud.ocular .oc-mission-optional { margin: 5px 0 0 0; width: 286px; }
+#hud.ocular .oc-mission-optional-title { width: 286px; color: var(--af-color-mint); padding-top: 3px; border-top-width: 1px; border-top-color: var(--af-color-cyan-faint); }
+#hud.ocular .oc-mission-progress { flex-direction: row; align-items: center; margin-top: 5px; width: 286px; }
+#hud.ocular #progress { width: 140px; color: var(--af-color-grey); font-size: var(--af-type-caption-size); -unity-font-definition: var(--af-type-caption-font); flex-grow: 0; }
+#hud.ocular #progress-marks { flex-direction: row; align-items: center; width: 140px; display: none; }
 #hud.ocular .oc-mark-tick { width: 14px; height: 4px; margin-right: 3px; background-color: var(--af-color-cyan-faint); }
 #hud.ocular .oc-mark-tick.complete { background-color: var(--af-color-cyan); }
 
-/* ---- Left, middle: vitals ---- */
-#hud.ocular #identity { position: absolute; left: 64px; top: 384px; width: 436px; height: auto; min-height: 112px; padding: 6px 20px 8px 90px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
-/* Concept 2 A05: the block outline (top hairline, slanted right end) and, at its left, a chamfered frame 75 x 106 with
-   the front-view body figure (Resources/UI/ImplantBody, tinted cyan). */
-#hud.ocular .oc-vitals-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
-#hud.ocular .oc-vitals-body { position: absolute; left: 6px; top: 6px; width: 72px; height: 100px; align-items: center; justify-content: center; }
-#hud.ocular .oc-vitals-body-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
-#hud.ocular .oc-vitals-figure { width: 56px; height: 84px; background-image: none; background-color: rgba(52, 203, 227, 0.06); }
-#hud.ocular .oc-vitals-head { flex-direction: row; align-items: center; width: 330px; height: 22px; margin-bottom: 4px; }
-#hud.ocular .oc-vitals-title { width: 80px; color: var(--af-color-cyan); }
-#hud.ocular .oc-vitals-rule { flex-grow: 1; height: 1px; background-color: var(--af-color-cyan-dim); opacity: 0.6; }
-/* Medical (vitality low, or food or water empty): the vitals expand, taller rows and longer meters, and the heading
-   turns amber (the edge warning and the meters' own pulse carry the rest; the words stay, so colour is not alone). */
-#hud.ocular #identity.oc-medical .oc-vital-row { height: 36px; min-width: 372px; }
-#hud.ocular #identity.oc-medical .oc-vital-meter { width: 150px; height: 9px; }
-#hud.ocular #identity.oc-medical .oc-vitals-title { color: var(--af-color-amber-text); }
-#hud.ocular #identity.oc-medical { min-width: 478px; }
-#hud.ocular .oc-vital-row { flex-direction: row; align-items: center; height: 30px; width: 330px; }
-#hud.ocular .oc-vital-icon { width: 18px; height: 18px; margin-right: 8px; flex-shrink: 0; }
-#hud.ocular .oc-vital-label { width: 74px; color: var(--af-color-white-dim); }
-#hud.ocular .oc-vital-value { width: 52px; -unity-text-align: middle-right; color: var(--af-color-white); -unity-font-definition: var(--af-font-num-600); }
-#hud.ocular .oc-vital-unit { width: 46px; margin-left: 4px; color: var(--af-color-white-dim); }
-#hud.ocular .oc-vital-meter { width: 118px; height: 7px; margin-left: 4px; }
+/* ---- Left, middle: icon-only vitals (vitality, nano/energy, hydration, plus burn heat/dose) ---- */
+#hud.ocular #identity { position: absolute; left: 62px; top: 430px; width: 162px; height: auto; min-height: 0; padding: 6px 0 6px 10px; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+#hud.ocular .oc-vitals-bracket { position: absolute; left: 0; width: 16px; height: 10px; border-left-width: 1px; border-color: rgba(140, 230, 236, 0.55); }
+#hud.ocular .oc-vitals-bracket--top { top: 0; border-top-width: 1px; }
+#hud.ocular .oc-vitals-bracket--bottom { bottom: 0; border-bottom-width: 1px; }
+#hud.ocular #identity.oc-medical .oc-vitals-bracket { border-color: var(--af-color-amber-text); }
+#hud.ocular #identity.oc-medical .oc-vital-row { height: 28px; min-width: 174px; }
+#hud.ocular #identity.oc-medical .oc-vital-meter { width: 132px; height: 8px; }
+#hud.ocular #identity.oc-medical { min-width: 184px; }
+#hud.ocular .oc-vital-row { flex-direction: row; align-items: center; height: 26px; width: 150px; }
+#hud.ocular .oc-vital-icon { width: 18px; height: 18px; margin-right: 10px; flex-shrink: 0; }
+#hud.ocular .oc-vital-meter { width: 112px; height: 6px; margin-left: 0; }
 #hud.ocular #lattice-field-ncu { display: none; }
 
-/* ---- Left, under the mission: THREATS (SCAN) (concept 2 A04): the Tactical Sensor's tally, one colour per disposition ---- */
-#hud.ocular .oc-threats { position: absolute; left: 64px; top: 330px; width: 340px; padding: 4px 14px 6px 14px; }
+/* ---- Left, under the mission: THREATS (SCAN) ---- */
+#hud.ocular .oc-threats { position: absolute; left: 56px; top: 230px; width: 310px; padding: 4px 12px 6px 12px; }
 #hud.ocular .oc-threats .oc-threats-bracket { top: 4px; }
 #hud.ocular .oc-threats-title { width: 312px; color: var(--af-color-cyan); margin-bottom: 4px; }
 #hud.ocular .oc-threat-row { flex-direction: row; align-items: center; height: 24px; width: 300px; margin-left: 16px; }
@@ -230,47 +207,36 @@
 /* The LEVEL UP badge: an amber chip on a dark fill so it reads over sand (measured width, OcularHud). */
 #hud.ocular #level-up-badge { position: absolute; left: 70px; bottom: 90px; color: var(--af-color-amber-text); display: none; background-color: var(--af-bg-panel); border-width: 1.5px; border-color: var(--af-color-amber-dim); border-radius: 2px; padding: 3px 10px 3px 10px; }
 
-/* ---- Bottom right: energy, hydration, nutrition, carry (concept 1 E11) ---- */
-#hud.ocular .oc-needs { position: absolute; right: 58px; bottom: 24px; width: 330px; }
-#hud.ocular .oc-needs-frame { position: absolute; left: -14px; top: -8px; right: -10px; bottom: -6px; padding: 0; }
-#hud.ocular #survival-row { width: 330px; flex-direction: column; height: auto; }
-/* Each row's pitch comes from its lettering (review-2 hud-9: at Larger Text and 720p the meters cut through the
-   words): the head is as tall as its line, and the meter sits under it, below the descenders. The row icons grow with
-   the text (concept 1: about 22 px). */
-#hud.ocular .oc-need { width: 330px; height: auto; padding: 3px 0 4px 0; justify-content: flex-start; }
-#hud.ocular .oc-need-head { flex-direction: row; align-items: center; width: 330px; height: auto; min-height: 22px; }
-#hud.ocular .oc-need-head .af-icon { margin-right: 8px; width: 22px; height: 22px; }
-#hud.ocular .oc-need-label { width: 148px; color: var(--af-color-white); }
-#hud.ocular .oc-need-value { width: 144px; -unity-text-align: middle-right; color: var(--af-color-white); }
-#hud.ocular .oc-need-meter { width: 298px; height: 12px; margin-left: 30px; margin-top: 3px; }
-.af-larger-text #hud.ocular .oc-need-head .af-icon, .small-window #hud.ocular .oc-need-head .af-icon, .lattice-large-text #hud.ocular .oc-need-head .af-icon { width: 28px; height: 28px; }
-.small-window.af-larger-text #hud.ocular .oc-need-head .af-icon, .small-window.lattice-large-text #hud.ocular .oc-need-head .af-icon { width: 34px; height: 34px; }
-#hud.ocular .oc-need.low .oc-need-label, #hud.ocular .oc-need.low .oc-need-value { color: var(--af-color-amber-text); }
-/* empty: the word stays white over the red edge, the value is red (the word and the colour both say it) */
-#hud.ocular .oc-need.empty .oc-need-label { color: var(--af-color-white); }
-#hud.ocular .oc-need.empty .oc-need-value { color: var(--af-color-red); }
-#hud.ocular .oc-need.over .oc-need-label, #hud.ocular .oc-need.over .oc-need-value { color: var(--af-color-amber-text); }
+/* ---- Right, middle: icon-only nutrition and carry (+ kg); drops to bottom-right in Device mode ---- */
+#hud.ocular .oc-needs { position: absolute; right: 62px; top: 496px; bottom: auto; width: 204px; align-items: flex-start; }
+#hud.ocular.oc-device .oc-needs { top: auto; bottom: 32px; }
+#hud.ocular #survival-row { width: 204px; flex-direction: column; height: auto; }
+#hud.ocular .oc-need { flex-direction: row; align-items: center; width: 204px; height: 26px; padding: 0; justify-content: flex-start; }
+#hud.ocular .oc-need-meter { width: 112px; height: 6px; margin: 0; }
+#hud.ocular .oc-carry-meter { width: 46px; height: 6px; margin: 0 8px 0 0; flex-shrink: 0; }
+#hud.ocular .oc-carry-value { flex-shrink: 0; color: var(--af-color-white); -unity-text-align: middle-left; }
+#hud.ocular .oc-need.over .oc-carry-value { color: var(--af-color-amber-text); }
 
-/* ---- Bottom right, above the needs: the drawn weapon (concept 2 A12, with the game's real counts) ---- */
-#hud.ocular .oc-weapon { position: absolute; right: 52px; bottom: 228px; width: 480px; height: 104px; flex-direction: row; align-items: center; padding: 10px 14px 10px 30px; }
+/* ---- Bottom right: the drawn weapon ---- */
+#hud.ocular .oc-weapon { position: absolute; right: 64px; bottom: 156px; width: 440px; height: 92px; flex-direction: row; align-items: center; padding: 8px 14px 8px 26px; }
 #hud.ocular .oc-weapon-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0; }
-#hud.ocular .oc-weapon-art { width: 172px; height: 76px; -unity-background-scale-mode: scale-to-fit; margin-right: 14px; flex-shrink: 0; }
-#hud.ocular .oc-weapon-info { width: 230px; }
-#hud.ocular .oc-weapon-name { width: 230px; color: var(--af-color-white-dim); overflow: hidden; text-overflow: ellipsis; }
-#hud.ocular .oc-weapon-charge-row { flex-direction: row; align-items: flex-end; width: 230px; height: 40px; }
-#hud.ocular .oc-weapon-shots { width: 74px; -unity-text-align: lower-right; color: var(--af-color-cyan-bright); font-size: 40px; }
-.af-larger-text #hud.ocular .oc-weapon-shots, .lattice-large-text #hud.ocular .oc-weapon-shots, .small-window #hud.ocular .oc-weapon-shots { width: 92px; font-size: 50px; }
-#hud.ocular .oc-weapon-shots-max { width: 150px; margin-left: 6px; margin-bottom: 6px; color: var(--af-color-grey); }
-#hud.ocular .oc-weapon-charge { width: 220px; height: 7px; margin: 4px 0 4px 0; }
-#hud.ocular .oc-weapon-tags { flex-direction: row; align-items: center; width: 230px; }
-#hud.ocular .oc-chip { width: 52px; height: 20px; -unity-text-align: middle-center; border-width: 1.5px; border-radius: 3px; border-color: var(--af-color-white-dim); color: var(--af-color-white); margin-right: 8px; flex-shrink: 0; }
-#hud.ocular .oc-weapon-ammo { width: 80px; margin-right: 6px; color: var(--af-color-white-dim); }
-#hud.ocular .oc-weapon-condition { width: 86px; -unity-text-align: middle-right; color: var(--af-color-white-dim); }
+#hud.ocular .oc-weapon-art { width: 156px; height: 68px; -unity-background-scale-mode: scale-to-fit; margin-right: 14px; flex-shrink: 0; }
+#hud.ocular .oc-weapon-info { width: 210px; }
+#hud.ocular .oc-weapon-name { width: 210px; color: var(--af-color-white-dim); overflow: hidden; text-overflow: ellipsis; }
+#hud.ocular .oc-weapon-charge-row { flex-direction: row; align-items: flex-end; width: 210px; height: 30px; }
+#hud.ocular .oc-weapon-shots { width: 64px; -unity-text-align: lower-right; color: var(--af-color-cyan-bright); font-size: 27px; }
+.af-larger-text #hud.ocular .oc-weapon-shots, .lattice-large-text #hud.ocular .oc-weapon-shots, .small-window #hud.ocular .oc-weapon-shots { width: 80px; font-size: 34px; }
+#hud.ocular .oc-weapon-shots-max { width: 140px; margin-left: 6px; margin-bottom: 4px; color: var(--af-color-grey); }
+#hud.ocular .oc-weapon-charge { width: 200px; height: 6px; margin: 3px 0 3px 0; }
+#hud.ocular .oc-weapon-tags { flex-direction: row; align-items: center; width: 210px; }
+#hud.ocular .oc-chip { width: 46px; height: 18px; -unity-text-align: middle-center; border-width: 1.5px; border-radius: 3px; border-color: var(--af-color-white-dim); color: var(--af-color-white); margin-right: 8px; flex-shrink: 0; }
+#hud.ocular .oc-weapon-ammo { width: 74px; margin-right: 6px; color: var(--af-color-white-dim); }
+#hud.ocular .oc-weapon-condition { width: 80px; -unity-text-align: middle-right; color: var(--af-color-white-dim); }
 #hud.ocular .oc-weapon-condition.warn { color: var(--af-color-amber-text); }
 #hud.ocular .oc-weapon-condition.danger { color: var(--af-color-red); }
 
 /* ---- Key hints (combat verbs while armed; general keys in Full mode) ---- */
-#hud.ocular #key-hints { position: absolute; right: 52px; bottom: 192px; width: auto; height: 28px; flex-direction: row-reverse; align-items: center; background-color: rgba(0, 0, 0, 0); }
+#hud.ocular #key-hints { position: absolute; right: 68px; bottom: 118px; width: auto; height: 26px; flex-direction: row-reverse; align-items: center; background-color: rgba(0, 0, 0, 0); }
 #hud.ocular .oc-hint { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 14px; height: 26px; }
 #hud.ocular .oc-hint .af-keycap { margin-right: 5px; }
 #hud.ocular .oc-hint-text { flex-shrink: 0; color: var(--af-color-white-dim); }
@@ -436,72 +402,68 @@
 #hud.ocular .oc-credits-row .af-icon { margin-right: 4px; }
 #hud.ocular #credits { width: 76px; color: var(--af-color-amber-text); font-size: var(--af-type-data-size); -unity-font-definition: var(--af-type-data-font); }
 
-/* ---- Larger Text and small windows: wider boxes for the larger lettering ---- */
+/* ---- Larger Text and small windows: wider boxes for the larger lettering (scaled 33% down with kit tokens) ---- */
 .small-window #hud.ocular {
-    --af-type-caption-size: 18px;
-    --af-type-label-size: 23px;
-    --af-type-body-size: 23px;
-    --af-type-count-size: 20px;
-    --af-type-data-size: 23px;
-    --af-type-title-size: 25px;
-    --af-type-value-size: 28px;
-    --af-type-heading-size: 30px;
-    --af-type-display-size: 43px;
+    --af-type-caption-size: 13px;
+    --af-type-label-size: 15px;
+    --af-type-body-size: 15px;
+    --af-type-count-size: 14px;
+    --af-type-data-size: 15px;
+    --af-type-title-size: 16px;
+    --af-type-value-size: 19px;
+    --af-type-heading-size: 20px;
+    --af-type-display-size: 29px;
 }
-/* Larger Text in a small window: 1.25 times the small-window steps (whole px). Without this the small-window values set
-   on #hud would shadow the larger ones the kit sets on the root, and Larger Text would do nothing at 1280 x 720. */
+/* Larger Text in a small window: 1.25 times the small-window steps (whole px). */
 .small-window.af-larger-text #hud.ocular, .small-window.lattice-large-text #hud.ocular {
-    --af-type-caption-size: 23px;
-    --af-type-label-size: 29px;
-    --af-type-body-size: 29px;
-    --af-type-count-size: 25px;
-    --af-type-data-size: 29px;
-    --af-type-title-size: 31px;
-    --af-type-value-size: 35px;
-    --af-type-heading-size: 38px;
-    --af-type-display-size: 54px;
+    --af-type-caption-size: 16px;
+    --af-type-label-size: 19px;
+    --af-type-body-size: 19px;
+    --af-type-count-size: 18px;
+    --af-type-data-size: 19px;
+    --af-type-title-size: 20px;
+    --af-type-value-size: 24px;
+    --af-type-heading-size: 25px;
+    --af-type-display-size: 36px;
 }
-.af-larger-text #hud.ocular #objective-box, .small-window #hud.ocular #objective-box, .lattice-large-text #hud.ocular #objective-box { width: 420px; }
+.af-larger-text #hud.ocular #objective-box, .small-window #hud.ocular #objective-box, .lattice-large-text #hud.ocular #objective-box { width: 370px; }
 .af-larger-text #hud.ocular .oc-mission-head, .small-window #hud.ocular .oc-mission-head, .lattice-large-text #hud.ocular .oc-mission-head,
 .af-larger-text #hud.ocular .oc-mission-now, .small-window #hud.ocular .oc-mission-now, .lattice-large-text #hud.ocular .oc-mission-now,
 .af-larger-text #hud.ocular .oc-mission-optional, .small-window #hud.ocular .oc-mission-optional, .lattice-large-text #hud.ocular .oc-mission-optional,
-.af-larger-text #hud.ocular .oc-mission-progress, .small-window #hud.ocular .oc-mission-progress, .lattice-large-text #hud.ocular .oc-mission-progress { width: 392px; }
-.af-larger-text #hud.ocular #objective, .small-window #hud.ocular #objective, .lattice-large-text #hud.ocular #objective { width: 366px; }
+.af-larger-text #hud.ocular .oc-mission-progress, .small-window #hud.ocular .oc-mission-progress, .lattice-large-text #hud.ocular .oc-mission-progress { width: 344px; }
+.af-larger-text #hud.ocular #objective, .small-window #hud.ocular #objective, .lattice-large-text #hud.ocular #objective { width: 320px; }
 .af-larger-text #hud.ocular .oc-mission-steps, .small-window #hud.ocular .oc-mission-steps, .lattice-large-text #hud.ocular .oc-mission-steps,
 .af-larger-text #hud.ocular .oc-mission-lines, .small-window #hud.ocular .oc-mission-lines, .lattice-large-text #hud.ocular .oc-mission-lines,
 .af-larger-text #hud.ocular .oc-mission-more, .small-window #hud.ocular .oc-mission-more, .lattice-large-text #hud.ocular .oc-mission-more,
-.af-larger-text #hud.ocular .oc-step, .small-window #hud.ocular .oc-step, .lattice-large-text #hud.ocular .oc-step { width: 366px; }
+.af-larger-text #hud.ocular .oc-step, .small-window #hud.ocular .oc-step, .lattice-large-text #hud.ocular .oc-step { width: 320px; }
 .af-larger-text #hud.ocular .oc-step, .small-window #hud.ocular .oc-step, .lattice-large-text #hud.ocular .oc-step,
-.af-larger-text #hud.ocular .oc-mission-more, .small-window #hud.ocular .oc-mission-more, .lattice-large-text #hud.ocular .oc-mission-more { min-height: 30px; }
-.af-larger-text #hud.ocular .oc-step-text, .small-window #hud.ocular .oc-step-text, .lattice-large-text #hud.ocular .oc-step-text { width: 340px; }
-.af-larger-text #hud.ocular #identity, .small-window #hud.ocular #identity, .lattice-large-text #hud.ocular #identity { width: 530px; top: 432px; }
-.af-larger-text #hud.ocular .oc-vital-row, .small-window #hud.ocular .oc-vital-row, .lattice-large-text #hud.ocular .oc-vital-row { width: 420px; height: 36px; }
-.af-larger-text #hud.ocular .oc-vital-label, .small-window #hud.ocular .oc-vital-label, .lattice-large-text #hud.ocular .oc-vital-label { width: 94px; }
-.af-larger-text #hud.ocular .oc-vital-value, .small-window #hud.ocular .oc-vital-value, .lattice-large-text #hud.ocular .oc-vital-value { width: 66px; }
-.af-larger-text #hud.ocular .oc-vital-unit, .small-window #hud.ocular .oc-vital-unit, .lattice-large-text #hud.ocular .oc-vital-unit { width: 60px; }
-.af-larger-text #hud.ocular .oc-burn-card, .small-window #hud.ocular .oc-burn-card, .lattice-large-text #hud.ocular .oc-burn-card { width: 480px; }
+.af-larger-text #hud.ocular .oc-mission-more, .small-window #hud.ocular .oc-mission-more, .lattice-large-text #hud.ocular .oc-mission-more { min-height: 22px; }
+.af-larger-text #hud.ocular .oc-step-text, .small-window #hud.ocular .oc-step-text, .lattice-large-text #hud.ocular .oc-step-text { width: 294px; }
+.af-larger-text #hud.ocular #identity, .small-window #hud.ocular #identity, .lattice-large-text #hud.ocular #identity { width: 184px; top: 430px; }
+.af-larger-text #hud.ocular .oc-vital-row, .small-window #hud.ocular .oc-vital-row, .lattice-large-text #hud.ocular .oc-vital-row { width: 172px; height: 28px; }
+.af-larger-text #hud.ocular .oc-vital-icon, .small-window #hud.ocular .oc-vital-icon, .lattice-large-text #hud.ocular .oc-vital-icon { width: 20px; height: 20px; }
+.af-larger-text #hud.ocular .oc-vital-meter, .small-window #hud.ocular .oc-vital-meter, .lattice-large-text #hud.ocular .oc-vital-meter { width: 124px; height: 7px; }
+.af-larger-text #hud.ocular .oc-burn-card, .small-window #hud.ocular .oc-burn-card, .lattice-large-text #hud.ocular .oc-burn-card { width: 420px; }
 .af-larger-text #hud.ocular .oc-burn-zone, .small-window #hud.ocular .oc-burn-zone, .lattice-large-text #hud.ocular .oc-burn-zone,
 .af-larger-text #hud.ocular .oc-burn-line, .small-window #hud.ocular .oc-burn-line, .lattice-large-text #hud.ocular .oc-burn-line,
-.af-larger-text #hud.ocular .oc-burn-read, .small-window #hud.ocular .oc-burn-read, .lattice-large-text #hud.ocular .oc-burn-read { width: 470px; }
-/* The mark and status lines have measured widths (OcularFit): their blocks grow with the lettering on their own. */
-.af-larger-text #hud.ocular .oc-status, .small-window #hud.ocular .oc-status, .lattice-large-text #hud.ocular .oc-status { height: 76px; }
+.af-larger-text #hud.ocular .oc-burn-read, .small-window #hud.ocular .oc-burn-read, .lattice-large-text #hud.ocular .oc-burn-read { width: 410px; }
+/* The status lines have measured widths (OcularFit): their block keeps its fixed width. */
+.af-larger-text #hud.ocular .oc-status, .small-window #hud.ocular .oc-status, .lattice-large-text #hud.ocular .oc-status { height: 64px; }
 .af-larger-text #hud.ocular .oc-needs, .small-window #hud.ocular .oc-needs, .lattice-large-text #hud.ocular .oc-needs,
 .af-larger-text #hud.ocular #survival-row, .small-window #hud.ocular #survival-row, .lattice-large-text #hud.ocular #survival-row,
-.af-larger-text #hud.ocular .oc-need, .small-window #hud.ocular .oc-need, .lattice-large-text #hud.ocular .oc-need,
-.af-larger-text #hud.ocular .oc-need-head, .small-window #hud.ocular .oc-need-head, .lattice-large-text #hud.ocular .oc-need-head { width: 400px; }
-.af-larger-text #hud.ocular .oc-need, .small-window #hud.ocular .oc-need, .lattice-large-text #hud.ocular .oc-need { height: auto; }
-.af-larger-text #hud.ocular .oc-need-label, .small-window #hud.ocular .oc-need-label, .lattice-large-text #hud.ocular .oc-need-label { width: 180px; }
-.af-larger-text #hud.ocular .oc-need-value, .small-window #hud.ocular .oc-need-value, .lattice-large-text #hud.ocular .oc-need-value { width: 180px; }
-.af-larger-text #hud.ocular .oc-need-meter, .small-window #hud.ocular .oc-need-meter, .lattice-large-text #hud.ocular .oc-need-meter { width: 366px; }
-.af-larger-text #hud.ocular .oc-weapon, .small-window #hud.ocular .oc-weapon, .lattice-large-text #hud.ocular .oc-weapon { width: 520px; height: 118px; bottom: 270px; }
+.af-larger-text #hud.ocular .oc-need, .small-window #hud.ocular .oc-need, .lattice-large-text #hud.ocular .oc-need { width: 236px; }
+.af-larger-text #hud.ocular .oc-need, .small-window #hud.ocular .oc-need, .lattice-large-text #hud.ocular .oc-need { height: 30px; }
+.af-larger-text #hud.ocular .oc-need-meter, .small-window #hud.ocular .oc-need-meter, .lattice-large-text #hud.ocular .oc-need-meter { width: 124px; height: 7px; }
+.af-larger-text #hud.ocular .oc-carry-meter, .small-window #hud.ocular .oc-carry-meter, .lattice-large-text #hud.ocular .oc-carry-meter { width: 52px; height: 7px; }
+.af-larger-text #hud.ocular .oc-weapon, .small-window #hud.ocular .oc-weapon, .lattice-large-text #hud.ocular .oc-weapon { width: 480px; height: 104px; bottom: 170px; }
 .af-larger-text #hud.ocular .oc-weapon-info, .small-window #hud.ocular .oc-weapon-info, .lattice-large-text #hud.ocular .oc-weapon-info,
 .af-larger-text #hud.ocular .oc-weapon-name, .small-window #hud.ocular .oc-weapon-name, .lattice-large-text #hud.ocular .oc-weapon-name,
 .af-larger-text #hud.ocular .oc-weapon-charge-row, .small-window #hud.ocular .oc-weapon-charge-row, .lattice-large-text #hud.ocular .oc-weapon-charge-row,
-.af-larger-text #hud.ocular .oc-weapon-tags, .small-window #hud.ocular .oc-weapon-tags, .lattice-large-text #hud.ocular .oc-weapon-tags { width: 300px; }
-.af-larger-text #hud.ocular .oc-chip, .small-window #hud.ocular .oc-chip, .lattice-large-text #hud.ocular .oc-chip { width: 66px; height: 26px; }
-.af-larger-text #hud.ocular .oc-weapon-ammo, .small-window #hud.ocular .oc-weapon-ammo, .lattice-large-text #hud.ocular .oc-weapon-ammo { width: 104px; }
-.af-larger-text #hud.ocular .oc-weapon-condition, .small-window #hud.ocular .oc-weapon-condition, .lattice-large-text #hud.ocular .oc-weapon-condition { width: 112px; }
-.af-larger-text #hud.ocular #key-hints, .small-window #hud.ocular #key-hints, .lattice-large-text #hud.ocular #key-hints { bottom: 236px; height: 34px; }
+.af-larger-text #hud.ocular .oc-weapon-tags, .small-window #hud.ocular .oc-weapon-tags, .lattice-large-text #hud.ocular .oc-weapon-tags { width: 270px; }
+.af-larger-text #hud.ocular .oc-chip, .small-window #hud.ocular .oc-chip, .lattice-large-text #hud.ocular .oc-chip { width: 58px; height: 22px; }
+.af-larger-text #hud.ocular .oc-weapon-ammo, .small-window #hud.ocular .oc-weapon-ammo, .lattice-large-text #hud.ocular .oc-weapon-ammo { width: 96px; }
+.af-larger-text #hud.ocular .oc-weapon-condition, .small-window #hud.ocular .oc-weapon-condition, .lattice-large-text #hud.ocular .oc-weapon-condition { width: 102px; }
+.af-larger-text #hud.ocular #key-hints, .small-window #hud.ocular #key-hints, .lattice-large-text #hud.ocular #key-hints { bottom: 130px; height: 30px; }
 .af-larger-text #hud.ocular #notice, .small-window #hud.ocular #notice, .lattice-large-text #hud.ocular #notice { width: 410px; }
 .af-larger-text #hud.ocular .oc-notice-head, .small-window #hud.ocular .oc-notice-head, .lattice-large-text #hud.ocular .oc-notice-head,
 .af-larger-text #hud.ocular #notice-text, .small-window #hud.ocular #notice-text, .lattice-large-text #hud.ocular #notice-text { width: 370px; }
@@ -554,32 +516,29 @@
 .af-larger-text #hud.ocular .oc-centre-read, .small-window #hud.ocular .oc-centre-read, .lattice-large-text #hud.ocular .oc-centre-read { margin-left: -280px; }
 
 /* ---- Larger Text in a small window: the boxes widen again for the 1.25x steps (long lines still end in an ellipsis) ---- */
-.small-window.af-larger-text #hud.ocular #objective-box, .small-window.lattice-large-text #hud.ocular #objective-box { width: 500px; }
+.small-window.af-larger-text #hud.ocular #objective-box, .small-window.lattice-large-text #hud.ocular #objective-box { width: 420px; }
 .small-window.af-larger-text #hud.ocular .oc-mission-head, .small-window.lattice-large-text #hud.ocular .oc-mission-head,
 .small-window.af-larger-text #hud.ocular .oc-mission-now, .small-window.lattice-large-text #hud.ocular .oc-mission-now,
 .small-window.af-larger-text #hud.ocular .oc-mission-optional, .small-window.lattice-large-text #hud.ocular .oc-mission-optional,
-.small-window.af-larger-text #hud.ocular .oc-mission-progress, .small-window.lattice-large-text #hud.ocular .oc-mission-progress { width: 472px; }
+.small-window.af-larger-text #hud.ocular .oc-mission-progress, .small-window.lattice-large-text #hud.ocular .oc-mission-progress { width: 394px; }
 .small-window.af-larger-text #hud.ocular #objective, .small-window.lattice-large-text #hud.ocular #objective,
 .small-window.af-larger-text #hud.ocular .oc-mission-lines, .small-window.lattice-large-text #hud.ocular .oc-mission-lines,
 .small-window.af-larger-text #hud.ocular .oc-mission-steps, .small-window.lattice-large-text #hud.ocular .oc-mission-steps,
 .small-window.af-larger-text #hud.ocular .oc-mission-more, .small-window.lattice-large-text #hud.ocular .oc-mission-more,
-.small-window.af-larger-text #hud.ocular .oc-step, .small-window.lattice-large-text #hud.ocular .oc-step { width: 446px; }
+.small-window.af-larger-text #hud.ocular .oc-step, .small-window.lattice-large-text #hud.ocular .oc-step { width: 370px; }
 .small-window.af-larger-text #hud.ocular .oc-step, .small-window.lattice-large-text #hud.ocular .oc-step,
-.small-window.af-larger-text #hud.ocular .oc-mission-more, .small-window.lattice-large-text #hud.ocular .oc-mission-more { min-height: 36px; }
-.small-window.af-larger-text #hud.ocular .oc-step-text, .small-window.lattice-large-text #hud.ocular .oc-step-text { width: 412px; }
-.small-window.af-larger-text #hud.ocular #identity, .small-window.lattice-large-text #hud.ocular #identity { width: 610px; top: 470px; }
-.small-window.af-larger-text #hud.ocular .oc-vital-row, .small-window.lattice-large-text #hud.ocular .oc-vital-row { width: 500px; height: 42px; }
-.small-window.af-larger-text #hud.ocular .oc-vital-label, .small-window.lattice-large-text #hud.ocular .oc-vital-label { width: 118px; }
-.small-window.af-larger-text #hud.ocular .oc-vital-value, .small-window.lattice-large-text #hud.ocular .oc-vital-value { width: 82px; }
-.small-window.af-larger-text #hud.ocular .oc-vital-unit, .small-window.lattice-large-text #hud.ocular .oc-vital-unit { width: 74px; }
+.small-window.af-larger-text #hud.ocular .oc-mission-more, .small-window.lattice-large-text #hud.ocular .oc-mission-more { min-height: 26px; }
+.small-window.af-larger-text #hud.ocular .oc-step-text, .small-window.lattice-large-text #hud.ocular .oc-step-text { width: 340px; }
+.small-window.af-larger-text #hud.ocular #identity, .small-window.lattice-large-text #hud.ocular #identity { width: 204px; top: 448px; }
+.small-window.af-larger-text #hud.ocular .oc-vital-row, .small-window.lattice-large-text #hud.ocular .oc-vital-row { width: 192px; height: 32px; }
+.small-window.af-larger-text #hud.ocular .oc-vital-icon, .small-window.lattice-large-text #hud.ocular .oc-vital-icon { width: 22px; height: 22px; }
+.small-window.af-larger-text #hud.ocular .oc-vital-meter, .small-window.lattice-large-text #hud.ocular .oc-vital-meter { width: 136px; height: 8px; }
 .small-window.af-larger-text #hud.ocular .oc-needs, .small-window.lattice-large-text #hud.ocular .oc-needs,
 .small-window.af-larger-text #hud.ocular #survival-row, .small-window.lattice-large-text #hud.ocular #survival-row,
-.small-window.af-larger-text #hud.ocular .oc-need, .small-window.lattice-large-text #hud.ocular .oc-need,
-.small-window.af-larger-text #hud.ocular .oc-need-head, .small-window.lattice-large-text #hud.ocular .oc-need-head { width: 480px; }
-.small-window.af-larger-text #hud.ocular .oc-need, .small-window.lattice-large-text #hud.ocular .oc-need { height: auto; }
-.small-window.af-larger-text #hud.ocular .oc-need-label, .small-window.lattice-large-text #hud.ocular .oc-need-label { width: 216px; }
-.small-window.af-larger-text #hud.ocular .oc-need-value, .small-window.lattice-large-text #hud.ocular .oc-need-value { width: 220px; }
-.small-window.af-larger-text #hud.ocular .oc-need-meter, .small-window.lattice-large-text #hud.ocular .oc-need-meter { width: 446px; }
+.small-window.af-larger-text #hud.ocular .oc-need, .small-window.lattice-large-text #hud.ocular .oc-need { width: 264px; }
+.small-window.af-larger-text #hud.ocular .oc-need, .small-window.lattice-large-text #hud.ocular .oc-need { height: 32px; }
+.small-window.af-larger-text #hud.ocular .oc-need-meter, .small-window.lattice-large-text #hud.ocular .oc-need-meter { width: 136px; height: 8px; }
+.small-window.af-larger-text #hud.ocular .oc-carry-meter, .small-window.lattice-large-text #hud.ocular .oc-carry-meter { width: 54px; height: 8px; }
 .small-window.af-larger-text #hud.ocular #notice, .small-window.lattice-large-text #hud.ocular #notice { width: 500px; }
 .small-window.af-larger-text #hud.ocular .oc-notice-head, .small-window.lattice-large-text #hud.ocular .oc-notice-head,
 .small-window.af-larger-text #hud.ocular #notice-text, .small-window.lattice-large-text #hud.ocular #notice-text { width: 460px; }
@@ -611,21 +570,14 @@
    (their small-window lettering made them 1.2 times as wide and tall, 0.8 of the 1080p size on screen where the hand
    and the workspace are two thirds), so they stay clear of the raised hand: narrower columns, tighter rows. */
 .small-window #hud.ocular.oc-device .oc-needs, .small-window #hud.ocular.oc-device #survival-row,
-.small-window #hud.ocular.oc-device .oc-need, .small-window #hud.ocular.oc-device .oc-need-head { width: 336px; }
-.small-window #hud.ocular.oc-device .oc-need { padding: 1px 0 2px 0; }
-.small-window #hud.ocular.oc-device .oc-need-label { width: 142px; }
-.small-window #hud.ocular.oc-device .oc-need-value { width: 160px; }
-.small-window #hud.ocular.oc-device .oc-need-meter { width: 304px; height: 10px; margin-top: 2px; }
-.small-window #hud.ocular.oc-device .oc-need-head .af-icon { width: 24px; height: 24px; }
-.small-window #hud.ocular.oc-device #xp-row { width: 360px; height: 56px; }
-.small-window #hud.ocular.oc-device #xp-bar { width: 348px; }
-.small-window #hud.ocular.oc-device #xp-level { width: 110px; }
-/* With Larger Text as well the carried weight's words need more width than the footprint has: the CARRY row goes (the
-   open workspace's footer shows the same weight, Anchor.uss), and the three percentages fit. */
-.small-window.af-larger-text #hud.ocular.oc-device #oc-carry, .small-window.lattice-large-text #hud.ocular.oc-device #oc-carry { display: none; }
-.small-window.af-larger-text #hud.ocular.oc-device .oc-need-label, .small-window.lattice-large-text #hud.ocular.oc-device .oc-need-label { width: 176px; }
-.small-window.af-larger-text #hud.ocular.oc-device .oc-need-value, .small-window.lattice-large-text #hud.ocular.oc-device .oc-need-value { width: 120px; }
-.small-window.af-larger-text #hud.ocular.oc-device .oc-need-head .af-icon, .small-window.lattice-large-text #hud.ocular.oc-device .oc-need-head .af-icon { width: 28px; height: 28px; }
-.small-window.af-larger-text #hud.ocular.oc-device #xp-row, .small-window.lattice-large-text #hud.ocular.oc-device #xp-row { width: 380px; height: 60px; }
-.small-window.af-larger-text #hud.ocular.oc-device #xp-bar, .small-window.lattice-large-text #hud.ocular.oc-device #xp-bar { width: 368px; }
-.small-window.af-larger-text #hud.ocular.oc-device #xp-level, .small-window.lattice-large-text #hud.ocular.oc-device #xp-level { width: 130px; }
+.small-window #hud.ocular.oc-device .oc-need { width: 236px; }
+.small-window #hud.ocular.oc-device .oc-need { height: 28px; padding: 0; }
+.small-window #hud.ocular.oc-device #xp-row { width: 340px; height: 48px; }
+.small-window #hud.ocular.oc-device #xp-bar { width: 328px; }
+.small-window #hud.ocular.oc-device #xp-level { width: 100px; }
+.small-window.af-larger-text #hud.ocular.oc-device .oc-needs, .small-window.lattice-large-text #hud.ocular.oc-device .oc-needs,
+.small-window.af-larger-text #hud.ocular.oc-device #survival-row, .small-window.lattice-large-text #hud.ocular.oc-device #survival-row,
+.small-window.af-larger-text #hud.ocular.oc-device .oc-need, .small-window.lattice-large-text #hud.ocular.oc-device .oc-need { width: 264px; }
+.small-window.af-larger-text #hud.ocular.oc-device #xp-row, .small-window.lattice-large-text #hud.ocular.oc-device #xp-row { width: 360px; height: 52px; }
+.small-window.af-larger-text #hud.ocular.oc-device #xp-bar, .small-window.lattice-large-text #hud.ocular.oc-device #xp-bar { width: 348px; }
+.small-window.af-larger-text #hud.ocular.oc-device #xp-level, .small-window.lattice-large-text #hud.ocular.oc-device #xp-level { width: 112px; }

@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "source": "unity/tools/capture_karaveen_vehicle_audio.py",
+  "sha256": "359d31b806ad897e2ce83f5c5102b4f6b3ab5224f297fb7106e9d6faf5435ada",
+  "checks": [
+    "Stream filter excludes other/absent process IDs",
+    "Player discovery requires exact executable and private QA path",
+    "Surviving owned player keeps private sink instead of falling back to desktop",
+    "Normal cleanup unloads only owned module then reads defaults without setting them",
+    "Foreign stream on sink blocks recording; no unrelated stream is moved",
+    "Only player launch gets private sink/unmuted QA env; original env and hook restored"
+  ],
+  "nativeRun": false
+}

@@ -8,36 +8,27 @@ namespace AthenHill
  /// edge and scale y with the panel's height (the lens runs from near the top to near the bottom at any size).
  public enum EdgeAnchor{TopLeft,TopCentre,TopRight,MiddleLeft,MiddleRight,BottomLeft,BottomCentre,BottomRight,SideLeft,SideRight}
 
- /// The ocular HUD's screen-edge lines (concept 1 section 2, concept 2 A.4): thin open polylines along the top and
- /// bottom runs and the corners, lit segments brighter. Vector lines only, with the dark halo: no band, no visor.
- /// Points are authored at 1920 x 1080 and held to their edge (EdgeAnchor) at other sizes. Repaints only on resize,
- /// on a block's move and while a plate fades.
- /// Review-2 (24 Nov 2026): down each side one continuous pair of lens arcs (concept-1-spec F02, F03, F06, F07, F10
- /// with concept 2's weights), the gauge ticks between them and its two lit segments laid along them, a faint glass side
- /// plate round the lower lit segment (hud-7); the level and needs plates follow their blocks' real bounds and fade with
- /// their groups, so a sleeping group leaves only the outer lens corner (hud-8, hud-9).
+ /// The ocular HUD's curved visor edge arcs and fine perimeter lines (26 Nov 2026 concept pass): one continuous,
+ /// sweeping optical curve down each side from the top shoulder to the bottom baseline, with fine inward graduation
+ /// ticks, soft rim highlights at the bends, and small amber calibration nodes. No dark glass band, no side boxes,
+ /// no thick slab bars.
  [UxmlElement]
  public partial class OcularFrameLines : AshfallDrawn
  {
   public enum Plate{Level,Needs,Hotbar}
   struct Run{public EdgeAnchor anchor;public Vector2[] pts;public float weight;public Color colour;public int plate;}
   static Run[] runs;
-  Vector2[] scratch=new Vector2[64],glass=new Vector2[128];
+  Vector2[] scratch=new Vector2[160];
   bool halo=true,quiet,lens;
   readonly Rect[] plateRects=new Rect[3];
-  readonly float[] plateAlpha={1,1,1};
+  readonly float[] plateAlpha={1,0,1};
 
   public OcularFrameLines():base("oc-frame-lines"){}
 
   [UxmlAttribute] public bool Halo{get=>halo;set=>Change(ref halo,value);}
-  /// The Anchor's Device state. The workspace ends at x 1765 (1080p) and every run of the lens lies outside it
-  /// (x under 300 or over 1840), so the lens stays on both sides as in concept 1 (review-2 hud-23); kept for callers.
   public bool Quiet{get=>quiet;set=>Change(ref quiet,value);}
-  /// Station states (Shop, Loot, Stash, Rest; trade SPEC 1.2): draw only the lens (corner cuts, side lens arcs, boxes
-  /// and lower lens curves); skip the compass runs, hotbar base, level plate and needs plate.
+  /// Station states (Shop, Loot, Stash, Rest; trade SPEC 1.2): draw only the side visor curves; skip top/bottom centre runs.
   public bool Lens{get=>lens;set=>Change(ref lens,value);}
-  /// A plate's block bounds (in this element's space) and its group's opacity: the plate's outline is drawn round the
-  /// block at that opacity (an empty rectangle keeps the authored 1080p outline).
   public void SetPlate(Plate plate,Rect bounds,float alpha)
   {
    int i=(int)plate;
@@ -48,8 +39,6 @@ namespace AthenHill
    plateRects[i]=bounds;plateAlpha[i]=alpha;MarkDirtyRepaint();
   }
   public float PlateAlpha(Plate plate)=>plateAlpha[(int)plate];
-  /// The left plate's right end (F12) and the right plate's left end (F19) at 1920 x 1080, with the gap the hotbar base
-  /// keeps from them when a narrow panel squeezes it.
   public const float LeftPlateEnd=459,RightPlateStart=1455,PlateGap=8,HotbarBaseHalf=486;
   protected override Color DefaultTone=>AshfallTokens.Palette.CyanDim;
 
@@ -62,30 +51,67 @@ namespace AthenHill
   }
   static Color A(Color c,float a){c.a=a;return c;}
 
-  // ---- the lens (authored at 1080p; x measured from the screen edge on either side)
-  /// The outer arc's distance from the screen edge at height y: nearest the edge at mid-height, bulging inward toward
-  /// the top and bottom (a wide parabola, about a circle's arc at this size).
-  public static float LensOuter(float y)=>LensEdge+(y-540)*(y-540)/LensBulge;
-  /// The band between the arcs swells toward mid-height (a3-hud, verify-1 #8: concept 1's band is about 25 px wide with
-  /// a dark glass fill and the ticks inside; ours was a pair of lines 11 apart): LensGap at the ends, LensGap + LensSwell
-  /// at the middle, so it still keeps out of the mission block at the top.
+  // ---- the curved visor arc (authored at 1080p; x measured from the screen edge on either side)
+  /// Distance of the main visor curve from the screen edge at height y: 12 px at mid-height (540), bowing smoothly
+  /// inward toward the top and bottom shoulders while staying well clear of the mission and meter columns (left/right 56).
+  public static float LensOuter(float y)=>LensEdge+(y-540f)*(y-540f)/LensBulge;
+  /// Whisper-thin secondary inner echo line along the middle span, 6..11 px inside the main visor arc.
   public static float LensInner(float y)
   {
-   float t=(y-540)/444f;
+   float t=(y-540f)/420f;
    return LensOuter(y)+LensGap+LensSwell*Mathf.Clamp01(1-t*t);
   }
-  public const float LensEdge=6,LensBulge=3800,LensGap=11,LensSwell=13;
-  /// The dark glass between the arcs: the halo colour at this alpha, with a faint cyan.
-  public const float LensGlass=.42f;
-  /// Where each side's arcs start and end (the left clears the mark, the right the communications feed and the status).
-  public const float LeftLensTop=96,LeftLensBottom=912,RightLensTop=196,RightLensBottom=880;
-  /// The gauge ticks between the arcs (concept-1-spec F07t, 1080p) and the two lit segments (F05, F08).
-  static readonly float[] GaugeTicks={370,377,387,401,418,437,453,463,473,481,504,511,523,535,548,561};
-  public const float UpperLitTop=279,UpperLitBottom=359,LowerLitTop=573,LowerLitBottom=661;
+  public const float LensEdge=10f,LensBulge=6400f,LensGap=6f,LensSwell=5f;
+  public const float LeftLensTop=120f,LeftLensBottom=960f,RightLensTop=120f,RightLensBottom=960f;
+  public const float UpperLitTop=118f,UpperLitBottom=196f,LowerLitTop=852f,LowerLitBottom=942f;
+  static readonly float[] AmberNodeY={180f,390f,690f,900f};
+
+  static Vector2 Cubic(Vector2 p0,Vector2 p1,Vector2 p2,Vector2 p3,float t)
+  {
+   float u=1-t;
+   return u*u*u*p0+3*u*u*t*p1+3*u*t*t*p2+t*t*t*p3;
+  }
+
+  static Vector2[] VisorSide(bool left)
+  {
+   var pts=new System.Collections.Generic.List<Vector2>(96);
+   float xTop=LensOuter(LeftLensTop),slope=2f*(540f-LeftLensTop)/LensBulge;
+   if(left)
+   {
+    pts.Add(new Vector2(228f,20f));
+    pts.Add(new Vector2(96f,20f));
+    var p0=new Vector2(96f,20f);var p1=new Vector2(50f,20f);
+    var p3=new Vector2(xTop,LeftLensTop);var p2=new Vector2(xTop+slope*46f,LeftLensTop-46f);
+    for(int i=1;i<=14;i++)pts.Add(Cubic(p0,p1,p2,p3,i/14f));
+   }
+   else
+   {
+    // Wrap cleanly outside the top-right status frame (right 58 => xMax 1862).
+    var p0=new Vector2(1920f-48f,18f);var p1=new Vector2(1920f-34f,34f);
+    var p3=new Vector2(1920f-xTop,RightLensTop);var p2=new Vector2(1920f-(xTop+slope*42f),RightLensTop-42f);
+    for(int i=0;i<=12;i++)pts.Add(Cubic(p0,p1,p2,p3,i/12f));
+   }
+   const int arcSteps=48;
+   for(int i=1;i<=arcSteps;i++)
+   {
+    float y=Mathf.Lerp(LeftLensTop,LeftLensBottom,i/(float)arcSteps);
+    pts.Add(new Vector2(X(left,LensOuter(y)),y));
+   }
+   float xBot=LensOuter(LeftLensBottom);
+   {
+    var b0=new Vector2(X(left,xBot),LeftLensBottom);
+    var b1=new Vector2(X(left,xBot+slope*46f),LeftLensBottom+46f);
+    var b2=new Vector2(X(left,50f),1054f);
+    var b3=new Vector2(X(left,96f),1054f);
+    for(int i=1;i<=14;i++)pts.Add(Cubic(b0,b1,b2,b3,i/14f));
+    pts.Add(new Vector2(X(left,236f),1054f));
+   }
+   return pts.ToArray();
+  }
 
   static Vector2[] Arc(bool left,bool inner,float y0,float y1)
   {
-   int n=Mathf.Max(2,Mathf.CeilToInt((y1-y0)/18f)+1);
+   int n=Mathf.Max(2,Mathf.CeilToInt((y1-y0)/14f)+1);
    var p=new Vector2[n];
    for(int i=0;i<n;i++)
    {
@@ -94,54 +120,53 @@ namespace AthenHill
    }
    return p;
   }
-  static Vector2[] Band(bool left,float y0,float y1)
-  {
-   int n=Mathf.Max(2,Mathf.CeilToInt((y1-y0)/12f)+1);
-   var p=new Vector2[n];
-   for(int i=0;i<n;i++){float y=Mathf.Lerp(y0,y1,i/(float)(n-1));float d=(LensOuter(y)+LensInner(y))*.5f;p[i]=new Vector2(left?d:1920-d,y);}
-   return p;
-  }
   static Run Side(bool left,float w,Color c,Vector2[] pts)=>new Run{anchor=left?EdgeAnchor.SideLeft:EdgeAnchor.SideRight,pts=pts,weight=w,colour=c,plate=-1};
   static float X(bool left,float d)=>left?d:1920-d;
 
   static void Build()
   {
    if(runs!=null)return;
-   var dim=A(AshfallTokens.Palette.CyanDim,.85f);
-   var mid=A(AshfallTokens.Palette.Cyan,.55f);
-   var lit=AshfallTokens.Palette.Cyan;
-   var faint=A(AshfallTokens.Palette.CyanDim,.55f);
+   var arcMain=A(AshfallTokens.Palette.Cyan,.58f);
+   var arcEcho=A(AshfallTokens.Palette.CyanDim,.26f);
+   var mid=A(AshfallTokens.Palette.Cyan,.45f);
+   var lit=A(AshfallTokens.Palette.CyanBright,.85f);
+   var faint=A(AshfallTokens.Palette.CyanDim,.38f);
    var list=new System.Collections.Generic.List<Run>
    {
-    // Top runs either side of the compass (concept 2 A.4, scaled 1.148; the tape is 640 px wide on 640..1280).
-    R(EdgeAnchor.TopCentre,1.5f,mid,452,8, 586,8, 614,46, 630,46),
-    R(EdgeAnchor.TopCentre,1.5f,mid,1468,8, 1334,8, 1306,46, 1290,46),
-    R(EdgeAnchor.TopCentre,1f,faint,380,0, 404,8, 452,8),
-    R(EdgeAnchor.TopCentre,1f,faint,1540,0, 1516,8, 1468,8),
-    // The visor's corner cuts (F01, F17): a dim diagonal, lit over its upper half.
-    R(EdgeAnchor.TopLeft,1.5f,dim,58,0, 0,108),
-    R(EdgeAnchor.TopLeft,2.3f,lit,54,7, 26,59),
-    R(EdgeAnchor.TopRight,1.5f,dim,1862,0, 1920,108),
-    R(EdgeAnchor.TopRight,2.3f,lit,1866,7, 1894,59),
-    // Bottom centre: the hotbar base (F18) with its bright centre dash.
-    RP(EdgeAnchor.BottomCentre,2.3f,mid,(int)Plate.Hotbar,474,1065, 496,1045, 564,1045, 593,1063, 1327,1063, 1356,1043, 1424,1043, 1446,1066),
-    RP(EdgeAnchor.BottomCentre,3f,lit,(int)Plate.Hotbar,946,1063, 974,1063),
-    // The outer lens at the bottom corners (the plates round the level and the needs are drawn from their blocks).
-    R(EdgeAnchor.BottomLeft,2.3f,mid,0,962, 12,996, 27,1028, 44,1052, 55,1063),
-    R(EdgeAnchor.BottomRight,2.3f,mid,1920,977, 1909,1004, 1895,1030, 1880,1052, 1871,1063),
+    // Subtle top-centre runs flanking the compass tape.
+    R(EdgeAnchor.TopCentre,1.1f,mid,452,8, 586,8, 614,42, 630,42),
+    R(EdgeAnchor.TopCentre,1.1f,mid,1468,8, 1334,8, 1306,42, 1290,42),
+    R(EdgeAnchor.TopCentre,1f,faint,396,0, 416,8, 452,8),
+    R(EdgeAnchor.TopCentre,1f,faint,1524,0, 1504,8, 1468,8),
+    // Bottom-centre hairline under the hotbar with a crisp centre tick.
+    RP(EdgeAnchor.BottomCentre,1.2f,mid,(int)Plate.Hotbar,484,1054, 512,1044, 566,1044, 592,1054, 1328,1054, 1354,1044, 1408,1044, 1436,1054),
+    RP(EdgeAnchor.BottomCentre,2f,lit,(int)Plate.Hotbar,948,1054, 972,1054),
    };
+   // Tiny downward graduation ticks along the top-left visor header run.
+   for(int i=0;i<5;i++)
+   {
+    float tx=134f+i*22f;
+    list.Add(R(EdgeAnchor.SideLeft,1f,faint,tx,20f, tx,i==2?26f:23.5f));
+   }
    foreach(bool left in new[]{true,false})
    {
-    float top=left?LeftLensTop:RightLensTop,bottom=left?LeftLensBottom:RightLensBottom;
-    // the lens: an outer hairline and an inner line, one continuous pair down the side
-    list.Add(Side(left,1.2f,dim,Arc(left,false,top,bottom)));
-    list.Add(Side(left,1.8f,A(AshfallTokens.Palette.CyanDim,.75f),Arc(left,true,top,bottom)));
-    // the gauge's ticks between them
-    foreach(float y in GaugeTicks)list.Add(Side(left,1.5f,dim,new[]{new Vector2(X(left,LensOuter(y)+2),y),new Vector2(X(left,LensInner(y)-2),y)}));
-    // the upper side box the upper lit segment hangs from (F04), shaped to the arc
-    // (narrower on the right, where the scan card's edge is 44 units in)
-    float reach=left?20:8,foot=left?12:5;
-    list.Add(Side(left,1.5f,dim,new[]{new Vector2(X(left,0),252),new Vector2(X(left,LensInner(272)+reach),272),new Vector2(X(left,LensInner(318)+foot),318),new Vector2(X(left,LensInner(318)+1),313)}));
+    // One continuous sweeping visor curve from top shoulder to bottom baseline.
+    list.Add(Side(left,1.3f,arcMain,VisorSide(left)));
+    // Faint secondary inner optical echo along the middle span (no dark fill, no side boxes).
+    list.Add(Side(left,.9f,arcEcho,Arc(left,true,200f,880f)));
+    // Fine inward graduation ticks along the curve (major every 4th tick, fading gently toward the bends).
+    int idx=0;
+    for(float y=180f;y<=900f;y+=20f,idx++)
+    {
+     bool major=idx%4==0;
+     float u=Mathf.Clamp01((y-180f)/720f),fade=Mathf.Sin(u*Mathf.PI);
+     float alpha=(major?.62f:.38f)*(.35f+.65f*fade);
+     float x0=LensOuter(y)+1.5f,len=major?8.5f:4.2f;
+     var col=A(major?AshfallTokens.Palette.Cyan:AshfallTokens.Palette.CyanDim,alpha);
+     list.Add(Side(left,major?1.15f:1f,col,new[]{new Vector2(X(left,x0),y),new Vector2(X(left,x0+len),y)}));
+    }
+    // Warm amber angled inner corner slash near the bottom bend (concept accent).
+    list.Add(Side(left,1.4f,A(AshfallTokens.Palette.Amber,.82f),new[]{new Vector2(X(left,76f),1008f),new Vector2(X(left,102f),976f)}));
    }
    runs=list.ToArray();
   }
@@ -166,20 +191,19 @@ namespace AthenHill
    return new Vector2(x,y);
   }
 
-  /// The level plate (F12) round its block: the run from the lens corner along the bottom, up the slanted right end to
-  /// just over the block's top (authored values when the block has no bounds yet). Pure; tested.
+  /// The level baseline extension round its block when awake: continues the bottom hairline under xp-row with a small
+  /// slanted uptick at its right end. Pure; tested.
   public static int LevelPlate(Rect block,Rect panel,Vector2[] into)
   {
    if(block.width<=1||block.height<=1)block=Rect.MinMaxRect(76,1002,436,1054);
-   float bottom=Mathf.Min(block.yMax+9,panel.yMax-17);
-   into[0]=Place(new Vector2(55,1063),EdgeAnchor.BottomLeft,panel);into[0].y=bottom;
-   into[1]=new Vector2(block.xMax+3,bottom);
-   into[2]=new Vector2(block.xMax+23,bottom-24);
-   into[3]=new Vector2(block.xMax-8,block.yMin-13);
+   float bottom=Place(new Vector2(248,1054),EdgeAnchor.SideLeft,panel).y;
+   into[0]=Place(new Vector2(248,1054),EdgeAnchor.SideLeft,panel);into[0].y=bottom;
+   into[1]=new Vector2(block.xMax+4,bottom);
+   into[2]=new Vector2(block.xMax+18,bottom-14);
+   into[3]=new Vector2(block.xMax-8,block.yMin-8);
    return 4;
   }
-  /// The needs plate (F19) round its block: from the lens corner along the bottom, the slanted left end (clear of the
-  /// row icons: it runs outside the block's left edge) and the top edge. Pure; tested.
+  /// Retained for geometry tests; needs now uses compact icon-only bars without a bottom-right box.
   public static int NeedsPlate(Rect block,Rect panel,Vector2[] into)
   {
    if(block.width<=1||block.height<=1)block=Rect.MinMaxRect(1532,904,1862,1056);
@@ -193,8 +217,6 @@ namespace AthenHill
    return 6;
   }
 
-  /// How much the bottom-centre runs are squeezed toward the centre line so they stop short of the corner plates on a
-  /// panel narrower than 16:9 (1 at 1920 wide and wider).
   public static float BottomSqueeze(Rect r)
   {
    float c=r.center.x;
@@ -207,19 +229,6 @@ namespace AthenHill
   {
    Build();
    float squeeze=BottomSqueeze(r);
-   // the lens's dark glass under its lines and ticks
-   foreach(bool left in new[]{true,false})
-   {
-    float top=left?LeftLensTop:RightLensTop,bottom=left?LeftLensBottom:RightLensBottom;
-    var outer=Arc(left,false,top,bottom);var inner=Arc(left,true,top,bottom);
-    int n=outer.Length+inner.Length;
-    if(glass.Length<n)glass=new Vector2[n];
-    var anchor=left?EdgeAnchor.SideLeft:EdgeAnchor.SideRight;
-    for(int i=0;i<outer.Length;i++)glass[i]=Place(outer[i],anchor,r);
-    for(int i=0;i<inner.Length;i++)glass[outer.Length+i]=Place(inner[inner.Length-1-i],anchor,r);
-    AshfallDraw.FillPolygon(p,glass,n,A(AshfallTokens.Palette.Halo,LensGlass));
-    AshfallDraw.FillPolygon(p,glass,n,A(AshfallTokens.Palette.Cyan,.05f));
-   }
    foreach(var run in runs)
    {
     if(lens&&(run.anchor==EdgeAnchor.TopCentre||run.anchor==EdgeAnchor.BottomCentre||run.plate>=0))continue;
@@ -235,39 +244,42 @@ namespace AthenHill
     }
     AshfallDraw.Polyline(p,scratch,n,false,run.weight,colour,halo);
    }
-   var plateColour=A(AshfallTokens.Palette.Cyan,.55f);
-   // the level and needs plates round their blocks, at their groups' opacity
+   var plateColour=A(AshfallTokens.Palette.Cyan,.45f);
    float la=lens?0:plateAlpha[(int)Plate.Level],na=lens?0:plateAlpha[(int)Plate.Needs];
-   if(la>.01f){int n=LevelPlate(plateRects[(int)Plate.Level],r,scratch);AshfallDraw.Polyline(p,scratch,n,false,2.3f,A(plateColour,plateColour.a*la),halo);}
-   if(na>.01f){int n=NeedsPlate(plateRects[(int)Plate.Needs],r,scratch);AshfallDraw.Polyline(p,scratch,n,false,2.3f,A(plateColour,plateColour.a*na),halo);}
-   // the lit segments on the lens band (F05, F08), with a soft glow, and the glass side plate round the lower one
+   if(la>.01f){int n=LevelPlate(plateRects[(int)Plate.Level],r,scratch);AshfallDraw.Polyline(p,scratch,n,false,1.2f,A(plateColour,plateColour.a*la),halo);}
+   if(na>.01f){int n=NeedsPlate(plateRects[(int)Plate.Needs],r,scratch);AshfallDraw.Polyline(p,scratch,n,false,1.2f,A(plateColour,plateColour.a*na),halo);}
+   // Delicate optical rim highlights along the upper and lower bends, plus tiny amber calibration nodes on the curve.
+   var amberCore=AshfallTokens.Palette.AmberText;
+   var amberGlow=A(AshfallTokens.Palette.Amber,.22f);
    foreach(bool left in new[]{true,false})
    {
     var anchor=left?EdgeAnchor.SideLeft:EdgeAnchor.SideRight;
-    LitSegment(p,r,left,anchor,UpperLitTop,UpperLitBottom);
-    LitSegment(p,r,left,anchor,LowerLitTop,LowerLitBottom);
-    float y0=LowerLitTop-10,y1=LowerLitBottom+12;
-    scratch[0]=Place(new Vector2(X(left,0),y0+8),anchor,r);
-    scratch[1]=Place(new Vector2(X(left,LensInner(y0)+(left?16:10)),y0-4),anchor,r);
-    scratch[2]=Place(new Vector2(X(left,LensInner(y1)+(left?18:10)),y1+4),anchor,r);
-    scratch[3]=Place(new Vector2(X(left,0),y1+20),anchor,r);
-    AshfallDraw.FillPolygon(p,scratch,4,A(AshfallTokens.Palette.Cyan,.07f));
-    AshfallDraw.Polyline(p,scratch,4,false,1.5f,A(AshfallTokens.Palette.CyanDim,.85f),halo);
+    RimHighlight(p,r,left,anchor,UpperLitTop,UpperLitBottom);
+    RimHighlight(p,r,left,anchor,LowerLitTop,LowerLitBottom);
+    foreach(float ny in AmberNodeY)
+    {
+     var pt=Place(new Vector2(X(left,LensOuter(ny)),ny),anchor,r);
+     AshfallDraw.FillCircle(p,pt,4.2f,amberGlow);
+     if(halo)AshfallDraw.FillCircle(p,pt,2.6f,AshfallDraw.HaloFor(amberCore));
+     AshfallDraw.FillCircle(p,pt,1.8f,amberCore);
+    }
+    var bPt=Place(new Vector2(X(left,216f),1054f),anchor,r);
+    AshfallDraw.FillCircle(p,bPt,3.8f,amberGlow);
+    AshfallDraw.FillCircle(p,bPt,1.7f,amberCore);
    }
-   // A bright node at the start of each top run (concept 2: the 3 px dot at its outer end).
    if(!lens)
    {
-    AshfallDraw.FillCircle(p,Place(new Vector2(452,8),EdgeAnchor.TopCentre,r),2.2f,AshfallTokens.Palette.CyanBright);
-    AshfallDraw.FillCircle(p,Place(new Vector2(1468,8),EdgeAnchor.TopCentre,r),2.2f,AshfallTokens.Palette.CyanBright);
+    AshfallDraw.FillCircle(p,Place(new Vector2(452,8),EdgeAnchor.TopCentre,r),1.8f,AshfallTokens.Palette.CyanBright);
+    AshfallDraw.FillCircle(p,Place(new Vector2(1468,8),EdgeAnchor.TopCentre,r),1.8f,AshfallTokens.Palette.CyanBright);
    }
   }
-  void LitSegment(Painter2D p,Rect r,bool left,EdgeAnchor anchor,float y0,float y1)
+  void RimHighlight(Painter2D p,Rect r,bool left,EdgeAnchor anchor,float y0,float y1)
   {
-   var band=Band(left,y0,y1);
-   for(int i=0;i<band.Length;i++)scratch[i]=Place(band[i],anchor,r);
-   AshfallDraw.Polyline(p,scratch,band.Length,false,12,A(AshfallTokens.Palette.Cyan,.22f),false);
-   AshfallDraw.Polyline(p,scratch,band.Length,false,6,AshfallTokens.Palette.Cyan,halo);
-   AshfallDraw.Polyline(p,scratch,band.Length,false,2,AshfallTokens.Palette.CyanBright,false);
+   var seg=Arc(left,false,y0,y1);
+   if(scratch.Length<seg.Length)scratch=new Vector2[seg.Length];
+   for(int i=0;i<seg.Length;i++)scratch[i]=Place(seg[i],anchor,r);
+   AshfallDraw.Polyline(p,scratch,seg.Length,false,4.5f,A(AshfallTokens.Palette.Cyan,.16f),false);
+   AshfallDraw.Polyline(p,scratch,seg.Length,false,1.9f,A(AshfallTokens.Palette.CyanBright,.9f),halo);
   }
  }
 

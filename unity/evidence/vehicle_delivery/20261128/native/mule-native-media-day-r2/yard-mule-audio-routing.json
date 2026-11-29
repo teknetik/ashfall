@@ -1,0 +1,176 @@
+{
+  "complete": true,
+  "source": "original native Unity audio; private Pulse null-sink monitor",
+  "sink": "yard_mule_audio_3572436_a397e40e",
+  "defaultSinkChanged": false,
+  "desktopOrMicrophoneCaptured": false,
+  "maxSegmentSeconds": 900,
+  "segments": [
+    {
+      "segment": 1,
+      "file": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/yard-mule-native-audio-01.wav",
+      "run": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/run",
+      "playerPID": 3572441,
+      "qaWrapperPID": 3572441,
+      "sinkIndex": 55192,
+      "monitor": "yard_mule_audio_3572436_a397e40e.monitor",
+      "ownStreams": [
+        {
+          "index": 55209,
+          "playerPID": 3572441,
+          "previousSink": 63,
+          "properties": {
+            "client.api": "pipewire-pulse",
+            "pulse.server.type": "unix",
+            "application.name": "FMOD Ex App",
+            "application.process.id": "3572441",
+            "application.process.user": "teknetik",
+            "application.process.host": "dawn",
+            "application.process.binary": "AthenHill.x86_64",
+            "application.language": "C",
+            "window.x11.display": ":5",
+            "application.process.machine_id": "d399a408fa9c4b08b84cf88812aee24a",
+            "application.process.session_id": "2",
+            "media.name": "Mixer Stream",
+            "pulse.corked": "false",
+            "node.rate": "1/48000",
+            "node.latency": "1536/48000",
+            "target.object": "alsa_output.pci-0000_00_1f.3.analog-stereo",
+            "stream.is-live": "true",
+            "node.name": "FMOD Ex App",
+            "node.want-driver": "true",
+            "node.autoconnect": "true",
+            "media.class": "Stream/Output/Audio",
+            "port.group": "stream.0",
+            "adapt.follower.spa-node": "",
+            "object.register": "false",
+            "factory.id": "7",
+            "clock.quantum-limit": "8192",
+            "node.loop.name": "data-loop.0",
+            "library.name": "audioconvert/libspa-audioconvert",
+            "client.id": "111",
+            "object.id": "85",
+            "object.serial": "55209",
+            "node.driver-id": "45",
+            "pulse.attr.maxlength": "16384",
+            "pulse.attr.tlength": "10240",
+            "pulse.attr.prebuf": "8196",
+            "pulse.attr.minreq": "2048",
+            "module-stream-restore.id": "sink-input-by-application-name:FMOD Ex App"
+          }
+        }
+      ],
+      "verifiedStreams": [
+        {
+          "index": 55209,
+          "sink": 55192
+        }
+      ],
+      "recorderPID": 3572532,
+      "startedHostMonotonic": 97147.388702152,
+      "startedUTC": "2026-11-29T00:47:12Z",
+      "command": [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-f",
+        "pulse",
+        "-i",
+        "yard_mule_audio_3572436_a397e40e.monitor",
+        "-t",
+        "900",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "-c:a",
+        "pcm_s16le",
+        "-threads",
+        "1",
+        "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/yard-mule-native-audio-01.wav"
+      ],
+      "recorderRC": 0,
+      "finishedHostMonotonic": 97417.188229368,
+      "probe": {
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "pcm_s16le",
+            "codec_long_name": "PCM signed 16-bit little-endian",
+            "codec_type": "audio",
+            "codec_tag_string": "[1][0][0][0]",
+            "codec_tag": "0x0001",
+            "sample_fmt": "s16",
+            "sample_rate": "48000",
+            "channels": 2,
+            "bits_per_sample": 16,
+            "initial_padding": 0,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/48000",
+            "duration_ts": 12938400,
+            "duration": "269.550000",
+            "bit_rate": "1536000",
+            "disposition": {
+              "default": 0,
+              "dub": 0,
+              "original": 0,
+              "comment": 0,
+              "lyrics": 0,
+              "karaoke": 0,
+              "forced": 0,
+              "hearing_impaired": 0,
+              "visual_impaired": 0,
+              "clean_effects": 0,
+              "attached_pic": 0,
+              "timed_thumbnails": 0,
+              "non_diegetic": 0,
+              "captions": 0,
+              "descriptions": 0,
+              "metadata": 0,
+              "dependent": 0,
+              "still_image": 0,
+              "multilayer": 0
+            }
+          }
+        ],
+        "format": {
+          "filename": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/yard-mule-native-audio-01.wav",
+          "nb_streams": 1,
+          "nb_programs": 0,
+          "nb_stream_groups": 0,
+          "format_name": "wav",
+          "format_long_name": "WAV / WAVE (Waveform Audio)",
+          "duration": "269.550000",
+          "size": "51753678",
+          "bit_rate": "1536002",
+          "probe_score": 99,
+          "tags": {
+            "encoder": "Lavf63.1.102"
+          }
+        }
+      },
+      "channels": 2,
+      "rate": 48000,
+      "samples": 12938400,
+      "seconds": 269.55,
+      "rms": 0.07238887918028396,
+      "peak": 0.617584228515625,
+      "sha256": "7428b72b03ea16411976a67be2ea33b4076200cf5e552aeccec9ea134328a00a",
+      "audioCheckPass": true
+    }
+  ],
+  "cleanupErrors": [],
+  "defaultsBefore": {
+    "sink": "alsa_output.pci-0000_00_1f.3.analog-stereo",
+    "source": "alsa_input.usb-TONOR_TC30_Audio_Device_TONOR_TC30_Audio_Device_20180508-00.analog-stereo"
+  },
+  "moduleId": 536870918,
+  "moduleUnloaded": true,
+  "defaultsAfter": {
+    "sink": "alsa_output.pci-0000_00_1f.3.analog-stereo",
+    "source": "alsa_input.usb-TONOR_TC30_Audio_Device_TONOR_TC30_Audio_Device_20180508-00.analog-stereo"
+  },
+  "defaultsUnchanged": true
+}

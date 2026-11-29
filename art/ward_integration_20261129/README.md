@@ -1,0 +1,9 @@
+# Ward merge, native build and cleanup — 29 November 2026
+
+Carl explicitly requested: “Merge. Commit. Build the game and clean up redundant files.” This authorizes local merge/commit/build and verified redundant-file cleanup. No push or Day deployment is included.
+
+The final Hauler/Mule source handoff was accepted at14:42UTC. This chat now owns the single writer and bounded build/native reservation through16:15UTC. The saved scene has50 ordinary residents (29 additional copies from17 existing templates across9 zones), varied destination routines, two travelling children and finite cargo-worker deliveries. Fifty is the provisional normal-play choice while Carl's optional population preference remains unanswered. The opt-in25/50/100 fixture remains available separately. Full test run1103/1103 passed and Editor exited0 at15:02:50; an earlier1101/1102 run retains its one test-setup failure. Per-job SDL udev enumeration is disabled; no OS settings or shipping graphics defaults changed. Hauler keyboard diagonals recover full independent steering/throttle only for active keyboard input; original Mule and analog input remain unchanged.
+
+The old normal ground-r5 player is retained until a proper new combined build passes the required checks. Cleanup targets explicitly inventoried superseded players, generated temporaries and redundant copies only after a replacement and useful recovery are verified. Unique editable art, source, saves, provenance and qualification evidence remain protected.
+
+Pre-operation status and binary tracked patch are retained under `/home/teknetik/.local/state/ward-programme/integration-20261129`. The inventory here is preliminary and will be refreshed at final freeze. Shared-memory recall failed for insufficient server credits; repository records remain authoritative. No Kanban tools are available; any future card uses board="Ashfall".

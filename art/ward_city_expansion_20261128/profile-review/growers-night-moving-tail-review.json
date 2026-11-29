@@ -1,0 +1,471 @@
+{
+  "caseId": "districts-r3b-growers-moving-profile-20p5",
+  "buildId": "districts-r3b",
+  "sceneSha256": "bc06c6a2f88b5d0ace9270f58b2aa7fb10094d15fe815b2f7e42464d0e84dd95",
+  "conditionId": "observed-383460162311f126344d1f856c223453cc1db1dcbf4b2c315f011e64a678ea66",
+  "sampleDefinitionId": "definition-d1f26457fe431a0affb44532d903be15b74e2f924d7f19fb0635acfeaa0cee64",
+  "status": "complete",
+  "nativeRunnerRc": "0",
+  "healthRc": "0",
+  "reportFailurePaths": [],
+  "observedLaunchExe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+  "observation": {
+    "startupStreaming": {
+      "t": 8.42,
+      "frame": 1,
+      "streamedCount": 1100,
+      "reducedCount": 1100
+    },
+    "startupStreamingUsage": {
+      "currentMB": 3646.7418928146362,
+      "desiredMB": 0.0,
+      "targetMB": 0.0,
+      "totalMB": 0.0,
+      "nonStreamingMB": 3295.166850090027,
+      "pending": 0,
+      "loading": 0,
+      "renderers": 16736
+    },
+    "pressureSamples": 1072,
+    "observedPressurePeakBytes": 10743418880,
+    "observedPressureMaxEvents": {
+      "high": 2407,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "pressureObservationUtc": [
+      "2026-11-28T17:30:53Z",
+      "2026-11-28T17:48:46Z"
+    ],
+    "pressureReadErrors": [],
+    "note": "Observed workload/residency is recorded separately, not used to force baseline/candidate condition mismatch. Startup state does not prove whole-sample residency."
+  },
+  "declaredIdentity": {
+    "executablePath": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+    "packageHashes": {
+      "contentManifestSha256": "598e41c41579d9ceb8ed44adbc14fd850bcae4d97286e3dc81dae83c54ea4a9d",
+      "executableSha256": "de3009bc2c3a8a7c25f347c0c0a098a1c49dbbb6ee6ec100562e61fb50cae261",
+      "runtimeDllSha256": "b4849d7ca715cb03828b906fd203440b026aa5fdedb5f0f86b20f172432b6920"
+    },
+    "identityEvidenceFiles": [
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/districts-r3b-build-identity.json",
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/districts-r3b-pre-profile-package.json",
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/profile-qa-source-freeze.json"
+    ]
+  },
+  "scope": "Completed candidate-only Growersnight dense diagnostic moving profile; not continuous pacing acceptance or inherited matched A/B",
+  "reportSummary": "2025/2025 passed",
+  "reportFinished": "2026-11-28 17:48:46",
+  "statistics": {
+    "frames": 34683,
+    "seconds": 524.9650798368,
+    "meanFps": 66.06725157944253,
+    "meanFrameMs": 15.136092028855636,
+    "p50Ms": 14.205378499999998,
+    "p95Ms": 23.8867272,
+    "p99Ms": 27.6978035,
+    "maxMs": 473.42467300000004,
+    "countsOverMs": {
+      "33.333": 71,
+      "50.0": 24,
+      "100.0": 10
+    }
+  },
+  "timingValid": true,
+  "states": {
+    "Play": 34683
+  },
+  "observedCounters": {
+    "cpuMs": {
+      "positiveSamples": 34683,
+      "unavailableOrNonpositiveSamples": 0,
+      "mean": 15.136052991638556,
+      "p95": 23.885204,
+      "max": 473.423189
+    },
+    "gpuMs": {
+      "positiveSamples": 0,
+      "unavailableOrNonpositiveSamples": 34683,
+      "unavailable": true
+    },
+    "mainMs": {
+      "positiveSamples": 34683,
+      "unavailableOrNonpositiveSamples": 0,
+      "mean": 15.132875759046218,
+      "p95": 23.882447,
+      "max": 473.419912
+    },
+    "renderMs": {
+      "positiveSamples": 0,
+      "unavailableOrNonpositiveSamples": 34683,
+      "unavailable": true
+    },
+    "tris": {
+      "positiveSamples": 34683,
+      "unavailableOrNonpositiveSamples": 0,
+      "mean": 10755300.265490297,
+      "p95": 21773783,
+      "max": 31736941
+    },
+    "setPass": {
+      "positiveSamples": 34683,
+      "unavailableOrNonpositiveSamples": 0,
+      "mean": 488.800276792665,
+      "p95": 951,
+      "max": 1180
+    },
+    "batches": {
+      "positiveSamples": 0,
+      "unavailableOrNonpositiveSamples": 34683,
+      "unavailable": true
+    },
+    "draws": {
+      "positiveSamples": 0,
+      "unavailableOrNonpositiveSamples": 34683,
+      "unavailable": true
+    }
+  },
+  "hitches": [
+    {
+      "rawIndexZeroBased": 2537,
+      "relativeFrameIntervalSeconds": [
+        54.324237128899874,
+        54.79766180189987
+      ],
+      "dtMs": 473.42467300000004,
+      "rawFrame": {
+        "dt": 0.473424673,
+        "allocatedBytes": 13409,
+        "layoutPasses": 2,
+        "draws": 0,
+        "tris": 11735382,
+        "batches": 0,
+        "setPass": 429,
+        "mainMs": 473.419912,
+        "renderMs": -1.0,
+        "cpuMs": 22.346009,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 0.0
+      }
+    },
+    {
+      "rawIndexZeroBased": 12641,
+      "relativeFrameIntervalSeconds": [
+        202.55995313467986,
+        202.68343357367985
+      ],
+      "dtMs": 123.480439,
+      "rawFrame": {
+        "dt": 0.123480439,
+        "allocatedBytes": 491286,
+        "layoutPasses": 2,
+        "draws": 0,
+        "tris": 7072672,
+        "batches": 0,
+        "setPass": 530,
+        "mainMs": 123.471885,
+        "renderMs": -1.0,
+        "cpuMs": 74.464811,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 3.501989
+      }
+    },
+    {
+      "rawIndexZeroBased": 12642,
+      "relativeFrameIntervalSeconds": [
+        202.68343357367985,
+        202.78579451467985
+      ],
+      "dtMs": 102.360941,
+      "rawFrame": {
+        "dt": 0.102360941,
+        "allocatedBytes": 568911,
+        "layoutPasses": 0,
+        "draws": 0,
+        "tris": 7075054,
+        "batches": 0,
+        "setPass": 532,
+        "mainMs": 102.351988,
+        "renderMs": -1.0,
+        "cpuMs": 92.494977,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 0.0
+      }
+    },
+    {
+      "rawIndexZeroBased": 12643,
+      "relativeFrameIntervalSeconds": [
+        202.78579451467985,
+        202.90216827667984
+      ],
+      "dtMs": 116.373762,
+      "rawFrame": {
+        "dt": 0.116373762,
+        "allocatedBytes": 870414,
+        "layoutPasses": 2,
+        "draws": 0,
+        "tris": 7083350,
+        "batches": 0,
+        "setPass": 528,
+        "mainMs": 116.371776,
+        "renderMs": -1.0,
+        "cpuMs": 47.118319,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 0.0
+      }
+    },
+    {
+      "rawIndexZeroBased": 12644,
+      "relativeFrameIntervalSeconds": [
+        202.90216827667984,
+        203.01664966667985
+      ],
+      "dtMs": 114.48139,
+      "rawFrame": {
+        "dt": 0.11448139,
+        "allocatedBytes": 486004,
+        "layoutPasses": 0,
+        "draws": 0,
+        "tris": 7083354,
+        "batches": 0,
+        "setPass": 528,
+        "mainMs": 114.467027,
+        "renderMs": -1.0,
+        "cpuMs": 123.479626,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 3.50203657
+      }
+    },
+    {
+      "rawIndexZeroBased": 12647,
+      "relativeFrameIntervalSeconds": [
+        203.14386726667988,
+        203.2494222126799
+      ],
+      "dtMs": 105.554946,
+      "rawFrame": {
+        "dt": 0.105554946,
+        "allocatedBytes": 486906,
+        "layoutPasses": 2,
+        "draws": 0,
+        "tris": 10483734,
+        "batches": 0,
+        "setPass": 431,
+        "mainMs": 105.551828,
+        "renderMs": -1.0,
+        "cpuMs": 114.474346,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 0.0
+      }
+    },
+    {
+      "rawIndexZeroBased": 12648,
+      "relativeFrameIntervalSeconds": [
+        203.2494222126799,
+        203.3913067926799
+      ],
+      "dtMs": 141.88458,
+      "rawFrame": {
+        "dt": 0.14188458,
+        "allocatedBytes": 549869,
+        "layoutPasses": 1,
+        "draws": 0,
+        "tris": 10483906,
+        "batches": 0,
+        "setPass": 431,
+        "mainMs": 141.877352,
+        "renderMs": -1.0,
+        "cpuMs": 95.101834,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 0.0
+      }
+    },
+    {
+      "rawIndexZeroBased": 12649,
+      "relativeFrameIntervalSeconds": [
+        203.3913067926799,
+        203.5237244416799
+      ],
+      "dtMs": 132.417649,
+      "rawFrame": {
+        "dt": 0.132417649,
+        "allocatedBytes": 925945,
+        "layoutPasses": 0,
+        "draws": 0,
+        "tris": 10483918,
+        "batches": 0,
+        "setPass": 431,
+        "mainMs": 132.406338,
+        "renderMs": -1.0,
+        "cpuMs": 32.112758,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 3.501989
+      }
+    },
+    {
+      "rawIndexZeroBased": 12656,
+      "relativeFrameIntervalSeconds": [
+        203.86803389447985,
+        203.97329301447985
+      ],
+      "dtMs": 105.25912,
+      "rawFrame": {
+        "dt": 0.10525912,
+        "allocatedBytes": 487179,
+        "layoutPasses": 0,
+        "draws": 0,
+        "tris": 10383865,
+        "batches": 0,
+        "setPass": 434,
+        "mainMs": 105.251151,
+        "renderMs": -1.0,
+        "cpuMs": 37.675959,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 0.0
+      }
+    },
+    {
+      "rawIndexZeroBased": 12657,
+      "relativeFrameIntervalSeconds": [
+        203.97329301447985,
+        204.08774678447986
+      ],
+      "dtMs": 114.45376999999999,
+      "rawFrame": {
+        "dt": 0.11445377,
+        "allocatedBytes": 868777,
+        "layoutPasses": 0,
+        "draws": 0,
+        "tris": 10383863,
+        "batches": 0,
+        "setPass": 433,
+        "mainMs": 114.443954,
+        "renderMs": -1.0,
+        "cpuMs": 74.5549,
+        "gpuMs": 0.0,
+        "state": "Play",
+        "speed": 0.0
+      }
+    }
+  ],
+  "consecutiveOver100Clusters": [
+    {
+      "indices": [
+        2537
+      ],
+      "relativeFrameIntervalSeconds": [
+        54.324237128899874,
+        54.79766180189987
+      ],
+      "frameCount": 1,
+      "summedHitchMs": 473.42467300000004,
+      "maxMs": 473.42467300000004
+    },
+    {
+      "indices": [
+        12641,
+        12642,
+        12643,
+        12644
+      ],
+      "relativeFrameIntervalSeconds": [
+        202.55995313467986,
+        203.01664966667985
+      ],
+      "frameCount": 4,
+      "summedHitchMs": 456.696532,
+      "maxMs": 123.480439
+    },
+    {
+      "indices": [
+        12647,
+        12648,
+        12649
+      ],
+      "relativeFrameIntervalSeconds": [
+        203.14386726667988,
+        203.5237244416799
+      ],
+      "frameCount": 3,
+      "summedHitchMs": 379.857175,
+      "maxMs": 141.88458
+    },
+    {
+      "indices": [
+        12656,
+        12657
+      ],
+      "relativeFrameIntervalSeconds": [
+        203.86803389447985,
+        204.08774678447986
+      ],
+      "frameCount": 2,
+      "summedHitchMs": 219.71289,
+      "maxMs": 114.45376999999999
+    }
+  ],
+  "definition": {
+    "kind": "new-zone-moving",
+    "zone": "growers",
+    "hour": 20.5,
+    "warmup": "one complete same-source route",
+    "routeSource": "art/ward_city_expansion_20261128/native-draft/route_contract.py:ROUTES[growers]",
+    "script": "art/ward_city_expansion_20261128/native-draft/check_ward_districts.py",
+    "sourceHashes": {
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/check_native_health_v2.py": "55558c42f221780569c830041d29bfa1fc3a31f98d81ed1cda62040a679ea20d",
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native.sh": "9ef5ca06173afdad25bff0615ac067a05ec25e87aec140c33cbff635b0178fda",
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/run-case-health-v2.sh": "1378ce30a48d0fd5505f886cac05dbdad46d71607ea6299eb86a895bac499014",
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/run-case-instrumented.sh": "89b82f604b05ea3b4625fb7a4ba20c125fb97bbc8893c2772b7fd7859d48edd6",
+      "/home/teknetik/.local/state/ward-programme/karaveen-20261128/watch_player_pressure.py": "aeee588a402246dfacd1bc3870224a86f24e6d2eef5cbb7145050bdf322aeab3",
+      "art/ward_city_expansion_20261128/native-draft/check_district_camera_profiles.py": "56e4edac992e84319ca54bc6493c2586e9fa76f2bccdb08333fc4631caebf757",
+      "art/ward_city_expansion_20261128/native-draft/check_ward_districts.py": "03bb2da4e064c138491b202bd06ec8c8b607b1e5b6bedf9a6022f76a9aaa6631",
+      "art/ward_city_expansion_20261128/native-draft/route_contract.py": "b9d949d6b8838a2516a7fd129e3f6db5f578e3dc57370cb50b162fd273a85694",
+      "unity/evidence/gameplay-v2/20260930-reqa2/qa.py": "28a2bd2312d13cf6b43dceac85b921b976cc0eebd18658a64b47a4d52eb10485",
+      "unity/tools/check_karaveen.py": "4cd4a5dad471a3086a2b385d703fc0b195c87044462c1a6cf845385f4df31163",
+      "unity/tools/check_residential_greybox.py": "b2af5cdf5d2493b0b0fd67530f6ef14fb5db2f8a7c25e57c9a70e72b1663d673",
+      "unity/tools/interface_qa.py": "b047a226c66b82a642c79a28a3fd3d96742c811e6267cfe60af8105610b3a85e",
+      "unity/tools/showcase_qa.py": "818e0221fd931f7a102a072bba25a027908768eaad0810ba67b8d7974e5d11c5"
+    }
+  },
+  "sourceWorkload": {
+    "authoredEndpointCount": 62,
+    "warmCheckpoints": 337,
+    "sampleCheckpoints": 337,
+    "spacingMaxMeters": 2,
+    "run": false,
+    "expectedFloor": "unchanged route contract evaluated at measuredXZ; oldcore/northpassage/sharedapron/productionloops/packing and realgate return",
+    "perCheckpoint": "unchanged realkeyboard D.walk_point/.22settle/max2bounded finecorrections/snapshots/grounding-camera checks/three assertion-report writes insidewindow",
+    "noSampleCapturesVideoOrPeriodicTextureScans": true
+  },
+  "limits": [
+    "All34683raw timing rows valid, none excluded or pooled; mean=count/sumdt and nearest-index percentiles.",
+    "Functional/native/health success does not establish steady pacing or erase retained tails/earlier failures.",
+    "No per-frameXZ/common host-frame timestamp; no exact recurring site or shared elapsed timer inferred.",
+    "Rawallocationbytes do not measure GCpause/collectioncounts; mainMs/cpuMs use distinct feeds without saved common frame identity.",
+    "AllhitchesPlay;three nonzero recorded speed, otherszero; no control/streaming/GC/CPU/GPU cause established.",
+    "GPU0/render-1 unavailable; no GPU time inferred.",
+    "1072~1Hz whole-case pressure samples include warmup, not synchronized to rawhitches. Memory.high2407 is a retained resource limitation, not normalized away by max/OOM/kill0 or a claimed cause.",
+    "PriorWorksedge1070/Freightday2054/night5131 high events and initialfailed/crash/hitch records remain independently retained.",
+    "Longestdense337-per-pass workload differs fromFreight210/Works213/inherited7runlegs/proposedFreight44sparse; no cross-workload pooling/equivalent comparison.",
+    "Remainingmainqueue/c/ownerselectedsparse/installed and overall candidateperformance qualification pending; no runtime/caps/quality optimization performed."
+  ],
+  "inputHashes": {
+    "/home/teknetik/code/ao2/art/ward_city_expansion_20261128/profile-review/formal-profile-review-snapshot-010.json": "33d05fbeaaf4ee2ab1e02cd06e7f13ee5e9e34c6ae529907e32b9b2f1067f3bf",
+    "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-growers-moving-profile-20p5/moving-frames.json": "da8012934c6a1a2f29d750bf11e42e0c1c1109299715d24646f966dc76d7ab74",
+    "/home/teknetik/.local/state/ward-programme/karaveen-20261128/native/districts-r3b-growers-moving-profile-20p5/report.json": "965d6188d2e53c9d263a382b8ba6180b4f81eba6437570daad0543560b38a3e7"
+  },
+  "noNativeEngineGpuExecution": true
+}

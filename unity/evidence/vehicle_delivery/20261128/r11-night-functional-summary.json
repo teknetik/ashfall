@@ -1,0 +1,674 @@
+{
+  "candidate": "R11 scripts-only on full R10 serialized content",
+  "sourceDirectory": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2",
+  "started": "2026-11-29 00:25:02",
+  "finished": "2026-11-29 00:31:40",
+  "timestampBasis": "report timestamps UTC; hostSeconds is monotonic",
+  "passed": true,
+  "checks": {
+    "passed": 339,
+    "total": 339
+  },
+  "phase": "resume",
+  "hour": 20.5,
+  "captureEnabled": false,
+  "videoEnabled": false,
+  "route": [
+    [
+      83.5,
+      0,
+      12
+    ],
+    [
+      80,
+      0,
+      22
+    ],
+    [
+      80,
+      0,
+      28
+    ],
+    [
+      80,
+      0,
+      48
+    ]
+  ],
+  "loadedReverseRoute": [
+    [
+      80,
+      0,
+      48
+    ],
+    [
+      80,
+      0,
+      12
+    ]
+  ],
+  "repeatedOutboundRoute": [
+    [
+      80,
+      0,
+      12
+    ],
+    [
+      80,
+      0,
+      22
+    ],
+    [
+      80,
+      0,
+      28
+    ],
+    [
+      80,
+      0,
+      48
+    ]
+  ],
+  "resumeStates": [
+    {
+      "scope": "resume-part-loaded",
+      "passed": true,
+      "actual": {
+        "accepted": true,
+        "loadedCount": 1,
+        "deliveredCount": 0,
+        "paid": false,
+        "carriedIndex": -1,
+        "stage": "loading"
+      },
+      "realInputApproach": [
+        [
+          43,
+          0,
+          0
+        ],
+        [
+          54,
+          0,
+          0
+        ],
+        [
+          80,
+          0,
+          0
+        ],
+        [
+          76.55,
+          0,
+          0
+        ],
+        [
+          76.55,
+          0,
+          11.8
+        ]
+      ],
+      "spawn": [
+        43.0,
+        0.015,
+        0.0
+      ],
+      "crates": [
+        {
+          "index": 0,
+          "onVehicle": true,
+          "delivered": false
+        },
+        {
+          "index": 1,
+          "onVehicle": false,
+          "delivered": false
+        },
+        {
+          "index": 2,
+          "onVehicle": false,
+          "delivered": false
+        }
+      ]
+    },
+    {
+      "scope": "resume-part-unloaded",
+      "passed": true,
+      "actual": {
+        "accepted": true,
+        "loadedCount": 2,
+        "deliveredCount": 1,
+        "paid": false,
+        "carriedIndex": -1,
+        "stage": "unloading"
+      },
+      "realInputApproach": [
+        [
+          43,
+          0,
+          0
+        ],
+        [
+          54,
+          0,
+          0
+        ],
+        [
+          80,
+          0,
+          0
+        ],
+        [
+          80,
+          0,
+          28
+        ],
+        [
+          80,
+          0,
+          36
+        ],
+        [
+          78,
+          0,
+          36
+        ],
+        [
+          78,
+          0,
+          48
+        ]
+      ],
+      "spawn": [
+        43.0,
+        0.015,
+        0.0
+      ],
+      "crates": [
+        {
+          "index": 0,
+          "onVehicle": false,
+          "delivered": true
+        },
+        {
+          "index": 1,
+          "onVehicle": true,
+          "delivered": false
+        },
+        {
+          "index": 2,
+          "onVehicle": true,
+          "delivered": false
+        }
+      ]
+    },
+    {
+      "scope": "resume-paid",
+      "passed": true,
+      "actual": {
+        "accepted": true,
+        "loadedCount": 0,
+        "deliveredCount": 3,
+        "paid": true,
+        "carriedIndex": -1,
+        "stage": "complete"
+      },
+      "realInputApproach": [
+        [
+          43,
+          0,
+          0
+        ],
+        [
+          54,
+          0,
+          0
+        ],
+        [
+          80,
+          0,
+          0
+        ],
+        [
+          80,
+          0,
+          28
+        ],
+        [
+          80,
+          0,
+          36
+        ],
+        [
+          78,
+          0,
+          36
+        ],
+        [
+          78,
+          0,
+          48
+        ]
+      ],
+      "spawn": [
+        43.0,
+        0.015,
+        0.0
+      ],
+      "crates": [
+        {
+          "index": 0,
+          "onVehicle": false,
+          "delivered": true
+        },
+        {
+          "index": 1,
+          "onVehicle": false,
+          "delivered": true
+        },
+        {
+          "index": 2,
+          "onVehicle": false,
+          "delivered": true
+        }
+      ]
+    }
+  ],
+  "payment": {
+    "before": 200,
+    "after": 230,
+    "delta": 30,
+    "afterContinue": 230,
+    "repeatReceiptChecks": [
+      {
+        "check": "repeated receipt E queues or starts no additional paid voice",
+        "passed": true,
+        "detail": {
+          "queued": 1,
+          "played": 1
+        }
+      },
+      {
+        "check": "repeated receipt interaction does not pay twice",
+        "passed": true,
+        "detail": 230
+      },
+      {
+        "check": "repeated receipt E queues or starts no additional paid voice",
+        "passed": true,
+        "detail": {
+          "queued": 1,
+          "played": 1
+        }
+      }
+    ]
+  },
+  "contacts": {
+    "countingMethod": "Twelve explicit -verified-contact events, assigned to app scope by latest preceding voice-trace observation. Contacts resets on each app restart: do not sum repeated observations or final counters without scope.",
+    "totalVerifiedEvents": 12,
+    "scopes": [
+      {
+        "name": "run",
+        "verifiedContactEvents": 2,
+        "observedCounterValues": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "resume-part-loaded",
+        "verifiedContactEvents": 6,
+        "observedCounterValues": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "name": "resume-part-unloaded",
+        "verifiedContactEvents": 4,
+        "observedCounterValues": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "name": "resume-paid",
+        "verifiedContactEvents": 0,
+        "observedCounterValues": []
+      }
+    ],
+    "minPoseWeight": 1.0,
+    "maxLeftHandErrorMetres": 9.830973e-06,
+    "maxRightHandErrorMetres": 0.018277375,
+    "events": [
+      {
+        "scope": "run",
+        "label": "lift provision crate with E-verified-contact",
+        "hostSeconds": 95836.758078108,
+        "count": 1,
+        "verified": true,
+        "kind": "pickup",
+        "index": 0,
+        "poseWeight": 1.0,
+        "leftHandError": 3.442781e-06,
+        "rightHandError": 0.018277375,
+        "sampleVersion": 40,
+        "position": [
+          77.6,
+          0.15,
+          12.7
+        ]
+      },
+      {
+        "scope": "run",
+        "label": "seat physical crate on Mule with E-verified-contact",
+        "hostSeconds": 95846.610144036,
+        "count": 2,
+        "verified": true,
+        "kind": "placement",
+        "index": 0,
+        "poseWeight": 1.0,
+        "leftHandError": 1.52662381e-06,
+        "rightHandError": 1.91107029e-06,
+        "sampleVersion": 935,
+        "position": [
+          83.18,
+          1.22910321,
+          11.3
+        ]
+      },
+      {
+        "scope": "resume-part-loaded",
+        "label": "lift provision crate with E-verified-contact",
+        "hostSeconds": 95891.159885623,
+        "count": 1,
+        "verified": true,
+        "kind": "pickup",
+        "index": 1,
+        "poseWeight": 1.0,
+        "leftHandError": 5.662441e-07,
+        "rightHandError": 1.10911094e-06,
+        "sampleVersion": 43,
+        "position": [
+          77.6,
+          0.15,
+          13.55
+        ]
+      },
+      {
+        "scope": "resume-part-loaded",
+        "label": "seat physical crate on Mule with E-verified-contact",
+        "hostSeconds": 95902.543362399,
+        "count": 2,
+        "verified": true,
+        "kind": "placement",
+        "index": 1,
+        "poseWeight": 1.0,
+        "leftHandError": 9.61096e-07,
+        "rightHandError": 8.559858e-06,
+        "sampleVersion": 1038,
+        "position": [
+          83.82,
+          1.22911143,
+          11.3
+        ]
+      },
+      {
+        "scope": "resume-part-loaded",
+        "label": "lift provision crate with E-verified-contact",
+        "hostSeconds": 95917.557845229,
+        "count": 3,
+        "verified": true,
+        "kind": "pickup",
+        "index": 2,
+        "poseWeight": 1.0,
+        "leftHandError": 1.34110451e-06,
+        "rightHandError": 1.937151e-06,
+        "sampleVersion": 1087,
+        "position": [
+          77.6,
+          0.15,
+          14.4
+        ]
+      },
+      {
+        "scope": "resume-part-loaded",
+        "label": "seat physical crate on Mule with E-verified-contact",
+        "hostSeconds": 95928.31361758,
+        "count": 4,
+        "verified": true,
+        "kind": "placement",
+        "index": 2,
+        "poseWeight": 1.0,
+        "leftHandError": 1.06624032e-06,
+        "rightHandError": 1.1920929e-07,
+        "sampleVersion": 1951,
+        "position": [
+          83.5,
+          1.22911918,
+          10.7
+        ]
+      },
+      {
+        "scope": "resume-part-loaded",
+        "label": "lift loaded crate with E-verified-contact",
+        "hostSeconds": 96013.612276815,
+        "count": 5,
+        "verified": true,
+        "kind": "pickup",
+        "index": 0,
+        "poseWeight": 1.0,
+        "leftHandError": 1.43051147e-06,
+        "rightHandError": 1.07288361e-06,
+        "sampleVersion": 2004,
+        "position": [
+          79.736496,
+          1.24112654,
+          46.9771767
+        ]
+      },
+      {
+        "scope": "resume-part-loaded",
+        "label": "place crate on receiving pallet with E-verified-contact",
+        "hostSeconds": 96024.835164966,
+        "count": 6,
+        "verified": true,
+        "kind": "placement",
+        "index": 0,
+        "poseWeight": 1.0,
+        "leftHandError": 1.96695328e-06,
+        "rightHandError": 6.556511e-07,
+        "sampleVersion": 2732,
+        "position": [
+          76.1,
+          0.149999976,
+          47.0
+        ]
+      },
+      {
+        "scope": "resume-part-unloaded",
+        "label": "lift loaded crate with E-verified-contact",
+        "hostSeconds": 96090.997090072,
+        "count": 1,
+        "verified": true,
+        "kind": "pickup",
+        "index": 1,
+        "poseWeight": 1.0,
+        "leftHandError": 9.830973e-06,
+        "rightHandError": 9.39335951e-06,
+        "sampleVersion": 18,
+        "position": [
+          80.3764648,
+          1.24111891,
+          46.98344
+        ]
+      },
+      {
+        "scope": "resume-part-unloaded",
+        "label": "place crate on receiving pallet with E-verified-contact",
+        "hostSeconds": 96106.869994559,
+        "count": 2,
+        "verified": true,
+        "kind": "placement",
+        "index": 1,
+        "poseWeight": 1.0,
+        "leftHandError": 7.748604e-07,
+        "rightHandError": 1.13248825e-06,
+        "sampleVersion": 1000,
+        "position": [
+          76.1,
+          0.149999976,
+          47.85
+        ]
+      },
+      {
+        "scope": "resume-part-unloaded",
+        "label": "lift loaded crate with E-verified-contact",
+        "hostSeconds": 96113.84937397,
+        "count": 3,
+        "verified": true,
+        "kind": "pickup",
+        "index": 2,
+        "poseWeight": 1.0,
+        "leftHandError": 1.1920929e-07,
+        "rightHandError": 9.536743e-07,
+        "sampleVersion": 1053,
+        "position": [
+          80.06235,
+          1.24111116,
+          46.3803368
+        ]
+      },
+      {
+        "scope": "resume-part-unloaded",
+        "label": "place crate on receiving pallet with E-verified-contact",
+        "hostSeconds": 96124.441144632,
+        "count": 4,
+        "verified": true,
+        "kind": "placement",
+        "index": 2,
+        "poseWeight": 1.0,
+        "leftHandError": 3.874302e-07,
+        "rightHandError": 3.27825546e-07,
+        "sampleVersion": 1695,
+        "position": [
+          76.1,
+          0.149999976,
+          48.7
+        ]
+      }
+    ]
+  },
+  "telemetry": {
+    "allMeasuredDriving": {
+      "samples": 330,
+      "minUnderbodyClearanceMetres": 0.457705975,
+      "minGroundedWheels": 4,
+      "bodyOverlapSampleCount": 0,
+      "bodyOverlapPaths": [],
+      "speedMpsMin": 1.48655124e-06,
+      "speedMpsMax": 3.63450265,
+      "maxAbsSpeedMps": 3.63450265,
+      "maxDriverContactErrorMetres": {
+        "leftHandError": 8.612819e-06,
+        "rightHandError": 1.08132745e-05,
+        "leftFootError": 7.630326e-06,
+        "rightFootError": 9.495677e-06
+      }
+    },
+    "fullyLoadedDriving": {
+      "samples": 269,
+      "minUnderbodyClearanceMetres": 0.457705975,
+      "minGroundedWheels": 4,
+      "bodyOverlapSampleCount": 0,
+      "bodyOverlapPaths": [],
+      "speedMpsMin": 1.48655124e-06,
+      "speedMpsMax": 3.63450265,
+      "maxAbsSpeedMps": 3.63450265,
+      "maxDriverContactErrorMetres": {
+        "leftHandError": 8.612819e-06,
+        "rightHandError": 1.08132745e-05,
+        "leftFootError": 7.630326e-06,
+        "rightFootError": 9.495677e-06
+      }
+    },
+    "unloadedReturn": {
+      "samples": 61,
+      "minUnderbodyClearanceMetres": 0.468124866,
+      "minGroundedWheels": 4,
+      "bodyOverlapSampleCount": 0,
+      "bodyOverlapPaths": [],
+      "speedMpsMin": 4.41505745e-06,
+      "speedMpsMax": 3.049547,
+      "maxAbsSpeedMps": 3.049547,
+      "maxDriverContactErrorMetres": {
+        "leftHandError": 8.612819e-06,
+        "rightHandError": 8.537416e-06,
+        "leftFootError": 4.117469e-06,
+        "rightFootError": 8.280542e-06
+      }
+    },
+    "samplingLimit": "Telemetry snapshots only, not a continuous collision or ground-contact proof."
+  },
+  "loadedDriveFrames": {
+    "sourceFile": "loaded-drive-frames.json",
+    "scope": "Loaded outbound, loaded reverse and repeated loaded outbound; excludes final unloaded return, walking and app restarts.",
+    "frames": 4419,
+    "seconds": 72.65363052919001,
+    "meanFps": 60.82283800290724,
+    "meanFrameMs": 16.441192697259563,
+    "p50Ms": 16.252841800000002,
+    "p95Ms": 24.123847819999995,
+    "p99Ms": 27.660584404,
+    "minMs": 8.519005,
+    "maxMs": 44.1208631,
+    "over33_333ms": 5,
+    "over50ms": 0,
+    "over100ms": 0,
+    "percentileMethod": "Linear interpolation at (n-1)*quantile",
+    "gpuTimingAvailable": false,
+    "gpuTimingNote": "Raw gpuMs=0 does not represent a measured GPU duration.",
+    "qualificationLimit": "Functional loaded-drive frame sample; not a matched baseline/candidate profile or whole-city/default-budget High certification."
+  },
+  "missionVoice": {
+    "played": [
+      {
+        "run": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/run",
+        "key": "accepted",
+        "tag": "karaveen:voice:1:accepted:1",
+        "captionTag": "karaveen:voice:1:accepted:1",
+        "captionShowing": true
+      },
+      {
+        "run": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/resume-part-loaded",
+        "key": "loaded",
+        "tag": "karaveen:voice:0:loaded:1",
+        "captionTag": "karaveen:voice:0:loaded:1",
+        "captionShowing": true
+      },
+      {
+        "run": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/resume-part-loaded",
+        "key": "arrival",
+        "tag": "karaveen:voice:0:arrival:2",
+        "captionTag": "karaveen:voice:0:arrival:2",
+        "captionShowing": true
+      },
+      {
+        "run": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/resume-part-unloaded",
+        "key": "paid",
+        "tag": "karaveen:voice:0:paid:1",
+        "captionTag": "karaveen:voice:0:paid:1",
+        "captionShowing": true
+      }
+    ],
+    "paidQueued": 1,
+    "paidPlayed": 1
+  },
+  "remaining": "Service/cancel/recovery, complete day capture, inherited native regressions, matched profiles, presentation and installed-path promotion checks remain separate; normal installed build is districts-r3b."
+}

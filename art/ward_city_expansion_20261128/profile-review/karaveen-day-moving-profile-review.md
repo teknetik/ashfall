@@ -1,0 +1,15 @@
+Karaveen's finalized daylight profile records no frames over 50 or 100 ms, maximum 39.950940 ms. The report finished at 17:53:00 on 28 November 2026 with 219/219 functional assertions, native rc0 and health rc0, and no nested failures. This is one positive scoped result; earlier hitches, failures and pressure limits remain retained.
+
+[Immutable snapshot011](./formal-profile-review-snapshot-011.json) records 35 complete valid samples, 35 incomplete samples and all 14 eligible inherited a/b comparisons. Original source/queue hashes match. [Exact Karaveen JSON](./karaveen-day-moving-profile-review.json) preserves source/condition/definition identities, all seven original rows over 33.333 ms with counters and cumulative intervals, and resource observations. Earlier snapshots remain unchanged.
+
+| Frames | Summed seconds | Mean FPS | p50 / p95 / p99 ms | Max ms | >33.333 / >50 / >100 ms |
+| ---: | ---: | ---: | --- | ---: | --- |
+| 10,917 | 116.709754 | 93.539740 | 7.509212 / 22.260515 / 25.650993 | 39.950940 | 7 / 0 / 0 |
+
+All raw frame durations are finite/positive and record Play; none were excluded or pooled. Mean FPS is count divided by summed elapsed seconds, with the existing nearest-index percentile method. GPU/render timings are unavailable/nonpositive throughout; no GPU time is inferred.
+
+The source-freeze authority is the unchanged [Karaveen profiler](/home/teknetik/code/ao2/unity/tools/check_karaveen.py:11) and [legacy R.walk](/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py:33): **36 real-keyboard running warm legs plus 36 sampled running legs**, run=True, tolerance .25 m/final .30 m XZ threshold, flat Y assertion <.12 m and follow-camera overlap checks. Each point includes a snapshot and three assertion/report writes. All 72 saved leg snapshots record grounded=true; legacy R.walk records that flag but does not separately assert it. The D helper's dense checkpoints and .22 s settling/fine corrections are not substituted into this source definition. No captures/video/periodic texture scans occur inside the sample under reviewed source and owner policy.
+
+Whole-case pressure evidence contains 253 approximately 1 Hz observations, peak **9,791,438,848 bytes**, and observed high/max/OOM/kill counters **0**, spanning 17:48:48–17:53:00 UTC and including warmup. This is case-scoped, with final-observation limits. Previous Works-edge/Freight/Growers-night pressure and all retained hitch/crash/failure records remain independent evidence.
+
+This sparse running route differs from the dense walking profiles with 210/213/337 checkpoints and the separately proposed 44-endpoint sparse Freight walk. No direct equivalent-workload timing comparison, optimization claim, hitch-cause explanation or broad/default-budget/installed qualification follows from the positive sample. There is no common host/frame timestamp or per-frame XZ supporting exact slow-frame localization. Night/fixed profiles, inherited c, any owner-selected sparse follow-up and installed checks remain separate pending stages. No runtime/source/cap/quality or active queue changes, and no engine/native/GPU jobs, were performed by this review.

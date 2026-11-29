@@ -174,10 +174,14 @@ namespace AthenHill
   bool NearLattice=>latticePoint&&Vector3.Distance(player.transform.position,latticePoint.position)<latticeRange;
   bool NearRing=>ringPoint&&Mathf.Abs(player.transform.position.x-ringPoint.position.x)<ringHalfSize.x&&Mathf.Abs(player.transform.position.z-ringPoint.position.z)<ringHalfSize.y;
   WorldInteractable NearWorld=>player?WorldInteractable.Nearest(player.transform.position):null;
-  public string Prompt=>State!=CityState.Play?"":Nearest?$"E · Talk to {Nearest.definition.displayName}":NearLattice?"E · Use Lattice Jack":NearRing?"E · Check Ring Gate":NearWorld?NearWorld.prompt:"";
+  KaraveenCargoMission freightHandling;
+  KaraveenCargoMission FreightHandling=>freightHandling?freightHandling:(freightHandling=FindAnyObjectByType<KaraveenCargoMission>());
+  public string Prompt=>State!=CityState.Play?"":YardMuleVehicle.Driven?YardMuleVehicle.Driven.DrivingPrompt:Nearest?$"E · Talk to {Nearest.definition.displayName}":NearLattice?"E · Use Lattice Jack":NearRing?"E · Check Ring Gate":NearWorld?NearWorld.prompt:"";
   public void Interact()
   {
    if(State!=CityState.Play)return;
+   if(YardMuleVehicle.Driven){YardMuleVehicle.Driven.TryExit();return;}
+   if(FreightHandling&&FreightHandling.HandlingCargo)return;
    var n=Nearest;
    if(n){Device?.Discover("npc:"+n.definition.id);ActiveNpc=n;dialogueNode=StartNode(n.definition);n.talking=true;if(n.countsForCityVisit&&Spoken.Add(n.definition.id))FirstVisitGift(n.definition);SetState(CityState.Dialogue);AddLog(n.definition.displayName,Dialogue.text);SpeakDialogue();Talked?.Invoke(n);}
    else if(NearLattice){GridProgress=0;selectedDestination="";SetState(CityState.Grid);AddLog("Lattice Jack","Signal acquired. Opening the sector lattice.");SoundRequested?.Invoke(CitySoundCue.LatticeOpen);}
@@ -588,7 +592,7 @@ namespace AthenHill
   /// from the field pack.
   public void UseHotbar(int slot)
   {
-   if(State!=CityState.Play)return;
+   if(State!=CityState.Play||YardMuleVehicle.Driven||FreightHandling&&FreightHandling.CarryingCrate)return;
    var weapon=HotbarModel.WeaponSlot(slot);
    if(weapon!=null){var combat=player?player.GetComponent<PlayerCombat>():null;if(combat)combat.ToggleDraw(weapon);return;}
    if(!HotbarModel.IsItemSlot(slot)||Quickbar==null)return;
@@ -787,7 +791,7 @@ namespace AthenHill
   }
   public void Close(){if(State==CityState.Settings){if(Settings.Previewing){Settings.RevertVideo();return;}Settings.EndEdit();SetState(settingsReturn);return;}if(State==CityState.MainMenu||State==CityState.Boot||State==CityState.LatticeBoot)return;if(State==CityState.Inventory&&DetailItemId!=null){CloseItemDetails();return;}DetailItemId=null;ActiveStationId=null;ActiveStation=null;ActiveAssemblyRecipe=null;ActiveHome=null;ActiveLoot=null;if(ActiveNpc){ActiveNpc.StopSpeaking();ActiveNpc.talking=false;}ActiveNpc=null;GridProgress=0;SetState(CityState.Play);}
   public const float ResetHoldSeconds=1;float resetHeld;
-  public void ResetPlayer(){if(!HasStarted)return;Close();if(Expedition&&Expedition.StepBack())return;player.ReturnToGate();follow.yaw=-90;follow.pitch=17;follow.FixedView=false;}
+  public void ResetPlayer(){if(!HasStarted)return;Close();if(YardMuleVehicle.Driven&&!YardMuleVehicle.Driven.IsPrimary){YardMuleVehicle.Driven.ResetToDepot();return;}if(FreightHandling)FreightHandling.RecoverRun();if(YardMuleVehicle.Driven){YardMuleVehicle.Driven.ResetToDepot();return;}if(Expedition&&Expedition.StepBack())return;player.ReturnToGate();follow.yaw=-90;follow.pitch=17;follow.FixedView=false;}
   public void ToggleMute(){Settings.Sound.muted=!Settings.Sound.muted;Settings.SaveSound();Settings.Flush();}
   public void ToggleReducedMotion(){reducedMotion=!reducedMotion;Settings.SaveReducedMotion(reducedMotion);Changed?.Invoke();}
   /// Every dialogue node shown goes through here: first any schematic that node identifies is taught ("npc_ossa:servo_look"

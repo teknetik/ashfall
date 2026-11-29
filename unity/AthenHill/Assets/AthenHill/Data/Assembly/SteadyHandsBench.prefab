@@ -11801,8 +11801,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 747048777949090744}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: 0, y: 0.006, z: 0}
+  m_LocalRotation: {x: -0.6905339, y: 0.15219396, z: 0.15219396, w: 0.6905339}
+  m_LocalPosition: {x: 0, y: 0.002, z: -0.005}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11830,7 +11830,7 @@ MonoBehaviour:
   approach: {x: 0, y: 0.035, z: 0}
   tolMm: 16
   tolDeg: 0
-  symmetry: 2
+  symmetry: 1
   restOn: 0
   heldBy: 
   holdAbove: 0.5
@@ -21426,6 +21426,89 @@ MonoBehaviour:
   followRatio: 0
   glow: {fileID: 0}
   glowColor: {r: 0, g: 0, b: 0, a: 1}
+--- !u!1 &1684832626426600862
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4526430195331676904}
+  - component: {fileID: 5724472469806253244}
+  m_Layer: 0
+  m_Name: cam_bench_punch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4526430195331676904
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1684832626426600862}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.0000662152, y: 0.9998955, z: 0.01361414, w: 0.0048632}
+  m_LocalPosition: {x: 0.24, y: 1.055, z: 0.85}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8938164836987174231}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!20 &5724472469806253244
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1684832626426600862}
+  m_Enabled: 0
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.03
+  far clip plane: 1000
+  field of view: 30
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
 --- !u!1 &1689521900070108127
 GameObject:
   m_ObjectHideFlags: 0
@@ -45022,6 +45105,16 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: 68b0d1e95e9205f818d851c27911b2f2, type: 2}
   audioTable: {fileID: 11400000, guid: 296d9499b87238f0fa959c12d67f1687, type: 2}
   stationId: station_field_fabricator
+  roles:
+    toolStore: tools.roll
+    toolPrefix: tools.
+    holder: fixtures.vise
+    holderSwivel: fixtures.vise_swivel
+    holderBase: fixtures.vise_base
+    testBoard: fixtures.board/
+    schematic: fixtures.schematic
+    workSurface: fixtures.worksurface
+    axisTool: tools.screwdriver
   surface: {fileID: 3394142586739796896}
   reach: {x: 1.08, y: 0.58}
   loose: {fileID: 2625220754731433176}
@@ -45098,6 +45191,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: AthenHill.Runtime::AthenHill.AssemblySession
   bench: {fileID: 1252699858540471977}
   session: {fileID: 0}
+  secondary: 0
+  sharesTable: {fileID: 0}
+  partsOnlyWhenOpen: 0
+  covers: {fileID: 0}
 --- !u!1 &3740059736939532685
 GameObject:
   m_ObjectHideFlags: 0
@@ -59238,7 +59335,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6702578265682521042
 Transform:
   m_ObjectHideFlags: 0
@@ -59367,7 +59464,7 @@ MonoBehaviour:
   mass: light
   item: 
   parentId: pistol.frame
-  homePlace: 
+  homePlace: gone
   symmetry: 1
   tolMm: 5
   tolDeg: 20
@@ -60348,6 +60445,7 @@ Transform:
   - {fileID: 4330612043762713654}
   - {fileID: 1617871352402518412}
   - {fileID: 5751633611553324196}
+  - {fileID: 4526430195331676904}
   m_Father: {fileID: 4585557879758055990}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4799923676960951123
@@ -77984,8 +78082,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6643222682383970621}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: 0, y: 0.006, z: -0.006}
+  m_LocalRotation: {x: -0.38066384, y: 0.5958985, z: 0.5958985, w: 0.38066384}
+  m_LocalPosition: {x: -0.001, y: 0.002, z: -0.0095}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -78013,7 +78111,7 @@ MonoBehaviour:
   approach: {x: 0, y: 0.035, z: 0}
   tolMm: 16
   tolDeg: 0
-  symmetry: 2
+  symmetry: 1
   restOn: 0
   heldBy: 
   holdAbove: 0.5

@@ -1,0 +1,12 @@
+# Retained CPU preparation failures
+
+- Initial `make_textures.py` on system Python could not import Pillow. Retried through existing offline uv cache with Pillow/NumPy; all eleven original material sets completed. No service purchase or system package install.
+- Initial preliminary route helper had an unmatched parenthesis; corrected before its successful run. Early candidate parking plans were rejected for pedestrian-lane, packing-wall, trailer and salvage-bundle conflicts; no scene relocation was performed. The integration plan retains those decisions. One peer summary was sent before reading a completed route output; it was promptly corrected: that run had18 blocked samples, not zero.
+- First staged C# compilation at10:59 UTC failed CS0102 because the new configurable `cameraBoom` name collided with an existing cached-camera field. Renamed the new settings to `drivingCamera*` and recompiled. Staging remains outside Assets. A successful compile is not an executed Unity test.
+
+No Blender/Unity job has yet been run by this programme. No mechanical/export/native failure or success is claimed before those jobs execute.
+
+- Live Blender PID447224 segfaulted at11:02:58 while CPU Cycles attempted a UI display-buffer map; core facts implicate NVIDIA EGL frames, with no matching watchdog kill. Exact lower-level driver cause unproved. Saved source retained; later source authoring/checks used reopened live Blender, and rendering is being moved to separate background CPU mode.
+- Rebuilt source reused stale Blender driver dependency/scene references: one-time construction driver refresh plus module reload corrected it. The saved source subsequently passed fresh-file reopen controls/mechanics without manual refresh.
+- First export reimport name lookup confused numeric Blender suffixes; stable source_node_id extras replaced ambiguous prefix matching. A later joint roundtrip matched (translation/rotation0, maxscale~6.2e-7), but bounds failed by1m because exporter included the selected default Cube from another scene (12 extra triangles). use_active_scene is now explicit; fresh result pending.
+- Host reboot occurred at11:10:20 during the interruption. Pre-reboot process/scope evidence is historical. A post-reboot background derivative attempt was immediately stopped on the peer’s fresh-exchange requirement: unitward-hauler-cpu-20261129T111533/PID20067, rc143, both locks free. Await fresh grant before retry. No system/display settings changed.

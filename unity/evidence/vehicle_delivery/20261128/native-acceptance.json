@@ -1,0 +1,707 @@
+{
+  "generatedUTC": "2026-11-29T01:09:10.352136+00:00",
+  "complete": true,
+  "requiredEvidenceErrors": [],
+  "sourceState": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128",
+  "byteIdentityOrPromotionEstablishedByThisScript": false,
+  "requiredRuns": [
+    {
+      "run": "mule-service-r2",
+      "buildScope": "R12",
+      "scope": "repair, upgrade, cancellation, acceptance and recovery",
+      "report": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-service-r2/report.json",
+      "passed": true,
+      "checksSchema": "individual boolean checks",
+      "observedChecks": 120,
+      "passedChecks": 120,
+      "failedChecks": 0,
+      "failures": [],
+      "declaredSummary": "120/120 passed",
+      "started": "2026-11-29 00:45:43",
+      "finished": "2026-11-29 00:47:10",
+      "executable": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+      "executableMtime": "Sun Nov 29 00:02:01 2026",
+      "serviceContract": {
+        "source": "KaraveenVehicleDelivery20261128 service posts",
+        "posts": {
+          "repair": [
+            74.5,
+            0,
+            6.5
+          ],
+          "upgrade": [
+            74.5,
+            0,
+            9.5
+          ],
+          "recovery": [
+            74.5,
+            0,
+            12.5
+          ]
+        },
+        "helperSha256": "2c3c69abdfc15f09db43e77a02d2750a0414a11c76b8f46988d73485f29cfef2",
+        "sharedHarnessSha256": "077eb9c7f42dcd176b437308161a5b496028ab863f32d5a2dbc9584600e6879d",
+        "repairCost": {
+          "coils": 3,
+          "credits": 0
+        },
+        "upgradeCost": {
+          "coils": 5,
+          "credits": 20
+        },
+        "setup": "km_dispatch once",
+        "movement": "ordinary real input after initial staging",
+        "performanceQualification": false
+      },
+      "voice": {
+        "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-service-r2/service-voice-events.json",
+        "events": 11,
+        "privatePlayerRuns": [
+          "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-service-r2/run"
+        ],
+        "counts": {
+          "accepted": {
+            "queued": 2,
+            "played": 2,
+            "completed": 2
+          },
+          "cancel": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          },
+          "recover": {
+            "queued": 1,
+            "played": 1,
+            "completed": 0
+          }
+        }
+      }
+    },
+    {
+      "run": "mule-native-media-day-r2",
+      "buildScope": "R12",
+      "scope": "day delivery, workers, driver and original media",
+      "report": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/report.json",
+      "passed": true,
+      "checksSchema": "individual boolean checks",
+      "observedChecks": 271,
+      "passedChecks": 271,
+      "failedChecks": 0,
+      "failures": [],
+      "declaredSummary": "271/271 passed",
+      "started": "2026-11-29 00:47:11",
+      "finished": "2026-11-29 00:51:41",
+      "executable": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+      "executableMtime": "Sun Nov 29 00:02:01 2026",
+      "vehicleContract": {
+        "sourceSha256": "077eb9c7f42dcd176b437308161a5b496028ab863f32d5a2dbc9584600e6879d",
+        "phase": "capture",
+        "hour": 13.0,
+        "setupLandmark": "km_dispatch",
+        "route": [
+          [
+            83.5,
+            0,
+            12
+          ],
+          [
+            80,
+            0,
+            22
+          ],
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            48
+          ]
+        ],
+        "observedDispatchPosition": [
+          83.5,
+          0.08910302,
+          11.999999
+        ],
+        "loadedBidirectional": true,
+        "loadedReverseRoute": [
+          [
+            80,
+            0,
+            48
+          ],
+          [
+            80,
+            0,
+            12
+          ]
+        ],
+        "repeatedOutboundRoute": [
+          [
+            80,
+            0,
+            12
+          ],
+          [
+            80,
+            0,
+            22
+          ],
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            48
+          ]
+        ],
+        "resumeGateRoute": [
+          [
+            43,
+            0,
+            0
+          ],
+          [
+            54,
+            0,
+            0
+          ],
+          [
+            80,
+            0,
+            0
+          ]
+        ],
+        "resumeSourceRoute": [
+          [
+            76.55,
+            0,
+            0
+          ],
+          [
+            76.55,
+            0,
+            11.8
+          ]
+        ],
+        "resumeReceivingRoute": [
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            36
+          ],
+          [
+            78,
+            0,
+            36
+          ],
+          [
+            78,
+            0,
+            48
+          ]
+        ],
+        "captureEnabled": true,
+        "videoEnabled": true,
+        "performanceQualification": false,
+        "teleportPolicy": "initial setup only; every cargo/drive verb uses keys"
+      },
+      "voice": {
+        "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/mission-voice-events.json",
+        "events": 12,
+        "privatePlayerRuns": [
+          "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/run"
+        ],
+        "counts": {
+          "accepted": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          },
+          "arrival": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          },
+          "loaded": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          },
+          "paid": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          }
+        }
+      },
+      "routeObservations": {
+        "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/vehicle-route-trace.json",
+        "samples": 336,
+        "minimumUnderbodyClearanceMetres": 0.45942238,
+        "minimumGroundedWheelCount": 4,
+        "bodyOverlapSamples": [],
+        "interpretation": "observed route samples only; not continuous-time or arbitrary-terrain clearance certification"
+      },
+      "capture": {
+        "requested": 19,
+        "captured": 19,
+        "complete": true,
+        "performanceQualification": false
+      },
+      "nativeAudio": {
+        "complete": true,
+        "source": "original native Unity audio; private Pulse null-sink monitor",
+        "defaultsUnchanged": true,
+        "moduleUnloaded": true,
+        "cleanupErrors": [],
+        "desktopOrMicrophoneCaptured": false,
+        "segments": [
+          {
+            "file": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r2/yard-mule-native-audio-01.wav",
+            "playerPID": 3572441,
+            "recorderRC": 0,
+            "seconds": "269.550000"
+          }
+        ]
+      }
+    },
+    {
+      "run": "mule-inherited-karaveen-r1",
+      "buildScope": "R12",
+      "scope": "inherited Karaveen connections",
+      "report": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-inherited-karaveen-r1/report.json",
+      "passed": true,
+      "checksSchema": "individual boolean checks",
+      "observedChecks": 221,
+      "passedChecks": 221,
+      "failedChecks": 0,
+      "failures": [],
+      "declaredSummary": "221/221 passed",
+      "started": "2026-11-29 00:51:45",
+      "finished": "2026-11-29 00:56:08",
+      "executable": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+      "executableMtime": "Sun Nov 29 00:02:01 2026"
+    },
+    {
+      "run": "mule-inherited-city-range-r1",
+      "buildScope": "R12",
+      "scope": "inherited city and range declared scope",
+      "report": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-inherited-city-range-r1/report.json",
+      "passed": true,
+      "checksSchema": "successful-assertion-labels; completion controlled by report.passed",
+      "observedChecks": 10,
+      "passedChecks": 10,
+      "failedChecks": 0,
+      "failures": [],
+      "declaredSummary": null,
+      "started": null,
+      "finished": null,
+      "executable": null,
+      "executableMtime": null
+    },
+    {
+      "run": "mule-night-resume-r2",
+      "buildScope": "R11",
+      "scope": "earlier night delivery and partial/paid save continuation",
+      "report": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/report.json",
+      "passed": true,
+      "checksSchema": "individual boolean checks",
+      "observedChecks": 339,
+      "passedChecks": 339,
+      "failedChecks": 0,
+      "failures": [],
+      "declaredSummary": "339/339 passed",
+      "started": "2026-11-29 00:25:02",
+      "finished": "2026-11-29 00:31:40",
+      "executable": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+      "executableMtime": "Sun Nov 29 00:02:01 2026",
+      "vehicleContract": {
+        "sourceSha256": "077eb9c7f42dcd176b437308161a5b496028ab863f32d5a2dbc9584600e6879d",
+        "phase": "resume",
+        "hour": 20.5,
+        "setupLandmark": "km_dispatch",
+        "route": [
+          [
+            83.5,
+            0,
+            12
+          ],
+          [
+            80,
+            0,
+            22
+          ],
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            48
+          ]
+        ],
+        "observedDispatchPosition": [
+          83.5,
+          0.08910318,
+          12.0
+        ],
+        "loadedBidirectional": true,
+        "loadedReverseRoute": [
+          [
+            80,
+            0,
+            48
+          ],
+          [
+            80,
+            0,
+            12
+          ]
+        ],
+        "repeatedOutboundRoute": [
+          [
+            80,
+            0,
+            12
+          ],
+          [
+            80,
+            0,
+            22
+          ],
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            48
+          ]
+        ],
+        "resumeGateRoute": [
+          [
+            43,
+            0,
+            0
+          ],
+          [
+            54,
+            0,
+            0
+          ],
+          [
+            80,
+            0,
+            0
+          ]
+        ],
+        "resumeSourceRoute": [
+          [
+            76.55,
+            0,
+            0
+          ],
+          [
+            76.55,
+            0,
+            11.8
+          ]
+        ],
+        "resumeReceivingRoute": [
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            36
+          ],
+          [
+            78,
+            0,
+            36
+          ],
+          [
+            78,
+            0,
+            48
+          ]
+        ],
+        "captureEnabled": false,
+        "videoEnabled": false,
+        "performanceQualification": true,
+        "teleportPolicy": "initial setup only; every cargo/drive verb uses keys"
+      },
+      "voice": {
+        "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/mission-voice-events.json",
+        "events": 12,
+        "privatePlayerRuns": [
+          "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/resume-part-loaded",
+          "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/resume-part-unloaded",
+          "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/run"
+        ],
+        "counts": {
+          "accepted": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          },
+          "arrival": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          },
+          "loaded": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          },
+          "paid": {
+            "queued": 1,
+            "played": 1,
+            "completed": 1
+          }
+        }
+      },
+      "routeObservations": {
+        "source": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-night-resume-r2/vehicle-route-trace.json",
+        "samples": 330,
+        "minimumUnderbodyClearanceMetres": 0.457705975,
+        "minimumGroundedWheelCount": 4,
+        "bodyOverlapSamples": [],
+        "interpretation": "observed route samples only; not continuous-time or arbitrary-terrain clearance certification"
+      }
+    }
+  ],
+  "checkTotals": {
+    "observed": 961,
+    "passed": 961,
+    "failed": 0,
+    "interpretation": "Declared scopes include repeated checks and the separately labelled earlier R11 night run; totals are not unique game features"
+  },
+  "checkTotalsByBuild": {
+    "R11": {
+      "observed": 339,
+      "passed": 339,
+      "failed": 0
+    },
+    "R12": {
+      "observed": 622,
+      "passed": 622,
+      "failed": 0
+    }
+  },
+  "retainedEarlierFailures": [
+    {
+      "run": "mule-native-media-day-r1",
+      "buildScope": "R11",
+      "scope": "retained failed earlier capture",
+      "report": "/home/teknetik/.local/state/ward-programme/vehicle-delivery-20261128/native/mule-native-media-day-r1/report.json",
+      "passed": false,
+      "checksSchema": "individual boolean checks",
+      "observedChecks": 268,
+      "passedChecks": 267,
+      "failedChecks": 1,
+      "failures": [
+        {
+          "check": "script completed without error",
+          "passed": false,
+          "detail": "AssertionError(\"Karaveen dock loader worker hand contact leftHandError exceeds 0.08m: {'worker': 'Karaveen dock loader', 'stage': 'CarryToA', 'carrying': True, 'placements': 7, 'pointIndex': 1, 'crate': [72.17704, 0.9, 16.3933735], 'workerPosition': [71.83944, 0.0, 16.7497444], 'poseReady': True, 'leftHandError': 0.133182541, 'rightHandError': 0.10396532, 'hostSeconds': 96412.041126072}\")"
+        }
+      ],
+      "declaredSummary": "267/268 passed",
+      "started": "2026-11-29 00:33:09",
+      "finished": "2026-11-29 00:37:36",
+      "executable": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+      "executableMtime": "Sun Nov 29 00:02:01 2026",
+      "error": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 790, in body\n    try:main_body()\n        ~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 782, in main_body\n    validate_workers()\n    ~~~~~~~~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 679, in validate_workers\n    for w in carrying:check_hand_errors(w,name+' worker hand contact')\n                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_karaveen_vehicle.py\", line 286, in check_hand_errors\n    raise AssertionError(label+' '+key+' exceeds '+str(tolerance)+'m: '+str(data))\nAssertionError: Karaveen dock loader worker hand contact leftHandError exceeds 0.08m: {'worker': 'Karaveen dock loader', 'stage': 'CarryToA', 'carrying': True, 'placements': 7, 'pointIndex': 1, 'crate': [72.17704, 0.9, 16.3933735], 'workerPosition': [71.83944, 0.0, 16.7497444], 'poseReady': True, 'leftHandError': 0.133182541, 'rightHandError': 0.10396532, 'hostSeconds': 96412.041126072}\n",
+      "vehicleContract": {
+        "sourceSha256": "077eb9c7f42dcd176b437308161a5b496028ab863f32d5a2dbc9584600e6879d",
+        "phase": "capture",
+        "hour": 13.0,
+        "setupLandmark": "km_dispatch",
+        "route": [
+          [
+            83.5,
+            0,
+            12
+          ],
+          [
+            80,
+            0,
+            22
+          ],
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            48
+          ]
+        ],
+        "observedDispatchPosition": [
+          83.5,
+          0.08910318,
+          12.0
+        ],
+        "loadedBidirectional": true,
+        "loadedReverseRoute": [
+          [
+            80,
+            0,
+            48
+          ],
+          [
+            80,
+            0,
+            12
+          ]
+        ],
+        "repeatedOutboundRoute": [
+          [
+            80,
+            0,
+            12
+          ],
+          [
+            80,
+            0,
+            22
+          ],
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            48
+          ]
+        ],
+        "resumeGateRoute": [
+          [
+            43,
+            0,
+            0
+          ],
+          [
+            54,
+            0,
+            0
+          ],
+          [
+            80,
+            0,
+            0
+          ]
+        ],
+        "resumeSourceRoute": [
+          [
+            76.55,
+            0,
+            0
+          ],
+          [
+            76.55,
+            0,
+            11.8
+          ]
+        ],
+        "resumeReceivingRoute": [
+          [
+            80,
+            0,
+            28
+          ],
+          [
+            80,
+            0,
+            36
+          ],
+          [
+            78,
+            0,
+            36
+          ],
+          [
+            78,
+            0,
+            48
+          ]
+        ],
+        "captureEnabled": true,
+        "videoEnabled": true,
+        "performanceQualification": false,
+        "teleportPolicy": "initial setup only; every cargo/drive verb uses keys"
+      },
+      "status": "failed retained; superseded for current acceptance",
+      "supersededBy": "mule-native-media-day-r2",
+      "reason": "Worker carrying hand contact exceeded the unchanged0.08m gate; grey shadow proxy also required a visibility correction"
+    }
+  ],
+  "workerContactReview": {
+    "passed": true,
+    "limitMetres": 0.08,
+    "workers": {
+      "Karaveen dock loader": {
+        "samples": 624,
+        "carrySamples": 208,
+        "offscreenCarrySamples": 143,
+        "maxHandError": 0.037895754,
+        "maxOffscreenHandError": 0.037895754,
+        "culling": [
+          "AlwaysAnimate"
+        ],
+        "placements": [
+          0,
+          20
+        ]
+      },
+      "Karaveen cargo runner": {
+        "samples": 624,
+        "carrySamples": 180,
+        "offscreenCarrySamples": 118,
+        "maxHandError": 0.00119562563,
+        "maxOffscreenHandError": 0.00119562563,
+        "culling": [
+          "AlwaysAnimate"
+        ],
+        "placements": [
+          0,
+          22
+        ]
+      }
+    },
+    "source": "mule-native-media-day-r2/worker-contact-trace.json"
+  },
+  "limitations": [
+    "R11 night delivery/resume is earlier runtime evidence, not a fresh R12 night delivery test.",
+    "R12 service/media/inherited scopes and matched profiles qualify their recorded candidate only; source/package recovery and installed-path verification are separate.",
+    "Capture/audio runs are excluded from performance comparisons.",
+    "This JSON aggregator does not independently judge screenshot art quality or establish binary identity from executable mtime.",
+    "Ground clearance values describe sampled authored-route observations, not arbitrary-terrain certification."
+  ]
+}

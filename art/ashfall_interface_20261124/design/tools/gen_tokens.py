@@ -644,7 +644,7 @@ def copy_fonts(t):
         dst = UNITY_FONTS / src.name
         if not dst.exists():
             write(dst, src.read_bytes())
-        elif dst.read_bytes() != src.read_bytes():
+        elif src.exists() and dst.read_bytes() != src.read_bytes():
             problems.append("%s differs from %s (not overwritten)" % (dst, src))
     for p in problems:
         print("warning:", p, file=sys.stderr)

@@ -1,0 +1,33 @@
+{
+  "pid": 111733,
+  "fds": {
+    "7": "[Errno 2] No such file or directory: '/proc/111733/fd/7'",
+    "8": "[Errno 2] No such file or directory: '/proc/111733/fd/8'"
+  },
+  "matchingLocks": [
+    "bash            116886  FLOCK WRITE /home/teknetik/.local/state/ward-programme/blender-1.lock",
+    "bash            116886  FLOCK WRITE /home/teknetik/.local/state/ward-programme/unity.lock"
+  ],
+  "correction": "Earlier Xwayland lock ownership was seen in lslocks; direct fd7/fd8 inspection occurred after process exit and returned absent. The specific descriptor mapping was inferred from the wrapper, not directly observed. Owner subsequently confirmed stopping only replacement display111733 on population request; original interruption cause remains unproved.",
+  "latest": {
+    "observedUTC": "2026-11-29T12:07:14.370424+00:00",
+    "oldPIDs": {
+      "108826": false,
+      "112567": false,
+      "111733": false
+    },
+    "lockRows": [
+      "bash            116886  FLOCK WRITE /home/teknetik/.local/state/ward-programme/blender-1.lock",
+      "bash            116886  FLOCK WRITE /home/teknetik/.local/state/ward-programme/unity.lock"
+    ]
+  },
+  "closure": {
+    "recordedUTC": "2026-11-29T12:07:32.357401+00:00",
+    "populationOwnerConfirmed": "Resolved directly; owner stopped only replacement display111733, all3oldPIDs absent, locks probed free, NPC night test restarted12:07 with bothlocks/watchdog and display startup FDs closed.",
+    "independentObservation": "PID116886 is population native.sh profile-20.5-r2 and holds bothlocks; original108826/112567/111733 absent.",
+    "queue": "NPC current window; Hauler next on fresh grant; Mule refinement afterHauler. HeavyCPUwork also pauses during timing samples.",
+    "originalInterruptionCause": "unproved",
+    "authoritativeTimeline": "unity/evidence/population/20261129/profile-day-interruption.json",
+    "originatingChatActions": "Read-only observations and coordination messages; only own incident records written; no engine/display/scope/source/build changes."
+  }
+}

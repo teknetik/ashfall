@@ -1,0 +1,188 @@
+{
+ "name": "check_fixes_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Fri Nov 27 11:02:08 2026",
+ "started": "2026-11-27 11:25:44",
+ "checks": [
+  {
+   "check": "1: CELL LATCH ocular pointer shown",
+   "passed": true,
+   "detail": "CELL LATCH"
+  },
+  {
+   "check": "1: blue/cyan circle ring shown on latch",
+   "passed": true,
+   "detail": {
+    "name": "assembly-target-ring",
+    "type": "VisualElement",
+    "visible": true,
+    "enabled": true,
+    "focusable": false,
+    "tabIndex": 0,
+    "delegatesFocus": false,
+    "text": null,
+    "value": null,
+    "choices": null,
+    "bounds": [
+     780.0,
+     661.0,
+     46.0,
+     45.0
+    ],
+    "fontSize": 14.0,
+    "classes": [
+     "assembly-target-ring"
+    ],
+    "hasBackground": false,
+    "screen": [
+     780.0,
+     661.0,
+     46.0,
+     45.0
+    ],
+    "screenFontSize": 14.0,
+    "opacity": 1.0
+   }
+  },
+  {
+   "check": "2a: pistol seats into vise initially",
+   "passed": true,
+   "detail": "s1.clamp:snug"
+  },
+  {
+   "check": "2b: pistol is in vise jaws",
+   "passed": true,
+   "detail": {
+    "id": "pistol.frame",
+    "place": "fixtures.vise/seat_work",
+    "at": [
+     998.0,
+     514.1,
+     1.0
+    ]
+   }
+  },
+  {
+   "check": "2c: clicking pistol in unclamped vise picks it up",
+   "passed": true,
+   "detail": {
+    "part": "pistol.frame",
+    "partAt": [
+     998.0,
+     513.0,
+     1.0
+    ],
+    "tool": null,
+    "toolMode": null,
+    "toolAt": null,
+    "action": "s1.clamp:set",
+    "leaving": false,
+    "distanceMm": 171.597687,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "2d: s1.clamp:set re-opened when lifted out",
+   "passed": true,
+   "detail": "s1.clamp:set"
+  },
+  {
+   "check": "2e: pistol clicks right back into vise without Esc",
+   "passed": true,
+   "detail": {
+    "id": "pistol.frame",
+    "place": "fixtures.vise/seat_work",
+    "at": [
+     998.0,
+     514.1,
+     1.0
+    ]
+   }
+  },
+  {
+   "check": "4: TRIGGER LEAD TAB ocular pointer shown",
+   "passed": true,
+   "detail": "TRIGGER LEAD TAB"
+  },
+  {
+   "check": "5: HOUSING SPRING ocular pointer shown",
+   "passed": true,
+   "detail": "HOUSING SPRING"
+  },
+  {
+   "check": "took tool:punch for s3.punch:marks",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.punch",
+    "toolMode": "",
+    "toolAt": [
+     1478.5,
+     397.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "7a: took centre punch",
+   "passed": true,
+   "detail": {
+    "part": null,
+    "partAt": null,
+    "tool": "tools.punch",
+    "toolMode": "",
+    "toolAt": [
+     1478.5,
+     397.9,
+     1.0
+    ],
+    "action": null,
+    "leaving": false,
+    "distanceMm": -1.0,
+    "yawError": 0.0,
+    "aiming": false,
+    "flipped": false
+   }
+  },
+  {
+   "check": "7b: camera switched to straight-on punch shot",
+   "passed": true,
+   "detail": "punch"
+  },
+  {
+   "check": "7c: PUNCH MARK 1 OF 4 ocular pointer shown",
+   "passed": true,
+   "detail": "PUNCH MARK  \u00b7  1 OF 4"
+  },
+  {
+   "check": "7d: all 4 marks punched cleanly through aligned template",
+   "passed": true,
+   "detail": "s3.punch:back"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/.local/state/ward-programme/steady-hands-fixes-20261127/native/check-fixes-20261127c/fixes27/01-latch-cyan-circle.png",
+  "/home/teknetik/.local/state/ward-programme/steady-hands-fixes-20261127/native/check-fixes-20261127c/fixes27/02-trigger-lead-box.png",
+  "/home/teknetik/.local/state/ward-programme/steady-hands-fixes-20261127/native/check-fixes-20261127c/fixes27/03-housing-spring-box.png",
+  "/home/teknetik/.local/state/ward-programme/steady-hands-fixes-20261127/native/check-fixes-20261127c/fixes27/04-punch-template-aligned.png",
+  "/home/teknetik/.local/state/ward-programme/steady-hands-fixes-20261127/native/check-fixes-20261127c/fixes27/05-after-4-punches.png"
+ ],
+ "notes": [],
+ "passed": true,
+ "summary": "15/15 passed",
+ "finished": "2026-11-27 11:26:42"
+}

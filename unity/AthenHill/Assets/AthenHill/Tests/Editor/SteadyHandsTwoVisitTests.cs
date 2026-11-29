@@ -187,7 +187,7 @@ namespace AthenHill.Tests
    Assert.That(b.session.WaitingNotice,Does.Contain("machine depot"),"the pause says where servos come from (23 Nov 2026)");
    Assert.That(b.model.OpenTicket,Is.Not.Null,"the job is kept");Assert.That(b.model.AssemblyStageId,Is.EqualTo("s2"));
    Assert.That(b.model.AssemblyBlob,Is.Not.Empty);
-   Assert.That(b.session.VoiceAsked,Does.Contain("session.leave.unfinished"));
+   Assert.That(b.session.VoiceAsked,Does.Contain("session.leave.unfinished").And.Contain("stage.wait:2"));
    b.session.RefreshWaitingParts();Assert.That(b.Shown("servo.case_body"),Is.False,"between visits too");
    // back without the parts: the bench says what it waits for and does not open
    Assert.That(b.session.Open(false),Is.False);Assert.That(b.session.LastNotice,Does.StartWith("Waiting for:"));

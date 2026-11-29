@@ -1,0 +1,133 @@
+ const string Art="Assets/AthenHill/Art/KaraveenGroundRepair20261129";
+ const string Root="Karaveen ground and broken wall repairs (20261129)";
+ sealed class Surface {
+  public Vector3[] vertices;public int[] triangles;public Bounds bounds;
+  public Surface(MeshFilter f){vertices=f.sharedMesh.vertices.Select(f.transform.TransformPoint).ToArray();triangles=f.sharedMesh.triangles;bounds=f.GetComponent<Renderer>().bounds;}
+  public float? Height(float x,float z){
+   if(x<bounds.min.x-.001f||x>bounds.max.x+.001f||z<bounds.min.z-.001f||z>bounds.max.z+.001f)return null;
+   float? best=null;
+   for(int i=0;i<triangles.Length;i+=3){var a=vertices[triangles[i]];var b=vertices[triangles[i+1]];var c=vertices[triangles[i+2]];
+    float det=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);if(Mathf.Abs(det)<1e-8f)continue;
+    float u=((b.z-c.z)*(x-c.x)+(c.x-b.x)*(z-c.z))/det;float v=((c.z-a.z)*(x-c.x)+(a.x-c.x)*(z-c.z))/det;float w=1-u-v;
+    if(u>=-.0001f&&v>=-.0001f&&w>=-.0001f){float y=u*a.y+v*b.y+w*c.y;if(!best.HasValue||y>best.Value)best=y;}
+   }return best;
+  }
+ }
+ static float? Height(Surface[] surfaces,float x,float z){float? y=null;foreach(var s in surfaces){var h=s.Height(x,z);if(h.HasValue&&(!y.HasValue||h.Value>y.Value))y=h;}return y;}
+ static GameObject Need(string p)=>GameObject.Find(p)??throw new Exception("Missing "+p);
+ static void Record(Object o)=>PrefabUtility.RecordPrefabInstancePropertyModifications(o);
+ static void Save(){AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());EditorSceneManager.SaveOpenScenes();}
+ static Material Mat(string name)=>AssetDatabase.LoadAssetAtPath<Material>("Assets/AthenHill/Art/VanguardHall/Materials/"+name+".mat")??throw new Exception(name);
+ static Transform Group(string n,Transform p){var t=new GameObject(n).transform;t.SetParent(p,false);return t;}
+ static Mesh StoreMesh(Mesh m,string name){m.name=name;m.RecalculateBounds();m.RecalculateUVDistributionMetrics();AssetDatabase.CreateAsset(m,Art+"/"+name+".asset");return m;}
+ static GameObject Geometry(Transform root,string name,Mesh mesh,Material material,bool collision=true){var g=new GameObject(name);g.transform.SetParent(root,false);g.AddComponent<MeshFilter>().sharedMesh=mesh;g.AddComponent<MeshRenderer>().sharedMaterial=material;g.isStatic=true;if(collision)g.AddComponent<MeshCollider>().sharedMesh=mesh;return g;}
+ static object Repair(){
+  if(GameObject.Find(Root))throw new Exception("Repair already installed; refuses overwrite");
+  Directory.CreateDirectory(Art);AssetDatabase.Refresh();
+  var recovery=new Newtonsoft.Json.Linq.JObject{["meshes"]=new Newtonsoft.Json.Linq.JArray(),["objects"]=new Newtonsoft.Json.Linq.JArray(),["colliders"]=new Newtonsoft.Json.Linq.JArray()};
+  void Disable(Collider c){((Newtonsoft.Json.Linq.JArray)recovery["colliders"]).Add(new Newtonsoft.Json.Linq.JObject{["path"]=PathOf(c.transform),["enabled"]=c.enabled});c.enabled=false;Record(c);}
+  void Retire(GameObject g){((Newtonsoft.Json.Linq.JArray)recovery["objects"]).Add(new Newtonsoft.Json.Linq.JObject{["path"]=PathOf(g.transform),["active"]=g.activeSelf});g.SetActive(false);Record(g);}
+  void Remember(MeshFilter f){AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f.sharedMesh,out string guid,out long id);((Newtonsoft.Json.Linq.JArray)recovery["meshes"]).Add(new Newtonsoft.Json.Linq.JObject{["path"]=PathOf(f.transform),["guid"]=guid,["localId"]=id,["asset"]=AssetDatabase.GetAssetPath(f.sharedMesh)});}
+  var root=Group(Root,null);
+  var basin=Need("Basin expanse").GetComponentsInChildren<MeshFilter>();var terrain=basin.Select(f=>new Surface(f)).ToArray();
+  var floors=Object.FindObjectsByType<MeshFilter>().Where(f=>f.sharedMesh&&f.GetComponent<Renderer>()&&PathOf(f.transform).Contains("/Finished architecture/")&&(PathOf(f.transform).Contains("FreightApron_LOD0/")||PathOf(f.transform).Contains("WorksRoads_LOD0/"))).Select(f=>new Surface(f)).ToArray();
+  // Replace only the immediate apron perimeter. Existing Freight/Works floor meshes win;
+  // their road surfaces, supports, props and route heights remain untouched.
+  var outer=Rect.MinMaxRect(58,-34,104,38);const float step=.5f;
+  var vs=new List<Vector3>();var uv=new List<Vector2>();var ids=new List<int>();int missingSamples=0,omittedFloors=0;
+  float Grade(float x,float z){
+   var floor=Height(floors,x,z);if(floor.HasValue)return floor.Value;
+   float d=Mathf.Max(0,x-98,-28-z,z-32);var y=Height(terrain,x,z);
+   if(!y.HasValue&&d>1.0f)missingSamples++;
+   float blend=Mathf.SmoothStep(0,1,Mathf.Clamp01(d/6));return Mathf.Lerp(.016f,y??.016f,blend);
+  }
+  for(float z=outer.yMin;z<outer.yMax-.01f;z+=step)for(float x=outer.xMin;x<outer.xMax-.01f;x+=step){
+   if(x<98&&z>=-28&&z<32)continue;
+   if(Height(floors,x+step*.5f,z+step*.5f).HasValue){omittedFloors++;continue;}
+   int n=vs.Count;
+   foreach(var p in new[]{new Vector2(x,z),new Vector2(x,z+step),new Vector2(x+step,z+step),new Vector2(x+step,z)}){vs.Add(new Vector3(p.x,Grade(p.x,p.y),p.y));uv.Add(p*.25f);}
+   ids.AddRange(new[]{n,n+1,n+2,n,n+2,n+3});
+  }
+  var grade=new Mesh();grade.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;grade.SetVertices(vs);grade.SetUVs(0,uv);grade.SetTriangles(ids,0);grade.RecalculateNormals();grade.RecalculateTangents();
+  // Cut surviving basin triangles beneath the replacement, then update only their
+  // existing district shoulder derivatives. All original meshes/GUIDs survive.
+  var polygon=new[]{new Vector2(outer.xMin,outer.yMin),new Vector2(outer.xMax,outer.yMin),new Vector2(outer.xMax,outer.yMax),new Vector2(outer.xMin,outer.yMax)};
+  int cut=0,shoulders=0;
+  foreach(var f in basin){var b=f.GetComponent<Renderer>().bounds;if(b.max.x<outer.xMin||b.min.x>outer.xMax||b.max.z<outer.yMin||b.min.z>outer.yMax)continue;
+   Remember(f);var m=WardDistrictTerrain20261128.Outside(f.sharedMesh,f.transform,polygon);f.sharedMesh=StoreMesh(m,"Basin_join_"+cut++);Record(f);
+   foreach(var c in Need("Ward district natural shoulders (20261128)").GetComponentsInChildren<MeshCollider>().Where(c=>c.name.StartsWith(f.name+" shoulder ",StringComparison.Ordinal))){
+    AssetDatabase.TryGetGUIDAndLocalFileIdentifier(c.sharedMesh,out string guid,out long id);((Newtonsoft.Json.Linq.JArray)recovery["colliders"]).Add(new Newtonsoft.Json.Linq.JObject{["path"]=PathOf(c.transform),["enabled"]=c.enabled,["meshGuid"]=guid,["meshId"]=id});
+    var sm=WardDistrictTerrain20261128.InsideRect(f.sharedMesh,f.transform,Rect.MinMaxRect(58,-96,174,108));c.sharedMesh=StoreMesh(sm,"Shoulder_join_"+shoulders++);Record(c);
+   }
+  }
+  var terrainMaterial=basin.First().GetComponent<Renderer>().sharedMaterial;
+  var graded=Geometry(root,"Continuous terrain to arrival apron",StoreMesh(grade,"Graded_apron_perimeter"),terrainMaterial);graded.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+  var kav=Need("Ward Karaveen arrival yard (20261128)").transform;
+  Retire(kav.Find("Finished architecture/EastShoulder").gameObject);
+  foreach(var c in kav.Find("Measured greybox and collision").GetComponentsInChildren<Collider>().Where(c=>c.name.StartsWith("External shoulder support ")))Disable(c);
+  // The old strip wall ended in an arbitrary vertical slice. Clip its end down
+  // toward ground, retain all LODs/shadow meshes, and fill the exposed core.
+  var wallRoot=Need("Ward perimeter walls/Strip wall");int tapered=0;
+  foreach(var f in wallRoot.GetComponentsInChildren<MeshFilter>(true)){
+   if(!f.sharedMesh||f.sharedMesh.vertexCount==0)continue;var b=f.GetComponent<Renderer>().bounds;
+   bool south=b.max.z>=-33&&b.min.z<=-28;bool north=b.min.z<=37&&b.max.z>=32;
+   if(!south&&!north)continue;Remember(f);
+   var m=Taper(f.sharedMesh,f.transform,south);f.sharedMesh=StoreMesh(m,"Fractured_strip_"+tapered++);Record(f);
+  }
+  foreach(var name in new[]{"Retained outer strip south","Retained outer strip north"})Disable(kav.Find("Measured greybox and collision/"+name).GetComponent<Collider>());
+  var walls=Group("Fractured ends and fallen masonry",root);
+  for(int side=0;side<2;side++){
+   bool south=side==0;float end=south?-28:32;float sign=south?-1:1;
+   var core=WallCore(58.06f,59.94f,south?-45:32,south?-28:45,south);
+   Geometry(walls,south?"South strip solid fractured core":"North strip solid fractured core",StoreMesh(core,"Wall_core_"+side),Mat("VH_Mortar"));
+   // Exposed uneven courses and grounded, individual chipped blocks explain
+   // the lost section without putting rubble across the driving spine.
+   var rubble=new System.Random(2911+side);
+   for(int i=0;i<24;i++){
+    float z=end+sign*(float)rubble.NextDouble()*3.6f;float x=57.8f+(float)rubble.NextDouble()*3.0f;
+    float y=Grade(x,z);if(x<60)y=.016f;
+    var g=GameObject.CreatePrimitive(PrimitiveType.Cube);g.name="Fallen ashlar "+side+" "+i;g.transform.SetParent(walls,false);
+    float h=.14f+(float)rubble.NextDouble()*.22f;
+    g.transform.position=new Vector3(x,y+h*.5f,z);g.transform.rotation=Quaternion.Euler(0,(float)rubble.NextDouble()*180,0);g.transform.localScale=new Vector3(.25f+(float)rubble.NextDouble()*.55f,h,.22f+(float)rubble.NextDouble()*.35f);g.GetComponent<Renderer>().sharedMaterial=Mat(i%3==0?"VH_AshlarRough":"VH_Ashlar");g.isStatic=true;
+   }
+  }
+  var cams=Group("Repair review cameras",root);
+  CameraAt(cams,"cam_kgr_east_exit",new Vector3(94,1.7f,5),new Vector3(106,.5f,5));
+  CameraAt(cams,"cam_kgr_join_south",new Vector3(102,4,-35),new Vector3(94,0,-27));
+  CameraAt(cams,"cam_kgr_wall_south",new Vector3(65,1.7f,-27),new Vector3(59,1,-30));
+  CameraAt(cams,"cam_kgr_wall_north",new Vector3(66,1.7f,31),new Vector3(59,1,34));
+  var marks=Object.FindAnyObjectByType<AthenDebugBridge>().landmarks;
+  foreach(var pair in new[]{("kgr_east_inside",new Vector3(94,0,5)),("kgr_east_outside",new Vector3(104,Grade(104,5),5)),("kgr_south_join",new Vector3(94,Grade(94,-33),-33))})Group(pair.Item1,marks).position=pair.Item2;
+  Write("recovery.json",recovery);Save();var report=new{basinDerivatives=cut,shoulderDerivatives=shoulders,gradeTriangles=ids.Count/3,omittedExistingFloorCells=omittedFloors,missingTerrainSamples=missingSamples,taperedMeshes=tapered,rubble=48,retiredWall="EastShoulder and 30 box supports; terrain ramp replaces them",bounds=new[]{58,-34,104,38}};Write("repair.json",report);return report;
+ }
+ static void CameraAt(Transform p,string name,Vector3 pos,Vector3 target){var t=Group(name,p);t.position=pos;t.rotation=Quaternion.LookRotation(target-pos);var c=t.gameObject.AddComponent<Camera>();c.enabled=false;c.fieldOfView=60;c.nearClipPlane=.05f;c.farClipPlane=1600;}
+ // Attribute-preserving clipping against the broken end plane. Each submesh
+ // remains assigned to its existing material; source assets are never modified.
+ struct Vertex {public Vector3 p,n;public Vector4 t;public Vector2 uv;public Color c;}
+ static Mesh Taper(Mesh source,Transform tr,bool south){
+  var p=source.vertices;var normals=source.normals;var tangents=source.tangents;var tex=source.uv;var colors=source.colors;
+  var vs=new List<Vector3>();var ns=new List<Vector3>();var ts=new List<Vector4>();var us=new List<Vector2>();var cs=new List<Color>();var parts=new List<int[]>();
+  Vertex Get(int i)=>new Vertex{p=p[i],n=normals.Length==p.Length?normals[i]:Vector3.up,t=tangents.Length==p.Length?tangents[i]:new Vector4(1,0,0,1),uv=tex.Length==p.Length?tex[i]:Vector2.zero,c=colors.Length==p.Length?colors[i]:Color.white};
+  float Distance(Vertex v){var w=tr.TransformPoint(v.p);return .22f+.95f*(south?-28-w.z:w.z-32)-w.y;}
+  Vertex Mix(Vertex a,Vertex b,float t)=>new Vertex{p=Vector3.Lerp(a.p,b.p,t),n=Vector3.Lerp(a.n,b.n,t).normalized,t=Vector4.Lerp(a.t,b.t,t),uv=Vector2.Lerp(a.uv,b.uv,t),c=Color.Lerp(a.c,b.c,t)};
+  for(int sub=0;sub<source.subMeshCount;sub++){
+   var outIds=new List<int>();var ids=source.GetTriangles(sub);
+   for(int i=0;i<ids.Length;i+=3){var input=new List<Vertex>{Get(ids[i]),Get(ids[i+1]),Get(ids[i+2])};var output=new List<Vertex>();var a=input[input.Count-1];float da=Distance(a);
+    foreach(var b in input){float db=Distance(b);if((da>=0)!=(db>=0))output.Add(Mix(a,b,da/(da-db)));if(db>=0)output.Add(b);a=b;da=db;}
+    for(int j=1;j+1<output.Count;j++)foreach(var v in new[]{output[0],output[j],output[j+1]}){outIds.Add(vs.Count);vs.Add(v.p);ns.Add(v.n);ts.Add(v.t);us.Add(v.uv);cs.Add(v.c);}
+   }parts.Add(outIds.ToArray());
+  }
+  var m=new Mesh();m.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;m.SetVertices(vs);m.SetNormals(ns);m.SetTangents(ts);m.SetUVs(0,us);m.SetColors(cs);m.subMeshCount=parts.Count;for(int i=0;i<parts.Count;i++)m.SetTriangles(parts[i],i);return m;
+ }
+ static Mesh WallCore(float x0,float x1,float z0,float z1,bool south){
+  var vertices=new List<Vector3>();var uv=new List<Vector2>();var ids=new List<int>();
+  void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d){int i=vertices.Count;vertices.AddRange(new[]{a,b,c,d});uv.AddRange(new[]{new Vector2(0,0),new Vector2(0,1),new Vector2(1,1),new Vector2(1,0)});ids.AddRange(new[]{i,i+1,i+2,i,i+2,i+3});}
+  for(float z=z0;z<z1-.001f;z+=.5f){float next=Mathf.Min(z+.5f,z1);float h0=Mathf.Clamp(.18f+.95f*(south?-28-z:z-32),.18f,2.96f);float h1=Mathf.Clamp(.18f+.95f*(south?-28-next:next-32),.18f,2.96f);
+   Quad(new Vector3(x0,-.2f,z),new Vector3(x0,h0,z),new Vector3(x0,h1,next),new Vector3(x0,-.2f,next));
+   Quad(new Vector3(x1,-.2f,next),new Vector3(x1,h1,next),new Vector3(x1,h0,z),new Vector3(x1,-.2f,z));
+   Quad(new Vector3(x0,h0,z),new Vector3(x1,h0,z),new Vector3(x1,h1,next),new Vector3(x0,h1,next));
+   if(z==z0)Quad(new Vector3(x1,-.2f,z),new Vector3(x1,h0,z),new Vector3(x0,h0,z),new Vector3(x0,-.2f,z));
+   if(next==z1)Quad(new Vector3(x0,-.2f,next),new Vector3(x0,h1,next),new Vector3(x1,h1,next),new Vector3(x1,-.2f,next));
+  }
+  var m=new Mesh();m.SetVertices(vertices);m.SetUVs(0,uv);m.SetTriangles(ids,0);m.RecalculateNormals();m.RecalculateTangents();return m;
+ }

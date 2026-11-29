@@ -1,0 +1,10 @@
+{
+  "nativeCase": "districts-r3b-fixed-views",
+  "innerNativeReturnCode": 0,
+  "nativeReportPassed": true,
+  "checks": "36/36",
+  "outerServiceReturnCode": 2,
+  "cause": "Lead edited run-case.sh while this batch bash process was executing it. Native wrapper had already logged rc0 and complete report before outer script parsing/offset error. Original and instrumented future runners now separate; no game source change.",
+  "evidence": "journalctl --user -u ward-district-r3b-art-views.service and exact .driver.log/report.json",
+  "disposition": "Native fixed captures retained for art review; outer batch failure retained explicitly, no inferred outer rc0."
+}

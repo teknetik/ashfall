@@ -1,0 +1,647 @@
+{
+ "name": "check_benches_native",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Fri Nov 27 11:02:08 2026",
+ "started": "2026-11-27 11:26:43",
+ "checks": [
+  {
+   "check": "E at Brann opens Dialogue",
+   "passed": true,
+   "detail": "Dialogue"
+  },
+  {
+   "check": "Brann reply opens bench/fabricator",
+   "passed": true,
+   "detail": {
+    "choice": "Let me use the bench.",
+    "state": "Fabricator"
+   }
+  },
+  {
+   "check": "Recipe window opens (CityState.Fabricator)",
+   "passed": true,
+   "detail": "Fabricator"
+  },
+  {
+   "check": "Fabricator has all three RULES 4 vertical ScrollViews",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Fabricator displays station CutFrame chrome and RULES 1.1 footer hints",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Fabricator displays split weapon name and condition LineMeter",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Sealed magazine schematic shows fab-magazine block",
+   "passed": true,
+   "detail": {
+    "name": "fab-magazine",
+    "type": "VisualElement",
+    "visible": true,
+    "enabled": true,
+    "focusable": false,
+    "tabIndex": 0,
+    "delegatesFocus": false,
+    "text": null,
+    "value": null,
+    "choices": null,
+    "bounds": [
+     672.0,
+     -279.0,
+     542.0,
+     60.0
+    ],
+    "fontSize": 14.0,
+    "classes": [
+     "fab-magazine"
+    ],
+    "hasBackground": false,
+    "screen": [
+     672.0,
+     -279.0,
+     542.0,
+     60.0
+    ],
+    "screenFontSize": 14.0,
+    "opacity": 1.0
+   }
+  },
+  {
+   "check": "Sealed schematic marks fab-reason unknown",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Pin button starts as Pin recipe",
+   "passed": true,
+   "detail": {
+    "name": "fab-pin",
+    "type": "Button",
+    "visible": true,
+    "enabled": true,
+    "focusable": true,
+    "tabIndex": 0,
+    "delegatesFocus": false,
+    "text": "Pin recipe",
+    "value": null,
+    "choices": null,
+    "bounds": [
+     1046.0,
+     -187.0,
+     168.0,
+     34.0
+    ],
+    "fontSize": 1.0,
+    "classes": [
+     "unity-button",
+     "unity-text-element",
+     "recipe-pin",
+     "bench-btn"
+    ],
+    "hasBackground": false,
+    "screen": [
+     1046.0,
+     -187.0,
+     168.0,
+     34.0
+    ],
+    "screenFontSize": 1.0,
+    "opacity": 1.0
+   }
+  },
+  {
+   "check": "Clicking fab-pin pins recipe",
+   "passed": true,
+   "detail": {
+    "name": "fab-pin",
+    "type": "Button",
+    "visible": true,
+    "enabled": true,
+    "focusable": true,
+    "tabIndex": 0,
+    "delegatesFocus": false,
+    "text": "Unpin recipe",
+    "value": null,
+    "choices": null,
+    "bounds": [
+     1046.0,
+     209.0,
+     168.0,
+     34.0
+    ],
+    "fontSize": 1.0,
+    "classes": [
+     "unity-button",
+     "unity-text-element",
+     "recipe-pin",
+     "bench-btn",
+     "bench-focused",
+     "bench-btn--active"
+    ],
+    "hasBackground": false,
+    "screen": [
+     1046.0,
+     209.0,
+     168.0,
+     34.0
+    ],
+    "screenFontSize": 1.0,
+    "opacity": 1.0
+   }
+  },
+  {
+   "check": "Pinned recipe shows ingredient Lock buttons",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Clicking fab-pin again unpins recipe",
+   "passed": true,
+   "detail": {
+    "name": "fab-pin",
+    "type": "Button",
+    "visible": true,
+    "enabled": true,
+    "focusable": true,
+    "tabIndex": 0,
+    "delegatesFocus": false,
+    "text": "Pin recipe",
+    "value": null,
+    "choices": null,
+    "bounds": [
+     1046.0,
+     209.0,
+     168.0,
+     34.0
+    ],
+    "fontSize": 1.0,
+    "classes": [
+     "unity-button",
+     "unity-text-element",
+     "recipe-pin",
+     "bench-btn",
+     "bench-focused"
+    ],
+    "hasBackground": false,
+    "screen": [
+     1046.0,
+     209.0,
+     168.0,
+     34.0
+    ],
+    "screenFontSize": 1.0,
+    "opacity": 1.0
+   }
+  },
+  {
+   "check": "Found ready timed schematic for craft/cancel test",
+   "passed": true,
+   "detail": "recipe_field_bandage"
+  },
+  {
+   "check": "Timed craft shows fab-progress and LineMeter",
+   "passed": true,
+   "detail": {
+    "name": "fab-progress",
+    "type": "VisualElement",
+    "visible": true,
+    "enabled": true,
+    "focusable": false,
+    "tabIndex": 0,
+    "delegatesFocus": false,
+    "text": null,
+    "value": null,
+    "choices": null,
+    "bounds": [
+     672.0,
+     251.0,
+     542.0,
+     86.0
+    ],
+    "fontSize": 14.0,
+    "classes": [
+     "fab-progress"
+    ],
+    "hasBackground": false,
+    "screen": [
+     672.0,
+     251.0,
+     542.0,
+     86.0
+    ],
+    "screenFontSize": 14.0,
+    "opacity": 1.0
+   }
+  },
+  {
+   "check": "Fabricate disabled while working",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Cancel hides progress bar and stops craft",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Cancel consumes nothing and increments no crafts",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Timed craft completes cleanly and increments crafts",
+   "passed": true,
+   "detail": {
+    "before": 0,
+    "after": 1
+   }
+  },
+  {
+   "check": "Esc closes Salvage workbench to Play",
+   "passed": true,
+   "detail": "Play"
+  },
+  {
+   "check": "Esc closes Armoury bench dialogue to Play",
+   "passed": true,
+   "detail": "Play"
+  },
+  {
+   "check": "Steady Hands bench opens into CityState.Assembly",
+   "passed": true,
+   "detail": "Assembly"
+  },
+  {
+   "check": "AssemblyHud visible at Steady Hands bench",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Way-out plate visible",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Pack-it-in plate visible",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "RULES 5 bark-plate exists under #bark-caption",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Real K key toggles assembly-pin while keeping QA text contract",
+   "passed": true,
+   "detail": {
+    "before": "Pin recipe \u00b7 K",
+    "after": "Unpin recipe \u00b7 K"
+   }
+  },
+  {
+   "check": "Fault recovery state renders action line cleanly",
+   "passed": true,
+   "detail": {
+    "classes": [
+     "unity-label",
+     "unity-text-element",
+     "assembly-action",
+     "assembly-action--recovery"
+    ],
+    "text": "Take the pliers: click it  \u00b7  the view moves to the vise"
+   }
+  },
+  {
+   "check": "Esc closes Steady Hands bench step back to Play",
+   "passed": true,
+   "detail": "Play"
+  },
+  {
+   "check": "Returning to Steady Hands resumes Assembly job",
+   "passed": true,
+   "detail": "Assembly"
+  },
+  {
+   "check": "Esc closes Torr dialogue to Play",
+   "passed": true,
+   "detail": "Play"
+  },
+  {
+   "check": "E at Lattice Jack opens CityState.Grid",
+   "passed": true,
+   "detail": "Grid"
+  },
+  {
+   "check": "Lattice Jack reaches 100% progress",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Lattice Jack renders flanking ArcSegments",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Lattice Jack renders LineMeter",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Node 0 uses two-level uppercase name label",
+   "passed": true,
+   "detail": {
+    "name": "node0-name",
+    "type": "Label",
+    "visible": true,
+    "enabled": true,
+    "focusable": false,
+    "tabIndex": -1,
+    "delegatesFocus": false,
+    "text": "CROSSWIND REACH",
+    "value": null,
+    "choices": null,
+    "bounds": [
+     564.0,
+     422.0,
+     834.0,
+     16.0
+    ],
+    "fontSize": 13.0,
+    "classes": [
+     "unity-label",
+     "unity-text-element",
+     "af-title",
+     "grid-node-name"
+    ],
+    "hasBackground": false,
+    "screen": [
+     564.0,
+     422.0,
+     834.0,
+     16.0
+    ],
+    "screenFontSize": 13.0,
+    "opacity": 1.0
+   }
+  },
+  {
+   "check": "Node 0 button text emptied cleanly",
+   "passed": true,
+   "detail": {
+    "name": "node0",
+    "type": "Button",
+    "visible": true,
+    "enabled": true,
+    "focusable": true,
+    "tabIndex": 0,
+    "delegatesFocus": false,
+    "text": "",
+    "value": null,
+    "choices": null,
+    "bounds": [
+     504.0,
+     396.0,
+     912.0,
+     84.0
+    ],
+    "fontSize": 1.0,
+    "classes": [
+     "unity-button",
+     "unity-text-element",
+     "grid-node-row"
+    ],
+    "hasBackground": false,
+    "screen": [
+     504.0,
+     396.0,
+     912.0,
+     84.0
+    ],
+    "screenFontSize": 1.0,
+    "opacity": 1.0
+   }
+  },
+  {
+   "check": "Clicking node0 establishes link to crosswind_reach",
+   "passed": true,
+   "detail": {
+    "state": "Grid",
+    "visitedHill": true,
+    "spoken": [
+     "npc_linn",
+     "npc_mira",
+     "npc_torr",
+     "npc_vex",
+     "npc_brann"
+    ],
+    "boughtFlask": true,
+    "soldScrap": true,
+    "linked": true,
+    "muted": true,
+    "reducedMotion": false,
+    "notice": "Link established to Crosswind Reach.",
+    "radio": null,
+    "radioSpeaker": null,
+    "radioQueued": 0,
+    "selectedDestination": "crosswind_reach",
+    "gridProgress": 1.0,
+    "credits": 120,
+    "quantities": {
+     "water_flask": 0,
+     "medkit": 1,
+     "scrap_coil": 0,
+     "droid_servo_damaged": 1,
+     "scavenger_pistol_broken": 1,
+     "field_supply_crate": 0,
+     "ration_water_can": 0,
+     "dock_manifest": 0,
+     "karaveen_letter": 0,
+     "scavenger_notes": 0,
+     "freight_pump_seals": 0,
+     "scrap_alloy": 6,
+     "nanite_residue": 6,
+     "copper_filament": 4,
+     "micro_capacitor": 0,
+     "strap_webbing": 6,
+     "padded_liner": 0,
+     "rivet_stock": 6,
+     "grip_stabilised_pistol": 0,
+     "optic_lens_cracked": 0,
+     "actuator_intact": 0,
+     "lattice_shard": 0,
+     "reaper_blade": 0,
+     "sentinel_optic": 0,
+     "foreman_control_core": 0,
+     "rifle_receiver": 0,
+     "alloy_plate": 4,
+     "wound_coil": 0,
+     "charge_cell_core": 0,
+     "barrel_bored_alloy": 0,
+     "cell_salvaged_capacitor": 0,
+     "grip_gyro_braced": 0,
+     "barrel_lattice_focused": 0,
+     "cell_overclocked": 0,
+     "scrap_pistol": 0,
+     "field_rifle": 0,
+     "field_vest": 0,
+     "warden_plate_carrier": 0,
+     "field_boots": 0,
+     "targeting_implant_mk1": 0,
+     "optic_suite_mk1": 0,
+     "targeting_implant_mk2": 0,
+     "myofibre_implant": 0,
+     "field_backpack": 0,
+     "rifle_precision_barrel": 0,
+     "field_toolkit": 1,
+     "aug_cognition": 0,
+     "aug_sighting": 0,
+     "aug_reflex": 0,
+     "aug_capacitor": 0,
+     "aug_recovery": 0,
+     "aug_loadbearing": 0,
+     "armour_extra_plate": 0,
+     "armour_impact_liner": 0,
+     "armour_thermal_liner": 0,
+     "armour_leg_motor": 0,
+     "armour_ankle_stabiliser": 0,
+     "armour_grip_damper": 0,
+     "field_helmet": 0,
+     "field_armguards": 0,
+     "field_gloves": 0,
+     "field_leggings": 0,
+     "cardiac_implant": 0,
+     "stride_implant": 0,
+     "dermal_implant": 0,
+     "canvas_rucksack": 0,
+     "frame_pack": 0,
+     "porter_carrier": 0,
+     "courier_cargo_rig": 0,
+     "pack_side_pouches": 0,
+     "pack_hip_belt": 0,
+     "pack_nanoweave_pouch": 0,
+     "pack_servo_lifter": 0,
+     "trauma_kit": 0,
+     "nano_cell": 0,
+     "nano_surge_pack": 0,
+     "mag_packcraft_12": 0,
+     "mag_karaveen_freight_3": 0,
+     "mag_nanoweave_monthly": 0,
+     "mag_ward_armourer": 0,
+     "salvaged_chest_plate": 3,
+     "chest_rig_harness": 2,
+     "ceramic_ballistic_plate": 0,
+     "nanoweave_backing": 0,
+     "rig_harness_frame": 0,
+     "tread_strut": 0,
+     "reinforced_sole": 0,
+     "armoured_shell_casing": 0,
+     "optic_visor_lens": 0,
+     "berms_relay_key": 0,
+     "med_dressing": 2,
+     "med_biogel": 2,
+     "med_nanosuture": 0,
+     "field_bandage": 1,
+     "propellant_tin": 0,
+     "hardened_slug_core": 0,
+     "capacitor_filament": 0,
+     "ammo_rifle_standard": 0,
+     "ammo_rifle_ap": 0,
+     "ammo_rifle_emp": 0,
+     "nano_dormant_matrix": 0,
+     "nano_resonator_shard": 0,
+     "nano_targeting_core": 0,
+     "webbing_belt": 0,
+     "belt_holster": 0,
+     "belt_med_pouch": 0,
+     "belt_cell_pouch": 0,
+     "rifle_sling": 0,
+     "molle_ifak_pouch": 0,
+     "molle_mag_pouch": 0,
+     "molle_utility_pouch": 0,
+     "pack_rifle_scabbard": 0,
+     "warden_patrol_pack": 0,
+     "warden_assault_ruck": 0,
+     "raw_servo_cluster": 0,
+     "raw_slag_billet": 0,
+     "raw_cable_bundle": 0,
+     "raw_nanite_crust": 0,
+     "raw_refractory_tile": 0,
+     "raw_fab_core": 0,
+     "torr_holed_plate": 0,
+     "clay_water_jug": 0,
+     "date_well_dates": 0,
+     "karaveen_flatbread": 0,
+     "trail_ration": 0,
+     "lattice_neural_link": 0,
+     "lattice_ocular_display": 0,
+     "lattice_wrist_processor": 0,
+     "lattice_buffer": 0,
+     "lattice_accelerator": 0,
+     "lattice_regulator": 0,
+     "lattice_amplifier": 0,
+     "cartography_chip_mk1": 0,
+     "tactical_sensor_chip_mk2": 0,
+     "field_scan_chip": 0,
+     "nano_repair_chip": 0
+    },
+    "focused": "node0"
+   }
+  },
+  {
+   "check": "Linked sector row receives mint grid-node--linked class",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Esc closes Lattice Jack to Play",
+   "passed": true,
+   "detail": "Play"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": [
+    "Assertion failed",
+    "Assertion failed",
+    "Assertion failed",
+    "Assertion failed",
+    "Assertion failed",
+    "Assertion failed"
+   ]
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": [
+    "Assertion failed",
+    "Assertion failed",
+    "Assertion failed",
+    "Assertion failed",
+    "Assertion failed",
+    "Assertion failed"
+   ]
+  }
+ ],
+ "captures": [],
+ "notes": [
+  {
+   "note": "Torr dialogue did not offer build choice in this fixture state",
+   "detail": [
+    "What is the slab in the court for?",
+    "I will leave you to it."
+   ]
+  }
+ ],
+ "couldNot": [],
+ "manifest": [],
+ "passed": true,
+ "summary": "41/41 passed",
+ "finished": "2026-11-27 11:27:48"
+}

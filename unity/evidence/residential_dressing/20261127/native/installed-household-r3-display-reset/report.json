@@ -1,0 +1,28 @@
+{
+ "name": "check_residential_greybox",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261127/AthenHill.x86_64",
+ "exeMtime": "Fri Nov 27 20:24:50 2026",
+ "started": "2026-11-27 21:36:54",
+ "checks": [
+  {
+   "check": "script completed without error",
+   "passed": false,
+   "detail": "DisplayConnectionError(':5', '[Errno 111] Connection refused')"
+  },
+  {
+   "check": "no runtime exceptions in Player.log",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "captures": [
+  "/home/teknetik/.local/state/ward-programme/residential-dressing-20261127/native/installed-household-r3-display-reset/run/error-state.png"
+ ],
+ "notes": [],
+ "couldNot": [],
+ "manifest": [],
+ "error": "Traceback (most recent call last):\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/support/unix_connect.py\", line 104, in get_socket\n    s = _get_unix_socket(address)\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/support/unix_connect.py\", line 82, in _get_unix_socket\n    s.connect(address)\n    ~~~~~~~~~^^^^^^^^^\nConnectionRefusedError: [Errno 111] Connection refused\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/support/unix_connect.py\", line 108, in get_socket\n    s = _get_tcp_socket(host, dno)\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/support/unix_connect.py\", line 76, in _get_tcp_socket\n    s.connect((host, 6000 + dno))\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nConnectionRefusedError: [Errno 111] Connection refused\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py\", line 86, in body\n    I.launch(); start(); I.day()\n                ~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/tools/check_residential_greybox.py\", line 22, in start\n    qa.wait_menu();qa.release_all();qa.activate('continue-game')\n    ~~~~~~~~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 125, in wait_menu\n    focus()\n    ~~~~~^^\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 320, in focus\n    d = _display()\n  File \"/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py\", line 294, in _display\n    _disp = display.Display()\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/display.py\", line 89, in __init__\n    self.display = _BaseDisplay(display)\n                   ~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/display.py\", line 71, in __init__\n    protocol_display.Display.__init__(self, *args, **keys)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/protocol/display.py\", line 89, in __init__\n    self.socket = connect.get_socket(name, protocol, host, displayno)\n                  ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/support/connect.py\", line 87, in get_socket\n    return mod.get_socket(dname, protocol, host, dno)\n           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.cache/uv/archive-v0/1adLbU3E_rjQ9cDO/lib/python3.14/site-packages/Xlib/support/unix_connect.py\", line 112, in get_socket\n    raise error.DisplayConnectionError(dname, str(val))\nXlib.error.DisplayConnectionError: Can't connect to display \":5\": [Errno 111] Connection refused\n",
+ "passed": false,
+ "summary": "1/2 passed",
+ "finished": "2026-11-27 21:37:06"
+}

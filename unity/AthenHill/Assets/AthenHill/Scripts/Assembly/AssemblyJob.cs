@@ -202,6 +202,50 @@ namespace AthenHill
             return result;
         }
 
+        /// True when an active step has a completed Seat action placing `partId` at `placeId` with no completed dependent action
+        /// and no follow-up Seat action already open on `partId` (such as lifting a quenched part out onto the mat).
+        public bool CanReopenSeat(string partId, string placeId)
+        {
+            if (string.IsNullOrEmpty(partId) || string.IsNullOrEmpty(placeId)) return false;
+            foreach (var r in order)
+            {
+                if (r.state != AssemblyStepState.Active) continue;
+                foreach (var a in r.def.actions)
+                {
+                    if (a.verb != AssemblyVerbKind.Seat || a.mode == "inspect" || a.part != partId || a.target != placeId) continue;
+                    if (!r.done.ContainsKey(a.key) || r.replaced.Contains(a.key)) continue;
+                    if (Array.Exists(r.def.actions, later => r.done.ContainsKey(later.key) && Array.IndexOf(later.after, a.key) >= 0)) continue;
+                    if (Array.Exists(r.def.actions, later => !r.done.ContainsKey(later.key) && later.verb == AssemblyVerbKind.Seat && later.part == partId)) continue;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// Re-opens a completed Seat action in an active step when the player picks that part back up out of its unclamped
+        /// place before finishing the step (e.g. lifting the pistol out of the vise before closing the jaws), so the part
+        /// carries its target again and snaps right back in without needing Esc.
+        public bool ReopenSeat(string partId, string placeId)
+        {
+            if (!CanReopenSeat(partId, placeId)) return false;
+            foreach (var r in order)
+            {
+                if (r.state != AssemblyStepState.Active) continue;
+                foreach (var a in r.def.actions)
+                {
+                    if (a.verb != AssemblyVerbKind.Seat || a.mode == "inspect" || a.part != partId || a.target != placeId) continue;
+                    if (!r.done.ContainsKey(a.key) || r.replaced.Contains(a.key)) continue;
+                    if (Array.Exists(r.def.actions, later => r.done.ContainsKey(later.key) && Array.IndexOf(later.after, a.key) >= 0)) continue;
+                    if (Array.Exists(r.def.actions, later => !r.done.ContainsKey(later.key) && later.verb == AssemblyVerbKind.Seat && later.part == partId)) continue;
+                    r.done.Remove(a.key);
+                    if (r.done.Count == 0) r.state = AssemblyStepState.Available;
+                    Refresh();
+                    return true;
+                }
+            }
+            return false;
+        }
+
         void Settle(Run r, ref AssemblyProgress result)
         {
             if (r.done.Count < r.def.actions.Length) { if (r.state != AssemblyStepState.Done) r.state = AssemblyStepState.Active; return; }

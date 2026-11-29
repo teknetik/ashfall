@@ -56,9 +56,11 @@ namespace AthenHill.Editor
             public string record;
             /// Prefab to rebuild in place when it is not WardNpcs/WardNpc_<title> (Brann keeps Prefabs/SalvageDealer.prefab; 22 Nov 2026).
             public string prefabPath;
+            /// Optional art folder for new source pipelines; existing NPC asset paths stay unchanged.
+            public string artRoot;
             public string Instance => "WardNpc " + title;
             public string Prefab => prefabPath ?? PrefabRoot + "/WardNpc_" + title + ".prefab";
-            public string Folder => ArtRoot + "/" + title;
+            public string Folder => (artRoot ?? ArtRoot) + "/" + title;
             public string Model => Folder + "/" + title + ".glb";
             public string Material => Folder + "/" + title + ".mat";
         }
@@ -86,7 +88,7 @@ namespace AthenHill.Editor
         public static float LodSwitch0 = .14f, LodCull = .012f;
 
         /// Renderer-local bounds (the renderer's root bone frame) covering the skinned mesh over every clip, padded 12 %.
-        static Bounds PoseBounds(SkinnedMeshRenderer r, GameObject host, AnimationClip[] clips)
+        public static Bounds PoseBounds(SkinnedMeshRenderer r, GameObject host, AnimationClip[] clips)
         {
             var space = r.rootBone ? r.rootBone : r.transform; bool any = false; var b = new Bounds();
             foreach (var c in clips)

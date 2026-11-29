@@ -21,6 +21,7 @@ namespace AthenHill
   public string directoryOverride;
   public GameSession Session {get;private set;}
   CraftingSession crafting;FieldOrders orders;BermsTutorial tutorial;PlayerCombat combat;
+  YardMuleVehicle[] freightVehicles=Array.Empty<YardMuleVehicle>();
   bool dirty,subscribed,applying;
   public string LastError {get;private set;}
   public string LastSaveReason {get;private set;}
@@ -75,6 +76,8 @@ namespace AthenHill
    if(Session.Expedition)Session.Expedition.Changed+=MarkDirty;
    if(Session.Journal)Session.Journal.Changed+=OnJournal;
    if(Session.Map)Session.Map.Changed+=MarkDirty;
+   freightVehicles=YardMuleVehicle.Instances;
+   foreach(var vehicle in freightVehicles)vehicle.Changed+=MarkDirty;
   }
   string savedTracked;
   // the journal changes often (objectives); only a different tracked mission needs a save
@@ -82,6 +85,7 @@ namespace AthenHill
   void OnDestroy()
   {
    if(!subscribed)return;
+   foreach(var vehicle in freightVehicles)if(vehicle)vehicle.Changed-=MarkDirty;
    if(crafting){if(crafting.Model!=null)crafting.Model.Changed-=MarkDirty;crafting.Collected-=OnCollected;crafting.AssemblyChanged-=MarkDirty;}
    if(Session){Session.Traded-=MarkDirty;Session.FlagSet-=OnFlag;Session.Talked-=OnTalked;Session.ItemUsed-=OnItemUsed;}
    if(Session&&Session.Character!=null)Session.Character.Changed-=MarkDirty;
@@ -122,7 +126,9 @@ namespace AthenHill
     lastTerminalId=Session.LastTerminalId,
     expedition=Session.Expedition?Session.Expedition.Capture():null,
     lockedItems=Session.Locks.Capture(),
-    survival=Session.Survival?Session.Survival.Model.Capture():null
+    survival=Session.Survival?Session.Survival.Model.Capture():null,
+    yardMule=YardMuleVehicle.Current?YardMuleVehicle.Current.Capture():null,
+    vehicles=KaraveenVehicleSaves.Capture()
    };
   }
   public bool SaveNow(string reason)
@@ -174,6 +180,9 @@ namespace AthenHill
     skipped.AddRange(Session.Locks.Restore(data.lockedItems,known.Contains).Select(id=>"lock on "+id));
     // 23 Nov 2026: food and water (null in older saves = the start values)
     if(Session.Survival)Session.Survival.Restore(data.survival);
+    if(YardMuleVehicle.Current)YardMuleVehicle.Current.Restore(data.yardMule);
+    KaraveenVehicleSaves.Restore(data.vehicles);
+    var freight=FindAnyObjectByType<KaraveenCargoMission>();if(freight)freight.RecoverRun();
    }
    finally{applying=false;dirty=false;}
    return skipped;

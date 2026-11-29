@@ -24,6 +24,7 @@ namespace AthenHill
   public InputAction BenchAction(string action) => BenchEnabled?bench.FindAction(action,false):null;
   public void SetBench(bool enabled){if(bench==null)return;if(enabled){gameplay.Disable();photo?.Disable();bench.Enable();}else bench.Disable();}
   public Vector2 Move => GameplayEnabled?gameplay["Move"].ReadValue<Vector2>():Vector2.zero;
+  public bool KeyboardMovement => GameplayEnabled&&gameplay["Move"].activeControl?.device is Keyboard;
   public bool Run => GameplayEnabled&&gameplay["Run"].IsPressed();
   /// Free Cursor (Left Alt) is held in play or photo mode: the cursor is shown and the camera holds still.
   public bool CursorFreed => GameplayEnabled&&gameplay.FindAction("FreeCursor",false)?.IsPressed()==true||PhotoEnabled&&photo.FindAction("FreeCursor",false)?.IsPressed()==true;

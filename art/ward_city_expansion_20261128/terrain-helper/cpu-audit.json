@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "cases": 14,
+  "names": [
+    "inside/outside rectangle area, submeshes, UV dimensions and affine attributes",
+    "diagonal diamond keeps the 4.5 square metres an AABB cut would remove",
+    "clockwise and closed-ring polygons normalized without input mutation",
+    "redundant forward-collinear polygon points",
+    "nonintersection, total removal, empty material slots and edge touch",
+    "vertical boundary-coplanar face belongs only to inside",
+    "nonuniform rotated and mirrored transforms clip in world space",
+    "tilted/sloped terrain and affine shear use all transform components",
+    "successive cuts are area-idempotent",
+    "absent attributes stay absent",
+    "large finite vertex attributes do not overflow interpolation",
+    "degenerate source triangles are filtered",
+    "invalid polygons rejected",
+    "invalid rectangles/transforms/static-mesh inputs rejected"
+  ],
+  "scope": "Actual C# helper algorithms with data-only Unity API stand-ins. Native Unity mesh packing/validation, metric values, GPU/import/scene/collider behavior NOT executed.",
+  "source_sha256": "f3bc70e301f0c553ac4fc76efee498d9a5027493c68e5bedd78808d250ec0c00",
+  "metricCorrection": "Preserve UV0..7 attributes; invoke streaming metrics only for UV0/UV1. Stubs reject channel>=2; native owner correction pending."
+}

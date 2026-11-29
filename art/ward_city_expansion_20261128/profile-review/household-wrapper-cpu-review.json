@@ -1,0 +1,56 @@
+{
+  "scope": "CPU execution of AST-extracted wrapper.body with fake legacy/R/S only; wrapper and QA harness modules were not imported",
+  "wrapperSource": "/home/teknetik/code/ao2/art/ward_city_expansion_20261128/native-draft/check_households_clear_route.py",
+  "wrapperSha256": "dfcb2152ff715dd174a2772914ed3c09cc7c2a2b9833925753dcddc4f9feedd1",
+  "legacySource": "/home/teknetik/code/ao2/unity/tools/check_residential_dressing.py",
+  "legacySha256": "4b214a1cc443fe644b37dc9fb12a6275c093fc0c9cb1f17abbba1ab221ffe163",
+  "cases": [
+    {
+      "case": "success",
+      "passed": true,
+      "originalWalkRestored": true,
+      "observedExpectedError": null
+    },
+    {
+      "case": "missing-env",
+      "passed": true,
+      "originalWalkRestored": true,
+      "observedExpectedError": "ValueError: This reviewed route requires RESIDENTIAL_SHARED_TABLE=1"
+    },
+    {
+      "case": "changed-source-point",
+      "passed": true,
+      "originalWalkRestored": true,
+      "observedExpectedError": "ValueError: Legacy household route changed; re-review before using adjustment"
+    },
+    {
+      "case": "duplicate-point",
+      "passed": true,
+      "originalWalkRestored": true,
+      "observedExpectedError": "AssertionError: Expected exactly one reviewed route-point change"
+    },
+    {
+      "case": "missing-point",
+      "passed": true,
+      "originalWalkRestored": true,
+      "observedExpectedError": "AssertionError: Expected exactly one reviewed route-point change"
+    },
+    {
+      "case": "legacy-exception",
+      "passed": true,
+      "originalWalkRestored": true,
+      "observedExpectedError": "RuntimeError: deliberate original failure"
+    },
+    {
+      "case": "failed-check-retained",
+      "passed": true,
+      "originalWalkRestored": true,
+      "observedExpectedError": null
+    }
+  ],
+  "surveySha256": {
+    "household-floor-readonly-survey.json": "2c47f31f4d6d9b9f2e7bb37fe9cfedd7fb1a94ec30643e5027cd139167146474",
+    "household-route-capsule-survey.json": "61e86279322e303ba1af9e23f07ac4621f3e6c6c9a9c50e52615dcde7e7b6256"
+  },
+  "noNativeOrGpuExecution": true
+}

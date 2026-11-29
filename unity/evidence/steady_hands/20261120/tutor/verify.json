@@ -1,22 +1,18 @@
 {
   "walkOnPaper": {
-    "spoken": 63,
+    "spoken": 60,
     "order": [
       "tutor.welcome",
       "tutor.step:s0.pistol",
       "tutor.verb:seat",
       "tutor.step:s0.roll",
       "tutor.verb:turn",
-      "tutor.step:s0.salvage",
-      "tutor.action:s0.salvage:vial",
       "tutor.step:s0.card_before",
       "tutor.verb:point_aim",
       "tutor.step:s0.cell",
       "tutor.step:s1.clamp",
       "tutor.step:s1.bind",
       "tutor.verb:point",
-      "tutor.step:s1.tape",
-      "tutor.verb:path",
       "tutor.step:s1.screw_a",
       "tutor.action:s1.screw_a:dish",
       "tutor.step:s1.screw_b",
@@ -28,9 +24,9 @@
       "tutor.action:s1.pin:pull",
       "tutor.step:s1.housing",
       "tutor.step:s1.inspect",
+      "tutor.step:s0.salvage",
+      "tutor.action:s0.salvage:vial",
       "tutor.step:s2.swap",
-      "tutor.step:s2.dust",
-      "tutor.verb:wipe",
       "tutor.step:s2.screws",
       "tutor.step:s2.stripped",
       "tutor.verb:window_hold",
@@ -42,7 +38,6 @@
       "tutor.step:s2.trunnion",
       "tutor.step:s2.winding",
       "tutor.step:s3.bath",
-      "tutor.step:s3.brush",
       "tutor.step:s3.pick",
       "tutor.step:s3.oil",
       "tutor.step:s3.spin",
@@ -53,6 +48,7 @@
       "tutor.step:s3.loop",
       "tutor.step:s3.test",
       "tutor.step:s3.scribe",
+      "tutor.verb:path",
       "tutor.step:s3.cut",
       "tutor.action:s3.cut:strap",
       "tutor.step:s3.file",
@@ -60,6 +56,7 @@
       "tutor.step:s3.drill",
       "tutor.step:s3.strap",
       "tutor.step:s4.mould",
+      "tutor.verb:wipe",
       "tutor.step:s4.charge",
       "tutor.step:s4.press",
       "tutor.step:s4.open",
@@ -71,19 +68,19 @@
       "turn",
       "point_aim",
       "point",
-      "path",
       "window_strike",
-      "wipe",
       "window_hold",
-      "flick"
+      "flick",
+      "path",
+      "wipe"
     ]
   },
-  "lines": 91,
-  "clips": 91,
-  "seconds": 299.9,
+  "lines": 88,
+  "clips": 88,
+  "seconds": 290.1,
   "byKind": {
     "welcome": 1,
-    "step": 63,
+    "step": 60,
     "action": 5,
     "recovery": 9,
     "verb": 9,
@@ -92,7 +89,6 @@
   "silent": [
     "s1.housing.r",
     "s2.circlip.r",
-    "s3.spin.r",
     "s3.test.r",
     "s5.rotor.r",
     "s7.card_after",
@@ -124,24 +120,6 @@
       "step": "s0.roll",
       "stage": 0,
       "recovery": false,
-      "voiced": true,
-      "silent": false,
-      "extra": []
-    },
-    {
-      "step": "s0.salvage",
-      "stage": 0,
-      "recovery": false,
-      "voiced": true,
-      "silent": false,
-      "extra": [
-        "vial"
-      ]
-    },
-    {
-      "step": "s0.salvage.r",
-      "stage": 0,
-      "recovery": true,
       "voiced": true,
       "silent": false,
       "extra": []
@@ -180,14 +158,6 @@
     },
     {
       "step": "s1.bind",
-      "stage": 1,
-      "recovery": false,
-      "voiced": true,
-      "silent": false,
-      "extra": []
-    },
-    {
-      "step": "s1.tape",
       "stage": 1,
       "recovery": false,
       "voiced": true,
@@ -281,15 +251,25 @@
       "extra": []
     },
     {
-      "step": "s2.swap",
+      "step": "s0.salvage",
       "stage": 2,
       "recovery": false,
+      "voiced": true,
+      "silent": false,
+      "extra": [
+        "vial"
+      ]
+    },
+    {
+      "step": "s0.salvage.r",
+      "stage": 2,
+      "recovery": true,
       "voiced": true,
       "silent": false,
       "extra": []
     },
     {
-      "step": "s2.dust",
+      "step": "s2.swap",
       "stage": 2,
       "recovery": false,
       "voiced": true,
@@ -385,14 +365,6 @@
       "extra": []
     },
     {
-      "step": "s3.brush",
-      "stage": 3,
-      "recovery": false,
-      "voiced": true,
-      "silent": false,
-      "extra": []
-    },
-    {
       "step": "s3.pick",
       "stage": 3,
       "recovery": false,
@@ -414,14 +386,6 @@
       "recovery": false,
       "voiced": true,
       "silent": false,
-      "extra": []
-    },
-    {
-      "step": "s3.spin.r",
-      "stage": 3,
-      "recovery": true,
-      "voiced": false,
-      "silent": true,
       "extra": []
     },
     {
@@ -774,5 +738,5 @@
   "instructions": 211,
   "pass": true,
   "problems": [],
-  "utc": "2026-11-22T13:04:39.1407970Z"
+  "utc": "2026-11-27T10:50:41.3187840Z"
 }

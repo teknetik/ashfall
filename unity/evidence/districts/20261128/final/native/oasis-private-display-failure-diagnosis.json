@@ -1,0 +1,16 @@
+{
+  "case": "districts-r3b-oasis-connections",
+  "nativeReport": "17/18,rc1",
+  "privateDisplayEnd": "2026-11-28T15:24:30Z,ward-qa-xwayland.scope ended",
+  "nativeLogOrder": [
+    "XIO fatal IO error on X server :5",
+    "Native Crash Reporting",
+    "SIGSEGV",
+    "Secondary Mono telemetry/assertion and failed ptrace of zombie"
+  ],
+  "coreDump": "coredumpctl info2381842/listsameperiod returned no coredumps; no extracted core created",
+  "resourceEvidence": "Player cgroup30 observations through15:24:30: peak8052584448B, no observedhigh/max/OOM/kill. No kernel NVRM/Xid/OOM/NVKMS entry or watchdogkill matching15:24:15..45. Final11seconds unobserved. Hostfreeafterwards is not proof of crash-time state.",
+  "provenMechanism": "Private X5 disconnect is logged before Unity native fault; entirecase rejected despite managedexceptionPASS.",
+  "unknown": "Why private Xwayland ended; nativefaultfunction/underlyingcause cannot be determined from unsymbolizedlog/no core.",
+  "recovery": "Restore only owned private QA display through existing ensure-display wrapper, rerun identical oasis script under newID; no game/source/default/cap changes. Add post-case fatal-signature guard independently of managedexceptioncheck."
+}

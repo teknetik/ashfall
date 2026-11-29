@@ -1,0 +1,898 @@
+{
+  "asset": "Road Hauler 02",
+  "revision": "r2",
+  "units": "metres",
+  "axes": {
+    "forward": "-X",
+    "up": "+Z",
+    "driver_left": "-Y"
+  },
+  "axles": [
+    {
+      "id": "F",
+      "x": -2.65,
+      "radius": 0.6804244740371266,
+      "track": 2.16,
+      "steerable": true
+    },
+    {
+      "id": "M",
+      "x": 1.9,
+      "radius": 0.6804244902900319,
+      "track": 2.16,
+      "steerable": false
+    },
+    {
+      "id": "R",
+      "x": 3.35,
+      "radius": 0.6804245084978068,
+      "track": 2.16,
+      "steerable": false
+    }
+  ],
+  "tyres": [
+    {
+      "key": "FL",
+      "radius": 0.6804244740371266,
+      "hub": [
+        -2.6500000953674316,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "radius_definition": "maximum radial surface including tread lugs; WheelCollider circular-contact approximation"
+    },
+    {
+      "key": "FR",
+      "radius": 0.6804244740371266,
+      "hub": [
+        -2.6500000953674316,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "radius_definition": "maximum radial surface including tread lugs; WheelCollider circular-contact approximation"
+    },
+    {
+      "key": "ML",
+      "radius": 0.6804244902900319,
+      "hub": [
+        1.899999976158142,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "radius_definition": "maximum radial surface including tread lugs; WheelCollider circular-contact approximation"
+    },
+    {
+      "key": "MR",
+      "radius": 0.6804244902900319,
+      "hub": [
+        1.899999976158142,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "radius_definition": "maximum radial surface including tread lugs; WheelCollider circular-contact approximation"
+    },
+    {
+      "key": "RL",
+      "radius": 0.6804245084978068,
+      "hub": [
+        3.3499999046325684,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "radius_definition": "maximum radial surface including tread lugs; WheelCollider circular-contact approximation"
+    },
+    {
+      "key": "RR",
+      "radius": 0.6804245084978068,
+      "hub": [
+        3.3499999046325684,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "radius_definition": "maximum radial surface including tread lugs; WheelCollider circular-contact approximation"
+    }
+  ],
+  "source_meshes": 1554,
+  "source_triangles": 182345,
+  "source_bounds": {
+    "min": [
+      -4.634101867675781,
+      -1.5850000381469727,
+      -0.0020191275980323553
+    ],
+    "max": [
+      4.684101581573486,
+      1.5850000381469727,
+      3.476470947265625
+    ],
+    "size": [
+      9.318203449249268,
+      3.1700000762939453,
+      3.4784900748636574
+    ]
+  },
+  "modules": {
+    "root": {
+      "object": "RH_ROOT",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "root",
+        "asset_id": "karaveen_road_hauler_02",
+        "reference": "middle row / original Carl image",
+        "units": "metres"
+      }
+    },
+    "chassis": {
+      "object": "RH_chassis",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "chassis"
+      }
+    },
+    "power_cassette": {
+      "object": "RH_power_cassette",
+      "origin": [
+        -0.44999998807907104,
+        0.0,
+        1.4600000381469727
+      ],
+      "metadata": {
+        "component_id": "power_cassette",
+        "removal_axis": "-Y driver left",
+        "removal_distance": 1.75
+      }
+    },
+    "axle_F": {
+      "object": "RH_axle_F",
+      "origin": [
+        -2.6500000953674316,
+        0.0,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "axle_F",
+        "travel_m": 0.18
+      }
+    },
+    "suspension_FL": {
+      "object": "RH_suspension_FL",
+      "origin": [
+        -2.6500000953674316,
+        -0.8399999737739563,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "suspension_FL",
+        "travel_m": 0.18
+      }
+    },
+    "damper_body_FL": {
+      "object": "RH_damper_body_FL",
+      "origin": [
+        -2.6500000953674316,
+        -0.7699999809265137,
+        1.2899999618530273
+      ],
+      "metadata": {
+        "component_id": "damper_body_FL"
+      }
+    },
+    "damper_rod_FL": {
+      "object": "RH_damper_rod_FL",
+      "origin": [
+        -2.6500000953674316,
+        -0.9800000190734863,
+        0.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "damper_rod_FL"
+      }
+    },
+    "coil_FL": {
+      "object": "RH_coil_FL",
+      "origin": [
+        -2.6500000953674316,
+        -0.9800000190734863,
+        0.7599999904632568
+      ],
+      "metadata": {
+        "component_id": "coil_FL"
+      }
+    },
+    "steer_FL": {
+      "object": "RH_steer_FL",
+      "origin": [
+        -2.6500000953674316,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "steer_FL",
+        "steerable": true
+      }
+    },
+    "wheel_FL": {
+      "object": "RH_wheel_FL",
+      "origin": [
+        -2.6500000953674316,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "wheel_FL",
+        "spin_axis": "Y",
+        "radius": 0.6804244740371266
+      }
+    },
+    "suspension_FR": {
+      "object": "RH_suspension_FR",
+      "origin": [
+        -2.6500000953674316,
+        0.8399999737739563,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "suspension_FR",
+        "travel_m": 0.18
+      }
+    },
+    "damper_body_FR": {
+      "object": "RH_damper_body_FR",
+      "origin": [
+        -2.6500000953674316,
+        0.7699999809265137,
+        1.2899999618530273
+      ],
+      "metadata": {
+        "component_id": "damper_body_FR"
+      }
+    },
+    "damper_rod_FR": {
+      "object": "RH_damper_rod_FR",
+      "origin": [
+        -2.6500000953674316,
+        0.9800000190734863,
+        0.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "damper_rod_FR"
+      }
+    },
+    "coil_FR": {
+      "object": "RH_coil_FR",
+      "origin": [
+        -2.6500000953674316,
+        0.9800000190734863,
+        0.7599999904632568
+      ],
+      "metadata": {
+        "component_id": "coil_FR"
+      }
+    },
+    "steer_FR": {
+      "object": "RH_steer_FR",
+      "origin": [
+        -2.6500000953674316,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "steer_FR",
+        "steerable": true
+      }
+    },
+    "wheel_FR": {
+      "object": "RH_wheel_FR",
+      "origin": [
+        -2.6500000953674316,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "wheel_FR",
+        "spin_axis": "Y",
+        "radius": 0.6804244740371266
+      }
+    },
+    "axle_M": {
+      "object": "RH_axle_M",
+      "origin": [
+        1.899999976158142,
+        0.0,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "axle_M",
+        "travel_m": 0.18
+      }
+    },
+    "suspension_ML": {
+      "object": "RH_suspension_ML",
+      "origin": [
+        1.899999976158142,
+        -0.8399999737739563,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "suspension_ML",
+        "travel_m": 0.18
+      }
+    },
+    "damper_body_ML": {
+      "object": "RH_damper_body_ML",
+      "origin": [
+        1.899999976158142,
+        -0.7699999809265137,
+        1.2899999618530273
+      ],
+      "metadata": {
+        "component_id": "damper_body_ML"
+      }
+    },
+    "damper_rod_ML": {
+      "object": "RH_damper_rod_ML",
+      "origin": [
+        1.899999976158142,
+        -0.9800000190734863,
+        0.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "damper_rod_ML"
+      }
+    },
+    "coil_ML": {
+      "object": "RH_coil_ML",
+      "origin": [
+        1.899999976158142,
+        -0.9800000190734863,
+        0.7599999904632568
+      ],
+      "metadata": {
+        "component_id": "coil_ML"
+      }
+    },
+    "steer_ML": {
+      "object": "RH_steer_ML",
+      "origin": [
+        1.899999976158142,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "steer_ML",
+        "steerable": false
+      }
+    },
+    "wheel_ML": {
+      "object": "RH_wheel_ML",
+      "origin": [
+        1.899999976158142,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "wheel_ML",
+        "spin_axis": "Y",
+        "radius": 0.6804244902900319
+      }
+    },
+    "suspension_MR": {
+      "object": "RH_suspension_MR",
+      "origin": [
+        1.899999976158142,
+        0.8399999737739563,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "suspension_MR",
+        "travel_m": 0.18
+      }
+    },
+    "damper_body_MR": {
+      "object": "RH_damper_body_MR",
+      "origin": [
+        1.899999976158142,
+        0.7699999809265137,
+        1.2899999618530273
+      ],
+      "metadata": {
+        "component_id": "damper_body_MR"
+      }
+    },
+    "damper_rod_MR": {
+      "object": "RH_damper_rod_MR",
+      "origin": [
+        1.899999976158142,
+        0.9800000190734863,
+        0.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "damper_rod_MR"
+      }
+    },
+    "coil_MR": {
+      "object": "RH_coil_MR",
+      "origin": [
+        1.899999976158142,
+        0.9800000190734863,
+        0.7599999904632568
+      ],
+      "metadata": {
+        "component_id": "coil_MR"
+      }
+    },
+    "steer_MR": {
+      "object": "RH_steer_MR",
+      "origin": [
+        1.899999976158142,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "steer_MR",
+        "steerable": false
+      }
+    },
+    "wheel_MR": {
+      "object": "RH_wheel_MR",
+      "origin": [
+        1.899999976158142,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "wheel_MR",
+        "spin_axis": "Y",
+        "radius": 0.6804244902900319
+      }
+    },
+    "axle_R": {
+      "object": "RH_axle_R",
+      "origin": [
+        3.3499999046325684,
+        0.0,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "axle_R",
+        "travel_m": 0.18
+      }
+    },
+    "suspension_RL": {
+      "object": "RH_suspension_RL",
+      "origin": [
+        3.3499999046325684,
+        -0.8399999737739563,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "suspension_RL",
+        "travel_m": 0.18
+      }
+    },
+    "damper_body_RL": {
+      "object": "RH_damper_body_RL",
+      "origin": [
+        3.3499999046325684,
+        -0.7699999809265137,
+        1.2899999618530273
+      ],
+      "metadata": {
+        "component_id": "damper_body_RL"
+      }
+    },
+    "damper_rod_RL": {
+      "object": "RH_damper_rod_RL",
+      "origin": [
+        3.3499999046325684,
+        -0.9800000190734863,
+        0.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "damper_rod_RL"
+      }
+    },
+    "coil_RL": {
+      "object": "RH_coil_RL",
+      "origin": [
+        3.3499999046325684,
+        -0.9800000190734863,
+        0.7599999904632568
+      ],
+      "metadata": {
+        "component_id": "coil_RL"
+      }
+    },
+    "steer_RL": {
+      "object": "RH_steer_RL",
+      "origin": [
+        3.3499999046325684,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "steer_RL",
+        "steerable": false
+      }
+    },
+    "wheel_RL": {
+      "object": "RH_wheel_RL",
+      "origin": [
+        3.3499999046325684,
+        -1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "wheel_RL",
+        "spin_axis": "Y",
+        "radius": 0.6804245084978068
+      }
+    },
+    "suspension_RR": {
+      "object": "RH_suspension_RR",
+      "origin": [
+        3.3499999046325684,
+        0.8399999737739563,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "suspension_RR",
+        "travel_m": 0.18
+      }
+    },
+    "damper_body_RR": {
+      "object": "RH_damper_body_RR",
+      "origin": [
+        3.3499999046325684,
+        0.7699999809265137,
+        1.2899999618530273
+      ],
+      "metadata": {
+        "component_id": "damper_body_RR"
+      }
+    },
+    "damper_rod_RR": {
+      "object": "RH_damper_rod_RR",
+      "origin": [
+        3.3499999046325684,
+        0.9800000190734863,
+        0.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "damper_rod_RR"
+      }
+    },
+    "coil_RR": {
+      "object": "RH_coil_RR",
+      "origin": [
+        3.3499999046325684,
+        0.9800000190734863,
+        0.7599999904632568
+      ],
+      "metadata": {
+        "component_id": "coil_RR"
+      }
+    },
+    "steer_RR": {
+      "object": "RH_steer_RR",
+      "origin": [
+        3.3499999046325684,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "steer_RR",
+        "steerable": false
+      }
+    },
+    "wheel_RR": {
+      "object": "RH_wheel_RR",
+      "origin": [
+        3.3499999046325684,
+        1.0800000429153442,
+        0.6800000071525574
+      ],
+      "metadata": {
+        "component_id": "wheel_RR",
+        "spin_axis": "Y",
+        "radius": 0.6804245084978068
+      }
+    },
+    "driveline": {
+      "object": "RH_driveline",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "driveline"
+      }
+    },
+    "front_fenders": {
+      "object": "RH_front_fenders",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "front_fenders"
+      }
+    },
+    "rear_fenders_M": {
+      "object": "RH_rear_fenders_M",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "rear_fenders_M"
+      }
+    },
+    "rear_fenders_R": {
+      "object": "RH_rear_fenders_R",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "rear_fenders_R"
+      }
+    },
+    "cab_tilt": {
+      "object": "RH_cab_tilt",
+      "origin": [
+        -4.03000020980835,
+        0.0,
+        1.4600000381469727
+      ],
+      "metadata": {
+        "component_id": "cab_tilt",
+        "joint_axis": "Y",
+        "joint_limit_rad": -0.85
+      }
+    },
+    "door_L": {
+      "object": "RH_door_L",
+      "origin": [
+        -3.259999990463257,
+        -1.2200000286102295,
+        1.6200000047683716
+      ],
+      "metadata": {
+        "component_id": "door_L",
+        "joint_axis": "Z",
+        "joint_limit_rad": -1.18
+      }
+    },
+    "door_R": {
+      "object": "RH_door_R",
+      "origin": [
+        -3.259999990463257,
+        1.2200000286102295,
+        1.6200000047683716
+      ],
+      "metadata": {
+        "component_id": "door_R",
+        "joint_axis": "Z",
+        "joint_limit_rad": 1.18
+      }
+    },
+    "steering_wheel": {
+      "object": "RH_steering_wheel",
+      "origin": [
+        -2.6500000953674316,
+        -0.5799999833106995,
+        2.4100000858306885
+      ],
+      "metadata": {
+        "component_id": "steering_wheel"
+      }
+    },
+    "brake": {
+      "object": "RH_brake",
+      "origin": [
+        -2.950000047683716,
+        -0.699999988079071,
+        1.5700000524520874
+      ],
+      "metadata": {
+        "component_id": "brake"
+      }
+    },
+    "throttle": {
+      "object": "RH_throttle",
+      "origin": [
+        -2.950000047683716,
+        -0.4399999976158142,
+        1.5700000524520874
+      ],
+      "metadata": {
+        "component_id": "throttle"
+      }
+    },
+    "cab_mounts": {
+      "object": "RH_cab_mounts",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "cab_mounts"
+      }
+    },
+    "power_core": {
+      "object": "RH_power_core",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "power_core"
+      }
+    },
+    "service_panel_L": {
+      "object": "RH_service_panel_L",
+      "origin": [
+        0.25999999046325684,
+        -1.1699999570846558,
+        2.630000114440918
+      ],
+      "metadata": {
+        "component_id": "service_panel_L",
+        "joint_axis": "X",
+        "removal_axis": "outwards"
+      }
+    },
+    "service_panel_R": {
+      "object": "RH_service_panel_R",
+      "origin": [
+        0.25999999046325684,
+        1.1699999570846558,
+        2.630000114440918
+      ],
+      "metadata": {
+        "component_id": "service_panel_R",
+        "joint_axis": "X",
+        "removal_axis": "outwards"
+      }
+    },
+    "cargo_deck": {
+      "object": "RH_cargo_deck",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "cargo_deck"
+      }
+    },
+    "case_0": {
+      "object": "RH_case_0",
+      "origin": [
+        1.1299999952316284,
+        -0.550000011920929,
+        1.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "case_0",
+        "removal_axis": "+Z",
+        "removal_distance": 1.2
+      }
+    },
+    "case_1": {
+      "object": "RH_case_1",
+      "origin": [
+        1.1299999952316284,
+        0.550000011920929,
+        1.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "case_1",
+        "removal_axis": "+Z",
+        "removal_distance": 1.2
+      }
+    },
+    "case_2": {
+      "object": "RH_case_2",
+      "origin": [
+        2.25,
+        -0.5199999809265137,
+        1.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "case_2",
+        "removal_axis": "+Z",
+        "removal_distance": 1.2
+      }
+    },
+    "case_3": {
+      "object": "RH_case_3",
+      "origin": [
+        2.25,
+        0.5199999809265137,
+        1.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "case_3",
+        "removal_axis": "+Z",
+        "removal_distance": 1.2
+      }
+    },
+    "tied_load": {
+      "object": "RH_tied_load",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "tied_load"
+      }
+    },
+    "tank_pallet": {
+      "object": "RH_tank_pallet",
+      "origin": [
+        3.569999933242798,
+        0.0,
+        1.7200000286102295
+      ],
+      "metadata": {
+        "component_id": "tank_pallet",
+        "removal_axis": "+Z",
+        "removal_distance": 1.7
+      }
+    },
+    "deck_sockets": {
+      "object": "RH_deck_sockets",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "deck_sockets"
+      }
+    },
+    "tailgate": {
+      "object": "RH_tailgate",
+      "origin": [
+        4.349999904632568,
+        0.0,
+        1.75
+      ],
+      "metadata": {
+        "component_id": "tailgate",
+        "joint_axis": "Y",
+        "joint_limit_rad": 1.5
+      }
+    },
+    "rear_lights": {
+      "object": "RH_rear_lights",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metadata": {
+        "component_id": "rear_lights"
+      }
+    }
+  },
+  "status": "authored source; mechanical/export/native checks pending",
+  "provenance": "Original authoring from Carl reference; AnyMachine primitive helper MIT (source/ANYMACHINE-LICENSE). No paid generation."
+}

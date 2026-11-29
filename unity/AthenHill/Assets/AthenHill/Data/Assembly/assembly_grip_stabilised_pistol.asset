@@ -509,68 +509,13 @@ MonoBehaviour:
           audio: asm.cut.snip
           loop: 
           done: asm.cut.spring
-      - id: s1.tape
-        label: Peel the tape and leather wrap
-        optional: 0
-        recovery: 0
-        free: 0
-        requires:
-        - s1.bind
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: peel
-          verb: 2
-          mode: drag
-          part: pistol.wrap
-          tool: 
-          toolMode: 
-          target: pistol.wrap/peel
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0.45
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: fixtures.vise
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 'Hold the left button on the wrap and keep moving the mouse: the tape peels off as the vise turns'
-          weight: 1
-          after: []
-          effects:
-          - pistol.wrap>fixtures.partsmat/seat_pistol_wrap
-          faults:
-          - kind: tear
-            when: 
-            penalty: 0.01
-            after: 1
-            recovery: 
-            effects: []
-            blocks: 0
-          audio: 
-          loop: asm.peel.tape
-          done: asm.peel.leather
       - id: s1.screw_a
         label: Take out the upper grip screw
         optional: 0
         recovery: 0
         free: 0
         requires:
-        - s1.tape
+        - s1.bind
         replaces: []
         spends: []
         shot: 
@@ -659,7 +604,7 @@ MonoBehaviour:
         recovery: 0
         free: 0
         requires:
-        - s1.tape
+        - s1.bind
         replaces: []
         spends: []
         shot: 
@@ -1491,7 +1436,12 @@ MonoBehaviour:
           line: 
           weight: 0.25
           after: []
-          effects: []
+          effects:
+          - ~servo.case_lid/dust
+          - ~servo.case_body/dust_l
+          - ~servo.clip_1/dust
+          - ~servo.clip_2/dust
+          - ~servo.clip_3/dust
           faults: []
           audio: 
           loop: 
@@ -1811,97 +1761,13 @@ MonoBehaviour:
           audio: 
           loop: asm.vise.thread
           done: asm.vise.bite
-      - id: s2.dust
-        label: Brush the caked dust off the case to find the screws and seam
-        optional: 0
-        recovery: 0
-        free: 1
-        requires:
-        - s2.swap
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: lid
-          verb: 4
-          mode: 
-          part: servo.case_lid
-          tool: tool:brush
-          toolMode: 
-          target: servo.case_lid/dust
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.5
-          after: []
-          effects:
-          - ~servo.clip_1/dust
-          - ~servo.clip_2/dust
-          - ~servo.clip_3/dust
-          faults: []
-          audio: 
-          loop: asm.brush.dust
-          done: 
-        - key: side
-          verb: 4
-          mode: 
-          part: servo.case_body
-          tool: tool:brush
-          toolMode: 
-          target: servo.case_body/dust_l
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.25
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: asm.brush.dust
-          done: 
       - id: s2.screws
         label: Three case screws, cross bit
         optional: 0
         recovery: 0
         free: 1
         requires:
-        - s2.dust
+        - s2.swap
         replaces: []
         spends: []
         shot: over
@@ -2145,7 +2011,7 @@ MonoBehaviour:
         recovery: 0
         free: 0
         requires:
-        - s2.dust
+        - s2.swap
         replaces: []
         spends: []
         shot: over
@@ -3511,6 +3377,9 @@ MonoBehaviour:
           - dip
           effects:
           - ~servo.gimbal_ring/corrosion
+          - ~servo.gimbal_race/race
+          - ~servo.gimbal_cradle/trunnion_a
+          - ~servo.gimbal_cradle/trunnion_b
           faults: []
           audio: 
           loop: asm.solvent.swirl
@@ -3550,128 +3419,13 @@ MonoBehaviour:
           audio: 
           loop: 
           done: asm.solvent.lift
-      - id: s3.brush
-        label: Wire-brush the race and trunnions clean
-        optional: 0
-        recovery: 0
-        free: 1
-        requires:
-        - s3.bath
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: race
-          verb: 4
-          mode: 
-          part: servo.gimbal_race
-          tool: tool:brush
-          toolMode: 
-          target: servo.gimbal_race/race
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0.6
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 1
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: asm.brush.wire
-          done: 
-        - key: trunnion_a
-          verb: 4
-          mode: 
-          part: servo.gimbal_cradle
-          tool: tool:brush
-          toolMode: 
-          target: servo.gimbal_cradle/trunnion_a
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0.6
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.5
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: asm.brush.wire
-          done: 
-        - key: trunnion_b
-          verb: 4
-          mode: 
-          part: servo.gimbal_cradle
-          tool: tool:brush
-          toolMode: 
-          target: servo.gimbal_cradle/trunnion_b
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0.6
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.5
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: asm.brush.wire
-          done: 
       - id: s3.pick
         label: Pick the grit out of three detents
         optional: 0
         recovery: 0
         free: 0
         requires:
-        - s3.brush
+        - s3.bath
         replaces: []
         spends: []
         shot: 
@@ -3817,64 +3571,10 @@ MonoBehaviour:
           weight: 0
           after: []
           effects: []
-          faults:
-          - kind: grind
-            when: poor:s3.brush
-            penalty: 0.02
-            after: 1
-            recovery: s3.spin.r
-            effects:
-            - ~servo.gimbal_race/race=0.55
-            blocks: 1
+          faults: []
           audio: asm.servo.twitch
           loop: 
           done: asm.spin.true
-      - id: s3.spin.r
-        label: 'It grinds: brush the race again'
-        optional: 0
-        recovery: 1
-        free: 0
-        requires: []
-        replaces: []
-        spends: []
-        shot: 
-        effects: []
-        onLeave: 0
-        actions:
-        - key: race
-          verb: 4
-          mode: 
-          part: servo.gimbal_race
-          tool: tool:brush
-          toolMode: 
-          target: servo.gimbal_race/race
-          targets: []
-          count: 1
-          turns: 0
-          gain: 1
-          lo: 0.9
-          hi: 0
-          rate: 1
-          seconds: 0
-          tolMm: 0
-          tolDeg: 0
-          swivel: 
-          ahead: 0
-          drive: 
-          from: 0
-          to: 1
-          keepHold: 0
-          noSpin: 0
-          shot: 
-          through: []
-          line: 
-          weight: 0.5
-          after: []
-          effects: []
-          faults: []
-          audio: 
-          loop: asm.brush.wire
-          done: 
       - id: s3.trim
         label: Trim the two coil leads to the mark; cut the sense lead off flush
         optional: 0
@@ -5169,7 +4869,7 @@ MonoBehaviour:
           to: 1
           keepHold: 0
           noSpin: 0
-          shot: 
+          shot: punch
           through:
           - pistol.scale_l
           line: 
@@ -8904,7 +8604,6 @@ MonoBehaviour:
           - pistol.housing_spring>fixtures.bin/seat_scrap
           - pistol.scale_l>fixtures.bin/seat_scrap
           - pistol.scale_r>fixtures.bin/seat_scrap
-          - pistol.wrap>fixtures.bin/seat_scrap
           - materials.sheet_b_strap>fixtures.bin/seat_scrap
           - servo.case_lid>fixtures.bin/seat_scrap
           - servo.circlip>fixtures.bin/seat_scrap
@@ -9239,8 +8938,6 @@ MonoBehaviour:
       caption: Gears are scrap. I'll bin them.
     - step: s2.trunnion
       caption: Trunnion screws are mine. Out comes the gimbal.
-    - step: s3.brush
-      caption: I'll brush the race. You'll do it yourself next time.
     - step: s3.oil
       caption: A drop on each trunnion. Done.
     - step: s3.trim
@@ -9257,4 +8954,4 @@ MonoBehaviour:
       caption: I'll clear the vise and put the cell back.
     - step: s7.shake
       caption: Gave it a shake. Nothing rattles.
-  sourceHash: 54419cefc24f2b70863e70ac830879fc395e2a75
+  sourceHash: 8255efd58484e8a29ac4552927a9f572f063349f

@@ -307,7 +307,6 @@ def body():
     time.sleep(0.6)
     qa.cmd('dev.assembly.complete', step='s1.clamp')
     qa.cmd('dev.assembly.complete', step='s1.bind')
-    qa.cmd('dev.assembly.complete', step='s1.tape')
     qa.cmd('dev.assembly.complete', step='s1.screw_a')
     time.sleep(0.6)
     # Trigger seized-screw fault -> opens recovery step s1.screw_b.r (amber recovery mark!)

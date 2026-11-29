@@ -229,15 +229,6 @@ MonoBehaviour:
     stage: 1
     text: Cutters. Snip both wire twists on the old grip.
     clip: {fileID: 8300000, guid: 640e97f6f001d6062d6f1526c12de2f3, type: 3}
-  - id: tutor_s1_tape
-    kind: step
-    step: s1.tape
-    verb: 
-    key: 
-    trigger: tutor.step:s1.tape
-    stage: 1
-    text: Peel the tape off. Find the loose end and follow it round.
-    clip: {fileID: 8300000, guid: 72a4718cb49986ea5790075304685f2a, type: 3}
   - id: tutor_s1_screw_a
     kind: step
     step: s1.screw_a
@@ -355,15 +346,6 @@ MonoBehaviour:
     stage: 2
     text: Frame to the stand. Servo in the vise.
     clip: {fileID: 8300000, guid: 205311da9e4239494a54def45439f8e4, type: 3}
-  - id: tutor_s2_dust
-    kind: step
-    step: s2.dust
-    verb: 
-    key: 
-    trigger: tutor.step:s2.dust
-    stage: 2
-    text: Brush it. The screws are under that muck.
-    clip: {fileID: 8300000, guid: e3519fc3c53889fad310e4164345307d, type: 3}
   - id: tutor_s2_screws
     kind: step
     step: s2.screws
@@ -454,15 +436,6 @@ MonoBehaviour:
     stage: 3
     text: Gimbal in the jar. Swirl it.
     clip: {fileID: 8300000, guid: 92fd8491637e1839ad0a349d232ddcd5, type: 3}
-  - id: tutor_s3_brush
-    kind: step
-    step: s3.brush
-    verb: 
-    key: 
-    trigger: tutor.step:s3.brush
-    stage: 3
-    text: Brush the race and both trunnions. Bright metal.
-    clip: {fileID: 8300000, guid: 962a24f6e487673af44bfddce4dfc426, type: 3}
   - id: tutor_s3_pick
     kind: step
     step: s3.pick
@@ -1444,6 +1417,8 @@ MonoBehaviour:
     value: the nanite press, from low down
   - key: press_side
     value: the nanite press, from the side
+  - key: punch
+    value: the grip plates, close
   - key: roll
     value: the tool roll
   - key: room
@@ -1489,11 +1464,10 @@ MonoBehaviour:
   silentSteps:
   - s1.housing.r
   - s2.circlip.r
-  - s3.spin.r
   - s3.test.r
   - s5.rotor.r
   - s7.card_after
   - s7.inspect
   - s7.leave
   - s7.shake
-  sourceHash: a48c8c5e7ccfcd3b95cfcb3b1842ab9a4e3d3a5a
+  sourceHash: c6186eeb5375b226c5724f5759e1f38c521d498e

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Keep the legacy harness's player inside the existing owned capped scope.
+set -euo pipefail
+args=("$@");app=-1
+for i in "${!args[@]}"; do
+ if [ "${args[$i]}" = "${ATHEN_EXE:-}" ] && [[ "${args[$i]}" == */AthenHill.x86_64 ]]; then app=$i; break; fi
+done
+if [ "$app" -ge 0 ]; then
+ [ -n "${RH_UNIT:-}" ] && [[ "$RH_UNIT" == ward-native-hauler-*.scope ]] || exit 94
+ exec "${args[@]:$app}"
+fi
+exec /usr/bin/systemd-run "$@"

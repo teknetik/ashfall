@@ -31,7 +31,7 @@ namespace AthenHill
  public class QuestJournal:MonoBehaviour
  {
   public const string ArrivalId="arrival",PrimerId="primer",HomeId="home",OrderPrefix="order:",ErrandPrefix="errand:";
-  GameSession session;FieldOrders orders;BermsTutorial tutorial;WardHome home;CraftingSession crafting;
+  GameSession session;FieldOrders orders;BermsTutorial tutorial;WardHome home;CraftingSession crafting;KaraveenCargoMission cargoMission;
   readonly List<Mission> missions=new List<Mission>();
   readonly HashSet<string> announced=new HashSet<string>();
   bool dirty=true,silent=true,bound;
@@ -53,6 +53,7 @@ namespace AthenHill
    orders=GetComponent<FieldOrders>();crafting=GetComponent<CraftingSession>();
    tutorial=orders&&orders.tutorial?orders.tutorial:FindAnyObjectByType<BermsTutorial>();
    home=FindAnyObjectByType<WardHome>();
+   cargoMission=FindAnyObjectByType<KaraveenCargoMission>();
    session.Changed+=MarkDirty;
    if(orders){orders.Changed+=MarkDirty;orders.ErrandsChanged+=MarkDirty;}
    if(tutorial)tutorial.Changed+=MarkDirty;
@@ -92,6 +93,8 @@ namespace AthenHill
    if(!dirty)return;
    dirty=false;missions.Clear();
    Arrival();Primer();Orders();Errands();Home();
+   if(!cargoMission)cargoMission=FindAnyObjectByType<KaraveenCargoMission>();
+   var cargo=cargoMission?cargoMission.BuildJournalMission():null;if(cargo!=null)missions.Add(cargo);
    var freight=FreightInvestigation.BuildMission(session);
    if(freight!=null)missions.Add(freight);
    var followup=FreightInvestigation.BuildFollowupMission(session);
@@ -114,7 +117,8 @@ namespace AthenHill
   Mission AutoTrack()
   {
    var active=missions.Where(m=>m.Active).ToList();
-   return active.FirstOrDefault(m=>m.id==FreightInvestigation.MissionId||m.id==FreightInvestigation.FollowupId)
+   return active.FirstOrDefault(m=>m.id==KaraveenCargoMission.MissionId)
+    ??active.FirstOrDefault(m=>m.id==FreightInvestigation.MissionId||m.id==FreightInvestigation.FollowupId)
     ??active.FirstOrDefault(m=>m.id==OrderPrefix+FieldOrders.ForemanId&&orders.FreightHunt!=null)
     ??active.FirstOrDefault(m=>m.id.StartsWith(OrderPrefix))
     ??active.FirstOrDefault(m=>m.id==PrimerId&&tutorial&&tutorial.Step>BermsStep.Approach)

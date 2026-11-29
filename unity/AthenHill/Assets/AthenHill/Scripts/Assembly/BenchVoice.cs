@@ -25,14 +25,16 @@ namespace AthenHill
         public bool Speaking => active != null;
         /// Brann is speaking or has a line of the bench's queued (21 Nov, for the tutor: it speaks only when this is false).
         public bool Busy => active != null || waiting.Count > 0 || captions.Count > 0;
-        /// A line with no voice take: Brann's caption for as long as it takes to read. Shown now when he is silent, else queued
-        /// (at most four waiting). Asked records "caption:<id>".
-        public void SayCaption(string id, string text)
+        /// First-build help line: speaks the voiced clip for "caption:<id>" from bench.audioTable when present, falling back
+        /// to caption-only. Shown now when Brann is silent, else queued. Asked always records "caption:<id>".
+        public void SayCaption(string id, string text, bool recordOnly = false)
         {
             if (string.IsNullOrEmpty(text)) return;
             Asked.Add("caption:" + id); Log.Add("caption:" + id); if (Log.Count > 48) Log.RemoveAt(0);
-            var line = new AssemblyAudioTable.Line { id = "caption_" + id, trigger = "caption:" + id, text = text };
-            if (active == null && waiting.Count == 0) Start(line); else if (captions.Count < 4) captions.Enqueue(line);
+            if (recordOnly) return;
+            var voiced = bench && bench.audioTable ? bench.audioTable.FindLine("caption:" + id) : null;
+            var line = voiced != null && voiced.clip ? voiced : new AssemblyAudioTable.Line { id = "caption_" + id, trigger = "caption:" + id, text = text };
+            if (active == null && waiting.Count == 0) Start(line); else if (captions.Count < 6) captions.Enqueue(line);
         }
         /// Speaks a line from another table (the tutor's) when Brann is silent and nothing of the bench's is queued; the bench's own
         /// fault and stage lines always win. False when busy or no line.

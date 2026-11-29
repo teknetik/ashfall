@@ -1,0 +1,658 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Queue OpenAPI for hyper3d/rigging",
+  "version": "1.0.0",
+  "description": "The OpenAPI schema for the hyper3d/rigging queue.",
+  "x-fal-metadata": {
+   "endpointId": "hyper3d/rigging",
+   "category": "3d-to-3d",
+   "thumbnailUrl": "https://v3b.fal.media/files/b/0ab205f0/H8Pe63yrL6taaL1aakPRd.jpg",
+   "playgroundUrl": "https://fal.ai/models/hyper3d/rigging",
+   "documentationUrl": "https://fal.ai/models/hyper3d/rigging/api",
+   "about": "Rig a mesh and optionally attach compatible animation clips."
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "apiKeyAuth": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "Authorization",
+    "description": "Fal Key"
+   }
+  },
+  "schemas": {
+   "QueueStatus": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "IN_QUEUE",
+       "IN_PROGRESS",
+       "COMPLETED"
+      ]
+     },
+     "request_id": {
+      "type": "string",
+      "description": "The request id."
+     },
+     "response_url": {
+      "type": "string",
+      "description": "The response url."
+     },
+     "status_url": {
+      "type": "string",
+      "description": "The status url."
+     },
+     "cancel_url": {
+      "type": "string",
+      "description": "The cancel url."
+     },
+     "logs": {
+      "type": "object",
+      "description": "The logs.",
+      "additionalProperties": true
+     },
+     "metrics": {
+      "type": "object",
+      "description": "The metrics.",
+      "additionalProperties": true
+     },
+     "queue_position": {
+      "type": "integer",
+      "description": "The queue position."
+     }
+    },
+    "required": [
+     "status",
+     "request_id"
+    ]
+   },
+   "RiggingInput": {
+    "properties": {
+     "animation_presets": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Up to 10 distinct stock animation IDs compatible with the skeleton. Use /rigging/animations to look up IDs, names, descriptions, and loop information. Mutually exclusive with animation_urls; leave both empty for an unanimated export.",
+      "title": "Animation Presets",
+      "examples": [
+       []
+      ],
+      "items": {
+       "type": "string"
+      }
+     },
+     "skeleton_description": {
+      "description": "Nonblank text describing anatomy and limbs. Requires bone_template=custom and replaces hierarchy. Uses image_url when provided, otherwise text only.",
+      "title": "Skeleton Description",
+      "anyOf": [
+       {
+        "pattern": "\\S",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "animation_urls": {
+      "maxItems": 10,
+      "description": "Up to 10 FBX URLs matching this rig, each nonempty, at most 25 MiB, and containing exactly one Take. Mutually exclusive with animation_presets; leave both empty for an unanimated export.",
+      "title": "Animation Urls",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "bone_template": {
+      "enum": [
+       "auto",
+       "human",
+       "quadruped",
+       "bird",
+       "dragon",
+       "kaiju",
+       "custom"
+      ],
+      "examples": [
+       "auto"
+      ],
+      "description": "Skeleton template. auto selects human, quadruped, bird, dragon, or kaiju using image_url or a rendered model preview when no image is supplied. Presets forbid hierarchy and skeleton_description; custom requires exactly one.",
+      "title": "Bone Template",
+      "type": "string",
+      "default": "auto"
+     },
+     "model_url": {
+      "description": "URL of a self-contained mesh with embedded resources: OBJ, GLB, STL, FBX, USD, USDA, USDZ, or USDC. Geometry, embedded materials, and textures are preserved without remeshing or texture generation. **Important**: Before uploading, ensure the model uses a right-handed coordinate system with +Y up and +Z forward (the direction the character faces); +X points to the character's own left. Rigging centers and uniformly scales the model, but does not automatically rotate it to face forward. Correct the orientation before exporting and uploading.",
+      "title": "Model Url",
+      "type": "string",
+      "minLength": 1
+     },
+     "in_place": {
+      "description": "Export looping stock animations in place. Non-looping clips are unchanged. Cannot be enabled with animation_urls.",
+      "title": "In Place",
+      "type": "boolean",
+      "default": false
+     },
+     "image_url": {
+      "description": "Optional JPG, PNG, or WebP reference guiding automatic template selection and skeleton_description. If omitted, auto renders a model preview and skeleton_description is processed as text only. Does not trigger texture generation.",
+      "title": "Image Url",
+      "anyOf": [
+       {
+        "type": "string",
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "hierarchy": {
+      "description": "1\u2013256 bones defining a custom skeleton as a flat list. Requires bone_template=custom; cannot accompany skeleton_description.",
+      "title": "Hierarchy",
+      "examples": [
+       null
+      ],
+      "anyOf": [
+       {
+        "minItems": 1,
+        "maxItems": 256,
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RigHierarchyNode"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "skinning_method": {
+      "enum": [
+       "shell",
+       "core"
+      ],
+      "description": "shell favors smooth weights on the visible mesh for general use; core concentrates influences around the structure for precise humanoid joints.",
+      "title": "Skinning Method",
+      "type": "string",
+      "default": "shell"
+     },
+     "geometry_file_format": {
+      "enum": [
+       "glb",
+       "fbx",
+       "usdz"
+      ],
+      "description": "Choose one output format for the rigged mesh: GLB, FBX, or USDZ.",
+      "title": "Geometry File Format",
+      "type": "string",
+      "default": "fbx"
+     }
+    },
+    "x-fal-order-properties": [
+     "model_url",
+     "bone_template",
+     "image_url",
+     "skinning_method",
+     "hierarchy",
+     "skeleton_description",
+     "animation_presets",
+     "animation_urls",
+     "in_place",
+     "geometry_file_format"
+    ],
+    "title": "RiggingInput",
+    "type": "object",
+    "required": [
+     "model_url"
+    ]
+   },
+   "RiggingOutput": {
+    "properties": {
+     "textures": {
+      "description": "Output texture images.",
+      "title": "Textures",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Image"
+      }
+     },
+     "fbx_file": {
+      "description": "Rigged FBX when the partner returns FBX.",
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/File"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "animations": {
+      "description": "One complete GLB per animation clip.",
+      "title": "Animations",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RiggingAnimationOutput"
+      }
+     },
+     "model_mesh": {
+      "description": "Original rigged model, including all animation clips.",
+      "$ref": "#/components/schemas/File"
+     },
+     "additional_files": {
+      "description": "Additional model, skeleton, or animation artifacts.",
+      "title": "Additional Files",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/File"
+      }
+     },
+     "rigged_character_glb": {
+      "description": "Rigged GLB without animation clips.",
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/File"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "x-fal-order-properties": [
+     "model_mesh",
+     "rigged_character_glb",
+     "animations",
+     "fbx_file",
+     "additional_files",
+     "textures"
+    ],
+    "title": "RiggingOutput",
+    "type": "object",
+    "required": [
+     "model_mesh"
+    ]
+   },
+   "RigHierarchyNode": {
+    "properties": {
+     "length": {
+      "description": "Bone length along local +Y in input model units. Omit for automatic calculation; explicit null is not accepted.",
+      "title": "Length",
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "parent": {
+      "minimum": -1,
+      "description": "Parent node index, or -1 for the root.",
+      "title": "Parent",
+      "type": "integer"
+     },
+     "transform": {
+      "description": "Optional flat bone transform in input model coordinates.",
+      "title": "Transform",
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "title": "Name",
+      "description": "Bone name.",
+      "pattern": "\\S",
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "x-fal-order-properties": [
+     "name",
+     "parent",
+     "transform",
+     "length"
+    ],
+    "title": "RigHierarchyNode",
+    "type": "object",
+    "required": [
+     "name",
+     "parent"
+    ]
+   },
+   "Image": {
+    "description": "Represents an image file.",
+    "properties": {
+     "url": {
+      "description": "The URL where the file can be downloaded from.",
+      "title": "Url",
+      "type": "string"
+     },
+     "height": {
+      "description": "The height of the image in pixels.",
+      "title": "Height",
+      "examples": [
+       1024
+      ],
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "file_size": {
+      "description": "The size of the file in bytes.",
+      "title": "File Size",
+      "examples": [
+       4404019
+      ],
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "content_type": {
+      "description": "The mime type of the file.",
+      "title": "Content Type",
+      "examples": [
+       "image/png"
+      ],
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "file_name": {
+      "description": "The name of the file. It will be auto-generated if not provided.",
+      "title": "File Name",
+      "examples": [
+       "z9RV14K95DvU.png"
+      ],
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "width": {
+      "description": "The width of the image in pixels.",
+      "title": "Width",
+      "examples": [
+       1024
+      ],
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "x-fal-order-properties": [
+     "url",
+     "content_type",
+     "file_name",
+     "file_size",
+     "width",
+     "height"
+    ],
+    "title": "Image",
+    "type": "object"
+   },
+   "File": {
+    "properties": {
+     "file_size": {
+      "description": "The size of the file in bytes.",
+      "title": "File Size",
+      "examples": [
+       4404019
+      ],
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "content_type": {
+      "description": "The mime type of the file.",
+      "title": "Content Type",
+      "examples": [
+       "image/png"
+      ],
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "file_name": {
+      "description": "The name of the file. It will be auto-generated if not provided.",
+      "title": "File Name",
+      "examples": [
+       "z9RV14K95DvU.png"
+      ],
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "url": {
+      "description": "The URL where the file can be downloaded from.",
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "x-fal-order-properties": [
+     "url",
+     "content_type",
+     "file_name",
+     "file_size"
+    ],
+    "title": "File",
+    "type": "object",
+    "required": [
+     "url"
+    ]
+   },
+   "RiggingAnimationOutput": {
+    "properties": {
+     "animation_glb": {
+      "description": "Complete rigged character with this clip.",
+      "$ref": "#/components/schemas/File"
+     },
+     "action_id": {
+      "description": "Animation clip name from the returned GLB.",
+      "title": "Action Id",
+      "type": "string"
+     }
+    },
+    "x-fal-order-properties": [
+     "action_id",
+     "animation_glb"
+    ],
+    "title": "RiggingAnimationOutput",
+    "type": "object",
+    "required": [
+     "action_id",
+     "animation_glb"
+    ]
+   }
+  }
+ },
+ "paths": {
+  "/hyper3d/rigging/requests/{request_id}/status": {
+   "get": {
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Request ID"
+      }
+     },
+     {
+      "name": "logs",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "number",
+       "description": "Whether to include logs (`1`) in the response or not (`0`)."
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The request status.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QueueStatus"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/hyper3d/rigging/requests/{request_id}/cancel": {
+   "put": {
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Request ID"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The request was cancelled.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "boolean",
+           "description": "Whether the request was cancelled successfully."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/hyper3d/rigging": {
+   "post": {
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RiggingInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The request status.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QueueStatus"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/hyper3d/rigging/requests/{request_id}": {
+   "get": {
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Request ID"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Result of the request.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RiggingOutput"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "servers": [
+  {
+   "url": "https://queue.fal.run"
+  }
+ ],
+ "security": [
+  {
+   "apiKeyAuth": []
+  }
+ ]
+}

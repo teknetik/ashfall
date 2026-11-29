@@ -111,7 +111,7 @@ namespace AthenHill.Editor
         // ------------------------------------------------------------------ walk clip
         /// In-place walk: Hips translation drift over the cycle removed (linear ramp), soles on y = 0, loop seam measured.
         /// Returns the derived clip report; the clip is written to <paramref name="target"/>.
-        static object DeriveWalk(AnimationClip source, string target, GameObject host, SkinnedMeshRenderer smr, Transform root, Transform hips, out float rootSpeed)
+        public static object DeriveWalk(AnimationClip source, string target, GameObject host, SkinnedMeshRenderer smr, Transform root, Transform hips, out float rootSpeed)
         {
             var bindings = AnimationUtility.GetCurveBindings(source);
             bool IsHipsPos(EditorCurveBinding b) => (b.propertyName.StartsWith("m_LocalPosition") || b.propertyName.StartsWith("localPosition")) && (b.path == "Hips" || b.path.EndsWith("/Hips"));
