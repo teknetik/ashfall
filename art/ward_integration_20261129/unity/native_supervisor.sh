@@ -11,7 +11,7 @@ exec 8>"$W/unity.lock";flock -w 1 8 || exit 92
 remaining=$(python3 - <<'PY'
 from pathlib import Path
 import json,time,subprocess
-p=Path.home()/'.local/state/ward-programme/integration-20261129/grant.json';g=json.loads(p.read_text());assert g['status']=='READY' and g['bootId']==Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+p=Path.home()/'.local/state/ward-programme/integration-20261129/grant.json';g=json.loads(p.read_text());assert g.get('nativeAllowed',False) and g['status']=='READY' and g['bootId']==Path('/proc/sys/kernel/random/boot_id').read_text().strip()
 left=min(1200,int(g['endEpoch']-time.time())-12);assert left>60
 for p in Path('/proc').glob('[0-9]*'):
  try:e=str((p/'exe').resolve(strict=True))

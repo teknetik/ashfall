@@ -6,6 +6,7 @@ W=/home/teknetik/.local/state/ward-programme
 S=$W/integration-20261129
 U=/home/teknetik/Unity/Hub/Editor/6000.6.0f1/Editor/Unity
 mode=$1;steps=$2;key=$3
+export WARD_JOB_MODE="$mode" WARD_JOB_STEPS="$steps"
 cd "$R"
 exec 7>"$W/blender-1.lock"; flock -w 1 7 || exit 92
 exec 8>"$W/unity.lock"; flock -w 1 8 || exit 92
@@ -18,11 +19,14 @@ for p in Path('/proc').glob('[0-9]*'):
  try:exe=str((p/'exe').resolve(strict=True))
  except (OSError,RuntimeError):continue
  if exe.endswith(('/Editor/Unity','/AthenHill.x86_64','/blender')):raise SystemExit('Heavy app/user player already running: '+str(p))
+jobmode=__import__('os').environ.get('WARD_JOB_MODE');jobsteps=__import__('os').environ.get('WARD_JOB_STEPS')
+light=jobmode in ('r3','population') or (jobmode=='residents' and jobsteps=='verify')
+minimum_kb=(16 if light else 20)*1024*1024
 for attempt in range(30):
  mem={k:int(v.split()[0]) for k,v in (l.split(':',1) for l in Path('/proc/meminfo').read_text().splitlines())}
- if mem['MemAvailable']>=20*1024*1024:break
+ if mem['MemAvailable']>=minimum_kb:break
  time.sleep(1)
-assert mem['MemAvailable']>=20*1024*1024,('Need20GiB available',mem['MemAvailable'])
+assert mem['MemAvailable']>=minimum_kb,('Insufficient available memory',minimum_kb,mem['MemAvailable'])
 for p in Path('/proc').glob('[0-9]*'):
  try:exe=str((p/'exe').resolve(strict=True))
  except (OSError,RuntimeError):continue
@@ -37,8 +41,9 @@ export SDL_JOYSTICK_DISABLE_UDEV=1 SDL_HIDAPI_JOYSTICK_DISABLE_UDEV=1
 export MALLOC_ARENA_MAX=2 TMPDIR=/home/teknetik/.cache/rh-build RH_SOURCE_OWNER=01a226de-33fd-7c02-acf9-882cff213173
 flags=(-batchmode -nographics -quit -job-worker-count 1 -desiredWorkerCount 1 -standbyWorkerCount 0 -idleWorkerShutdownDelay 1000 -memorysetup-bucket-allocator-block-size=8388608 -memorysetup-bucket-allocator-block-count=1 -memorysetup-profiler-bucket-allocator-block-size=8388608 -memorysetup-profiler-bucket-allocator-block-count=1 -projectPath "$R/unity/AthenHill" -logFile "$S/jobs/$key.log")
 case "$mode" in
+ r3) case "$steps" in RoadHaulerR3Upgrade.ApplyBatch|RoadHaulerR3Upgrade.VerifyBatch);; *) exit 94;; esac; args=(-executeMethod "$steps");;
  pass) args=(-executeMethod RoadHaulerAuthor20261129.RunBatch --steps "$steps");;
- population) args=(-executeMethod AthenHill.Editor.WardPopulation20261129.RunBatch --steps "$steps");;
+ population) case "$steps" in export,verify|verify);; *) exit 94;; esac; args=(-executeMethod AthenHill.Editor.WardPopulation20261129.RunBatch --steps "$steps");;
  tests) clean=(); for flag in "${flags[@]}"; do [ "$flag" = -quit ] || clean+=("$flag"); done; flags=("${clean[@]}"); args=(-runTests -testPlatform EditMode -testResults "$TASK/review/focused-tests-$key.xml");;
  build) args=(-executeMethod AthenHill.Editor.LinuxBuild.SerialDevelopment);;
  residents) args=(-executeMethod AthenHill.Editor.WardPopulationDelivery20261129.RunBatch --steps "$steps" --population "${WARD_BUILD_POPULATION:-50}");;

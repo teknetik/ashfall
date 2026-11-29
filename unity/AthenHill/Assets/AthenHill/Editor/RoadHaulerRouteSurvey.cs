@@ -44,7 +44,7 @@ public static class RoadHaulerRouteSurvey
   for(int i=1;i<=195;i++)poses.Add((new Vector3(80.3f,0,9+i*.2f),Quaternion.identity,0));
   var rows=new List<object>();var failures=new List<string>();float minimumUnderbody=float.PositiveInfinity,maxSupportDelta=0,maxSteer=0;
   var hubLocals=hauler.wheels.Select(w=>owner.InverseTransformPoint(w.visual.position)).ToArray();
-  var half=new Vector3(1.72f,1.55f,4.72f);var boxCentre=new Vector3(0,1.94f,0);
+  var half=hauler.snapshotBodyHalfSize;var boxCentre=hauler.bodyQueryCentre;
   bool External(Collider c)=>c&&!Owned(c,owner)&&c.gameObject.layer!=8;
   var parkedP=poses[0].p;Quaternion parkedQ=poses[0].q;
   for(int index=0;index<poses.Count;index++)

@@ -76,7 +76,12 @@ for idx,(x,mat) in enumerate(((1.,'canvas'),(1.6,'bluecloth'))):
             t=math.tau*i/sides
             folds=.010*math.sin(t*7+y*9+idx)+.007*math.cos(t*11-y*15)+.014*math.sin(t*3-y*7)
             radius=.201+end*release*(.040+folds)
-            verts.append((x+radius*math.cos(t),y,2.89+radius*math.sin(t)))
+            # The longitudinal webbing crosses the crown at z=3.11.
+            # Press the cloth beneath it and blend into the free shoulders.
+            dx=radius*math.cos(t)
+            rise=radius*math.sin(t)
+            limit=.208 + 2.0*max(0.,abs(dx)-.050)
+            verts.append((x+dx,y,2.89+min(rise,limit)))
     for j in range(rings):
         for i in range(sides):
             a=j*sides+i;b=j*sides+(i+1)%sides
@@ -86,5 +91,11 @@ for idx,(x,mat) in enumerate(((1.,'canvas'),(1.6,'bluecloth'))):
     for p in mesh.polygons:p.use_smooth=True
     obj=bpy.data.objects.new('R3_canvas_wrap',mesh);h.COL.objects.link(obj);h.adopt(obj)
 bpy.context.view_layer.update()
+sys.path.insert(0,str(revision/'source'))
+import cab_finish
+cab_finish.install(h, bpy)
+bpy.context.view_layer.update()
+import surface_finish
+surface_finish.paint()
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(revision/'road-hauler-r3.blend'))

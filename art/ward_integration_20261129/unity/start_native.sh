@@ -6,7 +6,7 @@ key="native-$name-$(date -u +%Y%m%dT%H%M%S)"
 remaining=$(python3 - <<'PY'
 from pathlib import Path
 import json,time
-g=json.loads(Path.home().joinpath('.local/state/ward-programme/integration-20261129/grant.json').read_text());assert g['status']=='READY' and g['bootId']==Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+g=json.loads(Path.home().joinpath('.local/state/ward-programme/integration-20261129/grant.json').read_text());assert g.get('nativeAllowed',False) and g['status']=='READY' and g['bootId']==Path('/proc/sys/kernel/random/boot_id').read_text().strip()
 left=min(1200,int(g['endEpoch']-time.time())-12);assert left>60;print(left)
 PY
 )

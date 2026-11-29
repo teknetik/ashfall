@@ -12,10 +12,12 @@ PY
 )
 prefix=ward-unity;[ "$mode" = build ] && prefix=ward-build
 scope="$prefix-integration-$key.scope";unit="ward-integration-$key"
+high=20G;maximum=22G;swap=3G
+if [ "$mode" = r3 ] || [ "$mode" = population ] || { [ "$mode" = residents ] && [ "$steps" = verify ]; }; then high=12G;maximum=14G;swap=1G; fi
 state=/home/teknetik/.local/state/ward-programme/integration-20261129
 mkdir -p "$state/jobs"
 # Freeze the shell file before launch: live edits cannot move Bash's read offset.
 cp "$TASK/unity/job_supervisor.sh" "$state/jobs/$key-supervisor.sh"
-systemd-run --user --collect --no-block --unit="$unit" -p WorkingDirectory=/home/teknetik/code/ao2 -p KillMode=control-group -p "RuntimeMaxSec=${remaining}s" -p TimeoutStopSec=5s -p "ExecStopPost=-/bin/bash $TASK/unity/job_cleanup.sh $scope $key" --setenv="RH_UNIT=$scope" \
- /usr/bin/systemd-run --user --scope --unit="$scope" -p OOMPolicy=kill -p "RuntimeMaxSec=${remaining}s" -p CPUQuota=400% -p MemoryHigh=20G -p MemoryMax=22G -p MemorySwapMax=3G bash "$state/jobs/$key-supervisor.sh" "$mode" "$steps" "$key"
+systemd-run --user --collect --no-block --unit="$unit" -p WorkingDirectory=/home/teknetik/code/ao2 -p KillMode=control-group -p "RuntimeMaxSec=${remaining}s" -p TimeoutStopSec=5s -p "ExecStopPost=-/bin/bash $TASK/unity/job_cleanup.sh $scope $key" --setenv="RH_UNIT=$scope" --setenv="RH_R3_APPLY=${RH_R3_APPLY:-}" --setenv="RH_R3_REVIEW=${RH_R3_REVIEW:-}" \
+ /usr/bin/systemd-run --user --scope --unit="$scope" -p OOMPolicy=kill -p "RuntimeMaxSec=${remaining}s" -p CPUQuota=400% -p "MemoryHigh=$high" -p "MemoryMax=$maximum" -p "MemorySwapMax=$swap" bash "$state/jobs/$key-supervisor.sh" "$mode" "$steps" "$key"
 printf 'supervisor=%s.service app_and_locks=%s log=%s/jobs/%s.log\n' "$unit" "$scope" /home/teknetik/.local/state/ward-programme/integration-20261129 "$key"

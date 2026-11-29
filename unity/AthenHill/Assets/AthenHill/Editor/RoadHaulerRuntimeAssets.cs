@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEngine;
 using Object=UnityEngine.Object;
 
-/// Full-resolution native copies, with BC7 textures and no unused GLB demo/material dependency in the player.
+/// Full-resolution native copies: BC7 for POT textures, exact source bytes for NPOT; no GLB demo/material dependency.
 public static class RoadHaulerRuntimeAssets
 {
  public static string PrefabPath=>RoadHaulerAuthor20261129.Art+"/Prefabs/RoadHauler02Model.prefab";
@@ -34,10 +34,13 @@ public static class RoadHaulerRuntimeAssets
    if(!original.isReadable)throw new InvalidOperationException("Own GLB must import readable for offline conversion: "+original.name);
    var copy=Object.Instantiate(original);copy.name=original.name;copy.hideFlags=HideFlags.None;
    int width=copy.width,height=copy.height,mips=copy.mipmapCount;long before=copy.GetRawTextureData().LongLength;
-   EditorUtility.CompressTexture(copy,TextureFormat.BC7,TextureCompressionQuality.Normal);
-   if(copy.width!=width||copy.height!=height||copy.mipmapCount!=mips||copy.format!=TextureFormat.BC7)throw new InvalidOperationException("Texture conversion changed resolution/mips or failed BC7: "+original.name);
+   bool powerOfTwo=Mathf.IsPowerOfTwo(width)&&Mathf.IsPowerOfTwo(height);
+   var sourceFormat=original.format;
+   if(powerOfTwo)EditorUtility.CompressTexture(copy,TextureFormat.BC7,TextureCompressionQuality.Normal);
+   if(copy.width!=width||copy.height!=height||copy.mipmapCount!=mips||(powerOfTwo?copy.format!=TextureFormat.BC7:copy.format!=sourceFormat))throw new InvalidOperationException("Texture conversion changed dimensions/mips/codec: "+original.name);
+   if(!powerOfTwo&&!copy.GetRawTextureData().SequenceEqual(original.GetRawTextureData()))throw new InvalidOperationException("NPOT native copy changed pixel/mip bytes: "+original.name);
    long after=copy.GetRawTextureData().LongLength;var saved=Save(copy,art+"/Textures/"+Key(original)+".asset");textures[original]=saved;
-   rows.Add(new{original.name,width,height,mips,sourceFormat=original.format.ToString(),nativeFormat=saved.format.ToString(),sourceBytes=before,nativeBytes=after,quality="BC7 normal; original dimensions and mip count retained"});
+   rows.Add(new{original.name,width,height,mips,sourceFormat=original.format.ToString(),nativeFormat=saved.format.ToString(),sourceBytes=before,nativeBytes=after,quality=powerOfTwo?"BC7 normal; original dimensions/mips retained":"Source codec and exact pixel/mip bytes retained; Unity BC7 requires POT for mipmapped textures"});
   }
   foreach(var original in AssetDatabase.LoadAllAssetsAtPath(source).OfType<Material>())
   {
