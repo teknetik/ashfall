@@ -9,3 +9,6 @@ Do not reset/switch this dirty checkout, restore an old scene or reinstall prior
 Exact frozen scene/source/package identities and native results: `unity/evidence/karaveen_ground_repair/20261129/release.json`, `final-source-manifest.json`, `final-package.json`, `promotion.json` and README. This is a dated handoff; verify it before later source work. Existing memory/graphics limitations and all failed attempts are retained.
 
 Use board="Ashfall" for any cards; no Kanban tool was available here.
+
+
+29 November integration cleanup supersedes the historical R12 binary-recovery path above: the older R12 player was retired after complete installed ground-r5/rollback verification. Full ground-r5 rollback remains at `~/.local/state/ward-programme/road-hauler-20261129/installed-ground-r5-before-hauler`; original scene/source recovery and all evidence remain. The new combined build is unpromoted pending native GPU headroom. Exact cleanup record: `art/ward_integration_20261129/README.md`.

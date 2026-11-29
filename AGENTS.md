@@ -30,7 +30,7 @@ Updated 28 September 2026; rows and notes added through 29 November 2026. This r
   22>100ms/max181.93ms; B2 has17>50ms, zero>100ms/max92.38ms. Repeats do not erase B1; cause unproved,
   GPU timings unavailable. No new full suite, steady30/default-budget High/whole-city/GTA6 certification.
   Regular exposed core steps and inherited dim night faces remain art limits; Carl's in-game verdict is pending.
-  Fresh R12 recovery is under `~/.local/state/ward-programme/karaveen-ground-20261129/previous-yard-mule-r12`.
+  The older R12 binary was retired during the authorized29 November integration cleanup after complete ground-r5 identity verification. Current full ground-r5 rollback: `~/.local/state/ward-programme/road-hauler-20261129/installed-ground-r5-before-hauler`; source recovery/evidence remain.
   Preserve this dirty checkout/current scene; no reset/switch/old whole-scene restore, commit, push or Day deploy.
 - **Yard Mule delivery baseline (28 November 2026 programme, yard-mule-r12; retained by ground-r5).** The normal Linux player at
   `unity/AthenHill/Builds/batch-final-20261127` now retains districts-r3b and adds the first drivable

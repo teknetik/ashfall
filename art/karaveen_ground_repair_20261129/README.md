@@ -2,7 +2,7 @@
 
 Carl reported holes in Karaveen, apparently hidden walls when driving out toward the Outer Berms, and arbitrary wall endings. He confirmed the blocked approach was east, past the repair shed and yard edge. This is a scoped repair of the existing saved scene, retaining Yard Mule R12, the four Courts, oasis and all districts. No branch switch/reset, original asset replacement, runtime feature work, paid generation, commit, push or Day deployment.
 
-**Delivered locally:** ground-r5 is installed at `unity/AthenHill/Builds/batch-final-20261127`, with the final installed-path smoke passing83/83. [Native review](review/NATIVE-REVIEW.md) and [evidence/limits](../../unity/evidence/karaveen_ground_repair/20261129/README.md). The previous R12 player is retained in the programme as `previous-yard-mule-r12`.
+**Delivered locally:** ground-r5 is installed at `unity/AthenHill/Builds/batch-final-20261127`, with the final installed-path smoke passing83/83. [Native review](review/NATIVE-REVIEW.md) and [evidence/limits](../../unity/evidence/karaveen_ground_repair/20261129/README.md). The previous R12 player was retained at delivery; it was retired in the later authorized integration cleanup, after freshly verifying the complete installed ground-r5 package and its retained full rollback. See [cleanup/recovery](../ward_integration_20261129/README.md).
 
 ## Authored changes
 
