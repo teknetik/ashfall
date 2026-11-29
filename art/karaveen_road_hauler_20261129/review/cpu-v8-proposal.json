@@ -1,0 +1,101 @@
+{
+  "status": "STAGED_CPU_ONLY_NOT_NATIVE_GRANTED",
+  "bundle": "/home/teknetik/.local/state/ward-programme/road-hauler-20261129/native-r3-cpu-v8",
+  "manifestSha256": "3f959fcebab564daa8138959dbd9f379f8f5cb39b882ee58bd11b707dfcb1493",
+  "controllerSha256": "fb1743629bcd9d03042a236774a5f04b0fda1e7f3fe33ba373f3cce792778704",
+  "diff": "/home/teknetik/code/ao2/art/karaveen_road_hauler_20261129/review/cpu-v8-controller.diff",
+  "sourceAndNormalBuild": "Unchanged; integration remains sole writer. No native launch/retry granted.",
+  "changes": [
+    "Delayed steering forecast first applies the previously issued axis over actual observed simulation dt; candidate next real key targets average steering through following interval; pending/end/average diagnostics retained.",
+    "Same bounded steering error debt, updated against delayed interval average, unchanged rate45degrees/sec and physical max30degrees.",
+    "Same exact336 source rows; only original rows95..155 use one observed-frame motor pulse, then real Space until two measured stopped/braked frames drain pending input, in both directions. Outside that section original throttle controller unchanged.",
+    "All other files byte-identical to V7 after directory-path substitution; original V7 immutable. No source/physics/guide/query/tolerance changes."
+  ],
+  "preservedBounds": {
+    "perLegWallSeconds": 600,
+    "perLegSimulationSeconds": 160,
+    "perCaseWallSeconds": 900,
+    "rearPathErrorM": 0.55,
+    "headingCorrectionDegrees": 50,
+    "endpointM": 0.65,
+    "groundedTyres": 6,
+    "underbodyM": 0.4,
+    "wheelProxyM": 0.015,
+    "rigidLinkM": 0.001,
+    "fourDriverContactsM": 0.08,
+    "bodyOverlapsAllowed": 0
+  },
+  "observedSteeringReplay": {
+    "scope": "Offline replay against observed adjacent frame numbers. Supports instrumented input latency hypothesis; does not change game/frame semantics or prove OS scheduler cause. No app/source/controller changes.",
+    "fits": [
+      {
+        "commandLagSamples": 0,
+        "N": 60,
+        "meanAbsoluteSteeringAxisError": 0.26316621078666663,
+        "medianError": 0.019998249999999718
+      },
+      {
+        "commandLagSamples": 1,
+        "N": 59,
+        "meanAbsoluteSteeringAxisError": 0.0074574832338985654,
+        "medianError": 0.009999543
+      },
+      {
+        "commandLagSamples": 2,
+        "N": 58,
+        "meanAbsoluteSteeringAxisError": 0.2694827541034483,
+        "medianError": 0.010000577400000012
+      },
+      {
+        "commandLagSamples": 3,
+        "N": 57,
+        "meanAbsoluteSteeringAxisError": 0.47473632717192954,
+        "medianError": 0.5099999
+      }
+    ]
+  },
+  "sampledHeadingMarginAnalysis": [
+    {
+      "headingErrorBoundDegrees": 0,
+      "sampledSignedSeparationAfter1cmRearTranslationM": 0.07035572010137893,
+      "sourceRow": 128,
+      "provisionCase": 1,
+      "headingErrorSampleDegrees": 0
+    },
+    {
+      "headingErrorBoundDegrees": 0.25,
+      "sampledSignedSeparationAfter1cmRearTranslationM": 0.07035572010137893,
+      "sourceRow": 128,
+      "provisionCase": 1,
+      "headingErrorSampleDegrees": 0
+    },
+    {
+      "headingErrorBoundDegrees": 0.5,
+      "sampledSignedSeparationAfter1cmRearTranslationM": 0.05196913500046186,
+      "sourceRow": 129,
+      "provisionCase": 1,
+      "headingErrorSampleDegrees": -0.5
+    },
+    {
+      "headingErrorBoundDegrees": 1,
+      "sampledSignedSeparationAfter1cmRearTranslationM": -0.0068507785462282225,
+      "sourceRow": 129,
+      "provisionCase": 1,
+      "headingErrorSampleDegrees": -1
+    },
+    {
+      "headingErrorBoundDegrees": 2.4,
+      "sampledSignedSeparationAfter1cmRearTranslationM": -0.091534615590789,
+      "sourceRow": 131,
+      "provisionCase": 1,
+      "headingErrorSampleDegrees": -2.4
+    }
+  ],
+  "analysisLimitations": [
+    "Replay MAE is a fit, not a worst-case bound or native pass.",
+    "Heading-error tests sample guide rows and three error values per bound; not continuous swept collision proof.",
+    "No offline controller physics simulation or fake state/frame. First native failure must be retained and stopped.",
+    "Crawl increases elapsed simulation/wall time; existing160/600/900 bounds remain and may fail rather than be extended.",
+    "Case1 nominal minimum separation is0.08036m; rear tracking alone is insufficient; physical overlap gate remains decisive."
+  ]
+}
