@@ -49,7 +49,7 @@ namespace AthenHill
    {float d=(p-points[i].position).sqrMagnitude;if(d<distance){distance=d;best=i;}}
    return best;
   }
-  public List<int> Path(int from,int to)
+  public List<int> Path(int from,int to,Func<int,int,bool> edgeAllowed=null)
   {
    var result=new List<int>();if(from<0||to<0)return result;
    if(Component(from)!=Component(to))return result;
@@ -59,7 +59,7 @@ namespace AthenHill
    {
     int current=queue.Dequeue();if(current==to){for(int i=to;i!=from;i=previous[i])result.Add(i);result.Reverse();return result;}
     foreach(int next in points[current].links)
-     if(previous[next]<0){previous[next]=current;queue.Enqueue(next);}
+     if(previous[next]<0&&(edgeAllowed==null||edgeAllowed(current,next))){previous[next]=current;queue.Enqueue(next);}
    }
    return result;
   }
@@ -90,11 +90,20 @@ namespace AthenHill
   public static readonly List<ResidentRoutine> Active=new List<ResidentRoutine>();
   System.Random random;GameSession session;NpcAgent agent;ActorLookAt gaze;Transform usualGazeTarget;
   readonly List<int> path=new List<int>();int next,current=-1,goal=-1,lastGoal=-1,previousGoal=-1;
-  float remaining,activityElapsed,playSeconds,stuckSeconds;
+  readonly List<Vector3> detour=new List<Vector3>();int detourNext,detours;
+  bool Detouring=>detourNext<detour.Count;
+  float remaining,activityElapsed,playSeconds,stuckSeconds,replanAfter,routeCheckAfter;
+  float motionSpeed;
+  int replans;
+  Collider lastObstacle;
+  Transform leftFoot,rightFoot;
+  ResidentRoutine yieldTo;
+  Vector3 yieldTarget,yieldForward;
+  float giveWaySeconds;
   string lastActivity="";
   bool ready,playing;
   bool requestedDestination;
-  public bool AtRequestedDestination=>requestedDestination&&next>=path.Count;
+  public bool AtRequestedDestination=>requestedDestination&&!Detouring&&next>=path.Count&&goal>=0&&Vector3.Distance(transform.position,network.points[goal].position)<.1f;
   public bool HasRequestedDestination=>requestedDestination;
   ResidentRoutine partner;
   readonly RaycastHit[] obstacles=new RaycastHit[24];
@@ -106,6 +115,8 @@ namespace AthenHill
    if(!actor)actor=GetComponentInChildren<ActorAnimation>();
    session=FindAnyObjectByType<GameSession>();agent=GetComponent<NpcAgent>();
    gaze=actor?actor.GetComponent<ActorLookAt>():null;if(gaze)usualGazeTarget=gaze.target;
+   if(actor)foreach(var bone in actor.GetComponentsInChildren<Transform>(true))
+   {if(bone.name=="LeftFoot")leftFoot=bone;else if(bone.name=="RightFoot")rightFoot=bone;}
    random=new System.Random(291129+identity*7919);
    if(network==null&&networkAsset)network=ResidentNetwork.FromAsset(networkAsset);
    if(network==null||network.points==null||network.points.Length<2){enabled=false;return;}
@@ -121,8 +132,16 @@ namespace AthenHill
   public void Step(float dt)
   {
    if(dt<=0||!ready)return;
-   if(next<path.Count){Walk(dt);return;}
-   if(requestedDestination){if(actor)actor.SetMotion(0,false,false);return;}
+   replanAfter-=dt;routeCheckAfter-=dt;
+   if(yieldTo&&GiveWay(dt))return;
+   if(Detouring||next<path.Count){Walk(dt);return;}
+   motionSpeed=0;
+   if(requestedDestination)
+   {
+    SetMotion(0);
+    if(!AtRequestedDestination&&replanAfter<=0)PlanTo(goal);
+    return;
+   }
    activityElapsed+=dt;remaining-=dt;
    if(playing&&activityElapsed>=playSeconds){playing=false;if(actor)actor.SetMotion(0,false,false);}
    if(partner&&(!partner.enabled||Vector3.Distance(transform.position,partner.transform.position)>2.8f)){partner=null;Activity="Watching the street";}
@@ -135,11 +154,10 @@ namespace AthenHill
   {
    if(!ready)return false;int start=network.Nearest(transform.position),end=network.Nearest(destination);
    if(network.Component(start)!=network.Component(end))return false;
-   var route=network.Path(start,end);path.Clear();path.AddRange(route);next=0;goal=end;
-   requestedDestination=true;Activity="Returning to a delivery";return true;
+   goal=end;requestedDestination=true;path.Clear();detour.Clear();yieldTo=null;detourNext=0;next=0;lastObstacle=null;PlanTo(end);Activity="Returning to a delivery";return true;
   }
   public void ResumeRoutine()
-  {requestedDestination=false;path.Clear();next=0;Activity="Between deliveries";remaining=random==null?3:Range(2,6);}
+  {requestedDestination=false;path.Clear();detour.Clear();yieldTo=null;detourNext=0;next=0;Activity="Between deliveries";remaining=random==null?3:Range(2,6);}
   void ChooseDestination()
   {
    if(partner&&partner.partner==this){partner.partner=null;partner.Activity="Watching the street";}partner=null;
@@ -158,17 +176,17 @@ namespace AthenHill
    for(int attempts=0;attempts<24&&candidates.Count>0;attempts++)
    {
     int index=random.Next(candidates.Count),candidate=candidates[index];candidates.RemoveAt(index);
-    var route=network.Path(current,candidate);if(route.Count==0)continue;
-    previousGoal=lastGoal;lastGoal=goal;goal=candidate;path.Clear();path.AddRange(route);next=0;
+    if(!PlanTo(candidate))continue;
+    previousGoal=lastGoal;lastGoal=goal;goal=candidate;
     Activity="Walking to "+network.points[goal].label;stuckSeconds=0;return;
    }
    Activity="Watching the street";remaining=Range(8,18);activityElapsed=0;
   }
   void Arrive()
   {
-   CompletedJourneys++;current=goal;path.Clear();next=0;activityElapsed=0;playing=false;
+   CompletedJourneys++;current=goal;path.Clear();detour.Clear();detourNext=0;next=0;activityElapsed=0;playing=false;
    remaining=Range(pauseSeconds.x,pauseSeconds.y);
-   if(actor)actor.SetMotion(0,false,false);
+   SetMotion(0);
    if(child&&lastActivity!="Playing"&&actor&&actor.talk&&random.Next(3)==0)
    {
     Activity="Playing";playing=true;playSeconds=actor.talk.length/Mathf.Max(.01f,actor.IdleRate);PlayActions++;
@@ -189,10 +207,22 @@ namespace AthenHill
   }
   void Walk(float dt)
   {
-   Vector3 target=network.points[path[next]].position,delta=target-transform.position;
+   // Re-evaluate the next authored edge before reaching a newly parked vehicle.
+   // Replanning uses the same saved graph and never pushes or teleports an actor.
+   if(routeCheckAfter<=0)
+   {
+    routeCheckAfter=.65f+(identity%7)*.03f;
+    var traffic=ResidentNavigation.Capture(radius,height);
+    var toward=Detouring?detour[detourNext]:network.points[path[next]].position;
+    if(!ResidentNavigation.Clear(transform.position,toward,traffic)&&replanAfter<=0)
+    {if(!PlanTo(goal)){SetMotion(0);return;}}
+    if(!Detouring&&next>=path.Count){Arrive();return;}
+   }
+   Vector3 target=Detouring?detour[detourNext]:network.points[path[next]].position,delta=target-transform.position;
    Vector3 direction=Vector3.ProjectOnPlane(delta,Vector3.up);float distance=direction.magnitude;
-   if(distance<.07f){next++;if(next>=path.Count)Arrive();return;}
-   var forward=direction/distance;float step=Mathf.Min(speed*dt,distance);bool blocked=false;
+   if(distance<.07f)
+   {if(Detouring)detourNext++;else next++;if(!Detouring&&next>=path.Count)Arrive();return;}
+   var forward=direction/distance;float step=Mathf.Min(speed*dt,distance);bool blocked=false;Collider obstacle=null;ResidentRoutine peer=null;
    // Braking gives the player, vehicles and residents space; no rigidbody pushing.
    int hits=Physics.CapsuleCastNonAlloc(transform.position+Vector3.up*(radius+.08f),transform.position+Vector3.up*(height-radius),radius,
     forward,obstacles,Mathf.Min(distance,Mathf.Max(.35f,step+.1f)),~0,QueryTriggerInteraction.Ignore);
@@ -200,31 +230,105 @@ namespace AthenHill
    {
     var hit=obstacles[i];if(!hit.collider||hit.transform.IsChildOf(transform))continue;
     var other=hit.collider.GetComponentInParent<ResidentRoutine>();
-    if(other&&other.identity>identity&&Vector3.Dot(other.transform.forward,forward)<-.5f)continue;
-    if(hit.normal.y>.65f)continue;blocked=true;break;
+    if(hit.normal.y>.65f)continue;blocked=true;obstacle=hit.collider;break;
    }
-   // Trial actors' capsule colliders remain triggers so inherited interaction rays do
-   // not select duplicate residents. Include those triggers explicitly for avoidance.
-   int n=Physics.OverlapSphereNonAlloc(transform.position+forward*.55f+Vector3.up*.8f,.43f,neighbours,~0,QueryTriggerInteraction.Collide);
-   for(int i=0;i<n;i++)
+   // Other routines have already moved their transforms this frame, while PhysX
+   // may still hold last fixed-step trigger positions. Use current positions for
+   // swept personal space rather than letting a low frame rate merge the crowd.
+   foreach(var other in Active)
    {
-    var c=neighbours[i];if(!c||c.transform.IsChildOf(transform))continue;
-    var other=c.GetComponentInParent<ResidentRoutine>();if(!other)continue;
-    Vector3 separation=Vector3.ProjectOnPlane(other.transform.position-transform.position,Vector3.up);
-    if(separation.magnitude<radius+other.radius+.15f&&Vector3.Dot(forward,separation)>0&&
-      (other.next>=other.path.Count||other.identity<identity)){blocked=true;break;}
+    if(!other||other==this||Mathf.Abs(other.transform.position.y-transform.position.y)>Mathf.Min(height,other.height))continue;
+    var separation=Vector3.ProjectOnPlane(other.transform.position-transform.position,Vector3.up);float along=Vector3.Dot(forward,separation);
+    if(along<0)continue;
+    float space=radius+other.radius+.08f;
+    if((separation-forward*Mathf.Clamp(along,0,step+.15f)).sqrMagnitude<space*space)
+    {blocked=true;obstacle=other.GetComponent<Collider>();peer=other;break;}
    }
    if(blocked)
    {
-    YieldSeconds+=dt;stuckSeconds+=dt;if(actor)actor.SetMotion(0,false,false);
-    if(stuckSeconds>6){path.Clear();next=0;remaining=Range(3,7);Activity="Yielding";stuckSeconds=0;requestedDestination=false;return;}
+    YieldSeconds+=dt;stuckSeconds+=dt;SetMotion(0);lastObstacle=obstacle;
+    if(peer&&(peer.Detouring||peer.next<peer.path.Count))
+    {
+     if(identity>peer.identity&&BeginGiveWay(peer,forward)){GiveWay(dt);return;}
+     // The lower identity keeps its course while its partner steps clear. Two
+     // simultaneous replans otherwise make the same pair circle forever.
+     if(stuckSeconds<2.5f)return;
+    }
+    if(stuckSeconds>.3f&&replanAfter<=0&&PlanTo(goal))return;
+    if(stuckSeconds>3&&!requestedDestination){path.Clear();detour.Clear();detourNext=0;next=0;remaining=Range(.5f,1.5f);Activity="Taking another route";stuckSeconds=0;return;}
     if(stuckSeconds>.4f&&TryStepAside(forward,dt))return;
     return;
    }
    stuckSeconds=0;Vector3 previous=transform.position;
    var destination=previous+forward*step;destination.y=Mathf.Lerp(previous.y,target.y,Mathf.Clamp01(step/distance));
    transform.position=destination;Travelled+=Vector3.Distance(previous,destination);Face(target,dt);
-   if(actor)actor.SetMotion(speed,false,false);
+   SetMotion(step/dt);
+  }
+  bool PlanTo(int destination)
+  {
+   replanAfter=1f+(identity%11)*.08f;
+   var traffic=ResidentNavigation.Capture(radius,height,lastObstacle);
+   int start=ResidentNavigation.ReachableStart(network,transform.position,traffic,transform,radius,height);
+   if(start<0)return false;
+   var route=network.Path(start,destination,(a,b)=>ResidentNavigation.Clear(network.points[a].position,network.points[b].position,traffic));
+   List<Vector3> local=null;int rejoin=-1;
+   if(start!=destination&&route.Count==0)
+   {
+    route=network.Path(start,destination);if(route.Count==0)return false;
+    for(int i=0;i<route.Count&&i<16;i++)
+    {
+     var to=network.points[route[i]].position;
+     if(Vector3.Distance(transform.position,to)>18)break;
+     if(!ResidentNavigation.TryDetour(transform.position,to,transform,radius,height,identity,out local))continue;
+     rejoin=i;break;
+    }
+    if(rejoin<0)return false;
+   }
+   if(Vector3.Distance(transform.position,network.points[start].position)>.07f)route.Insert(0,start);
+   path.Clear();path.AddRange(route);next=0;detour.Clear();detourNext=0;
+   if(local!=null){if(route[0]==start)rejoin++;detour.AddRange(local);next=rejoin+1;detours++;}
+   replans++;lastObstacle=null;stuckSeconds=0;
+   return true;
+  }
+  void SetMotion(float value){motionSpeed=value;if(actor)actor.SetMotion(value,false,false);}
+  bool BeginGiveWay(ResidentRoutine peer,Vector3 forward)
+  {
+   var side=Vector3.Cross(Vector3.up,forward)*(identity%2==0?1:-1);
+   for(int i=0;i<2;i++)
+   {
+    var target=transform.position+side*(i==0?.85f:-.85f);
+    if(!ResidentNavigation.WalkableSegment(transform.position,target,transform,radius,height)||ResidentOccupies(target))continue;
+    yieldTo=peer;yieldTarget=target;yieldForward=forward;giveWaySeconds=0;return true;
+   }
+   return false;
+  }
+  bool ResidentOccupies(Vector3 point)
+   =>Active.Any(other=>other&&other!=this&&Mathf.Abs(other.transform.position.y-point.y)<Mathf.Min(height,other.height)&&
+      Vector3.ProjectOnPlane(other.transform.position-point,Vector3.up).sqrMagnitude<Mathf.Pow(radius+other.radius+.08f,2));
+  bool GiveWay(float dt)
+  {
+   giveWaySeconds+=dt;
+   if(!yieldTo||!yieldTo.enabled||Vector3.Distance(transform.position,yieldTo.transform.position)>3||
+      Vector3.Dot(yieldTo.transform.position-transform.position,yieldForward)<-.8f||giveWaySeconds>3.5f)
+   {yieldTo=null;return false;}
+   if(Vector3.ProjectOnPlane(yieldTarget-transform.position,Vector3.up).magnitude>.05f)
+   {
+    if(!MoveAside(yieldTarget,dt))SetMotion(0);
+   }
+   else SetMotion(0);
+   return true;
+  }
+  bool MoveAside(Vector3 target,float dt)
+  {
+   var proposed=Vector3.MoveTowards(transform.position,target,speed*dt);
+   if(ResidentOccupies(proposed))return false;
+   if(!Physics.Raycast(proposed+Vector3.up*.6f,Vector3.down,out var floor,1.2f,~(1<<8),QueryTriggerInteraction.Ignore)||floor.normal.y<.7f||Mathf.Abs(floor.point.y-proposed.y)>.2f)return false;
+   var travel=proposed-transform.position;
+   int swept=Physics.CapsuleCastNonAlloc(transform.position+Vector3.up*(radius+.08f),transform.position+Vector3.up*(height-radius),radius,travel.normalized,obstacles,travel.magnitude,~0,QueryTriggerInteraction.Ignore);
+   for(int i=0;i<swept;i++)if(obstacles[i].collider&&!obstacles[i].transform.IsChildOf(transform)&&obstacles[i].normal.y<.65f&&!obstacles[i].collider.GetComponentInParent<ResidentRoutine>())return false;
+   int count=Physics.OverlapCapsuleNonAlloc(proposed+Vector3.up*(radius+.08f),proposed+Vector3.up*(height-radius),radius,neighbours,~0,QueryTriggerInteraction.Collide);
+   for(int i=0;i<count;i++)if(neighbours[i]&&!neighbours[i].transform.IsChildOf(transform)&&!neighbours[i].isTrigger&&!neighbours[i].GetComponentInParent<ResidentRoutine>())return false;
+   proposed.y=floor.point.y;float distance=Vector3.Distance(transform.position,proposed);Face(proposed,dt);Travelled+=distance;transform.position=proposed;SetMotion(distance/dt);return true;
   }
   bool TryStepAside(Vector3 forward,float dt)
   {
@@ -233,20 +337,32 @@ namespace AthenHill
    {
     float sign=sideIndex==0?1:-1;
     var proposed=transform.position+side*(sign*Mathf.Min(.55f,speed*dt));
-    if(!Physics.Raycast(proposed+Vector3.up*.6f,Vector3.down,out var floor,1.2f,~(1<<8),QueryTriggerInteraction.Ignore)||floor.normal.y<.7f||Mathf.Abs(floor.point.y-proposed.y)>.2f)continue;
-    int count=Physics.OverlapCapsuleNonAlloc(proposed+Vector3.up*(radius+.08f),proposed+Vector3.up*(height-radius),radius,neighbours,~0,QueryTriggerInteraction.Collide);
-    bool clear=true;
-    for(int i=0;i<count;i++)if(neighbours[i]&&!neighbours[i].transform.IsChildOf(transform)&&
-      (!neighbours[i].isTrigger||neighbours[i].GetComponentInParent<ResidentRoutine>())){clear=false;break;}
-    if(!clear)continue;proposed.y=floor.point.y;Face(proposed,dt);Travelled+=Vector3.Distance(transform.position,proposed);transform.position=proposed;
-    if(actor)actor.SetMotion(speed,false,false);return true;
+    if(MoveAside(proposed,dt))return true;
    }
    return false;
   }
   void Face(Vector3 p,float dt)
   {var d=Vector3.ProjectOnPlane(p-transform.position,Vector3.up);if(d.sqrMagnitude>.001f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(d),150*dt);}
   public object Snapshot()=>new{name,identity,child,homeZone,Activity,goal,lastGoal,CompletedActivities,CompletedJourneys,PlayActions,Travelled,YieldSeconds,
-   remaining,PerformingPlay,position=new[]{transform.position.x,transform.position.y,transform.position.z},clip=actor?actor.CurrentClip:null,
-   partner=partner?partner.identity:(int?)null,walking=next<path.Count};
+   remaining,PerformingPlay,AtRequestedDestination,position=new[]{transform.position.x,transform.position.y,transform.position.z},clip=actor?actor.CurrentClip:null,
+   partner=partner?partner.identity:(int?)null,walking=Detouring||next<path.Count,motionSpeed,replans,detours,
+   locomotionClip=actor&&actor.walk?actor.walk.name:null,idleUsedForWalking=actor&&actor.walk==actor.idle,
+   animationPlaying=actor&&actor.animationSource&&actor.walk&&actor.animationSource.IsPlaying(actor.walk.name),
+   animationTime=actor&&actor.animationSource&&actor.walk&&actor.animationSource[actor.walk.name]!=null?actor.animationSource[actor.walk.name].time:0,
+   leftFoot=FootPosition(leftFoot),rightFoot=FootPosition(rightFoot),vehiclePenetration=VehiclePenetration()};
+  float VehiclePenetration()
+  {
+   var capsule=GetComponent<CapsuleCollider>();if(!capsule)return 0;
+   int count=Physics.OverlapCapsuleNonAlloc(transform.position+Vector3.up*(radius+.08f),transform.position+Vector3.up*(height-radius),radius,neighbours,~0,QueryTriggerInteraction.Ignore);
+   float depth=count==neighbours.Length?1:0;
+   for(int i=0;i<count;i++)
+   {
+    var other=neighbours[i];if(!other||other is WheelCollider||!other.GetComponentInParent<YardMuleVehicle>())continue;
+    if(Physics.ComputePenetration(capsule,capsule.transform.position,capsule.transform.rotation,other,other.transform.position,other.transform.rotation,out _,out float overlap))depth=Mathf.Max(depth,overlap);
+   }
+   return depth;
+  }
+  float[] FootPosition(Transform foot)
+  {if(!foot||!actor)return null;var p=actor.transform.InverseTransformPoint(foot.position);return new[]{p.x,p.y,p.z};}
  }
 }

@@ -25,7 +25,7 @@ namespace AthenHill.Editor
   {
    if(GameObject.Find(WardPopulationRoster.RootName))throw new Exception("Authored population already exists; refusing to overwrite edited residents");
    var original=PopulationTrial.WardPeople();
-   var templates=original.Where(a=>a.walk&&a.idle&&!a.GetComponentInParent<ResidentRoutine>()&&!a.GetComponentInParent<CargoWorkerLoop>())
+   var templates=original.Where(a=>a.walk&&a.idle&&a.walk!=a.idle&&!a.GetComponentInParent<ResidentRoutine>()&&!a.GetComponentInParent<CargoWorkerLoop>())
     .OrderBy(a=>a.name,StringComparer.Ordinal).ToArray();
    if(original.Length>total||templates.Length<2)throw new Exception("Unexpected original population/template count: "+original.Length+"/"+templates.Length);
    var asset=AssetDatabase.LoadAssetAtPath<TextAsset>(Network);if(!asset)throw new Exception("Verified route asset missing");

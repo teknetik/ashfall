@@ -104,7 +104,7 @@ namespace AthenHill
    if(original==null)
    {
     original=UniquePeople(FindObjectsByType<ActorAnimation>(FindObjectsSortMode.None).Where(IsWardPerson));
-    templates=original.Where(a=>a.walk&&a.idle&&!a.name.Contains("Boy")&&!a.name.Contains("Girl")&&
+    templates=original.Where(a=>a.walk&&a.idle&&a.walk!=a.idle&&!a.name.Contains("Boy")&&!a.name.Contains("Girl")&&
      !a.GetComponentInParent<CargoWorkerLoop>()).OrderBy(a=>a.name,StringComparer.Ordinal).ToArray();
    }
    int desired=total==0?original.Length:total;if(desired<original.Length||desired>100)throw new Exception("Population out of range: "+desired+" baseline "+original.Length);
