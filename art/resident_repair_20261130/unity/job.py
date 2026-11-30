@@ -57,6 +57,11 @@ if sys.argv[1]=='cleanup':
     (STATE/'jobs'/key/'closed.json').write_text(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scope':scope,'locksAcquiredTogether':acquired,'secondRestoreDeferredToAvoidForeignJob':not acquired,'removedStaleUnitySegments':removed}))
     sys.exit(0)
 
+if sys.argv[1]=='dispatch':
+    # Keep the service's main process outside the scope for its full lifetime.
+    result=subprocess.run(sys.argv[2:])
+    sys.exit(result.returncode)
+
 if sys.argv[1]=='supervise':
     mode,key,scope=sys.argv[2:];run=STATE/'jobs'/key
     assert scope in Path('/proc/self/cgroup').read_text()
@@ -104,6 +109,6 @@ run=STATE/'jobs'/key;run.mkdir(parents=True)
 frozen=run/'job.py';shutil.copy2(__file__,frozen)
 prefix='ward-build' if mode=='build' else 'ward-unity';scope=prefix+'-resident-repair-'+key+'.scope';service='ward-resident-repair-'+key+'.service'
 command=['systemd-run','--user','--no-block','--collect','--unit='+service,'-p','KillMode=control-group','-p',f'RuntimeMaxSec={limit}s','-p','TimeoutStopSec=5s','-p',f'ExecStopPost=-/usr/bin/python3 {frozen} cleanup {scope} {key}',
- '/usr/bin/systemd-run','--user','--scope','--unit='+scope,'-p','OOMPolicy=kill','-p',f'RuntimeMaxSec={limit}s','-p','TimeoutStopSec=5s','-p','CPUQuota=400%','-p','MemoryHigh='+('20G' if mode=='build' else '12G'),'-p','MemoryMax='+('22G' if mode=='build' else '14G'),'-p','MemorySwapMax='+('3G' if mode=='build' else '1G'),'/usr/bin/python3',str(frozen),'supervise',mode,key,scope]
+ '/usr/bin/python3',str(frozen),'dispatch','/usr/bin/systemd-run','--user','--scope','--unit='+scope,'-p','OOMPolicy=kill','-p',f'RuntimeMaxSec={limit}s','-p','TimeoutStopSec=5s','-p','CPUQuota=400%','-p','MemoryHigh='+('20G' if mode=='build' else '12G'),'-p','MemoryMax='+('22G' if mode=='build' else '14G'),'-p','MemorySwapMax='+('3G' if mode=='build' else '1G'),'/usr/bin/python3',str(frozen),'supervise',mode,key,scope]
 subprocess.run(command,check=True)
 print(json.dumps({'key':key,'scope':scope,'service':service,'run':str(run),'hardLimitSeconds':limit}))

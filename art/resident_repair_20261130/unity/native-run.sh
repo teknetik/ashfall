@@ -3,13 +3,13 @@
 set -euo pipefail
 root=/home/teknetik/code/ao2
 state=/home/teknetik/.local/state/ward-programme
-here=$state/mule-finish-20261129/integration/software-qa/mule-full-v3
+here=$state/resident-repair-20261130/native-v3
 : "${RH_UNIT:?}" "${ATHEN_EXE:?}" "${ATHEN_OUT:?}" "${ATHEN_TEST_SCRIPT:?}"
 [[ "$RH_UNIT" == ward-native-*.scope ]] && grep -Fq "/$RH_UNIT" /proc/self/cgroup || exit 94
 [[ -x "$ATHEN_EXE" && -f "$ATHEN_TEST_SCRIPT" ]]
 cd "$root"
 mkdir -p "$ATHEN_OUT"
-unset WAYLAND_DISPLAY
+unset WAYLAND_DISPLAY ATHEN_POPULATION_TRIAL
 export LIBGL_ALWAYS_SOFTWARE=true GALLIUM_DRIVER=llvmpipe __GLX_VENDOR_LIBRARY_NAME=mesa LP_NUM_THREADS=4
 xvfb=$state/mule-workshop/software-display/usr/bin/Xvfb
 "$xvfb" -displayfd 9 -screen 0 640x360x24 -nolisten tcp -noreset 9>"$ATHEN_OUT/display" >"$ATHEN_OUT/display.log" 2>&1 &

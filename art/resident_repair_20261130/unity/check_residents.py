@@ -36,7 +36,7 @@ def body():
     observed={r['identity']:[] for r in c['residents']};end=time.monotonic()+300
     def animated(samples):
         if len(samples)<3:return False
-        return all(max(math.dist(a[foot],b[foot]) for a in samples for b in samples)>.035 for foot in ('leftFoot','rightFoot')) and max(a['animationTime'] for a in samples)-min(a['animationTime'] for a in samples)>.04
+        return all(max(math.dist(a[foot],b[foot]) for a in samples for b in samples)>.035 for foot in ('leftFoot','rightFoot')) and max(a['animationTime'] for a in samples)-min(a['animationTime'] for a in samples)>.04 and max(a['Travelled'] for a in samples)-min(a['Travelled'] for a in samples)>.6
     while time.monotonic()<end:
         row=census()
         for r in row['census']['residents']:

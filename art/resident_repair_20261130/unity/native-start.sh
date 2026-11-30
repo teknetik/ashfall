@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-here=/home/teknetik/.local/state/ward-programme/resident-repair-20261130/native-v2
+here=/home/teknetik/.local/state/ward-programme/resident-repair-20261130/native-v3
 name=$1
 script=$(realpath "$2")
 [[ "$name" =~ ^[a-z0-9-]+$ ]]
@@ -17,6 +17,6 @@ unit=ward-resident-software-$name-$stamp
 scope=ward-native-resident-software-$name-$stamp.scope
 out=/home/teknetik/code/ao2/unity/evidence/resident_repair/20261130/native-$name-$stamp
 systemd-run --user --unit="$unit" --collect --no-block -p KillMode=control-group -p "RuntimeMaxSec=${rest}s" -p TimeoutStopSec=4s -p "ExecStopPost=-/usr/bin/systemctl --user kill --signal=SIGKILL $scope" \
-  /usr/bin/systemd-run --user --scope --unit="$scope" -p OOMPolicy=kill -p CPUQuota="${quota}%" -p MemoryHigh="${high}G" -p MemoryMax="${maximum}G" -p MemorySwapMax="${swap}G" -p "RuntimeMaxSec=${rest}s" \
+  /usr/bin/python3 "$here/dispatch.py" /usr/bin/systemd-run --user --scope --unit="$scope" -p OOMPolicy=kill -p CPUQuota="${quota}%" -p MemoryHigh="${high}G" -p MemoryMax="${maximum}G" -p MemorySwapMax="${swap}G" -p "RuntimeMaxSec=${rest}s" \
   /usr/bin/env "RH_UNIT=$scope" "ATHEN_EXE=$exe" "ATHEN_TEST_SCRIPT=$script" "ATHEN_OUT=$out" MALLOC_ARENA_MAX=2 python "$here/supervise.py"
 echo "$scope $out"
