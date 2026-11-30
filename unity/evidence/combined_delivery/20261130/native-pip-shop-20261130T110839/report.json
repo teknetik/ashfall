@@ -1,0 +1,32 @@
+{
+ "name": "check_pip_rescue",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261127/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 30 09:37:32 2026",
+ "started": "2026-11-30 11:08:45",
+ "checks": [
+  {
+   "check": "script completed without error",
+   "passed": false,
+   "detail": "AssertionError()"
+  }
+ ],
+ "captures": [],
+ "notes": [
+  {
+   "note": "capture failed: error-state",
+   "detail": "unsupported operand type(s) for /: 'NoneType' and 'str'"
+  },
+  {
+   "note": "log scan failed",
+   "detail": "unsupported operand type(s) for /: 'NoneType' and 'str'"
+  },
+  {
+   "note": "stop failed",
+   "detail": "unsupported operand type(s) for /: 'NoneType' and 'str'"
+  }
+ ],
+ "error": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/.local/state/ward-programme/combined-20261130/native-v6/pip/check_pip_rescue.py\", line 200, in run\n    check()\n    ~~~~~^^\n  File \"/home/teknetik/.local/state/ward-programme/combined-20261130/native-v6/pip/check_pip_rescue.py\", line 100, in check\n    assert math.dist(saved_exit, receipt['returnedExit']['player']) < .02\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+ "passed": false,
+ "summary": "0/1 passed",
+ "finished": "2026-11-30 11:08:45"
+}

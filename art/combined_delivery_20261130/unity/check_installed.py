@@ -35,6 +35,16 @@ def main():
     winding=any(m['id']=='karaveen_mule_winding' for m in journal)
     S.ok(winding,'earned freight exposes the winding work order in the combined journal',journal)
     if not winding:raise AssertionError('Winding journal missing')
+    # The first freight-watch capture landed behind a wall. Keep that original
+    # evidence and sample the same ordinary actor later along its live route.
+    from actual_window_capture import capture_window
+    for index in range(3):
+        qa.view('cam_crowd_freight_watch')
+        capture_window(qa,qa.RUN/('freight-watch-retake-'+str(index)+'.png'))
+        if index<2:
+            before=qa.snap()['frame']
+            qa.wait(lambda:qa.snap()['frame']>=before+30,110,what='ordinary resident reaches a later route position')
+    qa.view('follow')
     qa.capture('installed-resident-walk')
     S.ok(qa.state()=='Play','normal installed player remains in Play')
 

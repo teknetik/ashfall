@@ -11,7 +11,9 @@ import time
 
 ROOT=Path('/home/teknetik/code/ao2')
 WARD=Path.home()/'.local/state/ward-programme'
-HERE=WARD/'combined-20261130/native-v5'
+revision=os.environ.get('COMBINED_NATIVE_REVISION','native-v5')
+assert revision in ('native-v5','native-v6','native-v7','native-v8','native-v9')
+HERE=WARD/'combined-20261130'/revision
 case=sys.argv[1];minutes=int(sys.argv[2]);exe=Path(sys.argv[3]).resolve()
 assert 1<=minutes<=80 and exe.name=='AthenHill.x86_64'
 assert exe.parent in (ROOT/'unity/AthenHill/Builds/LinuxDevelopment',ROOT/'unity/AthenHill/Builds/batch-final-20261127')
@@ -19,6 +21,7 @@ scripts={
     'residents':ROOT/'art/combined_delivery_20261130/unity/check_residents.py',
     'installed':ROOT/'art/combined_delivery_20261130/unity/check_installed.py',
     'pip':HERE/'pip/check_pip_rescue.py',
+    'pip-shop':HERE/'pip/check_pip_rescue.py',
     'hauler':HERE/'hauler/check_road_hauler.py',
     'craft':HERE/'workshop/combined_workshop.py',
     'manual-drive':HERE/'workshop/combined_workshop.py',
