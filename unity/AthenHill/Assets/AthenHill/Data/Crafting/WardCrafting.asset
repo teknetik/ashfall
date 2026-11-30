@@ -427,11 +427,13 @@ MonoBehaviour:
     unlocks:
     - type: orderStart
       id: order_keep_charge
+    - type: acquireItem
+      id: mule_stator_core
     requirements: []
     requiredTools: []
     requiredSchematics: []
     group: 0
-    lockedHint: Ossa issues this schematic with her Keep the Charge order.
+    lockedHint: Get the winding sheet at the Karaveen torque motor post or from Ossa during Keep the Charge.
     craftSeconds: 4
     skill: electronics
     craftXp: 3
@@ -1934,6 +1936,12 @@ MonoBehaviour:
       chance: 0.5
       pityAfter: 2
       guaranteeUntilCollected: 0
+    - itemId: mule_stator_core
+      minQuantity: 1
+      maxQuantity: 1
+      chance: 0.35
+      pityAfter: 2
+      guaranteeUntilCollected: 1
   - id: loot_drone_wreck
     entries:
     - itemId: scrap_alloy

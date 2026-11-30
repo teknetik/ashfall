@@ -11,6 +11,7 @@ namespace AthenHill
   public Vector3 position;
   public float yaw,condition=100;
   public bool motorUpgraded;
+  public int windingBonusPercent; // Older installed motors used 15%.
  }
 
  /// Authored Karaveen vehicle controller. Original Mule defaults remain compatible; hauler binds six wheels explicitly.
@@ -91,6 +92,13 @@ namespace AthenHill
   public float SpeedMps=>body?body.linearVelocity.magnitude:0;
   public float Condition=>condition;
   public bool MotorUpgraded=>motorUpgraded;
+  float appliedThrottle;
+  int windingBonusPercent; // Zero identifies an original factory motor, including after another save.
+  public bool HasFittedWinding=>motorUpgraded&&windingBonusPercent>0;
+  public int PullBonusPercent=>HasFittedWinding?windingBonusPercent:motorUpgraded?15:0;
+  public bool HasBetterWinding(CraftingModel craft)=>session&&session.Shop!=null&&craft!=null&&craft.FinishedAtBench(YardMuleService.CoilRecipe)
+   &&session.Shop.Quantity(YardMuleService.CoilItem)>0&&WindingBonus(craft.BestCarried(YardMuleService.CoilItem))>PullBonusPercent;
+  public static int WindingBonus(CraftQuality grade)=>10+5*(int)grade;
   public float SteeringInput=>steer;
   public string DrivingPrompt=>!Parked?"W/S · Drive   A/D · Steer   Space · Brake   Stop to step out":"W/S · Drive   A/D · Steer   Space · Brake   E · Step out";
   public Vector3 PlayerResumePosition=>TryGetSafeExit(out var p)?p:DepotPosition+transform.right*2;
@@ -197,12 +205,16 @@ namespace AthenHill
    if(mission)body.mass=baseMass+Mathf.Max(0,mission.LoadedMassKg);
    bool mayDrive=IsOccupied&&!exitPending&&(!driverPose||!driverPose.IsTransitioning)&&(!haulerMechanisms||haulerMechanisms.ReadyToDrive)&&PlayInput;
    var move=mayDrive?DriveAxes(input.Move,!IsPrimary&&input.KeyboardMovement):Vector2.zero;
-   bool braking=!mayDrive||input.Held("Jump");
+   ApplyDrive(move,!mayDrive||input.Held("Jump"));
+  }
+  void ApplyDrive(Vector2 move,bool braking)
+  {
    steer=Mathf.MoveTowards(steer,move.x,steerRate/Mathf.Max(1,maxSteerAngle)*Time.fixedDeltaTime);
    float signed=Vector3.Dot(body.linearVelocity,transform.forward);
    float throttle=braking?0:move.y;
    if(throttle>0&&signed>=maxForwardSpeed||throttle<0&&signed<=-maxReverseSpeed)throttle=0;
-   float torque=throttle*motorTorque*(motorUpgraded?1.15f:1)*(.55f+.45f*condition/100);
+   appliedThrottle=throttle;
+   float torque=throttle*motorTorque*(1f+.01f*PullBonusPercent)*(.55f+.45f*condition/100);
    int drivenWheelCount=0;foreach(var binding in wheels)if(binding!=null&&binding.collider)drivenWheelCount++;
    for(int i=0;i<wheels.Length;i++)
    {
@@ -404,10 +416,29 @@ namespace AthenHill
   }
   public static bool Finite(Vector3 v)=>ClockMath.Finite(v.x)&&ClockMath.Finite(v.y)&&ClockMath.Finite(v.z);
   public static bool ValidSavedPose(YardMuleState state)=>state!=null&&state.version==1&&Finite(state.position)&&ClockMath.Finite(state.yaw)&&state.position.x>=60&&state.position.x<=100&&state.position.z>=0&&state.position.z<=65&&state.position.y>=-1&&state.position.y<=3;
-  public bool ValidPoseForThisVehicle(YardMuleState state)=>IsPrimary?ValidSavedPose(state):state!=null&&state.version==1&&Finite(state.position)&&ClockMath.Finite(state.yaw)&&new Bounds(savedEnvelopeCentre,savedEnvelopeSize).Contains(state.position);
+  public bool ValidPoseForThisVehicle(YardMuleState state)=>IsPrimary?(ValidSavedPose(state)||RescueRoadPose(state)):state!=null&&state.version==1&&Finite(state.position)&&ClockMath.Finite(state.yaw)&&new Bounds(savedEnvelopeCentre,savedEnvelopeSize).Contains(state.position);
+  bool RescueRoadPose(YardMuleState state) => mission && mission.robotRescue && session &&
+   session.HasFlag(PipRecoveryProgress.Stable) && state!=null && state.version==1 &&
+   Finite(state.position) && ClockMath.Finite(state.yaw) && mission.robotRescue.westRoad.Contains(state.position);
+
+  public bool TryStageForRobotRescue(FirstRobotEncounter rescue)
+  {
+   if(!IsPrimary || !mission || mission.robotRescue!=rescue || !rescue || !rescue.shopBay ||
+      !session || !session.HasFlag(PipRecoveryProgress.Stable) || (session.HasFlag(PipRecoveryProgress.Loaded) && !rescue.NeedsFieldRecovery) ||
+      !session.HasFlag(KaraveenCargoProgress.PaidFlag) || Driven || !Parked || CargoBlocksEntry) return false;
+   var bay=rescue.NeedsFieldRecovery?rescue.fieldBay:rescue.shopBay;
+   if(!bay) return false;
+   bool blocked=Physics.OverlapBox(bay.position+bay.rotation*bodyQueryCentre,bodyQueryHalfSize,bay.rotation,
+      BodyObstacleMask,QueryTriggerInteraction.Ignore).Any(c=>!Self(c));
+   if(blocked || !SupportedWheelsAt(bay.position,bay.rotation) ||
+      Vector3.Distance(player.transform.position,bay.position)<2.2f) return false;
+   SetPose(bay.position,bay.rotation);
+   Changed?.Invoke();
+   return true;
+  }
   bool SupportedWheelsAt(Vector3 position,Quaternion rotation)
   {
-   if(wheels.Length<6)return false;
+   if(wheels.Length<(IsPrimary?4:6))return false;
    foreach(var binding in wheels)
    {
     if(binding==null||!binding.collider)return false;
@@ -418,10 +449,12 @@ namespace AthenHill
    }
    return true;
   }
-  public YardMuleState Capture()=>new YardMuleState{position=transform.position,yaw=transform.eulerAngles.y,condition=condition,motorUpgraded=motorUpgraded};
+  public YardMuleState Capture()=>new YardMuleState{position=transform.position,yaw=transform.eulerAngles.y,condition=condition,motorUpgraded=motorUpgraded,windingBonusPercent=this.windingBonusPercent};
   public void Restore(YardMuleState state)
   {
    Bind();EmergencyRelease();condition=state!=null&&ClockMath.Finite(state.condition)?Mathf.Clamp(state.condition,0,100):100;motorUpgraded=state!=null&&state.motorUpgraded;
+   int savedBonus=state?.windingBonusPercent??0;
+   windingBonusPercent=motorUpgraded&&IsPrimary&&(savedBonus==10||savedBonus==15||savedBonus==20)?savedBonus:0;
    var p=DepotPosition;var r=DepotRotation;
    if(ValidPoseForThisVehicle(state))
    {
@@ -454,9 +487,42 @@ namespace AthenHill
   public bool TryUpgradeMotor(out string message)
   {
    if(!CanService(out message))return false;
+   if(IsPrimary)return FitWinding(out message);
    if(motorUpgraded){message="The torque motor is already installed.";return false;}
    if(!session.Shop.TryApply(new[]{new KeyValuePair<string,int>("scrap_coil",-5)},-20,out message))return false;
    motorUpgraded=true;message="Torque motor installed. Pulling torque increased by 15%.";Changed?.Invoke();return true;
+  }
+  bool FitWinding(out string message)
+  {
+   if(!HasFittedWinding&&session.Shop.Quantity(YardMuleService.StatorItem)<1)
+   {
+    message=YardMuleService.SalvageObjective;
+    return false;
+   }
+   var craft=session.GetComponent<CraftingSession>()?.Model;
+   if(craft==null||!craft.FinishedAtBench(YardMuleService.CoilRecipe)||session.Shop.Quantity(YardMuleService.CoilItem)==0)
+   {
+    if(!motorUpgraded)message="Wind a copper coil at Brann’s bench in Salvage and bring it here.";
+    else
+    {
+     message=$"The installed winding gives +{PullBonusPercent}% pulling torque.";
+     if(PullBonusPercent<WindingBonus(CraftQuality.Fine))message+=" Bring a better winding from Brann’s bench for a free refit.";
+    }
+    return false;
+   }
+   var quality=craft.BestCarried(YardMuleService.CoilItem);
+   int bonus=WindingBonus(quality);
+   if(bonus<=PullBonusPercent){message=$"The installed winding gives +{PullBonusPercent}% pull. Your best spare would give +{bonus}%.";return false;}
+   int cost=motorUpgraded?0:YardMuleService.FittingFee;
+   if(!craft.TrySpendGradedPart(YardMuleService.CoilItem,HasFittedWinding?null:YardMuleService.StatorItem,cost,out var reason))
+   {
+    message=reason=="insufficient_credits"?$"Fitting costs {cost} credits. Your coil is still in your pack.":"The fitting could not be completed. "+reason;
+    return false;
+   }
+   windingBonusPercent=bonus;
+   motorUpgraded=true;
+   message=$"{quality} winding fitted. The Mule now has +{bonus}% pulling torque. Try a standing start in the yard.";
+   Changed?.Invoke();return true;
   }
   void OnCollisionEnter(Collision collision)
   {
@@ -474,7 +540,7 @@ namespace AthenHill
    {
     if(w==null||!w.collider)continue;var c=w.collider;bool on=c.GetGroundHit(out var hit);if(on)grounded++;
     c.GetWorldPose(out var p,out var q);float distance=on?Vector3.Distance(p,hit.point):float.NaN;
-    wheelData.Add(new{grounded=on,compression=on?1-Mathf.Clamp01((-c.transform.InverseTransformPoint(hit.point).y-c.radius)/Mathf.Max(.01f,c.suspensionDistance)):0,groundDistance=on?(float?)distance:null,contactNormal=on?new[]{hit.normal.x,hit.normal.y,hit.normal.z}:null,steerAngle=c.steerAngle,rpm=c.rpm,position=new[]{p.x,p.y,p.z}});
+    wheelData.Add(new{grounded=on,compression=on?1-Mathf.Clamp01((-c.transform.InverseTransformPoint(hit.point).y-c.radius)/Mathf.Max(.01f,c.suspensionDistance)):0,groundDistance=on?(float?)distance:null,contactNormal=on?new[]{hit.normal.x,hit.normal.y,hit.normal.z}:null,steerAngle=c.steerAngle,driveTorque=c.motorTorque,rpm=c.rpm,position=new[]{p.x,p.y,p.z}});
    }
    float minimum=float.PositiveInfinity;var floor=new List<float>();
    foreach(float x in underbodyXs)foreach(float z in underbodyZs)
@@ -485,7 +551,7 @@ namespace AthenHill
    }
    // Conservative chassis box, excluding tyres and supported floor by its .43m bottom.
    var overlaps=Physics.OverlapBox(transform.TransformPoint(bodyQueryCentre),snapshotBodyHalfSize,transform.rotation,groundMask,QueryTriggerInteraction.Ignore).Where(c=>!Self(c)&&(!player||!c.transform.IsChildOf(player.transform))).Select(c=>PathOf(c.transform)).Distinct().ToArray();
-   return new{id=vehicleId,displayName,mechanisms=haulerMechanisms?haulerMechanisms.NativeSnapshot():null,position=new[]{transform.position.x,transform.position.y,transform.position.z},forward=new[]{transform.forward.x,transform.forward.y,transform.forward.z},yaw=transform.eulerAngles.y,speedMps=SpeedMps,occupied=IsOccupied,parked=Parked,steering=steer,condition,motorUpgraded,groundedWheelCount=grounded,wheels=wheelData,
+   return new{id=vehicleId,displayName,mechanisms=haulerMechanisms?haulerMechanisms.NativeSnapshot():null,position=new[]{transform.position.x,transform.position.y,transform.position.z},forward=new[]{transform.forward.x,transform.forward.y,transform.forward.z},yaw=transform.eulerAngles.y,speedMps=SpeedMps,occupied=IsOccupied,parked=Parked,steering=steer,throttle=appliedThrottle,condition,motorUpgraded,pullBonusPercent=PullBonusPercent,groundedWheelCount=grounded,wheels=wheelData,
     entryDiagnostics=new{entryAttempts,lastEntryAttemptAt,lastEntryResult,playInput=PlayInput,sessionPresent=(bool)session,hasStarted=session&&session.HasStarted,sessionState=session?session.State.ToString():null,
      gameplayEnabled=input&&input.GameplayEnabled,inputPresent=(bool)input,photoMode=PhotoMode.Active,playerPresent=(bool)player,seatPresent=(bool)seatHip,
      driverPresent=(bool)driverPose,driverReady=driverPose&&driverPose.Ready,entryPresent=(bool)entry,entryEnabled=entry&&entry.enabled,entryPriority,

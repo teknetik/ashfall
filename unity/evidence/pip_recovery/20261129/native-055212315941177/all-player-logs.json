@@ -1,0 +1,20 @@
+{
+  "case": "native-055212315941177",
+  "nativeExit": 1,
+  "gameplayPassed": false,
+  "gameplaySummary": "22/24 passed",
+  "gameplayError": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2-first-companion/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-055212315941177/check_pip_rescue.py\", line 200, in run\n    check()\n    ~~~~~^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-055212315941177/check_pip_rescue.py\", line 168, in check\n    handle('Lower Pip', 'seatedAtShop', 'place_low')\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-055212315941177/check_pip_rescue.py\", line 155, in handle\n    mule.cargo_interact(prompt, lambda s: s['robotRescue'][flag], prompt, clip)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-055212315941177/check_karaveen_vehicle.py\", line 327, in cargo_interact\n    require(False,label+' completes its contact and animation',samples)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-055212315941177/check_karaveen_vehicle.py\", line 224, in require\n    raise AssertionError(label)\nAssertionError: Lower Pip completes its contact and animation\n",
+  "launched": [
+    "run"
+  ],
+  "missing": [],
+  "logs": [
+    {
+      "file": "run/Player.log",
+      "bytes": 29835,
+      "sha256": "93e00d2696176f40dfbb5c46cbbe380f5407b786852e35bff3ce328b1a23339e",
+      "issues": []
+    }
+  ],
+  "logScanClean": true
+}

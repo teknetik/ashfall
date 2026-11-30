@@ -278,6 +278,18 @@ namespace AthenHill
   /// The quality a fit takes from the pack: the best carried unit.
   public CraftQuality BestCarried(string itemId)
    =>CarriedQuality(itemId,CraftQuality.Fine)>0?CraftQuality.Fine:CarriedQuality(itemId,CraftQuality.Standard)>0?CraftQuality.Standard:CarriedQuality(itemId,CraftQuality.Rough)>0?CraftQuality.Rough:CraftQuality.Standard;
+  /// Spend the best carried unit and the fee in a single pack transaction. Remove its recorded
+  /// quality only after the transaction commits, before any inventory observer gets notified.
+  public bool TrySpendGradedPart(string itemId,string fittingPart,int fee,out string reason)
+  {
+   if(fee<0){reason="invalid_fee";return false;}
+   var grade=BestCarried(itemId);
+   var parts=new List<KeyValuePair<string,int>>{new KeyValuePair<string,int>(itemId,-1)};
+   if(fittingPart!=null)parts.Add(new KeyValuePair<string,int>(fittingPart,-1));
+   if(!pack.TryApply(parts,-fee,out reason))return false;
+   TakeCarried(itemId,grade);
+   return true;
+  }
   /// Records n carried units (already in the pack) as made at quality q.
   void AddCarried(string itemId,CraftQuality q,int n)
   {

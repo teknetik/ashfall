@@ -1,0 +1,20 @@
+{
+  "case": "native-044648942214617",
+  "nativeExit": 1,
+  "gameplayPassed": false,
+  "gameplaySummary": "92/93 passed",
+  "gameplayError": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2-first-companion/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-044648942214617/check_pip_rescue.py\", line 190, in run\n    check()\n    ~~~~~^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-044648942214617/check_pip_rescue.py\", line 155, in check\n    mule.approach_slot('cargoSockets', 2)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-044648942214617/check_karaveen_vehicle.py\", line 456, in approach_slot\n    walk_to(approach,tolerance=.08)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-044648942214617/check_karaveen_vehicle.py\", line 395, in walk_to\n    leg(waypoint[0],waypoint[2],.16)\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-044648942214617/check_karaveen_vehicle.py\", line 373, in leg\n    qa.walk_to(x,z,tol=tol if SOFTWARE_INPUT else max(.35,tol),timeout=40,run=False)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-044648942214617/software_inputs.py\", line 116, in walk_to\n    raise TimeoutError(f\"Real-input approach stalled at {qa.pos()}, target {(x,z)}, tolerance {tolerance}\")\nTimeoutError: Real-input approach stalled at [-51.77699, 0.0299999416, 0.550361037], target (-52.087083027258544, -1.2044465730534548), tolerance 0.16\n",
+  "launched": [
+    "run"
+  ],
+  "missing": [],
+  "logs": [
+    {
+      "file": "run/Player.log",
+      "bytes": 29857,
+      "sha256": "f2e236994f2274c8c8338a3fdac35aaaa2729575bf574c35d91c3ae83797d96f",
+      "issues": []
+    }
+  ],
+  "logScanClean": true
+}

@@ -31,7 +31,7 @@ namespace AthenHill
  public class QuestJournal:MonoBehaviour
  {
   public const string ArrivalId="arrival",PrimerId="primer",HomeId="home",OrderPrefix="order:",ErrandPrefix="errand:";
-  GameSession session;FieldOrders orders;BermsTutorial tutorial;WardHome home;CraftingSession crafting;KaraveenCargoMission cargoMission;
+  GameSession session;FieldOrders orders;BermsTutorial tutorial;WardHome home;CraftingSession crafting;KaraveenCargoMission cargoMission;YardMuleService muleService;
   readonly List<Mission> missions=new List<Mission>();
   readonly HashSet<string> announced=new HashSet<string>();
   bool dirty=true,silent=true,bound;
@@ -95,6 +95,9 @@ namespace AthenHill
    Arrival();Primer();Orders();Errands();Home();
    if(!cargoMission)cargoMission=FindAnyObjectByType<KaraveenCargoMission>();
    var cargo=cargoMission?cargoMission.BuildJournalMission():null;if(cargo!=null)missions.Add(cargo);
+   if(cargoMission&&cargoMission.robotRescue) cargoMission.robotRescue.AddMissions(missions);
+   if(!muleService)muleService=FindAnyObjectByType<YardMuleService>();
+   var winding=muleService?muleService.BuildWindingMission():null;if(winding!=null)missions.Add(winding);
    var freight=FreightInvestigation.BuildMission(session);
    if(freight!=null)missions.Add(freight);
    var followup=FreightInvestigation.BuildFollowupMission(session);
@@ -118,6 +121,7 @@ namespace AthenHill
   {
    var active=missions.Where(m=>m.Active).ToList();
    return active.FirstOrDefault(m=>m.id==KaraveenCargoMission.MissionId)
+    ??active.FirstOrDefault(m=>m.id==FirstRobotEncounter.FieldMission||m.id==FirstRobotEncounter.RescueMission)
     ??active.FirstOrDefault(m=>m.id==FreightInvestigation.MissionId||m.id==FreightInvestigation.FollowupId)
     ??active.FirstOrDefault(m=>m.id==OrderPrefix+FieldOrders.ForemanId&&orders.FreightHunt!=null)
     ??active.FirstOrDefault(m=>m.id.StartsWith(OrderPrefix))

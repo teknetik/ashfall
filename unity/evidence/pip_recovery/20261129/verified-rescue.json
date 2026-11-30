@@ -1,0 +1,97 @@
+{
+  "closedUtc": "2026-11-30T06:34:24.840897+00:00",
+  "build": "private-player-r4.json",
+  "profile": "Private native Linux OpenGLCore, Mesa llvmpipe, 640x360, render scale 0.5, test audio muted.",
+  "basis": "The field-to-shop drive and successful shop continuation used the same R4 player and a byte-identical autosave written on parking. The full field case and earlier placement case retain their individual failures.",
+  "first": {
+    "case": "native-044648942214617",
+    "summary": "92/93 passed",
+    "stops": 16,
+    "gameSaveSha256": "41608d4c4618f346f87857da2b242ef81cc210d37dcb041d97f67df9b978714b",
+    "mute": true
+  },
+  "road": {
+    "forward": {
+      "samples": 727,
+      "minGroundedWheels": 4,
+      "bodyOverlapSamples": 0,
+      "minClearanceMetres": 0.428128123,
+      "loadMassKg": [
+        0.0
+      ]
+    },
+    "reverse": {
+      "samples": 491,
+      "minGroundedWheels": 4,
+      "bodyOverlapSamples": 0,
+      "minClearanceMetres": 0.425813079,
+      "loadMassKg": [
+        22.0
+      ]
+    }
+  },
+  "shop": {
+    "case": "native-061139049549943",
+    "summary": "43/43 passed",
+    "fullWeightContacts": [
+      {
+        "count": 1,
+        "verified": true,
+        "kind": "pickup",
+        "index": 0,
+        "poseWeight": 1.0,
+        "leftHandError": 4.14027085e-07,
+        "rightHandError": 1.4217926e-06,
+        "sampleVersion": 2,
+        "position": [
+          -53.3563042,
+          1.229113,
+          0.632422
+        ]
+      },
+      {
+        "count": 2,
+        "verified": true,
+        "kind": "placement",
+        "index": 0,
+        "poseWeight": 1.0,
+        "leftHandError": 1.09297753e-06,
+        "rightHandError": 8.940697e-08,
+        "sampleVersion": 58,
+        "position": [
+          -52.18,
+          0.199999988,
+          -2.69
+        ]
+      }
+    ],
+    "playerTravelEastMetres": 9.315315199999993,
+    "robotTravelEastMetres": 9.342506400000005,
+    "robotDisplacementMetres": 9.507912994138199,
+    "minSignedKneeDifference": -35.98223,
+    "maxSignedKneeDifference": 20.2879314,
+    "endDistanceMetres": 1.1614202369228381,
+    "continueHero": [
+      43.0,
+      0.015,
+      0.0
+    ],
+    "continuePip": [
+      43.86,
+      0.0,
+      -0.78
+    ],
+    "continueDistanceMetres": 1.1611309142383555,
+    "finalBedMassKg": 0.0,
+    "logs": [
+      [
+        "continue/Player.log",
+        0
+      ],
+      [
+        "run/Player.log",
+        0
+      ]
+    ]
+  }
+}

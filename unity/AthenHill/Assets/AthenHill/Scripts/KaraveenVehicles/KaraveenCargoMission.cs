@@ -10,6 +10,7 @@ namespace AthenHill
  {
   public const string MissionId="karaveen:mule:first_run";
   public GameSession session;
+  public FirstRobotEncounter robotRescue;
   public YardMuleVehicle vehicle;
   public Transform vehicleRoot;
   public Rigidbody vehicleBody;
@@ -32,11 +33,11 @@ namespace AthenHill
   public event Action CargoChanged;
   public KaraveenCargoProgress Progress {get;private set;}
   public bool HandlingCargo=>playerAnimation&&playerAnimation.Busy;
-  public bool CarryingCrate=>carriedIndex>=0||HandlingCargo;
+  public bool CarryingCrate=>carriedIndex>=0||HandlingCargo||(robotRescue&&robotRescue.InHands);
   public int CarriedIndex=>carriedIndex;
   public int LoadedCount=>Progress?.LoadedCount??0;
   public int DeliveredCount=>Progress?.DeliveredCount??0;
-  public float LoadedMassKg=>Mathf.Max(0,LoadedCount-(carriedIndex>=0&&carriedFromVehicle&&(!Animate||playerAnimation.Attached)?1:0))*carryMassKg;
+  public float LoadedMassKg=>Mathf.Max(0,LoadedCount-(carriedIndex>=0&&carriedFromVehicle&&(!Animate||playerAnimation.Attached)?1:0))*carryMassKg+(robotRescue?robotRescue.BedMass:0);
   public bool VehicleParked=>vehicle?!vehicle.IsOccupied&&vehicle.SpeedMps<=maxHandlingSpeed:vehicleBody?vehicleBody.linearVelocity.magnitude<=maxHandlingSpeed:true;
   public bool VehicleAtReceiver=>vehicleRoot&&receiverBay&&HorizontalDistance(vehicleRoot.position,receiverBay.position)<=receiverBayRadius;
   public string Objective
@@ -65,7 +66,7 @@ namespace AthenHill
    if(watchedAnimation)watchedAnimation.ContactFailed-=OnContactFailed;
    watchedAnimation=playerAnimation;if(watchedAnimation)watchedAnimation.ContactFailed+=OnContactFailed;
   }
-  void OnContactFailed(){RecoverRun();Tell("Move closer on clear, level ground and face the crate before handling it again.");if(voice)voice.Say("contact_fail");}
+  void OnContactFailed(){if(carriedIndex<0)return;RecoverRun();Tell("Move closer on clear, level ground and face the crate before handling it again.");if(voice)voice.Say("contact_fail");}
   void Bind()
   {
    BindAnimation();if(!voice)voice=GetComponent<KaraveenMissionVoice>();if(bound||!session)return;bound=true;
@@ -155,6 +156,7 @@ namespace AthenHill
   }
   public void LoadCarried()
   {
+   if(robotRescue&&robotRescue.InHands){robotRescue.LoadTray();return;}
    if(!CanUse||HandlingCargo||carriedIndex<0||carriedFromVehicle||!PlayerNear(loadingPoint?loadingPoint.transform:vehicleRoot,cargoHandlingRange)||!CanHandle())return;
    int index=carriedIndex;
    if(index>=cargoSockets.Length||!cargoSockets[index]){Tell("This cargo seat is unavailable. Dispatch can recover the crate.");return;}
@@ -213,14 +215,14 @@ namespace AthenHill
   /// Called before a vehicle reset or scene transition. Never erases loaded/delivered receipts or a payment.
   public void RecoverRun()
   {
-   arrivalObserved=false;if(playerAnimation)playerAnimation.Cancel();FinishCarry();if(Progress!=null)SyncVisuals();CargoChanged?.Invoke();
+   arrivalObserved=false;if(playerAnimation)playerAnimation.Cancel();if(robotRescue)robotRescue.Recover();FinishCarry();if(Progress!=null)SyncVisuals();CargoChanged?.Invoke();
   }
   public void AnnounceServiceRecovery(){if(voice)voice.Say("recover");}
   void FinishCarry(){carriedIndex=-1;carriedFromVehicle=false;if(playerAnimation)playerAnimation.SetHolding(null);if(playerCarryPose)playerCarryPose.SetCrate(null);}
   void SyncVisuals()
   {
    if(Progress==null)return;
-   if(!Progress.Active&&CarryingCrate)FinishCarry();
+   if(!Progress.Active&&carriedIndex>=0)FinishCarry();
    for(int i=0;i<crates.Length;i++)
    {
     var crate=crates[i];if(!crate||i>=3)continue;
@@ -241,7 +243,7 @@ namespace AthenHill
   void UpdatePrompts()
   {
    if(dispatch)dispatch.prompt=Progress!=null&&Progress.Paid?"E · Check freight receipt":Progress!=null&&Progress.Active?"E · Check or recover freight run":"E · Take a freight run · 30 credits";
-   if(loadingPoint){loadingPoint.enabled=Progress!=null&&Progress.Active&&carriedIndex>=0&&!HandlingCargo&&!carriedFromVehicle;loadingPoint.prompt="E · Seat crate on the Mule";}
+   if(loadingPoint){bool rescue=robotRescue&&robotRescue.InHands&&!robotRescue.OnBed;loadingPoint.enabled=!HandlingCargo&&(rescue||Progress!=null&&Progress.Active&&carriedIndex>=0&&!carriedFromVehicle);loadingPoint.prompt=rescue?"E · Secure Pip in the truck bed":"E · Seat crate on the Mule";}
    if(receiver){receiver.enabled=Progress!=null&&Progress.Accepted;receiver.priority=CarryingCrate&&carriedFromVehicle||Progress!=null&&Progress.ReadyToPay?40:5;receiver.prompt=Progress!=null&&Progress.ReadyToPay?$"E · Log delivery · {rewardCredits} credits":CarryingCrate&&carriedFromVehicle?"E · Place crate on receiving pallet":"E · Check freight receiving";}
    if(cancelPost){cancelPost.enabled=Progress!=null&&Progress.Active;cancelPost.prompt="E · Stand down freight run";}
    foreach(var crate in crates)if(crate&&crate.interaction)
@@ -290,6 +292,6 @@ namespace AthenHill
   public object NativeSnapshot()=>new{accepted=Progress?.Accepted??false,paid=Progress?.Paid??false,loadedCount=LoadedCount,deliveredCount=DeliveredCount,carriedIndex,objective=Objective,stage=Progress==null||!Progress.Accepted?"offer":Progress.Paid?"complete":Progress.ReadyToPay?"receipt":!Progress.AllLoaded?"loading":VehicleAtReceiver?"unloading":"driving",vehicleParked=VehicleParked,vehicleAtReceiver=VehicleAtReceiver,loadedMassKg=LoadedMassKg,
    handlingCargo=HandlingCargo,animation=playerAnimation?playerAnimation.NativeSnapshot():null,voice=voice?voice.NativeSnapshot():null,
    dispatch=Point(dispatch),loadingPoint=Point(loadingPoint),receiver=Point(receiver),cancelPost=Point(cancelPost),sourceSlots=Slots(sourceSlots,sourceApproaches,false),cargoSockets=Slots(cargoSockets,cargoApproaches,true),receiverSlots=Slots(receiverSlots,receiverApproaches,false),
-   crates=crates.Where(c=>c).Select(c=>new{c.index,position=new[]{c.transform.position.x,c.transform.position.y,c.transform.position.z},onVehicle=Progress!=null&&Progress.OnVehicle(c.index)&&carriedIndex!=c.index,delivered=Progress!=null&&Progress.Delivered(c.index),interactive=c.interaction&&c.interaction.enabled}).ToArray()};
+   crates=crates.Where(c=>c).Select(c=>new{c.index,position=new[]{c.transform.position.x,c.transform.position.y,c.transform.position.z},onVehicle=Progress!=null&&Progress.OnVehicle(c.index)&&carriedIndex!=c.index,attachedToVehicle=c.transform.IsChildOf(vehicleRoot),delivered=Progress!=null&&Progress.Delivered(c.index),interactive=c.interaction&&c.interaction.enabled}).ToArray()};
  }
 }

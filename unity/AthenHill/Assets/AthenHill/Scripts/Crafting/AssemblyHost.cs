@@ -136,6 +136,12 @@ namespace AthenHill
    if(Model==null||!station)return null;
    var open=Model.OpenTicket;
    if(open!=null){reason="resumed";return open.stationId==null||open.stationId==station.stationId?open.recipeId:null;}
+   if(Session&&Session.Journal&&Session.Journal.TrackedId==YardMuleService.WorkOrder
+      &&Session.HasFlag(YardMuleService.WorkOrder)
+      &&YardMuleVehicle.Current&&!YardMuleVehicle.Current.HasBetterWinding(Model)
+      &&Model.Recipe(YardMuleService.CoilRecipe)?.stationId==station.stationId
+      &&Model.CanBeginAssembly(YardMuleService.CoilRecipe,station.stationId,out reason))
+    return YardMuleService.CoilRecipe;
    var orders=GetComponent<FieldOrders>();
    // 22 Nov 2026 (armour phase 3): while a proved item is cracked the bench opens its repair job
    var recipe=orders&&orders.Ready?orders.Progress.BenchRecipe(Model,Session?Session.Shop:null):null;

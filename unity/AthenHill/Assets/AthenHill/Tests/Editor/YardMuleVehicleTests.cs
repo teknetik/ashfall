@@ -1,5 +1,7 @@
 using System;
 using System.Reflection;
+using System.Linq;
+using UnityEditor;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,7 +21,9 @@ namespace AthenHill.Tests
    {
     root=new GameObject("mule isolated test");root.SetActive(false);physicsRoot=new GameObject("mule test physics only");
     session=root.AddComponent<GameSession>();session.npcs=Array.Empty<NpcAgent>();
-    shop=new ShopModel(new[]{new ItemSpec{id="scrap_coil",name="Scrap coil",startingQuantity=coils}},credits);
+    var catalog=AssetDatabase.LoadAssetAtPath<CityCatalog>("Assets/AthenHill/Data/CityCatalog.asset");
+    shop=new ShopModel(catalog.items,credits);
+    shop.Restore(credits,0,0,new[]{new System.Collections.Generic.KeyValuePair<string,int>("scrap_coil",coils)});
     typeof(GameSession).GetProperty(nameof(GameSession.Shop)).SetValue(session,shop);
     typeof(GameSession).GetProperty(nameof(GameSession.HasStarted)).SetValue(session,true);State(CityState.Play);
     var o=new GameObject("mule");o.transform.SetParent(root.transform);o.transform.position=new Vector3(80,.1f,12);
@@ -30,6 +34,21 @@ namespace AthenHill.Tests
     // there does not establish movement. Keep only the physics object active; no controller
     // callbacks or inactive GameSession/GameInput lifecycle can run during this fixture.
     mule.enabled=false;o.transform.SetParent(physicsRoot.transform,true);Physics.SyncTransforms();
+   }
+   public CraftingModel WindingBench()
+   {
+    var data=AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
+    var model=new CraftingModel(data,shop.Definitions.ToArray(),shop,()=>false);
+    var craft=root.AddComponent<CraftingSession>();
+    typeof(CraftingSession).GetProperty(nameof(CraftingSession.Model)).SetValue(craft,model);
+    model.Unlock(YardMuleService.CoilRecipe);
+    return model;
+   }
+   public void Wind(CraftingModel model,CraftQuality quality)
+   {
+    Assert.That(shop.Grant("copper_filament",2,0,out _),Is.True);
+    Assert.That(model.BeginAssembly(YardMuleService.CoilRecipe,"station_field_fabricator",out var why),Is.Not.Null,why);
+    Assert.That(model.CompleteAssembly(new AssemblyResult{recipeId=YardMuleService.CoilRecipe,quality=quality},out why),Is.True,why);
    }
    public void State(CityState s)=>typeof(GameSession).GetProperty(nameof(GameSession.State)).SetValue(session,s);
    public void Damage(float value)=>typeof(YardMuleVehicle).GetField("condition",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(mule,value);
@@ -55,18 +74,167 @@ namespace AthenHill.Tests
     Assert.That(r.mule.TryRepair(out _),Is.False);Assert.That(r.shop.Quantity("scrap_coil"),Is.Zero);
    }
   }
-  [Test]public void UpgradeNeverConsumesPartsWhenCreditsFailAndCannotChargeTwice()
+  [Test]public void RecoveredCoreAndHandWorkAreRequiredAndPaymentIsAtomic()
   {
    using(var r=new Rig(5,19))
    {
-    Assert.That(r.mule.TryUpgradeMotor(out _),Is.False);Assert.That(r.shop.Quantity("scrap_coil"),Is.EqualTo(5));
+    var model=r.WindingBench();
+    Assert.That(r.shop.Grant(YardMuleService.CoilItem,1,0,out _),Is.True); // a found spare
+    Assert.That(r.shop.Grant(YardMuleService.StatorItem,1,0,out _),Is.True);
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.False,"a spare does not teach the player to wind and test a coil");
+    r.Wind(model,CraftQuality.Fine);
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.False);
+    Assert.That(r.shop.Quantity(YardMuleService.StatorItem),Is.EqualTo(1));
+    Assert.That(model.CarriedQuality(YardMuleService.CoilItem,CraftQuality.Fine),Is.EqualTo(1));
     Assert.That(r.shop.Credits,Is.EqualTo(19));Assert.That(r.mule.MotorUpgraded,Is.False);
+    r.shop.Grant(null,0,1,out _);
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.True);
+    Assert.That(r.mule.PullBonusPercent,Is.EqualTo(20));Assert.That(r.shop.Credits,Is.Zero);
+    Assert.That(r.shop.Quantity(YardMuleService.StatorItem),Is.Zero);
+    Assert.That(model.CarriedQuality(YardMuleService.CoilItem,CraftQuality.Standard),Is.EqualTo(1));
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.False,"no charge or downgrade on repeat");
+    Assert.That(r.shop.Quantity(YardMuleService.CoilItem),Is.EqualTo(1));
    }
+  }
+  [Test]public void BetterHandWorkCanRefitTheSalvagedCoreAndLegacyMotorsKeepTheirPull()
+  {
+   using(var r=new Rig(5,20))
+   {
+    var model=r.WindingBench();r.Wind(model,CraftQuality.Rough);
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.False,"no core recovered yet");
+    r.shop.Grant(YardMuleService.StatorItem,1,0,out _);
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.True);Assert.That(r.mule.PullBonusPercent,Is.EqualTo(10));
+    r.Wind(model,CraftQuality.Fine);
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.True,"free refit on the original iron core");
+    r.mule.Restore(JsonUtility.FromJson<YardMuleState>(JsonUtility.ToJson(r.mule.Capture())));
+    Assert.That(r.mule.PullBonusPercent,Is.EqualTo(20));Assert.That(r.shop.Credits,Is.Zero);
+    r.mule.Restore(JsonUtility.FromJson<YardMuleState>("{\"motorUpgraded\":true}"));
+    Assert.That(r.mule.PullBonusPercent,Is.EqualTo(15));
+   }
+  }
+  [Test]public void AFactoryMotorKeepsItsPaidFittingAndCanEarnTheScavengingUpgrade()
+  {
+   using(var r=new Rig(4,0))
+   {
+    var model=r.WindingBench();
+    var service=r.root.AddComponent<YardMuleService>();
+    service.session=r.session;service.vehicle=r.mule;
+    r.mule.Restore(JsonUtility.FromJson<YardMuleState>("{\"motorUpgraded\":true}"));
+    r.mule.Restore(JsonUtility.FromJson<YardMuleState>(JsonUtility.ToJson(r.mule.Capture())));
+    Assert.That(r.mule.PullBonusPercent,Is.EqualTo(15));
+    Assert.That(r.mule.HasFittedWinding,Is.False,"re-saving a factory motor keeps its refit available");
+    Assert.That(service.BuildWindingMission().reward,Does.Contain("already has your fitting fee"));
+    r.session.SetFlag(YardMuleService.WorkOrder);
+    Assert.That(service.BuildWindingMission().objective,Does.Contain("machine depot"));
+    r.shop.Grant(YardMuleService.StatorItem,1,0,out _);
+    r.Wind(model,CraftQuality.Standard);
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.False);
+    Assert.That(r.shop.Quantity(YardMuleService.StatorItem),Is.EqualTo(1));
+    Assert.That(service.BuildWindingMission().steps[3].text,Does.Contain("Fine"));
+    r.Wind(model,CraftQuality.Fine);
+    Assert.That(r.mule.TryUpgradeMotor(out var reason),Is.True,reason);
+    Assert.That(r.mule.HasFittedWinding,Is.True);
+    Assert.That(r.mule.PullBonusPercent,Is.EqualTo(20));
+    Assert.That(r.shop.Credits,Is.Zero);
+    Assert.That(r.shop.Quantity(YardMuleService.StatorItem),Is.Zero);
+    Assert.That(r.shop.Quantity(YardMuleService.CoilItem),Is.EqualTo(1),"only the better winding was fitted");
+   }
+  }
+  [TestCase(CraftQuality.Rough,137.5f)]
+  [TestCase(CraftQuality.Standard,143.75f)]
+  [TestCase(CraftQuality.Fine,150f)]
+  public void ThrottleAppliesTheFittedGradeToAllFourWheelColliders(CraftQuality grade,float expectedWheelTorque)
+  {
+   using(var r=new Rig(1,20))
+   {
+    var model=r.WindingBench();r.Wind(model,grade);r.shop.Grant(YardMuleService.StatorItem,1,0,out _);
+    Assert.That(r.mule.TryUpgradeMotor(out var reason),Is.True,reason);
+    for(int i=0;i<4;i++)
+    {
+     var wheel=new GameObject("test wheel "+i);wheel.transform.SetParent(r.mule.transform,false);
+     wheel.transform.localPosition=new Vector3(i%2==0?-.7f:.7f,.4f,i<2?1:-1);
+     r.mule.wheels[i]=new YardMuleVehicle.WheelBinding{collider=wheel.AddComponent<WheelCollider>()};
+    }
+    var applyDrive=typeof(YardMuleVehicle).GetMethod("ApplyDrive",BindingFlags.NonPublic|BindingFlags.Instance);
+    applyDrive.Invoke(r.mule,new object[]{Vector2.up,false});
+    foreach(var wheel in r.mule.wheels)
+     Assert.That(wheel.collider.motorTorque,Is.EqualTo(expectedWheelTorque).Within(.01f));
+   }
+  }
+  [Test]public void FirstStatorComesFromIndustrialCarcassesEvenWhenTheFirstCacheIsLeftBehind()
+  {
+   var data=AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
+   var source=data.lootTables.Single(t=>t.entries.Any(e=>e.itemId==YardMuleService.StatorItem));
+   Assert.That(source.id,Is.EqualTo("loot_wreck_carcass"));
+   var loot=new LootBook(91);
+   for(int i=0;i<2;i++)Assert.That(loot.Roll(source).Any(s=>s.itemId==YardMuleService.StatorItem));
+   using(var r=new Rig())
+   {
+    Assert.That(ShopModel.SellsAsPart(r.shop.Spec(YardMuleService.StatorItem)),Is.False);
+    var model=new CraftingModel(data,r.shop.Definitions.ToArray(),r.shop,()=>false);
+    Assert.That(model.Acquire(YardMuleService.StatorItem).Any(recipe=>recipe.id==YardMuleService.CoilRecipe));
+   }
+  }
+  [Test]public void FindingTheStatorOpensAWorkshopLeadAndCarriesProgressIntoTheOrder()
+  {
+   using(var r=new Rig(1,20))
+   {
+    var model=r.WindingBench();
+    var craft=r.root.GetComponent<CraftingSession>();
+    var loot=new LootBook(42);
+    typeof(CraftingSession).GetProperty(nameof(CraftingSession.Loot)).SetValue(craft,loot);
+    var service=r.root.AddComponent<YardMuleService>();
+    service.session=r.session;service.vehicle=r.mule;
+    Assert.That(service.BuildWindingMission(),Is.Null,"unrelated players have no workshop lead");
+    loot.MarkCollected(YardMuleService.StatorItem);
+    r.shop.Grant(YardMuleService.StatorItem,1,0,out _);
+    var lead=service.BuildWindingMission();
+    Assert.That(lead.objective,Does.Contain("TORQUE MOTOR"));
+    Assert.That(lead.steps[1].done,Is.True);
+    r.session.SetFlag(YardMuleService.WorkOrder);
+    Assert.That(service.BuildWindingMission().objective,Does.Contain("two copper filaments"));
+    r.Wind(model,CraftQuality.Standard);
+    Assert.That(service.BuildWindingMission().objective,Does.Contain("20 credits"));
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.True);
+    Assert.That(service.BuildWindingMission().status,Is.EqualTo(MissionStatus.Complete));
+   }
+  }
+  [Test]public void RecoveredPartsGoFromTheAuthoredCoilJigIntoTheMule()
+  {
+   using(var r=new Rig(1,20))
+   {
+    var model=r.WindingBench();
+    var craft=r.root.GetComponent<CraftingSession>();
+    var data=AssetDatabase.LoadAssetAtPath<CraftingCatalog>("Assets/AthenHill/Data/Crafting/WardCrafting.asset");
+    var wreck=data.lootTables.Single(t=>t.id==YardMuleService.StatorTable);
+    var salvage=new SalvageContents(new LootBook(42).Roll(wreck));
+    Assert.That(salvage.Take(r.shop,YardMuleService.StatorItem,1,out _),Is.EqualTo(1));
+    r.shop.Grant("copper_filament",2,0,out _);
+    var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/AthenHill/Data/Assembly/Jobs/WoundCoilBench.prefab");
+    var work=UnityEngine.Object.Instantiate(prefab).GetComponent<AssemblySession>();
+    try
+    {
+     work.session=null;work.craftOverride=craft;
+     Assert.That(work.Open(false),Is.True);
+     Assert.That(work.Detached,Is.False);
+     var bot=new AssemblyBot(work,false);
+     Assert.That(bot.PlayJob(),Is.True,bot.Error);
+     Assert.That(model.FinishedAtBench(YardMuleService.CoilRecipe),Is.True);
+     Assert.That(r.mule.TryUpgradeMotor(out var reason),Is.True,reason);
+     Assert.That(r.mule.PullBonusPercent,Is.EqualTo(20));
+     Assert.That(r.shop.Quantity(YardMuleService.CoilItem),Is.Zero);
+    }
+    finally{work.Close(false);UnityEngine.Object.DestroyImmediate(work.gameObject);}
+   }
+  }
+  [Test]public void RoadHaulerKeepsItsExistingMotorTransaction()
+  {
    using(var r=new Rig(10,50))
    {
+    r.mule.vehicleId="road_hauler_02";
     Assert.That(r.mule.TryUpgradeMotor(out _),Is.True);Assert.That(r.shop.Quantity("scrap_coil"),Is.EqualTo(5));
-    Assert.That(r.shop.Credits,Is.EqualTo(30));Assert.That(r.mule.MotorUpgraded,Is.True);
-    Assert.That(r.mule.TryUpgradeMotor(out _),Is.False);Assert.That(r.shop.Quantity("scrap_coil"),Is.EqualTo(5));Assert.That(r.shop.Credits,Is.EqualTo(30));
+    Assert.That(r.mule.PullBonusPercent,Is.EqualTo(15));Assert.That(r.shop.Credits,Is.EqualTo(30));
+    Assert.That(r.mule.TryUpgradeMotor(out _),Is.False);
    }
   }
   [Test]public void MovingAndModalServiceCannotSpendInventory()
@@ -121,15 +289,17 @@ namespace AthenHill.Tests
   {
    using(var r=new Rig(10,50))
    {
+    var model=r.WindingBench();r.Wind(model,CraftQuality.Standard);
+    r.shop.Grant(YardMuleService.StatorItem,1,0,out _);
     int notices=0;YardMuleState observed=null;int observedCoils=-1,observedCredits=-1;
     r.mule.Changed+=()=>{notices++;observed=r.mule.Capture();observedCoils=r.shop.Quantity("scrap_coil");observedCredits=r.shop.Credits;};
     r.mule.Capture();r.mule.NativeSnapshot();r.mule.Restore(new YardMuleState{position=new Vector3(float.NaN,0,0),condition=20});
     Assert.That(notices,Is.Zero,"reading and applying a save cannot request another save");
     r.State(CityState.Inventory);Assert.That(r.mule.TryRepair(out _),Is.False);Assert.That(notices,Is.Zero);r.State(CityState.Play);
-    Assert.That(r.mule.TryRepair(out _),Is.True);Assert.That(notices,Is.EqualTo(1));Assert.That(observed.condition,Is.EqualTo(100));Assert.That(observedCoils,Is.EqualTo(7));
+    Assert.That(r.mule.TryRepair(out _),Is.True);Assert.That(notices,Is.EqualTo(1));Assert.That(observed.condition,Is.EqualTo(100));Assert.That(observedCoils,Is.EqualTo(6));
     Assert.That(r.mule.TryRepair(out _),Is.False);Assert.That(notices,Is.EqualTo(1));
     Assert.That(r.mule.TryUpgradeMotor(out _),Is.True);Assert.That(notices,Is.EqualTo(2));Assert.That(observed.motorUpgraded,Is.True);
-    Assert.That(observedCoils,Is.EqualTo(2));Assert.That(observedCredits,Is.EqualTo(30));
+    Assert.That(observedCoils,Is.EqualTo(6));Assert.That(r.shop.Quantity(YardMuleService.StatorItem),Is.Zero);Assert.That(observedCredits,Is.EqualTo(30));
     Assert.That(r.mule.TryUpgradeMotor(out _),Is.False);Assert.That(notices,Is.EqualTo(2));
     r.mule.transform.position=new Vector3(80,.1f,48);r.mule.ResetToDepot();Assert.That(notices,Is.EqualTo(3));
     Assert.That(Vector3.Distance(observed.position,r.mule.depot.position),Is.LessThan(.001f),"recovery notification observes the final supported depot pose");

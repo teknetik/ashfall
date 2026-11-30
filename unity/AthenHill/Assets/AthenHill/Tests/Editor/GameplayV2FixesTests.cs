@@ -298,7 +298,7 @@ namespace AthenHill.Tests
   {
    var sheets=AssetDatabase.GetDependencies("Assets/AthenHill/UI/CityHUD.uxml").Where(x=>x.EndsWith(".uss")).ToArray();
    var v2=City().items.Where(x=>x.HasTag("salvage")||x.HasTag("refined")||x.HasTag("weapon_mod")).Where(x=>x.id!="scrap_coil"&&x.id!="rifle_precision_barrel").ToList();
-   Assert.That(v2.Count,Is.EqualTo(22));   // 2 Oct 2026: + the Warden rifle receiver; 3 Oct: + webbing, liner, rivets
+   Assert.That(v2.Count,Is.EqualTo(23));   // Includes the 30 Nov traction stator and its own illustration.
    Assert.That(v2.Select(x=>x.icon).Distinct().Count(),Is.EqualTo(v2.Count),"no two salvage items share an icon");
    Assert.That(v2.Any(x=>x.icon=="scrap-icon"||x.icon=="pistol-icon"||x.icon=="lattice-icon"),Is.False);
    foreach(var item in City().items.Where(x=>!string.IsNullOrEmpty(x.icon)))
@@ -313,7 +313,12 @@ namespace AthenHill.Tests
     }
     Assert.That(png,Is.Not.Null,item.id+" loaded icon rule");
     var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(png);Assert.That(tex,Is.Not.Null,png);
-    if(v2.Contains(item)){Assert.That(tex.width,Is.EqualTo(192));Assert.That(tex.height,Is.EqualTo(192));}
+    if(v2.Contains(item))
+    {
+     // The workshop adds a trimmed 164px source; the original 22 illustrations stay 192px.
+     int sourceSize=item.id==YardMuleService.StatorItem?164:192;
+     Assert.That(tex.width,Is.EqualTo(sourceSize),item.id);Assert.That(tex.height,Is.EqualTo(sourceSize),item.id);
+    }
    }
   }
 

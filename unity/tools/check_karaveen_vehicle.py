@@ -23,6 +23,9 @@ STATE_COMMAND = os.environ.get('MULE_STATE_COMMAND', 'vehicleState')
 STATE_FILE = os.environ.get('MULE_STATE_FILE', 'vehicle-state.json')
 LOADED_BIDIRECTIONAL = os.environ.get('MULE_LOADED_BIDIRECTIONAL','1') == '1'
 CAPTURE = os.environ.get('MULE_CAPTURE','0') == '1'
+SOFTWARE_INPUT = os.environ.get('MULE_QA_SOFTWARE_INPUT') == '1'
+# A software-rendered frame can take longer than a whole handoff on hardware.
+WALL_TIME = 5 if SOFTWARE_INPUT else 1
 VIDEO = os.environ.get('MULE_VIDEO','0') == '1'
 DISPATCH_POSITION = [83.5,0,12]
 OUTBOUND_WAYPOINTS = [[80,0,22],[80,0,28],[80,0,48]]
@@ -244,7 +247,7 @@ def credits():
 
 
 def wait_for(predicate, label, timeout=5):
-    end = time.monotonic()+timeout
+    end = time.monotonic()+timeout*WALL_TIME
     last = None
     while time.monotonic() < end:
         last = read_state()
@@ -290,7 +293,7 @@ def cargo_interact(text,predicate,label,clip):
     """E starts a real clip; the logical carry flag alone is not a completed handoff."""
     before=await_hands_free()['mission']['animation'];contacts=before['contacts']
     require(before.get('authoredClips') is True,'all five authored player cargo clips are bound',before)
-    prompt_contains(text);qa.tap('e');samples=[];deadline=time.monotonic()+8;verified_contact=False
+    prompt_contains(text);qa.tap('e');samples=[];deadline=time.monotonic()+8*WALL_TIME;verified_contact=False
     if CAPTURE:
         camera=S.snap()['camera'];qa.yaw(camera['yaw']+55);qa.pitch(12)
     while time.monotonic()<deadline:
@@ -363,8 +366,8 @@ def walk_to(point3, tolerance=.25):
     def leg(x,z,tol):
         # The inherited helper's minimum .12s W pulse moves ~.4m. Refine with shorter real
         # key pulses so a <=1.05m handoff is achievable without widening the reach contract.
-        qa.walk_to(x,z,tol=max(.35,tol),timeout=40,run=False)
-        end=time.monotonic()+8
+        qa.walk_to(x,z,tol=tol if SOFTWARE_INPUT else max(.35,tol),timeout=40,run=False)
+        end=time.monotonic()+8*WALL_TIME
         while time.monotonic()<end:
             # Snapshot cadence is .1s: the immediate post-pulse position can still describe
             # held W. Release first and require a fresh, stationary snapshot before deciding
@@ -454,7 +457,7 @@ def approach_slot(name,index):
 
 
 def brake():
-    end = time.monotonic()+5
+    end = time.monotonic()+5*WALL_TIME
     qa.release_all();qa.focus();qa.key('space',True)
     try:
         while time.monotonic() < end:
@@ -519,7 +522,7 @@ def wrapped(angle):
     return (angle+180)%360-180
 
 
-def drive_to(target, reverse=False, timeout=60):
+def drive_to(target, reverse=False, timeout=60, observe=safety_sample):
     """Observe heading, use only actual W/A/S/D/Space; no yaw or transform injection."""
     started=time.monotonic();last_progress=started;best=float('inf');held=set()
     def controls(wanted):
@@ -529,14 +532,14 @@ def drive_to(target, reverse=False, timeout=60):
         held.clear();held.update(wanted)
     qa.release_all();qa.focus()
     try:
-        while time.monotonic()-started < timeout:
+        while time.monotonic()-started < timeout*WALL_TIME:
             state=read_state();v=state['vehicle'];p=v['position'];dx,dz=target[0]-p[0],target[2]-p[2]
             distance=math.hypot(dx,dz)
-            safety_sample('reverse' if reverse else 'forward',state)
+            observe('reverse' if reverse else 'forward',state)
             if distance < best-.08:
                 best=distance;last_progress=time.monotonic()
-            if time.monotonic()-last_progress > 8:
-                raise AssertionError('drive stalled without .08m progress for eight seconds')
+            if time.monotonic()-last_progress > 8*WALL_TIME:
+                raise AssertionError(f'drive stalled without .08m progress for {8*WALL_TIME} seconds')
             if distance <= .4:
                 controls(())
                 brake();break
@@ -588,8 +591,8 @@ def enter_vehicle():
     qa.tap('e')
     entered=wait_for(lambda s:s['vehicle']['occupied'],'enter Mule with E')
     require(True,'enter Mule with real E',entered['vehicle'])
-    history=[]
-    while time.monotonic()-start<5:
+    history=[entered["vehicle"]["driver"]]
+    while time.monotonic()-start<5*WALL_TIME:
         entered=read_state();d=entered['vehicle'].get('driver') or {};history.append(d)
         if d.get('clip')=='enter_vehicle':capture_once('driver-entering-mule',entered,clip='enter_vehicle')
         if d.get('active') and d.get('ready') and not d.get('transitioning') and d.get('weight',0)>=.99:
@@ -629,7 +632,7 @@ def enter_vehicle():
 
 def exit_vehicle():
     brake();qa.tap('e')
-    history=[];deadline=time.monotonic()+5
+    history=[];deadline=time.monotonic()+5*WALL_TIME
     while time.monotonic()<deadline:
         exited=read_state();history.append(exited['vehicle'].get('driver') or {})
         if history[-1].get('clip')=='exit_vehicle':capture_once('driver-leaving-mule',exited,clip='exit_vehicle')

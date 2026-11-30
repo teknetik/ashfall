@@ -27,7 +27,7 @@ namespace AthenHill.Tests
     if(item.HasTag(MerchantStock.MadeTag)){Assert.That(item.excludeFromTrade,Is.False,item.id);Assert.That(item.sellOnly,Is.False,item.id);}
     else if(item.rarity==ItemRarity.Rare||item.HasTag("refined")||item.HasTag("weapon_mod"))Assert.That(item.excludeFromTrade,item.id);
    }
-   Assert.That(City().items.Where(ShopModel.BuysAsSalvage).Select(x=>x.id),Is.EquivalentTo(new[]{"droid_servo_damaged","scrap_alloy","nanite_residue","copper_filament","micro_capacitor","optic_lens_cracked","strap_webbing","padded_liner","rivet_stock"}));
+   Assert.That(City().items.Where(ShopModel.BuysAsSalvage).Select(x=>x.id),Is.EquivalentTo(new[]{"droid_servo_damaged","scrap_alloy","nanite_residue","copper_filament","micro_capacitor","optic_lens_cracked","strap_webbing","padded_liner","rivet_stock","mule_stator_core"}));
   }
 
   [Test] public void SellListShowsOnlyCarriedSalvageMiraBuys()

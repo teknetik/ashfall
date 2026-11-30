@@ -1,0 +1,20 @@
+{
+  "case": "native-232730206136585",
+  "nativeExit": 1,
+  "gameplayPassed": false,
+  "gameplaySummary": "26/28 passed",
+  "gameplayError": "Traceback (most recent call last):\n  File \"/home/teknetik/code/ao2-first-companion/unity/tools/showcase_qa.py\", line 124, in run\n    body()\n    ~~~~^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-232730206136585/check_pip_rescue.py\", line 202, in run\n    check()\n    ~~~~~^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-232730206136585/check_pip_rescue.py\", line 153, in check\n    mule.drive_to([x, 0, z], observe=observe)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/teknetik/.local/state/ward-programme/first-robot/jobs/native-232730206136585/check_karaveen_vehicle.py\", line 555, in drive_to\n    raise AssertionError('heading error exceeds straight-route recovery envelope: '+str(error))\nAssertionError: heading error exceeds straight-route recovery envelope: -69.23950104775469\n",
+  "launched": [
+    "run"
+  ],
+  "missing": [],
+  "logs": [
+    {
+      "file": "run/Player.log",
+      "bytes": 29845,
+      "sha256": "c92f6c5369d9b564b1263f3b17ca5e2b69469b867b1e41c08caa0d523d20fc5a",
+      "issues": []
+    }
+  ],
+  "logScanClean": true
+}

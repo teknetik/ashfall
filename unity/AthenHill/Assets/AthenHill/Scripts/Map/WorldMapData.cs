@@ -146,6 +146,7 @@ namespace AthenHill
    new MapPlace("city:vanguard_hall","Vanguard Hall",MapPlaceKind.Landmark,-10,-30),
    new MapPlace("city:basic_general","Basic General",MapPlaceKind.Shop,8,16),
    new MapPlace("city:salvage","Salvage",MapPlaceKind.Shop,-19.8f,18),
+   new MapPlace("city:robot_repair","Second Shift Robot Repair",MapPlaceKind.Shop,-53.2f,-3.9f),
    new MapPlace("city:tool_exchange","Tool Exchange",MapPlaceKind.Shop,-19.8f,9),
    new MapPlace("city:air_water","Air + Water",MapPlaceKind.Shop,-19.8f,-9),
    new MapPlace("city:relay_works","Relay Works",MapPlaceKind.Shop,-19.8f,-18),

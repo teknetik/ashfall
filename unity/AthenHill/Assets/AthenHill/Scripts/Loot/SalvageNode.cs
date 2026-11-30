@@ -32,6 +32,9 @@ namespace AthenHill
   WorldInteractable interaction;
   GameSession session;
   int shownSeconds=-1;
+  bool markedMotor;
+  bool HasMotorLead=>lootTableId==YardMuleService.StatorTable&&session&&session.HasFlag(YardMuleService.WorkOrder)
+   &&session.Shop!=null&&session.Shop.Quantity(YardMuleService.StatorItem)==0&&YardMuleVehicle.Current&&!YardMuleVehicle.Current.HasFittedWinding;
   void Awake(){interaction=GetComponent<WorldInteractable>();Search=new SalvageSearch(searchSeconds,respawnSeconds,cancelDistance);}
   void Start()
   {
@@ -64,6 +67,7 @@ namespace AthenHill
      Present();break;
     case SalvageTick.Respawned:Present();break;
    }
+   if(Search.State==SalvageNodeState.Ready&&markedMotor!=HasMotorLead)Present();
    if(Search.State==SalvageNodeState.Depleted)
    {
     int seconds=Mathf.CeilToInt(Search.RespawnRemaining(Time.time));
@@ -75,8 +79,8 @@ namespace AthenHill
    bool ready=Search.State==SalvageNodeState.Ready;
    if(readyLight)readyLight.enabled=ready;
    if(readyMotes){if(ready&&!(session&&session.reducedMotion)){if(!readyMotes.isPlaying)readyMotes.Play();}else readyMotes.Stop();}
-   shownSeconds=-1;
-   interaction.prompt=Search.State==SalvageNodeState.Searching?searchingPrompt:ready?readyPrompt:string.Format(depletedPrompt,Clock(Search.RespawnRemaining(Time.time)));
+   shownSeconds=-1;markedMotor=ready&&HasMotorLead;
+   interaction.prompt=Search.State==SalvageNodeState.Searching?searchingPrompt:ready?(markedMotor?readyPrompt+" · inspect drive housing":readyPrompt):string.Format(depletedPrompt,Clock(Search.RespawnRemaining(Time.time)));
   }
   static string Clock(float seconds){int s=Mathf.Max(0,Mathf.CeilToInt(seconds));return $"{s/60}:{s%60:00}";}
  }

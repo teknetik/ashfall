@@ -10,6 +10,7 @@ namespace AthenHill
    var vehicle=YardMuleVehicle.Current?YardMuleVehicle.Current:Object.FindAnyObjectByType<YardMuleVehicle>();
    var mission=Object.FindAnyObjectByType<KaraveenCargoMission>();
    return new{vehicle=vehicle?vehicle.NativeSnapshot():null,mission=mission?mission.NativeSnapshot():null,
+    robotRescue=mission&&mission.robotRescue?mission.robotRescue.NativeSnapshot():null,
     drivenId=YardMuleVehicle.Driven?YardMuleVehicle.Driven.vehicleId:null,
     vehicles=YardMuleVehicle.Instances.Select(v=>v.NativeSnapshot()).ToArray(),
     workers=Object.FindObjectsByType<CargoWorkerLoop>(FindObjectsSortMode.None).Select(w=>w.NativeSnapshot()).ToArray(),

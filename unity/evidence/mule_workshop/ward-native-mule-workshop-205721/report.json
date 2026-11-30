@@ -1,0 +1,171 @@
+{
+ "name": "check_karaveen_vehicle_service",
+ "exe": "/home/teknetik/code/ao2-mule-workshop/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Sun Nov 29 16:49:58 2026",
+ "started": "2026-11-29 20:57:21",
+ "checks": [
+  {
+   "check": "service QA runs without screenshots or encoding",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "voice transcript manifest matches the fixed source contract",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "exactly seven source mission voice lines",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "source voice WAV binding hash: accepted",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2-mule-workshop/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/accepted.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: loaded",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2-mule-workshop/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/loaded.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: arrival",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2-mule-workshop/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/arrival.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: paid",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2-mule-workshop/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/paid.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: cancel",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2-mule-workshop/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/cancel.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: recover",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2-mule-workshop/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/recover.wav"
+  },
+  {
+   "check": "source voice WAV binding hash: contact_fail",
+   "passed": true,
+   "detail": "/home/teknetik/code/ao2-mule-workshop/unity/AthenHill/Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/contact_fail.wav"
+  },
+  {
+   "check": "Continue restored the paid Fine winding and its +20% pull",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Pick up provision crate reached through the live interaction",
+   "passed": true,
+   "detail": {
+    "distanceMetres": 0.8913590130806389,
+    "feet": [
+     76.86992,
+     0.0299999863,
+     12.1886253
+    ]
+   }
+  }
+ ],
+ "captures": [],
+ "notes": [],
+ "missionVoiceContract": {
+  "manifestSha256": "b5be34e0fba0313ddf8119c1ddd515a814bfef54146902d5644ef0be68c1cc37",
+  "transcriptSha256": "0438c2b107f590dd6523bc7061257992d8f14d055878aa789933d5e800a410cb",
+  "lines": [
+   {
+    "key": "accepted",
+    "text": "Three provision crates for Freight. Load them onto the Mule, drive north to receiving, then unload onto the marked pallets. Thirty credits when the whole load is received."
+   },
+   {
+    "key": "loaded",
+    "text": "All three crates secured. Drive north to Freight receiving and park in the marked bay."
+   },
+   {
+    "key": "arrival",
+    "text": "Brake on, then step out. Unload each crate onto the marked receiving pallets."
+   },
+   {
+    "key": "paid",
+    "text": "All three crates received. Thirty credits transferred. Good work."
+   },
+   {
+    "key": "cancel",
+    "text": "Job stood down. Unpaid crates are back at dispatch. Take the run again when you're ready."
+   },
+   {
+    "key": "recover",
+    "text": "The Mule is back at dispatch. Secured freight and recorded receipts are retained."
+   },
+   {
+    "key": "contact_fail",
+    "text": "Move closer and put both feet on clear, level ground before lifting."
+   }
+  ],
+  "audioSourceBindingCount": 7,
+  "sourceWavHashes": {
+   "accepted": "bfc5a268ed990cbcf4412bf0886202a561de3ed3af492d66c29ab345763f7019",
+   "loaded": "575ce63ab39d9307543c4883ff1ec6095695d08860b5c08091dd65687b87fdca",
+   "arrival": "0199718b6a3db5ce6e0bbd87f920428c8d1c9713c03cae855a1b022d3195edc2",
+   "paid": "472b99cf913236e5b0937dbfd73dfe5d8a73bcbe238662cb0197c62a3619879d",
+   "cancel": "aa6a1b88cff35485725480b6fdc41dd7d7d6e83caa59e74494e59b9e3270245f",
+   "recover": "30029fb6cf56f744810c1ada4d0d647c0504c13ee73f0e9066f9e8f54c962298",
+   "contact_fail": "994ee1fbea1fb3f7850a08343d50912261a1dd6da1c656eaa6dfc2daff370625"
+  },
+  "expectedNativeBindings": {
+   "accepted": {
+    "clipName": "accepted",
+    "clipSamples": 451003,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "loaded": {
+    "clipName": "loaded",
+    "clipSamples": 214323,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "arrival": {
+    "clipName": "arrival",
+    "clipSamples": 216031,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "paid": {
+    "clipName": "paid",
+    "clipSamples": 190266,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "cancel": {
+    "clipName": "cancel",
+    "clipSamples": 240064,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "recover": {
+    "clipName": "recover",
+    "clipSamples": 210525,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   },
+   "contact_fail": {
+    "clipName": "contact_fail",
+    "clipSamples": 178564,
+    "clipFrequency": 44100,
+    "clipChannels": 1
+   }
+  }
+ },
+ "continuedFrom": {
+  "path": "/home/teknetik/code/ao2-mule-workshop/unity/evidence/mule_workshop/ward-native-mule-workshop-194407/save/ward-save.json",
+  "sha256": "ee56549785576366eb578e04d8531ab16dbe9c3e12873b65c5dcd8b235a72867"
+ },
+ "couldNot": [],
+ "manifest": []
+}
