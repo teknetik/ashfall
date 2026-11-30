@@ -272,18 +272,35 @@ namespace AthenHill
    if(start<0)return false;
    var route=network.Path(start,destination,(a,b)=>ResidentNavigation.Clear(network.points[a].position,network.points[b].position,traffic));
    List<Vector3> local=null;int rejoin=-1;
-   if(start!=destination&&route.Count==0)
+   // A sparse authored network can offer a city-sized loop around a small parked
+   // vehicle. Compare that route with a supported local connector, rather than
+   // reserving local avoidance only for completely disconnected graph routes.
+   var direct=network.Path(start,destination);
+   float RouteLength(List<int> nodes)
    {
-    route=network.Path(start,destination);if(route.Count==0)return false;
-    for(int i=0;i<route.Count&&i<16;i++)
-    {
-     var to=network.points[route[i]].position;
-     if(Vector3.Distance(transform.position,to)>18)break;
-     if(!ResidentNavigation.TryDetour(transform.position,to,transform,radius,height,identity,out local))continue;
-     rejoin=i;break;
-    }
-    if(rejoin<0)return false;
+    float length=0;var from=transform.position;
+    foreach(int node in nodes){var to=network.points[node].position;length+=Vector3.Distance(from,to);from=to;}
+    return length;
    }
+   float best=route.Count>0||start==destination?RouteLength(route):float.PositiveInfinity;
+   bool blocked=false;var previous=network.points[start].position;
+   foreach(int node in direct)
+   {var to=network.points[node].position;if(!ResidentNavigation.Clear(previous,to,traffic)){blocked=true;break;}previous=to;}
+   if(blocked)
+   {
+    for(int i=0;i<direct.Count&&i<16;i++)
+    {
+     var to=network.points[direct[i]].position;
+     if(Vector3.Distance(transform.position,to)>18)break;
+     if(!ResidentNavigation.TryDetour(transform.position,to,transform,radius,height,identity,out var candidate))continue;
+     float length=0;var from=transform.position;
+     foreach(var point in candidate){length+=Vector3.Distance(from,point);from=point;}
+     for(int j=i+1;j<direct.Count;j++){var point=network.points[direct[j]].position;length+=Vector3.Distance(from,point);from=point;}
+     if(length>=best)continue;
+     best=length;local=candidate;rejoin=i;route=new List<int>(direct);
+    }
+   }
+   if(start!=destination&&route.Count==0)return false;
    if(Vector3.Distance(transform.position,network.points[start].position)>.07f)route.Insert(0,start);
    path.Clear();path.AddRange(route);next=0;detour.Clear();detourNext=0;
    if(local!=null){if(route[0]==start)rejoin++;detour.AddRange(local);next=rejoin+1;detours++;}

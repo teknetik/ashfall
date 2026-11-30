@@ -199,6 +199,23 @@ namespace AthenHill.Tests
    }
    Assert.That(r.AtRequestedDestination,Is.EqualTo(canPass));Invoke(mule,"OnDisable");
   }
+  [Test] public void SupportedLocalDetourBeatsAnAvailableCitySizedGraphLoop()
+  {
+   var floor=Make("yard paving").AddComponent<BoxCollider>();floor.transform.position=new Vector3(0,999.95f,0);floor.size=new Vector3(80,.1f,80);
+   var parked=Make("parked Mule");parked.transform.position=new Vector3(0,1000,0);
+   var box=parked.AddComponent<BoxCollider>();box.center=Vector3.up*.8f;box.size=new Vector3(1.4f,1.6f,3.2f);
+   var mule=parked.AddComponent<YardMuleVehicle>();mule.bodyQueryCentre=Vector3.up*.8f;mule.bodyQueryHalfSize=new Vector3(.7f,.8f,1.6f);Invoke(mule,"OnEnable");
+   var r=Make("local passer").AddComponent<ResidentRoutine>();r.transform.position=new Vector3(-3,1000,0);r.homeZone="yard";
+   r.network=new ResidentNetwork{points=new[]{
+    new ResidentNetwork.Point{position=new Vector3(-3,1000,0),zone="yard",links=new[]{1,2}},
+    new ResidentNetwork.Point{position=new Vector3(3,1000,0),zone="yard",links=new[]{0,3}},
+    new ResidentNetwork.Point{position=new Vector3(-3,1000,30),zone="yard",links=new[]{0,3}},
+    new ResidentNetwork.Point{position=new Vector3(3,1000,30),zone="yard",links=new[]{1,2}}}};
+   Invoke(r,"Start");Physics.SyncTransforms();r.RequestDestination(new Vector3(3,1000,0));
+   for(int i=0;i<600;i++)
+   {r.Step(.05f);Assert.That(Mathf.Abs(r.transform.position.z),Is.LessThan(5),"A parked car must not send this passer around the 66m graph loop.");}
+   Assert.That(r.AtRequestedDestination,Is.True);Assert.That(r.Travelled,Is.LessThan(14));Invoke(mule,"OnDisable");
+  }
   [Test] public void ConversationLooksAtItsPartnerAndRestoresTheUsualGazeAfterwards()
   {
    var go=Make("speaker");var actor=go.AddComponent<ActorAnimation>();var look=go.AddComponent<ActorLookAt>();var usual=Make("usual gaze").transform;look.target=usual;

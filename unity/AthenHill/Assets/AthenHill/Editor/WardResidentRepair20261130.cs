@@ -196,7 +196,21 @@ namespace AthenHill.Editor
     // The same prelaunch private-save parking fixture used by the native case.
     // This temporary Editor probe is restored and never saved to the city.
     mule.transform.SetPositionAndRotation(new Vector3(70,.1f,.65f),Quaternion.identity);Physics.SyncTransforms();
-    File.WriteAllText(Evidence+"/traffic-layout-verification.json",JsonConvert.SerializeObject(WardPopulationRoster.PrepareTrafficReview(false),Formatting.Indented));
+    var setup=WardPopulationRoster.PrepareTrafficReview(false);
+    File.WriteAllText(Evidence+"/traffic-layout-verification.json",JsonConvert.SerializeObject(setup,Formatting.Indented));
+    var assignments=Newtonsoft.Json.Linq.JObject.FromObject(setup)["assignments"];var connectors=new List<object>();
+    foreach(var assignment in assignments)
+    {
+     int id=(int)assignment["identity"];var resident=roster.residents.Single(r=>r.identity==id);
+     Vector3 Point(string name){var p=assignment[name];return new Vector3((float)p[0],(float)p[1],(float)p[2]);}
+     var from=Point("start");var to=Point("destination");
+     if(!ResidentNavigation.TryDetour(from,to,resident.transform,resident.radius,resident.height,id,out var path,Object.FindObjectsByType<YardMuleVehicle>(FindObjectsSortMode.None)))
+      throw new Exception("No supported local vehicle connector for traffic fixture "+id);
+     float length=0;var previous=from;foreach(var point in path){length+=Vector3.Distance(previous,point);previous=point;}
+     if(length>25)throw new Exception("Excessive local connector "+id+" "+length);
+     connectors.Add(new{id,length,points=path.Select(p=>new[]{p.x,p.y,p.z}).ToArray()});
+    }
+    File.WriteAllText(Evidence+"/traffic-local-connectors.json",JsonConvert.SerializeObject(new{passed=true,connectors},Formatting.Indented));
    }
    finally{mule.transform.SetPositionAndRotation(oldPosition,oldRotation);Physics.SyncTransforms();}
   }
