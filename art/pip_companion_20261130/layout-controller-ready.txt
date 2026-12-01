@@ -1,0 +1,47 @@
+EXTERNAL CONTROLLER READY — NOT RUN NATIVELY
+
+Controller: art/pip_companion_20261130/native_layout_checks.py
+Dry description (read-only, no player):
+  python3 art/pip_companion_20261130/native_layout_checks.py --describe
+
+After the build owner supplies the proper R15 identity and explicitly releases
+both serial locks, run the existing full39 controller unchanged, then layout:
+  ATHEN_JOURNEY_EXE=/absolute/final/player/AthenHill.x86_64 python3 art/pip_companion_20261130/native_job.py companion
+  ATHEN_JOURNEY_EXE=/absolute/final/player/AthenHill.x86_64 python3 art/pip_companion_20261130/native_job.py layout
+The wrapper retains the same locks, display, caps, watchdog, source copies and
+human-player priority. It now has one additional fixed controller mode: layout.
+No native/Unity/player/copy job was launched during preparation.
+
+Fixtures are completely declared before any player starts, in layout-fixture-plan.json:
+- Two byte-identical copies of the genuine repaired R14 shop save, at1080p normal
+  and720p Larger Text, Full Interface/scale100 in private prefs. Continue uses its
+  natural in-city spawn; there is no post-start goto to force the shop background.
+- One separate720p Larger Text fixture based on that same genuine save, with only
+  five pre-start overrides: outside/position/yaw at the authored relay landmark,
+  and installation/activation of the existing tactical sensor. Its dependent
+  Cartography module is installed but not activated. Existing gear, health,
+  inventory, quest flags, vehicles, Pip state and loaded programs are unchanged.
+  Real proximity activates the existing sentinels. This case must actually show
+  threats, minimap and burn risk or fails; it is not silently omitted.
+
+The two genuine cases cover long Receiver Unlisted steps+two optional rows+
+progress, wheel-open hidden status, wheel-close restored status, natural adaptive
+mission collapse and re-expansion. The relay case checks the dense left stack
+with sensor/threats, minimap and burn risk. Every capture gets its own Play-layout
+and snapshot JSON before quit. Three samples check stable rectangles; gaps must
+be at least14 panel units, with no lowered threshold. Rectangle intersections
+with minimap/burn cards fail. Font readability and screen bounds are checked.
+
+Post-start bridge allowlist is limited to UI snapshot/capture/quit and interface
+presentation/settings reads. Pose, camera-pose, health, inventory, geometry,
+actor activation and item-grant commands are rejected. B/C/Escape are real XTEST
+input. No combat balance qualification is claimed by this layout fixture.
+The unchanged full39 controller retains its existing declared positioning and
+player-health fixture aids; that prior scope is separate from this stricter
+layout controller.
+
+Preparation verified syntax, pure fixture plan and source-save hash only.
+Actual rendering/layout results are PENDING the proper R15 build/native lease.
+Do not infer acceptance from this preparation record. The genuine source save
+is hash-checked again after execution and never used directly as the writable
+player save directory. All complete closed logs and exits are retained.

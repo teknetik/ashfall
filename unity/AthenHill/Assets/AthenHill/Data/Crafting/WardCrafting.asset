@@ -180,20 +180,26 @@ MonoBehaviour:
     - stat: accuracy
       op: add
       value: 8
+      byQuality: []
     - stat: spread
       op: percent
       value: -25
+      byQuality: []
     - stat: range
       op: add
       value: 15
+      byQuality: []
     - stat: criticalChance
       op: add
       value: 3
+      byQuality: []
     - stat: armourPenetration
       op: add
       value: 8
+      byQuality: []
     requirements: []
     requiredTools: []
+    qualityScale: []
   - id: mod_grip_stabilised
     itemId: grip_stabilised_pistol
     slot: grip
@@ -237,6 +243,7 @@ MonoBehaviour:
       - -0.28
     requirements: []
     requiredTools: []
+    qualityScale: []
   - id: mod_barrel_bored_alloy
     itemId: barrel_bored_alloy
     slot: barrel
@@ -246,14 +253,18 @@ MonoBehaviour:
     - stat: spread
       op: percent
       value: -10
+      byQuality: []
     - stat: damage
       op: percent
       value: 20
+      byQuality: []
     - stat: range
       op: add
       value: 6
+      byQuality: []
     requirements: []
     requiredTools: []
+    qualityScale: []
   - id: mod_cell_salvaged_capacitor
     itemId: cell_salvaged_capacitor
     slot: cell
@@ -263,11 +274,14 @@ MonoBehaviour:
     - stat: nanoMax
       op: add
       value: 35
+      byQuality: []
     - stat: nanoRegen
       op: percent
       value: 15
+      byQuality: []
     requirements: []
     requiredTools: []
+    qualityScale: []
   - id: mod_grip_gyro_braced
     itemId: grip_gyro_braced
     slot: grip
@@ -277,23 +291,30 @@ MonoBehaviour:
     - stat: recoil
       op: add
       value: -15
+      byQuality: []
     - stat: aimAssist
       op: add
       value: 1
+      byQuality: []
     - stat: sway
       op: add
       value: -0.98
+      byQuality: []
     - stat: sideKick
       op: add
       value: -0.84
+      byQuality: []
     - stat: recovery
       op: add
       value: -0.2
+      byQuality: []
     - stat: scatterGrowth
       op: add
       value: -0.29
+      byQuality: []
     requirements: []
     requiredTools: []
+    qualityScale: []
   - id: mod_barrel_lattice_focused
     itemId: barrel_lattice_focused
     slot: barrel
@@ -303,17 +324,22 @@ MonoBehaviour:
     - stat: spread
       op: percent
       value: -20
+      byQuality: []
     - stat: damage
       op: percent
       value: 45
+      byQuality: []
     - stat: range
       op: add
       value: 12
+      byQuality: []
     - stat: fireInterval
       op: percent
       value: 8
+      byQuality: []
     requirements: []
     requiredTools: []
+    qualityScale: []
   - id: mod_cell_overclocked
     itemId: cell_overclocked
     slot: cell
@@ -323,14 +349,18 @@ MonoBehaviour:
     - stat: nanoMax
       op: add
       value: 60
+      byQuality: []
     - stat: nanoPerShot
       op: add
       value: -2
+      byQuality: []
     - stat: nanoRegen
       op: percent
       value: 30
+      byQuality: []
     requirements: []
     requiredTools: []
+    qualityScale: []
   stations:
   - id: station_field_fabricator
     name: Salvage workbench
@@ -354,15 +384,19 @@ MonoBehaviour:
     - kind: item
       id: rifle_receiver
       quantity: 1
+      stage: 
     - kind: item
       id: scrap_alloy
       quantity: 6
+      stage: 
     - kind: item
       id: copper_filament
       quantity: 3
+      stage: 
     - kind: tag
       id: nanite:tier1
       quantity: 4
+      stage: 
     outputQuantity: 1
     knownByDefault: 1
     unlocks: []
@@ -378,9 +412,10 @@ MonoBehaviour:
     skill: engineering
     craftXp: 25
     skillUse: 1.5
+    assembly: 
   - id: recipe_rifle_precision_barrel
     name: Precision Rifle Barrel
-    stationId: station_field_fabricator
+    stationId: station_fabrication_bench
     requiresWeaponId: weapon_field_rifle
     outputItemId: rifle_precision_barrel
     outputWeaponId: 
@@ -389,9 +424,11 @@ MonoBehaviour:
     - kind: item
       id: scrap_alloy
       quantity: 3
+      stage: 
     - kind: item
       id: copper_filament
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 1
     unlocks: []
@@ -408,6 +445,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 15
     skillUse: 1
+    assembly: assembly_rifle_precision_barrel
   - id: recipe_wound_coil
     name: Wound Copper Coil
     stationId: station_field_fabricator
@@ -419,9 +457,11 @@ MonoBehaviour:
     - kind: item
       id: copper_filament
       quantity: 2
+      stage: 
     - kind: tag
       id: material:conductive
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -450,12 +490,15 @@ MonoBehaviour:
     - kind: tag
       id: component:capacitor
       quantity: 2
+      stage: 
     - kind: item
       id: wound_coil
       quantity: 1
+      stage: 
     - kind: tag
       id: nanite:tier1
       quantity: 3
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -484,9 +527,11 @@ MonoBehaviour:
     - kind: item
       id: scrap_alloy
       quantity: 3
+      stage: 
     - kind: tag
       id: nanite:tier1
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -515,6 +560,7 @@ MonoBehaviour:
     - kind: item
       id: scavenger_pistol_broken
       quantity: 1
+      stage: 
     - kind: tag
       id: component:servo
       quantity: 1
@@ -554,9 +600,11 @@ MonoBehaviour:
     - kind: tag
       id: component:capacitor
       quantity: 2
+      stage: 
     - kind: item
       id: scrap_alloy
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -583,9 +631,11 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 1
+      stage: 
     - kind: item
       id: scrap_alloy
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -612,9 +662,11 @@ MonoBehaviour:
     - kind: item
       id: actuator_intact
       quantity: 1
+      stage: 
     - kind: item
       id: alloy_plate
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -629,6 +681,7 @@ MonoBehaviour:
     skill: robotics
     craftXp: 14
     skillUse: 1
+    assembly: 
   - id: recipe_barrel_lattice_focused
     name: Lattice-Focused Barrel
     stationId: station_field_fabricator
@@ -640,15 +693,19 @@ MonoBehaviour:
     - kind: item
       id: lattice_shard
       quantity: 1
+      stage: 
     - kind: item
       id: alloy_plate
       quantity: 2
+      stage: 
     - kind: item
       id: wound_coil
       quantity: 2
+      stage: 
     - kind: tag
       id: component:optic
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -663,6 +720,7 @@ MonoBehaviour:
     skill: nanotechnology
     craftXp: 14
     skillUse: 1
+    assembly: 
   - id: recipe_cell_overclocked
     name: Overclocked Charge Cell
     stationId: station_field_fabricator
@@ -674,9 +732,11 @@ MonoBehaviour:
     - kind: item
       id: charge_cell_core
       quantity: 2
+      stage: 
     - kind: item
       id: lattice_shard
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -691,6 +751,7 @@ MonoBehaviour:
     skill: electronics
     craftXp: 14
     skillUse: 1
+    assembly: 
   - id: recipe_field_helmet
     name: Field Helmet
     stationId: station_armour_bench
@@ -702,15 +763,19 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 2
+      stage: 
     - kind: item
       id: padded_liner
       quantity: 1
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 2
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -737,12 +802,15 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 2
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 2
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -757,6 +825,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 12
     skillUse: 0.75
+    assembly: 
   - id: recipe_field_gloves
     name: Field Gloves
     stationId: station_field_fabricator
@@ -768,15 +837,19 @@ MonoBehaviour:
     - kind: item
       id: strap_webbing
       quantity: 2
+      stage: 
     - kind: item
       id: padded_liner
       quantity: 1
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 1
+      stage: 
     - kind: item
       id: copper_filament
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -791,6 +864,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 10
     skillUse: 0.75
+    assembly: 
   - id: recipe_field_leggings
     name: Field Leg Armour
     stationId: station_field_fabricator
@@ -802,15 +876,19 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 3
+      stage: 
     - kind: item
       id: padded_liner
       quantity: 2
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 3
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 3
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -825,6 +903,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 14
     skillUse: 0.75
+    assembly: 
   - id: recipe_canvas_rucksack
     name: Stitched Canvas Rucksack
     stationId: station_field_fabricator
@@ -836,12 +915,15 @@ MonoBehaviour:
     - kind: item
       id: strap_webbing
       quantity: 4
+      stage: 
     - kind: item
       id: padded_liner
       quantity: 2
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -856,6 +938,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 6
     skillUse: 0.5
+    assembly: 
   - id: recipe_pack_side_pouches
     name: Side Pouch Pair
     stationId: station_field_fabricator
@@ -867,9 +950,11 @@ MonoBehaviour:
     - kind: item
       id: strap_webbing
       quantity: 2
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -884,6 +969,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 3
     skillUse: 0.5
+    assembly: 
   - id: recipe_pack_hip_belt
     name: Padded Hip Belt
     stationId: station_field_fabricator
@@ -895,12 +981,15 @@ MonoBehaviour:
     - kind: item
       id: strap_webbing
       quantity: 2
+      stage: 
     - kind: item
       id: padded_liner
       quantity: 1
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -915,6 +1004,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 3
     skillUse: 0.5
+    assembly: 
   - id: recipe_frame_pack
     name: Karaveen Frame Pack
     stationId: station_field_fabricator
@@ -926,15 +1016,19 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 2
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 4
+      stage: 
     - kind: item
       id: padded_liner
       quantity: 2
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 3
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -951,6 +1045,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 8
     skillUse: 0.5
+    assembly: 
   - id: recipe_porter_carrier
     name: Warden Patrol Pack
     stationId: station_field_fabricator
@@ -962,18 +1057,23 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 3
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 5
+      stage: 
     - kind: item
       id: padded_liner
       quantity: 2
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 4
+      stage: 
     - kind: item
       id: droid_servo_damaged
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -990,6 +1090,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 10
     skillUse: 0.5
+    assembly: 
   - id: recipe_pack_nanoweave_pouch
     name: Nanoweave Expansion Pouch
     stationId: station_field_fabricator
@@ -1001,12 +1102,15 @@ MonoBehaviour:
     - kind: item
       id: strap_webbing
       quantity: 2
+      stage: 
     - kind: tag
       id: nanite:tier1
       quantity: 6
+      stage: 
     - kind: item
       id: copper_filament
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1023,6 +1127,7 @@ MonoBehaviour:
     skill: nanotechnology
     craftXp: 7
     skillUse: 0.5
+    assembly: 
   - id: recipe_pack_servo_lifter
     name: Servo Load Lifter
     stationId: station_field_fabricator
@@ -1034,15 +1139,19 @@ MonoBehaviour:
     - kind: item
       id: droid_servo_damaged
       quantity: 2
+      stage: 
     - kind: item
       id: wound_coil
       quantity: 1
+      stage: 
     - kind: tag
       id: component:capacitor
       quantity: 1
+      stage: 
     - kind: item
       id: alloy_plate
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1059,6 +1168,7 @@ MonoBehaviour:
     skill: robotics
     craftXp: 8
     skillUse: 0.5
+    assembly: 
   - id: recipe_courier_cargo_rig
     name: Warden Assault Ruck
     stationId: station_field_fabricator
@@ -1070,21 +1180,27 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 3
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 4
+      stage: 
     - kind: tag
       id: nanite:tier1
       quantity: 8
+      stage: 
     - kind: item
       id: wound_coil
       quantity: 2
+      stage: 
     - kind: tag
       id: component:capacitor
       quantity: 2
+      stage: 
     - kind: item
       id: droid_servo_damaged
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1103,6 +1219,7 @@ MonoBehaviour:
     skill: nanotechnology
     craftXp: 12
     skillUse: 0.75
+    assembly: 
   - id: recipe_armour_impact_liner
     name: Impact Liner
     stationId: station_field_fabricator
@@ -1114,12 +1231,15 @@ MonoBehaviour:
     - kind: item
       id: padded_liner
       quantity: 2
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 1
+      stage: 
     - kind: tag
       id: nanite:tier1
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1134,6 +1254,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 6
     skillUse: 0.5
+    assembly: 
   - id: recipe_armour_thermal_liner
     name: Thermal Liner
     stationId: station_field_fabricator
@@ -1145,12 +1266,15 @@ MonoBehaviour:
     - kind: item
       id: padded_liner
       quantity: 2
+      stage: 
     - kind: item
       id: copper_filament
       quantity: 2
+      stage: 
     - kind: tag
       id: nanite:tier1
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1165,6 +1289,7 @@ MonoBehaviour:
     skill: nanotechnology
     craftXp: 6
     skillUse: 0.5
+    assembly: 
   - id: recipe_armour_extra_plate
     name: Ablative Chest Plate
     stationId: station_field_fabricator
@@ -1176,9 +1301,11 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 2
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1193,6 +1320,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 8
     skillUse: 0.5
+    assembly: 
   - id: recipe_field_vest
     name: Field Vest
     stationId: station_armour_bench
@@ -1204,18 +1332,23 @@ MonoBehaviour:
     - kind: item
       id: salvaged_chest_plate
       quantity: 3
+      stage: 
     - kind: item
       id: chest_rig_harness
       quantity: 2
+      stage: 
     - kind: item
       id: alloy_plate
       quantity: 2
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 4
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 4
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1242,9 +1375,11 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 1
+      stage: 
     - kind: item
       id: rivet_stock
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1271,15 +1406,19 @@ MonoBehaviour:
     - kind: item
       id: ceramic_ballistic_plate
       quantity: 3
+      stage: 
     - kind: item
       id: nanoweave_backing
       quantity: 2
+      stage: 
     - kind: item
       id: rig_harness_frame
       quantity: 1
+      stage: 
     - kind: item
       id: alloy_plate
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1298,6 +1437,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 16
     skillUse: 0.75
+    assembly: 
   - id: recipe_field_boots
     name: Field Boots
     stationId: station_field_fabricator
@@ -1309,15 +1449,19 @@ MonoBehaviour:
     - kind: item
       id: tread_strut
       quantity: 2
+      stage: 
     - kind: item
       id: reinforced_sole
       quantity: 2
+      stage: 
     - kind: item
       id: alloy_plate
       quantity: 1
+      stage: 
     - kind: item
       id: strap_webbing
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1334,6 +1478,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 12
     skillUse: 0.75
+    assembly: 
   - id: recipe_field_bandage
     name: Field Bandage
     stationId: station_field_fabricator
@@ -1345,6 +1490,7 @@ MonoBehaviour:
     - kind: item
       id: med_dressing
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1359,6 +1505,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 3
     skillUse: 0.25
+    assembly: 
   - id: recipe_medkit
     name: Medkit
     stationId: station_field_fabricator
@@ -1370,9 +1517,11 @@ MonoBehaviour:
     - kind: item
       id: med_dressing
       quantity: 2
+      stage: 
     - kind: item
       id: med_biogel
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1387,6 +1536,7 @@ MonoBehaviour:
     skill: nanotechnology
     craftXp: 5
     skillUse: 0.5
+    assembly: 
   - id: recipe_trauma_kit
     name: Trauma Kit
     stationId: station_field_fabricator
@@ -1398,12 +1548,15 @@ MonoBehaviour:
     - kind: item
       id: medkit
       quantity: 1
+      stage: 
     - kind: item
       id: med_nanosuture
       quantity: 1
+      stage: 
     - kind: item
       id: med_biogel
       quantity: 1
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1418,6 +1571,7 @@ MonoBehaviour:
     skill: nanotechnology
     craftXp: 10
     skillUse: 0.75
+    assembly: 
   - id: recipe_ammo_rifle_standard
     name: Standard Ballistic Slugs
     stationId: station_field_fabricator
@@ -1429,9 +1583,11 @@ MonoBehaviour:
     - kind: item
       id: scrap_alloy
       quantity: 1
+      stage: 
     - kind: item
       id: propellant_tin
       quantity: 1
+      stage: 
     outputQuantity: 12
     knownByDefault: 0
     unlocks:
@@ -1446,6 +1602,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 4
     skillUse: 0.25
+    assembly: 
   - id: recipe_ammo_rifle_ap
     name: Armour-Piercing Rounds
     stationId: station_field_fabricator
@@ -1457,9 +1614,11 @@ MonoBehaviour:
     - kind: item
       id: alloy_plate
       quantity: 1
+      stage: 
     - kind: item
       id: hardened_slug_core
       quantity: 2
+      stage: 
     outputQuantity: 12
     knownByDefault: 0
     unlocks:
@@ -1474,6 +1633,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 6
     skillUse: 0.5
+    assembly: 
   - id: recipe_ammo_rifle_emp
     name: Disruptor Shock Rounds
     stationId: station_field_fabricator
@@ -1485,12 +1645,15 @@ MonoBehaviour:
     - kind: item
       id: capacitor_filament
       quantity: 2
+      stage: 
     - kind: item
       id: copper_filament
       quantity: 1
+      stage: 
     - kind: item
       id: charge_cell_core
       quantity: 1
+      stage: 
     outputQuantity: 10
     knownByDefault: 0
     unlocks:
@@ -1505,6 +1668,7 @@ MonoBehaviour:
     skill: electronics
     craftXp: 8
     skillUse: 0.5
+    assembly: 
   - id: recipe_process_servo_cluster
     name: Free the servos
     stationId: station_field_fabricator
@@ -1516,6 +1680,7 @@ MonoBehaviour:
     - kind: item
       id: raw_servo_cluster
       quantity: 1
+      stage: 
     outputQuantity: 2
     knownByDefault: 0
     unlocks:
@@ -1530,6 +1695,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 4
     skillUse: 0.5
+    assembly: 
   - id: recipe_process_slag_billet
     name: Break down slag
     stationId: station_field_fabricator
@@ -1541,6 +1707,7 @@ MonoBehaviour:
     - kind: item
       id: raw_slag_billet
       quantity: 1
+      stage: 
     outputQuantity: 8
     knownByDefault: 0
     unlocks:
@@ -1555,6 +1722,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 4
     skillUse: 0.5
+    assembly: 
   - id: recipe_process_cable_bundle
     name: Draw down cable
     stationId: station_field_fabricator
@@ -1566,6 +1734,7 @@ MonoBehaviour:
     - kind: item
       id: raw_cable_bundle
       quantity: 1
+      stage: 
     outputQuantity: 6
     knownByDefault: 0
     unlocks:
@@ -1580,6 +1749,7 @@ MonoBehaviour:
     skill: electronics
     craftXp: 4
     skillUse: 0.5
+    assembly: 
   - id: recipe_process_nanite_crust
     name: Purge bloom crust
     stationId: station_field_fabricator
@@ -1591,6 +1761,7 @@ MonoBehaviour:
     - kind: item
       id: raw_nanite_crust
       quantity: 1
+      stage: 
     outputQuantity: 7
     knownByDefault: 0
     unlocks:
@@ -1605,6 +1776,7 @@ MonoBehaviour:
     skill: electronics
     craftXp: 4
     skillUse: 0.5
+    assembly: 
   - id: recipe_process_refractory_tile
     name: Press ceramic plate
     stationId: station_field_fabricator
@@ -1616,9 +1788,11 @@ MonoBehaviour:
     - kind: item
       id: raw_refractory_tile
       quantity: 1
+      stage: 
     - kind: item
       id: nanite_residue
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1633,6 +1807,7 @@ MonoBehaviour:
     skill: engineering
     craftXp: 4
     skillUse: 0.5
+    assembly: 
   - id: recipe_process_fab_core
     name: Open fab core
     stationId: station_field_fabricator
@@ -1644,9 +1819,11 @@ MonoBehaviour:
     - kind: item
       id: raw_fab_core
       quantity: 1
+      stage: 
     - kind: item
       id: copper_filament
       quantity: 2
+      stage: 
     outputQuantity: 1
     knownByDefault: 0
     unlocks:
@@ -1661,6 +1838,7 @@ MonoBehaviour:
     skill: electronics
     craftXp: 4
     skillUse: 0.5
+    assembly: 
   lootTables:
   - id: loot_feral_scrap_drone
     entries:
@@ -2865,8 +3043,6 @@ MonoBehaviour:
     itemId: field_toolkit
     flag: brann_toolkit
     quantity: 1
-  useGainCap: 1.5
-  useRepeatFactor: 0.5
   condition:
     spreadBelow: 50
     spreadMaxScale: 2
@@ -2886,9 +3062,13 @@ MonoBehaviour:
     - kind: item
       id: scrap_alloy
       quantity: 3
+      stage: 
     - kind: tag
       id: nanite:tier1
       quantity: 4
+      stage: 
+  useGainCap: 1.5
+  useRepeatFactor: 0.5
   slotLabels:
   - id: grip
     label: Grip
@@ -2936,15 +3116,6 @@ MonoBehaviour:
     label: Packs and pack upgrades
   - id: ArmourMod
     label: Armour upgrades
-  rattleClips:
-  - {fileID: 8300000, guid: 2718eb78c0df32e0576e91f42c37a121, type: 3}
-  - {fileID: 8300000, guid: 2680aa44d242e5208c8ab2c17bdccb23, type: 3}
-  - {fileID: 8300000, guid: 2252c93882a5df385ecaa5df889f56b3, type: 3}
-  damperClips:
-  - {fileID: 8300000, guid: 37f3121daac22b3a684eb4be4181120d, type: 3}
-  - {fileID: 8300000, guid: 52743843d434e86a7a012873ebcf868f, type: 3}
-  - {fileID: 8300000, guid: 426c98efe14b0508dfb82f782734cf01, type: 3}
-  - {fileID: 8300000, guid: 7ee6cee0d302beea3ee4e1fd900172f6, type: 3}
   statLabels:
   - stat: damage
     label: Damage
@@ -3016,3 +3187,12 @@ MonoBehaviour:
     format: 0%
     unit: 
     lowerIsBetter: 1
+  rattleClips:
+  - {fileID: 8300000, guid: 2718eb78c0df32e0576e91f42c37a121, type: 3}
+  - {fileID: 8300000, guid: 2680aa44d242e5208c8ab2c17bdccb23, type: 3}
+  - {fileID: 8300000, guid: 2252c93882a5df385ecaa5df889f56b3, type: 3}
+  damperClips:
+  - {fileID: 8300000, guid: 37f3121daac22b3a684eb4be4181120d, type: 3}
+  - {fileID: 8300000, guid: 52743843d434e86a7a012873ebcf868f, type: 3}
+  - {fileID: 8300000, guid: 426c98efe14b0508dfb82f782734cf01, type: 3}
+  - {fileID: 8300000, guid: 7ee6cee0d302beea3ee4e1fd900172f6, type: 3}

@@ -1,0 +1,79 @@
+{
+  "outwardScopePassed": true,
+  "wholeAttemptPassed": false,
+  "continuityCertified": false,
+  "sourceReport": "unity/evidence/berms_journey/20261130/native-pip_full-20261201T000156/report.json",
+  "sourceReportSha256": "aaf9aec72f1e3eb8a94aaf306ad5b790ff82a22c13d7b128a339a702f7457f3d",
+  "sourceSnapshot": "unity/evidence/berms_journey/20261130/native-pip_full-20261201T000156/pip-full/snapshot.json",
+  "snapshotSha256": "da95eb23bcc71ce8367be723b906f91fb950a9c82b6e9106e84aa31be45b3901",
+  "driveSamples": "unity/evidence/berms_journey/20261130/native-pip_full-20261201T000156/drive-samples.json",
+  "driveSamplesSha256": "bc8f6cda06791894d6c253acdcb0b641c6a3cad571745b4cf127732c5df094ed",
+  "launch": "unity/evidence/berms_journey/20261130/native-pip_full-20261201T000156/pip-full/launch.json",
+  "sourceRevision": "r13-shared",
+  "runtimeSha256": "6aa9c26867ed95d21d39c8ffdbae4e7cf6cfcb0a58847a6edff4bca89c38e112",
+  "acceptedDriveSlice": {
+    "start": 0,
+    "endExclusive": 3673,
+    "samples": 3673,
+    "minTyres": 4,
+    "minClearance": 0.425998271,
+    "overlaps": 0,
+    "metres": 762.0266501575734
+  },
+  "contacts": [
+    {
+      "check": "both real hands reached the robot tray: field-pickup",
+      "passed": true,
+      "detail": {
+        "count": 1,
+        "verified": true,
+        "kind": "pickup",
+        "index": 0,
+        "poseWeight": 1.0,
+        "leftHandError": 0.0490046,
+        "rightHandError": 0.0581855439,
+        "sampleVersion": 45,
+        "position": [
+          -510.0,
+          5.26022768,
+          -43.0
+        ]
+      }
+    },
+    {
+      "check": "both real hands reached the robot tray: field-load",
+      "passed": true,
+      "detail": {
+        "count": 2,
+        "verified": true,
+        "kind": "placement",
+        "index": 0,
+        "poseWeight": 1.0,
+        "leftHandError": 2.92429886e-05,
+        "rightHandError": 2.10295457e-05,
+        "sampleVersion": 1027,
+        "position": [
+          -513.4356,
+          6.341811,
+          -37.0428848
+        ]
+      }
+    }
+  ],
+  "downs": 0,
+  "closedLogs": [
+    {
+      "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_full-20261201T000156/pip-full/Player.log",
+      "sha256": "760344496dc58c50ccc9cfb3bea24d5ac62dfb2d7a414e0493a141e6589cfc72",
+      "errors": []
+    }
+  ],
+  "preservedFailure": [
+    {
+      "check": "native pip_full case completed",
+      "passed": false,
+      "detail": "Unsafe native vehicle sample: {'phase': 'pip-full-loaded-return', 'frame': 86013, 'position': [-495.127625, 5.246758, -13.6258612], 'speed': 0.09967029, 'wheels': 4, 'clearance': 0.459451169, 'overlaps': ['Outer Berms/Berms expanse/Sites/West fans outpost/Props/WG_GuardPost/WG_GuardPost model/COL_Container'], 'fuel': 103.988525}"
+    }
+  ],
+  "scope": "Accepted outward drive/crossing/combat/recharges/brush/pickup/loading only. The raw whole attempt remains FAILED at an existing guard-post container on return. A separate staged loaded return must pass before qualification; no uninterrupted rescue or combat-attrition certificate."
+}

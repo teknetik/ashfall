@@ -1,0 +1,37 @@
+{
+  "recordedUtc": "2026-12-01T02:18:15.963456+00:00",
+  "applied": false,
+  "scope": "Unapplied three-file UI-only proposal against current frozen R14 source. No game inputs modified.",
+  "patch": "art/pip_companion_20261130/pip-status-stack.patch",
+  "patchSha256": "ca9dd157933c5cd601c8b5b7dbb3c9ca2ae1ff4902fe269e65daddd3ddd1c1e2",
+  "files": [
+    {
+      "path": "unity/AthenHill/Assets/AthenHill/Scripts/Berms/PipRadialMenu.cs",
+      "baseSha256": "bdc6d3ab89fb747b0f47848f634f65b25d8f1e51158185293cdf39c9e4bf93b3",
+      "proposedSha256": "ce5476a260ba6b69650cca3073ff66b08ea80b8b11eaef79f5e3ca2eeaf70f3d",
+      "baseBytes": 12742,
+      "proposedBytes": 12965
+    },
+    {
+      "path": "unity/AthenHill/Assets/AthenHill/Resources/Interface/PipCompanion.uss",
+      "baseSha256": "48bc5044cdf131c12f767eba55c83824fef570728eadc35dc443068e56db8da9",
+      "proposedSha256": "847313487f19bece3432872ad428c37b9df3ccf8f78f0c28235e20c0032de445",
+      "baseBytes": 1782,
+      "proposedBytes": 1778
+    },
+    {
+      "path": "unity/AthenHill/Assets/AthenHill/Scripts/Interface/Lattice/OcularHud.cs",
+      "baseSha256": "2853ad811286118a328aeaca3f9be559a978c662a26af9e0d911e52c6d40a145",
+      "proposedSha256": "5dffd95154b9a4d508d5a39188601bbfec3c3a7e2beb9a8a40715beb51cd490d",
+      "baseBytes": 87578,
+      "proposedBytes": 88087
+    }
+  ],
+  "readOnlyCheck": {
+    "gitApplyCheck": "passed, exit0",
+    "unityTargetHashesStillMatchBase": true,
+    "compiled": false,
+    "nativeTested": false,
+    "checkPlan": "art/pip_companion_20261130/pip-status-layout-checks.txt"
+  }
+}

@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="PipCompanion.uss" />
+    <ui:Label name="pip-companion-status" class="pip-status" picking-mode="Ignore" />
+    <ui:VisualElement name="pip-companion-layer" class="pip-layer" picking-mode="Ignore">
+        <ui:VisualElement name="pip-wheel" class="pip-wheel" picking-mode="Ignore">
+            <ui:VisualElement class="pip-centre" picking-mode="Ignore">
+                <ui:Label text="Pip" class="pip-name" />
+                <ui:Label name="pip-current-order" class="pip-order" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="pip-command-reason" class="pip-reason" />
+        <ui:Label name="pip-wheel-hints" class="pip-hints" />
+        <ui:Label name="pip-chatter" class="pip-chatter" />
+    </ui:VisualElement>
+</ui:UXML>

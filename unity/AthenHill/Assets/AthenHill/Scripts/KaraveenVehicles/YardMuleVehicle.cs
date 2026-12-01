@@ -12,11 +12,14 @@ namespace AthenHill
   public float yaw,condition=100;
   public bool motorUpgraded;
   public int windingBonusPercent; // Older installed motors used 15%.
+  public int energyVersion;
+  public float fuelMetres;
+  public bool handlingUpgraded,rangeUpgraded,speedUpgraded;
  }
 
  /// Authored Karaveen vehicle controller. Original Mule defaults remain compatible; hauler binds six wheels explicitly.
  [DisallowMultipleComponent]
- public sealed class YardMuleVehicle:MonoBehaviour
+ public sealed partial class YardMuleVehicle:MonoBehaviour
  {
   [Serializable]public sealed class WheelBinding
   {
@@ -100,7 +103,8 @@ namespace AthenHill
    &&session.Shop.Quantity(YardMuleService.CoilItem)>0&&WindingBonus(craft.BestCarried(YardMuleService.CoilItem))>PullBonusPercent;
   public static int WindingBonus(CraftQuality grade)=>10+5*(int)grade;
   public float SteeringInput=>steer;
-  public string DrivingPrompt=>!Parked?"W/S · Drive   A/D · Steer   Space · Brake   Stop to step out":"W/S · Drive   A/D · Steer   Space · Brake   E · Step out";
+  public string DrivingPrompt=>!IsPrimary?DriveControls:FuelReadout+"\n"+DriveControls+(Parked?"   H · Recharge":"");
+  string DriveControls=>!Parked?"W/S · Drive   A/D · Steer   Space · Brake   Stop to step out":"W/S · Drive   A/D · Steer   Space · Brake   E · Step out";
   public Vector3 PlayerResumePosition=>TryGetSafeExit(out var p)?p:DepotPosition+transform.right*2;
   Vector3 DepotPosition=>depot?depot.position:initialPosition;
   Quaternion DepotRotation=>depot?Quaternion.Euler(0,depot.eulerAngles.y,0):initialRotation;
@@ -177,6 +181,7 @@ namespace AthenHill
    if(!bound)Bind();
    RefreshEntryAvailability();
    if(entry)entry.prompt=Condition<25?$"E · Drive {displayName} · worn power train":$"E · Drive {displayName}";
+   ExpeditionUpdate();
    if(IsOccupied&&driverPose&&!driverPose.IsTransitioning&&!exitPending&&follow){follow.boom=Mathf.Max(drivingCameraMinimum,follow.boom);follow.ShowPlayerForPhoto();}
    if(motorAudio)
    {
@@ -191,7 +196,7 @@ namespace AthenHill
    }
   }
   // Gameplay's current keyboard2DVector composites normalize W+A/D. Restore the
-  // digital diagonal only for additional vehicles; keep the accepted Mule response.
+  // digital diagonal for vehicles so steering does not reduce keyboard throttle.
   public static Vector2 DriveAxes(Vector2 move,bool independentDigitalAxes)
   {
    const float diagonal=.70710678f;
@@ -202,31 +207,33 @@ namespace AthenHill
   void FixedUpdate()
   {
    if(!body)return;
+   ConsumeJourneyFuel();
    if(mission)body.mass=baseMass+Mathf.Max(0,mission.LoadedMassKg);
    bool mayDrive=IsOccupied&&!exitPending&&(!driverPose||!driverPose.IsTransitioning)&&(!haulerMechanisms||haulerMechanisms.ReadyToDrive)&&PlayInput;
-   var move=mayDrive?DriveAxes(input.Move,!IsPrimary&&input.KeyboardMovement):Vector2.zero;
+   var move=mayDrive?DriveAxes(input.Move,input.KeyboardMovement):Vector2.zero;
    ApplyDrive(move,!mayDrive||input.Held("Jump"));
   }
   void ApplyDrive(Vector2 move,bool braking)
   {
-   steer=Mathf.MoveTowards(steer,move.x,steerRate/Mathf.Max(1,maxSteerAngle)*Time.fixedDeltaTime);
+   steer=Mathf.MoveTowards(steer,move.x,steerRate*(HandlingUpgraded?1.35f:1)/Mathf.Max(1,maxSteerAngle)*Time.fixedDeltaTime);
    float signed=Vector3.Dot(body.linearVelocity,transform.forward);
    float throttle=braking?0:move.y;
-   if(throttle>0&&signed>=maxForwardSpeed||throttle<0&&signed<=-maxReverseSpeed)throttle=0;
+   if(IsPrimary&&fuelMetres<=0)throttle=0;
+   if(throttle>0&&signed>=ForwardSpeedLimit||throttle<0&&signed<=-maxReverseSpeed)throttle=0;
    appliedThrottle=throttle;
    float torque=throttle*motorTorque*(1f+.01f*PullBonusPercent)*(.55f+.45f*condition/100);
    int drivenWheelCount=0;foreach(var binding in wheels)if(binding!=null&&binding.collider)drivenWheelCount++;
    for(int i=0;i<wheels.Length;i++)
    {
     var w=wheels[i];if(w==null||!w.collider)continue;
-    float centre=steer*maxSteerAngle*Mathf.Deg2Rad;
+    float centre=steer*maxSteerAngle*(HandlingUpgraded?1.2f:1)*Mathf.Lerp(1,HandlingUpgraded ? .7f : 1,Mathf.Clamp01(SpeedMps/ForwardSpeedLimit))*Mathf.Deg2Rad;
     w.collider.steerAngle=i<2?SteeringDegrees(centre,i==0?-1:1):0;
     w.collider.motorTorque=torque/Mathf.Max(1,drivenWheelCount);
     w.collider.brakeTorque=braking?brakeTorque:Mathf.Abs(throttle)<.02f?80:0;
    }
    for(int axle=0;axle+1<wheels.Length;axle+=2)AntiRoll(axle,axle+1);
    // The fixed cap also handles externally gained downhill speed without teleporting the Rigidbody.
-   var flat=Vector3.ProjectOnPlane(body.linearVelocity,transform.up);float cap=signed<-.1f?maxReverseSpeed:maxForwardSpeed;
+   var flat=Vector3.ProjectOnPlane(body.linearVelocity,transform.up);float cap=signed<-.1f?maxReverseSpeed:ForwardSpeedLimit;
    if(flat.magnitude>cap*1.15f)body.AddForce(-flat.normalized*(flat.magnitude-cap)*body.mass*3,ForceMode.Force);
    if(transform.position.y< -8||!Finite(transform.position))ResetToDepot();
   }
@@ -241,7 +248,7 @@ namespace AthenHill
    bool lg=l.GetGroundHit(out var lh),rg=r.GetGroundHit(out var rh);
    float lt=lg?(-l.transform.InverseTransformPoint(lh.point).y-l.radius)/Mathf.Max(.01f,l.suspensionDistance):1;
    float rt=rg?(-r.transform.InverseTransformPoint(rh.point).y-r.radius)/Mathf.Max(.01f,r.suspensionDistance):1;
-   float force=(lt-rt)*antiRoll;
+   float force=(lt-rt)*antiRoll*(HandlingUpgraded?1.35f:1);
    if(lg)body.AddForceAtPosition(l.transform.up*-force,l.transform.position);
    if(rg)body.AddForceAtPosition(r.transform.up*force,r.transform.position);
   }
@@ -413,10 +420,11 @@ namespace AthenHill
   {
    if(body){body.linearVelocity=Vector3.zero;body.angularVelocity=Vector3.zero;body.position=p;body.rotation=r;body.Sleep();}
    transform.SetPositionAndRotation(p,r);Physics.SyncTransforms();
+   fuelPosition=p;fuelPositionKnown=true;
   }
   public static bool Finite(Vector3 v)=>ClockMath.Finite(v.x)&&ClockMath.Finite(v.y)&&ClockMath.Finite(v.z);
   public static bool ValidSavedPose(YardMuleState state)=>state!=null&&state.version==1&&Finite(state.position)&&ClockMath.Finite(state.yaw)&&state.position.x>=60&&state.position.x<=100&&state.position.z>=0&&state.position.z<=65&&state.position.y>=-1&&state.position.y<=3;
-  public bool ValidPoseForThisVehicle(YardMuleState state)=>IsPrimary?(ValidSavedPose(state)||RescueRoadPose(state)):state!=null&&state.version==1&&Finite(state.position)&&ClockMath.Finite(state.yaw)&&new Bounds(savedEnvelopeCentre,savedEnvelopeSize).Contains(state.position);
+  public bool ValidPoseForThisVehicle(YardMuleState state)=>IsPrimary?(ValidSavedPose(state)||JourneyPose(state)||RescueRoadPose(state)):state!=null&&state.version==1&&Finite(state.position)&&ClockMath.Finite(state.yaw)&&new Bounds(savedEnvelopeCentre,savedEnvelopeSize).Contains(state.position);
   bool RescueRoadPose(YardMuleState state) => mission && mission.robotRescue && session &&
    session.HasFlag(PipRecoveryProgress.Stable) && state!=null && state.version==1 &&
    Finite(state.position) && ClockMath.Finite(state.yaw) && mission.robotRescue.westRoad.Contains(state.position);
@@ -424,7 +432,7 @@ namespace AthenHill
   public bool TryStageForRobotRescue(FirstRobotEncounter rescue)
   {
    if(!IsPrimary || !mission || mission.robotRescue!=rescue || !rescue || !rescue.shopBay ||
-      !session || !session.HasFlag(PipRecoveryProgress.Stable) || (session.HasFlag(PipRecoveryProgress.Loaded) && !rescue.NeedsFieldRecovery) ||
+      !session || (session.HasFlag(PipRecoveryProgress.Loaded) && !rescue.NeedsFieldRecovery) ||
       !session.HasFlag(KaraveenCargoProgress.PaidFlag) || Driven || !Parked || CargoBlocksEntry) return false;
    var bay=rescue.NeedsFieldRecovery?rescue.fieldBay:rescue.shopBay;
    if(!bay) return false;
@@ -449,12 +457,13 @@ namespace AthenHill
    }
    return true;
   }
-  public YardMuleState Capture()=>new YardMuleState{position=transform.position,yaw=transform.eulerAngles.y,condition=condition,motorUpgraded=motorUpgraded,windingBonusPercent=this.windingBonusPercent};
+  public YardMuleState Capture()=>new YardMuleState{position=transform.position,yaw=transform.eulerAngles.y,condition=condition,motorUpgraded=motorUpgraded,windingBonusPercent=this.windingBonusPercent,energyVersion=1,fuelMetres=fuelMetres,handlingUpgraded=handlingUpgraded,rangeUpgraded=rangeUpgraded,speedUpgraded=speedUpgraded};
   public void Restore(YardMuleState state)
   {
    Bind();EmergencyRelease();condition=state!=null&&ClockMath.Finite(state.condition)?Mathf.Clamp(state.condition,0,100):100;motorUpgraded=state!=null&&state.motorUpgraded;
    int savedBonus=state?.windingBonusPercent??0;
    windingBonusPercent=motorUpgraded&&IsPrimary&&(savedBonus==10||savedBonus==15||savedBonus==20)?savedBonus:0;
+   RestoreExpedition(state);
    var p=DepotPosition;var r=DepotRotation;
    if(ValidPoseForThisVehicle(state))
    {
@@ -463,7 +472,7 @@ namespace AthenHill
     {
      var candidate=new Vector3(state.position.x,hits[0].point.y+.1f,state.position.z);var facing=Quaternion.Euler(0,state.yaw,0);
      bool blocked=Physics.OverlapBox(candidate+facing*bodyQueryCentre,bodyQueryHalfSize,facing,BodyObstacleMask,QueryTriggerInteraction.Ignore).Any(c=>!Self(c)&&(!player||!c.transform.IsChildOf(player.transform)));
-     if(!blocked&&(!RequireAllWheelSupport||SupportedWheelsAt(candidate,facing))){p=candidate;r=facing;}
+     if(!blocked&&(!(RequireAllWheelSupport||!ValidSavedPose(state))||SupportedWheelsAt(candidate,facing))){p=candidate;r=facing;}
     }
    }
    if(!IsPrimary&&(p-DepotPosition).sqrMagnitude<.0001f&&!DepotClear())
@@ -551,7 +560,7 @@ namespace AthenHill
    }
    // Conservative chassis box, excluding tyres and supported floor by its .43m bottom.
    var overlaps=Physics.OverlapBox(transform.TransformPoint(bodyQueryCentre),snapshotBodyHalfSize,transform.rotation,groundMask,QueryTriggerInteraction.Ignore).Where(c=>!Self(c)&&(!player||!c.transform.IsChildOf(player.transform))).Select(c=>PathOf(c.transform)).Distinct().ToArray();
-   return new{id=vehicleId,displayName,mechanisms=haulerMechanisms?haulerMechanisms.NativeSnapshot():null,position=new[]{transform.position.x,transform.position.y,transform.position.z},forward=new[]{transform.forward.x,transform.forward.y,transform.forward.z},yaw=transform.eulerAngles.y,speedMps=SpeedMps,occupied=IsOccupied,parked=Parked,steering=steer,throttle=appliedThrottle,condition,motorUpgraded,pullBonusPercent=PullBonusPercent,groundedWheelCount=grounded,wheels=wheelData,
+   return new{id=vehicleId,displayName,mechanisms=haulerMechanisms?haulerMechanisms.NativeSnapshot():null,expedition=IsPrimary?ExpeditionSnapshot():null,position=new[]{transform.position.x,transform.position.y,transform.position.z},forward=new[]{transform.forward.x,transform.forward.y,transform.forward.z},yaw=transform.eulerAngles.y,speedMps=SpeedMps,occupied=IsOccupied,parked=Parked,steering=steer,throttle=appliedThrottle,condition,motorUpgraded,pullBonusPercent=PullBonusPercent,groundedWheelCount=grounded,wheels=wheelData,
     entryDiagnostics=new{entryAttempts,lastEntryAttemptAt,lastEntryResult,playInput=PlayInput,sessionPresent=(bool)session,hasStarted=session&&session.HasStarted,sessionState=session?session.State.ToString():null,
      gameplayEnabled=input&&input.GameplayEnabled,inputPresent=(bool)input,photoMode=PhotoMode.Active,playerPresent=(bool)player,seatPresent=(bool)seatHip,
      driverPresent=(bool)driverPose,driverReady=driverPose&&driverPose.Ready,entryPresent=(bool)entry,entryEnabled=entry&&entry.enabled,entryPriority,

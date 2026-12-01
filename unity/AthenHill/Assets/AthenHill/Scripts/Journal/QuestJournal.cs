@@ -98,6 +98,8 @@ namespace AthenHill
    if(cargoMission&&cargoMission.robotRescue) cargoMission.robotRescue.AddMissions(missions);
    if(!muleService)muleService=FindAnyObjectByType<YardMuleService>();
    var winding=muleService?muleService.BuildWindingMission():null;if(winding!=null)missions.Add(winding);
+   var journey=session.GetComponent<BermsJourney>();
+   if(journey){journey.AddMissions(missions);if(journey.rescue)journey.rescue.AddMission(missions);}
    var freight=FreightInvestigation.BuildMission(session);
    if(freight!=null)missions.Add(freight);
    var followup=FreightInvestigation.BuildFollowupMission(session);
@@ -122,6 +124,8 @@ namespace AthenHill
    var active=missions.Where(m=>m.Active).ToList();
    return active.FirstOrDefault(m=>m.id==KaraveenCargoMission.MissionId)
     ??active.FirstOrDefault(m=>m.id==FirstRobotEncounter.FieldMission||m.id==FirstRobotEncounter.RescueMission)
+    ??active.FirstOrDefault(m=>m.id=="journey:far_signal")
+    ??active.FirstOrDefault(m=>m.id==WardenRescue.MissionId)
     ??active.FirstOrDefault(m=>m.id==FreightInvestigation.MissionId||m.id==FreightInvestigation.FollowupId)
     ??active.FirstOrDefault(m=>m.id==OrderPrefix+FieldOrders.ForemanId&&orders.FreightHunt!=null)
     ??active.FirstOrDefault(m=>m.id.StartsWith(OrderPrefix))

@@ -1,0 +1,35 @@
+{
+  "baseSha256": "9a8e02f33b9a17801d3c247b04c9bd9d71412775ec4c5d8b387aa8992a7ce2ef",
+  "controllerSha256": "8a31c4be58ddd30c6f7fd68d64b2eb98d6e50b47b460f7ec39258731b3bf3e54",
+  "patch": "art/pip_companion_20261130/native-guard-survival-qa-only.patch",
+  "patchSha256": "822101d0c556d8f96fbb3d23c94c177c668ebc1521c7e26a079b5790babe514e",
+  "syntax": "AST passed",
+  "preserved": [
+    "real authored relay encounter",
+    "unchanged target18m, arrival tolerance0.6m, walk timeout20s",
+    "real keyboard movement, same walk step timing and sprint threshold",
+    "player distance>14m and Pip distance<8.2m predicates",
+    "actual pulse health damage with zero player shots",
+    "strict layout14 minimum; layout controller unchanged"
+  ],
+  "change": "Existing declared heal aid applied before Guard capture, during real-key Guard-away walk, and before final capture. Every movement iteration and both capture boundaries assert zero knockdowns.",
+  "gameSourceEdited": false,
+  "r16FailuresRetained": [
+    "native-companion-20261201T031821",
+    "native-layout-20261201T032132"
+  ],
+  "nativeLaunched": false,
+  "retainedEvidence": [
+    "guard-away-before-snapshot.json",
+    "guard-away-walk-samples.json",
+    "guard-away-final-snapshot.json"
+  ],
+  "snapshotSchemaValidation": {
+    "source": "unity/evidence/pip_companion/20261130/native-companion-20261201T031821/compact-large-text/snapshot.json",
+    "sha256": "df184b89742cafb75bf6bf8c359911d1b6d07116e63dd687b8a65ed3bf6a341e",
+    "key": "combat.downs",
+    "observed": 1,
+    "uppercaseAbsent": true,
+    "controllerKeyReferences": 5
+  }
+}

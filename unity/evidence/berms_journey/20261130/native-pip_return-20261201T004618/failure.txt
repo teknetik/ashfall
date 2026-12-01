@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 769, in <module>
+    {'visual':visual,'cargo':cargo,'workshop':workshop,'equipment':equipment,'smoke':smoke,'crossing':crossing,'crossing_return':crossing_return,'range':range_test,'rifle':rifle,'rescue':rescue,'pip':pip,'pip_pickup':pip_pickup,'pip_field':pip_field,'pip_full':pip_full,'pip_return':pip_return}[MODE]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 703, in pip_return
+    start(save,'pip-return');require(state()['robotRescue']['seatedInBed'],'the linked return starts with the actual recovered robot secured')
+    ~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 142, in start
+    qa.focus();I.click('continue-game');qa.wait(lambda:qa.state()=='Play',120,what='actual Continue');qa.release_all();time.sleep(1)
+                                        ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py", line 227, in wait
+    raise TimeoutError('timed out waiting for ' + what)
+TimeoutError: timed out waiting for actual Continue

@@ -60,6 +60,12 @@ namespace AthenHill
         public float LastTime { get; private set; } = -1;
         public int Count { get; private set; }
         public NpcBarker Active => active;
+        bool companionSpeaking;
+        public bool CompanionSpeaking
+        {
+            get => companionSpeaking;
+            set { if(value&&!companionSpeaking)Cancel(); companionSpeaking=value; if(!value)memory.HoldAll(Time.time+globalGap); }
+        }
 
         GameSession session; PlayerCombat combat; FieldOrders orders; CityTimeOfDay clock; AudioMixerGroup group;
         BarkCaptionView caption; readonly BarkMemory memory = new BarkMemory(); System.Random rng;
@@ -104,6 +110,7 @@ namespace AthenHill
         void Update()
         {
             if (!session) return;
+            if (companionSpeaking) return;
             float now = Time.time; var state = session.State;
             if (state != lastState) { if (state == CityState.Play) memory.HoldAll(now + afterWindowGrace); lastState = state; }
             if (active) Tick(state);

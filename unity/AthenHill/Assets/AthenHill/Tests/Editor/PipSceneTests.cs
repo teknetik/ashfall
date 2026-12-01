@@ -138,6 +138,63 @@ namespace AthenHill.Tests
             finally { Object.DestroyImmediate(root); }
         }
 
+        [TestCase(3.4f, false)]
+        [TestCase(6f, false)]
+        [TestCase(6f, true)]
+        public void ExtendedGaitPlantsBothSolesAtPlayerPace(float speed, bool reducedMotion)
+        {
+            var root = new GameObject("Pip gait measurement") { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                var walker = root.AddComponent<PipWalker>();
+                const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+                if (root.transform.childCount == 0) typeof(PipWalker).GetMethod("Awake", instance).Invoke(walker, null);
+                var pose = typeof(PipWalker).GetMethod("Pose", instance);
+                var advance = typeof(PipWalker).GetMethod("AdvanceGait", instance);
+                var joints = walker.GetComponentsInChildren<Transform>();
+                var soles = new[] {joints.Single(t => t.name == "SoleL"), joints.Single(t => t.name == "SoleR")};
+                var head = joints.Single(t => t.name == "Head");
+                float foldedHeight = head.position.y;
+                pose.Invoke(walker, new object[] {false, true, false});
+                Assert.That(head.position.y - foldedHeight, Is.GreaterThan(.65f), "deployed chassis height");
+                Assert.That(head.position.y, Is.GreaterThan(1.39f), "optics above the original 1.24 m silhouette");
+                float maxLift = 0, maxSlip = 0;
+                var planted = new int[2];
+                var last = new Vector3[2];
+                const float dt = 1f / 120;
+                for (int frame = 0; frame < 360; frame++)
+                {
+                    root.transform.position += Vector3.forward * (speed * dt);
+                    advance.Invoke(walker, new object[] {speed * dt, dt});
+                    pose.Invoke(walker, new object[] {false, reducedMotion, false});
+                    for (int side = 0; side < soles.Length; side++)
+                    {
+                        var foot = soles[side].position;
+                        if (frame > 60)
+                        {
+                            Assert.That(foot.y, Is.GreaterThan(-.002f));
+                            maxLift = Mathf.Max(maxLift, foot.y);
+                            if (last[side].y < .0001f && foot.y < .0001f)
+                            {
+                                planted[side]++;
+                                maxSlip = Mathf.Max(maxSlip, Mathf.Abs(last[side].z - foot.z));
+                            }
+                        }
+                        last[side] = foot;
+                    }
+                }
+                Assert.That(planted.Min(), Is.GreaterThan(75));
+                Assert.That(maxSlip, Is.LessThan(.004f), "planted sole displacement per 120 Hz sample");
+                Assert.That(maxLift, Is.GreaterThan(speed > 5 ? .26f : .12f));
+                Debug.Log($"Pip at {speed} m/s, reduced motion {reducedMotion}: " +
+                    $"max sole lift {maxLift:F3} m, max stance slip {maxSlip:F5} m, contacts {planted[0]}/{planted[1]}");
+                pose.Invoke(walker, new object[] {true, false, true});
+                Assert.That(walker.LeftKneeAngle, Is.EqualTo(124).Within(.01));
+                Assert.That(head.position.y, Is.EqualTo(foldedHeight).Within(.001f));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         [Test]
         public void TrustedLinkWaitsForCapacityAndSurvivesContinue()
         {

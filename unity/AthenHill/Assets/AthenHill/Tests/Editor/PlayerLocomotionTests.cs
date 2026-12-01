@@ -8,6 +8,49 @@ namespace AthenHill.Tests
  public class PlayerLocomotionTests
  {
   [Test]
+  public void EquippedPlayerRunLowersTheRecoveringHeelAndRetainsTheSupportFoot()
+  {
+   var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/AthenHill/Prefabs/MeshyPlayer.prefab");
+   var instance=Object.Instantiate(prefab);
+   try
+   {
+    var actor=instance.GetComponent<ActorAnimation>();
+    const string soldier="Assets/AthenHill/Art/CharacterMotion/Player/SoldierRun.glb";
+    Assert.That(AssetDatabase.GetAssetPath(actor.run),Is.EqualTo(soldier));
+    var source=AssetDatabase.LoadAllAssetsAtPath("Assets/AthenHill/Art/Imported/Meshy/colonist.glb")
+     .OfType<AnimationClip>().Single(c=>c.name=="run");
+    var rig=actor.animationSource.transform;
+    var feet=rig.GetComponentsInChildren<Transform>().Where(t=>t.name=="LeftFoot"||t.name=="RightFoot").ToArray();
+    Assert.That(feet.Length,Is.EqualTo(2));
+    float highBefore=0, highAfter=0, contactDrift=0;
+    int contacts=0;
+    for(int frame=0;frame<19;frame++)
+    {
+     float time=source.length*frame/19;
+     source.SampleAnimation(rig.gameObject,time);
+     var before=feet.Select(f=>rig.InverseTransformPoint(f.position)).ToArray();
+     actor.run.SampleAnimation(rig.gameObject,time);
+     for(int side=0;side<feet.Length;side++)
+     {
+      var after=rig.InverseTransformPoint(feet[side].position);
+      highBefore=Mathf.Max(highBefore,before[side].y);
+      highAfter=Mathf.Max(highAfter,after.y);
+      if(before[side].y<.27f)
+      {
+       contacts++;
+       contactDrift=Mathf.Max(contactDrift,Vector3.Distance(before[side],after));
+      }
+     }
+    }
+    Assert.That(contacts,Is.GreaterThan(9));
+    Assert.That(contactDrift,Is.LessThan(.003f));
+    Assert.That(highBefore-highAfter,Is.GreaterThan(.20f));
+    Assert.That(6/(actor.runStrideSpeed*actor.run.length)*2,Is.InRange(3.9f,4.2f));
+   }
+   finally{Object.DestroyImmediate(instance);}
+  }
+
+  [Test]
   public void LocomotionKeepsTheIdleShoulderAttachmentAndClosesItsLoop()
   {
    var scene=EditorSceneManager.OpenPreviewScene("Assets/AthenHill/Scenes/AthenHill.unity");

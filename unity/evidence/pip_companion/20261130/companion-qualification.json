@@ -1,0 +1,571 @@
+{
+  "nativePlayer": "r12-shared",
+  "runtimeSha256": "6aa9c26867ed95d21d39c8ffdbae4e7cf6cfcb0a58847a6edff4bca89c38e112",
+  "native": {
+    "passed": 39,
+    "total": 39,
+    "report": "unity/evidence/pip_companion/20261130/native-companion-20261130T222957/report.json",
+    "reportSha256": "c00d11532e7f2a174395c8f780b2afb54facd64e5da737b2983cb7cf91bff895",
+    "closedLogs": [
+      {
+        "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T222957/commands/Player.log",
+        "sha256": "66af2022d00479fe58243da75b3628376a4ec6ea1d65ad6c055177a3c3cda5f0",
+        "errors": []
+      },
+      {
+        "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T222957/continue/Player.log",
+        "sha256": "a5c127eb285571ccd7f3bb671412fe3f3a63f0b81344296ccd69ef61f40db0dd",
+        "errors": []
+      },
+      {
+        "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T222957/compact-large-text/Player.log",
+        "sha256": "7b91be616fb7909971750c41a8005db8919d0dd291e4721cad8ab9c29932e17f",
+        "errors": []
+      }
+    ]
+  },
+  "companionEditMode": {
+    "passed": 21,
+    "total": 21,
+    "report": "unity/evidence/pip_companion/20261130/focused-21-and-berms/result.json",
+    "combinedResult": "42/43, sole failure in inactive synthetic cargo torso fixture; corrected by journey owner afterward"
+  },
+  "helperTests": {
+    "command": "python3 unity/tools/test_pip_companion_bridge.py",
+    "observedExit": 0,
+    "total": 13,
+    "passed": 13,
+    "seconds": 0.514,
+    "sourceSha256": "3d22bc42a8d49947b2e38395ca142187c862ecdbedfe1d5a87180294f93962c5",
+    "testSha256": "8717cc24c166da21c0094ef9f1c9379bb234607cc9bbcbef7edb35aeee91b5c4",
+    "packagedSourceMatches": true,
+    "scope": "Offline schema, private transport/auth/origin/body/busy/PCM/library tests plus control-label and natural-speech regression. Fake providers, no credentials or network provider calls.",
+    "observedTestWarnings": "HTTPError cleanup ResourceWarnings from deliberately rejected fake-provider requests; no failed test."
+  },
+  "cleanedVoiceLive": {
+    "text": "The loading rail report is right there. Try reading the worker's cached report to see what it says.",
+    "decisionMs": 411,
+    "firstAudioMs": 215,
+    "seconds": 4.923,
+    "sourceSha256": "3d22bc42a8d49947b2e38395ca142187c862ecdbedfe1d5a87180294f93962c5"
+  },
+  "finalPackaging": {
+    "passed": true,
+    "properBuild": "journey-build-20261130T225241",
+    "identity": "art/berms_journey_20261130/candidate-r13-identity.json",
+    "privatePlayerIdentity": "unity/evidence/pip_companion/20261130/private-r13-final-player.json",
+    "runtimeIdenticalToNativeAcceptedR12": true,
+    "packagedHelperSha256": "3d22bc42a8d49947b2e38395ca142187c862ecdbedfe1d5a87180294f93962c5"
+  },
+  "normalInstallation": {
+    "passed": true,
+    "path": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261127",
+    "finalDelivery": "unity/evidence/berms_journey/20261130/final-delivery.json",
+    "finalDeliverySha256": "49754a89bb2575a14b0c028752e1d2e0729e0c2210be715f52d867741b471a73",
+    "sourceManifestSha256": "ff55dc923a882ad80f240f9ba240bab2406149844290297eabb4404ff25d9f16",
+    "runtimeSha256": "f887c090281e911e4364c860961315dd598880a4b066868022e3704d310325ea",
+    "files": 346,
+    "bytes": 13951320253,
+    "installedSmoke": {
+      "passed": true,
+      "report": "unity/evidence/berms_journey/20261130/native-smoke-20261201T035317/report.json",
+      "reportSha256": "3a7455295b718d90407187de4995cdda48a8b1856867bf7dc331643e82ef181f",
+      "wrapperExit": 0,
+      "checks": 13,
+      "closedLogs": 1,
+      "packageReverifiedFiles": 346,
+      "runtimeSha256": "f887c090281e911e4364c860961315dd598880a4b066868022e3704d310325ea"
+    },
+    "utc": "2026-12-01T03:56:48.496102+00:00",
+    "previousCombinedPlayerPreserved": true,
+    "performedBy": "Coordinated journey owner; companion made no promotion or runtime changes."
+  },
+  "limits": [
+    "Native uses isolated save prerequisites and QA positioning; command/interaction verbs use real keyboard and mouse.",
+    "Combat fixture may restore player health; no player shot caused the verified companion damage.",
+    "Physical gamepad, default-quality GPU performance and uninterrupted rescue are outside this companion scope."
+  ],
+  "r14Compatibility": {
+    "recordedDate": "2026-12-01",
+    "identity": "art/berms_journey_20261130/candidate-r14-identity.json",
+    "sourceManifestSha256": "ff9d55f75501ef2ffdc72c2caee472db8dfb967e5259a2785b327b0abaaad859",
+    "runtimeSha256": "c0f7e1d33312c8128d638f28fed7554fe4195ace99d537c2311e1ec41503b8bf",
+    "sourceComparison": {
+      "changed": [
+        "unity/AthenHill/Assets/AthenHill/Scripts/KaraveenVehicles/YardMuleVehicle.cs"
+      ],
+      "unchangedInputFiles": 182
+    },
+    "methodComparison": {
+      "evidence": "unity/evidence/berms_journey/20261130/runtime-method-delta-r13-r14.json",
+      "evidenceSha256": "1127dc175f800a39236dcf79c4f806c24cdbda7859ee9cff5aebf1d7e99416ea",
+      "unchangedMethods": 13169,
+      "changedMethod": "AthenHill.YardMuleVehicle::FixedUpdate:200001"
+    },
+    "helperSha256": "3d22bc42a8d49947b2e38395ca142187c862ecdbedfe1d5a87180294f93962c5",
+    "fullSuiteReportedByJourney": {
+      "passed": 1174,
+      "total": 1174,
+      "skipped": 0
+    },
+    "scope": "Original39/39 native acceptance remains dated to R12, with exact runtime equivalence to R13. R14 compatibility records unchanged Pip methods, helper and serialized inputs; it is not a fresh companion native replay on R14. Mule return/cargo/install qualification remains owned by the journey chat.",
+    "normalInstallation": "Pending per journey handover; no game-source edits, player copies or heavy jobs performed by companion."
+  },
+  "r17Acceptance": {
+    "passed": true,
+    "revision": "r17-shared-hud-pixel-gap",
+    "identity": "art/berms_journey_20261130/candidate-r17-identity.json",
+    "sourceManifest": "art/berms_journey_20261130/candidate-source-r17-shared-hud-pixel-gap.json",
+    "sourceManifestSha256": "ff55dc923a882ad80f240f9ba240bab2406149844290297eabb4404ff25d9f16",
+    "verifiedSourceInputs": 184,
+    "runtimeSha256": "f887c090281e911e4364c860961315dd598880a4b066868022e3704d310325ea",
+    "helperSha256": "3d22bc42a8d49947b2e38395ca142187c862ecdbedfe1d5a87180294f93962c5",
+    "companion": {
+      "passed": 39,
+      "total": 39,
+      "report": "unity/evidence/pip_companion/20261130/native-companion-20261201T033915/report.json",
+      "reportSha256": "1529234f7c6a62728e539e2acc9de3e9c34c1cf73a70bf7e4a7c83c71a31c614",
+      "exit": "unity/evidence/pip_companion/20261130/native-companion-20261201T033915/wrapper-exit",
+      "closedLogs": [
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261201T033915/commands/Player.log",
+          "sha256": "a38fbab15aa7409d53e2bbb703d4ff47957ccba744ad2b9b01def9012d0d37b9",
+          "errors": []
+        },
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261201T033915/continue/Player.log",
+          "sha256": "8f86975ebf98afb37aa7941381addc6a1737e7299e51e091a9f9b477fd138d31",
+          "errors": []
+        },
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261201T033915/compact-large-text/Player.log",
+          "sha256": "17901109671dcff4aabbc7c0a91bfdbcc8526a2a26243eb00f4d9b60e9ebe1db",
+          "errors": []
+        }
+      ],
+      "testedRevision": "r17-shared-hud-pixel-gap"
+    },
+    "hudLayout": {
+      "passed": 107,
+      "total": 107,
+      "report": "unity/evidence/pip_companion/20261130/native-layout-20261201T034637/report.json",
+      "reportSha256": "4bd0a4f4adae997ebbd2392ea11c945803bd3f0f7b68d2c35fa8849014a09393",
+      "exit": "unity/evidence/pip_companion/20261130/native-layout-20261201T034637/wrapper-exit",
+      "closedLogs": [
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-layout-20261201T034637/genuine-save-1080/Player.log",
+          "sha256": "6dff7c587d37242a15902cae6f8333395f78f3147803bdec529f61c7cb6c77ad",
+          "errors": []
+        },
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-layout-20261201T034637/genuine-save-720-large/Player.log",
+          "sha256": "c459c63f5786e706e6502da5f4e5427c20259c5a4e48a5a0cfd74c7566c68b00",
+          "errors": []
+        },
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-layout-20261201T034637/relay-720-large/Player.log",
+          "sha256": "7c7e29c2735071ca8ac6733e77593d3213d42abcddd3bc35d16430394998019e",
+          "errors": []
+        }
+      ],
+      "testedRevision": "r17-shared-hud-pixel-gap",
+      "controllerSha256": "8127d412ece5efcf35f6d5b6280650131362004d64c362cd9f4dd920d22f9de7",
+      "measurements": {
+        "genuine-save-1080/long-receiver-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "Pip",
+              "gap": 15.0
+            },
+            {
+              "above": "Pip",
+              "below": "vitals",
+              "gap": 68.0
+            }
+          ],
+          "visibleGuards": [],
+          "bounds": {
+            "objective-box": [
+              62.0,
+              88.0,
+              310.0,
+              215.0
+            ],
+            "oc-threats": null,
+            "pip-companion-status": [
+              74.0,
+              318.0,
+              320.0,
+              44.0
+            ],
+            "identity": [
+              62.0,
+              430.0,
+              162.0,
+              90.0
+            ],
+            "burn-risk": null,
+            "burn-departure": null,
+            "minimap": null
+          }
+        },
+        "genuine-save-1080/wheel-open-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "vitals",
+              "gap": 127.0
+            }
+          ],
+          "visibleGuards": [],
+          "bounds": {
+            "objective-box": [
+              62.0,
+              88.0,
+              310.0,
+              215.0
+            ],
+            "oc-threats": null,
+            "pip-companion-status": null,
+            "identity": [
+              62.0,
+              430.0,
+              162.0,
+              90.0
+            ],
+            "burn-risk": null,
+            "burn-departure": null,
+            "minimap": null
+          }
+        },
+        "genuine-save-1080/wheel-closed-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "Pip",
+              "gap": 15.0
+            },
+            {
+              "above": "Pip",
+              "below": "vitals",
+              "gap": 68.0
+            }
+          ],
+          "visibleGuards": [],
+          "bounds": {
+            "objective-box": [
+              62.0,
+              88.0,
+              310.0,
+              215.0
+            ],
+            "oc-threats": null,
+            "pip-companion-status": [
+              74.0,
+              318.0,
+              320.0,
+              44.0
+            ],
+            "identity": [
+              62.0,
+              430.0,
+              162.0,
+              90.0
+            ],
+            "burn-risk": null,
+            "burn-departure": null,
+            "minimap": null
+          }
+        },
+        "genuine-save-1080/mission-expanded-again-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "Pip",
+              "gap": 15.0
+            },
+            {
+              "above": "Pip",
+              "below": "vitals",
+              "gap": 68.0
+            }
+          ],
+          "visibleGuards": [],
+          "bounds": {
+            "objective-box": [
+              62.0,
+              88.0,
+              310.0,
+              215.0
+            ],
+            "oc-threats": null,
+            "pip-companion-status": [
+              74.0,
+              318.0,
+              320.0,
+              44.0
+            ],
+            "identity": [
+              62.0,
+              430.0,
+              162.0,
+              90.0
+            ],
+            "burn-risk": null,
+            "burn-departure": null,
+            "minimap": null
+          }
+        },
+        "genuine-save-720-large/long-receiver-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "Pip",
+              "gap": 16.5
+            },
+            {
+              "above": "Pip",
+              "below": "vitals",
+              "gap": 16.5
+            }
+          ],
+          "visibleGuards": [],
+          "bounds": {
+            "objective-box": [
+              61.5,
+              88.5,
+              420.0,
+              328.5
+            ],
+            "oc-threats": null,
+            "pip-companion-status": [
+              73.5,
+              433.5,
+              319.5,
+              48.0
+            ],
+            "identity": [
+              61.5,
+              498.0,
+              204.0,
+              108.0
+            ],
+            "burn-risk": null,
+            "burn-departure": null,
+            "minimap": null
+          }
+        },
+        "genuine-save-720-large/wheel-open-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "vitals",
+              "gap": 31.5
+            }
+          ],
+          "visibleGuards": [],
+          "bounds": {
+            "objective-box": [
+              61.5,
+              88.5,
+              420.0,
+              328.5
+            ],
+            "oc-threats": null,
+            "pip-companion-status": null,
+            "identity": [
+              61.5,
+              448.5,
+              204.0,
+              108.0
+            ],
+            "burn-risk": null,
+            "burn-departure": null,
+            "minimap": null
+          }
+        },
+        "genuine-save-720-large/wheel-closed-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "Pip",
+              "gap": 16.5
+            },
+            {
+              "above": "Pip",
+              "below": "vitals",
+              "gap": 16.5
+            }
+          ],
+          "visibleGuards": [],
+          "bounds": {
+            "objective-box": [
+              61.5,
+              88.5,
+              420.0,
+              328.5
+            ],
+            "oc-threats": null,
+            "pip-companion-status": [
+              73.5,
+              433.5,
+              319.5,
+              48.0
+            ],
+            "identity": [
+              61.5,
+              498.0,
+              204.0,
+              108.0
+            ],
+            "burn-risk": null,
+            "burn-departure": null,
+            "minimap": null
+          }
+        },
+        "genuine-save-720-large/mission-expanded-again-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "Pip",
+              "gap": 16.5
+            },
+            {
+              "above": "Pip",
+              "below": "vitals",
+              "gap": 16.5
+            }
+          ],
+          "visibleGuards": [],
+          "bounds": {
+            "objective-box": [
+              61.5,
+              88.5,
+              420.0,
+              328.5
+            ],
+            "oc-threats": null,
+            "pip-companion-status": [
+              73.5,
+              433.5,
+              319.5,
+              48.0
+            ],
+            "identity": [
+              61.5,
+              498.0,
+              204.0,
+              108.0
+            ],
+            "burn-risk": null,
+            "burn-departure": null,
+            "minimap": null
+          }
+        },
+        "relay-720-large/combat-receiver-measurements.json": {
+          "gaps": [
+            {
+              "above": "mission",
+              "below": "threats",
+              "gap": 114.0
+            },
+            {
+              "above": "threats",
+              "below": "Pip",
+              "gap": 15.0
+            },
+            {
+              "above": "Pip",
+              "below": "vitals",
+              "gap": 69.0
+            }
+          ],
+          "visibleGuards": [
+            "burn-risk",
+            "minimap"
+          ],
+          "bounds": {
+            "objective-box": [
+              61.5,
+              88.5,
+              420.0,
+              27.0
+            ],
+            "oc-threats": [
+              55.5,
+              229.5,
+              310.5,
+              87.0
+            ],
+            "pip-companion-status": [
+              73.5,
+              331.5,
+              319.5,
+              48.0
+            ],
+            "identity": [
+              61.5,
+              448.5,
+              204.0,
+              108.0
+            ],
+            "burn-risk": [
+              64.5,
+              564.0,
+              420.0,
+              19.5
+            ],
+            "burn-departure": null,
+            "minimap": [
+              60.0,
+              631.5,
+              259.5,
+              303.0
+            ]
+          }
+        }
+      }
+    },
+    "guardWalkSamples": 4,
+    "fullSuiteReportedByJourney": {
+      "passed": 1174,
+      "total": 1174,
+      "skipped": 0
+    },
+    "normalInstallation": {
+      "passed": true,
+      "path": "/home/teknetik/code/ao2/unity/AthenHill/Builds/batch-final-20261127",
+      "finalDelivery": "unity/evidence/berms_journey/20261130/final-delivery.json",
+      "finalDeliverySha256": "49754a89bb2575a14b0c028752e1d2e0729e0c2210be715f52d867741b471a73",
+      "sourceManifestSha256": "ff55dc923a882ad80f240f9ba240bab2406149844290297eabb4404ff25d9f16",
+      "runtimeSha256": "f887c090281e911e4364c860961315dd598880a4b066868022e3704d310325ea",
+      "files": 346,
+      "bytes": 13951320253,
+      "installedSmoke": {
+        "passed": true,
+        "report": "unity/evidence/berms_journey/20261130/native-smoke-20261201T035317/report.json",
+        "reportSha256": "3a7455295b718d90407187de4995cdda48a8b1856867bf7dc331643e82ef181f",
+        "wrapperExit": 0,
+        "checks": 13,
+        "closedLogs": 1,
+        "packageReverifiedFiles": 346,
+        "runtimeSha256": "f887c090281e911e4364c860961315dd598880a4b066868022e3704d310325ea"
+      },
+      "utc": "2026-12-01T03:56:48.496102+00:00",
+      "previousCombinedPlayerPreserved": true,
+      "performedBy": "Coordinated journey owner; companion made no promotion or runtime changes."
+    },
+    "limits": [
+      "Declared isolated fixtures, QA positioning and player heal aid in companion combat; no player shot caused pulse damage.",
+      "Layout uses two byte-identical genuine-save copies and one declared pre-start sensor fixture; no post-start pose/health/inventory/geometry changes.",
+      "Combat intentionally collapses mission details; full long list verified separately in both genuine cases.",
+      "Physical gamepad and default-quality GPU performance are outside this scope."
+    ],
+    "retainedEarlierAttempts": [
+      "r16-native-attempts.json",
+      "native-layout-20261201T034147/interruption-record.json",
+      "native-layout-20261201T034349/report.json"
+    ]
+  }
+}

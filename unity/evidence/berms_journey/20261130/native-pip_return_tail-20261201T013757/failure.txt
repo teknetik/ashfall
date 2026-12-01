@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 825, in <module>
+    try:
+    
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 825, in <lambda>
+    try:
+    
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 762, in pip_return
+    qa.cmd('populationSnapshot');require(qa.read('population.json')['actual']==50,'the isolated return keeps the ordinary resident roster at50')
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 715, in drive_pip_home
+    drive_arc(40,'pip-return-crossing-left');drive_arc(90,'pip-return-crossing-right')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 242, in drive_to
+    s=state();v=s['vehicle'];observe(s,label)
+                             ~~~~~~~^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 235, in observe
+    raise AssertionError('Unsafe native vehicle sample: '+str(row))
+AssertionError: Unsafe native vehicle sample: {'phase': 'pip-full-loaded-return', 'frame': 8674, 'position': [18.74969, 0.14326562, 50.57264], 'speed': 0.86277467, 'wheels': 4, 'clearance': 0.2821605, 'overlaps': ['Ward Growers food and water terrace (20261128)/Reclaimed shade and shared apron planting/Living work-yard shade'], 'fuel': 182.752151}

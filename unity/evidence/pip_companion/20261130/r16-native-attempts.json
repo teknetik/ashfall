@@ -1,0 +1,99 @@
+{
+  "revision": "r16",
+  "sourceManifest": "art/berms_journey_20261130/candidate-source-r16-shared-hud-code.json",
+  "sourceManifestSha256": "e56f2ad1c7b25da4eefd922ff953a22bbf0c4bbea535cbb04fde8855a77b2a1f",
+  "verifiedSourceInputs": 184,
+  "runtimeSha256": "954aa9bfcd5f50b3f8a57a154985acba0889f0b3aa3c3a72351cccaecee04969",
+  "attempts": [
+    {
+      "path": "unity/evidence/pip_companion/20261130/native-companion-20261201T031821",
+      "passed": false,
+      "checks": 38,
+      "passingChecks": 37,
+      "failures": [
+        {
+          "check": "Pip native acceptance completed",
+          "passed": false,
+          "detail": "walk_to (-407.8, 22.8) stuck at [-95.44333, 2.62700963, 3.04086161]"
+        }
+      ],
+      "wrapperExit": 1,
+      "playerExits": {
+        "commands/observed-exit": "0",
+        "continue/observed-exit": "0",
+        "compact-large-text/observed-exit": "0"
+      },
+      "closedLogs": [
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261201T031821/commands/Player.log",
+          "sha256": "1c0601020022de6abafcbb5ea1e5055239800ea0f2e9dac16dd9accd212be197",
+          "errors": []
+        },
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261201T031821/continue/Player.log",
+          "sha256": "9587141d3228ea593daf8af5808d321c5ba48423468898281a4bdd16b0def5f5",
+          "errors": []
+        },
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261201T031821/compact-large-text/Player.log",
+          "sha256": "8ac7a87686de7efb198581487eb9e293901269fe15e78a61bf32c18ed18c01bc",
+          "errors": []
+        }
+      ]
+    },
+    {
+      "path": "unity/evidence/pip_companion/20261130/native-layout-20261201T032132",
+      "passed": false,
+      "checks": 61,
+      "passingChecks": 59,
+      "failures": [
+        {
+          "check": "all measured left-stack gaps preserve ClearGap14 without slackening it",
+          "passed": false,
+          "detail": {
+            "name": "long-receiver",
+            "gaps": [
+              {
+                "above": "mission",
+                "below": "Pip",
+                "gap": 13.5
+              },
+              {
+                "above": "Pip",
+                "below": "vitals",
+                "gap": 13.5
+              }
+            ]
+          }
+        },
+        {
+          "check": "Pip layout acceptance completed",
+          "passed": false,
+          "detail": "all measured left-stack gaps preserve ClearGap14 without slackening it"
+        }
+      ],
+      "wrapperExit": 1,
+      "playerExits": {
+        "genuine-save-1080/observed-exit": "0",
+        "genuine-save-720-large/observed-exit": "0"
+      },
+      "closedLogs": [
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-layout-20261201T032132/genuine-save-1080/Player.log",
+          "sha256": "57cc9932b4b471b4b21799124bd11cdfa770a77e60769fd972f454e8727fcf2d",
+          "errors": []
+        },
+        {
+          "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-layout-20261201T032132/genuine-save-720-large/Player.log",
+          "sha256": "8fe8b9a0c7952a2c1cb8dba65a212ed34f0357e93d887e00aaab3508f3834a3c",
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "completeAcceptance": false,
+  "notes": [
+    "Companion final Guard-away walk interrupted by one actual player knockdown; combat.Downs=1 retained in compact-large-text/dev-state.json.",
+    "Layout720actual13.5panelgap fails strict14;1080passes. Sensor case not reached. No game/controller edits performed during these runs."
+  ]
+}

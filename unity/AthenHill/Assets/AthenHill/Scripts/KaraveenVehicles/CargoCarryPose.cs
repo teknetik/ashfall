@@ -41,6 +41,14 @@ namespace AthenHill
    if(!right.upper)right.upper=Bone("RightArm");if(!right.lower)right.lower=Bone("RightForeArm");if(!right.hand)right.hand=Bone("RightHand");
    if(!spine)spine=Bone("Spine");CaptureHand(left,true);CaptureHand(right,false);bound=true;
   }
+  public void UseTorsoBase()
+  {
+   Bind();
+   // This hero names the chain Hips/Spine02/Spine01/Spine. A lifting bend
+   // belongs at its base, rather than rotating only the upper chest.
+   while(spine&&spine.parent&&spine.parent.name.IndexOf("spine",StringComparison.OrdinalIgnoreCase)>=0
+    &&left.upper&&right.upper&&left.upper.IsChildOf(spine.parent)&&right.upper.IsChildOf(spine.parent))spine=spine.parent;
+  }
   static void CaptureHand(Arm arm,bool isLeft)
   {
    if(!arm.hand)return;
@@ -75,8 +83,8 @@ namespace AthenHill
   }
   float SolveArm(Arm arm,Transform grip,Vector3 fallback,bool isLeft)
   {
-   var frame=gripsFollowActorFacing?(bodyFrame?bodyFrame:transform):target;
-   Vector3 point=grip?grip.position:target.position+frame.right*fallback.x+target.up*fallback.y+frame.forward*fallback.z;
+   var frame=GripFrame;
+   Vector3 point=GripPoint(grip,fallback);
    Quaternion? rotation=null;
    if(alignPalms)
    {
@@ -89,6 +97,19 @@ namespace AthenHill
    }
    return SolveTwoBone(arm.upper,arm.lower,arm.hand,point,(bodyFrame?bodyFrame:transform).TransformPoint(arm.elbowPole),weight,rotation);
   }
+  Transform GripFrame=>gripsFollowActorFacing?(bodyFrame?bodyFrame:transform):target;
+  Vector3 GripPoint(Transform grip,Vector3 fallback)=>grip?grip.position:target.position+GripFrame.right*fallback.x+target.up*fallback.y+GripFrame.forward*fallback.z;
+  static float[] Position(Vector3 p)=>new[]{p.x,p.y,p.z};
+  object ArmSnapshot(Arm arm,Transform grip,Vector3 fallback)
+  {
+   if(!target||!arm.upper||!arm.lower||!arm.hand)return null;
+   var point=GripPoint(grip,fallback);
+   return new{shoulder=Position(arm.upper.position),elbow=Position(arm.lower.position),hand=Position(arm.hand.position),target=Position(point),
+    armLength=Vector3.Distance(arm.upper.position,arm.lower.position)+Vector3.Distance(arm.lower.position,arm.hand.position),
+    requiredReach=Vector3.Distance(arm.upper.position,point),actualError=Vector3.Distance(arm.hand.position,point)};
+  }
+  public object NativeSnapshot()=>new{bendDegrees,weight,gripsFollowActorFacing,spineName=spine?spine.name:null,spine=spine?Position(spine.position):null,
+   bodyForward=GripFrame?Position(GripFrame.forward):null,left=ArmSnapshot(left,leftTarget,leftOffset),right=ArmSnapshot(right,rightTarget,rightOffset)};
   /// Reusable world-space two-bone solve. pole is a world POINT; the optional end rotation is a world orientation.
   /// Returns distance from the actual end joint to the requested point, including any unavoidable reach clamp.
   public static float SolveTwoBone(Transform upper,Transform lower,Transform end,Vector3 target,Vector3 pole,float weight=1,Quaternion? endRotation=null)

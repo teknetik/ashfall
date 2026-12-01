@@ -64,7 +64,8 @@ namespace AthenHill.Tests
     bool InNextLevel(Component c)=>c.GetComponentsInParent<Transform>(true).Any(t=>t.name=="Next level sites");
     // 22 Nov 2026 (burn zones pass): each pocket's three groups live under "Outer Berms/Burn zones" and are counted here.
     bool InBurnZones(Component c)=>c.GetComponentsInParent<Transform>(true).Any(t=>t.name=="Burn zones");
-    Assert.That(All<DroidEncounter>(scene).Count(e=>!InExpanse(e)&&!InNextLevel(e)&&!InBurnZones(e)),Is.EqualTo(3));
+    var rescue=All<WardenRescue>(scene).Single();Assert.That(rescue.wardens.Length,Is.EqualTo(3));Assert.That(rescue.attackers.spawns.Length,Is.EqualTo(4));
+    Assert.That(All<DroidEncounter>(scene).Count(e=>e!=rescue.attackers&&!InExpanse(e)&&!InNextLevel(e)&&!InBurnZones(e)),Is.EqualTo(3));
     foreach(var zone in All<BurnZone>(scene))
     {
      Assert.That(zone.encounters.Length,Is.EqualTo(3),zone.id+" groups");

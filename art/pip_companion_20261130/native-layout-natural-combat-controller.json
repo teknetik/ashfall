@@ -1,0 +1,20 @@
+{
+  "baseSha256": "57b6420fd5d0e9e1a2aeb72160d6dc0c0181e3e8d238aa8db936f31f5ddb8ded",
+  "controllerSha256": "8127d412ece5efcf35f6d5b6280650131362004d64c362cd9f4dd920d22f9de7",
+  "patch": "art/pip_companion_20261130/native-layout-natural-combat-qa-only.patch",
+  "patchSha256": "e807f99def99b0ece55e3940fbcc0aa704497a37cf339c10df07522e9478a460",
+  "syntax": "AST passed",
+  "gameSourceEdited": false,
+  "reason": "OcularContext.cs MissionDetail branch intentionally returns0 in Combat in both interface modes. Actual sensor fixture snapshot confirms state combat and missionDetail0.",
+  "preserved": [
+    "genuine1080/720Large expanded5steps+2optionals+progress",
+    "three sensor requirements: active threats, minimap, burn risk",
+    "strict14gaps, screen bounds/font/alignment/stability/nointersections",
+    "post-start read-only bridge allowlist, real B/C/Escape only",
+    "no post-start pose/health/inventory/geometry injections"
+  ],
+  "added": [
+    "explicit naturalCombat state/detailcollapse checks",
+    "zero knockdown before and after relay capture"
+  ]
+}

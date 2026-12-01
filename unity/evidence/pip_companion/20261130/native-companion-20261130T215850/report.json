@@ -1,0 +1,258 @@
+{
+ "name": "native_checks",
+ "exe": "/home/teknetik/.local/state/ward-programme/pip-companion-20261130/player-r11-shared/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 30 16:46:42 2026",
+ "started": "2026-11-30 21:58:50",
+ "checks": [
+  {
+   "check": "a v4 save without companion data starts in Assist with normal observations",
+   "passed": true,
+   "detail": {
+    "available": true,
+    "order": "Assist",
+    "anchor": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "position": [
+     -50.14,
+     0.0,
+     3.22
+    ],
+    "task": "Alongside you",
+    "enemy": null,
+    "Pulses": 0,
+    "Decisions": 0,
+    "LastDecisionMs": 0,
+    "BrainStatus": "Local companion",
+    "LastObservation": null,
+    "chatter": 1,
+    "menu": false,
+    "selection": -1,
+    "speech": null,
+    "speaking": false,
+    "localVoice": 0,
+    "generatedVoice": 0
+   }
+  },
+  {
+   "check": "wheel blocks camera look",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "wheel blocks player movement",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "wheel blocks weapon fire",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Escape cancels the wheel without opening Pause",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "relative mouse motion selects the radial sector",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Stay remains selected while middle mouse is held",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Stay has an immediate local voice acknowledgement",
+   "passed": true,
+   "detail": {
+    "available": true,
+    "order": "Stay",
+    "anchor": [
+     -50.14,
+     0.0,
+     3.22
+    ],
+    "position": [
+     -50.14,
+     0.0,
+     3.22
+    ],
+    "task": "Waiting here",
+    "enemy": null,
+    "Pulses": 0,
+    "Decisions": 0,
+    "LastDecisionMs": 0,
+    "BrainStatus": "Local companion",
+    "LastObservation": null,
+    "chatter": 1,
+    "menu": false,
+    "selection": -1,
+    "speech": "This spot. Understood.",
+    "speaking": true,
+    "localVoice": 1,
+    "generatedVoice": 0
+   }
+  },
+  {
+   "check": "Stay holds position while the player moves away",
+   "passed": true,
+   "detail": {
+    "available": true,
+    "order": "Stay",
+    "anchor": [
+     -50.14,
+     0.0,
+     3.22
+    ],
+    "position": [
+     -50.14,
+     0.0,
+     3.22
+    ],
+    "task": "Waiting here",
+    "enemy": null,
+    "Pulses": 0,
+    "Decisions": 0,
+    "LastDecisionMs": 0,
+    "BrainStatus": "Local companion",
+    "LastObservation": null,
+    "chatter": 1,
+    "menu": false,
+    "selection": -1,
+    "speech": "This spot. Understood.",
+    "speaking": false,
+    "localVoice": 1,
+    "generatedVoice": 0
+   }
+  },
+  {
+   "check": "Recall walks back and resumes Assist",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Guard becomes the standing order",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Guard holds its own anchor",
+   "passed": true,
+   "detail": {
+    "available": true,
+    "order": "Guard",
+    "anchor": [
+     -47.69061,
+     0.0,
+     3.16679573
+    ],
+    "position": [
+     -47.67689,
+     0.0,
+     3.166498
+    ],
+    "task": "Watching this spot",
+    "enemy": null,
+    "Pulses": 0,
+    "Decisions": 0,
+    "LastDecisionMs": 0,
+    "BrainStatus": "Local companion",
+    "LastObservation": null,
+    "chatter": 1,
+    "menu": false,
+    "selection": -1,
+    "speech": "I will keep watch here.",
+    "speaking": false,
+    "localVoice": 3,
+    "generatedVoice": 0
+   }
+  },
+  {
+   "check": "native player closed cleanly",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "real Continue preserves Guard and its anchor",
+   "passed": true,
+   "detail": {
+    "available": true,
+    "order": "Guard",
+    "anchor": [
+     -47.69061,
+     0.0,
+     3.16679573
+    ],
+    "position": [
+     -47.69061,
+     0.0,
+     3.16679573
+    ],
+    "task": "Watching this spot",
+    "enemy": null,
+    "Pulses": 0,
+    "Decisions": 0,
+    "LastDecisionMs": 0,
+    "BrainStatus": "Local companion",
+    "LastObservation": null,
+    "chatter": 1,
+    "menu": false,
+    "selection": -1,
+    "speech": null,
+    "speaking": false,
+    "localVoice": 0,
+    "generatedVoice": 0
+   }
+  },
+  {
+   "check": "Pip native acceptance completed",
+   "passed": false,
+   "detail": "timed out waiting for Pip independently notices the visible mission clue"
+  },
+  {
+   "check": "native player closed cleanly",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "all complete closed logs contain no runtime exceptions",
+   "passed": true,
+   "detail": [
+    {
+     "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T215850/commands/Player.log",
+     "sha256": "ca94fc18d795d61b35172d19a24344ba1ce3ddd01a70e8edb8487d35c3ccad80",
+     "errors": []
+    },
+    {
+     "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T215850/continue/Player.log",
+     "sha256": "2426ec063443b6a3482d54b876c0ce5de383c90459a4ec4d93d9d7093a53b075",
+     "errors": []
+    }
+   ]
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T215850/commands/wheel-day-1080.png",
+  "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T215850/continue/failure.png"
+ ],
+ "notes": [],
+ "fixture": "Pip already rescued and linked; freight manifest known, rail investigation incomplete. These are isolated preconditions.",
+ "closedLogs": [
+  {
+   "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T215850/commands/Player.log",
+   "sha256": "ca94fc18d795d61b35172d19a24344ba1ce3ddd01a70e8edb8487d35c3ccad80",
+   "errors": []
+  },
+  {
+   "path": "/home/teknetik/code/ao2/unity/evidence/pip_companion/20261130/native-companion-20261130T215850/continue/Player.log",
+   "sha256": "2426ec063443b6a3482d54b876c0ce5de383c90459a4ec4d93d9d7093a53b075",
+   "errors": []
+  }
+ ],
+ "passed": false
+}

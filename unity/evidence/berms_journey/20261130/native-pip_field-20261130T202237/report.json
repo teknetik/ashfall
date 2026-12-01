@@ -1,0 +1,725 @@
+{
+ "name": "native_checks",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 30 16:46:42 2026",
+ "started": "2026-11-30 20:22:37",
+ "checks": [
+  {
+   "check": "source-texture quality is restored before the native gameplay check",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the prepared rifle cleared a trail threat with actual shots",
+   "passed": true,
+   "detail": {
+    "shots": 21,
+    "health": 102.0
+   }
+  },
+  {
+   "check": "the distant maintenance call began on arrival",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Pip answered the real first conversation",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the feeder reel yielded its physical contact brush",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the brush restored Pip's answer",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Pip was lifted from the far site",
+   "passed": false,
+   "detail": null
+  },
+  {
+   "check": "native pip_field case completed",
+   "passed": false,
+   "detail": "Pip was lifted from the far site"
+  },
+  {
+   "check": "capture belongs to the private player",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "native capture contains the rendered world",
+   "passed": true,
+   "detail": "failure-pip_field"
+  },
+  {
+   "check": "player closed cleanly",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "complete closed Player.logs contain no runtime exceptions",
+   "passed": true,
+   "detail": [
+    {
+     "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_field-20261130T202237/pip-field/Player.log",
+     "sha256": "84f8cd525daab6a92d715d18b4af86566df1d7fcb6604c719e5c1f089bbf95bb",
+     "errors": []
+    }
+   ]
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_field-20261130T202237/pip-field/failure-pip_field.png"
+ ],
+ "notes": [],
+ "fixtures": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_field-20261130T202237/pip-field-save/ward-save.json",
+   "sha256": "87a3d7098e9fd2eaa0164ad63d7afa35d73779a162133e5fa69997aa16dd1441",
+   "purpose": "pip_field",
+   "note": "Isolated preconditions; no claim of earning this entire prior progression in one native run."
+  }
+ ],
+ "preparedRifleFixture": {
+  "source": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-rifle-20261130T182858/rifle-save/ward-save.json",
+  "sha256": "c49e58a5bd3a23092a3cedd60158d5df96d86ebe9396bd647dec46cb5d54d42c",
+  "scope": "Prepared precondition copied from the real hand-built barrel case; this run does not claim to earn it again."
+ },
+ "startingSaves": [
+  {
+   "run": "pip-field",
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_field-20261130T202237/pip-field-starting-save.json",
+   "sha256": "7550cda573f6512b31ec86ba93e0cc5e486bcb25716fef1eacd0c7c4f6879b49"
+  }
+ ],
+ "couldNot": [],
+ "manifest": [],
+ "startupQuality": [
+  {
+   "phase": "BeforeSplashScreen",
+   "mipmapLimit": 1,
+   "budgetMB": 3072.0
+  }
+ ],
+ "environments": [
+  {
+   "unity": "6000.6.0f1",
+   "os": "Linux 7.2 Omarchy 4.5.0 64bit",
+   "gpu": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+   "api": "OpenGLCore",
+   "driver": "OpenGL 4.5.0 NVIDIA 615.78.08",
+   "cpu": "Intel(R) Core(TM) i9-10850K CPU @ 3.60GHz",
+   "graphicsMemoryMB": 12288,
+   "systemMemoryMB": 31964,
+   "quality": "PC",
+   "width": 1920,
+   "height": 1080,
+   "vsync": 0,
+   "targetFrameRate": -1,
+   "drawCounter": true,
+   "triangleCounter": true,
+   "mainThreadCounter": true,
+   "renderThreadCounter": false,
+   "actorCount": 61,
+   "runInBackground": true,
+   "isBatchMode": false
+  }
+ ],
+ "trailCombat": [
+  [
+   {
+    "frame": 228,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Alert",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -488.1505,
+      4.7880435,
+      -31.700964
+     ]
+    },
+    "shots": 0
+   },
+   {
+    "frame": 249,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 86.6245,
+     "bolts": 0,
+     "position": [
+      -488.014069,
+      4.786602,
+      -31.62268
+     ]
+    },
+    "shots": 1
+   },
+   {
+    "frame": 263,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 57.7074966,
+     "bolts": 0,
+     "position": [
+      -488.22052,
+      4.78480339,
+      -31.8226852
+     ]
+    },
+    "shots": 2
+   },
+   {
+    "frame": 278,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 28.7904968,
+     "bolts": 0,
+     "position": [
+      -489.021,
+      4.82759857,
+      -32.6358
+     ]
+    },
+    "shots": 3
+   },
+   {
+    "frame": 292,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Firing",
+     "alive": true,
+     "health": 150.0,
+     "bolts": 1,
+     "position": [
+      -490.0546,
+      4.99743366,
+      -28.1983089
+     ]
+    },
+    "shots": 4
+   },
+   {
+    "frame": 311,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Firing",
+     "alive": true,
+     "health": 106.6245,
+     "bolts": 2,
+     "position": [
+      -490.054626,
+      4.99737167,
+      -28.1993237
+     ]
+    },
+    "shots": 5
+   },
+   {
+    "frame": 338,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Recover",
+     "alive": true,
+     "health": 77.7075,
+     "bolts": 3,
+     "position": [
+      -490.074463,
+      4.990484,
+      -28.314539
+     ]
+    },
+    "shots": 6
+   },
+   {
+    "frame": 359,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 48.7904968,
+     "bolts": 3,
+     "position": [
+      -489.936768,
+      4.977767,
+      -28.351368
+     ]
+    },
+    "shots": 7
+   },
+   {
+    "frame": 380,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Recover",
+     "alive": true,
+     "health": 150.0,
+     "bolts": 3,
+     "position": [
+      -496.421936,
+      5.080603,
+      -24.1037636
+     ]
+    },
+    "shots": 8
+   },
+   {
+    "frame": 401,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 121.083,
+     "bolts": 3,
+     "position": [
+      -496.432648,
+      5.078258,
+      -24.4245682
+     ]
+    },
+    "shots": 9
+   },
+   {
+    "frame": 424,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Windup",
+     "alive": true,
+     "health": 77.7075043,
+     "bolts": 3,
+     "position": [
+      -496.5291,
+      5.076378,
+      -24.83545
+     ]
+    },
+    "shots": 10
+   },
+   {
+    "frame": 446,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 19.873497,
+     "bolts": 3,
+     "position": [
+      -492.0524,
+      4.92167425,
+      -29.85251
+     ]
+    },
+    "shots": 11
+   },
+   {
+    "frame": 464,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 34.3320045,
+     "bolts": 3,
+     "position": [
+      -497.289734,
+      5.08096,
+      -25.5397453
+     ]
+    },
+    "shots": 12
+   },
+   {
+    "frame": 484,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 34.3320045,
+     "bolts": 3,
+     "position": [
+      -498.219177,
+      5.09385,
+      -25.4537544
+     ]
+    },
+    "shots": 12
+   },
+   {
+    "frame": 507,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Windup",
+     "alive": true,
+     "health": 34.3320045,
+     "bolts": 3,
+     "position": [
+      -498.8932,
+      5.10702038,
+      -25.48514
+     ]
+    },
+    "shots": 12
+   },
+   {
+    "frame": 529,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 5.41500473,
+     "bolts": 3,
+     "position": [
+      -499.025543,
+      5.112818,
+      -25.2770939
+     ]
+    },
+    "shots": 13
+   },
+   {
+    "frame": 550,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 5.41500473,
+     "bolts": 3,
+     "position": [
+      -499.477234,
+      5.12108374,
+      -25.3375969
+     ]
+    },
+    "shots": 13
+   },
+   {
+    "frame": 575,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Windup",
+     "alive": true,
+     "health": 5.41500473,
+     "bolts": 3,
+     "position": [
+      -500.4049,
+      5.15202141,
+      -25.5152111
+     ]
+    },
+    "shots": 14
+   },
+   {
+    "frame": 601,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -499.308777,
+      5.120501,
+      -26.1858234
+     ]
+    },
+    "shots": 14
+   },
+   {
+    "frame": 626,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -499.82782,
+      5.136365,
+      -26.8353672
+     ]
+    },
+    "shots": 14
+   },
+   {
+    "frame": 647,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -500.1612,
+      5.151067,
+      -26.4940414
+     ]
+    },
+    "shots": 15
+   },
+   {
+    "frame": 669,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -500.262115,
+      5.151282,
+      -26.7354488
+     ]
+    },
+    "shots": 15
+   },
+   {
+    "frame": 701,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Windup",
+     "alive": true,
+     "health": 5.41500473,
+     "bolts": 3,
+     "position": [
+      -503.043121,
+      5.206011,
+      -25.9782124
+     ]
+    },
+    "shots": 15
+   },
+   {
+    "frame": 722,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -501.589,
+      5.20368242,
+      -25.9570026
+     ]
+    },
+    "shots": 16
+   },
+   {
+    "frame": 746,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -502.374481,
+      5.227052,
+      -26.34423
+     ]
+    },
+    "shots": 17
+   },
+   {
+    "frame": 767,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -502.94046,
+      5.23590851,
+      -27.2025032
+     ]
+    },
+    "shots": 17
+   },
+   {
+    "frame": 789,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -503.489319,
+      5.240911,
+      -28.2169876
+     ]
+    },
+    "shots": 17
+   },
+   {
+    "frame": 814,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -503.83075,
+      5.23618841,
+      -29.24516
+     ]
+    },
+    "shots": 18
+   },
+   {
+    "frame": 840,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -503.779877,
+      5.220458,
+      -30.2837486
+     ]
+    },
+    "shots": 18
+   },
+   {
+    "frame": 863,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -504.146423,
+      5.214916,
+      -31.2911987
+     ]
+    },
+    "shots": 18
+   },
+   {
+    "frame": 885,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 57.7075,
+     "bolts": 0,
+     "position": [
+      -504.425476,
+      5.21659756,
+      -31.7694
+     ]
+    },
+    "shots": 19
+   },
+   {
+    "frame": 910,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 28.7905,
+     "bolts": 0,
+     "position": [
+      -504.6661,
+      5.22295952,
+      -32.2560349
+     ]
+    },
+    "shots": 20
+   },
+   {
+    "frame": 942,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 28.7905,
+     "bolts": 0,
+     "position": [
+      -505.407745,
+      5.250473,
+      -33.57775
+     ]
+    },
+    "shots": 20
+   },
+   {
+    "frame": 964,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 28.7905,
+     "bolts": 0,
+     "position": [
+      -506.008331,
+      5.280485,
+      -34.5258942
+     ]
+    },
+    "shots": 20
+   }
+  ]
+ ],
+ "closedLogs": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_field-20261130T202237/pip-field/Player.log",
+   "sha256": "84f8cd525daab6a92d715d18b4af86566df1d7fcb6604c719e5c1f089bbf95bb",
+   "errors": []
+  }
+ ],
+ "passed": false,
+ "summary": "10/12"
+}

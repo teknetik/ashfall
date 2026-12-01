@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/teknetik/code/ao2/art/pip_companion_20261130/native_layout_checks.py", line 305, in main
+    case_checks(case)
+    ~~~~~~~~~~~^^^^^^
+  File "/home/teknetik/code/ao2/art/pip_companion_20261130/native_layout_checks.py", line 252, in case_checks
+    measure(capture(name), name, expanded=True, sensor=case['sensor'])
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/pip_companion_20261130/native_layout_checks.py", line 229, in measure
+    require(all(g['gap'] >= 14 for g in gaps), 'all measured left-stack gaps preserve ClearGap14 without slackening it', dict(name=name, gaps=gaps))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/pip_companion_20261130/native_layout_checks.py", line 66, in require
+    raise AssertionError(label)
+AssertionError: all measured left-stack gaps preserve ClearGap14 without slackening it

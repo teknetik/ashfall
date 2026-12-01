@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "changed": [
+    "unity/AthenHill/Assets/AthenHill/Scripts/KaraveenVehicles/CargoPlayerAnimation.cs",
+    "unity/AthenHill/Assets/AthenHill/Tests/Editor/BermsJourneyTests.cs"
+  ],
+  "scope": "R7 to R8: the automatic walk reaches its final planned stance within 1.5 cm before starting the pickup, while intermediate corners retain their 8 cm margin. Add a regression preventing early pickup from six centimetres short. Hand-contact tolerance remains 8 cm; collision, floor, scene, physics, energy, upgrades and all other inputs are unchanged."
+}

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 524, in <module>
+    {'visual':visual,'cargo':cargo,'workshop':workshop,'equipment':equipment,'smoke':smoke,'crossing':crossing,'crossing_return':crossing_return,'range':range_test,'rifle':rifle,'rescue':rescue,'pip':pip,'pip_full':pip_full}[MODE]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 475, in pip_full
+    for x,z in trail:drive_to(x,z,label='pip-full-outbound',timeout=180)
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 174, in drive_to
+    s=state();v=s['vehicle'];observe(s,label);px,_,pz=v['position'];dx,dz=x-px,z-pz;d=math.hypot(dx,dz)
+                             ~~~~~~~^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 167, in observe
+    raise AssertionError('Unsafe native vehicle sample: '+str(row))
+AssertionError: Unsafe native vehicle sample: {'phase': 'pip-full-outbound', 'frame': 18703, 'position': [-121.93071, -0.8631191, 59.03835], 'speed': 1.1955936, 'wheels': 3, 'clearance': 0.3710463, 'overlaps': ['Outer Berms/Berms expanse/Sites/Northgate scrap/Encounter · Scrap drones · northgate/FeralScrapDrone'], 'fuel': 136.421127}

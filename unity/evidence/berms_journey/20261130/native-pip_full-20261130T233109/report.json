@@ -1,0 +1,3009 @@
+{
+ "name": "native_checks",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 30 16:46:42 2026",
+ "started": "2026-11-30 23:31:09",
+ "checks": [
+  {
+   "check": "source-texture quality is restored before the native gameplay check",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the final briefing is available after explicit completed preparation",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Second Shift supplied the ten reserve cells once",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the prepared rifle cleared a trail threat with actual shots",
+   "passed": true,
+   "detail": {
+    "shots": 7,
+    "health": 102.0
+   }
+  },
+  {
+   "check": "the prepared rifle cleared a trail threat with actual shots",
+   "passed": true,
+   "detail": {
+    "shots": 16,
+    "health": 99.25
+   }
+  },
+  {
+   "check": "real H recharges a stopped Mule",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the prepared rifle cleared a trail threat with actual shots",
+   "passed": true,
+   "detail": {
+    "shots": 18,
+    "health": 88.05001
+   }
+  },
+  {
+   "check": "the prepared rifle cleared a trail threat with actual shots",
+   "passed": true,
+   "detail": {
+    "shots": 45,
+    "health": 63.3434
+   }
+  },
+  {
+   "check": "real H recharges a stopped Mule",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the prepared rifle cleared a trail threat with actual shots",
+   "passed": true,
+   "detail": {
+    "shots": 21,
+    "health": 106.0
+   }
+  },
+  {
+   "check": "native pip_full case completed",
+   "passed": false,
+   "detail": "walk_to (-471.1, 8.6) stuck at [-138.8461, -0.425264746, 0.594721556]"
+  },
+  {
+   "check": "capture belongs to the private player",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "native capture contains the rendered world",
+   "passed": true,
+   "detail": "failure-pip_full"
+  },
+  {
+   "check": "player closed cleanly",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "complete closed Player.logs contain no runtime exceptions",
+   "passed": true,
+   "detail": [
+    {
+     "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_full-20261130T233109/pip-full/Player.log",
+     "sha256": "07939cdfb68423ebe29fbd46e032ece10190e57ce41d44655c06c39935f3bcb6",
+     "errors": []
+    }
+   ]
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_full-20261130T233109/pip-full/failure-pip_full.png"
+ ],
+ "notes": [],
+ "fixtures": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_full-20261130T233109/pip-full-save/ward-save.json",
+   "sha256": "5ff7e48c8bd3bc62dd5f2a6d0c5b9a967708bb92d2e6df9a0826460a6d508bda",
+   "purpose": "pip_full",
+   "note": "Isolated preconditions; no claim of earning this entire prior progression in one native run."
+  }
+ ],
+ "preparedRifleFixture": {
+  "source": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-rifle-20261130T182858/rifle-save/ward-save.json",
+  "sha256": "c49e58a5bd3a23092a3cedd60158d5df96d86ebe9396bd647dec46cb5d54d42c",
+  "scope": "Prepared precondition copied from the real hand-built barrel case; this run does not claim to earn it again."
+ },
+ "startingSaves": [
+  {
+   "run": "pip-full",
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_full-20261130T233109/pip-full-starting-save.json",
+   "sha256": "5da097788056257059fec822e8ab1f189e6edfa1f85fbaf3b3bb1f052cbd71ab"
+  }
+ ],
+ "couldNot": [],
+ "manifest": [],
+ "startupQuality": [
+  {
+   "phase": "BeforeSplashScreen",
+   "mipmapLimit": 1,
+   "budgetMB": 3072.0
+  }
+ ],
+ "environments": [
+  {
+   "unity": "6000.6.0f1",
+   "os": "Linux 7.2 Omarchy 4.5.0 64bit",
+   "gpu": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+   "api": "OpenGLCore",
+   "driver": "OpenGL 4.5.0 NVIDIA 615.78.08",
+   "cpu": "Intel(R) Core(TM) i9-10850K CPU @ 3.60GHz",
+   "graphicsMemoryMB": 12288,
+   "systemMemoryMB": 31964,
+   "quality": "PC",
+   "width": 1920,
+   "height": 1080,
+   "vsync": 0,
+   "targetFrameRate": -1,
+   "drawCounter": true,
+   "triangleCounter": true,
+   "mainThreadCounter": true,
+   "renderThreadCounter": false,
+   "actorCount": 61,
+   "runInBackground": true,
+   "isBatchMode": false
+  }
+ ],
+ "expeditionSupplies": {
+  "ammunition": 96,
+  "medkits": 6,
+  "scope": "Explicit prepared-town resupply in the starting save; not earned during this isolated recovery case."
+ },
+ "trailCombat": [
+  [
+   {
+    "frame": 19658,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.0,
+     "bolts": 0,
+     "position": [
+      -118.343468,
+      0.495990157,
+      62.8334236
+     ]
+    },
+    "shots": 0
+   },
+   {
+    "frame": 19686,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Stagger",
+     "alive": true,
+     "health": 46.083,
+     "bolts": 0,
+     "position": [
+      -117.790352,
+      0.5219002,
+      62.6065826
+     ]
+    },
+    "shots": 1
+   },
+   {
+    "frame": 19714,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 17.166,
+     "bolts": 0,
+     "position": [
+      -117.016037,
+      0.5498071,
+      62.0683022
+     ]
+    },
+    "shots": 2
+   },
+   {
+    "frame": 19743,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 17.166,
+     "bolts": 0,
+     "position": [
+      -115.837334,
+      0.60489,
+      61.0979652
+     ]
+    },
+    "shots": 3
+   },
+   {
+    "frame": 19772,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.0,
+     "bolts": 0,
+     "position": [
+      -127.812439,
+      0.5085118,
+      56.5952835
+     ]
+    },
+    "shots": 4
+   },
+   {
+    "frame": 19800,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Stagger",
+     "alive": true,
+     "health": 31.6245,
+     "bolts": 0,
+     "position": [
+      -126.982834,
+      0.502253652,
+      56.1243477
+     ]
+    },
+    "shots": 5
+   },
+   {
+    "frame": 19821,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 2.70750046,
+     "bolts": 0,
+     "position": [
+      -126.396606,
+      0.5000348,
+      55.87008
+     ]
+    },
+    "shots": 6
+   }
+  ],
+  [
+   {
+    "frame": 27377,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -201.301239,
+      -1.16000009,
+      61.573616
+     ]
+    },
+    "shots": 7
+   },
+   {
+    "frame": 27413,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 86.6245,
+     "bolts": 0,
+     "position": [
+      -200.97905,
+      -1.16000009,
+      60.94716
+     ]
+    },
+    "shots": 8
+   },
+   {
+    "frame": 27442,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 43.2489967,
+     "bolts": 0,
+     "position": [
+      -200.466156,
+      -1.16000009,
+      60.3000755
+     ]
+    },
+    "shots": 9
+   },
+   {
+    "frame": 27467,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -190.761047,
+      -1.16000009,
+      66.9419
+     ]
+    },
+    "shots": 10
+   },
+   {
+    "frame": 27493,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -190.61441,
+      -1.16000009,
+      66.53037
+     ]
+    },
+    "shots": 11
+   },
+   {
+    "frame": 27521,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 57.7075,
+     "bolts": 0,
+     "position": [
+      -190.5565,
+      -1.16000009,
+      65.89206
+     ]
+    },
+    "shots": 12
+   },
+   {
+    "frame": 27548,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 57.7075,
+     "bolts": 0,
+     "position": [
+      -190.5234,
+      -1.16000021,
+      64.75537
+     ]
+    },
+    "shots": 13
+   },
+   {
+    "frame": 27576,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 57.7075,
+     "bolts": 0,
+     "position": [
+      -190.5857,
+      -1.16000009,
+      63.6087265
+     ]
+    },
+    "shots": 14
+   },
+   {
+    "frame": 27605,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 28.7905,
+     "bolts": 0,
+     "position": [
+      -190.570251,
+      -1.16000009,
+      62.9599762
+     ]
+    },
+    "shots": 15
+   },
+   {
+    "frame": 27643,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -193.639908,
+      -1.16000009,
+      65.074646
+     ]
+    },
+    "shots": 16
+   },
+   {
+    "frame": 27669,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 86.6245,
+     "bolts": 0,
+     "position": [
+      -193.439789,
+      -1.16000009,
+      64.7500839
+     ]
+    },
+    "shots": 17
+   },
+   {
+    "frame": 27696,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 57.7074966,
+     "bolts": 0,
+     "position": [
+      -193.214172,
+      -1.16000009,
+      64.0733643
+     ]
+    },
+    "shots": 18
+   },
+   {
+    "frame": 27725,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 14.3319969,
+     "bolts": 0,
+     "position": [
+      -192.8236,
+      -1.16000009,
+      62.9885368
+     ]
+    },
+    "shots": 19
+   },
+   {
+    "frame": 27749,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 14.3319969,
+     "bolts": 0,
+     "position": [
+      -192.416626,
+      -1.16000021,
+      61.8956032
+     ]
+    },
+    "shots": 19
+   },
+   {
+    "frame": 27779,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 14.3319969,
+     "bolts": 0,
+     "position": [
+      -192.005936,
+      -1.16000009,
+      60.8238525
+     ]
+    },
+    "shots": 19
+   },
+   {
+    "frame": 27813,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.0,
+     "bolts": 0,
+     "position": [
+      -193.749268,
+      0.3400004,
+      60.307663
+     ]
+    },
+    "shots": 20
+   },
+   {
+    "frame": 27838,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Stagger",
+     "alive": true,
+     "health": 46.083,
+     "bolts": 0,
+     "position": [
+      -193.247452,
+      0.3400004,
+      60.04729
+     ]
+    },
+    "shots": 21
+   },
+   {
+    "frame": 27867,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 46.083,
+     "bolts": 0,
+     "position": [
+      -192.698975,
+      0.3400004,
+      59.2091675
+     ]
+    },
+    "shots": 21
+   },
+   {
+    "frame": 27898,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Windup",
+     "alive": true,
+     "health": 46.083,
+     "bolts": 0,
+     "position": [
+      -192.643616,
+      0.3400004,
+      58.1376953
+     ]
+    },
+    "shots": 21
+   },
+   {
+    "frame": 27928,
+    "health": 102.0,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Windup",
+     "alive": true,
+     "health": 2.70750046,
+     "bolts": 0,
+     "position": [
+      -192.4733,
+      0.3400004,
+      58.47745
+     ]
+    },
+    "shots": 22
+   },
+   {
+    "frame": 27956,
+    "health": 99.25,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Windup",
+     "alive": true,
+     "health": 2.70750046,
+     "bolts": 0,
+     "position": [
+      -193.525543,
+      0.599396944,
+      57.11759
+     ]
+    },
+    "shots": 22
+   },
+   {
+    "frame": 27985,
+    "health": 99.25,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 2.70750046,
+     "bolts": 0,
+     "position": [
+      -194.55365,
+      0.6324725,
+      56.0716362
+     ]
+    },
+    "shots": 22
+   }
+  ],
+  [
+   {
+    "frame": 44992,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.0,
+     "bolts": 0,
+     "position": [
+      -353.000366,
+      2.5240984,
+      75.15368
+     ]
+    },
+    "shots": 23
+   },
+   {
+    "frame": 45019,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Stagger",
+     "alive": true,
+     "health": 46.083,
+     "bolts": 0,
+     "position": [
+      -352.81543,
+      2.48110676,
+      74.21648
+     ]
+    },
+    "shots": 24
+   },
+   {
+    "frame": 45049,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 17.166,
+     "bolts": 0,
+     "position": [
+      -352.65625,
+      2.45864415,
+      73.55917
+     ]
+    },
+    "shots": 25
+   },
+   {
+    "frame": 45086,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Windup",
+     "alive": true,
+     "health": 95.0,
+     "bolts": 1,
+     "position": [
+      -363.3387,
+      4.75199938,
+      69.3009644
+     ]
+    },
+    "shots": 26
+   },
+   {
+    "frame": 45116,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.0,
+     "bolts": 0,
+     "position": [
+      -357.568359,
+      2.8715508,
+      73.64873
+     ]
+    },
+    "shots": 27
+   },
+   {
+    "frame": 45146,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Stagger",
+     "alive": true,
+     "health": 46.083,
+     "bolts": 0,
+     "position": [
+      -357.1382,
+      2.82246637,
+      73.29381
+     ]
+    },
+    "shots": 28
+   },
+   {
+    "frame": 45174,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 17.166,
+     "bolts": 0,
+     "position": [
+      -356.437134,
+      2.764314,
+      72.5676
+     ]
+    },
+    "shots": 29
+   },
+   {
+    "frame": 45203,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.0,
+     "bolts": 0,
+     "position": [
+      -356.294128,
+      2.78711033,
+      73.52977
+     ]
+    },
+    "shots": 30
+   },
+   {
+    "frame": 45230,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Stagger",
+     "alive": true,
+     "health": 46.083,
+     "bolts": 0,
+     "position": [
+      -356.095154,
+      2.7347033,
+      72.82139
+     ]
+    },
+    "shots": 31
+   },
+   {
+    "frame": 45256,
+    "health": 82.05,
+    "target": {
+     "displayName": "Feral scrap drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 17.166,
+     "bolts": 0,
+     "position": [
+      -355.821472,
+      2.69782138,
+      72.11762
+     ]
+    },
+    "shots": 32
+   },
+   {
+    "frame": 45285,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -363.811981,
+      4.76839542,
+      68.692276
+     ]
+    },
+    "shots": 33
+   },
+   {
+    "frame": 45314,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -364.220764,
+      4.78878069,
+      67.5208054
+     ]
+    },
+    "shots": 34
+   },
+   {
+    "frame": 45344,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -364.577,
+      4.83505058,
+      66.2672653
+     ]
+    },
+    "shots": 35
+   },
+   {
+    "frame": 45378,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -364.989258,
+      4.891335,
+      64.55731
+     ]
+    },
+    "shots": 35
+   },
+   {
+    "frame": 45408,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -364.520172,
+      4.90411234,
+      64.35657
+     ]
+    },
+    "shots": 35
+   },
+   {
+    "frame": 45438,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -363.5642,
+      4.86980963,
+      64.9958954
+     ]
+    },
+    "shots": 36
+   },
+   {
+    "frame": 45463,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -362.6024,
+      4.807053,
+      65.83365
+     ]
+    },
+    "shots": 36
+   },
+   {
+    "frame": 45494,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Recover",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -361.638123,
+      4.727443,
+      66.76763
+     ]
+    },
+    "shots": 37
+   },
+   {
+    "frame": 45525,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Windup",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 2,
+     "position": [
+      -360.8872,
+      4.658773,
+      67.499855
+     ]
+    },
+    "shots": 37
+   },
+   {
+    "frame": 45636,
+    "health": 64.8500061,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Firing",
+     "alive": true,
+     "health": 66.083,
+     "bolts": 3,
+     "position": [
+      -360.710846,
+      4.60436058,
+      67.67109
+     ]
+    },
+    "shots": 37
+   },
+   {
+    "frame": 45665,
+    "health": 47.65001,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Stagger",
+     "alive": true,
+     "health": 37.166,
+     "bolts": 3,
+     "position": [
+      -361.104919,
+      4.60842562,
+      67.49839
+     ]
+    },
+    "shots": 38
+   },
+   {
+    "frame": 45732,
+    "health": 88.05001,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 37.166,
+     "bolts": 3,
+     "position": [
+      -362.039948,
+      4.67928076,
+      65.61836
+     ]
+    },
+    "shots": 39
+   },
+   {
+    "frame": 45758,
+    "health": 88.05001,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Chase",
+     "alive": true,
+     "health": 8.249001,
+     "bolts": 3,
+     "position": [
+      -362.511017,
+      4.735231,
+      64.47727
+     ]
+    },
+    "shots": 40
+   }
+  ],
+  [
+   {
+    "frame": 52802,
+    "health": 88.05001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Firing",
+     "alive": true,
+     "health": 560.0,
+     "bolts": 6,
+     "position": [
+      -419.484131,
+      4.22134352,
+      31.4175453
+     ]
+    },
+    "shots": 41
+   },
+   {
+    "frame": 52839,
+    "health": 63.97001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 523.85376,
+     "bolts": 6,
+     "position": [
+      -419.528229,
+      4.222207,
+      31.1744862
+     ]
+    },
+    "shots": 42
+   },
+   {
+    "frame": 52862,
+    "health": 51.9300079,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 494.936768,
+     "bolts": 6,
+     "position": [
+      -419.856964,
+      4.23663855,
+      31.3085575
+     ]
+    },
+    "shots": 43
+   },
+   {
+    "frame": 52914,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 494.936768,
+     "bolts": 6,
+     "position": [
+      -421.28302,
+      4.328183,
+      32.12042
+     ]
+    },
+    "shots": 44
+   },
+   {
+    "frame": 52942,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 466.019775,
+     "bolts": 6,
+     "position": [
+      -420.93692,
+      4.309731,
+      32.2928123
+     ]
+    },
+    "shots": 45
+   },
+   {
+    "frame": 52976,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 437.102783,
+     "bolts": 6,
+     "position": [
+      -420.34903,
+      4.2768445,
+      32.6546021
+     ]
+    },
+    "shots": 46
+   },
+   {
+    "frame": 53001,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 408.1858,
+     "bolts": 6,
+     "position": [
+      -419.447754,
+      4.22572041,
+      33.070343
+     ]
+    },
+    "shots": 47
+   },
+   {
+    "frame": 53028,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 379.2688,
+     "bolts": 6,
+     "position": [
+      -418.490234,
+      4.188464,
+      33.40004
+     ]
+    },
+    "shots": 48
+   },
+   {
+    "frame": 53052,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 379.2688,
+     "bolts": 6,
+     "position": [
+      -417.5233,
+      4.142337,
+      33.6523628
+     ]
+    },
+    "shots": 49
+   },
+   {
+    "frame": 53080,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 350.3518,
+     "bolts": 6,
+     "position": [
+      -416.887726,
+      4.12317467,
+      33.5424
+     ]
+    },
+    "shots": 50
+   },
+   {
+    "frame": 53108,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 321.4348,
+     "bolts": 6,
+     "position": [
+      -416.379883,
+      4.105308,
+      33.6618271
+     ]
+    },
+    "shots": 51
+   },
+   {
+    "frame": 53131,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 321.4348,
+     "bolts": 6,
+     "position": [
+      -415.416718,
+      4.07633924,
+      33.92338
+     ]
+    },
+    "shots": 52
+   },
+   {
+    "frame": 53158,
+    "health": 92.33001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 321.4348,
+     "bolts": 6,
+     "position": [
+      -414.427856,
+      4.040252,
+      34.1996651
+     ]
+    },
+    "shots": 53
+   },
+   {
+    "frame": 53194,
+    "health": 80.29001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 321.4348,
+     "bolts": 6,
+     "position": [
+      -413.109161,
+      3.98662829,
+      34.52523
+     ]
+    },
+    "shots": 53
+   },
+   {
+    "frame": 53218,
+    "health": 80.29001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 292.517822,
+     "bolts": 6,
+     "position": [
+      -412.543579,
+      3.96468973,
+      34.39216
+     ]
+    },
+    "shots": 54
+   },
+   {
+    "frame": 53244,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 292.517822,
+     "bolts": 6,
+     "position": [
+      -411.9457,
+      3.94174957,
+      34.5364571
+     ]
+    },
+    "shots": 54
+   },
+   {
+    "frame": 53271,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 292.517822,
+     "bolts": 6,
+     "position": [
+      -412.3231,
+      3.95621347,
+      34.5530663
+     ]
+    },
+    "shots": 54
+   },
+   {
+    "frame": 53297,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 249.142319,
+     "bolts": 6,
+     "position": [
+      -413.22525,
+      3.991228,
+      34.513298
+     ]
+    },
+    "shots": 55
+   },
+   {
+    "frame": 53321,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 249.142319,
+     "bolts": 6,
+     "position": [
+      -414.222,
+      4.02828646,
+      34.5186272
+     ]
+    },
+    "shots": 55
+   },
+   {
+    "frame": 53348,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 249.142319,
+     "bolts": 6,
+     "position": [
+      -415.2188,
+      4.06284666,
+      34.5850945
+     ]
+    },
+    "shots": 55
+   },
+   {
+    "frame": 53376,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 220.225311,
+     "bolts": 6,
+     "position": [
+      -416.051331,
+      4.08995056,
+      34.4177246
+     ]
+    },
+    "shots": 56
+   },
+   {
+    "frame": 53410,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 184.079071,
+     "bolts": 6,
+     "position": [
+      -416.706055,
+      4.11422729,
+      34.49976
+     ]
+    },
+    "shots": 57
+   },
+   {
+    "frame": 53439,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 184.079071,
+     "bolts": 6,
+     "position": [
+      -416.312225,
+      4.10038567,
+      34.57908
+     ]
+    },
+    "shots": 57
+   },
+   {
+    "frame": 53464,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 184.079071,
+     "bolts": 6,
+     "position": [
+      -415.3934,
+      4.068131,
+      34.64756
+     ]
+    },
+    "shots": 57
+   },
+   {
+    "frame": 53489,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 140.703568,
+     "bolts": 6,
+     "position": [
+      -414.380432,
+      4.03066349,
+      34.748848
+     ]
+    },
+    "shots": 58
+   },
+   {
+    "frame": 53516,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 140.703568,
+     "bolts": 6,
+     "position": [
+      -413.3719,
+      3.99121141,
+      34.89547
+     ]
+    },
+    "shots": 58
+   },
+   {
+    "frame": 53543,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 140.703568,
+     "bolts": 6,
+     "position": [
+      -412.375061,
+      3.95132732,
+      35.0507278
+     ]
+    },
+    "shots": 58
+   },
+   {
+    "frame": 53569,
+    "health": 68.25001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 111.786568,
+     "bolts": 6,
+     "position": [
+      -411.6897,
+      3.92383552,
+      34.8958473
+     ]
+    },
+    "shots": 59
+   },
+   {
+    "frame": 53592,
+    "health": 56.2100067,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.64032,
+     "bolts": 6,
+     "position": [
+      -411.144867,
+      3.90098715,
+      34.97831
+     ]
+    },
+    "shots": 60
+   },
+   {
+    "frame": 53649,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.64032,
+     "bolts": 6,
+     "position": [
+      -410.897369,
+      3.89410114,
+      35.04011
+     ]
+    },
+    "shots": 60
+   },
+   {
+    "frame": 53673,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 46.72332,
+     "bolts": 6,
+     "position": [
+      -411.4133,
+      3.9136095,
+      34.7277832
+     ]
+    },
+    "shots": 61
+   },
+   {
+    "frame": 53700,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 46.72332,
+     "bolts": 6,
+     "position": [
+      -411.951874,
+      3.94009924,
+      34.6753159
+     ]
+    },
+    "shots": 61
+   },
+   {
+    "frame": 53725,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 46.72332,
+     "bolts": 6,
+     "position": [
+      -412.920624,
+      3.97846317,
+      34.5949326
+     ]
+    },
+    "shots": 61
+   },
+   {
+    "frame": 53749,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Windup",
+     "alive": true,
+     "health": 560.0,
+     "bolts": 9,
+     "position": [
+      -431.067078,
+      4.554881,
+      40.4363937
+     ]
+    },
+    "shots": 62
+   },
+   {
+    "frame": 53777,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 523.85376,
+     "bolts": 9,
+     "position": [
+      -431.4237,
+      4.55117369,
+      40.4216728
+     ]
+    },
+    "shots": 63
+   },
+   {
+    "frame": 53816,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Windup",
+     "alive": true,
+     "health": 523.85376,
+     "bolts": 9,
+     "position": [
+      -431.492828,
+      4.552314,
+      40.4828873
+     ]
+    },
+    "shots": 63
+   },
+   {
+    "frame": 53843,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Windup",
+     "alive": true,
+     "health": 523.85376,
+     "bolts": 9,
+     "position": [
+      -431.511261,
+      4.551933,
+      40.49927
+     ]
+    },
+    "shots": 63
+   },
+   {
+    "frame": 53870,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 17.80632,
+     "bolts": 6,
+     "position": [
+      -417.7823,
+      4.146527,
+      34.53493
+     ]
+    },
+    "shots": 64
+   },
+   {
+    "frame": 53899,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Windup",
+     "alive": true,
+     "health": 17.80632,
+     "bolts": 6,
+     "position": [
+      -418.6047,
+      4.166039,
+      34.6075058
+     ]
+    },
+    "shots": 64
+   },
+   {
+    "frame": 53928,
+    "health": 84.57001,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Windup",
+     "alive": true,
+     "health": 17.80632,
+     "bolts": 6,
+     "position": [
+      -419.0115,
+      4.17667246,
+      34.64944
+     ]
+    },
+    "shots": 64
+   },
+   {
+    "frame": 53949,
+    "health": 86.22824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Firing",
+     "alive": true,
+     "health": 494.936768,
+     "bolts": 12,
+     "position": [
+      -431.514343,
+      4.551855,
+      40.5021133
+     ]
+    },
+    "shots": 65
+   },
+   {
+    "frame": 53976,
+    "health": 74.18824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 466.019775,
+     "bolts": 12,
+     "position": [
+      -431.6405,
+      4.552623,
+      40.2982635
+     ]
+    },
+    "shots": 66
+   },
+   {
+    "frame": 54002,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 466.019775,
+     "bolts": 12,
+     "position": [
+      -431.406128,
+      4.557756,
+      40.17796
+     ]
+    },
+    "shots": 66
+   },
+   {
+    "frame": 54028,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 466.019775,
+     "bolts": 12,
+     "position": [
+      -430.598755,
+      4.572763,
+      39.7765274
+     ]
+    },
+    "shots": 66
+   },
+   {
+    "frame": 54067,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 466.019775,
+     "bolts": 12,
+     "position": [
+      -429.425476,
+      4.6009264,
+      39.1761475
+     ]
+    },
+    "shots": 67
+   },
+   {
+    "frame": 54095,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 466.019775,
+     "bolts": 12,
+     "position": [
+      -428.622559,
+      4.62082338,
+      38.7683334
+     ]
+    },
+    "shots": 67
+   },
+   {
+    "frame": 54122,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 466.019775,
+     "bolts": 12,
+     "position": [
+      -428.220673,
+      4.63151741,
+      38.55496
+     ]
+    },
+    "shots": 67
+   },
+   {
+    "frame": 54147,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 437.102783,
+     "bolts": 12,
+     "position": [
+      -427.86554,
+      4.63563633,
+      38.0275154
+     ]
+    },
+    "shots": 68
+   },
+   {
+    "frame": 54177,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 437.102783,
+     "bolts": 12,
+     "position": [
+      -427.417023,
+      4.640768,
+      37.7517128
+     ]
+    },
+    "shots": 68
+   },
+   {
+    "frame": 54203,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 408.1858,
+     "bolts": 12,
+     "position": [
+      -426.526764,
+      4.6175046,
+      37.25378
+     ]
+    },
+    "shots": 69
+   },
+   {
+    "frame": 54231,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 408.1858,
+     "bolts": 12,
+     "position": [
+      -425.624,
+      4.56495667,
+      36.7838478
+     ]
+    },
+    "shots": 69
+   },
+   {
+    "frame": 54270,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 408.1858,
+     "bolts": 12,
+     "position": [
+      -424.4456,
+      4.494931,
+      36.20812
+     ]
+    },
+    "shots": 69
+   },
+   {
+    "frame": 54296,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 379.2688,
+     "bolts": 12,
+     "position": [
+      -424.078979,
+      4.46687126,
+      35.7609558
+     ]
+    },
+    "shots": 70
+   },
+   {
+    "frame": 54325,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 379.2688,
+     "bolts": 12,
+     "position": [
+      -423.42926,
+      4.43812466,
+      35.4913445
+     ]
+    },
+    "shots": 70
+   },
+   {
+    "frame": 54355,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 379.2688,
+     "bolts": 12,
+     "position": [
+      -422.483459,
+      4.37655973,
+      35.14001
+     ]
+    },
+    "shots": 70
+   },
+   {
+    "frame": 54380,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 350.3518,
+     "bolts": 12,
+     "position": [
+      -421.531616,
+      4.31348228,
+      34.8346977
+     ]
+    },
+    "shots": 71
+   },
+   {
+    "frame": 54406,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 350.3518,
+     "bolts": 12,
+     "position": [
+      -420.554657,
+      4.247286,
+      34.5841255
+     ]
+    },
+    "shots": 72
+   },
+   {
+    "frame": 54436,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 350.3518,
+     "bolts": 12,
+     "position": [
+      -420.0771,
+      4.21390772,
+      34.5056038
+     ]
+    },
+    "shots": 72
+   },
+   {
+    "frame": 54464,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 350.3518,
+     "bolts": 12,
+     "position": [
+      -419.1826,
+      4.1877284,
+      34.3831139
+     ]
+    },
+    "shots": 72
+   },
+   {
+    "frame": 54499,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 350.3518,
+     "bolts": 12,
+     "position": [
+      -417.876831,
+      4.15403557,
+      34.28163
+     ]
+    },
+    "shots": 73
+   },
+   {
+    "frame": 54526,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 350.3518,
+     "bolts": 12,
+     "position": [
+      -416.903717,
+      4.12362432,
+      34.27328
+     ]
+    },
+    "shots": 73
+   },
+   {
+    "frame": 54551,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Windup",
+     "alive": true,
+     "health": 350.3518,
+     "bolts": 12,
+     "position": [
+      -416.177917,
+      4.099915,
+      34.2822342
+     ]
+    },
+    "shots": 73
+   },
+   {
+    "frame": 54575,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 314.205566,
+     "bolts": 12,
+     "position": [
+      -416.063446,
+      4.095922,
+      34.0339928
+     ]
+    },
+    "shots": 74
+   },
+   {
+    "frame": 54602,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 278.059326,
+     "bolts": 12,
+     "position": [
+      -415.919525,
+      4.09445333,
+      34.04336
+     ]
+    },
+    "shots": 75
+   },
+   {
+    "frame": 54629,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 278.059326,
+     "bolts": 12,
+     "position": [
+      -415.082581,
+      4.064525,
+      34.0942574
+     ]
+    },
+    "shots": 75
+   },
+   {
+    "frame": 54661,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 278.059326,
+     "bolts": 12,
+     "position": [
+      -413.746033,
+      4.01609135,
+      34.15355
+     ]
+    },
+    "shots": 75
+   },
+   {
+    "frame": 54689,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 249.142334,
+     "bolts": 12,
+     "position": [
+      -412.92218,
+      3.98415232,
+      34.1872368
+     ]
+    },
+    "shots": 76
+   },
+   {
+    "frame": 54716,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 249.142334,
+     "bolts": 12,
+     "position": [
+      -412.353668,
+      3.96168113,
+      34.2416954
+     ]
+    },
+    "shots": 76
+   },
+   {
+    "frame": 54742,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 249.142334,
+     "bolts": 12,
+     "position": [
+      -411.40744,
+      3.92090225,
+      34.35907
+     ]
+    },
+    "shots": 76
+   },
+   {
+    "frame": 54767,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 220.225342,
+     "bolts": 12,
+     "position": [
+      -410.75528,
+      3.893125,
+      34.21605
+     ]
+    },
+    "shots": 77
+   },
+   {
+    "frame": 54792,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 191.30835,
+     "bolts": 12,
+     "position": [
+      -410.210449,
+      3.87388468,
+      34.35473
+     ]
+    },
+    "shots": 78
+   },
+   {
+    "frame": 54817,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 191.30835,
+     "bolts": 12,
+     "position": [
+      -409.256256,
+      3.86913252,
+      34.694973
+     ]
+    },
+    "shots": 78
+   },
+   {
+    "frame": 54840,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 191.30835,
+     "bolts": 12,
+     "position": [
+      -408.3052,
+      3.85348916,
+      35.09972
+     ]
+    },
+    "shots": 78
+   },
+   {
+    "frame": 54862,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 162.391357,
+     "bolts": 12,
+     "position": [
+      -407.516052,
+      3.84376431,
+      35.1741943
+     ]
+    },
+    "shots": 79
+   },
+   {
+    "frame": 54885,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 162.391357,
+     "bolts": 12,
+     "position": [
+      -407.1222,
+      3.826233,
+      35.3578453
+     ]
+    },
+    "shots": 79
+   },
+   {
+    "frame": 54907,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 162.391357,
+     "bolts": 12,
+     "position": [
+      -406.178345,
+      3.815256,
+      35.8240662
+     ]
+    },
+    "shots": 79
+   },
+   {
+    "frame": 54931,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 133.474365,
+     "bolts": 12,
+     "position": [
+      -405.254944,
+      3.82189,
+      36.27122
+     ]
+    },
+    "shots": 80
+   },
+   {
+    "frame": 54962,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 104.557365,
+     "bolts": 12,
+     "position": [
+      -405.153625,
+      3.82315922,
+      36.0810127
+     ]
+    },
+    "shots": 81
+   },
+   {
+    "frame": 54982,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 104.557365,
+     "bolts": 12,
+     "position": [
+      -405.6393,
+      3.81203151,
+      35.9218063
+     ]
+    },
+    "shots": 81
+   },
+   {
+    "frame": 55006,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 104.557365,
+     "bolts": 12,
+     "position": [
+      -406.58374,
+      3.81987858,
+      35.62164
+     ]
+    },
+    "shots": 81
+   },
+   {
+    "frame": 55030,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.6403656,
+     "bolts": 12,
+     "position": [
+      -407.561676,
+      3.839002,
+      35.32827
+     ]
+    },
+    "shots": 82
+   },
+   {
+    "frame": 55053,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.6403656,
+     "bolts": 12,
+     "position": [
+      -408.532745,
+      3.85953236,
+      35.0558968
+     ]
+    },
+    "shots": 82
+   },
+   {
+    "frame": 55075,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 75.6403656,
+     "bolts": 12,
+     "position": [
+      -409.528839,
+      3.87510276,
+      34.7960358
+     ]
+    },
+    "shots": 82
+   },
+   {
+    "frame": 55098,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Stagger",
+     "alive": true,
+     "health": 46.7233658,
+     "bolts": 12,
+     "position": [
+      -410.146881,
+      3.87907934,
+      34.3877335
+     ]
+    },
+    "shots": 83
+   },
+   {
+    "frame": 55122,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 10.5771179,
+     "bolts": 12,
+     "position": [
+      -410.624756,
+      3.88813972,
+      34.27845
+     ]
+    },
+    "shots": 84
+   },
+   {
+    "frame": 55144,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 10.5771179,
+     "bolts": 12,
+     "position": [
+      -411.652557,
+      3.93528748,
+      34.08559
+     ]
+    },
+    "shots": 84
+   },
+   {
+    "frame": 55169,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 10.5771179,
+     "bolts": 12,
+     "position": [
+      -412.6686,
+      3.97588944,
+      33.9613876
+     ]
+    },
+    "shots": 84
+   },
+   {
+    "frame": 55196,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 10.5771179,
+     "bolts": 12,
+     "position": [
+      -412.9622,
+      3.988082,
+      34.0133438
+     ]
+    },
+    "shots": 85
+   },
+   {
+    "frame": 55222,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 10.5771179,
+     "bolts": 12,
+     "position": [
+      -412.1724,
+      3.95500636,
+      34.2235565
+     ]
+    },
+    "shots": 85
+   },
+   {
+    "frame": 55254,
+    "health": 62.14824,
+    "target": {
+     "displayName": "Post Sentinel",
+     "state": "Chase",
+     "alive": true,
+     "health": 10.5771179,
+     "bolts": 12,
+     "position": [
+      -410.90918,
+      3.89767671,
+      34.4792938
+     ]
+    },
+    "shots": 85
+   }
+  ],
+  [
+   {
+    "frame": 64310,
+    "health": 63.3434,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -482.614929,
+      5.094677,
+      -6.40309143
+     ]
+    },
+    "shots": 86
+   },
+   {
+    "frame": 64340,
+    "health": 63.3434,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -482.3774,
+      5.11424732,
+      -5.783951
+     ]
+    },
+    "shots": 87
+   },
+   {
+    "frame": 64371,
+    "health": 63.3434,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 72.166,
+     "bolts": 0,
+     "position": [
+      -482.03,
+      5.131468,
+      -5.049471
+     ]
+    },
+    "shots": 88
+   },
+   {
+    "frame": 64395,
+    "health": 63.3434,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 43.249,
+     "bolts": 0,
+     "position": [
+      -481.506653,
+      5.17157745,
+      -3.99009514
+     ]
+    },
+    "shots": 89
+   },
+   {
+    "frame": 64419,
+    "health": 63.3434,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 14.3320007,
+     "bolts": 0,
+     "position": [
+      -480.958038,
+      5.16106558,
+      -2.966713
+     ]
+    },
+    "shots": 90
+   },
+   {
+    "frame": 64443,
+    "health": 63.3434,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Windup",
+     "alive": true,
+     "health": 95.0,
+     "bolts": 1,
+     "position": [
+      -466.94043,
+      7.90432262,
+      -14.7503462
+     ]
+    },
+    "shots": 91
+   },
+   {
+    "frame": 64465,
+    "health": 63.3434,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Stagger",
+     "alive": true,
+     "health": 51.6245,
+     "bolts": 1,
+     "position": [
+      -466.912842,
+      7.90618038,
+      -14.9971466
+     ]
+    },
+    "shots": 92
+   },
+   {
+    "frame": 64488,
+    "health": 63.3434,
+    "target": {
+     "displayName": "Feral lancer drone",
+     "state": "Windup",
+     "alive": true,
+     "health": 22.7075,
+     "bolts": 1,
+     "position": [
+      -466.9415,
+      7.90516758,
+      -14.9723873
+     ]
+    },
+    "shots": 93
+   },
+   {
+    "frame": 64512,
+    "health": 57.3234,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Recover",
+     "alive": true,
+     "health": 150.0,
+     "bolts": 3,
+     "position": [
+      -481.891968,
+      4.91772127,
+      -17.5993023
+     ]
+    },
+    "shots": 94
+   },
+   {
+    "frame": 64564,
+    "health": 51.3034,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -478.584259,
+      5.92688227,
+      -16.7108517
+     ]
+    },
+    "shots": 95
+   },
+   {
+    "frame": 64613,
+    "health": 45.2833977,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 130.0,
+     "bolts": 0,
+     "position": [
+      -477.213562,
+      4.86927557,
+      -15.1107988
+     ]
+    },
+    "shots": 96
+   },
+   {
+    "frame": 64660,
+    "health": 45.2833977,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 101.083,
+     "bolts": 0,
+     "position": [
+      -476.414124,
+      4.97367334,
+      -13.6842794
+     ]
+    },
+    "shots": 97
+   },
+   {
+    "frame": 64701,
+    "health": 45.2833977,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 36.0197525,
+     "bolts": 0,
+     "position": [
+      -475.5478,
+      5.034988,
+      -12.0410051
+     ]
+    },
+    "shots": 98
+   },
+   {
+    "frame": 64750,
+    "health": 45.2833977,
+    "target": {
+     "displayName": "Feral worker droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 7.10275269,
+     "bolts": 0,
+     "position": [
+      -474.5569,
+      5.04489851,
+      -10.3748293
+     ]
+    },
+    "shots": 99
+   },
+   {
+    "frame": 64798,
+    "health": 39.2633972,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Firing",
+     "alive": true,
+     "health": 121.083,
+     "bolts": 4,
+     "position": [
+      -478.4184,
+      4.85595274,
+      -15.956398
+     ]
+    },
+    "shots": 100
+   },
+   {
+    "frame": 64839,
+    "health": 39.2633972,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Recover",
+     "alive": true,
+     "health": 121.083,
+     "bolts": 6,
+     "position": [
+      -478.4188,
+      4.85485554,
+      -16.0028667
+     ]
+    },
+    "shots": 100
+   },
+   {
+    "frame": 64882,
+    "health": 21.2033958,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 92.166,
+     "bolts": 6,
+     "position": [
+      -478.3932,
+      4.85469675,
+      -16.9009724
+     ]
+    },
+    "shots": 101
+   },
+   {
+    "frame": 64931,
+    "health": 21.2033958,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Chase",
+     "alive": true,
+     "health": 63.249,
+     "bolts": 6,
+     "position": [
+      -478.063843,
+      4.853669,
+      -17.3653641
+     ]
+    },
+    "shots": 102
+   },
+   {
+    "frame": 64979,
+    "health": 21.2033958,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 34.332,
+     "bolts": 6,
+     "position": [
+      -478.0758,
+      4.850343,
+      -18.5025787
+     ]
+    },
+    "shots": 103
+   },
+   {
+    "frame": 65023,
+    "health": 9.163397,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Recover",
+     "alive": true,
+     "health": 150.0,
+     "bolts": 9,
+     "position": [
+      -486.401642,
+      6.684158,
+      -12.7019739
+     ]
+    },
+    "shots": 104
+   },
+   {
+    "frame": 65067,
+    "health": 9.163397,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Recover",
+     "alive": true,
+     "health": 150.0,
+     "bolts": 9,
+     "position": [
+      -485.79,
+      5.08990955,
+      -12.4132986
+     ]
+    },
+    "shots": 105
+   },
+   {
+    "frame": 65119,
+    "health": 9.163397,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Windup",
+     "alive": true,
+     "health": 150.0,
+     "bolts": 9,
+     "position": [
+      -485.0623,
+      6.70517731,
+      -12.3304129
+     ]
+    },
+    "shots": 105
+   },
+   {
+    "frame": 65169,
+    "health": 9.163397,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Stagger",
+     "alive": true,
+     "health": 121.083,
+     "bolts": 9,
+     "position": [
+      -485.144745,
+      6.69101,
+      -12.5220423
+     ]
+    },
+    "shots": 106
+   },
+   {
+    "frame": 65223,
+    "health": 9.163397,
+    "target": {
+     "displayName": "Feral gunner droid",
+     "state": "Recover",
+     "alive": true,
+     "health": 5.415001,
+     "bolts": 9,
+     "position": [
+      -477.252533,
+      5.805174,
+      -18.019289
+     ]
+    },
+    "shots": 107
+   }
+  ]
+ ],
+ "closedLogs": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_full-20261130T233109/pip-full/Player.log",
+   "sha256": "07939cdfb68423ebe29fbd46e032ece10190e57ce41d44655c06c39935f3bcb6",
+   "errors": []
+  }
+ ],
+ "passed": false,
+ "summary": "14/15"
+}

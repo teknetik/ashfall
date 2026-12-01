@@ -1,0 +1,14 @@
+{
+  "unit": "ward-pip-layout-r17-20261201T034349.service",
+  "args": [
+    "systemd-run",
+    "--user",
+    "--unit=ward-pip-layout-r17-20261201T034349",
+    "--service-type=exec",
+    "--working-directory=/home/teknetik/code/ao2",
+    "--setenv=ATHEN_JOURNEY_EXE=/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+    "/usr/bin/python3",
+    "/home/teknetik/code/ao2/art/pip_companion_20261130/native_job.py",
+    "layout"
+  ]
+}

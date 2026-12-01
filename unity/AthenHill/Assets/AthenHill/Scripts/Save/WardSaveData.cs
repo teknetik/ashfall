@@ -56,6 +56,8 @@ namespace AthenHill
   public YardMuleState yardMule;
   /// Additional stable-identity Karaveen vehicles (29 Nov2026), additive v4; old saves recover them at their depots.
   public KaraveenVehicleRecord[] vehicles;
+  /// Additive v4 companion order and noticed clues. Older saves begin in Assist.
+  public PipCompanionState pip;
  }
  /// Reads and writes save files. Nothing here throws on bad input: unreadable files produce an error message.
  public static class WardSaveFile

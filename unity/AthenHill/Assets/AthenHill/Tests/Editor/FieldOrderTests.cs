@@ -77,8 +77,8 @@ namespace AthenHill.Tests
    }
    Assert.That(set.orders[0].requireTestFire);Assert.That(set.orders.Single(o=>o.id=="order_depot_foreman").activateEncounter,Is.EqualTo("foreman"));
    var longArm=set.orders.Single(o=>o.id=="order_long_arm");var carrier=set.orders.Single(o=>o.id=="order_plate_carrier");
-   Assert.That(longArm.goal,Is.EqualTo(FieldOrderGoal.CraftItem));Assert.That(longArm.targetItemId,Is.EqualTo("field_rifle"));Assert.That(longArm.reportTo,Is.EqualTo("npc_brann"));
-   Assert.That(longArm.activateEncounter,Is.EqualTo("relay_knoll"));Assert.That(longArm.guidance,Is.EqualTo("relay_knoll"));Assert.That(longArm.engageLine,Is.Not.Empty);
+   Assert.That(longArm.goal,Is.EqualTo(FieldOrderGoal.CollectItem));Assert.That(longArm.targetItemId,Is.EqualTo("field_rifle"));Assert.That(longArm.reportTo,Is.Empty);
+   Assert.That(longArm.activateEncounter,Is.Empty);Assert.That(longArm.guidance,Is.EqualTo("warden_rescue"));Assert.That(longArm.brief,Does.Contain("three surviving Wardens"));
    Assert.That(carrier.goal,Is.EqualTo(FieldOrderGoal.CollectItem));Assert.That(carrier.targetItemId,Is.EqualTo("warden_plate_carrier"));Assert.That(carrier.activateEncounter,Is.EqualTo("caravan"));
    Assert.That(Data().lootTables.Single(t=>t.id=="loot_feral_gunner").entries.Any(e=>e.itemId=="rifle_receiver"&&e.guaranteeUntilCollected),"the gunners carry the receiver until one is collected");
    Assert.That(Data().lootTables.Single(t=>t.id=="loot_caravan_strongbox").entries.Any(e=>e.itemId=="warden_plate_carrier"&&e.guaranteeUntilCollected));
@@ -200,18 +200,14 @@ namespace AthenHill.Tests
    foreach(var used in new[]{"alloy_plate","strap_webbing","padded_liner","rivet_stock","scrap_alloy","nanite_residue","copper_filament"})Assert.That(run.pack.Quantity(used),Is.Zero,used);
   }
 
-  /// 2 Oct 2026: the Long Arm order gathers the rifle's inputs, reports to Brann and fabricates the rifle; the Plate
-  /// Carrier order is a hunt for the caravan strongbox.
+  /// The rifle is recovered from the Warden rescue. The crafting alternative remains
+  /// independently tested; the field order no longer demands fabricating another rifle.
   static void RifleAndCarrier(Run run)
   {
    Assert.That(run.orders.Current.id,Is.EqualTo("order_long_arm"));
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Gather));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("relay_knoll"));
-   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Warden Rifle Receiver 0/1"));
-   Give(run.pack,("rifle_receiver",1),("scrap_alloy",6),("copper_filament",3),("nanite_residue",4));   // the field toolkit is in the starting pack
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Report));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("dealer"));
-   Assert.That(run.orders.NoteReport("npc_brann"));
-   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Fabricate));Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("Fabricate the Field Rifle"));
-   run.Craft("recipe_field_rifle");
+   Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Hunt));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("warden_rescue"));
+   Assert.That(run.orders.Objective(run.model,run.pack),Does.Contain("outpost distress post"));
+   Give(run.pack,("field_rifle",1));
    Assert.That(run.Advance().Single().id,Is.EqualTo("order_long_arm"));Assert.That(run.pack.Quantity("field_rifle"),Is.EqualTo(1));
    Assert.That(run.orders.Current.id,Is.EqualTo("order_plate_carrier"));
    Assert.That(run.orders.Stage(run.model,run.pack),Is.EqualTo(OrderStage.Hunt));Assert.That(run.orders.GuidanceKey(run.model,run.pack),Is.EqualTo("caravan"));

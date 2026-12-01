@@ -341,7 +341,7 @@ namespace AthenHill
   /// Width reserved on the left and right edges for the lens band and side boxes (verify-1 #6: nametags never cross them).
   public const float LensExclusion=64;
   /// The readout blocks a nametag (or an edge mark) keeps out of.
-  public static readonly string[] ReadoutBlocks={"objective-box","oc-threats","identity","burn-risk","burn-departure","minimap","oc-right","chat","oc-needs","oc-weapon","key-hints","xp-row","level-up-badge","quickbar","oc-mark","oc-status","radio","lattice-signal-diagnostic","bark-caption","interaction"};
+  public static readonly string[] ReadoutBlocks={"objective-box","oc-threats","pip-companion-status","identity","burn-risk","burn-departure","minimap","oc-right","chat","oc-needs","oc-weapon","key-hints","xp-row","level-up-badge","quickbar","oc-mark","oc-status","radio","lattice-signal-diagnostic","bark-caption","interaction"};
   VisualElement[] readoutBlocks;
   /// The boxes of the readout blocks drawn now, in hud space (the last layout).
   void CollectBlocks(List<Rect> into)
@@ -497,16 +497,32 @@ namespace AthenHill
   static bool Visible(VisualElement e)=>e!=null&&e.resolvedStyle.display==DisplayStyle.Flex&&e.style.display!=DisplayStyle.None&&e.resolvedStyle.visibility==Visibility.Visible;
 
   /// Blocks whose text wraps grow downward, so the ones under them are pushed clear: the vitals stay under the
-  /// mission block, the salvage toast under the communications feed, the right column (scan card, returns, notice)
+  /// mission/threat/companion stack, the salvage toast under the communications feed, the right column (scan card, returns, notice)
   /// under both, and in play the right-side needs under any active right-column cards.
   void KeepClear()
   {
    if(objectiveBox==null)return;
    chatBox??=hud.Q("chat");toastBox??=hud.Q(className:"oc-toast");rightColumn??=hud.Q("oc-right");
    threats??=hud.Q("oc-threats");
+   // Pip binds after rescue, so a readout cache built before then may contain a null entry.
+   if(pipStatus==null||pipStatus.parent!=hud)
+   {
+    var current=hud.Q("pip-companion-status");
+    if(pipStatus!=current){pipStatus=current;readoutBlocks=null;}
+   }
    float mission=BottomOf(objectiveBox);
-   Push(threats,mission,ClearGap);
-   Push(identity,Mathf.Max(mission,BottomOf(threats)),ClearGap);
+   // Reserve one screen pixel so panel scaling cannot round the visible Pip stack below ClearGap.
+   float stackGap=ClearGap+(Visible(pipStatus)?hud.worldBound.width/Mathf.Max(1,Screen.width):0);
+   Push(threats,mission,stackGap);
+   float aboveVitals=Mathf.Max(mission,BottomOf(threats));
+   if(Visible(pipStatus))
+   {
+    float left=objectiveBox.layout.x+objectiveBox.resolvedStyle.paddingLeft;
+    if(!float.IsNaN(left)&&!float.IsInfinity(left)&&pipStatus.resolvedStyle.left!=left)pipStatus.style.left=left;
+    Push(pipStatus,Visible(threats)?aboveVitals:mission,stackGap);
+    aboveVitals=Mathf.Max(aboveVitals,BottomOf(pipStatus));
+   }
+   Push(identity,aboveVitals,stackGap);
    float feed=BottomOf(chatBox);
    Push(toastBox,feed,8);
    float above=feed;
@@ -548,7 +564,7 @@ namespace AthenHill
    if(Mathf.Abs(e.resolvedStyle.marginBottom-need)<.5f)return;
    e.style.marginBottom=need;
   }
-  VisualElement chatBox,toastBox,rightColumn,statusTick,threats;
+  VisualElement chatBox,toastBox,rightColumn,statusTick,threats,pipStatus;
   Label threatsHostile,threatsUnaware;
   /// The gap kept between a grown block and the one pushed under it (panel units).
   public const float ClearGap=14;

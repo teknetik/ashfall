@@ -1,0 +1,124 @@
+[
+  {
+    "run": "native-companion-20261130T214649",
+    "passed": false,
+    "passing": 13,
+    "total": 15,
+    "note": "R10: actual elevated Guard anchor defect. Fixed using reachable-floor validation.",
+    "reportSha256": "d5f50a61f6110ddeb28d7f4b2840c6f4429102f69e70c34d4f3241403cf382c1",
+    "wrapperExit": "1",
+    "failures": [
+      {
+        "check": "Guard holds its own anchor",
+        "passed": false,
+        "detail": {
+          "available": true,
+          "order": "Guard",
+          "anchor": [
+            -45.926487,
+            1.58490348,
+            4.0
+          ],
+          "position": [
+            -45.9353027,
+            0.0,
+            3.9884696
+          ],
+          "task": "Watching this spot",
+          "enemy": null,
+          "Pulses": 0,
+          "Decisions": 0,
+          "LastDecisionMs": 0,
+          "BrainStatus": "Local companion",
+          "LastObservation": null,
+          "chatter": 1,
+          "menu": false,
+          "selection": -1,
+          "speech": "Watching this spot.",
+          "speaking": false,
+          "localVoice": 3,
+          "generatedVoice": 0
+        }
+      },
+      {
+        "check": "Pip native acceptance completed",
+        "passed": false,
+        "detail": "Guard holds its own anchor"
+      }
+    ]
+  },
+  {
+    "run": "native-companion-20261130T215850",
+    "passed": false,
+    "passing": 16,
+    "total": 17,
+    "note": "R11: Guard and Continue passed; hint fixture auto-advanced the objective through the existing worker proximity conversation.",
+    "reportSha256": "cedbc31cf5b328e7dce69893e81792acb11f5ec2b17943fae8e07d1676a81445",
+    "wrapperExit": "1",
+    "failures": [
+      {
+        "check": "Pip native acceptance completed",
+        "passed": false,
+        "detail": "timed out waiting for Pip independently notices the visible mission clue"
+      }
+    ]
+  },
+  {
+    "run": "native-companion-20261130T220116",
+    "passed": false,
+    "passing": 32,
+    "total": 34,
+    "note": "R11: commands, Guard/Continue, unsolicited Groq hint, streamed ElevenLabs playback/cache, offline fallback and 720p larger-text passed. Final Attack selection failed as the sentinel retreated; TPS ray correction and controller tracking pending.",
+    "reportSha256": "fd09f0c96ba8121ed40f43e5dc29e04a851be976a303802c4abd9361913d3ccf",
+    "wrapperExit": "1",
+    "failures": [
+      {
+        "check": "real crosshair and radial input issue Attack against a visible hostile",
+        "passed": false,
+        "detail": {
+          "available": true,
+          "order": "Stay",
+          "anchor": [
+            -411.536865,
+            3.56347942,
+            22.4585075
+          ],
+          "position": [
+            -411.536865,
+            3.56347942,
+            22.4585075
+          ],
+          "task": "Waiting here",
+          "enemy": null,
+          "Pulses": 0,
+          "Decisions": 0,
+          "LastDecisionMs": 0,
+          "BrainStatus": "Local companion",
+          "LastObservation": null,
+          "chatter": 1,
+          "menu": false,
+          "selection": -1,
+          "speech": null,
+          "speaking": false,
+          "localVoice": 2,
+          "generatedVoice": 0
+        }
+      },
+      {
+        "check": "Pip native acceptance completed",
+        "passed": false,
+        "detail": "real crosshair and radial input issue Attack against a visible hostile"
+      }
+    ]
+  },
+  {
+    "run": "native-companion-20261130T222957",
+    "passed": true,
+    "passing": 39,
+    "total": 39,
+    "failures": [],
+    "note": "R12 full companion acceptance: input, local voice, physical Stay/Recall/Guard, real Continue, unsolicited live Groq hint, complete ElevenLabs stream/cache, helper-offline advice, mission advancement, 720p/day/night UI, real Attack pulse damage with no player shot, and continued Guard defense after player moves beyond14m.",
+    "reportSha256": "c00d11532e7f2a174395c8f780b2afb54facd64e5da737b2983cb7cf91bff895",
+    "wrapperExit": "0"
+  }
+]

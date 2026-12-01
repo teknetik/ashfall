@@ -26,9 +26,10 @@ namespace AthenHill
   public Transform[] sourceApproaches=new Transform[3],cargoApproaches=new Transform[3],receiverApproaches=new Transform[3];
   [Min(.5f)]public float handoffReach=1.05f;
   [Min(1)]public float receiverBayRadius=6;
-  [Min(.25f)]public float cargoHandlingRange=2.8f;
+  [Min(.25f)]public float cargoHandlingRange=3;
   [Min(0)]public float maxHandlingSpeed=.35f;
   [Min(0)]public int rewardCredits=30;
+  public string destinationName="Freight receiving";
   [Min(0)]public float carryMassKg=18;
   public event Action CargoChanged;
   public KaraveenCargoProgress Progress {get;private set;}
@@ -50,7 +51,7 @@ namespace AthenHill
     if(HandlingCargo)return "Handling freight · keep your footing while the crate is lifted or seated.";
     if(CarryingCrate)return carriedFromVehicle?"Carry this crate to the receiving pallet and press E.":"Carry this crate to the Mule's loading rail and press E.";
     if(!Progress.AllLoaded)return $"Load provision crates onto the Mule · {LoadedCount}/3.";
-    if(!VehicleAtReceiver)return "Drive the loaded Mule to Freight receiving. Park inside the marked bay.";
+    if(!VehicleAtReceiver)return $"Drive the loaded Mule to {destinationName}. Park inside the marked bay.";
     if(!VehicleParked)return "Stop the Mule, apply the brake and step out to unload.";
     return $"Unload the Mule onto the receiving pallet · {DeliveredCount}/3.";
    }
@@ -122,12 +123,20 @@ namespace AthenHill
    if(Progress.Paid){Tell("The first load is already paid. The Mule remains available to drive.");return;}
    if(Progress.TryAccept())
    {
+    string cells=StarterCells();
     SyncVisuals();CargoChanged?.Invoke();
     if(voice)voice.BeginRun();
-    Tell("Freight needs three provision crates. Carry them to the Mule's loading rail, drive north to receiving, then place each crate on its pallet. 30 credits on receipt.");
+    Tell($"Load the three provision crates, drive to {destinationName}, and put them in the receiving area. {rewardCredits} credits on receipt. Stop and press H to recharge the Mule from a nano cell."+cells);
     session.Journal?.Track(MissionId);
    }
-   else {RecoverRun();Tell(Objective+" The dispatch release post can stand the job down.");}
+   else {string cells=StarterCells();RecoverRun();Tell(Objective+" The dispatch release post can stand the job down."+cells);}
+  }
+  string StarterCells()
+  {
+   const string receipt="karaveen:mule:starter_cells";
+   if(session.HasFlag(receipt))return "";
+   if(session.Shop.Grant("nano_cell",2,0,out var why)){session.SetFlag(receipt);return " Two dispatch nano cells added.";}
+   return " "+why+" Make room for two dispatch nano cells and check dispatch again.";
   }
   public bool UseCrate(int index)
   {
@@ -140,13 +149,13 @@ namespace AthenHill
    if(fromVehicle&&(!VehicleAtReceiver||!CanHandle())){if(!VehicleAtReceiver)Tell("Take this load to Freight receiving before unloading.");return false;}
    if(!fromVehicle&&!CanHandle())return false;
    if(!playerCarrySocket){Tell("The freight carry point is unavailable. Use dispatch to recover the job.");return false;}
-   if(Animate&&!WithinHandoff(crate.transform)){Tell("Move closer to the crate and put both feet on the ground before lifting it.");return false;}
+   if(Animate&&!session.player.Grounded){Tell("Put both feet on the ground before lifting the crate.");return false;}
    carriedIndex=index;carriedFromVehicle=fromVehicle;
    var combat=session.player.GetComponent<PlayerCombat>();if(combat)combat.HolsterForBench();
    if(Animate)
    {
     if(!playerAnimation.BeginPickup(crate,fromVehicle,()=>CargoChanged?.Invoke(),()=>{CargoChanged?.Invoke();Tell(Objective);}))
-    {FinishCarry();SyncVisuals();return false;}
+    {FinishCarry();SyncVisuals();Tell("The approach is blocked. Stand on the clear side of the crate and press E.");return false;}
     CargoChanged?.Invoke();Tell(Objective);return true;
    }
    Place(crate.transform,playerCarrySocket);
@@ -162,8 +171,9 @@ namespace AthenHill
    if(index>=cargoSockets.Length||!cargoSockets[index]){Tell("This cargo seat is unavailable. Dispatch can recover the crate.");return;}
    if(Animate)
    {
-    if(!WithinHandoff(cargoSockets[index])){Tell("Move to the marked side of this cargo seat before loading it.");return;}
-    playerAnimation.BeginPlacement(crates[index],cargoSockets[index],true,()=>CommitLoad(index),()=>Tell(Objective));return;
+    if(!playerAnimation.BeginPlacement(crates[index],cargoSockets[index],true,()=>CommitLoad(index),()=>Tell(Objective)))
+     Tell("Stand beside the open bed on clear ground and press E to load.");
+    return;
    }
    CommitLoad(index);
   }
@@ -174,7 +184,7 @@ namespace AthenHill
   }
   public void UseReceiver()
   {
-   Bind();if(!CanUse||HandlingCargo||!PlayerNear(receiver?receiver.transform:receiverBay,cargoHandlingRange)||Progress==null)return;
+   Bind();if(!CanUse||HandlingCargo||!PlayerNear(receiver?receiver.transform:receiverBay,receiver?receiver.range:cargoHandlingRange)||Progress==null)return;
    if(!Progress.Accepted){Tell("Take a provision load from Karaveen dispatch first.");return;}
    if(Progress.Paid){Tell("Three crates received and paid. Nothing else is owed on this run.");return;}
    if(CarryingCrate)
@@ -185,8 +195,12 @@ namespace AthenHill
     if(index>=receiverSlots.Length||!receiverSlots[index]){Tell("The receiving slot is unavailable. Keep the crate or recover it at dispatch.");return;}
     if(Animate)
     {
-     if(!WithinHandoff(receiverSlots[index])){Tell("Move closer to the receiving slot before setting the crate down.");return;}
-     playerAnimation.BeginPlacement(crates[index],receiverSlots[index],false,()=>CommitUnload(index),()=>Tell(Objective));return;
+     // Every valid point in the broad receiving area must allow the final walk
+     // to its assigned pallet, including slots offset behind the area marker.
+     float approachRange=receiver?receiver.range+HorizontalDistance(receiver.transform.position,receiverSlots[index].position):playerAnimation.assistanceRange;
+     if(!playerAnimation.BeginPlacement(crates[index],receiverSlots[index],false,()=>CommitUnload(index),()=>Tell(Objective),approachRange))
+      Tell("Stand in the clear receiving area and press E to put the crate down.");
+     return;
     }
     CommitUnload(index);return;
    }
@@ -242,7 +256,7 @@ namespace AthenHill
   }
   void UpdatePrompts()
   {
-   if(dispatch)dispatch.prompt=Progress!=null&&Progress.Paid?"E · Check freight receipt":Progress!=null&&Progress.Active?"E · Check or recover freight run":"E · Take a freight run · 30 credits";
+   if(dispatch)dispatch.prompt=Progress!=null&&Progress.Paid?"E · Check freight receipt":Progress!=null&&Progress.Active?"E · Check or recover freight run":$"E · Take a freight run · {rewardCredits} credits";
    if(loadingPoint){bool rescue=robotRescue&&robotRescue.InHands&&!robotRescue.OnBed;loadingPoint.enabled=!HandlingCargo&&(rescue||Progress!=null&&Progress.Active&&carriedIndex>=0&&!carriedFromVehicle);loadingPoint.prompt=rescue?"E · Secure Pip in the truck bed":"E · Seat crate on the Mule";}
    if(receiver){receiver.enabled=Progress!=null&&Progress.Accepted;receiver.priority=CarryingCrate&&carriedFromVehicle||Progress!=null&&Progress.ReadyToPay?40:5;receiver.prompt=Progress!=null&&Progress.ReadyToPay?$"E · Log delivery · {rewardCredits} credits":CarryingCrate&&carriedFromVehicle?"E · Place crate on receiving pallet":"E · Check freight receiving";}
    if(cancelPost){cancelPost.enabled=Progress!=null&&Progress.Active;cancelPost.prompt="E · Stand down freight run";}
@@ -256,7 +270,7 @@ namespace AthenHill
   public Mission BuildJournalMission()
   {
    Bind();if(Progress==null||!Progress.Accepted)return null;
-   var m=new Mission{id=MissionId,title="A Load for Freight",giver="Karaveen dispatch",area="Karaveen arrival yard → Freight receiving",summary="Three sealed provision crates are waiting at dispatch. Load the Yard Mule, drive north along the service lane and hand the load over at Freight receiving. Keep the route clear and stop before working the cargo.",objective=Objective,reward=$"{rewardCredits} credits",status=Progress.Paid?MissionStatus.Complete:MissionStatus.Active};
+   var m=new Mission{id=MissionId,title="A Load for Freight",giver="Karaveen dispatch",area="Karaveen arrival yard → "+destinationName,summary=$"Three provision crates are waiting at dispatch. Load the Mule, follow the north service lane and deliver to {destinationName}. Place cargo from anywhere in reach of the open bed or receiving area; the handler takes the final steps. Dispatch supplies two nano cells. Stop and press H to recharge.",objective=Objective,reward=$"{rewardCredits} credits",status=Progress.Paid?MissionStatus.Complete:MissionStatus.Active};
    m.steps.Add(new MissionStep{text="Take the freight run",done=Progress.Accepted});
    m.steps.Add(new MissionStep{text="Load three provision crates onto the Mule",done=Progress.AllLoaded});
    m.steps.Add(new MissionStep{text="Drive the Mule to Freight receiving",done=DeliveredCount>0||Progress.Paid});

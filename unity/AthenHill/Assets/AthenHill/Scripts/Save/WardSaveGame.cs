@@ -128,7 +128,8 @@ namespace AthenHill
     lockedItems=Session.Locks.Capture(),
     survival=Session.Survival?Session.Survival.Model.Capture():null,
     yardMule=YardMuleVehicle.Current?YardMuleVehicle.Current.Capture():null,
-    vehicles=KaraveenVehicleSaves.Capture()
+    vehicles=KaraveenVehicleSaves.Capture(),
+    pip=FindAnyObjectByType<PipCompanion>()?.Capture()
    };
   }
   public bool SaveNow(string reason)
@@ -183,6 +184,7 @@ namespace AthenHill
     if(YardMuleVehicle.Current)YardMuleVehicle.Current.Restore(data.yardMule);
     KaraveenVehicleSaves.Restore(data.vehicles);
     var freight=FindAnyObjectByType<KaraveenCargoMission>();if(freight)freight.RecoverRun();
+    FindAnyObjectByType<PipCompanion>()?.Restore(data.pip);
    }
    finally{applying=false;dirty=false;}
    return skipped;

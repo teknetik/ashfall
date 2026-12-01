@@ -1,0 +1,32 @@
+{
+  "recordedUtc": "2026-12-01T02:47:27.401887+00:00",
+  "appliedByCompanion": false,
+  "against": "Current frozen R15 source; retain the prior KeepClear/readout/cache fix.",
+  "scope": "Restores the exact R14 USS. The resulting R14-to-candidate game-input delta is C# only.",
+  "patch": "art/pip_companion_20261130/pip-status-stack-csharp-only-r15.patch",
+  "patchSha256": "0c1ca5443bdc9c013e448a1360597250fc617d55703d15cf306f3bbf86bc7d09",
+  "r14StylesheetSha256": "48bc5044cdf131c12f767eba55c83824fef570728eadc35dc443068e56db8da9",
+  "files": [
+    {
+      "path": "unity/AthenHill/Assets/AthenHill/Scripts/Berms/PipRadialMenu.cs",
+      "baseR15Sha256": "ce5476a260ba6b69650cca3073ff66b08ea80b8b11eaef79f5e3ca2eeaf70f3d",
+      "proposedSha256": "53362f7213f47ca2ac431b0188aa531b18a7dff16c08057e140f7142a8c89834"
+    },
+    {
+      "path": "unity/AthenHill/Assets/AthenHill/Scripts/Interface/Lattice/OcularHud.cs",
+      "baseR15Sha256": "5dffd95154b9a4d508d5a39188601bbfec3c3a7e2beb9a8a40715beb51cd490d",
+      "proposedSha256": "0bc450dff488be0dc26427a9c4b628f4e2ccfcc2702f5d4b199d638a7314787a"
+    },
+    {
+      "path": "unity/AthenHill/Assets/AthenHill/Resources/Interface/PipCompanion.uss",
+      "baseR15Sha256": "847313487f19bece3432872ad428c37b9df3ccf8f78f0c28235e20c0032de445",
+      "proposedSha256": "48bc5044cdf131c12f767eba55c83824fef570728eadc35dc443068e56db8da9"
+    }
+  ],
+  "checks": {
+    "sourceUnchangedDuringPreparation": true,
+    "compiled": false,
+    "nativeLaunched": false,
+    "gitApplyCheck": "passed: git apply --check --whitespace=error-all, exit0"
+  }
+}

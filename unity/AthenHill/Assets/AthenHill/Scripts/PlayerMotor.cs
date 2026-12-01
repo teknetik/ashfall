@@ -17,6 +17,10 @@ namespace AthenHill
   public float VerticalSpeed => vertical;
   public bool JumpStarted {get;private set;}
   public bool Blocked,Talking;
+  // Cargo handling can take a few ordinary, colliding steps to a reachable stance.
+  // The animation owner clears this on completion/cancel; input stays blocked meanwhile.
+  public Vector3? HandlingApproach {get;set;}
+  [Min(.1f)]public float handlingApproachSpeed=1.5f;
   /// Set by PlayerCombat: aiming slows movement and turns the colonist to the camera heading.
   public float SpeedScale {get;set;}=1;
   /// Carried load (Expedition, 22 Nov 2026). Separate from SpeedScale, which below 1 also forbids sprinting.
@@ -66,6 +70,12 @@ namespace AthenHill
    Vector3 forward=Vector3.ProjectOnPlane(view.forward,Vector3.up).normalized;
    Vector3 right=Vector3.Cross(Vector3.up,forward);
    Vector3 direction=Vector3.ClampMagnitude(forward*move.y+right*move.x,1);
+   bool approaching=HandlingApproach.HasValue;
+   if(approaching)
+   {
+    var delta=Vector3.ProjectOnPlane(HandlingApproach.Value-transform.position,Vector3.up);
+    direction=Vector3.ClampMagnitude(delta/Mathf.Max(.01f,handlingApproachSpeed*dt),1);
+   }
    bool wasGrounded=Grounded||body.isGrounded;
    bool jump=input.ConsumeJump();
    if(wasGrounded&&vertical<=0)vertical=-2;
@@ -73,8 +83,8 @@ namespace AthenHill
    bool dodging=dodge.Active(Time.time);
    JumpStarted=jump&&!Blocked&&!dodging&&wasGrounded&&vertical<=0;
    if(JumpStarted)vertical=Mathf.Sqrt(2*gravity*jumpHeight);
-   bool run=input.Run&&SpeedScale>=1&&!SprintBlocked;Sprinting=run&&!Blocked&&direction.sqrMagnitude>.01f;
-   Vector3 horizontal=dodging?dodge.Direction*CombatVerbs.DodgeSpeed:direction*(run?runSpeed:walkSpeed*SpeedScale)*LoadScale;
+   bool run=!approaching&&input.Run&&SpeedScale>=1&&!SprintBlocked;Sprinting=run&&!Blocked&&direction.sqrMagnitude>.01f;
+   Vector3 horizontal=approaching?direction*handlingApproachSpeed:dodging?dodge.Direction*CombatVerbs.DodgeSpeed:direction*(run?runSpeed:walkSpeed*SpeedScale)*LoadScale;
    var collisions=body.Move((horizontal+Vector3.up*vertical)*dt);
    if((collisions&CollisionFlags.Above)!=0&&vertical>0)vertical=0;
    Grounded=body.isGrounded;

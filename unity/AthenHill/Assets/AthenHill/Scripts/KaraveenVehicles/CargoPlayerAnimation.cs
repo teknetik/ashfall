@@ -9,7 +9,7 @@ namespace AthenHill
  [DisallowMultipleComponent]
  public sealed class CargoPlayerAnimation:MonoBehaviour
  {
-  public enum MotionPhase { None,Reaching,Contact,Lifting,Placing,Releasing,Recovering,Carrying }
+  public enum MotionPhase { None,Reaching,Contact,Lifting,Placing,Releasing,Recovering,Carrying,Approaching }
   public GameSession session;
   public PlayerMotor motor;
   public Transform animationRoot;
@@ -20,6 +20,7 @@ namespace AthenHill
   [Range(.6f,.9f)]public float placementRelease=.74f;
   [Min(.5f)]public float fallbackPickupSeconds=1.35f,fallbackPlaceSeconds=1.25f;
   [Min(.1f)]public float maximumContactWait=.75f;
+  [Min(1)]public float assistanceRange=5.5f,approachTimeout=8;
   public bool ContactWaiting {get;private set;}
   public bool Busy=>activeCrate;
   public bool HasAuthoredClips=>pickupLow&&carryBox&&placeLow&&loadBed&&unloadBed;
@@ -42,6 +43,10 @@ namespace AthenHill
   Quaternion originalLocalRotation,sourceRotation;
   float elapsed,duration,workYaw;
   bool picking,released,previousBlocked;float? previousTalkYaw;bool previousTalkSnap;
+  bool approaching;
+  Vector3 handlingStance;
+  Vector3[] handlingPath=Array.Empty<Vector3>();int approachPoint;
+  float approachSeconds;
   Action contactAction,completeAction;
   float contactWaitSeconds;int contactPoseVersion;bool contactFramePrepared;
   Transform[] transitionBones=Array.Empty<Transform>();
@@ -50,16 +55,27 @@ namespace AthenHill
   public bool BeginPickup(CargoCrateInteractable crate,bool fromBed,Action contacted=null,Action completed=null)
   {
    if(Busy||!crate||!carrySocket||!motor)return false;
+   if(!SelectStance(crate,crate.transform.position))return false;
    picking=true;destination=carrySocket;activeClip=fromBed?unloadBed:pickupLow;
    duration=activeClip?Mathf.Max(.6f,activeClip.length):fallbackPickupSeconds;
    Begin(crate,contacted,completed);return true;
   }
-  public bool BeginPlacement(CargoCrateInteractable crate,Transform seat,bool ontoBed,Action atRelease,Action completed=null)
+  public bool BeginPlacement(CargoCrateInteractable crate,Transform seat,bool ontoBed,Action atRelease,Action completed=null,float approachRange=0)
   {
    if(Busy||!crate||!seat||!motor)return false;
+   if(!SelectStance(crate,seat.position,approachRange))return false;
    picking=false;destination=seat;activeClip=ontoBed?loadBed:placeLow;
    duration=activeClip?Mathf.Max(.6f,activeClip.length):fallbackPlaceSeconds;
    Begin(crate,atRelease,completed);return true;
+  }
+  bool SelectStance(CargoCrateInteractable crate,Vector3 target,float approachRange=0)
+  {
+   handlingStance=motor.transform.position;approaching=false;approachSeconds=0;
+   if(!Application.isPlaying)return true;
+   if(!motor.Grounded||!CargoHandlingApproach.TrySelectPath(motor,crate,target,Mathf.Max(assistanceRange,approachRange),out handlingPath))return false;
+   approachPoint=0;handlingStance=handlingPath[0];
+   approaching=handlingPath.Length>1||Vector3.ProjectOnPlane(handlingStance-motor.transform.position,Vector3.up).magnitude>.08f;
+   return true;
   }
   void Begin(CargoCrateInteractable crate,Action atContact,Action completed)
   {
@@ -68,13 +84,14 @@ namespace AthenHill
    previousBlocked=motor.Blocked;previousTalkYaw=motor.TalkYaw;previousTalkSnap=motor.TalkYawSnap;
    var face=Vector3.ProjectOnPlane((picking?t.position:destination.position)-motor.transform.position,Vector3.up);
    workYaw=face.sqrMagnitude>.00001f?Mathf.Atan2(face.x,face.z)*Mathf.Rad2Deg:(motor.visual?motor.visual.eulerAngles.y:motor.transform.eulerAngles.y);
-   motor.Blocked=true;motor.TalkYaw=workYaw;motor.TalkYawSnap=false;
+   motor.Blocked=true;motor.TalkYaw=approaching?null:workYaw;motor.TalkYawSnap=false;
+   motor.HandlingApproach=approaching?handlingStance:(Vector3?)null;
    // Start from the visible locomotion/idle frame rather than snapping to the baked idle's first frame.
    transitionBones=animationRoot?animationRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true).SelectMany(s=>s.bones).Where(b=>b).Distinct().ToArray():Array.Empty<Transform>();
    transitionPositions=transitionBones.Select(b=>b.localPosition).ToArray();transitionRotations=transitionBones.Select(b=>b.localRotation).ToArray();
    crate.SetHandling(false,false);
-   if(contactPose){contactPose.SetCrate(crate);contactPose.desiredWeight=0;contactPose.bendDegrees=0;}
-   Phase=MotionPhase.Reaching;Changed?.Invoke();
+   if(contactPose){contactPose.UseTorsoBase();contactPose.SetCrate(crate);contactPose.desiredWeight=0;contactPose.bendDegrees=0;}
+   Phase=approaching?MotionPhase.Approaching:MotionPhase.Reaching;Changed?.Invoke();
   }
   public void SetHolding(CargoCrateInteractable crate)
   {heldCrate=crate;if(contactPose)contactPose.SetCrate(crate);if(!Busy)Phase=crate?MotionPhase.Carrying:MotionPhase.None;}
@@ -84,7 +101,27 @@ namespace AthenHill
   {
    if(!Busy)return;
    if(motor)motor.Blocked=true;
-   if(!Playing)return;
+   if(!Playing){if(motor)motor.HandlingApproach=null;return;}
+   if(approaching)
+   {
+    approachSeconds+=Mathf.Max(0,deltaTime);
+    if(approachSeconds>=approachTimeout){AbortContact();return;}
+    motor.HandlingApproach=handlingStance;motor.TalkYaw=null;
+    // A route corner can be rounded, but the final stance is the reach plan:
+    // stopping several centimetres short can leave a low tray beyond the hands.
+    float arrival=approachPoint==handlingPath.Length-1?.015f:.08f;
+    if(Vector3.ProjectOnPlane(motor.transform.position-handlingStance,Vector3.up).magnitude>arrival||!motor.Grounded)return;
+    if(++approachPoint<handlingPath.Length){handlingStance=handlingPath[approachPoint];motor.HandlingApproach=handlingStance;return;}
+    approaching=false;motor.HandlingApproach=null;
+    sourcePosition=activeCrate.transform.position;sourceRotation=activeCrate.transform.rotation;
+    var facing=Vector3.ProjectOnPlane((picking?activeCrate.transform.position:destination.position)-motor.transform.position,Vector3.up);
+    if(facing.sqrMagnitude>.00001f)workYaw=Mathf.Atan2(facing.x,facing.z)*Mathf.Rad2Deg;
+    motor.TalkYaw=workYaw;
+    // Blend from the walking frame that the player actually reached.
+    transitionPositions=transitionBones.Select(b=>b?b.localPosition:Vector3.zero).ToArray();
+    transitionRotations=transitionBones.Select(b=>b?b.localRotation:Quaternion.identity).ToArray();
+    Phase=MotionPhase.Reaching;
+   }
    if(motor){motor.TalkYaw=workYaw;motor.TalkYawSnap=false;}
    bool pending=picking?!Attached:!released;
    float contact=picking?pickupContact:placementRelease;
@@ -137,6 +174,7 @@ namespace AthenHill
   {
    if(Busy)
    {
+    if(approaching){PoseHeldCrate();return;}
     // FollowCamera clears conversation facing in its earlier LateUpdate. Keep the
     // handling target for the next motor tick until this cargo action finishes.
     if(motor){motor.TalkYaw=workYaw;motor.TalkYawSnap=false;}
@@ -160,18 +198,26 @@ namespace AthenHill
     }
     if(contactPose)
     {
-     contactPose.SetCrate(activeCrate);contactPose.bendDegrees=activeClip?0:(picking?22*(1-Smooth(Mathf.InverseLerp(pickupContact,.84f,t))):16*Smooth(Mathf.InverseLerp(.15f,placementRelease,t)));
+     contactPose.SetCrate(activeCrate);
+     float liftRecovery=1-Smooth(Mathf.InverseLerp(pickupContact,.84f,t));
+     // The stock low-pickup clip was authored for a raised provision case.
+     // A floor-level tray needs a small additional torso reach; ease it out
+     // as the existing clip lifts the load, keeping the feet planted.
+     bool lowPickup=picking&&motor&&sourcePosition.y+activeCrate.gripHeight-motor.transform.position.y<.34f;
+     contactPose.bendDegrees=activeClip?(lowPickup?8*liftRecovery:0):(picking?22*liftRecovery:16*Smooth(Mathf.InverseLerp(.15f,placementRelease,t)));
      contactPose.desiredWeight=picking?Smooth(Mathf.InverseLerp(.06f,pickupContact,t)):1-Smooth(Mathf.InverseLerp(placementRelease,1,t));
      if(ContactWaiting)contactPose.desiredWeight=1;
     }
     if(ContactWaiting)contactFramePrepared=true;
     return;
    }
-   if(heldCrate)
-   {
-    if(carryBox&&animationRoot)carryBox.SampleAnimation(animationRoot.gameObject,Mathf.Repeat(Time.time,Mathf.Max(.01f,carryBox.length)));
-    if(contactPose){contactPose.SetCrate(heldCrate);contactPose.desiredWeight=1;contactPose.bendDegrees=0;}
-   }
+   PoseHeldCrate();
+  }
+  void PoseHeldCrate()
+  {
+   if(!heldCrate)return;
+   if(carryBox&&animationRoot)carryBox.SampleAnimation(animationRoot.gameObject,Mathf.Repeat(Time.time,Mathf.Max(.01f,carryBox.length)));
+   if(contactPose){contactPose.SetCrate(heldCrate);contactPose.desiredWeight=1;contactPose.bendDegrees=0;}
   }
   static float Smooth(float t){t=Mathf.Clamp01(t);return t*t*(3-2*t);}
   void Finish()
@@ -187,12 +233,12 @@ namespace AthenHill
   {
    if(activeCrate)
    {var t=activeCrate.transform;t.SetParent(originalParent,false);t.localPosition=originalLocalPosition;t.localRotation=originalLocalRotation;t.localScale=originalLocalScale;}
-   bool hadAction=Busy;activeCrate=heldCrate=null;activeClip=null;contactAction=completeAction=null;Attached=false;released=false;Phase=MotionPhase.None;ContactWaiting=false;contactWaitSeconds=0;contactFramePrepared=false;
+   bool hadAction=Busy;activeCrate=heldCrate=null;activeClip=null;contactAction=completeAction=null;Attached=false;released=false;Phase=MotionPhase.None;ContactWaiting=false;contactWaitSeconds=0;contactFramePrepared=false;approaching=false;
    if(hadAction)RestoreMotor();if(contactPose)contactPose.SetCrate(null);Changed?.Invoke();
   }
   void RestoreMotor()
   {
-   if(!motor)return;motor.Blocked=session?session.State!=CityState.Play||previousBlocked:previousBlocked;motor.TalkYaw=previousTalkYaw;motor.TalkYawSnap=previousTalkSnap;
+   if(!motor)return;motor.HandlingApproach=null;motor.Blocked=session?session.State!=CityState.Play||previousBlocked:previousBlocked;motor.TalkYaw=previousTalkYaw;motor.TalkYawSnap=previousTalkSnap;
   }
   void OnDisable()=>Cancel();
   static void AttachPreservingWorld(Transform item,Transform parent)
@@ -202,6 +248,7 @@ namespace AthenHill
   static void SetWorldScale(Transform item,Vector3 scale)
   {var parent=item.parent?item.parent.lossyScale:Vector3.one;item.localScale=new Vector3(scale.x/Mathf.Max(.0001f,Mathf.Abs(parent.x)),scale.y/Mathf.Max(.0001f,Mathf.Abs(parent.y)),scale.z/Mathf.Max(.0001f,Mathf.Abs(parent.z)));}
   public object NativeSnapshot()=>new{busy=Busy,phase=Phase.ToString(),progress=Normalized,clip=ClipName,authoredClips=HasAuthoredClips,attached=Attached,contacts=Contacts,contactWaiting=ContactWaiting,contactWaitSeconds,poseWeight=contactPose?contactPose.Weight:0,leftHandError=contactPose?contactPose.LeftError:-1,rightHandError=contactPose?contactPose.RightError:-1,
+   pose=contactPose?contactPose.NativeSnapshot():null,
    lastContact=new{count=Contacts,verified=lastContactVerified,kind=lastContactKind,index=lastContactIndex,poseWeight=LastContactPoseWeight,leftHandError=LastContactLeftError,rightHandError=LastContactRightError,sampleVersion=LastContactSampleVersion,position=new[]{lastContactPosition.x,lastContactPosition.y,lastContactPosition.z}}};
  }
 }

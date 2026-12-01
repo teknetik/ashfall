@@ -1,0 +1,1755 @@
+{
+ "name": "native_checks",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 30 16:46:42 2026",
+ "started": "2026-11-30 22:35:47",
+ "checks": [
+  {
+   "check": "source-texture quality is restored before the native gameplay check",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "actual Mule driving crossed the repaired Growers shoulder without falling",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "real walking crossed the repaired north-wall strip without falling",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "all fifty existing city people and all twenty-nine authored resident routines remain present",
+   "passed": true,
+   "detail": {
+    "actual": 50,
+    "ordinaryBaseline": 50,
+    "missionActors": 0
+   }
+  },
+  {
+   "check": "existing residents retain their actual walking clips",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the independent Mule and Hauler remain in the player",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "Pip is physically on the far western trail",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "capture belongs to the private player",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "native capture contains the rendered world",
+   "passed": true,
+   "detail": "repaired-north-strip"
+  },
+  {
+   "check": "capture belongs to the private player",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "native capture contains the rendered world",
+   "passed": true,
+   "detail": "city-regression"
+  },
+  {
+   "check": "player closed cleanly",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "complete closed Player.logs contain no runtime exceptions",
+   "passed": true,
+   "detail": [
+    {
+     "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-smoke-20261130T223547/smoke/Player.log",
+     "sha256": "facf43a123b26e810a2e8876d3c5ec7aae27bd7742545ff273023e0acf228e6a",
+     "errors": []
+    }
+   ]
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-smoke-20261130T223547/smoke/repaired-north-strip.png",
+  "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-smoke-20261130T223547/smoke/city-regression.png"
+ ],
+ "notes": [],
+ "fixtures": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-smoke-20261130T223547/smoke-save/ward-save.json",
+   "sha256": "15cf21d6f70f9c489b63e56057681d5fde7ce25e83189403939b471551a50c1b",
+   "purpose": "smoke",
+   "note": "Isolated preconditions; no claim of earning this entire prior progression in one native run."
+  }
+ ],
+ "startingSaves": [
+  {
+   "run": "smoke",
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-smoke-20261130T223547/smoke-starting-save.json",
+   "sha256": "15cf21d6f70f9c489b63e56057681d5fde7ce25e83189403939b471551a50c1b"
+  }
+ ],
+ "couldNot": [],
+ "manifest": [],
+ "startupQuality": [
+  {
+   "phase": "BeforeSplashScreen",
+   "mipmapLimit": 1,
+   "budgetMB": 3072.0
+  }
+ ],
+ "environments": [
+  {
+   "unity": "6000.6.0f1",
+   "os": "Linux 7.2 Omarchy 4.5.0 64bit",
+   "gpu": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+   "api": "OpenGLCore",
+   "driver": "OpenGL 4.5.0 NVIDIA 615.78.08",
+   "cpu": "Intel(R) Core(TM) i9-10850K CPU @ 3.60GHz",
+   "graphicsMemoryMB": 12288,
+   "systemMemoryMB": 31964,
+   "quality": "PC",
+   "width": 1920,
+   "height": 1080,
+   "vsync": 0,
+   "targetFrameRate": -1,
+   "drawCounter": true,
+   "triangleCounter": true,
+   "mainThreadCounter": true,
+   "renderThreadCounter": false,
+   "actorCount": 61,
+   "runInBackground": true,
+   "isBatchMode": false
+  }
+ ],
+ "population": {
+  "actual": 50,
+  "target": 50,
+  "authored": 29,
+  "activeAuthored": 29,
+  "scope": "Unique Ward actor roots; hero/enemies excluded; ordinary saved residents, no QA population spawning",
+  "people": [
+   {
+    "name": "WardNpc Torr",
+    "root": "npc_torr"
+   },
+   {
+    "name": "WardResident Oren",
+    "root": "Ward resident 011 \u00b7 Freight"
+   },
+   {
+    "name": "WardNpc Rell",
+    "root": "Ward resident 023 \u00b7 Cistern court"
+   },
+   {
+    "name": "WardWalker Daro",
+    "root": "npc_walker_01"
+   },
+   {
+    "name": "Ward resident 016 \u00b7 Karaveen",
+    "root": "Ward resident 016 \u00b7 Karaveen"
+   },
+   {
+    "name": "CourtyardBoy",
+    "root": "Courtyard resident child_a"
+   },
+   {
+    "name": "cloth_dyer",
+    "root": "Ward resident 012 \u00b7 Seed court"
+   },
+   {
+    "name": "WardResident Oren",
+    "root": "npc_resident_oren"
+   },
+   {
+    "name": "WardResident Pell",
+    "root": "npc_resident_pell"
+   },
+   {
+    "name": "WardWalker Sel",
+    "root": "npc_walker_02"
+   },
+   {
+    "name": "Karaveen dock loader",
+    "root": "Karaveen dock loader"
+   },
+   {
+    "name": "WardNpc Ossa",
+    "root": "Ward resident 022 \u00b7 Repair court"
+   },
+   {
+    "name": "WardNpc Tamsin",
+    "root": "Ward resident 007 \u00b7 Karaveen"
+   },
+   {
+    "name": "lane_patrol",
+    "root": "Ward resident 026 \u00b7 Core"
+   },
+   {
+    "name": "SalvageDealer",
+    "root": "npc_brann"
+   },
+   {
+    "name": "CourtyardGrower",
+    "root": "Courtyard resident grower"
+   },
+   {
+    "name": "WardResident Oren",
+    "root": "Ward resident 028 \u00b7 Growers"
+   },
+   {
+    "name": "WardNpc Mira",
+    "root": "npc_mira"
+   },
+   {
+    "name": "WardNpc Ossa",
+    "root": "Ward resident 005 \u00b7 Cistern court"
+   },
+   {
+    "name": "freight_watch",
+    "root": "Ward resident 021 \u00b7 Seed court"
+   },
+   {
+    "name": "pump_fitter",
+    "root": "Ward resident 009 \u00b7 Works"
+   },
+   {
+    "name": "cistern_watch",
+    "root": "Ward resident 024 \u00b7 South court"
+   },
+   {
+    "name": "market_watch",
+    "root": "Ward resident 018 \u00b7 Works"
+   },
+   {
+    "name": "WardNpc Mira",
+    "root": "Ward resident 004 \u00b7 Repair court"
+   },
+   {
+    "name": "SalvageDealer",
+    "root": "Ward resident 002 \u00b7 Freight"
+   },
+   {
+    "name": "seed_sorter",
+    "root": "Ward resident 003 \u00b7 Seed court"
+   },
+   {
+    "name": "CourtyardGirl",
+    "root": "Courtyard resident child_b"
+   },
+   {
+    "name": "WardNpc Torr",
+    "root": "Ward resident 025 \u00b7 Karaveen"
+   },
+   {
+    "name": "WardResident Nadje",
+    "root": "Ward resident 027 \u00b7 Works"
+   },
+   {
+    "name": "WardResident Nadje",
+    "root": "npc_resident_nadje"
+   },
+   {
+    "name": "WardNpc Torr",
+    "root": "Ward resident 008 \u00b7 Core"
+   },
+   {
+    "name": "WardNpc Vex",
+    "root": "npc_vex"
+   },
+   {
+    "name": "market_baker",
+    "root": "Ward resident 006 \u00b7 South court"
+   },
+   {
+    "name": "WardNpc Rell",
+    "root": "Warden Rell"
+   },
+   {
+    "name": "WardNpc Ossa",
+    "root": "Warden Ossa"
+   },
+   {
+    "name": "npc_yard_mechanic",
+    "root": "npc_yard_mechanic"
+   },
+   {
+    "name": "Ward resident 001 \u00b7 Growers",
+    "root": "Ward resident 001 \u00b7 Growers"
+   },
+   {
+    "name": "water_tender",
+    "root": "Ward resident 000 \u00b7 Works"
+   },
+   {
+    "name": "WardResident Nadje",
+    "root": "Ward resident 010 \u00b7 Growers"
+   },
+   {
+    "name": "WardNpc Linn",
+    "root": "Ward resident 020 \u00b7 Freight"
+   },
+   {
+    "name": "CourtyardMender",
+    "root": "CourtyardMender"
+   },
+   {
+    "name": "WardNpc Linn",
+    "root": "npc_linn"
+   },
+   {
+    "name": "WardWalker Daro",
+    "root": "Ward resident 014 \u00b7 Cistern court"
+   },
+   {
+    "name": "WardWalker Anso",
+    "root": "Ward resident 013 \u00b7 Repair court"
+   },
+   {
+    "name": "WardWalker Anso",
+    "root": "npc_walker_03"
+   },
+   {
+    "name": "WardNpc Tamsin",
+    "root": "npc_tamsin"
+   },
+   {
+    "name": "Karaveen cargo runner",
+    "root": "Karaveen cargo runner"
+   },
+   {
+    "name": "CourtyardGrower",
+    "root": "Ward resident 017 \u00b7 Core"
+   },
+   {
+    "name": "gate_veteran",
+    "root": "Ward resident 015 \u00b7 South court"
+   },
+   {
+    "name": "SalvageDealer",
+    "root": "Ward resident 019 \u00b7 Growers"
+   }
+  ],
+  "residents": [
+   {
+    "name": "Ward resident 000 \u00b7 Works",
+    "identity": 1000,
+    "child": false,
+    "homeZone": "Works",
+    "Activity": "Walking to Core stop 1293",
+    "goal": 1293,
+    "lastGoal": 802,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 221.726486,
+    "YieldSeconds": 0.5270269,
+    "remaining": -0.00220175,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     60.0704956,
+     1.005432e-41,
+     -8.39437338e-16
+    ],
+    "clip": "water_tender_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.50044942,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "water_tender_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 31.98236,
+    "leftFoot": [
+     -0.202070087,
+     0.248408273,
+     -0.278831482
+    ],
+    "rightFoot": [
+     0.1651214,
+     0.102843732,
+     0.02928923
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 001 \u00b7 Growers",
+    "identity": 1001,
+    "child": false,
+    "homeZone": "Growers",
+    "Activity": "Walking to Cistern court stop 1969",
+    "goal": 1969,
+    "lastGoal": 3370,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 189.188736,
+    "YieldSeconds": 3.565451,
+    "remaining": -0.00388322864,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     79.99999,
+     -1.66339415e-14,
+     19.0027084
+    ],
+    "clip": "mender_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.64496815,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "mender_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.2049141,
+     0.160406277,
+     -0.0468125232
+    ],
+    "rightFoot": [
+     0.1008289,
+     0.111437604,
+     -0.108029
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 002 \u00b7 Freight",
+    "identity": 1002,
+    "child": false,
+    "homeZone": "Freight",
+    "Activity": "Walking to Karaveen stop 2436",
+    "goal": 2436,
+    "lastGoal": 3261,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 122.562172,
+    "YieldSeconds": 0.7616277,
+    "remaining": -0.0037010638,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     80.00001,
+     -9.528444e-15,
+     18.193861
+    ],
+    "clip": "resident_1002_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.057743,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "resident_1002_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 53.819912,
+    "leftFoot": [
+     -0.0219778977,
+     0.387670517,
+     -0.3167879
+    ],
+    "rightFoot": [
+     0.0675272048,
+     0.191935316,
+     0.07517102
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 003 \u00b7 Seed court",
+    "identity": 1003,
+    "child": false,
+    "homeZone": "Seed court",
+    "Activity": "Walking to Seed court stop 559",
+    "goal": 559,
+    "lastGoal": 2804,
+    "CompletedActivities": 5,
+    "CompletedJourneys": 4,
+    "PlayActions": 0,
+    "Travelled": 158.390976,
+    "YieldSeconds": 5.630345,
+    "remaining": -0.005146563,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     113.859505,
+     0.810492933,
+     -48.9502335
+    ],
+    "clip": "seed_sorter_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.52726161,
+    "replans": 8,
+    "detours": 0,
+    "locomotionClip": "seed_sorter_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 3.86625242,
+    "leftFoot": [
+     -0.110032149,
+     0.163431585,
+     -0.39259845
+    ],
+    "rightFoot": [
+     0.07325459,
+     0.1484043,
+     0.3182584
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 004 \u00b7 Repair court",
+    "identity": 1004,
+    "child": false,
+    "homeZone": "Repair court",
+    "Activity": "Walking to Karaveen stop 2490",
+    "goal": 2490,
+    "lastGoal": 1652,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 86.84937,
+    "YieldSeconds": 0.308137149,
+    "remaining": -0.00179001875,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     42.50003,
+     0.0,
+     -57.8661575
+    ],
+    "clip": "resident_1004_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 0.9839299,
+    "replans": 5,
+    "detours": 0,
+    "locomotionClip": "resident_1004_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 9.947328,
+    "leftFoot": [
+     -0.03267318,
+     0.1863035,
+     0.2723515
+    ],
+    "rightFoot": [
+     0.0820174739,
+     0.213816866,
+     -0.314477116
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 005 \u00b7 Cistern court",
+    "identity": 1005,
+    "child": false,
+    "homeZone": "Cistern court",
+    "Activity": "Walking to Works stop 2846",
+    "goal": 2846,
+    "lastGoal": 450,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 108.210968,
+    "YieldSeconds": 3.16056061,
+    "remaining": -4.950445e-05,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     112.823944,
+     0.6497245,
+     -49.6223946
+    ],
+    "clip": "resident_1005_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.029453,
+    "replans": 5,
+    "detours": 0,
+    "locomotionClip": "resident_1005_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 1.5677464,
+    "leftFoot": [
+     -0.0186757632,
+     0.23779273,
+     0.07313619
+    ],
+    "rightFoot": [
+     0.0413438939,
+     0.1965999,
+     -0.16763708
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 006 \u00b7 South court",
+    "identity": 1006,
+    "child": false,
+    "homeZone": "South court",
+    "Activity": "Walking to Works stop 784",
+    "goal": 784,
+    "lastGoal": 205,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 180.212662,
+    "YieldSeconds": 0.165651947,
+    "remaining": -0.00630382635,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     89.328804,
+     0.0,
+     -50.9999962
+    ],
+    "clip": "market_baker_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.41004825,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "market_baker_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 66.75989,
+    "leftFoot": [
+     -0.128580958,
+     0.119930722,
+     -0.225906938
+    ],
+    "rightFoot": [
+     0.103503644,
+     0.144316688,
+     0.115974888
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 007 \u00b7 Karaveen",
+    "identity": 1007,
+    "child": false,
+    "homeZone": "Karaveen",
+    "Activity": "Walking to Freight stop 1079",
+    "goal": 1079,
+    "lastGoal": 739,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 135.297333,
+    "YieldSeconds": 0.452126175,
+    "remaining": -0.0120570995,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     80.0000153,
+     0.0,
+     -4.54622459
+    ],
+    "clip": "resident_1007_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.04071367,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "resident_1007_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 19.4034138,
+    "leftFoot": [
+     -0.0019885248,
+     0.16070877,
+     0.178352863
+    ],
+    "rightFoot": [
+     0.0370816,
+     0.269385874,
+     -0.317427248
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 008 \u00b7 Core",
+    "identity": 1008,
+    "child": false,
+    "homeZone": "Core",
+    "Activity": "Resting",
+    "goal": 1415,
+    "lastGoal": 61,
+    "CompletedActivities": 2,
+    "CompletedJourneys": 2,
+    "PlayActions": 0,
+    "Travelled": 158.712036,
+    "YieldSeconds": 0.127308041,
+    "remaining": 9.124414,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     79.9428558,
+     0.0,
+     -0.629326761
+    ],
+    "clip": "torr_idle_244",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 2,
+    "detours": 0,
+    "locomotionClip": "resident_1008_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": false,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.101486988,
+     0.154102638,
+     -0.056081973
+    ],
+    "rightFoot": [
+     0.1471965,
+     0.15217261,
+     -0.0295768529
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 009 \u00b7 Works",
+    "identity": 1009,
+    "child": false,
+    "homeZone": "Works",
+    "Activity": "Watching the street",
+    "goal": 2770,
+    "lastGoal": 2829,
+    "CompletedActivities": 14,
+    "CompletedJourneys": 1,
+    "PlayActions": 0,
+    "Travelled": 54.643177,
+    "YieldSeconds": 15.2142706,
+    "remaining": 8.3104105,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     133.332474,
+     1.73493278,
+     -43.2404938
+    ],
+    "clip": "pump_fitter_idle",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 3,
+    "detours": 0,
+    "locomotionClip": "pump_fitter_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": false,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.217662722,
+     0.09552395,
+     0.0276432876
+    ],
+    "rightFoot": [
+     0.126248732,
+     0.09491742,
+     -0.08931411
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 010 \u00b7 Growers",
+    "identity": 1010,
+    "child": false,
+    "homeZone": "Growers",
+    "Activity": "Walking to Growers stop 3052",
+    "goal": 3052,
+    "lastGoal": 1138,
+    "CompletedActivities": 2,
+    "CompletedJourneys": 1,
+    "PlayActions": 0,
+    "Travelled": 159.68277,
+    "YieldSeconds": 0.393906236,
+    "remaining": -0.006096644,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     39.242794,
+     0.0299999975,
+     53.9999924
+    ],
+    "clip": "trader_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 0.9069748,
+    "replans": 2,
+    "detours": 0,
+    "locomotionClip": "trader_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 27.58364,
+    "leftFoot": [
+     -0.0468965434,
+     0.151523367,
+     0.1653713
+    ],
+    "rightFoot": [
+     0.10757225,
+     0.257809341,
+     -0.2720269
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 011 \u00b7 Freight",
+    "identity": 1011,
+    "child": false,
+    "homeZone": "Freight",
+    "Activity": "Walking to Growers stop 3184",
+    "goal": 3184,
+    "lastGoal": 3330,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 92.42878,
+    "YieldSeconds": 0.00853631,
+    "remaining": -0.006317446,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     73.67453,
+     0.0119999973,
+     53.99989
+    ],
+    "clip": "carrier_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 0.829479754,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "carrier_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 33.4205322,
+    "leftFoot": [
+     -0.01807998,
+     0.164296836,
+     0.206598148
+    ],
+    "rightFoot": [
+     0.07838612,
+     0.2918295,
+     -0.19357048
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 012 \u00b7 Seed court",
+    "identity": 1012,
+    "child": false,
+    "homeZone": "Seed court",
+    "Activity": "Watching the street",
+    "goal": 261,
+    "lastGoal": 549,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 117.898087,
+    "YieldSeconds": 10.0848341,
+    "remaining": 2.64657569,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     42.5653343,
+     0.0,
+     -82.99999
+    ],
+    "clip": "cloth_dyer_idle",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "cloth_dyer_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": false,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.124932975,
+     0.09676244,
+     0.0514062047
+    ],
+    "rightFoot": [
+     0.0606573038,
+     0.0963068,
+     -0.0344194733
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 013 \u00b7 Repair court",
+    "identity": 1013,
+    "child": false,
+    "homeZone": "Repair court",
+    "Activity": "Walking to Karaveen stop 714",
+    "goal": 714,
+    "lastGoal": 232,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 136.11911,
+    "YieldSeconds": 3.27054167,
+    "remaining": -0.005308492,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     120.444496,
+     1.3174088,
+     -45.9769669
+    ],
+    "clip": "grower_walk_566",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.15383089,
+    "replans": 5,
+    "detours": 0,
+    "locomotionClip": "grower_walk_566",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 3.59573579,
+    "leftFoot": [
+     -0.0194441825,
+     0.303393841,
+     -0.3370828
+    ],
+    "rightFoot": [
+     0.07123753,
+     0.172123075,
+     0.152499557
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 014 \u00b7 Cistern court",
+    "identity": 1014,
+    "child": false,
+    "homeZone": "Cistern court",
+    "Activity": "Walking to Freight stop 1054",
+    "goal": 1054,
+    "lastGoal": 1944,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 139.622284,
+    "YieldSeconds": 0.0,
+    "remaining": -0.00420802273,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     80.00001,
+     1.02905809e-11,
+     -18.0063038
+    ],
+    "clip": "porter_walk_566",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.17152762,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "porter_walk_566",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 88.24989,
+    "leftFoot": [
+     -0.0279379077,
+     0.168867126,
+     0.2213403
+    ],
+    "rightFoot": [
+     0.08589067,
+     0.2885128,
+     -0.2481159
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 015 \u00b7 South court",
+    "identity": 1015,
+    "child": false,
+    "homeZone": "South court",
+    "Activity": "Walking to Repair court stop 1790",
+    "goal": 1790,
+    "lastGoal": 1531,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 204.931458,
+    "YieldSeconds": 0.006263414,
+    "remaining": -0.00328071136,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     36.03478,
+     0.0,
+     -63.0000076
+    ],
+    "clip": "gate_veteran_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.57785666,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "gate_veteran_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 23.53928,
+    "leftFoot": [
+     -0.183836743,
+     0.207805663,
+     -0.4248799
+    ],
+    "rightFoot": [
+     0.14488034,
+     0.1524628,
+     0.310378134
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 016 \u00b7 Karaveen",
+    "identity": 1016,
+    "child": false,
+    "homeZone": "Karaveen",
+    "Activity": "Walking to Karaveen stop 2485",
+    "goal": 2485,
+    "lastGoal": 2422,
+    "CompletedActivities": 3,
+    "CompletedJourneys": 2,
+    "PlayActions": 0,
+    "Travelled": 137.464828,
+    "YieldSeconds": 0.610059559,
+    "remaining": -0.000274043065,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     79.01219,
+     0.0,
+     13.2186546
+    ],
+    "clip": "resident_1016_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.03864682,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "resident_1016_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 24.85942,
+    "leftFoot": [
+     -0.0562021323,
+     0.2493989,
+     -0.0291051753
+    ],
+    "rightFoot": [
+     0.09833389,
+     0.163038641,
+     -0.134280175
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 017 \u00b7 Core",
+    "identity": 1017,
+    "child": false,
+    "homeZone": "Core",
+    "Activity": "Resting",
+    "goal": 2894,
+    "lastGoal": 111,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 4,
+    "PlayActions": 0,
+    "Travelled": 205.21022,
+    "YieldSeconds": 3.23502469,
+    "remaining": 30.9926071,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     21.37241,
+     0.0299999956,
+     53.942627
+    ],
+    "clip": "grower_idle",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 5,
+    "detours": 0,
+    "locomotionClip": "grower_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": false,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.203409642,
+     0.09546272,
+     0.02731417
+    ],
+    "rightFoot": [
+     0.121261895,
+     0.0949151441,
+     -0.07836197
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 018 \u00b7 Works",
+    "identity": 1018,
+    "child": false,
+    "homeZone": "Works",
+    "Activity": "Watching the street",
+    "goal": 2548,
+    "lastGoal": 767,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 4,
+    "PlayActions": 0,
+    "Travelled": 136.831543,
+    "YieldSeconds": 3.88190222,
+    "remaining": 22.155344,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     75.33583,
+     1.64018752e-36,
+     5.2638073
+    ],
+    "clip": "market_watch_idle",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 6,
+    "detours": 0,
+    "locomotionClip": "market_watch_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": false,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.213462859,
+     0.113329165,
+     0.034866333
+    ],
+    "rightFoot": [
+     0.1317131,
+     0.113040276,
+     -0.0718956143
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 019 \u00b7 Growers",
+    "identity": 1019,
+    "child": false,
+    "homeZone": "Growers",
+    "Activity": "Walking to Growers stop 2860",
+    "goal": 2860,
+    "lastGoal": 3144,
+    "CompletedActivities": 2,
+    "CompletedJourneys": 1,
+    "PlayActions": 0,
+    "Travelled": 160.857742,
+    "YieldSeconds": 0.644154668,
+    "remaining": -0.009055333,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     22.0000019,
+     1.12488382e-12,
+     32.416748
+    ],
+    "clip": "resident_1019_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.057743,
+    "replans": 2,
+    "detours": 0,
+    "locomotionClip": "resident_1019_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 12.2026081,
+    "leftFoot": [
+     -0.0464291759,
+     0.24123314,
+     0.277172
+    ],
+    "rightFoot": [
+     0.06480847,
+     0.203787,
+     -0.323215365
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 020 \u00b7 Freight",
+    "identity": 1020,
+    "child": false,
+    "homeZone": "Freight",
+    "Activity": "Walking to Growers stop 1016",
+    "goal": 1016,
+    "lastGoal": 3236,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 2,
+    "PlayActions": 0,
+    "Travelled": 102.25872,
+    "YieldSeconds": 3.01929879,
+    "remaining": -0.0005389396,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     68.2733459,
+     0.012,
+     53.99999
+    ],
+    "clip": "resident_1020_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 0.9136966,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "resident_1020_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 19.261591,
+    "leftFoot": [
+     0.00132951164,
+     0.161624387,
+     0.249389723
+    ],
+    "rightFoot": [
+     0.03920967,
+     0.177415133,
+     -0.304557532
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 021 \u00b7 Seed court",
+    "identity": 1021,
+    "child": false,
+    "homeZone": "Seed court",
+    "Activity": "Walking to Seed court stop 2128",
+    "goal": 2128,
+    "lastGoal": 2294,
+    "CompletedActivities": 6,
+    "CompletedJourneys": 5,
+    "PlayActions": 0,
+    "Travelled": 167.082581,
+    "YieldSeconds": 0.303468466,
+    "remaining": -0.003962977,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     99.5413361,
+     0.0,
+     -76.88324
+    ],
+    "clip": "freight_watch_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.74757826,
+    "replans": 7,
+    "detours": 0,
+    "locomotionClip": "freight_watch_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 0.927138448,
+    "leftFoot": [
+     -0.147031054,
+     0.283211738,
+     -0.389000118
+    ],
+    "rightFoot": [
+     0.108591259,
+     0.116233118,
+     0.174629748
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 022 \u00b7 Repair court",
+    "identity": 1022,
+    "child": false,
+    "homeZone": "Repair court",
+    "Activity": "Walking to Repair court stop 1798",
+    "goal": 1798,
+    "lastGoal": 1749,
+    "CompletedActivities": 5,
+    "CompletedJourneys": 4,
+    "PlayActions": 0,
+    "Travelled": 103.827705,
+    "YieldSeconds": 0.0,
+    "remaining": -0.01514939,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     25.000103,
+     0.0,
+     -64.07574
+    ],
+    "clip": "resident_1022_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.029453,
+    "replans": 5,
+    "detours": 0,
+    "locomotionClip": "resident_1022_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 1.45352113,
+    "leftFoot": [
+     -0.0118730906,
+     0.328071773,
+     -0.12891309
+    ],
+    "rightFoot": [
+     0.0401915349,
+     0.1847976,
+     -0.0604184754
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 023 \u00b7 Cistern court",
+    "identity": 1023,
+    "child": false,
+    "homeZone": "Cistern court",
+    "Activity": "Walking to Seed court stop 2256",
+    "goal": 2256,
+    "lastGoal": 2067,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 110.09108,
+    "YieldSeconds": 0.691404939,
+    "remaining": -0.00796188,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     83.4999847,
+     0.0,
+     -80.07321
+    ],
+    "clip": "resident_1023_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.07078683,
+    "replans": 6,
+    "detours": 0,
+    "locomotionClip": "resident_1023_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 18.4137249,
+    "leftFoot": [
+     -0.03444737,
+     0.195985988,
+     -0.0481410138
+    ],
+    "rightFoot": [
+     0.05016081,
+     0.3602361,
+     -0.181656569
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 024 \u00b7 South court",
+    "identity": 1024,
+    "child": false,
+    "homeZone": "South court",
+    "Activity": "Walking to Works stop 2697",
+    "goal": 2697,
+    "lastGoal": 127,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 2,
+    "PlayActions": 0,
+    "Travelled": 221.75296,
+    "YieldSeconds": 3.32787752,
+    "remaining": -0.0105066923,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     51.0846863,
+     0.0,
+     -51.0000038
+    ],
+    "clip": "cistern_watch_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 1.47221363,
+    "replans": 5,
+    "detours": 0,
+    "locomotionClip": "cistern_watch_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 29.60162,
+    "leftFoot": [
+     -0.1682239,
+     0.119031437,
+     -0.272653461
+    ],
+    "rightFoot": [
+     0.1458503,
+     0.154119417,
+     0.240858212
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 025 \u00b7 Karaveen",
+    "identity": 1025,
+    "child": false,
+    "homeZone": "Karaveen",
+    "Activity": "Watching the street",
+    "goal": 771,
+    "lastGoal": 2607,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 4,
+    "PlayActions": 0,
+    "Travelled": 115.729744,
+    "YieldSeconds": 0.04079833,
+    "remaining": 7.424774,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     80.00003,
+     0.3956082,
+     -33.9341164
+    ],
+    "clip": "torr_idle_244",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "resident_1025_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": false,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.101697095,
+     0.15370965,
+     -0.0553602278
+    ],
+    "rightFoot": [
+     0.146750361,
+     0.152457118,
+     -0.03063653
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 026 \u00b7 Core",
+    "identity": 1026,
+    "child": false,
+    "homeZone": "Core",
+    "Activity": "Watching the street",
+    "goal": 1191,
+    "lastGoal": 1255,
+    "CompletedActivities": 3,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 136.030853,
+    "YieldSeconds": 0.0,
+    "remaining": 0.25936985,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     12.3701448,
+     0.0,
+     -19.94341
+    ],
+    "clip": "lane_patrol_idle",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 3,
+    "detours": 0,
+    "locomotionClip": "lane_patrol_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": false,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.216219962,
+     0.117043033,
+     0.0440101922
+    ],
+    "rightFoot": [
+     0.146196559,
+     0.118592694,
+     -0.06822227
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 027 \u00b7 Works",
+    "identity": 1027,
+    "child": false,
+    "homeZone": "Works",
+    "Activity": "Walking to Seed court stop 554",
+    "goal": 554,
+    "lastGoal": 2759,
+    "CompletedActivities": 4,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 78.54728,
+    "YieldSeconds": 0.03459215,
+    "remaining": -0.008416055,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     112.26033,
+     0.503297746,
+     -50.72422
+    ],
+    "clip": "trader_walk",
+    "partner": null,
+    "walking": true,
+    "motionSpeed": 0.9069748,
+    "replans": 4,
+    "detours": 0,
+    "locomotionClip": "trader_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 0.134691238,
+    "leftFoot": [
+     -0.0539092571,
+     0.3090101,
+     -0.2778393
+    ],
+    "rightFoot": [
+     0.103846125,
+     0.150635421,
+     0.1300273
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Ward resident 028 \u00b7 Growers",
+    "identity": 1028,
+    "child": false,
+    "homeZone": "Growers",
+    "Activity": "Resting",
+    "goal": 3146,
+    "lastGoal": 1016,
+    "CompletedActivities": 3,
+    "CompletedJourneys": 3,
+    "PlayActions": 0,
+    "Travelled": 108.650879,
+    "YieldSeconds": 0.0,
+    "remaining": 7.32437325,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     -23.1918087,
+     0.03,
+     55.94666
+    ],
+    "clip": "carrier_idle",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 3,
+    "detours": 0,
+    "locomotionClip": "carrier_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": false,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.108950034,
+     0.167970985,
+     0.121458843
+    ],
+    "rightFoot": [
+     0.08808801,
+     0.192138135,
+     0.10690397
+    ],
+    "vehiclePenetration": 0.0
+   }
+  ],
+  "children": [
+   {
+    "name": "Courtyard resident child_b",
+    "identity": 102,
+    "child": true,
+    "homeZone": "Courtyard children",
+    "Activity": "Playing",
+    "goal": 115,
+    "lastGoal": 54,
+    "CompletedActivities": 6,
+    "CompletedJourneys": 6,
+    "PlayActions": 1,
+    "Travelled": 58.2004929,
+    "YieldSeconds": 0.00755043933,
+    "remaining": 13.9326887,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     -8.03268051,
+     0.0,
+     -61.30499
+    ],
+    "clip": "child_b_idle",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 6,
+    "detours": 0,
+    "locomotionClip": "child_b_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.1301415,
+     0.0913613,
+     -0.06399206
+    ],
+    "rightFoot": [
+     0.157502249,
+     0.09392386,
+     -0.09013528
+    ],
+    "vehiclePenetration": 0.0
+   },
+   {
+    "name": "Courtyard resident child_a",
+    "identity": 101,
+    "child": true,
+    "homeZone": "Courtyard children",
+    "Activity": "Playing",
+    "goal": 81,
+    "lastGoal": 115,
+    "CompletedActivities": 5,
+    "CompletedJourneys": 5,
+    "PlayActions": 2,
+    "Travelled": 43.666153,
+    "YieldSeconds": 18.2635422,
+    "remaining": 5.4173975,
+    "PerformingPlay": false,
+    "AtRequestedDestination": false,
+    "position": [
+     -8.999894,
+     0.0,
+     -54.9174652
+    ],
+    "clip": "child_a_idle",
+    "partner": null,
+    "walking": false,
+    "motionSpeed": 0.0,
+    "replans": 6,
+    "detours": 0,
+    "locomotionClip": "child_a_walk",
+    "idleUsedForWalking": false,
+    "animationPlaying": true,
+    "animationTime": 0.0,
+    "leftFoot": [
+     -0.1101805,
+     0.08356484,
+     -0.0543888062
+    ],
+    "rightFoot": [
+     0.13176094,
+     0.08562983,
+     -0.07403648
+    ],
+    "vehiclePenetration": 0.0
+   }
+  ],
+  "workers": [
+   {
+    "worker": "Karaveen cargo runner",
+    "stage": "AwaitingCargo",
+    "carrying": false,
+    "placements": 1,
+    "repeatLegacyShuttle": false,
+    "job": "Waiting for supplied cargo",
+    "pointIndex": -1,
+    "crate": [
+     73.37,
+     1.14,
+     16.35
+    ],
+    "workerPosition": [
+     74.5499649,
+     0.0,
+     14.81846
+    ],
+    "poseReady": true,
+    "leftHandError": 0.8102352,
+    "rightHandError": 0.831830144,
+    "snapshotFrame": 22123,
+    "poseSampleFrame": 1421,
+    "poseSampleVersion": 626,
+    "poseWeight": 0.0,
+    "poseBendDegrees": 0.0,
+    "animationCulling": "AlwaysAnimate",
+    "currentClip": "idle",
+    "animationPlaying": true,
+    "rendererVisible": false
+   },
+   {
+    "worker": "Karaveen dock loader",
+    "stage": "AwaitingCargo",
+    "carrying": false,
+    "placements": 1,
+    "repeatLegacyShuttle": false,
+    "job": "Waiting for supplied cargo",
+    "pointIndex": -1,
+    "crate": [
+     72.63,
+     1.14,
+     16.35
+    ],
+    "workerPosition": [
+     71.4500961,
+     0.0,
+     14.0189667
+    ],
+    "poseReady": true,
+    "leftHandError": 0.7716524,
+    "rightHandError": 0.8010953,
+    "snapshotFrame": 22123,
+    "poseSampleFrame": 1088,
+    "poseSampleVersion": 705,
+    "poseWeight": 0.0,
+    "poseBendDegrees": 0.0,
+    "animationCulling": "AlwaysAnimate",
+    "currentClip": "DockWorker_loader_idle",
+    "animationPlaying": true,
+    "rendererVisible": false
+   }
+  ]
+ },
+ "closedLogs": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-smoke-20261130T223547/smoke/Player.log",
+   "sha256": "facf43a123b26e810a2e8876d3c5ec7aae27bd7742545ff273023e0acf228e6a",
+   "errors": []
+  }
+ ],
+ "passed": true,
+ "summary": "13/13"
+}

@@ -15,6 +15,11 @@ namespace AthenHill
         public WorldInteractable brushRack, spindleRack, shop;
         public GameObject brushPart, spindlePart;
         public PipWalker walker;
+        public BermsJourney journey;
+        public Transform legacyFieldSeat, legacyFieldBay, feederReel, legacyFeederReel;
+        Vector3 authoredField, authoredBay, authoredReel;
+        bool locationsCaptured;
+        bool? appliedLegacyLocation;
         public AudioClip call;
         [TextArea] public string distressCall, firstAnswer, fieldAnswer, linkRequest, linkedAnswer, waitingAnswer;
         [Min(3)] public float hearingRange = 12;
@@ -27,6 +32,7 @@ namespace AthenHill
         void Record(string receipt) => PipRecoveryProgress.TryRecord(Session.Flags, receipt, Session.SetFlag);
         bool Has(string id) => Session && Session.HasFlag(id);
         bool Paid => Has(KaraveenCargoProgress.PaidFlag);
+        bool FarRoute => journey && !journey.LegacyRescue;
         public bool InHands { get; private set; }
         public bool OnBed => Has(Loaded) && !Has(Delivered);
         public float BedMass => OnBed && !(InHands && freight.playerAnimation.Attached) ? tray.kilograms : 0;
@@ -36,7 +42,7 @@ namespace AthenHill
         Transform DurableSeat => Has(Delivered) ? shopSeat : OnBed ? Bed : fieldSeat;
         public bool NeedsFieldRecovery => OnBed && !westRoad.Contains(Mule.transform.position);
         bool InsideBay => FlatDistance(Mule.transform.position, shopBay.position) <= parkingRange;
-        bool AtField => FlatDistance(Bed.position, fieldSeat.position) <= parkingRange;
+        bool AtField => FlatDistance(Mule.transform.position, fieldSeat.position) <= parkingRange;
         static float FlatDistance(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
         bool CanUse(WorldInteractable point) => Working && point && point.isActiveAndEnabled && !YardMuleVehicle.Driven
             && !freight.HandlingCargo && Vector3.Distance(Session.player.transform.position, point.transform.position) <= point.range;
@@ -44,6 +50,8 @@ namespace AthenHill
 
         void Start()
         {
+            authoredField=fieldSeat.position;authoredBay=fieldBay.position;
+            if(feederReel)authoredReel=feederReel.position;locationsCaptured=true;
             tray.interaction.Used += UseTray;
             brushRack.Used += TakeBrush;
             spindleRack.Used += TakeSpindle;
@@ -82,9 +90,17 @@ namespace AthenHill
         void Update()
         {
             if (!Session || !Session.HasStarted) return;
+            bool legacy=journey&&(journey.LegacyRescue||Has(Heard)&&!Has(BermsJourney.PipDispatched));
+            if(locationsCaptured&&legacyFieldSeat&&legacyFieldBay&&appliedLegacyLocation!=legacy)
+            {
+                appliedLegacyLocation=legacy;
+                fieldSeat.position=legacy?legacyFieldSeat.position:authoredField;
+                fieldBay.position=legacy?legacyFieldBay.position:authoredBay;
+                if(feederReel&&legacyFeederReel)feederReel.position=legacy?legacyFeederReel.position:authoredReel;
+            }
             // Continue and New Game can replace the flags after Start has already run.
             if (!InHands && !freight.HandlingCargo && tray.transform.parent != DurableSeat) SeatTray();
-            if (Working && !Has(Met) && Time.time >= nextCall && Vector3.Distance(Session.player.transform.position, fieldSeat.position) <= hearingRange)
+            if (Working && (!journey||journey.PipAvailable) && !Has(Met) && Time.time >= nextCall && Vector3.Distance(Session.player.transform.position, fieldSeat.position) <= hearingRange)
             {
                 nextCall = Time.time + 18;
                 walker.PlayCall(call, Session);
@@ -108,17 +124,17 @@ namespace AthenHill
             brushRack.enabled = Has(Met) && brushAvailable;
             spindleRack.enabled = bench && spindleAvailable;
             shop.priority = InHands && OnBed ? 65 : 7;
-            shop.prompt = NeedsFieldRecovery && !InHands ? "E · Recover the laden Mule to the depot road" : bench ? (fixedLink ? "E · Check Pip's link" : Has(Repaired) ? "E · Answer Pip’s link request" : Has(Spindle) ? "E · Fit the knee spindle" : "E · Read the repair ticket")
-                : OnBed && InHands ? "E · Lower Pip onto the shop stand" : Has(Stable) && Paid && !OnBed ? "E · Call the empty Mule to West Gate" : "E · Read the robot repair board";
+            shop.prompt = NeedsFieldRecovery && !InHands ? (FarRoute ? "E · Recover the laden Mule to the far feeder reel" : "E · Recover the laden Mule to the depot road") : bench ? (fixedLink ? "E · Check Pip's link" : Has(Repaired) ? "E · Answer Pip’s link request" : Has(Spindle) ? "E · Fit the knee spindle" : "E · Read the repair ticket")
+                : OnBed && InHands ? "E · Lower Pip onto the shop stand" : Paid && !OnBed ? "E · Call the empty Mule to West Gate" : "E · Read the robot repair board";
             tray.interaction.priority = 45;
-            tray.interaction.enabled = !InHands && !bench && (!OnBed || InsideBay && Parked);
+            tray.interaction.enabled = (!journey||journey.PipAvailable) && !InHands && !bench && (!OnBed || InsideBay && Parked);
             tray.interaction.prompt = OnBed ? "E · Lift Pip from the Mule" : !Has(Met) ? "E · Answer the maintenance walker"
                 : !Has(Brush) ? "E · Inspect the burnt contact" : !Has(Stable) ? "E · Fit the contact brush" : "E · Lift Pip's recovery tray";
         }
 
         void UseTray()
         {
-            if (!CanUse(tray.interaction) || InHands) return;
+            if (!CanUse(tray.interaction) || InHands || journey&&!journey.PipAvailable) return;
             if (!Has(Met))
             {
                 Record(Heard);
@@ -137,7 +153,7 @@ namespace AthenHill
             }
             if (!Paid) { Tell("Karaveen dispatch releases the Yard Mule for private loads after its provision run. Pip can wait here."); return; }
             if (!Parked || !(OnBed ? InsideBay : AtField)) { Tell(OnBed ? "Park at the West Gate robot shop and step out." : "Bring the Mule alongside the reel and step out."); return; }
-            if (!CanReach(tray.transform)) { Tell("Stand beside the two tray handles on level ground."); return; }
+            if (!Session.player.Grounded) { Tell("Stand on level ground beside Pip's tray."); return; }
             Session.player.GetComponent<PlayerCombat>()?.HolsterForBench();
             InHands = freight.playerAnimation.BeginPickup(tray, OnBed, null, () =>
                 Tell(OnBed ? "Carry Pip to the low shop stand." : "Bring the tray around to the back of the Mule."));
@@ -145,9 +161,9 @@ namespace AthenHill
 
         public void LoadTray()
         {
-            if (!InHands || OnBed || !CanUse(freight.loadingPoint) || !AtField || !Parked || !CanReach(Bed))
-            { Tell("Bring the tray to the rear bed socket with the Mule parked beside the reel."); return; }
-            Place(Bed, true, Loaded, "Tray latched. Drive Pip back through West Gate to the robot repair shop.");
+            if (!InHands || OnBed || !CanUse(freight.loadingPoint) || !AtField || !Parked)
+            { Tell("Bring the tray beside the open bed with the Mule parked near the reel, then press E."); return; }
+            Place(Bed, true, Loaded, FarRoute ? "Tray latched. Return via Growers' western service opening and the northern lane to Second Shift. Keep reserve nano cells for the journey home." : "Tray latched. Drive Pip back through West Gate to the robot repair shop.");
         }
 
         void Place(Transform target, bool bed, string receipt, string text)
@@ -214,24 +230,29 @@ namespace AthenHill
             if (!CanUse(shop)) return;
             if (OnBed && InHands)
             {
-                if (Parked && InsideBay && CanReach(shopSeat)) Place(shopSeat, false, Delivered, "Pip's left knee binds on a bent spindle. The Tool Exchange has a matching return. Look for two blue marks.");
+                if (Parked && InsideBay) Place(shopSeat, false, Delivered, "Pip's left knee binds on a bent spindle. The Tool Exchange has a matching return. Look for two blue marks.");
                 else Tell("Keep the Mule in the shop bay and stand close to the low stand.");
                 return;
             }
-            if (!Has(Stable)) { Tell("WEST GATE ROBOT REPAIR · Seized joints freed. Bearings matched. Ring twice if your speaker still works."); return; }
+            if (!Has(Stable))
+            {
+                if(Paid&&Mule.TryStageForRobotRescue(this))Tell("The empty Mule is in Second Shift's lay-by. Check its charge and carry nano cells for the western trails.");
+                else Tell(Paid?"Park the empty Mule and clear Second Shift's lay-by before calling it here.":"WEST GATE ROBOT REPAIR · Finish dispatch's provision run to call the Mule for expedition work.");
+                return;
+            }
             if (!Paid) { Tell("Dispatch can spare the Mule once its first provision delivery is signed for."); return; }
             if (!Has(Loaded))
             {
                 if (Parked && FlatDistance(Mule.transform.position, shopBay.position) < 1.8f)
-                { Tell("Your Mule is already in the lay-by. Take it through West Gate to Pip."); return; }
-                if (Mule.TryStageForRobotRescue(this)) Tell("Dispatch brought the empty Mule around. Take it through West Gate to the feeder reel.");
+                { Tell(FarRoute ? "Your Mule is already in the lay-by. Reach Pip via the northern lane, Growers' western service opening and the far feeder trail." : "Your Mule is already in the lay-by. Take it through West Gate to Pip."); return; }
+                if (Mule.TryStageForRobotRescue(this)) Tell(FarRoute ? "Dispatch brought the empty Mule around. Use Growers' western service opening to reach the far feeder reel. Carry reserve nano cells." : "Dispatch brought the empty Mule around. Take it through West Gate to the feeder reel.");
                 else Tell("Clear the shop lay-by and park the empty Mule before calling dispatch.");
                 return;
             }
             if (!Has(Delivered))
             {
                 if (NeedsFieldRecovery)
-                    Tell(Mule.TryStageForRobotRescue(this) ? "Dispatch returned the secured tray and Mule to the depot road bend. Drive Pip back from there."
+                    Tell(Mule.TryStageForRobotRescue(this) ? (FarRoute ? "Dispatch returned the secured tray and Mule to the far feeder reel's lay-by. Drive Pip home via Growers' western service opening." : "Dispatch returned the secured tray and Mule to the depot road bend. Drive Pip back from there.")
                         : "The pickup lay-by is blocked. Clear it before dispatch can recover the Mule.");
                 else Tell("Park beside the shop and lift Pip from the rear of the bed.");
                 return;
@@ -263,9 +284,9 @@ namespace AthenHill
         {
             if (!Has(Heard)) return;
             var field = new Mission { id = FieldMission, title = "Two Notes in the Dust", giver = "Weak machine signal",
-                area = "Outer Berms · depot road", summary = "A low whistle breaks off at the bend beyond Ossa's checkpoint. Something in the wire is trying to answer you.",
+                area = "Outer Berms · western feeder trail", summary = "A low whistle breaks off beside the far feeder reel, beyond the Warden outpost. Something in the wire is trying to answer you.",
                 reward = "A way to speak with the stranded machine" };
-            Step(field, Has(Met), "Find the source of the two-note call by the depot road.", fieldSeat, "WEAK SIGNAL");
+            Step(field, Has(Met), "Find the source of the two-note call beside the feeder reel.", fieldSeat, "WEAK SIGNAL");
             Step(field, Has(Brush), "Unclip the spare contact brush from the old feeder reel.", brushRack.transform, "FEEDER REEL");
             if (Has(Brush) && !Has(Stable)) MissingPartStep(field, BrushItem, brushRack.transform, "FEEDER REEL");
             Step(field, Has(Stable), "Return the brush to Pip and listen for an answer.", fieldSeat, "PIP");
@@ -281,11 +302,11 @@ namespace AthenHill
             var pickup = !muleNearby ? shop.transform : AtField ? tray.transform : fieldSeat;
             Step(haul, Has(Loaded), InHands && !OnBed ? "Seat Pip's tray in the rear bed socket." :
                 !muleNearby ? "Call the empty Mule to the West Gate robot shop, or drive it to Pip." :
-                AtField ? "Park, step out and lift Pip by the tray handles." : "Drive the Mule through West Gate to Pip's roadside tray.",
+                AtField ? "Park, step out and lift Pip by the tray handles." : FarRoute?"Reach Pip via Growers' western service opening and the far feeder trail. Carry reserve nano cells.":"Drive the Mule through West Gate to Pip's roadside tray.",
                 InHands && !OnBed ? Bed : pickup, InHands && !OnBed ? "MULE BED" : !muleNearby ? "ROBOT REPAIR" : "PIP");
-            if (NeedsFieldRecovery) Step(haul, false, "Ask the shop to return the recovered Mule to the depot road, then drive Pip home.", shop.transform, "ROBOT REPAIR");
+            if (NeedsFieldRecovery) Step(haul, false, FarRoute ? "Ask the shop to return the recovered Mule to the far feeder reel, then drive Pip home via Growers' western service opening." : "Ask the shop to return the recovered Mule to the depot road, then drive Pip home.", shop.transform, "ROBOT REPAIR");
             Step(haul, Has(Delivered), InHands && OnBed ? "Lower Pip onto the shop stand." : InsideBay ?
-                "Park and lift Pip from the back of the Mule." : "Drive the loaded Mule back through West Gate and park at the robot repair shop.",
+                "Park and lift Pip from the back of the Mule." : FarRoute ? "Drive the loaded Mule home via Growers' western service opening and the northern lane. Park at Second Shift by West Gate; stop and press H to recharge on the way." : "Drive the loaded Mule back through West Gate and park at the robot repair shop.",
                 InHands && OnBed ? shopSeat : InsideBay ? tray.transform : shopBay, "ROBOT REPAIR");
             Step(haul, Has(Spindle), "Recover the twin-marked spindle from the Tool Exchange returns rack.", spindleRack.transform, "TOOL EXCHANGE RETURNS");
             if (Has(Spindle) && !Has(Repaired)) MissingPartStep(haul, SpindleItem, spindleRack.transform, "TOOL EXCHANGE RETURNS");

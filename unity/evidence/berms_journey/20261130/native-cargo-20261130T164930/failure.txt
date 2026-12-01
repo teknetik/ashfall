@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 395, in <module>
+    {'visual':visual,'cargo':cargo,'workshop':workshop,'smoke':smoke,'range':range_test,'rifle':rifle,'rescue':rescue,'pip':pip,'pip_full':pip_full}[MODE]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 187, in cargo
+    rail=s['mission']['loadingPoint']['position'];qa.walk_to(rail[0]-1.7,rail[2],tol=.25,timeout=35);prompt('seat crate');tap_use();wait_handling(False)
+                                                                                                                                    ~~~~~~~~~~~~~^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 117, in wait_handling
+    if holding is not None:require((s['mission']['carriedIndex']>=0)==holding,'expected durable/carry state after handoff',s['mission']['carriedIndex'])
+                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 29, in require
+    if not S.ok(condition,label,detail):raise AssertionError(label)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: expected durable/carry state after handoff

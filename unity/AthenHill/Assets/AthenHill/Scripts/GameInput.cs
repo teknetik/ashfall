@@ -13,6 +13,14 @@ namespace AthenHill
   InputActionAsset runtime;
   InputActionMap gameplay,ui,photo,bench;
   bool jumpQueued,dodgeQueued,locked;
+  public bool CompanionMenuOpen {get;private set;}
+  int companionClosedFrame=-10;
+  bool CompanionBlocks => CompanionMenuOpen||Time.frameCount==companionClosedFrame;
+  public bool CompanionHeld(string action)=>GameplayEnabled&&gameplay.FindAction(action,false)?.IsPressed()==true;
+  public bool CompanionPressed(string action)=>GameplayEnabled&&gameplay.FindAction(action,false)?.WasPressedThisFrame()==true;
+  public Vector2 CompanionPointerDelta=>GameplayEnabled?gameplay["Look"].ReadValue<Vector2>():Vector2.zero;
+  public Vector2 CompanionDirection=>GameplayEnabled?gameplay.FindAction("CompanionDirection",false)?.ReadValue<Vector2>()??Vector2.zero:Vector2.zero;
+  public void SetCompanionMenu(bool open){CompanionMenuOpen=open;jumpQueued=false;dodgeQueued=false;if(!open){companionClosedFrame=Time.frameCount;settleFrames=2;}}
   int settleFrames,photoClosedFrame=-10;
   public System.Func<bool> PointerOverUi;
   public System.Func<bool> MenuPopupOpen;
@@ -23,25 +31,25 @@ namespace AthenHill
   public bool BenchEnabled => bench!=null&&bench.enabled;
   public InputAction BenchAction(string action) => BenchEnabled?bench.FindAction(action,false):null;
   public void SetBench(bool enabled){if(bench==null)return;if(enabled){gameplay.Disable();photo?.Disable();bench.Enable();}else bench.Disable();}
-  public Vector2 Move => GameplayEnabled?gameplay["Move"].ReadValue<Vector2>():Vector2.zero;
+  public Vector2 Move => GameplayEnabled&&!CompanionBlocks?gameplay["Move"].ReadValue<Vector2>():Vector2.zero;
   public bool KeyboardMovement => GameplayEnabled&&gameplay["Move"].activeControl?.device is Keyboard;
-  public bool Run => GameplayEnabled&&gameplay["Run"].IsPressed();
+  public bool Run => GameplayEnabled&&!CompanionBlocks&&gameplay["Run"].IsPressed();
   /// Free Cursor (Left Alt) is held in play or photo mode: the cursor is shown and the camera holds still.
   public bool CursorFreed => GameplayEnabled&&gameplay.FindAction("FreeCursor",false)?.IsPressed()==true||PhotoEnabled&&photo.FindAction("FreeCursor",false)?.IsPressed()==true;
   /// The mouse turns the camera: play (or photo mode), the cursor locked, the window focused.
-  public bool Looking => (GameplayEnabled||PhotoEnabled)&&locked&&!CursorFreed;
+  public bool Looking => (GameplayEnabled||PhotoEnabled)&&locked&&!CursorFreed&&!CompanionBlocks;
   /// Pointer delta for the camera (zero while the cursor is free and for two frames after it locks, when the
   /// recentring shows up as one large jump).
   public Vector2 Look => Looking&&settleFrames==0&&GameplayEnabled?gameplay["Look"].ReadValue<Vector2>():Vector2.zero;
   /// Wheel zoom; with a free cursor the wheel scrolls a HUD list under the pointer instead.
-  public float Zoom => GameplayEnabled&&(Looking||!(PointerOverUi?.Invoke()??false))?gameplay["Zoom"].ReadValue<float>():0;
-  public bool Held(string action) => GameplayEnabled&&gameplay.FindAction(action,false)?.IsPressed()==true;
-  public bool Pressed(string action) => GameplayEnabled&&gameplay.FindAction(action,false)?.WasPressedThisFrame()==true;
+  public float Zoom => GameplayEnabled&&!CompanionBlocks&&(Looking||!(PointerOverUi?.Invoke()??false))?gameplay["Zoom"].ReadValue<float>():0;
+  public bool Held(string action) => GameplayEnabled&&!CompanionBlocks&&gameplay.FindAction(action,false)?.IsPressed()==true;
+  public bool Pressed(string action) => GameplayEnabled&&!CompanionBlocks&&gameplay.FindAction(action,false)?.WasPressedThisFrame()==true;
   /// Fire (left mouse or F) never counts while Free Cursor is held, so clicking the HUD never shoots.
   public bool FirePressed => !CursorFreed&&Pressed("Fire");
   public bool FireHeld => !CursorFreed&&Held("Fire");
   /// Esc on the frame photo mode closed belongs to photo mode, not to the pause menu.
-  public bool Cancel => ui!=null&&ui["Cancel"].WasPressedThisFrame()&&!PhotoEnabled&&Time.frameCount-photoClosedFrame>1&&!(MenuPopupOpen?.Invoke()??false);
+  public bool Cancel => ui!=null&&ui["Cancel"].WasPressedThisFrame()&&!PhotoEnabled&&!CompanionBlocks&&Time.frameCount-photoClosedFrame>1&&!(MenuPopupOpen?.Invoke()??false);
   /// World map key (M, 19 Nov 2026). It lives in the always-on UI map so the same key closes the map window, where
   /// gameplay input is off.
   public bool MapPressed => ui!=null&&!PhotoEnabled&&ui.FindAction("Map",false)?.WasPressedThisFrame()==true&&!(MenuPopupOpen?.Invoke()??false);
@@ -81,9 +89,9 @@ namespace AthenHill
   // Input runs at render cadence; retain a tap until exactly one physics tick consumes it.
   void QueueJump(InputAction.CallbackContext context){jumpQueued=true;}
   void QueueDodge(InputAction.CallbackContext context){dodgeQueued=true;}
-  public bool ConsumeJump(){bool pressed=GameplayEnabled&&jumpQueued;jumpQueued=false;return pressed;}
-  public bool ConsumeDodge(){bool pressed=GameplayEnabled&&dodgeQueued;dodgeQueued=false;return pressed;}
-  public void SetGameplay(bool enabled){jumpQueued=false;dodgeQueued=false;if(enabled){photo?.Disable();bench?.Disable();gameplay.Enable();}else gameplay.Disable();if(!enabled&&locked&&!PhotoEnabled)SetLocked(false);}
+  public bool ConsumeJump(){bool pressed=GameplayEnabled&&!CompanionBlocks&&jumpQueued;jumpQueued=false;return pressed;}
+  public bool ConsumeDodge(){bool pressed=GameplayEnabled&&!CompanionBlocks&&dodgeQueued;dodgeQueued=false;return pressed;}
+  public void SetGameplay(bool enabled){jumpQueued=false;dodgeQueued=false;if(!enabled&&CompanionMenuOpen)SetCompanionMenu(false);if(enabled){photo?.Disable();bench?.Disable();gameplay.Enable();}else gameplay.Disable();if(!enabled&&locked&&!PhotoEnabled)SetLocked(false);}
   void OnDisable(){jumpQueued=false;dodgeQueued=false;if(locked)SetLocked(false);if(runtime){runtime.Disable();Destroy(runtime);}}
  }
 }

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 410, in <module>
+    {'visual':visual,'cargo':cargo,'workshop':workshop,'smoke':smoke,'range':range_test,'rifle':rifle,'rescue':rescue,'pip':pip,'pip_full':pip_full}[MODE]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 265, in range_test
+    require(c['fieldOrder']>0,'Steady Hands completed without touching the practice-reset control',c)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 29, in require
+    if not S.ok(condition,label,detail):raise AssertionError(label)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Steady Hands completed without touching the practice-reset control

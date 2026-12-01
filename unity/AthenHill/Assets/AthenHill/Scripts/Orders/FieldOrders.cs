@@ -97,17 +97,29 @@ namespace AthenHill
   }
   float offRangeNotice;
   readonly HashSet<string> rangeGreeted=new HashSet<string>();
+  string rangeVisit;
+  float nextRangeRaise;
   /// A bench-built part waiting for its test fire: once the player stands at the firing line with it fitted, the plates go
   /// up (they stay down after the primer until someone resets them) and Ossa asks for the string.
   void RangeArrival()
   {
    var o=Progress.Current;
    bool prove=o!=null&&o.goal==FieldOrderGoal.ProveItem&&Progress.Stage(crafting.Model,session.Shop)==OrderStage.Prove;
-   if(o==null||!combat||!(prove||Progress.RangeTest(o))||rangeGreeted.Contains(o.id))return;
-   if(!prove&&Progress.Stage(crafting.Model,session.Shop)!=OrderStage.TestFire||!FieldOrderProgress.AtFiringLine(o,combat.transform.position))return;
-   rangeGreeted.Add(o.id);
-   if(tutorial)foreach(var t in tutorial.targets)if(t&&t.Down)t.Raise();
-   if(!string.IsNullOrEmpty(o.testFireLine)){session.Radio(o.testFireLine,o.speaker,0,RadioTag(Array.IndexOf(data.orders,o),"testfire"),true);Voice(o.testFireVoice,0);}
+   bool atLine=o!=null&&combat&&(prove||Progress.RangeTest(o)&&Progress.Stage(crafting.Model,session.Shop)==OrderStage.TestFire)
+    &&FieldOrderProgress.AtFiringLine(o,combat.transform.position);
+   if(!atLine){rangeVisit=null;return;}
+   bool arrival=rangeVisit!=o.id;
+   rangeVisit=o.id;
+   // Every visit prepares the plates. A second string also raises them automatically;
+   // the practice reset is never a prerequisite for finishing a field order.
+   var plates=tutorial?tutorial.targets.Where(t=>t).ToArray():Array.Empty<RangeTarget>();
+   if(!prove&&(arrival||plates.Length>0&&plates.All(t=>t.Down)&&Time.unscaledTime>=nextRangeRaise))
+   {
+    foreach(var t in plates)if(t.Down)t.Raise();
+    nextRangeRaise=Time.unscaledTime+1.25f;
+   }
+   if(rangeGreeted.Add(o.id)&&!string.IsNullOrEmpty(o.testFireLine))
+   {session.Radio(o.testFireLine,o.speaker,0,RadioTag(Array.IndexOf(data.orders,o),"testfire"),true);Voice(o.testFireVoice,0);}
   }
   Transform rangeMarker;
   /// The firing line as a marker point (the order's data position; no scene object is needed).
@@ -197,7 +209,7 @@ namespace AthenHill
    }
    ErrandsChanged?.Invoke();
   }
-  bool Collected(string itemId)=>crafting.Loot.HasCollected(itemId)||session.Shop.Quantity(itemId)>0;
+  bool Collected(string itemId)=>crafting.Loot.HasCollected(itemId)||Owns(itemId);
   void Update()
   {
    if(!Ready)return;
@@ -378,6 +390,7 @@ namespace AthenHill
   {
    if(!data)return;
    engageSpoken.Clear();
+   rangeGreeted.Clear();rangeVisit=null;nextRangeRaise=0;
    Progress??=new FieldOrderProgress(data);
    // 22 Nov 2026 (armour phase 3): an order introduced since an older save, whose item the player already owns, is done
    Progress.Restore(state,Owns);

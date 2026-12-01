@@ -191,7 +191,7 @@ namespace AthenHill.Tests
     catalog.skills=new[]{new CharacterSkill{id="engineering",initial=30,trainingStep=5}};
     var pack=new ShopModel(City().items);var character=new CharacterModel(catalog,pack);
     var model=new CraftingModel(Data(),City().items,pack,()=>true,character:character);model.HandsOnAvailable=_=>false; /* 20 Nov 2026: the timer route (Steady Hands bench: made by hand once first) */
-    const string recipe="recipe_rifle_precision_barrel",station="station_field_fabricator";
+    const string recipe="recipe_rifle_precision_barrel",station="station_fabrication_bench";
     // 2 Oct 2026: the rifle is earned in the Long Arm order, not issued; the barrel mod needs the rifle carried
     Assert.That(pack.TryApply(new[]{Delta("scrap_alloy",3),Delta("copper_filament",2),Delta("field_rifle",1)},0,out _));
     Assert.That(model.Knows(recipe));

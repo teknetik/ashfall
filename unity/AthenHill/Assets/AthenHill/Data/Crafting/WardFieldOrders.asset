@@ -21,40 +21,51 @@ MonoBehaviour:
     requireTestFire: 1
     activateEncounter: 
     guidance: depot
-    reportTo: npc_brann
     identifyBrief: 
     identifyGuidance: 
-    reportBrief: 'Take the scavenger''s broken pistol to Brann at Salvage, on the north avenue inside the walls.'
+    reportTo: npc_brann
+    reportBrief: Take the scavenger's broken pistol to Brann at Salvage, on the north avenue inside the walls.
     reportGuidance: dealer
-    brief: 'Brann strips the scavenger''s broken pistol for its grip housing. Bring him a worker-droid servo from the machine depot and build the {item} at his bench.'
-    startLine: 
-    completeLine: 'Steady. I''ll log the order. Keep that grip clean.'
-    startVoice: {fileID: 0}
+    brief: Brann strips the scavenger's broken pistol for its grip housing. Bring him a worker-droid servo from the machine depot and build the {item} at his bench.
     testFireShots: 3
+    testFireTightDegrees: 3.5
+    testFireLine: Brann says it's steady. Show me. Three on the plate.
+    testFireTightLine: Tight. That pistol's finally pulling its weight.
+    testFirePoorLine: Wide. Breathe out, then squeeze. Again.
     testFireAt: {x: -65.47, y: -1.46, z: 9.03}
     testFireRadius: 4
-    testFireBrief: 'Test the {item} at the Warden range: stand at the firing line by Ossa''s post and put three shots on the plates.'
-    testFireStep: Test-fire it from the Warden range's firing line
+    testFireBrief: 'At Ossa''s firing line at the Warden range: fire three controlled shots with the upgraded pistol. Plates reset automatically.'
+    testFireStep: "Test-fire from the Warden firing line \xB7 plates reset automatically"
     testFireLabel: FIRING LINE
-    testFireTightDegrees: 3.5
-    testFireLine: 'Brann says it''s steady. Show me. Three on the plate.'
-    testFireTightLine: 'Tight. That pistol''s finally pulling its weight.'
-    testFirePoorLine: 'Wide. Breathe out, then squeeze. Again.'
-    completeVoice: {fileID: 8300000, guid: dd08fcb2e3ba67c31ca21ad689b83530, type: 3}
-    testFirePoorVoice: {fileID: 8300000, guid: cbc99f54f48203ae3e84e5a7f328b63e, type: 3}
-    testFireTightVoice: {fileID: 8300000, guid: e9c40801cf1086aa80c4620073ae59b7, type: 3}
     testFireVoice: {fileID: 8300000, guid: 8669928b79fc1a0ec00c3cce6c7aac83, type: 3}
+    testFireTightVoice: {fileID: 8300000, guid: e9c40801cf1086aa80c4620073ae59b7, type: 3}
+    testFirePoorVoice: {fileID: 8300000, guid: cbc99f54f48203ae3e84e5a7f328b63e, type: 3}
+    completeVoice: {fileID: 8300000, guid: dd08fcb2e3ba67c31ca21ad689b83530, type: 3}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
+    startLine: 
+    completeLine: Steady. I'll log the order. Keep that grip clean.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
-    rewardCredits: 0
-    rewardItems: []
-    rewardRecipes: []
-    reportFirst: 1
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
     startItems:
     - itemId: scavenger_pistol_broken
       quantity: 1
     startItemsNotice: 'From the depot wreckage: Scavenger''s Broken Pistol.'
+    reportFirst: 1
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
+    rewardCredits: 0
+    rewardItems: []
+    rewardRecipes: []
   - id: order_scavenger_camp
     title: The Scavenger's Camp
     goal: 1
@@ -63,17 +74,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: scavenger_camp
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
-    brief: 'Find the dead scavenger''s camp in the Outer Berms, north-west of the gate, and search it.'
-    startLine: 'That pistol had an owner. Wardens logged a scavenger heading out past the range three weeks back; never logged back in. Their camp should still be out there, north-west along the trail. Go and see what they left. Mind, it''s on your map once you''re close.'
-    completeLine: 'A notebook. Read it later; the last page''ll keep. Those capacitors in their kit are worth more to you than to them now.'
+    brief: Find the dead scavenger's camp in the Outer Berms, north-west of the gate, and search it.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
     completeVoice: {fileID: 8300000, guid: 74e316a48e4a41c391f6e8a82f08d39c, type: 3}
     startVoice: {fileID: 8300000, guid: e5ce95fd194a4730924d7b2b9361d881, type: 3}
+    proofCrackVoice: {fileID: 0}
+    startLine: That pistol had an owner. Wardens logged a scavenger heading out past the range three weeks back; never logged back in. Their camp should still be out there, north-west along the trail. Go and see what they left. Mind, it's on your map once you're close.
+    completeLine: A notebook. Read it later; the last page'll keep. Those capacitors in their kit are worth more to you than to them now.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 10
     rewardItems: []
     rewardRecipes: []
@@ -85,15 +125,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: depot
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
     brief: 'Two micro capacitors (the scavenger''s kit had a pair; scrap drones carry more) and two measures of scrap alloy: fabricate and fit the {item}.'
-    startLine: 'That pistol runs dry after a dozen shots. I''ve sent a cell schematic to Brann''s bench. Those two capacitors from the camp are exactly what it wants.'
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
+    startLine: That pistol runs dry after a dozen shots. I've sent a cell schematic to Brann's bench. Those two capacitors from the camp are exactly what it wants.
     completeLine: That cell holds a proper charge now. You'll outlast a drone swarm.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 20
     rewardItems: []
     rewardRecipes: []
@@ -105,15 +176,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: npc_brann
     reportBrief: Take what you've scavenged to Brann at Salvage, on the north avenue inside the walls. His bench rolls the plate and rivets it into the {item}.
     reportGuidance: dealer
     brief: Wardens build their own kit. Scavenge the Outer Berms for strap webbing (scrap heaps), padded liner (wrecks) and rivet stock (droids), roll alloy plate at Brann's bench from scrap alloy and nanites, then build the {item}.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: That grip will do. Now cover yourself. Wardens don't hand out kit; we build it. Webbing turns up in the scrap heaps, liner in the wrecks, rivets on the droids. Brann's bench rolls alloy into plate. A helm first. Show Brann what you find.
     completeLine: That's a Warden helm, built in Ward. Wear it in your loadout, head slot. Ugly, but it turns a drone's dart.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 10
     rewardItems: []
     rewardRecipes: []
@@ -125,15 +227,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: depot
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
-    brief: 'Press scrap alloy into a refined plate at the bench, then fabricate and fit the {item}.'
+    brief: Press scrap alloy into a refined plate at the bench, then fabricate and fit the {item}.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: 'You know how to press plate now. A bored barrel throws a cleaner bolt: one refined plate and some scrap alloy at Brann''s bench.'
     completeLine: Now it hits like it means it. The workers won't shrug that off.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 25
     rewardItems: []
     rewardRecipes: []
@@ -145,24 +278,30 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
-    reportTo: npc_torr
     identifyBrief: 
     identifyGuidance: 
+    reportTo: npc_torr
     reportBrief: Take what you've scavenged to Torr at Repairs, on the north avenue across from Basic General. He'll show you how a vest is made.
     reportGuidance: armoury_bench
-    brief: 'Nobody in Ward sells armour. Scavenge the Berms for salvaged chest plates (machines and heaps), a canvas harness (wrecks), strap webbing and rivets, press two alloy plates, then build the {item} with Torr at Repairs.'
-    startLine: 'That grip will do. Your chest won''t. Go and see Torr at Repairs. Don''t take credits. Torr won''t want them.'
-    completeLine: 'Three dents, no daylight. Hold still while I punch the mark. Leave the dents in.'
+    brief: Nobody in Ward sells armour. Scavenge the Berms for salvaged chest plates (machines and heaps), a canvas harness (wrecks), strap webbing and rivets, press two alloy plates, then build the {item} with Torr at Repairs.
     testFireShots: 3
+    testFireTightDegrees: 3.5
+    testFireLine: Your work, your gun. Three rounds, from the line.
+    testFireTightLine: 
+    testFirePoorLine: 
     testFireAt: {x: -65.47, y: -1.46, z: 9.03}
     testFireRadius: 4
     testFireBrief: 
     testFireStep: Prove it at the Warden range
     testFireLabel: PROOF POST
-    testFireTightDegrees: 3.5
-    testFireLine: 'Your work, your gun. Three rounds, from the line.'
-    testFireTightLine: 
-    testFirePoorLine: 
+    testFireVoice: {fileID: 8300000, guid: 86a4de07c78afe438d681cdee4128047, type: 3}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 8300000, guid: 7e0bb38b8c0bf8b0da5f7b99b8f31fc2, type: 3}
+    startVoice: {fileID: 8300000, guid: 237267ade11d871367d54a4400387e73, type: 3}
+    proofCrackVoice: {fileID: 8300000, guid: 1571e46613e4e692f07e926b1d31f207, type: 3}
+    startLine: That grip will do. Your chest won't. Go and see Torr at Repairs. Don't take credits. Torr won't want them.
+    completeLine: Three dents, no daylight. Hold still while I punch the mark. Leave the dents in.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
@@ -171,10 +310,14 @@ MonoBehaviour:
     repairRecipeId: recipe_field_vest_service
     proofFlag: vest_proved
     proofCrackLine: Daylight. Better here than out there. Take it back to Torr.
-    proofCrackVoice: {fileID: 8300000, guid: 1571e46613e4e692f07e926b1d31f207, type: 3}
-    completeVoice: {fileID: 8300000, guid: 7e0bb38b8c0bf8b0da5f7b99b8f31fc2, type: 3}
-    testFireVoice: {fileID: 8300000, guid: 86a4de07c78afe438d681cdee4128047, type: 3}
-    startVoice: {fileID: 8300000, guid: 237267ade11d871367d54a4400387e73, type: 3}
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 15
     rewardItems: []
     rewardRecipes: []
@@ -186,15 +329,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: foreman
     guidance: foreman
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
-    brief: "Destroy the Depot Foreman in the processing hall and recover the {item} (and the Warden Relay Key for the mid-Berms Waystation) from its wreck."
+    brief: Destroy the Depot Foreman in the processing hall and recover the {item} (and the Warden Relay Key for the mid-Berms Waystation) from its wreck.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: 'Listen. Something big just woke in the depot''s processing hall: a foreman unit, still running its old shift. It''s slow, but it hits hard and shrugs off a stagger. When its optics flare red, step back. Put it down and bring me its control core.'
     completeLine: That core still holds its shift schedules, and Mark II pistol schematics with them. They're on Brann's bench now.
     urgentStart: 1
     engageLine: 'It''s seen you. When its optics flare red, a slam is coming: step back out of reach.'
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 40
     rewardItems: []
     rewardRecipes: []
@@ -206,15 +380,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
     brief: More webbing and rivets from across the Berms, two alloy plates from Brann's bench, then build the {item}.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: A helm won't stop a clamp to the forearm. Bracers next. More plate, webbing and rivets. The heaps further out haven't been picked over.
     completeLine: Bracers built. Strap them on and keep your forearms up when a worker swings.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 10
     rewardItems: []
     rewardRecipes: []
@@ -226,15 +431,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
     brief: Webbing, a padded liner, rivets and copper filament to wire-stitch the palms. Build the {item} at Brann's bench.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: Gloves now. Webbing, a liner and rivets, and copper filament to stitch the palms. Your grip on that pistol will thank you.
     completeLine: Gloves built. Wear them in your loadout; a sure grip is half a steady shot.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 10
     rewardItems: []
     rewardRecipes: []
@@ -246,35 +482,97 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
     brief: The heaviest piece. Three alloy plates, two padded liners, webbing and rivets. Search the far wrecks, outpost lockers and heaps, then build the {item} at Brann's bench.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: Last piece, and the heaviest. Leg plates. Three plates and two liners. The far wrecks and the outpost lockers still have liner in them. Finish the set and you'll walk the Berms like a Warden.
     completeLine: A full Warden kit, built with your own hands. Wear it all. Now you look like you belong out here.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 20
     rewardItems: []
     rewardRecipes: []
   - id: order_long_arm
     title: Long Arm
-    goal: 3
+    goal: 1
     targetItemId: field_rifle
     targetGroup: 0
     requireTestFire: 0
-    activateEncounter: relay_knoll
-    guidance: relay_knoll
-    reportTo: npc_brann
+    activateEncounter: 
+    guidance: warden_rescue
+    identifyBrief: 
+    identifyGuidance: 
+    reportTo: 
     reportBrief: Take the receiver to Brann at Salvage, on the north avenue inside the walls. His workbench can build the {item} around it.
     reportGuidance: dealer
-    brief: Feral gunner droids on the relay knoll, west along the Warden trail past the waystation, carry Warden-pattern rifle receivers on their racks. Put one down and bring the receiver, with alloy and filament, to Brann.
-    startLine: You're kitted out and your pistol's steadier. Now a long arm. The gunner droids nesting on the relay knoll, west past the waystation, strip rifles off dead Wardens; the receivers are still on their racks. Put one down, take the receiver to Brann, and train your rifle hand in the pack before you carry it.
-    completeLine: A Warden rifle, built in Ward. Train Rifle in your pack to carry it, equip it in your loadout, and press 1 out here to draw it. Hold fire; it runs bursts on the same charge.
+    brief: Read Ossa's outpost distress post. Prepare field boots and a cargo pack at Field Supply, rescue all three surviving Wardens, then recover their fallen patrol mate's rifle.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
+    startLine: Three Wardens are pinned at the relay outpost. A fourth is down. Finish Tamsin's expedition equipment work orders, take the distress call by my checkpoint, and help them. Their fallen mate's rifle should be kept in service.
+    completeLine: The recovered Warden rifle is back in service. Keep it clean; Brann has work for its barrel.
     urgentStart: 0
-    engageLine: Gunner has a line on you. Its laser walks before it fires. Move off the line, then put rounds in the optic.
+    engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 20
     rewardItems: []
     rewardRecipes: []
@@ -286,15 +584,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: caravan
     guidance: caravan
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
     brief: A Warden plate carrier went down with the caravan ambushed north of the trail, past the northgate drones, or you can fabricate one at Brann's bench from Band 2 ceramic plates, nanoweave backing, and a tensioned clasp. Recover or build it, then wear it in your chest slot.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: One more before the Foreman. A caravan went down north of the trail, past the northgate drones; scavenger droids are still picking it. A Warden plate carrier is in the strongbox. Bring it back and wear it. The Berms hit harder further out.
     completeLine: Plate carrier recovered. Put it on in your loadout, chest slot. It will take a gunner bolt that would have put you down.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 20
     rewardItems: []
     rewardRecipes: []
@@ -306,15 +635,46 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: foreman
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: 
     reportBrief: 
     reportGuidance: 
     brief: Fabricate any Mark II pistol mod. The foreman carries actuators and quantum lattice shards, and its cradle keeps reviving it.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: 'Mark II work needs rare parts: intact actuators and quantum lattice shards. The foreman carries both, and its charging cradle keeps reviving it. Build me something Warden-grade.'
     completeLine: That's Warden-grade work. The Berms are yours to hunt now; the depot always fills up again.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
+    pickupFrom: 
+    pickupBrief: 
+    pickupGuidance: 
+    deliverQuantity: 1
+    availableAfter: 
     rewardCredits: 50
     rewardItems: []
     rewardRecipes: []
@@ -327,17 +687,43 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: npc_ossa
     reportBrief: 
     reportGuidance: ossa
-    brief: 'Carry Tamsin''s medkit crate out to Warden Ossa at the West Gate post.'
-    startLine: 'Steady hands won''t stop a clamp. My post is short of medkits; Tamsin at Field Supply has a crate for us. Bring it out when you''re passing and two of them are yours.'
-    completeLine: 'That''ll keep the post patched for a week. Keep those two kits close; a medkit on your hotbar is worth more than a full pack.'
+    brief: Carry Tamsin's medkit crate out to Warden Ossa at the West Gate post.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
+    startLine: Steady hands won't stop a clamp. My post is short of medkits; Tamsin at Field Supply has a crate for us. Bring it out when you're passing and two of them are yours.
+    completeLine: That'll keep the post patched for a week. Keep those two kits close; a medkit on your hotbar is worth more than a full pack.
     urgentStart: 0
     engageLine: 
     speaker: Warden Ossa
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
     pickupFrom: npc_tamsin
-    pickupBrief: 'Collect the medkit crate from Tamsin at Field Supply, in the hall district.'
+    pickupBrief: Collect the medkit crate from Tamsin at Field Supply, in the hall district.
     pickupGuidance: npc:npc_tamsin
     deliverQuantity: 1
     availableAfter: order_steady_hands
@@ -354,17 +740,43 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: npc_pell
     reportBrief: 
     reportGuidance: 
-    brief: 'Carry Oren''s two ration cans to Pell, the tally clerk at the Node 07 goods dock.'
+    brief: Carry Oren's two ration cans to Pell, the tally clerk at the Node 07 goods dock.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: 
-    completeLine: 'Two full cans and not a drop spilled. Oren said you''d manage. Here, the dock owes you for it.'
+    completeLine: Two full cans and not a drop spilled. Oren said you'd manage. Here, the dock owes you for it.
     urgentStart: 0
     engageLine: 
     speaker: Pell
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
     pickupFrom: npc_oren
-    pickupBrief: 'Oren carries water from the ration taps behind Vanguard Hall. Ask him what he needs.'
+    pickupBrief: Oren carries water from the ration taps behind Vanguard Hall. Ask him what he needs.
     pickupGuidance: npc:npc_oren
     deliverQuantity: 2
     availableAfter: order_keep_charge
@@ -381,17 +793,43 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: npc_mira
     reportBrief: 
     reportGuidance: npc:npc_mira
-    brief: 'Take Pell''s manifest slate to Mira at Basic General, on the market avenue.'
+    brief: Take Pell's manifest slate to Mira at Basic General, on the market avenue.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: 
-    completeLine: 'Pell''s tally. Good, now I know what to stock before the haulers do. Here''s for your trouble.'
+    completeLine: Pell's tally. Good, now I know what to stock before the haulers do. Here's for your trouble.
     urgentStart: 0
     engageLine: 
     speaker: Mira
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
     pickupFrom: npc_pell
-    pickupBrief: 'Pell keeps the tally at the Node 07 goods dock, east of the Lattice ring. He has a slate that needs carrying.'
+    pickupBrief: Pell keeps the tally at the Node 07 goods dock, east of the Lattice ring. He has a slate that needs carrying.
     pickupGuidance: npc:npc_pell
     deliverQuantity: 1
     availableAfter: order_kit_helmet
@@ -406,17 +844,43 @@ MonoBehaviour:
     requireTestFire: 0
     activateEncounter: 
     guidance: 
+    identifyBrief: 
+    identifyGuidance: 
     reportTo: npc_linn
     reportBrief: 
     reportGuidance: npc:npc_linn
-    brief: 'Take Nadje''s sealed letter up the hill to Linn.'
+    brief: Take Nadje's sealed letter up the hill to Linn.
+    testFireShots: 0
+    testFireTightDegrees: 3.5
+    testFireLine: 
+    testFireTightLine: 
+    testFirePoorLine: 
+    testFireAt: {x: 0, y: 0, z: 0}
+    testFireRadius: 0
+    testFireBrief: 
+    testFireStep: 
+    testFireLabel: 
+    testFireVoice: {fileID: 0}
+    testFireTightVoice: {fileID: 0}
+    testFirePoorVoice: {fileID: 0}
+    completeVoice: {fileID: 0}
+    startVoice: {fileID: 0}
+    proofCrackVoice: {fileID: 0}
     startLine: 
-    completeLine: 'A Karaveen seal. I haven''t seen one of these in years. Thank you; leave an old woman to read in peace.'
+    completeLine: A Karaveen seal. I haven't seen one of these in years. Thank you; leave an old woman to read in peace.
     urgentStart: 0
     engageLine: 
     speaker: Linn
+    proofHits: 3
+    proofCrackAt: 2
+    repairRecipeId: 
+    proofFlag: 
+    proofCrackLine: 
+    startItems: []
+    startItemsNotice: 
+    reportFirst: 0
     pickupFrom: npc_nadje
-    pickupBrief: 'Nadje trades for the Karaveen at the caravan market by the West Gate. She has a letter that needs a quick pair of feet.'
+    pickupBrief: Nadje trades for the Karaveen at the caravan market by the West Gate. She has a letter that needs a quick pair of feet.
     pickupGuidance: npc:npc_nadje
     deliverQuantity: 1
     availableAfter: order_nothing_off_the_shelf
@@ -434,20 +898,17 @@ MonoBehaviour:
   fitFormat: Fit the {item} to your {weapon} at Brann's workbench in Salvage.
   testFireFormat: Fire your upgraded pistol in the Outer Berms.
   collectFormat: '{brief}'
-  craftGroupFormat: '{brief}
-    Known schematics: {count}'
+  craftGroupFormat: '{brief} Known schematics: {count}'
   inputFormat: "\u2022 {name} {have}/{need}"
-  inputSeparator: "\n"
-  freePlayObjective: 'Free hunting: the Depot Foreman re-forms in the processing hall. Recover lattice shards and actuators for the other Mark II mods, and sell surplus salvage to Brann at Salvage or Mira at Basic General. Past the fans and the washes, Post sentinels and Scrap Reapers hold the far caches: take the field rifle and a full set of plate, and when they fall easily you are ready for the next region.'
+  inputSeparator: '
+
+'
+  freePlayObjective: Finish the Mule handling, range and speed jobs, Tamsin's field equipment work and the Warden rescue. Second Shift's recovery board offers the final Outer Berms job once your rifle is upgraded.
   freePlayGuidance: 
-  nextLineDelay: 4.5
-  introduced:
-  - order_nothing_off_the_shelf
   stationGuidance:
   - stationId: station_fabrication_bench
     key: fabricator
-    benchFormat: 'Make the {item} at the fabrication bench in Salvage, beside Brann''s
-      workbench.
+    benchFormat: 'Make the {item} at the fabrication bench in Salvage, beside Brann''s workbench.
 
       {stage}'
     benchStepFormat: Make the {item} at the fabrication bench
@@ -457,3 +918,9 @@ MonoBehaviour:
 
       {stage}'
     benchStepFormat: Build the {item} at Torr's bench
+  introduced:
+  - order_nothing_off_the_shelf
+  proveFormat: Hang your {item} on the proof post at the Warden range and put {count} shots into it from the firing line.
+  repairFormat: 'A plate cracked on the post. Take the {item} back to the bench and replace it: one Refined Alloy Plate.'
+  proveStepFormat: Prove the {item} at the Warden range
+  nextLineDelay: 4.5

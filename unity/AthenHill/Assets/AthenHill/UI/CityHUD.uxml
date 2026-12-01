@@ -146,7 +146,7 @@
  <ui:Instance template="StartupMenu" name="startup-instance" picking-mode="Ignore" />
  <ui:VisualElement usage-hints="DynamicColor" name="shade">
   <AthenHill.StartupMenuShade name="pause-shade" class="sys-pause-shade" style="display: none;" picking-mode="Ignore"/>
-  <ui:VisualElement usage-hints="DynamicColor" name="modal" class="panel">
+  <ui:VisualElement usage-hints="DynamicColor, DynamicTransform" name="modal" class="panel">
    <ui:VisualElement name="cv-falloff" class="cv-falloff" picking-mode="Ignore"/>
    <ui:VisualElement usage-hints="DynamicColor" class="modal-heading"><ui:VisualElement usage-hints="DynamicColor" class="modal-emblem diamond" picking-mode="Ignore"/><ui:Label usage-hints="DynamicColor" name="modal-title" class="title"/><ui:Button usage-hints="DynamicColor" name="close" text="Clear"/><ui:Label name="cv-sep" class="cv-sep" text="//" picking-mode="Ignore"/><ui:VisualElement name="cv-voice" class="cv-voice" picking-mode="Ignore"><AthenHill.AshfallIcon name="cv-voice-icon" class="cv-voice-icon" icon="speaker" tone="cyan" halo="true" picking-mode="Ignore"/><AthenHill.LineMeter name="cv-voice-meter" class="cv-voice-meter" thickness="2" tick="false" animate="false" pulse="false" low="0" critical="0" tone="cyan" track-tone="cyan-faint" halo="true" picking-mode="Ignore"/></ui:VisualElement></ui:VisualElement>
    <ui:Label usage-hints="DynamicColor" name="modal-subtitle" class="muted"/>

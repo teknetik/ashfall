@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 410, in <module>
+    {'visual':visual,'cargo':cargo,'workshop':workshop,'smoke':smoke,'range':range_test,'rifle':rifle,'rescue':rescue,'pip':pip,'pip_full':pip_full}[MODE]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/teknetik/code/ao2/art/berms_journey_20261130/native_checks.py", line 194, in cargo
+    qa.walk_to(x-2.15,z,tol=.2,timeout=35);prompt('pick up provision')
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/unity/evidence/gameplay-v2/20260930-reqa2/qa.py", line 448, in walk_to
+    raise TimeoutError('walk_to (%.1f, %.1f) stuck at %s' % (x, z, pos()))
+TimeoutError: walk_to (75.4, 14.4) stuck at [75.45001, 0.0299998671, 14.1248884]

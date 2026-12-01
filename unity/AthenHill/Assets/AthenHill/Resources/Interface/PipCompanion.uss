@@ -1,0 +1,25 @@
+.pip-layer {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    background-color: rgba(2, 9, 12, 0.34); align-items: center; justify-content: center;
+    color: #F4F8F8;
+    -unity-font-definition: var(--af-font-text-500);
+}
+.pip-wheel { width: 480px; height: 480px; flex-shrink: 0; }
+.pip-centre { position: absolute; left: 148px; top: 200px; width: 184px; align-items: center; }
+.pip-name { font-size: 30px; -unity-font-definition: var(--af-font-caps-600); color: #8CF4FA; }
+.pip-order { font-size: 18px; white-space: normal; -unity-text-align: middle-center; }
+.pip-command { position: absolute; width: 136px; height: 80px; align-items: center; justify-content: center; }
+.pip-command AshfallIcon { width: 26px; height: 26px; margin-bottom: 4px; }
+.pip-command-label { font-size: 20px; -unity-font-style: bold; color: #F4F8F8; }
+.pip-command-key { font-size: 18px; color: #C2D4D6; }
+.pip-command--selected .pip-command-label { color: #8CF4FA; }
+.pip-command--disabled { opacity: 0.5; }
+.pip-reason { margin-top: 20px; font-size: 18px; color: #F5C478; -unity-text-align: middle-center; max-width: 680px; white-space: normal; }
+.pip-hints { margin-top: 14px; font-size: 18px; color: #F4F8F8; }
+.pip-chatter { margin-top: 8px; font-size: 18px; color: #C2D4D6; }
+.pip-status { position: absolute; left: 28px; top: 215px; width: 320px; font-size: 18px; color: #C2D4D6; white-space: normal;
+    -unity-font-definition: var(--af-font-text-500);
+    -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(2, 9, 12, 0.9); }
+.af-larger-text .pip-command-label { font-size: 25px; }
+.af-larger-text .pip-order, .af-larger-text .pip-hints, .af-larger-text .pip-chatter, .af-larger-text .pip-status { font-size: 20px; }
+.af-larger-text .pip-reason { font-size: 23px; }

@@ -716,7 +716,7 @@ namespace AthenHill
                 abandonHeld = -1.5f; return;
             }
             Link.Blob = null; Voice.Say("session.abandon", true);
-            Note("You pack the job in. Your pistol and what you had not used are back in your pack.");
+            Note("You pack the job in. Your unspent parts are back in your pack.");
             Job = new AssemblyJob(Recipe); bench.ResetAsFound();
             State = Phase.Completing;
             if (session) session.Close(); else Shut(false);
@@ -1493,7 +1493,7 @@ namespace AthenHill
             LastResult = result;
             Audio.Play("asm.ui.job", bench.SurfacePoint);
             bool ok = Link.Complete(result, out string reason);
-            if (!ok) Note(Detached ? $"Bench job finished ({result.quality}, score {result.score:0.00}). Detached QA job: nothing was granted." : "The bench job is finished, but the grip could not be handed over: " + reason);
+            if (!ok) Note(Detached ? $"Bench job finished ({result.quality}, score {result.score:0.00}). Detached QA job: nothing was granted." : "The bench job is finished, but the part could not be handed over: " + reason);
             Link.Blob = null;
         }
         public AssemblyResult LastResult { get; private set; }

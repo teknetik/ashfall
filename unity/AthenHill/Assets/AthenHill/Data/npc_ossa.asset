@@ -17,7 +17,7 @@ MonoBehaviour:
   role: West Gate watch
   entries:
   - node: medrun_deliver
-    requires: 'errand:order_med_run:Deliver, carry:field_supply_crate'
+    requires: errand:order_med_run:Deliver, carry:field_supply_crate
   - node: servo
     requires: carry:droid_servo_damaged, !recipe:recipe_grip_stabilised_pistol
   - node: warden_kit
@@ -35,15 +35,15 @@ MonoBehaviour:
   nodes:
   - id: medrun_deliver
     title: Med Run
-    text: 'Tamsin''s crate. You didn''t drop it once, I can tell. Two of those kits are yours; the rest stays at the post for whoever comes back bleeding.'
+    text: Tamsin's crate. You didn't drop it once, I can tell. Two of those kits are yours; the rest stays at the post for whoever comes back bleeding.
     voice: {fileID: 8300000, guid: 2777b9a203e04926a0e8c5535723a390, type: 3}
     choices:
     - id: close
       label: Glad to help.
-      next:
+      next: 
       action: close
-      requires:
-      setFlag:
+      requires: 
+      setFlag: 
   - id: servo
     title: Salvage
     text: 'Hold it up. Worker servo. Anything you pull off the machines, you can sell, or you can build it into guns and armour. That''s how it works around here: we salvage what we can. Let me look closer.'
@@ -97,8 +97,8 @@ MonoBehaviour:
       setFlag: 
   - id: long_arm
     title: Long arm
-    text: The relay knoll is west along the trail, past the waystation; two gunner droids nest on it with a worker. Their lasers walk before they fire, so move off the line and shoot the optic. The receiver is on the gunner's rack. Brann builds the rest. Train Rifle in your pack, equip it in your loadout, and draw it from your hotbar out here.
-    voice: {fileID: 8300000, guid: 07a3e883bfc34e6192ff3e10810be64a, type: 3}
+    text: Three Wardens are pinned at the relay outpost. A fourth is down. Finish Tamsin's expedition equipment work orders, take the distress call by my checkpoint, and help them. Their fallen mate's rifle should be kept in service. Clear the machines, check each survivor and recover the rifle by the low wall. Train Rifle in your pack, equip the rifle, then draw it from your hotbar.
+    voice: {fileID: 0}
     choices:
     - id: range
       label: Remind me of the controls.
@@ -206,3 +206,6 @@ MonoBehaviour:
     stockTags: []
     excludeTags: []
     magazines: 0
+    buysMade: []
+  firstVisitGift: 
+  firstVisitGiftCount: 1

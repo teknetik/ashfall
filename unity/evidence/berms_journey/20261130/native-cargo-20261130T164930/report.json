@@ -1,0 +1,178 @@
+{
+ "name": "native_checks",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 30 16:46:42 2026",
+ "started": "2026-11-30 16:49:33",
+ "checks": [
+  {
+   "check": "real dispatch interaction accepts the new run",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "dispatch supplied two starter nano cells",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "expected durable/carry state after handoff",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "both hands reached the actual grips before committing",
+   "passed": true,
+   "detail": {
+    "count": 1,
+    "verified": true,
+    "kind": "pickup",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 0.00284727477,
+    "rightHandError": 0.0263722483,
+    "sampleVersion": 36,
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ]
+   }
+  },
+  {
+   "check": "pickup automatically walked the final step from a broad usable area",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "expected durable/carry state after handoff",
+   "passed": true,
+   "detail": -1
+  },
+  {
+   "check": "both hands reached the actual grips before committing",
+   "passed": true,
+   "detail": {
+    "count": 2,
+    "verified": true,
+    "kind": "placement",
+    "index": 0,
+    "poseWeight": 1.0,
+    "leftHandError": 8.34465e-07,
+    "rightHandError": 1.922192e-06,
+    "sampleVersion": 292,
+    "position": [
+     79.68,
+     1.22910321,
+     11.3
+    ]
+   }
+  },
+  {
+   "check": "expected durable/carry state after handoff",
+   "passed": true,
+   "detail": 1
+  },
+  {
+   "check": "both hands reached the actual grips before committing",
+   "passed": true,
+   "detail": {
+    "count": 3,
+    "verified": true,
+    "kind": "pickup",
+    "index": 1,
+    "poseWeight": 1.0,
+    "leftHandError": 0.0019316863,
+    "rightHandError": 0.0253670625,
+    "sampleVersion": 333,
+    "position": [
+     77.6,
+     0.15,
+     13.55
+    ]
+   }
+  },
+  {
+   "check": "pickup automatically walked the final step from a broad usable area",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "expected durable/carry state after handoff",
+   "passed": false,
+   "detail": 1
+  },
+  {
+   "check": "native cargo case completed",
+   "passed": false,
+   "detail": "expected durable/carry state after handoff"
+  },
+  {
+   "check": "player closed cleanly",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "complete closed Player.logs contain no runtime exceptions",
+   "passed": true,
+   "detail": [
+    {
+     "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-cargo-20261130T164930/cargo/Player.log",
+     "sha256": "fd4f697a4bb174219221c6a4c401e202d2f7e8515150f429dccfe8bfdc755c7a",
+     "errors": []
+    }
+   ]
+  }
+ ],
+ "captures": [],
+ "notes": [],
+ "fixtures": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-cargo-20261130T164930/cargo-save/ward-save.json",
+   "sha256": "9e4f2c03994193efe309450e4dbb718f6cedf2a2726a1595a1ead471ca14aa32",
+   "purpose": "cargo",
+   "note": "Isolated preconditions; no claim of earning this entire prior progression in one native run."
+  }
+ ],
+ "startingSaves": [
+  {
+   "run": "cargo",
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-cargo-20261130T164930/cargo-starting-save.json",
+   "sha256": "9e4f2c03994193efe309450e4dbb718f6cedf2a2726a1595a1ead471ca14aa32"
+  }
+ ],
+ "couldNot": [],
+ "manifest": [],
+ "environments": [
+  {
+   "unity": "6000.6.0f1",
+   "os": "Linux 7.2 Omarchy 4.5.0 64bit",
+   "gpu": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+   "api": "OpenGLCore",
+   "driver": "OpenGL 4.5.0 NVIDIA 615.78.08",
+   "cpu": "Intel(R) Core(TM) i9-10850K CPU @ 3.60GHz",
+   "graphicsMemoryMB": 12288,
+   "systemMemoryMB": 31964,
+   "quality": "PC",
+   "width": 1920,
+   "height": 1080,
+   "vsync": 0,
+   "targetFrameRate": -1,
+   "drawCounter": true,
+   "triangleCounter": true,
+   "mainThreadCounter": true,
+   "renderThreadCounter": false,
+   "actorCount": 61,
+   "runInBackground": true,
+   "isBatchMode": false
+  }
+ ],
+ "closedLogs": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-cargo-20261130T164930/cargo/Player.log",
+   "sha256": "fd4f697a4bb174219221c6a4c401e202d2f7e8515150f429dccfe8bfdc755c7a",
+   "errors": []
+  }
+ ],
+ "passed": false,
+ "summary": "12/14"
+}

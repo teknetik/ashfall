@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/teknetik/code/ao2/art/pip_companion_20261130/native_checks.py", line 226, in <module>
+    try:body()
+        ~~~~^^
+  File "/home/teknetik/code/ao2/art/pip_companion_20261130/native_checks.py", line 171, in body
+    require(math.dist(guard,pip()['position'])<1,'Guard holds its own anchor',pip())
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/teknetik/code/ao2/art/pip_companion_20261130/native_checks.py", line 25, in require
+    if not S.ok(value,label,detail):raise AssertionError(label)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Guard holds its own anchor

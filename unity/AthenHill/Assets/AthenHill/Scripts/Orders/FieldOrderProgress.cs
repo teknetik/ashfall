@@ -333,7 +333,8 @@ namespace AthenHill
    int count=o.goal==FieldOrderGoal.ProveItem?Math.Max(1,o.proofHits)-proofHits:o.goal==FieldOrderGoal.CraftFromGroup?(model.Data?.recipes??Array.Empty<CraftRecipe>()).Count(r=>r!=null&&r.group==o.targetGroup&&model.Knows(r.id)):0;
    string brief=NotesLine(Fill(o.brief??"",("item",item)));
    string stageLabel=stage==OrderStage.Fabricate&&model.OnBenchRecipe(recipe?.id)&&!string.IsNullOrEmpty(model.AssemblyStageLabel)?model.AssemblyStageLabel:"";
-   return Fill(template,("brief",brief),("stage",stageLabel),("item",item),("weapon",model.Loadout.WeaponName),("recipe",recipe!=null?recipe.name:item),("inputs",inputs),("count",count.ToString())).Trim();
+   var objective=Fill(template,("brief",brief),("stage",stageLabel),("item",item),("weapon",model.Loadout.WeaponName),("recipe",recipe!=null?recipe.name:item),("inputs",inputs),("count",count.ToString())).Trim();
+   return stage==OrderStage.TestFire&&RangeTest(o)?objective+$"\nTest shots · {testShots.Count}/{o.testFireShots}":objective;
   }
   /// Field Notes keeps to the point (Carl, 24 Nov 2026: "a list of things to collect and very limited info"): the first
   /// sentence of a briefing. The journal keeps the whole briefing as the mission summary.

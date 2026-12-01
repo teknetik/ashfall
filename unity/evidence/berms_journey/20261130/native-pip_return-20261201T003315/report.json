@@ -1,0 +1,114 @@
+{
+ "name": "native_checks",
+ "exe": "/home/teknetik/code/ao2/unity/AthenHill/Builds/LinuxDevelopment/AthenHill.x86_64",
+ "exeMtime": "Mon Nov 30 16:46:42 2026",
+ "started": "2026-12-01 00:33:15",
+ "checks": [
+  {
+   "check": "source-texture quality is restored before the native gameplay check",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "the linked return starts with the actual recovered robot secured",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "native pip_return case completed",
+   "passed": false,
+   "detail": "The trail fight knocked down or respawned the prepared player"
+  },
+  {
+   "check": "capture belongs to the private player",
+   "passed": true,
+   "detail": null
+  },
+  {
+   "check": "native capture contains the rendered world",
+   "passed": true,
+   "detail": "failure-pip_return"
+  },
+  {
+   "check": "player closed cleanly",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "complete closed Player.logs contain no runtime exceptions",
+   "passed": true,
+   "detail": [
+    {
+     "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_return-20261201T003315/pip-return/Player.log",
+     "sha256": "94d9ff9012526dac099fef8027c8c597e0c6375262438490a73ddca97cc554cb",
+     "errors": []
+    }
+   ]
+  }
+ ],
+ "captures": [
+  "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_return-20261201T003315/pip-return/failure-pip_return.png"
+ ],
+ "notes": [],
+ "linkedReturnFixture": {
+  "outboundSave": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_full-20261201T000156/pip-full-save/ward-save.json",
+  "outboundSha256": "567e05d890cbe9e0650c612e9e80d1d8b7b28bc0c8ba0e6bb6d990696b116bbc",
+  "safeDeparturePose": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_field-20261130T235045/pip-field/vehicle-state.json",
+  "poseSha256": "ba3fa1b9d72f6e487da634762bb804cf542572786d5237ba328fd00effc77442",
+  "resupply": {
+   "ammunition": 256,
+   "medkits": 6,
+   "freshSortie": true
+  },
+  "scope": "Separate staged return: earned mission flags/character/robot load/Mule fuel/nano cells preserved, safe observed departure pose, explicit initial ammunition/medical resupply and fresh sortie because ordinary patrols revive on reload. No pose, item, mission or health injection after launch. Does not certify an uninterrupted rescue or its combat attrition."
+ },
+ "startingSaves": [
+  {
+   "run": "pip-return",
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_return-20261201T003315/pip-return-starting-save.json",
+   "sha256": "4a110d2a58243f2bc587f2fda2116eb1b677c85a9ce88e412697111f31b5ebe3"
+  }
+ ],
+ "couldNot": [],
+ "manifest": [],
+ "startupQuality": [
+  {
+   "phase": "BeforeSplashScreen",
+   "mipmapLimit": 1,
+   "budgetMB": 3072.0
+  }
+ ],
+ "environments": [
+  {
+   "unity": "6000.6.0f1",
+   "os": "Linux 7.2 Omarchy 4.5.0 64bit",
+   "gpu": "NVIDIA GeForce RTX 3060/PCIe/SSE2",
+   "api": "OpenGLCore",
+   "driver": "OpenGL 4.5.0 NVIDIA 615.78.08",
+   "cpu": "Intel(R) Core(TM) i9-10850K CPU @ 3.60GHz",
+   "graphicsMemoryMB": 12288,
+   "systemMemoryMB": 31964,
+   "quality": "PC",
+   "width": 1920,
+   "height": 1080,
+   "vsync": 0,
+   "targetFrameRate": -1,
+   "drawCounter": true,
+   "triangleCounter": true,
+   "mainThreadCounter": true,
+   "renderThreadCounter": false,
+   "actorCount": 61,
+   "runInBackground": true,
+   "isBatchMode": false
+  }
+ ],
+ "closedLogs": [
+  {
+   "file": "/home/teknetik/code/ao2/unity/evidence/berms_journey/20261130/native-pip_return-20261201T003315/pip-return/Player.log",
+   "sha256": "94d9ff9012526dac099fef8027c8c597e0c6375262438490a73ddca97cc554cb",
+   "errors": []
+  }
+ ],
+ "passed": false,
+ "summary": "6/7"
+}
