@@ -10,8 +10,10 @@ Outer Berms. Work starts at local `368317e5e` on Dawn. The existing untracked
 The complete R17 player is installed at the normal launcher path,
 `unity/AthenHill/Builds/batch-final-20261127`: 346 files, 13,951,320,253 bytes,
 verified by every byte, mode and link before/after the atomic exchange and again
-after the installed-path check. Implementation remains uncommitted on
-`codex/berms-progression`; no push or Day deployment. The previous complete
+after the installed-path check. The exact qualified source is committed as
+`1bf0ef8f225c57b6f8ba38331612f31dd15b0611` and integrated on `main`.
+Carl authorized GitHub publication on 1 December; [publication verification](PUBLICATION.md)
+binds the commit to this installed player. No Day deployment. The previous complete
 combined player is preserved outside Builds for recovery.
 
 Carl explicitly approved coordination with the companion and motion chats
