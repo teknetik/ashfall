@@ -1,0 +1,6226 @@
+{
+ "schema": "ashfall-port/data/atmosphere-audio/1",
+ "source": "Assets/AthenHill/Scenes/AthenHill.unity",
+ "cityAudio": {
+  "playlist": [
+   "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+   "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+   "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+   "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+   "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+   "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3"
+  ],
+  "musicSourceVolume": 0.65,
+  "musicSource": "City Audio/City soundtrack",
+  "sources": {
+   "ambience": "City Audio/Desert wind",
+   "steps": "Player/Stone footsteps",
+   "confirmation": "City Audio/Terminal feedback",
+   "latticeHum": "Lattice interaction/Lattice hum",
+   "ringHum": "Ring interaction/Ring hum",
+   "music": "City Audio/City soundtrack",
+   "market": "City Audio/Market murmur",
+   "travel": "City Audio/Lattice activation and link"
+  },
+  "footstepClips": [
+   "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+   "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+   "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav"
+  ],
+  "tradeConfirm": "Assets/AthenHill/Audio/UI/trade-click.wav",
+  "unavailable": "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+  "latticeOpen": "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+  "latticeLink": "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+  "walkStepDistance": 0.95,
+  "runStepDistance": 1.45,
+  "musicFadeSeconds": 3,
+  "duckAttackSeconds": 0.45,
+  "duckReleaseSeconds": 1.6,
+  "dialogueMusicLevel": 0.65,
+  "travelMusicLevel": 0.4,
+  "ambienceSettingSources": [
+   "ambience",
+   "market",
+   "latticeHum",
+   "ringHum"
+  ],
+  "effectsSettingSources": [
+   "steps",
+   "confirmation",
+   "travel",
+   "interface"
+  ]
+ },
+ "weatherAudio": {
+  "windBedClip": "Assets/AthenHill/Audio/Weather/weather_wind_bed.wav",
+  "frontClip": "Assets/AthenHill/Audio/Weather/weather_dust_front.wav",
+  "mixerGroup": "Ambience",
+  "windBedVolume": 0.3,
+  "frontVolume": 0.4,
+  "silentStrength": 0.5,
+  "fullStrength": 2.4,
+  "smoothing": 0.6,
+  "menuDuckLevel": 0.65,
+  "bedPitch": [
+   0.94,
+   1.06
+  ]
+ },
+ "mixerGroups": [
+  "Ambience",
+  "Master",
+  "Music",
+  "SFX",
+  "UI"
+ ],
+ "sources": [
+  {
+   "path": "?/Pip voice",
+   "position": [
+    0.0,
+    0.7,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": true,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 28,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "PipSpeech",
+     "on": "",
+     "fields": [
+      "source"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "?/WardenWeaponAudio",
+   "position": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": true,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": true,
+   "enabled": true,
+   "mixerGroup": null,
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "WardenDefender",
+     "on": "",
+     "fields": [
+      "weaponAudio"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-06.wav"
+     ],
+     "clipCount": 6
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "?/WardenWeaponAudio",
+   "position": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": true,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": true,
+   "enabled": true,
+   "mixerGroup": null,
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "WardenDefender",
+     "on": "",
+     "fields": [
+      "weaponAudio"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-06.wav"
+     ],
+     "clipCount": 6
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "?/WardenWeaponAudio",
+   "position": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": true,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": true,
+   "enabled": true,
+   "mixerGroup": null,
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "WardenDefender",
+     "on": "",
+     "fields": [
+      "weaponAudio"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-06.wav"
+     ],
+     "clipCount": 6
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "City Audio/City soundtrack",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+   "volume": 0.65,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "Music",
+   "priority": 160,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "CityAudio",
+     "on": "City Audio",
+     "fields": [
+      "music"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav",
+      "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+      "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+      "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+      "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3",
+      "Assets/AthenHill/Audio/UI/trade-click.wav"
+     ],
+     "clipCount": 13
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "City Audio/Desert wind",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/ElevenLabs/desert-wind.wav",
+   "volume": 0.8,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": true,
+   "enabled": true,
+   "mixerGroup": "Ambience",
+   "priority": 180,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "CityAudio",
+     "on": "City Audio",
+     "fields": [
+      "ambience"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav",
+      "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+      "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+      "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+      "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3",
+      "Assets/AthenHill/Audio/UI/trade-click.wav"
+     ],
+     "clipCount": 13
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "City Audio/Lattice activation and link",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+   "volume": 0.7,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 100,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "CityAudio",
+     "on": "City Audio",
+     "fields": [
+      "travel"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav",
+      "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+      "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+      "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+      "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3",
+      "Assets/AthenHill/Audio/UI/trade-click.wav"
+     ],
+     "clipCount": 13
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "City Audio/Market murmur",
+   "position": [
+    8.0,
+    1.5,
+    15.8
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/ElevenLabs/market-murmur.wav",
+   "volume": 0.8,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": true,
+   "enabled": true,
+   "mixerGroup": "Ambience",
+   "priority": 180,
+   "dopplerLevel": 0,
+   "minDistance": 4,
+   "maxDistance": 22,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "CityAudio",
+     "on": "City Audio",
+     "fields": [
+      "market"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav",
+      "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+      "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+      "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+      "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3",
+      "Assets/AthenHill/Audio/UI/trade-click.wav"
+     ],
+     "clipCount": 13
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "City Audio/Terminal feedback",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/ElevenLabs/terminal-click.wav",
+   "volume": 0.65,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 100,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "CityAudio",
+     "on": "City Audio",
+     "fields": [
+      "confirmation"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav",
+      "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+      "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+      "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+      "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3",
+      "Assets/AthenHill/Audio/UI/trade-click.wav"
+     ],
+     "clipCount": 13
+    },
+    {
+     "script": "KaraveenMissionVoice",
+     "on": "Karaveen vehicle freight and workers (20261128)/Karaveen dispatch radio",
+     "fields": [
+      "effectsBus"
+     ],
+     "clips": [
+      "Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/cancel.wav",
+      "Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/recover.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "City HUD/Hit feedback audio",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 40,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "CombatHud",
+     "on": "City HUD",
+     "fields": [
+      "feedbackAudio"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/UI/hit-critical.wav",
+      "Assets/AthenHill/Audio/UI/hit-kill.wav",
+      "Assets/AthenHill/Audio/UI/hit-tick.wav"
+     ],
+     "clipCount": 3
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Freight investigation/Freight bearing beacon",
+   "position": [
+    -193.70483,
+    0.14,
+    47.62339
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": null,
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 5,
+   "maxDistance": 42,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "FreightPresentation",
+     "on": "Freight investigation",
+     "fields": [
+      "bearingAudio"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Freight investigation/Freight loading worker",
+   "position": [
+    -190.55646,
+    -1.16,
+    45.3739
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": false,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 40,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Karaveen Road Hauler 02 (20261129)/Drivable Road Hauler 02",
+   "position": [
+    83.0,
+    0.05,
+    -4.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/mule-electric-drive.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": null,
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 4,
+   "maxDistance": 35,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "YardMuleVehicle",
+     "on": "Karaveen Road Hauler 02 (20261129)/Drivable Road Hauler 02",
+     "fields": [
+      "motorAudio"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/Driveable Yard Mule",
+   "position": [
+    83.5,
+    0.1,
+    12.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/mule-electric-drive.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": null,
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 3,
+   "maxDistance": 25,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "YardMuleVehicle",
+     "on": "Karaveen vehicle freight and workers (20261128)/Driveable Yard Mule",
+     "fields": [
+      "motorAudio"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/Karaveen dispatch radio",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 70,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "KaraveenMissionVoice",
+     "on": "Karaveen vehicle freight and workers (20261128)/Karaveen dispatch radio",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/cancel.wav",
+      "Assets/AthenHill/Art/KaraveenVehicles20261128/Audio/MissionVoices/recover.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Lattice interaction/Lattice hum",
+   "position": [
+    0.0,
+    0.5,
+    34.45
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/ElevenLabs/lattice-hum.wav",
+   "volume": 0.7,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": true,
+   "enabled": true,
+   "mixerGroup": "Ambience",
+   "priority": 180,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 19,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "CityAudio",
+     "on": "City Audio",
+     "fields": [
+      "latticeHum"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav",
+      "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+      "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+      "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+      "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3",
+      "Assets/AthenHill/Audio/UI/trade-click.wav"
+     ],
+     "clipCount": 13
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Berms danger atmosphere/BermsDangerAtmosphere",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BermsDangerAtmosphere",
+     "on": "Outer Berms/Berms danger atmosphere/BermsDangerAtmosphere",
+     "fields": [
+      "crackleSource"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/arc-crackle-1.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/arc-crackle-2.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Ash wind",
+   "position": [
+    -337.0,
+    0.73545,
+    -90.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/ash_wind_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnZone",
+     "on": "Outer Berms/Burn zones/The Bloomworks",
+     "fields": [
+      "wind"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/burn_hit.wav",
+      "Assets/AthenHill/Audio/BurnZones/dose_tick.wav",
+      "Assets/AthenHill/Audio/BurnZones/inspect.wav",
+      "Assets/AthenHill/Audio/BurnZones/piece_lift.wav",
+      "Assets/AthenHill/Audio/BurnZones/responder_call.wav"
+     ],
+     "clipCount": 5
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_bloom/One shots",
+   "position": [
+    -337.0,
+    1.201,
+    -88.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_bloom",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_jet/Loop",
+   "position": [
+    -328.0,
+    3.433,
+    -110.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/jet_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 20,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_jet",
+     "fields": [
+      "loop"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/jet_tell.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_jet/One shots",
+   "position": [
+    -328.0,
+    2.933,
+    -110.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_jet",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/jet_tell.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_lip/One shots",
+   "position": [
+    -331.5,
+    8.779,
+    -77.8
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_lip",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/collapse.wav",
+      "Assets/AthenHill/Audio/BurnZones/creak.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_pit/Loop",
+   "position": [
+    -325.0,
+    2.591,
+    -82.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/gas_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 18,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_pit",
+     "fields": [
+      "loop"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/gas_blast.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_pit/One shots",
+   "position": [
+    -325.0,
+    2.091,
+    -82.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_pit",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/gas_blast.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_rib/One shots",
+   "position": [
+    -340.60001,
+    7.363,
+    -87.8
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_rib",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/collapse.wav",
+      "Assets/AthenHill/Audio/BurnZones/creak.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_span/One shots",
+   "position": [
+    -338.5,
+    5.342,
+    -102.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_span",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/collapse.wav",
+      "Assets/AthenHill/Audio/BurnZones/creak.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_tank_fire/Loop",
+   "position": [
+    -324.39999,
+    3.374,
+    -106.6
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/fire_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_tank_fire",
+     "fields": [
+      "loop"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_tank_fire/One shots",
+   "position": [
+    -324.39999,
+    2.874,
+    -106.6
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_tank_fire",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_tanks/Loop",
+   "position": [
+    -320.5,
+    3.085,
+    -104.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/heat_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 22,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_tanks",
+     "fields": [
+      "loop"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_tanks/One shots",
+   "position": [
+    -320.5,
+    2.585,
+    -104.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Hazards/b_tanks",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Pocket cues",
+   "position": [
+    -337.0,
+    0.73545,
+    -90.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnZone",
+     "on": "Outer Berms/Burn zones/The Bloomworks",
+     "fields": [
+      "interfaceAudio"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/burn_hit.wav",
+      "Assets/AthenHill/Audio/BurnZones/dose_tick.wav",
+      "Assets/AthenHill/Audio/BurnZones/inspect.wav",
+      "Assets/AthenHill/Audio/BurnZones/piece_lift.wav",
+      "Assets/AthenHill/Audio/BurnZones/responder_call.wav"
+     ],
+     "clipCount": 5
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_arm/Work sound",
+   "position": [
+    -342.60001,
+    1.747,
+    -94.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_arm",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_capacitors/Work sound",
+   "position": [
+    -336.5,
+    2.103,
+    -73.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_capacitors",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_unbolt.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_carcass/Work sound",
+   "position": [
+    -352.0,
+    1.612,
+    -95.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_carcass",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_core/Work sound",
+   "position": [
+    -339.5,
+    1.49,
+    -86.8
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_core",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_unbolt.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_crust_a/Work sound",
+   "position": [
+    -332.60001,
+    1.423,
+    -92.6
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_crust_a",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_scrape.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_locker/Work sound",
+   "position": [
+    -345.79999,
+    2.268,
+    -84.8
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_locker",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_loom/Work sound",
+   "position": [
+    -317.0,
+    0.895,
+    -96.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_loom",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_cut.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_plate/Work sound",
+   "position": [
+    -316.0,
+    1.204,
+    -82.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_plate",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_residue/Work sound",
+   "position": [
+    -350.0,
+    2.379,
+    -84.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_residue",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_scrape.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_slag/Work sound",
+   "position": [
+    -318.0,
+    2.887,
+    -109.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_slag",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_break.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_tiles/Work sound",
+   "position": [
+    -332.20001,
+    5.441,
+    -102.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_tiles",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Ash wind",
+   "position": [
+    -141.0,
+    -0.48589,
+    -2.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/ash_wind_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnZone",
+     "on": "Outer Berms/Burn zones/The Cinderline",
+     "fields": [
+      "wind"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/burn_hit.wav",
+      "Assets/AthenHill/Audio/BurnZones/dose_tick.wav",
+      "Assets/AthenHill/Audio/BurnZones/inspect.wav",
+      "Assets/AthenHill/Audio/BurnZones/piece_lift.wav",
+      "Assets/AthenHill/Audio/BurnZones/responder_call.wav"
+     ],
+     "clipCount": 5
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_embers_n/Loop",
+   "position": [
+    -132.0,
+    0.403,
+    13.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/fire_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_embers_n",
+     "fields": [
+      "loop"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_embers_n/One shots",
+   "position": [
+    -132.0,
+    -0.097,
+    13.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_embers_n",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_embers_w/Loop",
+   "position": [
+    -156.5,
+    0.431,
+    3.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/fire_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_embers_w",
+     "fields": [
+      "loop"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_embers_w/One shots",
+   "position": [
+    -156.5,
+    -0.069,
+    3.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_embers_w",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_jet_e/Loop",
+   "position": [
+    -134.0,
+    0.718,
+    -16.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/jet_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 20,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_jet_e",
+     "fields": [
+      "loop"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/jet_tell.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_jet_e/One shots",
+   "position": [
+    -134.0,
+    0.218,
+    -16.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_jet_e",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/jet_tell.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_jet_w/Loop",
+   "position": [
+    -146.0,
+    0.784,
+    -16.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/jet_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 20,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_jet_w",
+     "fields": [
+      "loop"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/jet_tell.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_jet_w/One shots",
+   "position": [
+    -146.0,
+    0.284,
+    -16.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_jet_w",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/jet_tell.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_roof/One shots",
+   "position": [
+    -150.0,
+    4.681,
+    -8.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_roof",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/collapse.wav",
+      "Assets/AthenHill/Audio/BurnZones/creak.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_rupture/Loop",
+   "position": [
+    -140.0,
+    0.76,
+    -16.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/heat_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 22,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_rupture",
+     "fields": [
+      "loop"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_rupture/One shots",
+   "position": [
+    -140.0,
+    0.26,
+    -16.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_rupture",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_rupture_fire/Loop",
+   "position": [
+    -140.0,
+    0.762,
+    -18.4
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/fire_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_rupture_fire",
+     "fields": [
+      "loop"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_rupture_fire/One shots",
+   "position": [
+    -140.0,
+    0.262,
+    -18.4
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_rupture_fire",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_seep/One shots",
+   "position": [
+    -158.5,
+    0.139,
+    -5.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_seep",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_span/One shots",
+   "position": [
+    -138.5,
+    3.185,
+    6.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_span",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/collapse.wav",
+      "Assets/AthenHill/Audio/BurnZones/creak.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_sump/Loop",
+   "position": [
+    -142.0,
+    0.544,
+    -1.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/BurnZones/gas_loop.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 18,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_sump",
+     "fields": [
+      "loop"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/gas_blast.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_sump/One shots",
+   "position": [
+    -142.0,
+    0.044,
+    -1.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 3,
+   "maxDistance": 45,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnHazard",
+     "on": "Outer Berms/Burn zones/The Cinderline/Hazards/c_sump",
+     "fields": [
+      "oneShot"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/gas_blast.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Pocket cues",
+   "position": [
+    -141.0,
+    -0.48589,
+    -2.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnZone",
+     "on": "Outer Berms/Burn zones/The Cinderline",
+     "fields": [
+      "interfaceAudio"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/burn_hit.wav",
+      "Assets/AthenHill/Audio/BurnZones/dose_tick.wav",
+      "Assets/AthenHill/Audio/BurnZones/inspect.wav",
+      "Assets/AthenHill/Audio/BurnZones/piece_lift.wav",
+      "Assets/AthenHill/Audio/BurnZones/responder_call.wav"
+     ],
+     "clipCount": 5
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_bank/Work sound",
+   "position": [
+    -133.0,
+    3.157,
+    6.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_bank",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_unbolt.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_carcass/Work sound",
+   "position": [
+    -126.5,
+    0.005,
+    -1.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_carcass",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_crust/Work sound",
+   "position": [
+    -158.5,
+    0.139,
+    -5.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_crust",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_scrape.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_girder/Work sound",
+   "position": [
+    -126.0,
+    0.027,
+    7.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_girder",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_locker/Work sound",
+   "position": [
+    -128.60001,
+    0.084,
+    -10.8
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_locker",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_pump/Work sound",
+   "position": [
+    -132.0,
+    0.091,
+    -8.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_pump",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_cut.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_residue/Work sound",
+   "position": [
+    -156.0,
+    -0.087,
+    7.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_residue",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_scrape.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_servo_hall/Work sound",
+   "position": [
+    -150.0,
+    0.1,
+    -9.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_servo_hall",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_slag/Work sound",
+   "position": [
+    -137.0,
+    0.335,
+    -19.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_slag",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_break.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_valve/Work sound",
+   "position": [
+    -152.0,
+    0.182,
+    -18.6
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_valve",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_wire/Work sound",
+   "position": [
+    -159.0,
+    0.185,
+    -14.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 24,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "BurnSalvage",
+     "on": "Outer Berms/Burn zones/The Cinderline/Salvage/c_wire",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/BurnZones/piece_drop.wav",
+      "Assets/AthenHill/Audio/BurnZones/work_pry.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Machine depot/Depot rebuild/Power effects/Cradle arc",
+   "position": [
+    -78.2196,
+    1.55,
+    -39.41832
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 22,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "ElectricArc",
+     "on": "Outer Berms/Machine depot/Depot rebuild/Power effects/Cradle arc",
+     "fields": [
+      "voice"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/arc-crackle-1.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/arc-crackle-2.wav"
+     ],
+     "clipCount": 2
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Machine depot/Depot rebuild/Power effects/Cradle hum",
+   "position": [
+    -80.4,
+    1.2,
+    -39.4
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/ElevenLabs/Combat/cradle-hum.wav",
+   "volume": 0.5,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": true,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2.5,
+   "maxDistance": 20,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Outer Berms/Machine depot/Depot rebuild/Power effects/Hall lamp sparks",
+   "position": [
+    -80.7,
+    5.12,
+    -49.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 128,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 22,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "ElectricArc",
+     "on": "Outer Berms/Machine depot/Depot rebuild/Power effects/Hall lamp sparks",
+     "fields": [
+      "voice"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/arc-crackle-2.wav"
+     ],
+     "clipCount": 1
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Player/Berms pistol audio",
+   "position": [
+    43.0,
+    0.015,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 128,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "PlayerCombat",
+     "on": "Player",
+     "fields": [
+      "audioSource"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-draw-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-draw-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-holster-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-holster-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-07.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-08.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-draw-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-draw-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-empty-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-empty-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-holster-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-holster-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-mech-01.wav"
+     ],
+     "clipCount": 55
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Player/Berms pistol audio/Pistol tail",
+   "position": [
+    43.0,
+    0.015,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": null,
+   "volume": 1,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "UI",
+   "priority": 138,
+   "dopplerLevel": 1,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "PlayerCombat",
+     "on": "Player",
+     "fields": [
+      "tailSource"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-draw-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-draw-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-holster-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-holster-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-07.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-08.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-draw-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-draw-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-empty-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-empty-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-holster-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-holster-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-mech-01.wav"
+     ],
+     "clipCount": 55
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Player/Stone footsteps",
+   "position": [
+    43.0,
+    0.015,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+   "volume": 0.55,
+   "pitch": 1,
+   "loop": false,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "SFX",
+   "priority": 100,
+   "dopplerLevel": 0,
+   "minDistance": 2,
+   "maxDistance": 16,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "FootstepAudio",
+     "on": "Player",
+     "fields": [
+      "source"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-land-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-land-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-land-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-land-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-land-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-07.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-08.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-09.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-10.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-11.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-run-12.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-07.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-08.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-09.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-10.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-11.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/concrete-walk-12.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-03.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-04.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-05.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-06.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-07.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-08.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-09.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-10.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-land-11.wav"
+     ],
+     "clipCount": 174
+    },
+    {
+     "script": "CityAudio",
+     "on": "City Audio",
+     "fields": [
+      "steps"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav",
+      "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+      "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+      "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+      "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3",
+      "Assets/AthenHill/Audio/UI/trade-click.wav"
+     ],
+     "clipCount": 13
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Ring interaction/Ring hum",
+   "position": [
+    0.0,
+    0.5,
+    36.1
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/ElevenLabs/ring-hum.wav",
+   "volume": 0.8,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": true,
+   "enabled": true,
+   "mixerGroup": "Ambience",
+   "priority": 180,
+   "dopplerLevel": 0,
+   "minDistance": 4,
+   "maxDistance": 22,
+   "rolloffMode": "Linear",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     1
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "CityAudio",
+     "on": "City Audio",
+     "fields": [
+      "ringHum"
+     ],
+     "clips": [
+      "Assets/AthenHill/Audio/ElevenLabs/access-denied.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-link.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/lattice-open.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-01.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-02.wav",
+      "Assets/AthenHill/Audio/ElevenLabs/stone-step-03.wav",
+      "Assets/AthenHill/Audio/Music/Cairns of the Outer Berms.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of Alshain.mp3",
+      "Assets/AthenHill/Audio/Music/Dust of the Giants.mp3",
+      "Assets/AthenHill/Audio/Music/Lamps of the Water Court.mp3",
+      "Assets/AthenHill/Audio/Music/Oasis of Ruins.mp3",
+      "Assets/AthenHill/Audio/Music/Quiet of the Old Machines.mp3",
+      "Assets/AthenHill/Audio/UI/trade-click.wav"
+     ],
+     "clipCount": 13
+    }
+   ],
+   "spatialBlend": 1
+  },
+  {
+   "path": "Ward weather/Weather dust front",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/Weather/weather_dust_front.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "Ambience",
+   "priority": 96,
+   "dopplerLevel": 0,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "WeatherAudio",
+     "on": "Ward weather",
+     "fields": [
+      "frontLayer"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 0
+  },
+  {
+   "path": "Ward weather/Weather wind bed",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "clip": "Assets/AthenHill/Audio/Weather/weather_wind_bed.wav",
+   "volume": 0,
+   "pitch": 1,
+   "loop": true,
+   "playOnAwake": false,
+   "enabled": true,
+   "mixerGroup": "Ambience",
+   "priority": 96,
+   "dopplerLevel": 0,
+   "minDistance": 1,
+   "maxDistance": 500,
+   "rolloffMode": "Logarithmic",
+   "rolloffCurve": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "spatialBlendCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spreadCurve": [
+    [
+     0,
+     0
+    ]
+   ],
+   "usedBy": [
+    {
+     "script": "WeatherAudio",
+     "on": "Ward weather",
+     "fields": [
+      "windBed"
+     ],
+     "clips": [],
+     "clipCount": 0
+    }
+   ],
+   "spatialBlend": 0
+  }
+ ]
+}

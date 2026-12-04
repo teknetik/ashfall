@@ -1,0 +1,88 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "Assets/AthenHill/Data/Barks/barks_npc_brann.asset",
+  "speakerId": "npc_brann",
+  "displayName": "Brann",
+  "lines": [
+    {
+      "id": "greet_heavy",
+      "trigger": "Greeting",
+      "text": "Door's open. Bring me something heavy.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-greet_heavy.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_bench",
+      "trigger": "Greeting",
+      "text": "Back again? Bench is free.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-greet_bench.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_drone",
+      "trigger": "Idle",
+      "text": "Half of this was a drone last week.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-idle_drone.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_hoist",
+      "trigger": "Idle",
+      "text": "Hoist sticks. Always the hoist.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-idle_hoist.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Easy. Holster that in my shop.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-weapon.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_primer",
+      "trigger": "Acknowledge",
+      "text": "Survived Ossa's primer, huh? Now you're useful.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-ack_primer.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_home",
+      "trigger": "Acknowledge",
+      "text": "Got a locker now? Fill it with scrap. Sell me the rest.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-ack_home.wav",
+      "requires": "flag:home_leased",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "order_done",
+      "trigger": "OrderDone",
+      "text": "Another order closed. Ossa will run you ragged.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-order_done.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}

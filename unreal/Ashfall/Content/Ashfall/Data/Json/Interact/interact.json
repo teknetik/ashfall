@@ -1,0 +1,4452 @@
+{
+ "schema": "ashfall-port/interact/1",
+ "scene": "Assets/AthenHill/Scenes/AthenHill.unity",
+ "session": {
+  "latticePoint": {
+   "position": [
+    0.0,
+    0.5,
+    34.45
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "path": "Lattice interaction"
+  },
+  "ringPoint": null,
+  "hillPoint": {
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "path": "Hill visit area"
+  },
+  "interactionRange": 2.4,
+  "latticeRange": 3.15,
+  "hillRadius": 7,
+  "hillMinimumHeight": 1,
+  "ringHalfSize": [
+   5.4,
+   2.8
+  ]
+ },
+ "packDrop": {
+  "groundPrefab": {
+   "ref": "8072392888898892183",
+   "guid": "9f972477505c76ce394e5122a4de2048"
+  },
+  "reach": 3.5,
+  "speedBonus": 1.08,
+  "steadyScale": 0.75
+ },
+ "photo": {
+  "session": {
+   "ref": "1607540210",
+   "guid": null
+  },
+  "follow": {
+   "ref": "1788821736",
+   "guid": null
+  },
+  "clock": {
+   "ref": "1317304774",
+   "guid": null
+  },
+  "hud": {
+   "ref": "719869413",
+   "guid": null
+  },
+  "panelTemplate": {
+   "ref": "9197481963319205126",
+   "guid": "87e3882641ab97c6391d9c7811492eb9"
+  },
+  "panelStyle": {
+   "ref": "7433441132597879392",
+   "guid": "1242f9aaa4725c725b590ff695aa5613"
+  },
+  "moveSpeed": 3,
+  "fastMultiplier": 4,
+  "slowMultiplier": 0.25,
+  "maxDistance": 15,
+  "collisionRadius": 0.2,
+  "zoomStep": 2,
+  "defaultAperture": 4,
+  "hideInterfaceOnOpen": 1,
+  "depthOfFieldMode": 2,
+  "supersample": 2,
+  "folderName": "Ashfall",
+  "volumePriority": 1001
+ },
+ "home": {
+  "homes": [
+   {
+    "path": "Ward home/Player home (WallHomeP)",
+    "active": true,
+    "transform": {
+     "position": [
+      27.5,
+      0.0,
+      -41.4
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 0.0
+    },
+    "fields": {
+     "displayName": "Container home",
+     "leasePrice": 40,
+     "lockerSlots": 60,
+     "lockerFeedsBench": 1
+    },
+    "locker": {
+     "position": [
+      28.6,
+      1.5,
+      -41.7
+     ],
+     "rotation": [
+      0.0,
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": -180.0,
+     "path": "WallHomeP/Locker",
+     "fields": {
+      "prompt": "E · Open the locker",
+      "range": 1.6
+     }
+    },
+    "bunk": {
+     "position": [
+      25.65,
+      1.5,
+      -41.35
+     ],
+     "rotation": [
+      0.0,
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": -180.0,
+     "path": "WallHomeP/Bunk",
+     "fields": {
+      "prompt": "E · Rest on the bunk",
+      "range": 1.6
+     }
+    },
+    "lockerPoint": {
+     "position": [
+      28.6,
+      1.5,
+      -41.7
+     ],
+     "rotation": [
+      0.0,
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": -180.0,
+     "path": "WallHomeP/Locker"
+    },
+    "wakePoint": {
+     "position": [
+      25.8,
+      0.5,
+      -41.2
+     ],
+     "rotation": [
+      0.0,
+      0.707107,
+      0.0,
+      0.707107
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 90.0,
+     "path": "WallHomeP/Wake point"
+    },
+    "door": {
+     "position": [
+      28.875,
+      0.502,
+      -40.24
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 0.0,
+     "path": "WallHomeP/Door"
+    }
+   }
+  ],
+  "doors": [
+   {
+    "path": "Ward home/Player home (WallHomeP)/Door",
+    "transform": {
+     "position": [
+      28.875,
+      0.502,
+      -40.24
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 0.0
+    },
+    "fields": {
+     "closedYaw": 0,
+     "openYaw": -176,
+     "degreesPerSecond": 170,
+     "openDistance": 2.4,
+     "lockedNotice": "Locked. Linn on the hill keeps the housing roll for these homes."
+    },
+    "leaf": {
+     "position": [
+      28.36,
+      0.51,
+      -40.123
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 0.0,
+     "path": "WallHomeP/Door leaf"
+    },
+    "leafCollider": {
+     "position": [
+      28.36,
+      0.51,
+      -40.123
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 0.0,
+     "path": "WallHomeP/Door leaf/COL_DoorLeaf"
+    },
+    "lockedPrompt": {
+     "position": [
+      28.875,
+      0.502,
+      -40.24
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 0.0,
+     "path": "WallHomeP/Door",
+     "fields": {
+      "prompt": "E · Locked door",
+      "range": 2
+     }
+    },
+    "leafParent": {
+     "position": [
+      27.5,
+      0.0,
+      -41.4
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 0.0
+    },
+    "leafLocalRotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "leafRenderers": [
+     {
+      "path": "Ward home/Player home (WallHomeP)/Door leaf/WallHomeP_DoorLeaf_LOD0",
+      "root": "Ward home",
+      "mesh": "9f8b06c584fc11e2bbb55c6fde91bc53_669361052632073196",
+      "materials": [
+       "0ac9a3b2f331bee8f97408ec1b28facd_2100000",
+       "c64546e377ebe0fa3a90075f9cfdc117_2100000",
+       "c93eb03029af4b5469455889ddc9c003_2100000",
+       "17c7a3c8dcfcb6676840a058f9af9362_2100000",
+       "e6e91e0b405cd27beb8f53f2ab144536_2100000",
+       "4e59bf8dfa5ecbe7c8a4c2844847e21d_2100000"
+      ],
+      "matrix": [
+       1,
+       0,
+       0,
+       28.36,
+       0,
+       1,
+       0,
+       0.51,
+       0,
+       0,
+       1,
+       -40.123,
+       0,
+       0,
+       0,
+       1
+      ]
+     }
+    ],
+    "leafColliders": [
+     {
+      "path": "Ward home/Player home (WallHomeP)/Door leaf/COL_DoorLeaf",
+      "center": [
+       0.52,
+       0.975,
+       -0.0215
+      ],
+      "size": [
+       1.01,
+       1.95,
+       0.065
+      ],
+      "matrix": [
+       1,
+       0,
+       0,
+       28.36,
+       0,
+       1,
+       0,
+       0.51,
+       0,
+       0,
+       1,
+       -40.123,
+       0,
+       0,
+       0,
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "confineZones": [
+   {
+    "path": "Ward home/Player home (WallHomeP)/Camera zone",
+    "transform": {
+     "position": [
+      27.5,
+      0.0,
+      -41.4
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "yaw": 0.0
+    },
+    "center": [
+     0.02,
+     1.6315,
+     0.0
+    ],
+    "size": [
+     5.866,
+     2.263,
+     2.206
+    ],
+    "chestHeight": 1.1
+   }
+  ]
+ },
+ "terminals": [
+  {
+   "path": "Outer Berms/Berms progression/Waystation Lattice Relay",
+   "active": true,
+   "transform": {
+    "position": [
+     -263.6,
+     -0.3287,
+     49.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "fields": {
+    "terminalId": "berms_mid",
+    "displayName": "Waystation Lattice Relay",
+    "requiredKeyId": "berms_relay_key",
+    "session": {
+     "ref": "1607540210",
+     "guid": null
+    },
+    "waystation": {
+     "ref": "259259585",
+     "guid": null
+    },
+    "wakePoint": {
+     "ref": "1383166608",
+     "guid": null
+    },
+    "statusLights": [
+     {
+      "ref": "1606720854",
+      "guid": null
+     }
+    ],
+    "statusRenderers": [
+     {
+      "ref": "926365778",
+      "guid": null
+     }
+    ],
+    "lockedColor": [
+     0.83,
+     0.6,
+     0.29,
+     1.0
+    ],
+    "onlineColor": [
+     0.35,
+     0.84,
+     0.84,
+     1.0
+    ],
+    "consumeKeyOnUnlock": 0
+   },
+   "wakePoint": {
+    "position": [
+     -262.0,
+     -0.52582,
+     45.0
+    ],
+    "rotation": [
+     0.0,
+     0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 90.0,
+    "path": "Outer Berms/Berms expanse/Sites/Warden waystation/Respawn point"
+   }
+  }
+ ],
+ "interactables": [
+  {
+   "path": "",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Open ARMS LOCKER · Take scrap pistol",
+   "range": 1.8,
+   "scripts": []
+  },
+  {
+   "path": "",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 3,
+   "scripts": [
+    "WardenDefender"
+   ]
+  },
+  {
+   "path": "",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 3,
+   "scripts": [
+    "WardenDefender"
+   ]
+  },
+  {
+   "path": "",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 3,
+   "scripts": [
+    "WardenDefender"
+   ]
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Field Supply equipment board",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     22.6,
+     0.0,
+     -6.65
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read Field Supply equipment board",
+   "range": 3,
+   "scripts": []
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Growers provision receiving/Freight receiving",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -33.0,
+     0.0,
+     54.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Check freight receiving",
+   "range": 4,
+   "scripts": []
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Growers western service opening/Western service trail",
+   "active": true,
+   "enabled": 0,
+   "transform": {
+    "position": [
+     -55.0,
+     -1.27342,
+     53.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read Western service trail",
+   "range": 3,
+   "scripts": [
+    "BermsCompassPoint"
+   ]
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Mule handling",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     74.5,
+     0.0,
+     0.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read Mule handling",
+   "range": 3,
+   "scripts": []
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Mule range",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     74.5,
+     0.0,
+     -2.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read Mule range",
+   "range": 3,
+   "scripts": []
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Mule speed",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     74.5,
+     0.0,
+     -5.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read Mule speed",
+   "range": 3,
+   "scripts": []
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Relay outpost distress/Fallen Warden rifle",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -312.12741,
+     0.28641,
+     58.8327
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 3,
+   "scripts": []
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Second Shift expedition board",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -51.0,
+     0.0,
+     4.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read Second Shift expedition board",
+   "range": 3,
+   "scripts": []
+  },
+  {
+   "path": "Berms journey preparation (20261130)/Warden distress post",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -76.5,
+     -1.43553,
+     -5.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read Warden distress post",
+   "range": 3,
+   "scripts": []
+  },
+  {
+   "path": "Fabrication bench/Fabrication bench station",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -23.74,
+     1.5,
+     16.8
+    ],
+    "rotation": [
+     0.0,
+     0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 90.0
+   },
+   "prompt": "E · Fabrication bench",
+   "range": 1.8,
+   "scripts": [
+    "CraftingStationMarker"
+   ]
+  },
+  {
+   "path": "Freight investigation/Acknowledgement receiver",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -264.4,
+     -0.33273,
+     49.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 1.65,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Freight lane conditions",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -175.71188,
+     -1.16,
+     43.94538
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 1.55,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Freight loading release",
+   "active": true,
+   "enabled": 0,
+   "transform": {
+    "position": [
+     -191.62082,
+     -1.16,
+     47.90513
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Drop the load and withdraw",
+   "range": 2,
+   "scripts": []
+  },
+  {
+   "path": "Freight investigation/Freight loading winch",
+   "active": true,
+   "enabled": 0,
+   "transform": {
+    "position": [
+     -196.37024,
+     -1.16,
+     48.05718
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Offer to run the loading winch",
+   "range": 2,
+   "scripts": []
+  },
+  {
+   "path": "Freight investigation/Freight loading worker/Freight worker",
+   "active": false,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -190.55646,
+     -1.16,
+     45.3739
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 2.8,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Freight seal box",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -196.09296,
+     -1.16,
+     44.55103
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 1.95,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Freight survey cairn",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -172.0,
+     -1.12839,
+     42.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 2.3,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Loading rail report",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -193.70483,
+     -1.16,
+     47.62339
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 2.3,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Local maintenance panel",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -268.8,
+     -0.31259,
+     50.3
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 1.65,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Node 07 seal handoff",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     8.7,
+     0.0,
+     30.35
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 2.15,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Ration court seal handoff",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     2.0,
+     4.37166,
+     -27.7
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 2.25,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Freight investigation/Scavenger's last page",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -159.39917,
+     -1.16,
+     30.47794
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use",
+   "range": 1.65,
+   "scripts": [
+    "FreightPoint"
+   ]
+  },
+  {
+   "path": "Karaveen Road Hauler 02 (20261129)/Drivable Road Hauler 02/Cab boarding interaction",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     81.1,
+     0.6,
+     -2.7
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Drive Road Hauler",
+   "range": 0.85,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen Road Hauler 02 (20261129)/Drivable Road Hauler 02/Hauler repair fittings",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     81.35,
+     0.6,
+     -3.7
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Repair Road Hauler",
+   "range": 1.1,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen Road Hauler 02 (20261129)/Drivable Road Hauler 02/Hauler torque coupling",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     81.35,
+     0.6,
+     -5.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Upgrade hauler torque motor",
+   "range": 1.1,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen Road Hauler 02 (20261129)/Drivable Road Hauler 02/Power bay inspection",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     84.65,
+     0.6,
+     -3.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect Road Hauler power bay",
+   "range": 1.1,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen Road Hauler 02 (20261129)/Road Hauler recovery post/Hauler bay recovery",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     86.0,
+     0.55,
+     -6.0
+    ],
+    "rotation": [
+     0.0,
+     0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 90.0
+   },
+   "prompt": "E · Recover Road Hauler",
+   "range": 1.5,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/Driveable Yard Mule/Driver entry",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     82.37,
+     0.65,
+     12.25
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Drive Yard Mule",
+   "range": 0.8,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/Driveable Yard Mule/Loading rail",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     83.5,
+     1.1,
+     11.1
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Seat crate on Mule",
+   "range": 3.2,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/First provision run/Dispatch",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     76.9,
+     0.0,
+     11.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Take a freight run",
+   "range": 2.4,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/First provision run/Dispatch release",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     76.9,
+     0.0,
+     8.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Release unpaid freight run",
+   "range": 2.4,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/First provision run/Provision source 1/Provision crate 1",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     77.6,
+     0.15,
+     12.7
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Pick up provision crate",
+   "range": 3,
+   "scripts": [
+    "CargoCrateInteractable"
+   ]
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/First provision run/Provision source 2/Provision crate 2",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     77.6,
+     0.15,
+     13.55
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Pick up provision crate",
+   "range": 3,
+   "scripts": [
+    "CargoCrateInteractable"
+   ]
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/First provision run/Provision source 3/Provision crate 3",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     77.6,
+     0.15,
+     14.4
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Pick up provision crate",
+   "range": 3,
+   "scripts": [
+    "CargoCrateInteractable"
+   ]
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/Mule field service/Mule recovery",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     74.5,
+     0.0,
+     12.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Recover parked Mule to dispatch",
+   "range": 2.4,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/Mule field service/Repair service",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     74.5,
+     0.0,
+     6.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Check Mule repairs",
+   "range": 2.4,
+   "scripts": []
+  },
+  {
+   "path": "Karaveen vehicle freight and workers (20261128)/Mule field service/Torque motor fitting",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     74.5,
+     0.0,
+     9.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Upgrade torque motor · 5 scrap + 20 credits",
+   "range": 2.4,
+   "scripts": []
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Aquifer derrick/Salvage node · Fallen drone",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -309.70001,
+     2.63588,
+     155.16
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Aquifer derrick/Salvage node · Pump control cabinet",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -300.35999,
+     1.32123,
+     132.75
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Caravan ambush/Caravan strongbox · Salvage node · Hauler cargo bed",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -208.31,
+     -1.16,
+     75.78
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Caravan ambush/Salvage node · Ripped grain sacks",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -198.07001,
+     -1.16,
+     73.97
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Caravan ambush/Salvage node · Spilled caravan crates",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -212.88001,
+     -1.1255,
+     75.18
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Fallen Tube pylon/Salvage node · Downed lancer",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -412.84,
+     3.07137,
+     -95.33
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Fallen Tube pylon/Salvage node · Tube conduit",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -431.70001,
+     3.47609,
+     -94.67
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.8,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Mesa roost/Salvage node · Drone cradles",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -364.70999,
+     1.62908,
+     88.31
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/North dunes wreck/Salvage node · Dune scrap heap",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -465.5,
+     4.90143,
+     136.17999
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Northgate scrap/Salvage node · Northgate scrap heap",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -129.95,
+     -1.11768,
+     65.26
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Relay knoll/Salvage node · Gunners’ ammo crates",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -329.20001,
+     2.47546,
+     -2.08
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Relay knoll/Salvage node · Relay equipment",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -331.23999,
+     2.87819,
+     14.84
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Scrapper camp/Salvage node · Scrapper skip",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -214.05,
+     0.46581,
+     -39.08
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Scrapper camp/Salvage node · Scrappers’ workbench",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -211.11,
+     -0.03404,
+     -42.7
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/South ridge roost/Salvage node · Ridge drone rack",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -351.20001,
+     4.94843,
+     -174.39999
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Wash scrapyard/Salvage node · Mining droid carcass",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -301.60001,
+     2.13181,
+     -104.95
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 3,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Wash scrapyard/Salvage node · Scrapyard heap",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -286.42999,
+     1.89085,
+     -99.75
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/Wash scrapyard/Salvage node · Stripped worker shell",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -286.64001,
+     1.9033,
+     -110.57
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/West fans outpost/Salvage node · Generator housing",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -482.0,
+     4.73034,
+     -29.39
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/West fans outpost/Salvage node · Outpost radio bench",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -482.14001,
+     4.80566,
+     -21.69
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms expanse/Sites/West fans outpost/Salvage node · Warden arms crates",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -482.20001,
+     4.72636,
+     -25.97
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Field Data Slates/FieldSlate_slate_karaveen_manifest",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -135.0,
+     0.01954,
+     -28.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read field data slate",
+   "range": 2.6,
+   "scripts": [
+    "FieldDataSlate"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Field Data Slates/FieldSlate_slate_northgate_watch",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -96.0,
+     -1.01343,
+     26.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read field data slate",
+   "range": 2.6,
+   "scripts": [
+    "FieldDataSlate"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Field Data Slates/FieldSlate_slate_orbital_silence",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -345.0,
+     3.48305,
+     18.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read field data slate",
+   "range": 2.6,
+   "scripts": [
+    "FieldDataSlate"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Field Data Slates/FieldSlate_slate_relay_knoll_stand",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -256.0,
+     0.475,
+     -46.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read field data slate",
+   "range": 2.6,
+   "scripts": [
+    "FieldDataSlate"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Field Data Slates/FieldSlate_slate_tube_branch_09",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -218.0,
+     -1.08,
+     44.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read field data slate",
+   "range": 2.6,
+   "scripts": [
+    "FieldDataSlate"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Field Data Slates/FieldSlate_slate_waystation_handoff",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -269.2,
+     -0.24421,
+     54.4
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read field data slate",
+   "range": 2.6,
+   "scripts": [
+    "FieldDataSlate"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Locked Salvage Caches/LockedCache_cache_inner_padlock",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -124.0,
+     -0.72796,
+     18.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Padlocked Warden Crate",
+   "range": 2.8,
+   "scripts": [
+    "LockedSalvageCache"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Locked Salvage Caches/LockedCache_cache_mid_junction",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -206.0,
+     -0.7263,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Powered Salvage Locker",
+   "range": 2.8,
+   "scripts": [
+    "LockedSalvageCache"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Locked Salvage Caches/LockedCache_cache_northgate_cipher",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -152.0,
+     -0.87842,
+     46.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Warden Cipher Crate",
+   "range": 2.8,
+   "scripts": [
+    "LockedSalvageCache"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Survey Cairns/SurveyCairn_cairn_inner_ridge",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -118.0,
+     -0.40649,
+     -42.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Survey area (Inner Ridge Survey Cairn)",
+   "range": 3,
+   "scripts": [
+    "SurveyCairn"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Survey Cairns/SurveyCairn_cairn_mid_overlook",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -228.0,
+     -0.94876,
+     64.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Survey area (Waystation Overlook Cairn)",
+   "range": 3,
+   "scripts": [
+    "SurveyCairn"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Survey Cairns/SurveyCairn_cairn_outer_rim",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -336.0,
+     0.88669,
+     -54.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Survey area (Outer Rim Survey Cairn)",
+   "range": 3,
+   "scripts": [
+    "SurveyCairn"
+   ]
+  },
+  {
+   "path": "Outer Berms/Berms progression/Waystation Lattice Relay",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -263.6,
+     -0.3287,
+     49.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Lattice Terminal (Requires Warden Relay Key)",
+   "range": 3.2,
+   "scripts": [
+    "LatticeTerminal"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_arm",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -342.60001,
+     1.247,
+     -94.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the feed arm",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_capacitors",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -336.5,
+     1.603,
+     -73.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the cooling controller",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_carcass",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -352.0,
+     1.112,
+     -95.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the slumped fab droid",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_core",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -339.5,
+     0.99,
+     -86.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the sealed fab core",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_crust_a",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -332.60001,
+     0.923,
+     -92.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the bloom crust",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_locker",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -345.79999,
+     1.768,
+     -84.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the fab foreman cage",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_loom",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -317.0,
+     0.395,
+     -96.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the burnt cable tray",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_plate",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -316.0,
+     0.704,
+     -82.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the torn cladding",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_residue",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -350.0,
+     1.879,
+     -84.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the dead bloom",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_slag",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -318.0,
+     2.387,
+     -109.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the tank slag",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Salvage/b_tiles",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -332.20001,
+     4.941,
+     -102.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the furnace lining",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Structures/Warden post",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -313.0,
+     2.075,
+     -73.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read the Warden post",
+   "range": 2.3,
+   "scripts": []
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_bank",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -133.0,
+     2.657,
+     6.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the gantry capacitor bank",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_carcass",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -126.5,
+     -0.495,
+     -1.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the burnt worker droid",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_crust",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -158.5,
+     -0.361,
+     -5.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the nanite crust",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_girder",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -126.0,
+     -0.473,
+     7.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the buckled girder",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_locker",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -128.60001,
+     -0.416,
+     -10.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the pump crew locker",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_pump",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -132.0,
+     -0.409,
+     -8.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the pump winding",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_residue",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -156.0,
+     -0.587,
+     7.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the scorched core casing",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_servo_hall",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -150.0,
+     -0.4,
+     -9.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the seized press arm",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_slag",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -137.0,
+     -0.165,
+     -19.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the slag runnel",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_valve",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -152.0,
+     -0.318,
+     -18.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the melted valve train",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Salvage/c_wire",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -159.0,
+     -0.315,
+     -14.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Inspect the hanging filament loom",
+   "range": 2.2,
+   "scripts": [
+    "BurnSalvage"
+   ]
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Structures/Warden post",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -119.8,
+     -0.325,
+     8.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read the Warden post",
+   "range": 2.3,
+   "scripts": []
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Fans camp/Loot crates/Crate · Camp arms crate/Loot crate · Camp arms crate",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -485.20052,
+     5.32798,
+     -109.38011
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Fans camp/Loot crates/Crate · Caravan strongbox/Loot crate · Caravan strongbox",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -488.59,
+     5.735,
+     -104.3
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Post relay/Loot crates/Crate · Courier cache/Loot crate · Courier cache",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -430.24997,
+     4.52691,
+     25.04993
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Post relay/Loot crates/Crate · Dead-letter strongbox/Loot crate · Dead-letter strongbox",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -432.5904,
+     4.57572,
+     24.43965
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Reaper den/Loot crates/Crate · Reaper cache/Loot crate · Reaper cache",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -239.13,
+     0.61832,
+     145.23
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Reaper den/Loot crates/Crate · Stripped cargo strongbox/Loot crate · Stripped cargo strongbox",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -242.44,
+     0.60411,
+     138.27
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Reaper den/Salvage node · Den scrap heap",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -240.42999,
+     0.17104,
+     148.47
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Southern cache/Loot crates/Crate · Buried arms crate/Loot crate · Buried arms crate",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -250.77998,
+     1.00874,
+     -148.54002
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Southern cache/Loot crates/Crate · Pump-house strongbox/Loot crate · Pump-house strongbox",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -253.81,
+     1.61622,
+     -148.66
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Southern cache/Loot crates/Crate · Spare-parts crate/Loot crate · Spare-parts crate",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -248.94125,
+     0.28496,
+     -152.07134
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Next level sites/Sites/Southern cache/Salvage node · Pump-house heap",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -242.16,
+     0.04864,
+     -155.95
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Roadside scrap heap (first contact)/Salvage node · Roadside scrap heap (first contact)",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -88.5,
+     -0.45164,
+     -17.5
+    ],
+    "rotation": [
+     0.0,
+     -0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": -0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Roadside scrap heap (mound)/Salvage node · Roadside scrap heap (mound)",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -78.5,
+     -0.51825,
+     -27.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Salvage node · Crashed scrap drone",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -74.6,
+     0.02148,
+     -40.95
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.2,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Salvage node · Depot litter",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -71.0,
+     -1.13908,
+     -20.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.2,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Salvage node · Machine debris",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -86.0,
+     0.223,
+     -37.9
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Salvage node · Machine debris (hall)",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -78.4,
+     0.44457,
+     -46.9
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Salvage node · Stripped mining droid carcass",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -86.0,
+     0.8077,
+     -47.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 3,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Salvage node · Stripped scrap heap",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -75.4,
+     0.10131,
+     -45.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 3.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Salvage heaps/Salvage node · Stripped worker droid carcass",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -84.7,
+     0.57696,
+     -42.95
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.4,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Scavenger's camp/Scavenger's bedroll · Salvage node",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -160.0,
+     -1.16,
+     35.0
+    ],
+    "rotation": [
+     0.0,
+     0.811242,
+     0.0,
+     0.58471
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 108.435
+   },
+   "prompt": "E · Search the scrap heap",
+   "range": 2.6,
+   "scripts": [
+    "SalvageNode"
+   ]
+  },
+  {
+   "path": "Outer Berms/Warden post/West Gate checkpoint/Checkpoint field briefing",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -64.3,
+     -1.12374,
+     -4.4
+    ],
+    "rotation": [
+     0.0,
+     -0.92388,
+     0.0,
+     0.382683
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": -135.0
+   },
+   "prompt": "E · Read checkpoint field briefing",
+   "range": 2,
+   "scripts": [
+    "CheckpointNotice"
+   ]
+  },
+  {
+   "path": "Outer Berms/Warden post/West Gate checkpoint/Range reset control",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -68.6,
+     -1.56827,
+     6.9
+    ],
+    "rotation": [
+     0.0,
+     -0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": -90.0
+   },
+   "prompt": "E · Reset the three range plates",
+   "range": 1.8,
+   "scripts": [
+    "RangeResetStation"
+   ]
+  },
+  {
+   "path": "Outer Berms/West Gate outpost/Outpost/Field fabricator",
+   "active": false,
+   "enabled": 0,
+   "transform": {
+    "position": [
+     -75.0,
+     -1.54,
+     0.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Use field fabricator",
+   "range": 2.4,
+   "scripts": [
+    "CraftingStationMarker"
+   ]
+  },
+  {
+   "path": "Pip at the far feeder trail/Depot road feeder reel/Spring clip on the reel base",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -79.12,
+     -0.386,
+     -20.66
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Unclip the spare contact brush",
+   "range": 1.55,
+   "scripts": []
+  },
+  {
+   "path": "Pip at the far feeder trail/Pip at the depot road bend/Pip on recovery tray",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -81.5,
+     -0.951,
+     -13.0
+    ],
+    "rotation": [
+     0.0,
+     0.300706,
+     0.0,
+     0.953717
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 35.0
+   },
+   "prompt": "E · Answer the maintenance walker",
+   "range": 3,
+   "scripts": [
+    "CargoCrateInteractable"
+   ]
+  },
+  {
+   "path": "Pip at the far feeder trail/Second Shift · West Gate robot repair/Low repair stand",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -52.18,
+     0.2,
+     -2.69
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Read the robot repair board",
+   "range": 1.8,
+   "scripts": []
+  },
+  {
+   "path": "Pip at the far feeder trail/Tool Exchange · spindle returns",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -18.35,
+     0.0,
+     4.65
+    ],
+    "rotation": [
+     0.0,
+     -0.104528,
+     0.0,
+     0.994522
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": -12.0
+   },
+   "prompt": "E · Recover the twin-marked spindle",
+   "range": 1.65,
+   "scripts": []
+  },
+  {
+   "path": "Repairs armoury interior/Armour bench station",
+   "active": true,
+   "enabled": 0,
+   "transform": {
+    "position": [
+     22.45,
+     1.4,
+     8.4
+    ],
+    "rotation": [
+     0.0,
+     -0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": -90.0
+   },
+   "prompt": "E · Use the armour bench",
+   "range": 1.7,
+   "scripts": [
+    "CraftingStationMarker"
+   ]
+  },
+  {
+   "path": "Salvage shop interior/Workbench station",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     -22.8917,
+     1.4,
+     19.3
+    ],
+    "rotation": [
+     0.0,
+     0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 90.0
+   },
+   "prompt": "E · Use Brann's workbench",
+   "range": 1.7,
+   "scripts": [
+    "CraftingStationMarker"
+   ]
+  },
+  {
+   "path": "Ward home/Player home (WallHomeP)/Bunk",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     25.65,
+     1.5,
+     -41.35
+    ],
+    "rotation": [
+     0.0,
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": -180.0
+   },
+   "prompt": "E · Rest on the bunk",
+   "range": 1.6,
+   "scripts": []
+  },
+  {
+   "path": "Ward home/Player home (WallHomeP)/Door",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     28.875,
+     0.502,
+     -40.24
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "prompt": "E · Locked door",
+   "range": 2,
+   "scripts": [
+    "HomeDoor"
+   ]
+  },
+  {
+   "path": "Ward home/Player home (WallHomeP)/Locker",
+   "active": true,
+   "enabled": 1,
+   "transform": {
+    "position": [
+     28.6,
+     1.5,
+     -41.7
+    ],
+    "rotation": [
+     0.0,
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": -180.0
+   },
+   "prompt": "E · Open the locker",
+   "range": 1.6,
+   "scripts": []
+  }
+ ],
+ "counts": {
+  "interactables": 132,
+  "byScript": {
+   "(owner elsewhere)": 30,
+   "BermsCompassPoint": 1,
+   "BurnSalvage": 22,
+   "CargoCrateInteractable": 4,
+   "CheckpointNotice": 1,
+   "CraftingStationMarker": 4,
+   "FieldDataSlate": 6,
+   "FreightPoint": 10,
+   "HomeDoor": 1,
+   "LatticeTerminal": 1,
+   "LockedSalvageCache": 3,
+   "RangeResetStation": 1,
+   "SalvageNode": 42,
+   "SurveyCairn": 3,
+   "WardenDefender": 3
+  },
+  "homes": 1,
+  "doors": 1,
+  "confineZones": 1,
+  "terminals": 1
+ },
+ "stations": [
+  {
+   "path": "Outer Berms/West Gate outpost/Outpost/Field fabricator",
+   "active": false,
+   "transform": {
+    "position": [
+     -75.0,
+     -1.54,
+     0.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 0.0
+   },
+   "stationId": "station_field_fabricator",
+   "title": "Field fabricator",
+   "subtitle": "Fabricate parts and fit pistol mods"
+  },
+  {
+   "path": "Repairs armoury interior/Armour bench station",
+   "active": true,
+   "transform": {
+    "position": [
+     22.45,
+     1.4,
+     8.4
+    ],
+    "rotation": [
+     0.0,
+     -0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": -90.0
+   },
+   "stationId": "station_armour_bench",
+   "title": "Armour bench",
+   "subtitle": "Torr's armoury at Repairs"
+  },
+  {
+   "path": "Fabrication bench/Fabrication bench station",
+   "active": true,
+   "transform": {
+    "position": [
+     -23.74,
+     1.5,
+     16.8
+    ],
+    "rotation": [
+     0.0,
+     0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 90.0
+   },
+   "stationId": "station_fabrication_bench",
+   "title": "Fabrication bench",
+   "subtitle": "Fuse, bore, turn and fit metal parts"
+  },
+  {
+   "path": "Salvage shop interior/Workbench station",
+   "active": true,
+   "transform": {
+    "position": [
+     -22.8917,
+     1.4,
+     19.3
+    ],
+    "rotation": [
+     0.0,
+     0.707107,
+     0.0,
+     0.707107
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "yaw": 90.0
+   },
+   "stationId": "station_field_fabricator",
+   "title": "Salvage workbench",
+   "subtitle": "Brann's Salvage · Fabricate parts and fit pistol mods"
+  }
+ ],
+ "problems": []
+}

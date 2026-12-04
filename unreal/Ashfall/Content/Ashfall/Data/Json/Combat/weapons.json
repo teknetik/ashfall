@@ -1,0 +1,282 @@
+{
+ "schema": "ashfall-port/combat/weapons/1",
+ "space": "unity",
+ "note": "Holder = the Unity GameObject PlayerCombat.heldPistol / heldRifle, a child of the colonist bone RightHand. holderLocal is in that bone's local frame (Unity); its 1.043 scale cancels the colonist's 0.9585 mesh scale, so in Unreal attach to the RightHand bone of SK_colonist with the converted holderLocal (contract P mapping) under the 0.9585 mesh component. meshLocal places the static mesh under the holder; muzzleLocal / supportGripLocal are holder-relative. The grip point is the holder origin (OuterBermsInstaller.AttachPistol solved the mesh offset so the grip sits there).",
+ "weapons": {
+  "ScrapPistol": {
+   "unrealStaticMesh": "/Game/Ashfall/Ported/Combat/Weapons/SM_ScrapPistol",
+   "glb": "port/export/combat/weapons/ScrapPistol.glb",
+   "triangles": 41368,
+   "materialSlots": [
+    "M_pistol",
+    "M_pistol_emissive",
+    "glass_cell",
+    "lamp_pistol"
+   ],
+   "visibleModel": "Rebuilt pistol (Steady Hands): pistol_hand.glb meshes ['pistol_hand_lamp', 'pistol_hand', 'pistol_hand_trigger', 'pistol_hand_grip_stock', 'pistol_hand_cell'] at identity under the ScrapPistol.glb node (whose own renderer is disabled; the PistolMods.glb mod parts under it are inactive by default and not exported)",
+   "unityField": "PlayerCombat.heldPistol",
+   "parentBone": "RightHand",
+   "holderLocal": {
+    "position": [
+     -0.0040420154,
+     0.076862775,
+     -0.009108657
+    ],
+    "rotation": [
+     -0.13319975,
+     0.64375,
+     0.57824445,
+     -0.48319468
+    ],
+    "scale": [
+     1.0432527,
+     1.0432522,
+     1.0432522
+    ]
+   },
+   "meshLocal": {
+    "position": [
+     0.0006742888,
+     0.00012382405,
+     0.08376086
+    ],
+    "rotation": [
+     -0.0,
+     -0.7071068,
+     -0.0,
+     0.7071068
+    ],
+    "scale": [
+     0.13673553,
+     0.13673553,
+     0.13673553
+    ]
+   },
+   "muzzleLocal": {
+    "position": [
+     0.0007943911,
+     0.029893355,
+     0.21388537
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "muzzleField": "PlayerCombat.muzzlePoint",
+   "thirdPersonFlash": [
+    {
+     "path": "Third-person muzzle flash",
+     "active": true,
+     "local": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "components": [
+      {
+       "type": "MonoBehaviour",
+       "script": "Assets/AthenHill/Scripts/Combat/MuzzleFlash.cs",
+       "fields": {
+        "card": "{fileID: 1687150397}",
+        "flashLight": "{fileID: 0}",
+        "seconds": "0.045",
+        "sizeRange": "{x: 0.09, y: 0.13}",
+        "stretch": "1.8\n"
+       }
+      }
+     ]
+    },
+    {
+     "path": "Third-person muzzle flash/Card",
+     "active": true,
+     "local": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "components": [
+      {
+       "type": "MeshRenderer",
+       "materials": [
+        {
+         "path": "Assets/AthenHill/Art/CharacterMotion/FirstPerson/MuzzleFlash.mat",
+         "name": "MuzzleFlash",
+         "shader": "guid:0406db5a14f94604a8c57ccfbc9f3b46",
+         "textures": {
+          "_BaseMap": "Assets/AthenHill/Art/CharacterMotion/FirstPerson/MuzzleFlashStar.png"
+         },
+         "BaseColorLinear": [
+          2.94652,
+          5.55223,
+          7.59133,
+          1.0
+         ],
+         "ColorLinear": [
+          2.94652,
+          5.55223,
+          7.59133,
+          1.0
+         ],
+         "EmissionColorLinear": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ],
+         "Surface": 1.0,
+         "Blend": 2.0,
+         "Cull": 0.0,
+         "SoftParticlesEnabled": 0.0
+        }
+       ],
+       "enabled": false,
+       "castShadows": 0.0
+      },
+      {
+       "type": "MeshFilter",
+       "mesh": "Assets/AthenHill/Art/CharacterMotion/FirstPerson/MuzzleFlashCard.asset"
+      }
+     ]
+    }
+   ],
+   "activeByDefault": false,
+   "muzzleInMeshSpace": [
+    0.951651,
+    0.217716,
+    -0.000878
+   ]
+  },
+  "FieldRifle": {
+   "unrealStaticMesh": "/Game/Ashfall/Ported/Combat/Weapons/SM_FieldRifle",
+   "glb": "port/export/combat/weapons/FieldRifle.glb",
+   "triangles": 29785,
+   "materialSlots": [
+    "FieldRifle_mat"
+   ],
+   "visibleModel": "Resources/WeaponPreviews/FieldRifle.glb (Meshy field rifle)",
+   "unityField": "PlayerCombat.heldRifle",
+   "parentBone": "RightHand",
+   "holderLocal": {
+    "position": [
+     -0.007039289,
+     0.08083844,
+     -0.007648373
+    ],
+    "rotation": [
+     -0.00800254,
+     0.49264562,
+     0.7365398,
+     -0.46340626
+    ],
+    "scale": [
+     1.0432515,
+     1.043251,
+     1.0432521
+    ]
+   },
+   "meshLocal": {
+    "position": [
+     -0.0005693576,
+     0.03237673,
+     0.13455695
+    ],
+    "rotation": [
+     -0.0,
+     -0.7071068,
+     -0.0,
+     0.7071068
+    ],
+    "scale": [
+     0.4728359,
+     0.4728359,
+     0.4728359
+    ]
+   },
+   "muzzleLocal": {
+    "position": [
+     -6.973278e-08,
+     0.033392753,
+     0.58500004
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "muzzleField": "PlayerCombat.rifleMuzzle",
+   "supportGripLocal": {
+    "position": [
+     -0.010891184,
+     0.019832985,
+     0.07500031
+    ],
+    "rotation": [
+     -0.49887374,
+     0.16764066,
+     0.39749008,
+     -0.7516803
+    ],
+    "scale": [
+     1.0000013,
+     1.0000008,
+     1.0000004
+    ]
+   },
+   "activeByDefault": false,
+   "muzzleInMeshSpace": [
+    0.952641,
+    0.002149,
+    -0.001204
+   ]
+  }
+ },
+ "hipMuzzleFallback": {
+  "muzzleOffset": [
+   0.3,
+   1.36,
+   0.62
+  ],
+  "note": "PlayerCombat.muzzleOffset (player-root space) when no muzzle transform"
+ }
+}

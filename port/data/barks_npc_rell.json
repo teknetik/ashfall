@@ -1,0 +1,78 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "Assets/AthenHill/Data/Barks/barks_npc_rell.asset",
+  "speakerId": "npc_rell",
+  "displayName": "Warden Rell",
+  "lines": [
+    {
+      "id": "greet_lane",
+      "trigger": "Greeting",
+      "text": "Return lane's clear. Keep it that way.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-greet_lane.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_back",
+      "trigger": "Greeting",
+      "text": "Welcome back. Anything following you?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-greet_back.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_dust",
+      "trigger": "Idle",
+      "text": "Dust on the wind. Could be weather. Could be drones.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-idle_dust.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_gap",
+      "trigger": "Idle",
+      "text": "Keep the gap clear. It's somebody's way home.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-idle_gap.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Holster it at the wall. Ward rules.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-weapon.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_primer",
+      "trigger": "Acknowledge",
+      "text": "You made it through. Plates, drone, depot. Not bad.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-ack_primer.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "order_done",
+      "trigger": "OrderDone",
+      "text": "Heard it on the radio. Nice work.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-order_done.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}

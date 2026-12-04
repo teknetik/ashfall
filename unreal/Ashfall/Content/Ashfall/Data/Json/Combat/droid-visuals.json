@@ -1,0 +1,4004 @@
+{
+ "schema": "ashfall-port/combat/droid-visuals/1",
+ "space": "unity",
+ "droids": {
+  "FeralWorkerDroid": {
+   "id": "FeralWorkerDroid",
+   "prefab": "Assets/AthenHill/Prefabs/OuterBerms/FeralWorkerDroid.prefab",
+   "kind": 0,
+   "kindName": "Walker",
+   "meshKind": "skeletal",
+   "glb": "port/export/combat/droids/FeralWorkerDroid.glb",
+   "modelSource": "Assets/AthenHill/Art/OuterBerms/WorkerDroid.glb",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/FeralWorkerDroid/SK_FeralWorkerDroid",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/FeralWorkerDroid/SKEL_FeralWorkerDroid",
+    "animations": {
+     "idle": "/Game/Ashfall/Ported/Combat/Droids/FeralWorkerDroid/A_FeralWorkerDroid_idle",
+     "walk": "/Game/Ashfall/Ported/Combat/Droids/FeralWorkerDroid/A_FeralWorkerDroid_walk",
+     "run": "/Game/Ashfall/Ported/Combat/Droids/FeralWorkerDroid/A_FeralWorkerDroid_run",
+     "attack": "/Game/Ashfall/Ported/Combat/Droids/FeralWorkerDroid/A_FeralWorkerDroid_attack",
+     "hit": "/Game/Ashfall/Ported/Combat/Droids/FeralWorkerDroid/A_FeralWorkerDroid_hit",
+     "death": "/Game/Ashfall/Ported/Combat/Droids/FeralWorkerDroid/A_FeralWorkerDroid_death"
+    }
+   },
+   "clips": {
+    "idle": {
+     "seconds": 1.66667,
+     "source": "glb#idle"
+    },
+    "walk": {
+     "seconds": 1.04167,
+     "source": "glb#walk"
+    },
+    "run": {
+     "seconds": 0.66667,
+     "source": "glb#run"
+    },
+    "attack": {
+     "seconds": 3.5,
+     "source": "glb#attack"
+    },
+    "hit": {
+     "seconds": 1.66667,
+     "source": "glb#hit"
+    },
+    "death": {
+     "seconds": 2.5,
+     "source": "glb#death"
+    }
+   },
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 1.868,
+   "heightPose": "idle t=0",
+   "boundsUnscaled": {
+    "min": [
+     -0.352,
+     0.1001,
+     -0.5916
+    ],
+    "max": [
+     0.8226,
+     1.868,
+     0.9121
+    ]
+   },
+   "sockets": {
+    "eye": {
+     "bone": "socket_eye",
+     "rest": {
+      "position": [
+       -0.0,
+       1.397088,
+       0.225079
+      ],
+      "rotation": [
+       0.243176,
+       -0.0156126,
+       0.0156126,
+       0.9697308
+      ],
+      "scale": [
+       0.01,
+       0.01,
+       0.01
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.114016,
+       1.307125,
+       0.226033
+      ],
+      "rotation": [
+       0.4603221,
+       0.2099604,
+       -0.0609284,
+       0.8604115
+      ],
+      "scale": [
+       0.01,
+       0.01,
+       0.01
+      ]
+     }
+    },
+    "rotors": [],
+    "feet": [
+     {
+      "bone": "LeftToeBase",
+      "rest": {
+       "position": [
+        -0.225958,
+        0.040889,
+        0.090511
+       ],
+       "rotation": [
+        0.7053371,
+        -0.0500109,
+        0.0500111,
+        0.7053349
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.224488,
+        0.150142,
+        0.499676
+       ],
+       "rotation": [
+        0.6927721,
+        0.0498829,
+        0.0496481,
+        0.7177142
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      }
+     },
+     {
+      "bone": "RightToeBase",
+      "rest": {
+       "position": [
+        0.224141,
+        0.043457,
+        0.08627
+       ],
+       "rotation": [
+        0.7050741,
+        0.0535765,
+        -0.0535742,
+        0.7050744
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.126422,
+        0.186806,
+        -0.408386
+       ],
+       "rotation": [
+        0.5132324,
+        0.4307933,
+        -0.5641884,
+        0.4823915
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      }
+     }
+    ],
+    "weakPoint": {
+     "anchor": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        -0.0,
+        1.397088,
+        0.225079
+       ],
+       "rotation": [
+        0.243176,
+        -0.0156126,
+        0.0156126,
+        0.9697308
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.114016,
+        1.307125,
+        0.226033
+       ],
+       "rotation": [
+        0.4603221,
+        0.2099604,
+        -0.0609284,
+        0.8604115
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      }
+     },
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius": 0.19,
+     "damageMultiplier": 1.5,
+     "depthTolerance": 0.42,
+     "label": "optic",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        -0.0,
+        1.397088,
+        0.225079
+       ],
+       "rotation": [
+        0.243176,
+        -0.0156126,
+        0.0156126,
+        0.9697308
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.114016,
+        1.307125,
+        0.226033
+       ],
+       "rotation": [
+        0.4603221,
+        0.2099604,
+        -0.0609284,
+        0.8604115
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "head_end",
+     "rest": {
+      "position": [
+       -0.019489,
+       1.850545,
+       0.070371
+      ],
+      "rotation": [
+       0.0282781,
+       -0.0208627,
+       0.0208629,
+       0.9991646
+      ],
+      "scale": [
+       0.01,
+       0.01,
+       0.01
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.091225,
+       1.778229,
+       0.312518
+      ],
+      "rotation": [
+       0.2659635,
+       0.2138847,
+       -0.0062656,
+       0.9399348
+      ],
+      "scale": [
+       0.01,
+       0.01,
+       0.01
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [
+    "RB_WorkerDroid"
+   ],
+   "materialSlots": [
+    "RB_WorkerDroid"
+   ],
+   "boneCount": 27,
+   "boneNames": [
+    "Hips",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase",
+    "Spine02",
+    "Spine01",
+    "Spine",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "neck",
+    "Head",
+    "head_end",
+    "headfront",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "Armature",
+    "char1",
+    "socket_eye"
+   ]
+  },
+  "FeralDepotForeman": {
+   "id": "FeralDepotForeman",
+   "prefab": "Assets/AthenHill/Prefabs/OuterBerms/FeralDepotForeman.prefab",
+   "kind": 0,
+   "kindName": "Walker",
+   "meshKind": "skeletal",
+   "glb": "port/export/combat/droids/FeralDepotForeman.glb",
+   "modelSource": "Assets/AthenHill/Art/OuterBerms/WorkerDroid.glb",
+   "sharesModelWith": "FeralWorkerDroid",
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/FeralDepotForeman/SK_FeralDepotForeman",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/FeralDepotForeman/SKEL_FeralDepotForeman",
+    "animations": {
+     "idle": "/Game/Ashfall/Ported/Combat/Droids/FeralDepotForeman/A_FeralDepotForeman_idle",
+     "walk": "/Game/Ashfall/Ported/Combat/Droids/FeralDepotForeman/A_FeralDepotForeman_walk",
+     "run": "/Game/Ashfall/Ported/Combat/Droids/FeralDepotForeman/A_FeralDepotForeman_run",
+     "attack": "/Game/Ashfall/Ported/Combat/Droids/FeralDepotForeman/A_FeralDepotForeman_attack",
+     "hit": "/Game/Ashfall/Ported/Combat/Droids/FeralDepotForeman/A_FeralDepotForeman_hit",
+     "death": "/Game/Ashfall/Ported/Combat/Droids/FeralDepotForeman/A_FeralDepotForeman_death"
+    }
+   },
+   "clips": {
+    "idle": {
+     "seconds": 1.66667,
+     "source": "glb#idle"
+    },
+    "walk": {
+     "seconds": 1.04167,
+     "source": "glb#walk"
+    },
+    "run": {
+     "seconds": 0.66667,
+     "source": "glb#run"
+    },
+    "attack": {
+     "seconds": 3.5,
+     "source": "glb#attack"
+    },
+    "hit": {
+     "seconds": 1.66667,
+     "source": "glb#hit"
+    },
+    "death": {
+     "seconds": 2.5,
+     "source": "glb#death"
+    }
+   },
+   "missingClips": [],
+   "rootScale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "meshTransform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 2.4284,
+   "heightPose": "idle t=0",
+   "boundsUnscaled": {
+    "min": [
+     -0.352,
+     0.1001,
+     -0.5916
+    ],
+    "max": [
+     0.8226,
+     1.868,
+     0.9121
+    ]
+   },
+   "sockets": {
+    "eye": {
+     "bone": "socket_eye",
+     "rest": {
+      "position": [
+       -0.0,
+       1.397088,
+       0.225079
+      ],
+      "rotation": [
+       0.243176,
+       -0.0156126,
+       0.0156126,
+       0.9697308
+      ],
+      "scale": [
+       0.01,
+       0.01,
+       0.01
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.114016,
+       1.307125,
+       0.226033
+      ],
+      "rotation": [
+       0.4603221,
+       0.2099604,
+       -0.0609284,
+       0.8604115
+      ],
+      "scale": [
+       0.01,
+       0.01,
+       0.01
+      ]
+     }
+    },
+    "rotors": [],
+    "feet": [
+     {
+      "bone": "LeftToeBase",
+      "rest": {
+       "position": [
+        -0.225958,
+        0.040889,
+        0.090511
+       ],
+       "rotation": [
+        0.7053371,
+        -0.0500109,
+        0.0500111,
+        0.7053349
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.224488,
+        0.150142,
+        0.499676
+       ],
+       "rotation": [
+        0.6927721,
+        0.0498829,
+        0.0496481,
+        0.7177142
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      }
+     },
+     {
+      "bone": "RightToeBase",
+      "rest": {
+       "position": [
+        0.224141,
+        0.043457,
+        0.08627
+       ],
+       "rotation": [
+        0.7050741,
+        0.0535765,
+        -0.0535742,
+        0.7050744
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.126422,
+        0.186806,
+        -0.408386
+       ],
+       "rotation": [
+        0.5132324,
+        0.4307933,
+        -0.5641884,
+        0.4823915
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      }
+     }
+    ],
+    "weakPoint": {
+     "anchor": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        -0.0,
+        1.397088,
+        0.225079
+       ],
+       "rotation": [
+        0.243176,
+        -0.0156126,
+        0.0156126,
+        0.9697308
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.114016,
+        1.307125,
+        0.226033
+       ],
+       "rotation": [
+        0.4603221,
+        0.2099604,
+        -0.0609284,
+        0.8604115
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      }
+     },
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius": 0.19,
+     "damageMultiplier": 1.25,
+     "depthTolerance": 0.42,
+     "label": "optic",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        -0.0,
+        1.397088,
+        0.225079
+       ],
+       "rotation": [
+        0.243176,
+        -0.0156126,
+        0.0156126,
+        0.9697308
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.114016,
+        1.307125,
+        0.226033
+       ],
+       "rotation": [
+        0.4603221,
+        0.2099604,
+        -0.0609284,
+        0.8604115
+       ],
+       "scale": [
+        0.01,
+        0.01,
+        0.01
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "head_end",
+     "rest": {
+      "position": [
+       -0.019489,
+       1.850545,
+       0.070371
+      ],
+      "rotation": [
+       0.0282781,
+       -0.0208627,
+       0.0208629,
+       0.9991646
+      ],
+      "scale": [
+       0.01,
+       0.01,
+       0.01
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.091225,
+       1.778229,
+       0.312518
+      ],
+      "rotation": [
+       0.2659635,
+       0.2138847,
+       -0.0062656,
+       0.9399348
+      ],
+      "scale": [
+       0.01,
+       0.01,
+       0.01
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [
+    "RB_ForemanDroid"
+   ],
+   "materialSlots": [
+    "RB_ForemanDroid"
+   ],
+   "boneCount": 27,
+   "boneNames": [
+    "Hips",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase",
+    "Spine02",
+    "Spine01",
+    "Spine",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "neck",
+    "Head",
+    "head_end",
+    "headfront",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "Armature",
+    "char1",
+    "socket_eye"
+   ]
+  },
+  "FeralGunnerDroid": {
+   "id": "FeralGunnerDroid",
+   "prefab": "Assets/AthenHill/Prefabs/OuterBerms/FeralGunnerDroid.prefab",
+   "kind": 0,
+   "kindName": "Walker",
+   "meshKind": "skeletal",
+   "glb": "port/export/combat/droids/FeralGunnerDroid.glb",
+   "modelSource": "Assets/AthenHill/Art/OuterBerms/Ranged/Models/FeralGunner.glb",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/SK_FeralGunnerDroid",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/SKEL_FeralGunnerDroid",
+    "animations": {
+     "idle": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_idle",
+     "walk": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_walk",
+     "run": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_run",
+     "attack": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_attack",
+     "hit": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_hit",
+     "death": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_death",
+     "aim": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_aim",
+     "strafeLeft": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_strafeLeft",
+     "strafeRight": "/Game/Ashfall/Ported/Combat/Droids/FeralGunnerDroid/A_FeralGunnerDroid_strafeRight"
+    }
+   },
+   "clips": {
+    "idle": {
+     "seconds": 4.03333,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/idle.anim"
+    },
+    "walk": {
+     "seconds": 1.06667,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/walk.anim"
+    },
+    "run": {
+     "seconds": 0.66667,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/run.anim"
+    },
+    "attack": {
+     "seconds": 0.6,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/fire.anim"
+    },
+    "hit": {
+     "seconds": 1.0,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/hit.anim"
+    },
+    "death": {
+     "seconds": 3.53333,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/death.anim"
+    },
+    "aim": {
+     "seconds": 4.03333,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/aim.anim"
+    },
+    "strafeLeft": {
+     "seconds": 1.2,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/strafe_left.anim"
+    },
+    "strafeRight": {
+     "seconds": 1.3,
+     "source": "Assets/AthenHill/Art/OuterBerms/Ranged/Clips/FeralGunner/strafe_right.anim"
+    }
+   },
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0009873,
+     1.0009873,
+     1.0009873
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 2.0,
+   "heightPose": "idle t=0",
+   "boundsUnscaled": {
+    "min": [
+     -0.5027,
+     0.0,
+     -0.2959
+    ],
+    "max": [
+     0.7274,
+     2.0,
+     0.5947
+    ]
+   },
+   "sockets": {
+    "eye": {
+     "bone": "socket_eye",
+     "rest": {
+      "position": [
+       0.002342,
+       1.722993,
+       0.102156
+      ],
+      "rotation": [
+       -0.1581264,
+       0.0096842,
+       0.0141734,
+       0.9872697
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.019564,
+       1.652079,
+       0.092879
+      ],
+      "rotation": [
+       -0.0,
+       -0.0,
+       -0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "muzzle": {
+     "bone": "Muzzle",
+     "rest": {
+      "position": [
+       0.993109,
+       0.801095,
+       0.037303
+      ],
+      "rotation": [
+       0.0552485,
+       0.614105,
+       -0.5292953,
+       0.5828114
+      ],
+      "scale": [
+       1.000988,
+       1.000988,
+       1.000988
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.7076,
+       1.087834,
+       0.596789
+      ],
+      "rotation": [
+       -0.0242178,
+       0.2020133,
+       -0.7458182,
+       0.634318
+      ],
+      "scale": [
+       1.000988,
+       1.000987,
+       1.000988
+      ]
+     }
+    },
+    "rotors": [],
+    "feet": [
+     {
+      "bone": "LeftToeBase",
+      "rest": {
+       "position": [
+        -0.210921,
+        0.04499,
+        0.093629
+       ],
+       "rotation": [
+        -0.1468403,
+        0.6916908,
+        0.6916929,
+        0.1468437
+       ],
+       "scale": [
+        0.01001,
+        0.01001,
+        0.01001
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.283819,
+        0.095435,
+        0.175522
+       ],
+       "rotation": [
+        0.1261237,
+        -0.7000015,
+        -0.7034458,
+        0.0059889
+       ],
+       "scale": [
+        0.01001,
+        0.01001,
+        0.01001
+       ]
+      }
+     },
+     {
+      "bone": "RightToeBase",
+      "rest": {
+       "position": [
+        0.197435,
+        0.047496,
+        0.099142
+       ],
+       "rotation": [
+        -0.1686084,
+        -0.6867108,
+        -0.6867077,
+        0.1686097
+       ],
+       "scale": [
+        0.01001,
+        0.01001,
+        0.01001
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.306753,
+        0.119646,
+        -0.116011
+       ],
+       "rotation": [
+        -0.2609904,
+        -0.6991073,
+        -0.6523436,
+        0.1325604
+       ],
+       "scale": [
+        0.01001,
+        0.01001,
+        0.01001
+       ]
+      }
+     }
+    ],
+    "weakPoint": {
+     "anchor": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        0.002342,
+        1.722993,
+        0.102156
+       ],
+       "rotation": [
+        -0.1581264,
+        0.0096842,
+        0.0141734,
+        0.9872697
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.019564,
+        1.652079,
+        0.092879
+       ],
+       "rotation": [
+        -0.0,
+        -0.0,
+        -0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius": 0.19,
+     "damageMultiplier": 1.5,
+     "depthTolerance": 0.42,
+     "label": "optic",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        0.002342,
+        1.722993,
+        0.102156
+       ],
+       "rotation": [
+        -0.1581264,
+        0.0096842,
+        0.0141734,
+        0.9872697
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.019564,
+        1.652079,
+        0.092879
+       ],
+       "rotation": [
+        -0.0,
+        -0.0,
+        -0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "head_end",
+     "rest": {
+      "position": [
+       -0.013319,
+       1.907732,
+       -0.010346
+      ],
+      "rotation": [
+       0.0821919,
+       0.0305798,
+       0.0305798,
+       0.9956778
+      ],
+      "scale": [
+       0.01001,
+       0.01001,
+       0.01001
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.027956,
+       1.863086,
+       0.043526
+      ],
+      "rotation": [
+       0.2387257,
+       0.0145477,
+       0.0217098,
+       0.9707353
+      ],
+      "scale": [
+       0.01001,
+       0.01001,
+       0.01001
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [
+    "FR_FeralGunner"
+   ],
+   "materialSlots": [
+    "FR_FeralGunner",
+    "FR_FeralGunnerGun"
+   ],
+   "boneCount": 29,
+   "boneNames": [
+    "Hips",
+    "Spine02",
+    "Spine01",
+    "Spine",
+    "neck",
+    "Head",
+    "head_end",
+    "headfront",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase",
+    "Armature",
+    "char1",
+    "socket_eye",
+    "ForearmGun",
+    "Muzzle"
+   ]
+  },
+  "FeralScrapReaper": {
+   "id": "FeralScrapReaper",
+   "prefab": "Assets/AthenHill/Prefabs/OuterBerms/FeralScrapReaper.prefab",
+   "kind": 0,
+   "kindName": "Walker",
+   "meshKind": "skeletal",
+   "glb": "port/export/combat/droids/FeralScrapReaper.glb",
+   "modelSource": "Assets/AthenHill/Art/OuterBerms/NextLevel/Models/ScrapReaper.glb",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapReaper/SK_FeralScrapReaper",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapReaper/SKEL_FeralScrapReaper",
+    "animations": {
+     "idle": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapReaper/A_FeralScrapReaper_idle",
+     "walk": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapReaper/A_FeralScrapReaper_walk",
+     "run": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapReaper/A_FeralScrapReaper_run",
+     "attack": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapReaper/A_FeralScrapReaper_attack",
+     "hit": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapReaper/A_FeralScrapReaper_hit",
+     "death": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapReaper/A_FeralScrapReaper_death"
+    }
+   },
+   "clips": {
+    "idle": {
+     "seconds": 3.0,
+     "source": "Assets/AthenHill/Art/OuterBerms/NextLevel/Clips/ScrapReaper/idle.anim"
+    },
+    "walk": {
+     "seconds": 1.04167,
+     "source": "Assets/AthenHill/Art/OuterBerms/NextLevel/Clips/ScrapReaper/walk.anim"
+    },
+    "run": {
+     "seconds": 0.66667,
+     "source": "Assets/AthenHill/Art/OuterBerms/NextLevel/Clips/ScrapReaper/run.anim"
+    },
+    "attack": {
+     "seconds": 0.8,
+     "source": "Assets/AthenHill/Art/OuterBerms/NextLevel/Clips/ScrapReaper/attack.anim"
+    },
+    "hit": {
+     "seconds": 0.6,
+     "source": "Assets/AthenHill/Art/OuterBerms/NextLevel/Clips/ScrapReaper/hit.anim"
+    },
+    "death": {
+     "seconds": 2.0,
+     "source": "Assets/AthenHill/Art/OuterBerms/NextLevel/Clips/ScrapReaper/death.anim"
+    }
+   },
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.2058824,
+     1.2058824,
+     1.2058824
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 2.06,
+   "heightPose": "idle t=0",
+   "boundsUnscaled": {
+    "min": [
+     -0.6169,
+     0.01,
+     -0.5394
+    ],
+    "max": [
+     0.6217,
+     2.06,
+     0.5518
+    ]
+   },
+   "sockets": {
+    "eye": {
+     "bone": "socket_eye",
+     "rest": {
+      "position": [
+       -0.006826,
+       1.699608,
+       0.454311
+      ],
+      "rotation": [
+       1e-07,
+       0.022028,
+       1e-07,
+       0.9997574
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.014755,
+       1.709655,
+       0.454486
+      ],
+      "rotation": [
+       1e-07,
+       1e-07,
+       1e-07,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "rotors": [],
+    "feet": [
+     {
+      "bone": "ball_l",
+      "rest": {
+       "position": [
+        -0.385963,
+        0.044043,
+        0.105266
+       ],
+       "rotation": [
+        -0.7000872,
+        -0.0993875,
+        0.1568418,
+        0.689493
+       ],
+       "scale": [
+        1.205882,
+        1.205882,
+        1.205882
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.385963,
+        0.05409,
+        0.105266
+       ],
+       "rotation": [
+        -0.7000872,
+        -0.0993876,
+        0.1568418,
+        0.6894931
+       ],
+       "scale": [
+        1.205882,
+        1.205882,
+        1.205882
+       ]
+      }
+     },
+     {
+      "bone": "ball_r",
+      "rest": {
+       "position": [
+        0.344638,
+        0.048591,
+        -0.253298
+       ],
+       "rotation": [
+        -0.7023268,
+        0.0820799,
+        0.6797797,
+        0.1946779
+       ],
+       "scale": [
+        1.205882,
+        1.205882,
+        1.205882
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.344638,
+        0.058637,
+        -0.253298
+       ],
+       "rotation": [
+        -0.7023269,
+        0.0820799,
+        0.6797798,
+        0.194678
+       ],
+       "scale": [
+        1.205882,
+        1.205882,
+        1.205882
+       ]
+      }
+     }
+    ],
+    "weakPoint": {
+     "anchor": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        -0.006826,
+        1.699608,
+        0.454311
+       ],
+       "rotation": [
+        1e-07,
+        0.022028,
+        1e-07,
+        0.9997574
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.014755,
+        1.709655,
+        0.454486
+       ],
+       "rotation": [
+        1e-07,
+        1e-07,
+        1e-07,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius": 0.19,
+     "damageMultiplier": 1.25,
+     "depthTolerance": 0.42,
+     "label": "optic",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        -0.006826,
+        1.699608,
+        0.454311
+       ],
+       "rotation": [
+        1e-07,
+        0.022028,
+        1e-07,
+        0.9997574
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.014755,
+        1.709655,
+        0.454486
+       ],
+       "rotation": [
+        1e-07,
+        1e-07,
+        1e-07,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "mixamorig_HeadTop_End",
+     "rest": {
+      "position": [
+       -0.150302,
+       2.05,
+       -0.073842
+      ],
+      "rotation": [
+       -0.6889615,
+       0.1591604,
+       -0.585134,
+       0.3970116
+      ],
+      "scale": [
+       1.205882,
+       1.205882,
+       1.205882
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.134829,
+       2.060047,
+       -0.079474
+      ],
+      "rotation": [
+       -0.675905,
+       0.1503764,
+       -0.6001684,
+       0.4004213
+      ],
+      "scale": [
+       1.205882,
+       1.205882,
+       1.205882
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [
+    "NL_OpticGlow"
+   ],
+   "materialSlots": [
+    "NL_OpticGlow",
+    "NL_ScrapReaper"
+   ],
+   "boneCount": 47,
+   "boneNames": [
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "mixamorig_HeadTop_End",
+    "Bone_017",
+    "headfront",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "mixamorig_LeftHandThumb4",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "mixamorig_LeftHandMiddle4",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "mixamorig_LeftHandPinky4",
+    "Bone_036",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "Bone_037",
+    "thigh_l",
+    "calf_l",
+    "Bone_007",
+    "foot_l",
+    "ball_l",
+    "mixamorig_LeftToe_End",
+    "thigh_r",
+    "calf_r",
+    "Bone_012",
+    "foot_r",
+    "ball_r",
+    "mixamorig_RightToe_End",
+    "target_character",
+    "output_unwrapped",
+    "socket_eye",
+    "socket_glow"
+   ]
+  },
+  "FeralLancerDrone": {
+   "id": "FeralLancerDrone",
+   "prefab": "Assets/AthenHill/Prefabs/OuterBerms/FeralLancerDrone.prefab",
+   "kind": 1,
+   "kindName": "Hover",
+   "meshKind": "skeletal (rigid parts as bones)",
+   "glb": "port/export/combat/droids/FeralLancerDrone.glb",
+   "modelSource": "Assets/AthenHill/Art/OuterBerms/Ranged/Models/FeralLancer.glb",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/FeralLancerDrone/SK_FeralLancerDrone",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/FeralLancerDrone/SKEL_FeralLancerDrone",
+    "animations": {}
+   },
+   "clips": {},
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 0.3348,
+   "heightPose": "rest",
+   "boundsUnscaled": {
+    "min": [
+     -0.9057,
+     -0.3348,
+     -0.8434
+    ],
+    "max": [
+     0.8943,
+     0.3348,
+     1.3064
+    ]
+   },
+   "sockets": {
+    "eye": {
+     "bone": "socket_eye",
+     "rest": {
+      "position": [
+       0.0,
+       0.1,
+       0.95
+      ],
+      "rotation": [
+       0.190809,
+       0.0,
+       0.0,
+       0.9816272
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.0,
+       0.1,
+       0.95
+      ],
+      "rotation": [
+       0.190809,
+       0.0,
+       0.0,
+       0.9816272
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "muzzle": {
+     "bone": "Muzzle",
+     "rest": {
+      "position": [
+       -0.00305,
+       -0.239741,
+       1.31635
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.00305,
+       -0.239741,
+       1.31635
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "rotors": [
+     {
+      "bone": "Rotor_A",
+      "rest": {
+       "position": [
+        -0.628104,
+        0.172758,
+        0.514124
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.628104,
+        0.172758,
+        0.514124
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     {
+      "bone": "Rotor_B",
+      "rest": {
+       "position": [
+        0.627577,
+        0.172614,
+        0.520646
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.627577,
+        0.172614,
+        0.520646
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     {
+      "bone": "Rotor_D",
+      "rest": {
+       "position": [
+        0.531498,
+        0.17281,
+        -0.518143
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.531498,
+        0.17281,
+        -0.518143
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     {
+      "bone": "Rotor_C",
+      "rest": {
+       "position": [
+        -0.530843,
+        0.17281,
+        -0.516626
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.530843,
+        0.17281,
+        -0.516626
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    ],
+    "feet": [],
+    "weakPoint": {
+     "anchor": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        0.0,
+        0.1,
+        0.95
+       ],
+       "rotation": [
+        0.190809,
+        0.0,
+        0.0,
+        0.9816272
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.0,
+        0.1,
+        0.95
+       ],
+       "rotation": [
+        0.190809,
+        0.0,
+        0.0,
+        0.9816272
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius": 0.16,
+     "damageMultiplier": 1.5,
+     "depthTolerance": 0.42,
+     "label": "optic",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        0.0,
+        0.1,
+        0.95
+       ],
+       "rotation": [
+        0.190809,
+        0.0,
+        0.0,
+        0.9816272
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.0,
+        0.1,
+        0.95
+       ],
+       "rotation": [
+        0.190809,
+        0.0,
+        0.0,
+        0.9816272
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "Rotor_C",
+     "rest": {
+      "position": [
+       -0.530843,
+       0.17281,
+       -0.516626
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.530843,
+       0.17281,
+       -0.516626
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [
+    "FR_FeralLancerLens"
+   ],
+   "materialSlots": [
+    "FR_FeralLancer",
+    "FR_FeralLancerLens"
+   ],
+   "boneCount": 9,
+   "boneNames": [
+    "FeralLancer",
+    "Body",
+    "Lens_cap",
+    "Muzzle",
+    "Rotor_A",
+    "Rotor_B",
+    "Rotor_C",
+    "Rotor_D",
+    "socket_eye"
+   ],
+   "rotorBlurDiscs": [
+    {
+     "parent": "stripped:-1584675258867856288",
+     "localPosition": [
+      0.0,
+      0.005,
+      0.0
+     ],
+     "radius": 0.27608228
+    },
+    {
+     "parent": "stripped:8796263650292119389",
+     "localPosition": [
+      0.0,
+      0.005,
+      0.0
+     ],
+     "radius": 0.22849892
+    },
+    {
+     "parent": "stripped:4989289878809070459",
+     "localPosition": [
+      0.0,
+      0.005,
+      0.0
+     ],
+     "radius": 0.2170412
+    },
+    {
+     "parent": "stripped:-6238890754709546327",
+     "localPosition": [
+      0.0,
+      0.005,
+      0.0
+     ],
+     "radius": 0.26925683
+    }
+   ]
+  },
+  "FeralPostSentinel": {
+   "id": "FeralPostSentinel",
+   "prefab": "Assets/AthenHill/Prefabs/OuterBerms/FeralPostSentinel.prefab",
+   "kind": 2,
+   "kindName": "Wheeled",
+   "meshKind": "skeletal (rigid parts as bones)",
+   "glb": "port/export/combat/droids/FeralPostSentinel.glb",
+   "modelSource": "Assets/AthenHill/Art/OuterBerms/NextLevel/Models/PostSentinel.glb",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/FeralPostSentinel/SK_FeralPostSentinel",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/FeralPostSentinel/SKEL_FeralPostSentinel",
+    "animations": {}
+   },
+   "clips": {},
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 1.8939,
+   "heightPose": "rest",
+   "boundsUnscaled": {
+    "min": [
+     -0.3238,
+     0.0,
+     -0.3461
+    ],
+    "max": [
+     0.3211,
+     1.8939,
+     0.3314
+    ]
+   },
+   "sockets": {
+    "eye": {
+     "bone": "socket_eye",
+     "rest": {
+      "position": [
+       -0.00575,
+       1.530523,
+       0.16475
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.00575,
+       1.530523,
+       0.16475
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "muzzle": {
+     "bone": "Muzzle",
+     "rest": {
+      "position": [
+       0.166084,
+       0.534475,
+       0.142618
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.166084,
+       0.534475,
+       0.142618
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "wheel": {
+     "bone": "Wheel",
+     "rest": {
+      "position": [
+       -0.015557,
+       0.209817,
+       -0.008686
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.015557,
+       0.209817,
+       -0.008686
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "rotors": [],
+    "feet": [],
+    "weakPoint": {
+     "anchor": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        -0.00575,
+        1.530523,
+        0.16475
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.00575,
+        1.530523,
+        0.16475
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius": 0.21,
+     "damageMultiplier": 1.25,
+     "depthTolerance": 0.42,
+     "label": "optic",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        -0.00575,
+        1.530523,
+        0.16475
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.00575,
+        1.530523,
+        0.16475
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "Hat",
+     "rest": {
+      "position": [
+       -0.025721,
+       1.776128,
+       -0.047066
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.025721,
+       1.776128,
+       -0.047066
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [
+    "NL_OpticGlow"
+   ],
+   "materialSlots": [
+    "NL_OpticGlow",
+    "NL_PostSentinel"
+   ],
+   "boneCount": 7,
+   "boneNames": [
+    "Body",
+    "Wheel",
+    "Muzzle",
+    "Head",
+    "socket_eye",
+    "socket_glow",
+    "Hat"
+   ]
+  },
+  "FeralScrapDrone": {
+   "id": "FeralScrapDrone",
+   "prefab": "Assets/AthenHill/Prefabs/OuterBerms/FeralScrapDrone.prefab",
+   "kind": 1,
+   "kindName": "Hover",
+   "meshKind": "skeletal (rigid parts as bones)",
+   "glb": "port/export/combat/droids/FeralScrapDrone.glb",
+   "modelSource": "prefab meshes (Art/OuterBerms/Meshes/ScrapDrone_*.asset)",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapDrone/SK_FeralScrapDrone",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/FeralScrapDrone/SKEL_FeralScrapDrone",
+    "animations": {}
+   },
+   "clips": {},
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     -0.00043889022,
+     -0.00016577732,
+     0.0003318677
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     0.65650463,
+     0.65650463,
+     0.65650463
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 0.2121,
+   "heightPose": "rest",
+   "boundsUnscaled": {
+    "min": [
+     -0.625,
+     -0.2121,
+     -0.3411
+    ],
+    "max": [
+     0.625,
+     0.2121,
+     0.3411
+    ]
+   },
+   "sockets": {
+    "eye": {
+     "bone": "socket_eye",
+     "rest": {
+      "position": [
+       0.0,
+       -0.02,
+       0.3
+      ],
+      "rotation": [
+       0.190809,
+       0.0,
+       0.0,
+       0.9816272
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.0,
+       -0.02,
+       0.3
+      ],
+      "rotation": [
+       0.190809,
+       0.0,
+       0.0,
+       0.9816272
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "rotors": [
+     {
+      "bone": "Rotor_A",
+      "rest": {
+       "position": [
+        -0.398099,
+        0.157395,
+        0.012831
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        0.656505,
+        0.656505,
+        0.656505
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.398099,
+        0.157395,
+        0.012831
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        0.656505,
+        0.656505,
+        0.656505
+       ]
+      }
+     },
+     {
+      "bone": "Rotor_B",
+      "rest": {
+       "position": [
+        0.424101,
+        0.157395,
+        0.013992
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        0.656505,
+        0.656505,
+        0.656505
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.424101,
+        0.157395,
+        0.013992
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "scale": [
+        0.656505,
+        0.656505,
+        0.656505
+       ]
+      }
+     }
+    ],
+    "feet": [],
+    "weakPoint": {
+     "anchor": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        0.0,
+        -0.02,
+        0.3
+       ],
+       "rotation": [
+        0.190809,
+        0.0,
+        0.0,
+        0.9816272
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.0,
+        -0.02,
+        0.3
+       ],
+       "rotation": [
+        0.190809,
+        0.0,
+        0.0,
+        0.9816272
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "radius": 0.16,
+     "damageMultiplier": 1.5,
+     "depthTolerance": 0.42,
+     "label": "optic",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_eye",
+      "rest": {
+       "position": [
+        0.0,
+        -0.02,
+        0.3
+       ],
+       "rotation": [
+        0.190809,
+        0.0,
+        0.0,
+        0.9816272
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.0,
+        -0.02,
+        0.3
+       ],
+       "rotation": [
+        0.190809,
+        0.0,
+        0.0,
+        0.9816272
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "Rotor_A",
+     "rest": {
+      "position": [
+       -0.398099,
+       0.157395,
+       0.012831
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       0.656505,
+       0.656505,
+       0.656505
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.398099,
+       0.157395,
+       0.012831
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       0.656505,
+       0.656505,
+       0.656505
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [
+    "RB_ScrapDroneLens"
+   ],
+   "materialSlots": [
+    "RB_ScrapDrone",
+    "RB_ScrapDroneLens"
+   ],
+   "boneCount": 5,
+   "boneNames": [
+    "ScrapDrone_rig",
+    "Rotor_A",
+    "Rotor_B",
+    "Lens_glow",
+    "socket_eye"
+   ],
+   "rotorBlurDiscs": [
+    {
+     "parent": "Rotor A",
+     "localPosition": [
+      0.0,
+      0.004,
+      0.0
+     ],
+     "radius": 0.602796
+    },
+    {
+     "parent": "Rotor B",
+     "localPosition": [
+      0.0,
+      0.004,
+      0.0
+     ],
+     "radius": 0.602796
+    }
+   ]
+  },
+  "CinderHound": {
+   "id": "CinderHound",
+   "prefab": "Assets/AthenHill/Prefabs/BurnZones/CinderHound.prefab",
+   "kind": 0,
+   "kindName": "Walker",
+   "meshKind": "skeletal",
+   "glb": "port/export/combat/droids/CinderHound.glb",
+   "modelSource": "Assets/AthenHill/Art/BurnZones/Actors/Models/CinderHound.glb",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/CinderHound/SK_CinderHound",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/CinderHound/SKEL_CinderHound",
+    "animations": {
+     "idle": "/Game/Ashfall/Ported/Combat/Droids/CinderHound/A_CinderHound_idle",
+     "walk": "/Game/Ashfall/Ported/Combat/Droids/CinderHound/A_CinderHound_walk",
+     "run": "/Game/Ashfall/Ported/Combat/Droids/CinderHound/A_CinderHound_run",
+     "attack": "/Game/Ashfall/Ported/Combat/Droids/CinderHound/A_CinderHound_attack",
+     "hit": "/Game/Ashfall/Ported/Combat/Droids/CinderHound/A_CinderHound_hit",
+     "death": "/Game/Ashfall/Ported/Combat/Droids/CinderHound/A_CinderHound_death"
+    }
+   },
+   "clips": {
+    "idle": {
+     "seconds": 3.56667,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/CinderHound/idle.anim"
+    },
+    "walk": {
+     "seconds": 0.93333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/CinderHound/walk.anim"
+    },
+    "run": {
+     "seconds": 0.51667,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/CinderHound/run.anim"
+    },
+    "attack": {
+     "seconds": 1.2,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/CinderHound/attack.anim"
+    },
+    "hit": {
+     "seconds": 0.75,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/CinderHound/hit.anim"
+    },
+    "death": {
+     "seconds": 1.6,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/CinderHound/death.anim"
+    }
+   },
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 0.7702,
+   "heightPose": "idle t=0",
+   "boundsUnscaled": {
+    "min": [
+     -0.1854,
+     -0.0014,
+     -0.7493
+    ],
+    "max": [
+     0.2257,
+     0.7702,
+     0.7459
+    ]
+   },
+   "sockets": {
+    "rotors": [],
+    "feet": [
+     {
+      "bone": "LeftFrontToeBase",
+      "rest": {
+       "position": [
+        -0.112063,
+        0.027677,
+        0.21956
+       ],
+       "rotation": [
+        -0.0035809,
+        0.5926657,
+        0.805255,
+        0.0172919
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.097666,
+        0.027677,
+        0.094401
+       ],
+       "rotation": [
+        -0.0035809,
+        0.5926675,
+        0.8052574,
+        0.0172919
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     {
+      "bone": "RightFrontToeBase",
+      "rest": {
+       "position": [
+        0.112206,
+        0.027677,
+        0.21956
+       ],
+       "rotation": [
+        -0.0035809,
+        -0.5926658,
+        -0.8052549,
+        0.0172919
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.095498,
+        0.027677,
+        0.291995
+       ],
+       "rotation": [
+        -0.0035807,
+        -0.5926559,
+        -0.8052414,
+        0.0172922
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     {
+      "bone": "LeftHindToeBase",
+      "rest": {
+       "position": [
+        -0.116016,
+        0.032464,
+        -0.46471
+       ],
+       "rotation": [
+        -0.0039861,
+        0.6344101,
+        0.7727373,
+        0.0196214
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.145783,
+        0.032464,
+        -0.299578
+       ],
+       "rotation": [
+        -0.0039858,
+        0.6343891,
+        0.7727119,
+        0.019622
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     {
+      "bone": "RightHindToeBase",
+      "rest": {
+       "position": [
+        0.116158,
+        0.032464,
+        -0.46471
+       ],
+       "rotation": [
+        -0.0039861,
+        -0.6344101,
+        -0.7727373,
+        0.0196214
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.1867,
+        0.032464,
+        -0.410724
+       ],
+       "rotation": [
+        -0.0039859,
+        -0.6343977,
+        -0.7727223,
+        0.0196218
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    ],
+    "weakPoint": {
+     "anchor": {
+      "bone": "Head",
+      "rest": {
+       "position": [
+        7.1e-05,
+        0.743662,
+        0.453395
+       ],
+       "rotation": [
+        0.8464876,
+        0.0,
+        0.0,
+        0.5324084
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        8.2e-05,
+        0.624191,
+        0.514139
+       ],
+       "rotation": [
+        0.8777469,
+        1.17e-05,
+        -1.93e-05,
+        0.4791246
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "offset": [
+      -7.131583e-05,
+      0.046463203,
+      -0.05709215
+     ],
+     "radius": 0.13,
+     "damageMultiplier": 1.5,
+     "depthTolerance": 0.42,
+     "label": "head",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_weakpoint",
+      "rest": {
+       "position": [
+        -0.0,
+        0.775,
+        0.52
+       ],
+       "rotation": [
+        0.8464876,
+        0.0,
+        0.0,
+        0.5324084
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        1.4e-05,
+        0.647081,
+        0.584099
+       ],
+       "rotation": [
+        0.8777469,
+        1.17e-05,
+        -1.93e-05,
+        0.4791246
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "LeftEar",
+     "rest": {
+      "position": [
+       -0.074,
+       0.838,
+       0.433
+      ],
+      "rotation": [
+       -0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       -0.07399,
+       0.720324,
+       0.505531
+      ],
+      "rotation": [
+       0.0212562,
+       -0.1065866,
+       0.0513096,
+       0.9927511
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [
+    "CinderHound"
+   ],
+   "materialSlots": [
+    "CinderHound"
+   ],
+   "boneCount": 38,
+   "boneNames": [
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Spine2",
+    "Spine3",
+    "Neck",
+    "Neck1",
+    "Head",
+    "Jaw",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftFrontFoot",
+    "LeftFrontToeBase",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightFrontFoot",
+    "RightFrontToeBase",
+    "Tail1",
+    "Tail2",
+    "Tail3",
+    "Tail4",
+    "Tail5",
+    "Tail6",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftHindFoot",
+    "LeftHindToeBase",
+    "RightUpLeg",
+    "RightLeg",
+    "RightHindFoot",
+    "RightHindToeBase",
+    "LeftEar",
+    "RightEar",
+    "Armature",
+    "socket_weakpoint",
+    "CinderHound_LOD0"
+   ]
+  },
+  "ScavengerBlade": {
+   "id": "ScavengerBlade",
+   "prefab": "Assets/AthenHill/Prefabs/BurnZones/ScavengerBlade.prefab",
+   "kind": 0,
+   "kindName": "Walker",
+   "meshKind": "skeletal",
+   "glb": "port/export/combat/droids/ScavengerBlade.glb",
+   "modelSource": "Assets/AthenHill/Art/BurnZones/Actors/Models/ScavengerBlade.glb",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/ScavengerBlade/SK_ScavengerBlade",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/ScavengerBlade/SKEL_ScavengerBlade",
+    "animations": {
+     "idle": "/Game/Ashfall/Ported/Combat/Droids/ScavengerBlade/A_ScavengerBlade_idle",
+     "walk": "/Game/Ashfall/Ported/Combat/Droids/ScavengerBlade/A_ScavengerBlade_walk",
+     "run": "/Game/Ashfall/Ported/Combat/Droids/ScavengerBlade/A_ScavengerBlade_run",
+     "attack": "/Game/Ashfall/Ported/Combat/Droids/ScavengerBlade/A_ScavengerBlade_attack",
+     "hit": "/Game/Ashfall/Ported/Combat/Droids/ScavengerBlade/A_ScavengerBlade_hit",
+     "death": "/Game/Ashfall/Ported/Combat/Droids/ScavengerBlade/A_ScavengerBlade_death"
+    }
+   },
+   "clips": {
+    "idle": {
+     "seconds": 4.4,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerBlade/idle.anim"
+    },
+    "walk": {
+     "seconds": 1.03333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerBlade/walk.anim"
+    },
+    "run": {
+     "seconds": 0.5,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerBlade/run.anim"
+    },
+    "attack": {
+     "seconds": 1.4,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerBlade/attack.anim"
+    },
+    "hit": {
+     "seconds": 0.66667,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerBlade/hit.anim"
+    },
+    "death": {
+     "seconds": 1.73333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerBlade/death.anim"
+    }
+   },
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 1.6314,
+   "heightPose": "idle t=0",
+   "boundsUnscaled": {
+    "min": [
+     -0.2579,
+     -0.0003,
+     -0.2804
+    ],
+    "max": [
+     0.4742,
+     1.6314,
+     1.0023
+    ]
+   },
+   "sockets": {
+    "rotors": [],
+    "feet": [
+     {
+      "bone": "LeftToeBase",
+      "rest": {
+       "position": [
+        -0.253164,
+        0.055482,
+        0.106419
+       ],
+       "rotation": [
+        -0.4934362,
+        0.5286795,
+        0.5286804,
+        0.4444275
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.193361,
+        0.061889,
+        0.547048
+       ],
+       "rotation": [
+        -0.4538,
+        0.5832384,
+        0.530911,
+        0.4147676
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     {
+      "bone": "RightToeBase",
+      "rest": {
+       "position": [
+        0.248086,
+        0.050977,
+        0.118945
+       ],
+       "rotation": [
+        -0.4362253,
+        -0.4959162,
+        -0.495916,
+        0.5637747
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.311871,
+        0.054659,
+        -0.17274
+       ],
+       "rotation": [
+        -0.5764394,
+        -0.1310593,
+        -0.1885836,
+        0.7842049
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    ],
+    "weakPoint": {
+     "anchor": {
+      "bone": "Head",
+      "rest": {
+       "position": [
+        -0.003398,
+        1.461575,
+        -0.019438
+       ],
+       "rotation": [
+        0.0308443,
+        -0.0033617,
+        -0.0033617,
+        0.9995129
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.083376,
+        1.363145,
+        0.115399
+       ],
+       "rotation": [
+        0.1117413,
+        0.1841103,
+        -0.1028492,
+        0.9711021
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "offset": [
+      0.0030301292,
+      0.122501925,
+      0.06198161
+     ],
+     "radius": 0.15,
+     "damageMultiplier": 1.5,
+     "depthTolerance": 0.42,
+     "label": "head",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_weakpoint",
+      "rest": {
+       "position": [
+        0.0,
+        1.58,
+        0.05
+       ],
+       "rotation": [
+        0.0308443,
+        -0.0033617,
+        -0.0033617,
+        0.9995129
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.136386,
+        1.463717,
+        0.192424
+       ],
+       "rotation": [
+        0.1117413,
+        0.1841103,
+        -0.1028492,
+        0.9711021
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "head_end",
+     "rest": {
+      "position": [
+       -0.001639,
+       1.731229,
+       -0.002773
+      ],
+      "rotation": [
+       0.0308723,
+       -0.0001019,
+       -0.0032628,
+       0.999518
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.148461,
+       1.620856,
+       0.163801
+      ],
+      "rotation": [
+       0.1120925,
+       0.1872749,
+       -0.102489,
+       0.9704944
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [],
+   "materialSlots": [
+    "ScavengerBlade",
+    "ScavengerWeapons"
+   ],
+   "boneCount": 67,
+   "boneNames": [
+    "Hips",
+    "Spine02",
+    "Spine01",
+    "Spine",
+    "neck",
+    "Head",
+    "head_end",
+    "headfront",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "Bone_046",
+    "LeftHandThumb1",
+    "LeftHandThumb2",
+    "LeftHandThumb3",
+    "mixamorig_LeftHandThumb4",
+    "LeftHandMiddle1",
+    "LeftHandMiddle2",
+    "LeftHandMiddle3",
+    "LeftHand_End",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "Bone_047",
+    "RightHandMiddle1",
+    "RightHandMiddle2",
+    "RightHandMiddle3",
+    "RightHand_End",
+    "RightHandThumb1",
+    "RightHandThumb2",
+    "RightHandThumb3",
+    "mixamorig_RightHandThumb4",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "LeftToe_end",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase",
+    "RightToe_end",
+    "LeftHandIndex1",
+    "LeftHandIndex2",
+    "LeftHandIndex3",
+    "LeftHandRing1",
+    "LeftHandRing2",
+    "LeftHandRing3",
+    "LeftHandPinky1",
+    "LeftHandPinky2",
+    "LeftHandPinky3",
+    "RightHandIndex1",
+    "RightHandIndex2",
+    "RightHandIndex3",
+    "RightHandRing1",
+    "RightHandRing2",
+    "RightHandRing3",
+    "RightHandPinky1",
+    "RightHandPinky2",
+    "RightHandPinky3",
+    "Weapon",
+    "Armature",
+    "socket_weakpoint",
+    "PryBarBlade",
+    "ScavengerBlade_LOD0"
+   ]
+  },
+  "ScavengerGun": {
+   "id": "ScavengerGun",
+   "prefab": "Assets/AthenHill/Prefabs/BurnZones/ScavengerGun.prefab",
+   "kind": 0,
+   "kindName": "Walker",
+   "meshKind": "skeletal",
+   "glb": "port/export/combat/droids/ScavengerGun.glb",
+   "modelSource": "Assets/AthenHill/Art/BurnZones/Actors/Models/ScavengerGun.glb",
+   "sharesModelWith": null,
+   "unreal": {
+    "skeletalMesh": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/SK_ScavengerGun",
+    "skeleton": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/SKEL_ScavengerGun",
+    "animations": {
+     "idle": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_idle",
+     "walk": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_walk",
+     "run": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_run",
+     "attack": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_attack",
+     "hit": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_hit",
+     "death": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_death",
+     "aim": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_aim",
+     "strafeLeft": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_strafeLeft",
+     "strafeRight": "/Game/Ashfall/Ported/Combat/Droids/ScavengerGun/A_ScavengerGun_strafeRight"
+    }
+   },
+   "clips": {
+    "idle": {
+     "seconds": 4.0,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/idle.anim"
+    },
+    "walk": {
+     "seconds": 1.03333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/walk.anim"
+    },
+    "run": {
+     "seconds": 0.63333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/run.anim"
+    },
+    "attack": {
+     "seconds": 0.28333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/attack.anim"
+    },
+    "hit": {
+     "seconds": 0.63333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/hit.anim"
+    },
+    "death": {
+     "seconds": 1.73333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/death.anim"
+    },
+    "aim": {
+     "seconds": 2.4,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/aim.anim"
+    },
+    "strafeLeft": {
+     "seconds": 1.03333,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/strafe_left.anim"
+    },
+    "strafeRight": {
+     "seconds": 0.96667,
+     "source": "Assets/AthenHill/Art/BurnZones/Actors/Clips/ScavengerGun/strafe_right.anim"
+    }
+   },
+   "missingClips": [],
+   "rootScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "meshTransform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "note": "Unity local transform of the GLB root under the droid root (the prefab root carries FeralDroid). Apply under the actor root scale (rootScale). Unreal: convert with the contract P mapping, then the mesh component needs the -90 degree yaw like characters (GLB faces glTF +Z = Unity +Z = Unreal +Y)."
+   },
+   "heightM": 1.7768,
+   "heightPose": "idle t=0",
+   "boundsUnscaled": {
+    "min": [
+     -0.3037,
+     -0.0019,
+     -0.3165
+    ],
+    "max": [
+     0.4122,
+     1.7768,
+     0.8004
+    ]
+   },
+   "sockets": {
+    "muzzle": {
+     "bone": "Muzzle",
+     "rest": {
+      "position": [
+       0.557285,
+       0.359759,
+       0.566131
+      ],
+      "rotation": [
+       0.4583129,
+       0.0838701,
+       0.1592758,
+       0.8703714
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.112782,
+       0.843164,
+       0.795277
+      ],
+      "rotation": [
+       0.2161426,
+       -0.0234171,
+       -0.0272453,
+       0.9757006
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "rotors": [],
+    "feet": [
+     {
+      "bone": "LeftToeBase",
+      "rest": {
+       "position": [
+        -0.209926,
+        0.040695,
+        0.151412
+       ],
+       "rotation": [
+        -0.3476316,
+        0.5271528,
+        0.5271528,
+        0.5686581
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        -0.241962,
+        0.039171,
+        0.173663
+       ],
+       "rotation": [
+        -0.3803554,
+        0.471932,
+        0.4947859,
+        0.6227334
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     {
+      "bone": "RightToeBase",
+      "rest": {
+       "position": [
+        0.212226,
+        0.034611,
+        0.155976
+       ],
+       "rotation": [
+        -0.3141218,
+        -0.4845542,
+        -0.484554,
+        0.6570708
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.354327,
+        0.032043,
+        -0.092326
+       ],
+       "rotation": [
+        -0.4311141,
+        -0.2830539,
+        -0.3658239,
+        0.7747219
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    ],
+    "weakPoint": {
+     "anchor": {
+      "bone": "Head",
+      "rest": {
+       "position": [
+        -0.003516,
+        1.558572,
+        0.040423
+       ],
+       "rotation": [
+        0.0046073,
+        0.001532,
+        0.001532,
+        0.999987
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.019839,
+        1.537518,
+        -0.008261
+       ],
+       "rotation": [
+        0.1691693,
+        -0.0019296,
+        -0.0156122,
+        0.9854615
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "offset": [
+      0.0037678392,
+      0.09150118,
+      0.008744997
+     ],
+     "radius": 0.15,
+     "damageMultiplier": 1.5,
+     "depthTolerance": 0.42,
+     "label": "head",
+     "offsetFrame": "anchor bone rotation (Unity: anchor.rotation * offset, world metres)",
+     "centre": {
+      "bone": "socket_weakpoint",
+      "rest": {
+       "position": [
+        -0.0,
+        1.65,
+        0.05
+       ],
+       "rotation": [
+        0.0046073,
+        0.001532,
+        0.001532,
+        0.999987
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "idle0": {
+       "position": [
+        0.026281,
+        1.620704,
+        0.030492
+       ],
+       "rotation": [
+        0.1691693,
+        -0.0019296,
+        -0.0156122,
+        0.9854615
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "top": {
+     "bone": "head_end",
+     "rest": {
+      "position": [
+       -0.004227,
+       1.791696,
+       0.042573
+      ],
+      "rotation": [
+       0.0046119,
+       6.5e-06,
+       0.0015252,
+       0.9999882
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "idle0": {
+      "position": [
+       0.026861,
+       1.757196,
+       0.069485
+      ],
+      "rotation": [
+       0.1691476,
+       -0.003433,
+       -0.0158701,
+       0.985457
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "sockets_note": "Unity space, metres, relative to the droid root at rootScale 1 (multiply positions by rootScale); rest = model bind pose, idle0 = first frame of the idle clip. \"bone\" is the Unreal bone name (sanitised node name).",
+   "axes": {
+    "rotorSpin": "local +Y (Unity), alternate rotors counter-rotate (FeralDroid.Rotors)",
+    "wheelRoll": "local +X (Unity), degrees = distance / wheelRadius (FeralDroid.WheelSpin)"
+   },
+   "glowMaterialSlots": [],
+   "materialSlots": [
+    "ScavengerGun",
+    "ScavengerWeapons"
+   ],
+   "boneCount": 72,
+   "boneNames": [
+    "Hips",
+    "Spine02",
+    "Spine01",
+    "Spine",
+    "neck",
+    "Head",
+    "head_end",
+    "headfront",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftHandPinky1",
+    "LeftHandPinky2",
+    "LeftHandPinky3",
+    "mixamorig_LeftHandPinky4",
+    "LeftHandThumb1",
+    "LeftHandThumb2",
+    "LeftHandThumb3",
+    "mixamorig_LeftHandThumb4",
+    "LeftHandRing1",
+    "LeftHandRing2",
+    "LeftHandRing3",
+    "mixamorig_LeftHandRing4",
+    "LeftHandMiddle1",
+    "LeftHandMiddle2",
+    "LeftHandMiddle3",
+    "LeftHand_End",
+    "LeftHandIndex1",
+    "LeftHandIndex2",
+    "LeftHandIndex3",
+    "mixamorig_LeftHandIndex4",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "RightHandPinky1",
+    "RightHandPinky2",
+    "RightHandPinky3",
+    "mixamorig_RightHandPinky4",
+    "RightHandRing1",
+    "RightHandRing2",
+    "RightHandRing3",
+    "mixamorig_RightHandRing4",
+    "RightHandThumb1",
+    "RightHandThumb2",
+    "RightHandThumb3",
+    "mixamorig_RightHandThumb4",
+    "RightHandMiddle1",
+    "RightHandMiddle2",
+    "RightHandMiddle3",
+    "RightHand_End",
+    "RightHandIndex1",
+    "RightHandIndex2",
+    "RightHandIndex3",
+    "mixamorig_RightHandIndex4",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "LeftToe_end",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase",
+    "RightToe_end",
+    "Weapon",
+    "Armature",
+    "socket_weakpoint",
+    "ScrapLongGun",
+    "Muzzle",
+    "ScavengerGun_LOD0"
+   ]
+  }
+ }
+}

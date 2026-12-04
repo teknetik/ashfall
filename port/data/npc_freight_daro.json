@@ -1,0 +1,62 @@
+{
+  "schema": "ashfall-port/data/NpcDefinition/1",
+  "source": "Assets/AthenHill/Data/npc_freight_daro.asset",
+  "id": "npc_freight_daro",
+  "displayName": "Daro",
+  "role": "Karaveen caravan porter",
+  "entries": [],
+  "nodes": [
+    {
+      "id": "greeting",
+      "title": "Karaveen porter",
+      "text": "I'm with the Karaveen. I haul the loads that have to go where the Tube doesn't.",
+      "voice": null,
+      "choices": [
+        {
+          "id": "freight_remaining",
+          "label": "What about the caravan?",
+          "next": "freight_remaining",
+          "action": "",
+          "requires": "flag:freight:first_water, !flag:freight:second_delivery",
+          "setFlag": ""
+        },
+        {
+          "id": "freight_karaveen",
+          "label": "What would pump seals do for the caravan?",
+          "next": "freight_karaveen",
+          "action": "",
+          "requires": "flag:freight:seals, !flag:freight:caravan",
+          "setFlag": "freight:caravan"
+        },
+        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "freight_karaveen",
+      "title": "Karaveen caravan porter",
+      "text": "The south road doesn't have a Tube. Our cart carries a pump to draw from the way cisterns, but it's leaking at the shaft. A set of seals gets us and the load moving.",
+      "voice": null,
+      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+    },
+    {
+      "id": "freight_remaining",
+      "title": "Karaveen caravan porter",
+      "text": "We've held the cart at Node 07. Let Pell know if the next lot comes through. The cisterns on the road won't fill the pump by themselves.",
+      "voice": null,
+      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+    }
+  ],
+  "shop": {
+    "title": "Basic General",
+    "subtitle": "Mira · Supplies, parts and salvage",
+    "supplies": true,
+    "parts": true,
+    "salvage": true,
+    "stockTags": [],
+    "excludeTags": [],
+    "magazines": false,
+    "buysMade": []
+  },
+  "firstVisitGift": "",
+  "firstVisitGiftCount": 1
+}

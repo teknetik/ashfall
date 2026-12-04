@@ -1,0 +1,98 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "Assets/AthenHill/Data/Barks/barks_npc_vex.asset",
+  "speakerId": "npc_vex",
+  "displayName": "Vex",
+  "lines": [
+    {
+      "id": "greet_carts",
+      "trigger": "Greeting",
+      "text": "Through you go. Mind the carts.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-greet_carts.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_morning",
+      "trigger": "Greeting",
+      "text": "Gate's open. Caravans have the morning.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-greet_morning.wav",
+      "requires": "",
+      "hours": [5, 11],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_night",
+      "trigger": "Greeting",
+      "text": "Late to be coming through. Stay where I can see you.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-greet_night.wav",
+      "requires": "",
+      "hours": [21, 5],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_stone",
+      "trigger": "Idle",
+      "text": "Three generations of patches on this stone.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-idle_stone.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_everyone",
+      "trigger": "Idle",
+      "text": "Everyone gets through. Everyone helps hold the gate.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-idle_everyone.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Weapons away inside the gate. Wardens' rule, and the Column agrees.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-weapon.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_primer",
+      "trigger": "Acknowledge",
+      "text": "Made it back through the Berms. Plenty don't, first time.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-ack_primer.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_home",
+      "trigger": "Acknowledge",
+      "text": "Heard you've got a key now. Near enough one of us.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-ack_home.wav",
+      "requires": "flag:home_leased",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "order_done",
+      "trigger": "OrderDone",
+      "text": "Saw you come in on Warden business. Good on you.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_vex-order_done.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}

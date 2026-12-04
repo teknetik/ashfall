@@ -1,0 +1,98 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "Assets/AthenHill/Data/Barks/barks_npc_torr.asset",
+  "speakerId": "npc_torr",
+  "displayName": "Torr",
+  "lines": [
+    {
+      "id": "greet_part",
+      "trigger": "Greeting",
+      "text": "Hey. Got a spare part for me? No? Worth asking.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-greet_part.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_again",
+      "trigger": "Greeting",
+      "text": "You again. Good. Something's always broken.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-greet_again.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_boards",
+      "trigger": "Idle",
+      "text": "Three terminals, two spare boards. Somebody's waiting.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-idle_boards.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_slab",
+      "trigger": "Idle",
+      "text": "If the slab says nothing, ask a person.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-idle_slab.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_night",
+      "trigger": "Idle",
+      "text": "Screens act up after dark. Always have.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-idle_night.wav",
+      "requires": "",
+      "hours": [20, 5],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Whoa. Wardens see that in here, you'll lose it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-weapon.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_primer",
+      "trigger": "Acknowledge",
+      "text": "Back from the Berms? Bring me anything with a circuit board.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-ack_primer.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_home",
+      "trigger": "Acknowledge",
+      "text": "Got yourself a roof, I hear. Keep that locker shut.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-ack_home.wav",
+      "requires": "flag:home_leased",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "order_done",
+      "trigger": "OrderDone",
+      "text": "Another one of Ossa's orders done? Not bad.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-order_done.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}

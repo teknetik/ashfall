@@ -1,0 +1,1294 @@
+{
+ "schema": "ashfall-port/combat/audio/1",
+ "note": "Unity field name -> Unreal SoundWave object path (or list). clips{} lists every combat WAV with its Unreal path and length in seconds.",
+ "droids": {
+  "FeralDepotForeman": {
+   "alertClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_alert",
+   "strikeClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_strike",
+   "hitClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_hit",
+   "deathClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_windup",
+   "footstepClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_2"
+   ],
+   "audioSources": {}
+  },
+  "FeralGunnerDroid": {
+   "fireClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/gunner_fire",
+   "alertClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_alert",
+   "strikeClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_strike",
+   "hitClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_hit",
+   "deathClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/gunner_aim",
+   "footstepClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_2"
+   ],
+   "alertVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_alert"
+   ],
+   "windupVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_tell"
+   ],
+   "fireVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_shot_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_shot_2"
+   ],
+   "deathVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_death"
+   ],
+   "audioSources": {}
+  },
+  "FeralLancerDrone": {
+   "fireClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/lancer_fire",
+   "alertClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_alert",
+   "strikeClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_strike",
+   "hitClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_hit",
+   "deathClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/lancer_charge",
+   "alertVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_alert"
+   ],
+   "windupVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_tell"
+   ],
+   "fireVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_launch_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_launch_2"
+   ],
+   "deathVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_death"
+   ],
+   "audioSources": {
+    "Rotor hum": {
+     "clip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/drone_rotor",
+     "loop": true,
+     "volume": 1.0,
+     "pitch": 0.8,
+     "minDistance": 1.5,
+     "maxDistance": 20.0
+    }
+   }
+  },
+  "FeralPostSentinel": {
+   "fireClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/gunner_fire",
+   "alertClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_alert",
+   "strikeClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_strike",
+   "hitClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_hit",
+   "deathClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/gunner_aim",
+   "footstepClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_2"
+   ],
+   "alertVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_alert"
+   ],
+   "windupVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_aim"
+   ],
+   "fireVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_fire_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_fire_2"
+   ],
+   "deathVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_death"
+   ],
+   "audioSources": {
+    "Roll loop audio": {
+     "clip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_roll_loop",
+     "loop": true,
+     "volume": 0.0,
+     "pitch": 1.0,
+     "minDistance": 12.0,
+     "maxDistance": 120.0
+    }
+   }
+  },
+  "FeralScrapDrone": {
+   "alertClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_alert",
+   "strikeClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_strike",
+   "hitClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_hit",
+   "deathClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/drone_windup",
+   "audioSources": {
+    "Rotor hum": {
+     "clip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/drone_rotor",
+     "loop": true,
+     "volume": 1.0,
+     "pitch": 1.0,
+     "minDistance": 1.5,
+     "maxDistance": 20.0
+    }
+   }
+  },
+  "FeralScrapReaper": {
+   "alertClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_alert",
+   "strikeClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_strike",
+   "hitClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_hit",
+   "deathClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_windup",
+   "footstepClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_2"
+   ],
+   "alertVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_alert"
+   ],
+   "windupVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_windup"
+   ],
+   "strikeVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_strike_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_strike_2"
+   ],
+   "deathVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_death"
+   ],
+   "stepVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_step_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_step_2"
+   ],
+   "audioSources": {}
+  },
+  "FeralWorkerDroid": {
+   "alertClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_alert",
+   "strikeClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_strike",
+   "hitClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_hit",
+   "deathClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_windup",
+   "footstepClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_2"
+   ],
+   "audioSources": {}
+  },
+  "CinderHound": {
+   "alertClip": "/Game/Ashfall/Ported/Audio/BurnZones/hound_alert",
+   "hitClip": "/Game/Ashfall/Ported/Audio/BurnZones/hound_hurt",
+   "deathClip": "/Game/Ashfall/Ported/Audio/BurnZones/hound_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/BurnZones/hound_attack",
+   "footstepClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_01",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_02",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_03",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_04",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_05",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_06"
+   ],
+   "audioSources": {}
+  },
+  "ScavengerBlade": {
+   "strikeClip": "/Game/Ashfall/Ported/Audio/BurnZones/work_pry",
+   "hitClip": "/Game/Ashfall/Ported/Audio/BurnZones/scav_hurt",
+   "deathClip": "/Game/Ashfall/Ported/Audio/BurnZones/scav_death",
+   "footstepClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_01",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_02",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_03",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_04",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_05",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_06"
+   ],
+   "audioSources": {}
+  },
+  "ScavengerGun": {
+   "fireClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_01",
+   "hitClip": "/Game/Ashfall/Ported/Audio/BurnZones/scav_hurt",
+   "deathClip": "/Game/Ashfall/Ported/Audio/BurnZones/scav_death",
+   "windupClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_01",
+   "footstepClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_01",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_02",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_03",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_04",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_05",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_06"
+   ],
+   "fireVariants": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_01",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_02",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_03",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_04"
+   ],
+   "audioSources": {}
+  }
+ },
+ "bolts": {
+  "DroidBolt_Sentinel": {
+   "impactClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_impact_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_impact_2"
+   ],
+   "flybyClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_2",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_4"
+   ],
+   "audioSources": {}
+  },
+  "DroidBolt_Gunner": {
+   "impactClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_impact_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_impact_2"
+   ],
+   "flybyClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_2",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_4"
+   ],
+   "audioSources": {}
+  },
+  "DroidBolt_Lancer": {
+   "impactClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_impact"
+   ],
+   "flybyClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_2",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_4"
+   ],
+   "audioSources": {}
+  },
+  "DroidBolt_Scavenger": {
+   "impactClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_impact_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_impact_2"
+   ],
+   "flybyClips": [
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_1",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_2",
+    "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_4"
+   ],
+   "audioSources": {}
+  }
+ },
+ "player": {
+  "shotClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/scrap_pistol_shot",
+  "emptyClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/scrap_pistol_empty",
+  "hurtClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/player_hurt",
+  "drawClip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/scrap_pistol_draw",
+  "shotMech": [
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_01",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_02",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_03",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_04",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_05",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_06"
+  ],
+  "shotBody": [
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_01",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_02",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_03",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_04",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_05",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_06"
+  ],
+  "shotTail": [
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_01",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_02",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_03",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_04",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_05",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_06"
+  ],
+  "emptyClips": [
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_empty_01",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_empty_02",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_empty_03"
+  ],
+  "drawClips": [
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_draw_01",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_draw_02"
+  ],
+  "holsterClips": [
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_holster_01",
+   "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_holster_02"
+  ],
+  "rattleClips": [],
+  "damperClips": [],
+  "mechGain": 0.55,
+  "bodyGain": 0.69,
+  "tailGain": 0.37,
+  "closeMechScale": 1.15,
+  "closeTailScale": 0.7,
+  "rattleAbove": 0.5,
+  "rattleGain": 0.45,
+  "rattleMoveGain": 0.22,
+  "damperGain": 0.35,
+  "weaponSounds": [
+   {
+    "weaponId": "weapon_field_rifle",
+    "mech": [
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_01",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_02",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_03",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_04",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_05",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_06"
+    ],
+    "body": [
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_01",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_02",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_03",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_04",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_05",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_06",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_07",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_08"
+    ],
+    "tail": [
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_01",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_02",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_03",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_04",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_05",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_06"
+    ],
+    "empty": [
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_empty_01",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_empty_02"
+    ],
+    "draw": [
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_draw_01",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_draw_02"
+    ],
+    "holster": [
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_holster_01",
+     "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_holster_02"
+    ],
+    "mechGain": 0.512,
+    "bodyGain": 0.699,
+    "tailGain": 0.354,
+    "burstTailScale": 0.75,
+    "pitch": [
+     0.98,
+     1.02
+    ]
+   }
+  ],
+  "audioSources": {
+   "Berms pistol audio": null,
+   "Pistol tail": null
+  }
+ },
+ "rangeTarget": {
+  "audioSources": {
+   "RangeTarget": {
+    "clip": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/target_clang",
+    "loop": false,
+    "volume": 1.0,
+    "pitch": 1.0,
+    "minDistance": 3.0,
+    "maxDistance": 45.0
+   }
+  },
+  "fields": {
+   "pivot": "{fileID: 4275164880968187113}",
+   "fallAngle": "78",
+   "fallSeconds": "0.35",
+   "clang": "{fileID: 2904777135720521733}",
+   "sparks": "{fileID: 2496995158732563924}\n"
+  }
+ },
+ "clips": {
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/droid-alert.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_alert",
+   "seconds": 0.88,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/droid-strike.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_strike",
+   "seconds": 0.5154,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/droid-hit.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_hit",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/droid-death.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_death",
+   "seconds": 1.5686,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/droid-windup.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_windup",
+   "seconds": 0.6554,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/droid-step-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_1",
+   "seconds": 0.4686,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/droid-step-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/droid_step_2",
+   "seconds": 0.4266,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/gunner-fire.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/gunner_fire",
+   "seconds": 0.3586,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/gunner-aim.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/gunner_aim",
+   "seconds": 0.88,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/gunner-alert.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_alert",
+   "seconds": 0.88,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/gunner-tell.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_tell",
+   "seconds": 0.5134,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/gunner-shot-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_shot_1",
+   "seconds": 0.418,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/gunner-shot-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_shot_2",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/gunner-death.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/gunner_death",
+   "seconds": 1.5411,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/lancer-fire.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/lancer_fire",
+   "seconds": 0.6294,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/lancer-charge.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/lancer_charge",
+   "seconds": 1.3162,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/lancer-alert.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_alert",
+   "seconds": 0.88,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/lancer-tell.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_tell",
+   "seconds": 1.36,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/lancer-launch-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_launch_1",
+   "seconds": 0.3382,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/lancer-launch-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_launch_2",
+   "seconds": 0.5865,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/lancer-death.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_death",
+   "seconds": 1.4094,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/drone-rotor.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/drone_rotor",
+   "seconds": 2.85,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/sentinel-alert.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_alert",
+   "seconds": 0.6911,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/sentinel-aim.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_aim",
+   "seconds": 0.8247,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/sentinel-fire-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_fire_1",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/sentinel-fire-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_fire_2",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/sentinel-death.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_death",
+   "seconds": 2.0,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/sentinel-roll-loop.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/sentinel_roll_loop",
+   "seconds": 4.0,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/drone-windup.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/drone_windup",
+   "seconds": 0.6,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/reaper-alert.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_alert",
+   "seconds": 0.5868,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/reaper-windup.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_windup",
+   "seconds": 0.6707,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/reaper-strike-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_strike_1",
+   "seconds": 0.4042,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/reaper-strike-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_strike_2",
+   "seconds": 0.6,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/reaper-death.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_death",
+   "seconds": 2.0,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/reaper-step-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_step_1",
+   "seconds": 0.4017,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/reaper-step-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/reaper_step_2",
+   "seconds": 0.3789,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/BurnZones/hound_alert.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/BurnZones/hound_alert",
+   "seconds": 2.4,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/BurnZones/hound_hurt.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/BurnZones/hound_hurt",
+   "seconds": 0.72,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/BurnZones/hound_death.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/BurnZones/hound_death",
+   "seconds": 2.6,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/BurnZones/hound_attack.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/BurnZones/hound_attack",
+   "seconds": 1.1,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/sand-walk-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_01",
+   "seconds": 0.3352,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/sand-walk-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_02",
+   "seconds": 0.3003,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/sand-walk-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_03",
+   "seconds": 0.45,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/sand-walk-04.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_04",
+   "seconds": 0.3003,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/sand-walk-05.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_05",
+   "seconds": 0.3851,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/sand-walk-06.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/sand_walk_06",
+   "seconds": 0.3003,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/BurnZones/work_pry.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/BurnZones/work_pry",
+   "seconds": 1.6,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/BurnZones/scav_hurt.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/BurnZones/scav_hurt",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/BurnZones/scav_death.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/BurnZones/scav_death",
+   "seconds": 1.8,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-walk-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_01",
+   "seconds": 0.3672,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-walk-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_02",
+   "seconds": 0.45,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-walk-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_03",
+   "seconds": 0.3602,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-walk-04.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_04",
+   "seconds": 0.3003,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-walk-05.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_05",
+   "seconds": 0.3901,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Footsteps/gravel-walk-06.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Footsteps/gravel_walk_06",
+   "seconds": 0.3602,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_01",
+   "seconds": 0.3,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-mech-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_01",
+   "seconds": 0.15,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_02",
+   "seconds": 0.3,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_03",
+   "seconds": 0.3,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-04.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_04",
+   "seconds": 0.3,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/bolt-impact-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_impact_1",
+   "seconds": 0.4463,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/bolt-impact-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_impact_2",
+   "seconds": 0.6,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/bolt-flyby-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_1",
+   "seconds": 0.4345,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/bolt-flyby-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_2",
+   "seconds": 0.334,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/bolt-flyby-4.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/bolt_flyby_4",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/lancer-impact.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/lancer_impact",
+   "seconds": 0.4785,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/scrap-pistol-shot.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/scrap_pistol_shot",
+   "seconds": 0.2475,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/scrap-pistol-empty.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/scrap_pistol_empty",
+   "seconds": 0.3735,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/player-hurt.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/player_hurt",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/scrap-pistol-draw.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/scrap_pistol_draw",
+   "seconds": 0.3243,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_01",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_02",
+   "seconds": 0.3722,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_03",
+   "seconds": 0.3093,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-04.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_04",
+   "seconds": 0.48,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-05.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_05",
+   "seconds": 0.2918,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-mech-06.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_mech_06",
+   "seconds": 0.1982,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_01",
+   "seconds": 0.6802,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_02",
+   "seconds": 0.6802,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_03",
+   "seconds": 0.6802,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-04.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_04",
+   "seconds": 0.6802,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-05.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_05",
+   "seconds": 0.6802,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-body-06.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_body_06",
+   "seconds": 0.6802,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_01",
+   "seconds": 0.7142,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_02",
+   "seconds": 1.6,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_03",
+   "seconds": 0.705,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-04.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_04",
+   "seconds": 1.6,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-05.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_05",
+   "seconds": 1.4469,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-tail-06.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_tail_06",
+   "seconds": 1.6,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_empty_01",
+   "seconds": 0.191,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_empty_02",
+   "seconds": 0.2485,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-empty-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_empty_03",
+   "seconds": 0.2186,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-draw-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_draw_01",
+   "seconds": 0.3607,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-draw-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_draw_02",
+   "seconds": 0.2492,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-holster-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_holster_01",
+   "seconds": 0.6802,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Pistol/pistol-holster-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Pistol/pistol_holster_02",
+   "seconds": 0.6802,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-mech-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_02",
+   "seconds": 0.15,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-mech-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_03",
+   "seconds": 0.15,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-mech-04.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_04",
+   "seconds": 0.15,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-mech-05.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_05",
+   "seconds": 0.15,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-mech-06.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_mech_06",
+   "seconds": 0.15,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-05.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_05",
+   "seconds": 0.3,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-06.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_06",
+   "seconds": 0.3,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-07.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_07",
+   "seconds": 0.3,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-body-08.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_body_08",
+   "seconds": 0.3,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-tail-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_01",
+   "seconds": 0.2969,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-tail-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_02",
+   "seconds": 0.5426,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-tail-03.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_03",
+   "seconds": 0.75,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-tail-04.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_04",
+   "seconds": 0.75,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-tail-05.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_05",
+   "seconds": 0.75,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-tail-06.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_tail_06",
+   "seconds": 0.75,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-empty-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_empty_01",
+   "seconds": 0.2081,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-empty-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_empty_02",
+   "seconds": 0.4302,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-draw-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_draw_01",
+   "seconds": 0.8,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-draw-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_draw_02",
+   "seconds": 0.483,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-holster-01.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_holster_01",
+   "seconds": 0.2742,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Rifle/rifle-holster-02.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Rifle/rifle_holster_02",
+   "seconds": 0.3316,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/target-clang.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/target_clang",
+   "seconds": 0.5335,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/foreman-alert.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/foreman_alert",
+   "seconds": 1.2,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/foreman-death.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/foreman_death",
+   "seconds": 1.8596,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/foreman-slam-b.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/foreman_slam_b",
+   "seconds": 1.0915,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/foreman-slam.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/foreman_slam",
+   "seconds": 1.0914,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/foreman-strike.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/foreman_strike",
+   "seconds": 0.5789,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/Droids/foreman-windup.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/Droids/foreman_windup",
+   "seconds": 0.88,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/arc-crackle-1.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/arc_crackle_1",
+   "seconds": 0.655,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/arc-crackle-2.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/arc_crackle_2",
+   "seconds": 0.6232,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/bolt-flyby.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/bolt_flyby",
+   "seconds": 0.305,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/bolt-impact.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/bolt_impact",
+   "seconds": 0.2902,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  },
+  "Assets/AthenHill/Audio/ElevenLabs/Combat/cradle-hum.wav": {
+   "unreal": "/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/cradle_hum",
+   "seconds": 5.85,
+   "exists": true,
+   "channels": 1,
+   "sampleRate": 44100
+  }
+ },
+ "missing": []
+}

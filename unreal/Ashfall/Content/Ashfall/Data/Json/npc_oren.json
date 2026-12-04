@@ -1,0 +1,102 @@
+{
+  "schema": "ashfall-port/data/NpcDefinition/1",
+  "source": "Assets/AthenHill/Data/npc_oren.asset",
+  "id": "npc_oren",
+  "displayName": "Oren",
+  "role": "water carrier",
+  "entries": [{"node": "water_give", "requires": "errand:errand_water_run:Pickup"}, {"node": "water_wait", "requires": "errand:errand_water_run:Deliver"}],
+  "nodes": [
+    {
+      "id": "greeting",
+      "title": "Ration taps",
+      "text": "Forty years carrying water. The Wardens fill the cans, I carry them. The aquifer's the only reason any of us are here, so mind you don't waste it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_oren-greeting.wav",
+      "choices": [
+        {
+          "id": "freight_remaining",
+          "label": "Can the ration court hold out?",
+          "next": "freight_remaining",
+          "action": "",
+          "requires": "flag:freight:first_caravan, !flag:freight:second_delivery",
+          "setFlag": ""
+        },
+        {
+          "id": "freight_water",
+          "label": "What would pump seals do here?",
+          "next": "freight_water",
+          "action": "",
+          "requires": "flag:freight:seals, !flag:freight:oren",
+          "setFlag": "freight:oren"
+        },
+        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "water_give",
+      "title": "Water for the Dock",
+      "text": "My back's not what it was. Pell at the Node 07 dock needs two cans and I've three more rounds before dark. Would you take them?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_oren-water_give.wav",
+      "choices": [
+        {
+          "id": "freight_remaining",
+          "label": "Can the ration court hold out?",
+          "next": "freight_remaining",
+          "action": "",
+          "requires": "flag:freight:first_caravan, !flag:freight:second_delivery",
+          "setFlag": ""
+        },
+        {
+          "id": "freight_water",
+          "label": "What would pump seals do here?",
+          "next": "freight_water",
+          "action": "",
+          "requires": "flag:freight:seals, !flag:freight:oren",
+          "setFlag": "freight:oren"
+        },
+        {"id": "ok", "label": "I'll carry them.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "water_wait",
+      "title": "Water for the Dock",
+      "text": "The dock's east of the big ring, past the Lattice. Pell's at the tally desk.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_oren-water_wait.wav",
+      "choices": [
+        {
+          "id": "freight_remaining",
+          "label": "Can the ration court hold out?",
+          "next": "freight_remaining",
+          "action": "",
+          "requires": "flag:freight:first_caravan, !flag:freight:second_delivery",
+          "setFlag": ""
+        },
+        {
+          "id": "freight_water",
+          "label": "What would pump seals do here?",
+          "next": "freight_water",
+          "action": "",
+          "requires": "flag:freight:seals, !flag:freight:oren",
+          "setFlag": "freight:oren"
+        },
+        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "freight_water",
+      "title": "water carrier",
+      "text": "Header tank's full, but the manifold won't hold pressure. One set of seals would put four taps back in service. I can keep carrying cans until you choose.",
+      "voice": null,
+      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+    },
+    {
+      "id": "freight_remaining",
+      "title": "water carrier",
+      "text": "I'll keep the cans moving for now. Save the next seals for us. One set and these taps run.",
+      "voice": null,
+      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+    }
+  ],
+  "shop": {"title": "", "subtitle": "", "supplies": false, "parts": false, "salvage": false, "stockTags": [], "excludeTags": [], "magazines": false, "buysMade": []},
+  "firstVisitGift": "",
+  "firstVisitGiftCount": 1
+}

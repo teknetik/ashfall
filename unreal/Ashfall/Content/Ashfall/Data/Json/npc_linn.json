@@ -1,0 +1,143 @@
+{
+  "schema": "ashfall-port/data/NpcDefinition/1",
+  "source": "Assets/AthenHill/Data/npc_linn.asset",
+  "id": "npc_linn",
+  "displayName": "Linn",
+  "role": "Elder of the hill",
+  "entries": [{"node": "letter_take", "requires": "errand:errand_karaveen_letter:Deliver, carry:karaveen_letter"}, {"node": "again", "requires": "flag:linn_met"}],
+  "nodes": [
+    {
+      "id": "letter_take",
+      "title": "Word from the Karaveen",
+      "text": "Nadje sent you? That seal... Ysolde's. We walked the southern loop together when I still had knees for it. The caravans remember everyone who ever shared their water. Go on now; some letters are read alone.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-letter_take.wav",
+      "choices": [{"id": "close", "label": "I'll leave you to it.", "next": "", "action": "close", "requires": "", "setFlag": "linn_met"}]
+    },
+    {
+      "id": "greeting",
+      "title": "Elder of the hill",
+      "text": "Sit, before the sun finishes you. New people always stare at the walls. Look at the tree instead. Everything Ward has ever bled for is down under those roots.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-greeting.wav",
+      "choices": [
+        {"id": "tree", "label": "What's under the tree?", "next": "hill", "action": "", "requires": "", "setFlag": "linn_met"},
+        {"id": "housing", "label": "Is there anywhere in Ward I could stay?", "next": "housing", "action": "", "requires": "primer, !flag:home_leased", "setFlag": "home_asked"},
+        {"id": "leave", "label": "Another time, Linn.", "next": "", "action": "close", "requires": "", "setFlag": "linn_met"}
+      ]
+    },
+    {
+      "id": "again",
+      "title": "Elder of the hill",
+      "text": "Still breathing? Good. Sit. Old women and old cities both like to be asked about themselves.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-again.wav",
+      "choices": [
+        {"id": "tree", "label": "Tell me about Ward.", "next": "hill", "action": "", "requires": "", "setFlag": ""},
+        {"id": "housing", "label": "Is there anywhere in Ward I could stay?", "next": "housing", "action": "", "requires": "primer, !flag:home_leased", "setFlag": "home_asked"},
+        {"id": "leave", "label": "Just passing, Linn.", "next": "", "action": "close", "requires": "", "setFlag": "linn_met"}
+      ]
+    },
+    {
+      "id": "hill",
+      "title": "The oasis",
+      "text": "Water. The only sure well for hundreds of kilometres. The company built here for the ore, back when Tir was a line in somebody's accounts. They dug it, shaped it, shipped it off-world. Then one season, the ships didn't come.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-hill.wav",
+      "choices": [
+        {"id": "fall", "label": "What happened when they stopped?", "next": "fall", "action": "", "requires": "", "setFlag": ""},
+        {"id": "wardens", "label": "Who guards the water now?", "next": "wardens", "action": "", "requires": "", "setFlag": ""},
+        {"id": "back", "label": "Let me ask you something else.", "next": "again", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "fall",
+      "title": "The Fall",
+      "text": "Nobody told the machines. Some kept digging for masters long dead. Others decided we were in the way, or that we were ore. The cities went dark, one, then the next, then all of them. That's what we call the Fall.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-fall.wav",
+      "choices": [
+        {"id": "silence", "label": "Why did no one come back for you?", "next": "silence", "action": "", "requires": "", "setFlag": ""},
+        {"id": "rebuild", "label": "How did Ward survive?", "next": "rebuild", "action": "", "requires": "", "setFlag": ""},
+        {"id": "back", "label": "Let me ask you something else.", "next": "again", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "silence",
+      "title": "The silence",
+      "text": "They forgot us. They fenced us off for fear of the machines. Or they had it worse. I've heard all three sworn as truth, and never by anyone who'd know. The women of my family set out a cup for the supply pilot. It has been dry for centuries, and I still wash it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-silence.wav",
+      "choices": [
+        {"id": "rebuild", "label": "And Ward carried on without them.", "next": "rebuild", "action": "", "requires": "", "setFlag": ""},
+        {"id": "back", "label": "Let me ask you something else.", "next": "again", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "rebuild",
+      "title": "The Great Rebuild",
+      "text": "Out of spite, mostly. One greenhouse, one nanofab, a few machines that stayed loyal. Then we woke the Quantum Tubes. Goods pulled to dust here and knitted whole at the far end. After that, dead nodes began waking on their own. Ask an engineer why, and watch them change the subject.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-rebuild.wav",
+      "choices": [
+        {"id": "karaveen", "label": "What carried goods before the Tubes?", "next": "karaveen", "action": "", "requires": "", "setFlag": ""},
+        {"id": "wardens", "label": "Who held the walls?", "next": "wardens", "action": "", "requires": "", "setFlag": ""},
+        {"id": "back", "label": "Let me ask you something else.", "next": "again", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "karaveen",
+      "title": "The Karaveen",
+      "text": "The Karaveen. When the cities fell they took to the sand, and for a lifetime they were the only thread between one well and the next. The Tubes made them needless. Still they go. There are people out there no Tube will ever reach, and the Karaveen know their children's names.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-karaveen.wav",
+      "choices": [
+        {"id": "berms", "label": "What's out there?", "next": "berms", "action": "", "requires": "", "setFlag": ""},
+        {"id": "back", "label": "Let me ask you something else.", "next": "again", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "wardens",
+      "title": "The Wardens",
+      "text": "The Wardens. They began as neighbours taking turns on the wall. Now some have more lattice in them than bone, and scraps of old machine minds to steady the gun. I've washed three of them for burial. They are the wall that has never been allowed to fall.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-wardens.wav",
+      "choices": [
+        {"id": "berms", "label": "What are they holding back?", "next": "berms", "action": "", "requires": "", "setFlag": ""},
+        {"id": "rebuild", "label": "How did it all start again?", "next": "rebuild", "action": "", "requires": "", "setFlag": ""},
+        {"id": "back", "label": "Let me ask you something else.", "next": "again", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "berms",
+      "title": "The Outer Berms",
+      "text": "The Outer Berms. Factories to the horizon, once. Now it's their bones, and whatever still walks about inside them. There are secrets under that scrap. Few go looking, and fewer come home. So don't go out in just a shirt. Talk to Torr at Repairs. He can show you how to make a vest from salvage.",
+      "voice": null,
+      "choices": [
+        {"id": "ready", "label": "I'll remember that.", "next": "", "action": "close", "requires": "", "setFlag": "linn_met"},
+        {"id": "back", "label": "Let me ask you something else.", "next": "again", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "housing",
+      "title": "The housing roll",
+      "text": "There's a red container on the south wall, behind the Nanofab yard. The family left with a Karaveen caravan and made the bunk before they went. That's how you know they won't be back. Forty credits, and I write your name on the roll. In Ward that's worth more than the key. It means somebody counts you.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-housing.wav",
+      "choices": [
+        {"id": "lease", "label": "I'll take the lease (40 credits).", "next": "housing_leased", "action": "lease_home", "requires": "", "setFlag": ""},
+        {"id": "later", "label": "Not yet. I'll come back.", "next": "", "action": "close", "requires": "", "setFlag": "linn_met"}
+      ]
+    },
+    {
+      "id": "housing_leased",
+      "title": "The housing roll",
+      "text": "There. Written. The door knows you now, and so does the city. If some night you don't come home, someone will notice. Out here, that's most of what a home is.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_linn-housing_leased.wav",
+      "choices": [{"id": "leave", "label": "Thank you, Linn.", "next": "", "action": "close", "requires": "", "setFlag": "linn_met"}]
+    }
+  ],
+  "shop": {
+    "title": "Basic General",
+    "subtitle": "Mira · Supplies, parts and salvage",
+    "supplies": true,
+    "parts": true,
+    "salvage": true,
+    "stockTags": [],
+    "excludeTags": [],
+    "magazines": false,
+    "buysMade": []
+  },
+  "firstVisitGift": "medkit",
+  "firstVisitGiftCount": 1
+}

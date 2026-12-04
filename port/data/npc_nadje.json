@@ -1,0 +1,61 @@
+{
+  "schema": "ashfall-port/data/NpcDefinition/1",
+  "source": "Assets/AthenHill/Data/npc_nadje.asset",
+  "id": "npc_nadje",
+  "displayName": "Nadje",
+  "role": "Karaveen trader",
+  "entries": [{"node": "letter_give", "requires": "errand:errand_karaveen_letter:Pickup"}, {"node": "letter_wait", "requires": "errand:errand_karaveen_letter:Deliver"}],
+  "nodes": [
+    {
+      "id": "greeting",
+      "title": "Caravan market",
+      "text": "Pots from the south kilns, dried fruit from the date wells, cloth that's crossed more desert than you have. Ward buys water and fabricator work; we bring everything else. The Tubes never reached the places we come from.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-greeting.wav",
+      "choices": [
+        {"id": "provisions", "label": "What have you got to eat and drink?", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "trade", "label": "Where do the caravans come from?", "next": "routes", "action": "", "requires": "", "setFlag": ""},
+        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "routes",
+      "title": "Caravan market",
+      "text": "Outposts too small for the Tube network. Wells, mines, a kiln town or two. A caravan is a moving market, and a moving market is a lifeline. My grandmother walked the same roads.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-routes.wav",
+      "choices": [
+        {"id": "provisions", "label": "What have you got to eat and drink?", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "letter_give",
+      "title": "Word from the Karaveen",
+      "text": "You've got honest boots. There's a letter for Linn, up on the hill. Sealed by an old friend of hers who still walks the southern loop. I'd take it myself, but the stall doesn't watch itself.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-letter_give.wav",
+      "choices": [{"id": "ok", "label": "I'll take it to her.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+    },
+    {
+      "id": "letter_wait",
+      "title": "Word from the Karaveen",
+      "text": "Linn's on the hill, by the big tree. Don't let the seal crack; Karaveen take their wax seriously.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-letter_wait.wav",
+      "choices": [
+        {"id": "provisions", "label": "What have you got to eat and drink?", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    }
+  ],
+  "shop": {
+    "title": "Caravan market",
+    "subtitle": "Nadje · Food and water",
+    "supplies": true,
+    "parts": false,
+    "salvage": false,
+    "stockTags": ["provisions"],
+    "excludeTags": [],
+    "magazines": false,
+    "buysMade": []
+  },
+  "firstVisitGift": "",
+  "firstVisitGiftCount": 1
+}

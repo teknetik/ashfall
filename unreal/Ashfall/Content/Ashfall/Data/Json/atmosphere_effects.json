@@ -1,0 +1,3646 @@
+{
+ "schema": "ashfall-port/data/atmosphere-effects/1",
+ "source": "Assets/AthenHill/Scenes/AthenHill.unity",
+ "groups": [
+  {
+   "kind": "ambientLife",
+   "name": "Repairs flue smoke",
+   "path": "Ward night life/Ambient life/Repairs flue smoke",
+   "position": [
+    19.85,
+    8.7,
+    4.92
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "dayTint": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "nightTint": [
+    0.75,
+    0.75,
+    0.78,
+    1
+   ],
+   "puffSeconds": 0,
+   "minGap": 3,
+   "maxGap": 7,
+   "fireLight": null,
+   "fireIntensity": 1.6,
+   "flicker": 0.35,
+   "flickerSpeed": 7,
+   "fireDayStrength": 0,
+   "systems": [
+    {
+     "name": "Flue smoke",
+     "path": "Ward night life/Ambient life/Repairs flue smoke/Flue smoke",
+     "position": [
+      19.85,
+      8.7,
+      4.92
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 10,
+      "min": 7
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 0.45,
+      "min": 0.25
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.5,
+      "min": 0.3
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 6.2831855,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 70,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       0.68,
+       0.66,
+       0.64,
+       0.9
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 5,
+       "min": 5
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 4,
+      "angle": 6,
+      "radius": 0.06,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 0.6,
+       "min": 0.3
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.5,
+       "min": 0.3
+      },
+      "z": {
+       "mode": "random",
+       "max": 0.2,
+       "min": 0.05
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        0.42,
+        0.38,
+        0.34
+       ],
+       [
+        1.0,
+        0.6,
+        0.56,
+        0.52
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.08,
+        0.38
+       ],
+       [
+        0.6,
+        0.228
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        0.6
+       ],
+       [
+        1,
+        4.6
+       ]
+      ]
+     },
+     "rotationOverLifetime": {
+      "mode": "random",
+      "max": 0.35,
+      "min": -0.35
+     },
+     "noise": {
+      "strength": {
+       "mode": "constant",
+       "max": 0.15,
+       "min": 0.15
+      },
+      "frequency": 0.4,
+      "scrollSpeed": {
+       "mode": "constant",
+       "max": 0.2,
+       "min": 0.2
+      },
+      "damping": true
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/Atmosphere/Dustbowl/CookfireSmoke.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        0.46,
+        0.42,
+        0.38,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "alpha",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ambientLife",
+   "name": "Barrel fire",
+   "path": "Ward night life/Ambient life/Barrel fire",
+   "position": [
+    -32.2,
+    0.7356,
+    -9.2
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "dayTint": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "nightTint": [
+    0.8,
+    0.8,
+    0.8,
+    1
+   ],
+   "puffSeconds": 0,
+   "minGap": 3,
+   "maxGap": 7,
+   "fireLight": {
+    "path": "Ward night life/Ambient life/Barrel fire/Barrel fire light",
+    "position": [
+     -32.2,
+     1.2856,
+     -9.2
+    ],
+    "forward": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "lossyScale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "activeInHierarchy": true,
+    "approximate": false,
+    "name": "Barrel fire light",
+    "unityIntensity": 1.7,
+    "range": 6.5,
+    "color": [
+     1,
+     0.55,
+     0.25,
+     1
+    ],
+    "enabled": true
+   },
+   "fireIntensity": 1.7,
+   "flicker": 0.35,
+   "flickerSpeed": 7,
+   "fireDayStrength": 0,
+   "systems": [
+    {
+     "name": "Barrel flames",
+     "path": "Ward night life/Ambient life/Barrel fire/Barrel flames",
+     "position": [
+      -32.2,
+      0.7356,
+      -9.2
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 0.7,
+      "min": 0.35
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 1.15,
+      "min": 0.6
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.38,
+      "min": 0.2
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 0,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 56,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       1,
+       0.62,
+       0.26,
+       1
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 32,
+       "min": 32
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 4,
+      "angle": 8,
+      "radius": 0.14,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        1,
+        0.82,
+        0.45
+       ],
+       [
+        1.0,
+        1,
+        0.3,
+        0.08
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.1,
+        1
+       ],
+       [
+        0.6,
+        0.6
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        0.15
+       ]
+      ]
+     },
+     "noise": {
+      "strength": {
+       "mode": "constant",
+       "max": 0.25,
+       "min": 0.25
+      },
+      "frequency": 2.5,
+      "scrollSpeed": {
+       "mode": "constant",
+       "max": 1.2,
+       "min": 1.2
+      },
+      "damping": true
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "stretched",
+      "lengthScale": 1.4,
+      "velocityScale": 0.22,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/NightLife/FX/NL_BarrelFlame.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        2.2,
+        1.25,
+        0.5,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "additive",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    },
+    {
+     "name": "Barrel embers",
+     "path": "Ward night life/Ambient life/Barrel fire/Barrel embers",
+     "position": [
+      -32.2,
+      0.7856,
+      -9.2
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 2.6,
+      "min": 1.2
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 1.6,
+      "min": 0.7
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.03,
+      "min": 0.012
+     },
+     "startRotation": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 30,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       1,
+       0.55,
+       0.2,
+       1
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 5,
+       "min": 5
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 4,
+      "angle": 18,
+      "radius": 0.14,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        1,
+        0.7,
+        0.3
+       ],
+       [
+        1.0,
+        1,
+        0.25,
+        0.05
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.05,
+        1
+       ],
+       [
+        0.6,
+        0.6
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "noise": {
+      "strength": {
+       "mode": "constant",
+       "max": 0.6,
+       "min": 0.6
+      },
+      "frequency": 1.2,
+      "scrollSpeed": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "damping": true
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/NightLife/FX/NL_BarrelFlame.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        2.2,
+        1.25,
+        0.5,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "additive",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    },
+    {
+     "name": "Barrel smoke",
+     "path": "Ward night life/Ambient life/Barrel fire/Barrel smoke",
+     "position": [
+      -32.2,
+      0.9556,
+      -9.2
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 7.5,
+      "min": 5
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 0.18,
+      "min": 0.08
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.55,
+      "min": 0.3
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 6.2831855,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 70,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       0.62,
+       0.59,
+       0.56,
+       1
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 7,
+       "min": 7
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 4,
+      "angle": 6,
+      "radius": 0.06,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 0.4,
+       "min": 0.18
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.32,
+       "min": 0.18
+      },
+      "z": {
+       "mode": "random",
+       "max": 0.2,
+       "min": 0.05
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        0.5,
+        0.46,
+        0.42
+       ],
+       [
+        1.0,
+        0.66,
+        0.63,
+        0.6
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.03,
+        0.8
+       ],
+       [
+        0.6,
+        0.48
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        0.6
+       ],
+       [
+        1,
+        3.6
+       ]
+      ]
+     },
+     "rotationOverLifetime": {
+      "mode": "random",
+      "max": 0.35,
+      "min": -0.35
+     },
+     "noise": {
+      "strength": {
+       "mode": "constant",
+       "max": 0.15,
+       "min": 0.15
+      },
+      "frequency": 0.4,
+      "scrollSpeed": {
+       "mode": "constant",
+       "max": 0.2,
+       "min": 0.2
+      },
+      "damping": true
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/Atmosphere/Dustbowl/CookfireSmoke.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        0.46,
+        0.42,
+        0.38,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "alpha",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ambientLife",
+   "name": "Air + Water relief steam",
+   "path": "Ward night life/Ambient life/Air + Water relief steam",
+   "position": [
+    -17.55345,
+    2.70811,
+    -8.17292
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "dayTint": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "nightTint": [
+    0.8,
+    0.82,
+    0.85,
+    1
+   ],
+   "puffSeconds": 1.4,
+   "minGap": 3,
+   "maxGap": 6.5,
+   "fireLight": null,
+   "fireIntensity": 1.6,
+   "flicker": 0.35,
+   "flickerSpeed": 7,
+   "fireDayStrength": 0,
+   "systems": [
+    {
+     "name": "Relief steam",
+     "path": "Ward night life/Ambient life/Air + Water relief steam/Relief steam",
+     "position": [
+      -17.55345,
+      2.70811,
+      -8.17292
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": false,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 2.8,
+      "min": 1.6
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 1.2,
+      "min": 0.7
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.34,
+      "min": 0.2
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 6.2831855,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 80,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       0.92,
+       0.94,
+       0.97,
+       0.9
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 24,
+       "min": 24
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 4,
+      "angle": 14,
+      "radius": 0.03,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -35,
+       90,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 0.35,
+       "min": 0.15
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.6,
+       "min": 0.35
+      },
+      "z": {
+       "mode": "random",
+       "max": 0.12,
+       "min": 0
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        0.97,
+        0.98,
+        1
+       ],
+       [
+        1.0,
+        0.88,
+        0.9,
+        0.93
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.03,
+        0.9
+       ],
+       [
+        0.6,
+        0.54
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        0.6
+       ],
+       [
+        1,
+        5
+       ]
+      ]
+     },
+     "rotationOverLifetime": {
+      "mode": "random",
+      "max": 0.5,
+      "min": -0.5
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/NightLife/FX/NL_Steam.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        0.9,
+        0.92,
+        0.94,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "alpha",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ambientLife",
+   "name": "Salvage stovepipe smoke",
+   "path": "Ward night life/Ambient life/Salvage stovepipe smoke",
+   "position": [
+    -20.3,
+    11.29,
+    20.65
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "dayTint": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "nightTint": [
+    0.75,
+    0.75,
+    0.78,
+    1
+   ],
+   "puffSeconds": 0,
+   "minGap": 3,
+   "maxGap": 7,
+   "fireLight": null,
+   "fireIntensity": 1.6,
+   "flicker": 0.35,
+   "flickerSpeed": 7,
+   "fireDayStrength": 0,
+   "systems": [
+    {
+     "name": "Flue smoke",
+     "path": "Ward night life/Ambient life/Salvage stovepipe smoke/Flue smoke",
+     "position": [
+      -20.3,
+      11.29,
+      20.65
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 10,
+      "min": 7
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 0.45,
+      "min": 0.25
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.5,
+      "min": 0.3
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 6.2831855,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 70,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       0.68,
+       0.66,
+       0.64,
+       0.9
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 5,
+       "min": 5
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 4,
+      "angle": 6,
+      "radius": 0.06,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 0.6,
+       "min": 0.3
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.5,
+       "min": 0.3
+      },
+      "z": {
+       "mode": "random",
+       "max": 0.2,
+       "min": 0.05
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        0.42,
+        0.38,
+        0.34
+       ],
+       [
+        1.0,
+        0.6,
+        0.56,
+        0.52
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.08,
+        0.38
+       ],
+       [
+        0.6,
+        0.228
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        0.6
+       ],
+       [
+        1,
+        4.6
+       ]
+      ]
+     },
+     "rotationOverLifetime": {
+      "mode": "random",
+      "max": 0.35,
+      "min": -0.35
+     },
+     "noise": {
+      "strength": {
+       "mode": "constant",
+       "max": 0.15,
+       "min": 0.15
+      },
+      "frequency": 0.4,
+      "scrollSpeed": {
+       "mode": "constant",
+       "max": 0.2,
+       "min": 0.2
+      },
+      "damping": true
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/Atmosphere/Dustbowl/CookfireSmoke.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        0.46,
+        0.42,
+        0.38,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "alpha",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ambientLife",
+   "name": "Generator exhaust haze",
+   "path": "Ward night life/Ambient life/Generator exhaust haze",
+   "position": [
+    30.3,
+    0.95615,
+    -14.9
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "dayTint": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "nightTint": [
+    0.7,
+    0.7,
+    0.72,
+    1
+   ],
+   "puffSeconds": 0,
+   "minGap": 3,
+   "maxGap": 7,
+   "fireLight": null,
+   "fireIntensity": 1.6,
+   "flicker": 0.35,
+   "flickerSpeed": 7,
+   "fireDayStrength": 0,
+   "systems": [
+    {
+     "name": "Exhaust haze",
+     "path": "Ward night life/Ambient life/Generator exhaust haze/Exhaust haze",
+     "position": [
+      30.3,
+      0.95615,
+      -14.9
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 2.4,
+      "min": 1.4
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 0.6,
+      "min": 0.35
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.4,
+      "min": 0.25
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 6.2831855,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 24,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       0.66,
+       0.68,
+       0.7,
+       0.45
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 7,
+       "min": 7
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 10,
+      "angle": 25,
+      "radius": 0.12,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 0.45,
+       "min": 0.2
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.25,
+       "min": 0.1
+      },
+      "z": {
+       "mode": "random",
+       "max": 0.12,
+       "min": 0.03
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        0.62,
+        0.63,
+        0.65
+       ],
+       [
+        1.0,
+        0.68,
+        0.68,
+        0.68
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.12,
+        0.8
+       ],
+       [
+        0.6,
+        0.48
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        0.7
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/NightLife/FX/NL_ExhaustHaze.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        0.42,
+        0.44,
+        0.47,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "alpha",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "cityAtmosphere",
+   "name": "City Atmosphere",
+   "path": "City Atmosphere",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "windSpeed": 1,
+   "bermsCityEdgeX": -58.3,
+   "bermsBlendMetres": 28,
+   "systems": [
+    {
+     "name": "Drifting plaza dust",
+     "path": "City Atmosphere/Drifting plaza dust",
+     "position": [
+      4.0,
+      2.7,
+      0.0
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 20,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 22,
+      "min": 14
+     },
+     "startSpeed": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.16,
+      "min": 0.045
+     },
+     "startRotation": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 64,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       1,
+       0.94,
+       0.79,
+       0.5
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 3,
+       "min": 3
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 5,
+      "angle": 25,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       46,
+       4,
+       36
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 0.22,
+       "min": 0.11
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.035,
+       "min": -0.025
+      },
+      "z": {
+       "mode": "random",
+       "max": 0.085,
+       "min": 0.035
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        1,
+        1,
+        1
+       ],
+       [
+        1.0,
+        1,
+        1,
+        1
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.2,
+        1
+       ],
+       [
+        0.75,
+        1
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.025,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Materials/Atmosphere/PlazaDust.mat",
+       "shader": "Assets/AthenHill/Shaders/DriftingDust.shader",
+       "texture": null,
+       "baseColor": [
+        0.78,
+        0.65999997,
+        0.42999998,
+        0.12
+       ],
+       "emissionColor": null,
+       "surface": null,
+       "blend": "alpha",
+       "softParticles": null,
+       "keywords": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "windborneDust",
+   "name": "(prefab child)",
+   "path": "",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "followsViewer": false,
+   "height": 1,
+   "followWeather": false,
+   "systems": [
+    {
+     "name": "Cookfire smoke",
+     "path": "Karaveen caravan market/Cookfire/Cookfire smoke",
+     "position": [
+      -35.0,
+      0.7,
+      -3.0
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": "shifted by the scene.json cookfire light",
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 9,
+      "min": 6
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 0.5,
+      "min": 0.25
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 1.05,
+      "min": 0.6
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 6.2831855,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 110,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       0.36,
+       0.33,
+       0.3,
+       0.95
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 9,
+       "min": 9
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 4,
+      "angle": 8,
+      "radius": 0.12,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 0.55,
+       "min": 0.25
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.6,
+       "min": 0.35
+      },
+      "z": {
+       "mode": "random",
+       "max": 0.2,
+       "min": 0.05
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        0.42,
+        0.38,
+        0.34
+       ],
+       [
+        1.0,
+        0.6,
+        0.56,
+        0.52
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.08,
+        0.8
+       ],
+       [
+        0.6,
+        0.48
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        0.6
+       ],
+       [
+        1,
+        3.4
+       ]
+      ]
+     },
+     "rotationOverLifetime": {
+      "mode": "random",
+      "max": 0.35,
+      "min": -0.35
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/Atmosphere/Dustbowl/CookfireSmoke.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        0.46,
+        0.42,
+        0.38,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "alpha",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    },
+    {
+     "name": "Cookfire flames",
+     "path": "Karaveen caravan market/Cookfire/Cookfire flames",
+     "position": [
+      -35.0,
+      0.56,
+      -3.0
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": "shifted by the scene.json cookfire light",
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 0.6,
+      "min": 0.35
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 0.7,
+      "min": 0.3
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.32,
+      "min": 0.16
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 6.2831855,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 40,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       1,
+       0.6,
+       0.25,
+       0.9
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 24,
+       "min": 24
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 10,
+      "angle": 25,
+      "radius": 0.17,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        1,
+        0.78,
+        0.4
+       ],
+       [
+        1.0,
+        1,
+        0.3,
+        0.08
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.1,
+        1
+       ],
+       [
+        0.6,
+        0.6
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        0.2
+       ]
+      ]
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/Atmosphere/Dustbowl/CookfireFlame.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        1,
+        0.62,
+        0.28,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "additive",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    },
+    {
+     "name": "Cookfire embers",
+     "path": "Karaveen caravan market/Cookfire/Cookfire embers",
+     "position": [
+      -35.0,
+      0.6,
+      -3.0
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": "shifted by the scene.json cookfire light",
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 2.4,
+      "min": 1.2
+     },
+     "startSpeed": {
+      "mode": "random",
+      "max": 1.5,
+      "min": 0.7
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.03,
+      "min": 0.012
+     },
+     "startRotation": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 30,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       1,
+       0.55,
+       0.2,
+       1
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 5,
+       "min": 5
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 10,
+      "angle": 25,
+      "radius": 0.15,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       -90,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        1,
+        0.7,
+        0.3
+       ],
+       [
+        1.0,
+        1,
+        0.25,
+        0.05
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.05,
+        1
+       ],
+       [
+        0.6,
+        0.6
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "noise": {
+      "strength": {
+       "mode": "constant",
+       "max": 0.6,
+       "min": 0.6
+      },
+      "frequency": 1.2,
+      "scrollSpeed": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "damping": true
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/Atmosphere/Dustbowl/CookfireFlame.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        1,
+        0.62,
+        0.28,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "additive",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "windborneDust",
+   "name": "Windborne dust",
+   "path": "Windborne dust",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "followsViewer": true,
+   "height": 0,
+   "followWeather": true,
+   "systems": [
+    {
+     "name": "Dust sheets",
+     "path": "Windborne dust/Dust sheets",
+     "position": [
+      0.0,
+      1.1,
+      0.0
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 14,
+      "min": 9
+     },
+     "startSpeed": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 8,
+      "min": 3.5
+     },
+     "startRotation": {
+      "mode": "random",
+      "max": 6.2831855,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 110,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       0.8,
+       0.68,
+       0.52,
+       0.16
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 9,
+       "min": 9
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 5,
+      "angle": 25,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       70,
+       1.4,
+       70
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 2.6,
+       "min": 1.3
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.12,
+       "min": -0.05
+      },
+      "z": {
+       "mode": "random",
+       "max": 1,
+       "min": 0.35
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        1,
+        1,
+        1
+       ],
+       [
+        1.0,
+        1,
+        1,
+        1
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        0.6,
+        0.6
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "sizeOverLifetime": {
+      "mode": "curve",
+      "max": 1,
+      "min": 1,
+      "curve": [
+       [
+        0,
+        0.7
+       ],
+       [
+        1,
+        1.25
+       ]
+      ]
+     },
+     "rotationOverLifetime": {
+      "mode": "random",
+      "max": 0.08,
+      "min": -0.08
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "billboard",
+      "lengthScale": 2,
+      "velocityScale": 0,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/Atmosphere/Dustbowl/DustSheet.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+       "baseColor": [
+        0.8,
+        0.68,
+        0.52,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "alpha",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    },
+    {
+     "name": "Blowing grit",
+     "path": "Windborne dust/Blowing grit",
+     "position": [
+      0.0,
+      0.5,
+      0.0
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "lossyScale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "activeInHierarchy": true,
+     "approximate": false,
+     "duration": 10,
+     "looping": true,
+     "prewarm": true,
+     "playOnAwake": true,
+     "simulationSpeed": 1,
+     "worldSpace": true,
+     "startLifetime": {
+      "mode": "random",
+      "max": 1.6,
+      "min": 0.8
+     },
+     "startSpeed": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "startSize": {
+      "mode": "random",
+      "max": 0.045,
+      "min": 0.02
+     },
+     "startRotation": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "gravityModifier": {
+      "mode": "constant",
+      "max": 0,
+      "min": 0
+     },
+     "maxParticles": 260,
+     "startColor": {
+      "mode": 0,
+      "max": [
+       0.84,
+       0.74,
+       0.58,
+       0.55
+      ],
+      "min": [
+       1,
+       1,
+       1,
+       1
+      ]
+     },
+     "emission": {
+      "rateOverTime": {
+       "mode": "constant",
+       "max": 75,
+       "min": 75
+      },
+      "rateOverDistance": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "bursts": 0,
+      "enabled": true
+     },
+     "shape": {
+      "enabled": true,
+      "type": 5,
+      "angle": 25,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       30,
+       1,
+       30
+      ]
+     },
+     "velocity": {
+      "x": {
+       "mode": "random",
+       "max": 7.5,
+       "min": 4
+      },
+      "y": {
+       "mode": "random",
+       "max": 0.45,
+       "min": -0.25
+      },
+      "z": {
+       "mode": "random",
+       "max": 2.4,
+       "min": 1
+      },
+      "worldSpace": true,
+      "speedModifier": {
+       "mode": "constant",
+       "max": 1,
+       "min": 1
+      },
+      "orbitalY": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      },
+      "radial": {
+       "mode": "constant",
+       "max": 0,
+       "min": 0
+      }
+     },
+     "colorOverLifetime": {
+      "colorKeys": [
+       [
+        0.0,
+        1,
+        1,
+        1
+       ],
+       [
+        1.0,
+        1,
+        1,
+        1
+       ]
+      ],
+      "alphaKeys": [
+       [
+        0.0,
+        0
+       ],
+       [
+        0.15,
+        1
+       ],
+       [
+        0.6,
+        0.6
+       ],
+       [
+        1.0,
+        0
+       ]
+      ],
+      "mode": 0
+     },
+     "renderer": {
+      "enabled": true,
+      "renderMode": "stretched",
+      "lengthScale": 1.5,
+      "velocityScale": 0.1,
+      "maxParticleSize": 0.5,
+      "minParticleSize": 0,
+      "material": {
+       "path": "Assets/AthenHill/Art/Atmosphere/Dustbowl/BlowingGrit.mat",
+       "shader": "builtin:4800000",
+       "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/GritStreak.png",
+       "baseColor": [
+        0.82,
+        0.72,
+        0.56,
+        1
+       ],
+       "emissionColor": [
+        0,
+        0,
+        0,
+        1
+       ],
+       "surface": 1,
+       "blend": "alpha",
+       "softParticles": 1,
+       "keywords": [
+        "_FADING_ON",
+        "_SOFTPARTICLES_ON",
+        "_SURFACE_TYPE_TRANSPARENT"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "fireFlickers": [
+  {
+   "path": "Outer Berms/Burn zones/The Bloomworks/Atmosphere/Near detail/b_tanks/Glow",
+   "position": [
+    -320.5,
+    3.785,
+    -104.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "name": "Glow",
+   "baseIntensity": 5.5,
+   "flicker": 0.25,
+   "speed": 7
+  },
+  {
+   "path": "Outer Berms/Burn zones/The Cinderline/Atmosphere/Near detail/c_rupture/Glow",
+   "position": [
+    -140.0,
+    1.46,
+    -16.5
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": false,
+   "name": "Glow",
+   "baseIntensity": 5.5,
+   "flicker": 0.25,
+   "speed": 7
+  },
+  {
+   "path": "Karaveen caravan market/Cookfire/Cookfire light",
+   "position": [
+    -35.0,
+    0.7,
+    -3.0
+   ],
+   "forward": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "lossyScale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "activeInHierarchy": true,
+   "approximate": "shifted by the scene.json cookfire light",
+   "name": "Cookfire light",
+   "baseIntensity": 1.8,
+   "flicker": 0.35,
+   "speed": 7
+  }
+ ],
+ "cookieLights": [
+  {
+   "path": "Vanguard Hall/Practical lights/Portal lamp east light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Vanguard Hall/Practical lights/Portal lamp west light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Vanguard Hall/Practical lights/Portal recess lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Vanguard Hall/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: Aquifer 3/Aquifer 3 pump station/Practical lights/Door lamp east light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: Aquifer 3/Aquifer 3 pump station/Practical lights/Door lamp west light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: Aquifer 3/Aquifer 3 pump station/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: Aquifer 3/Aquifer 3 pump station/Practical lights/Well lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: Nanofab 2/Nanofab 2 workshop/Practical lights/Gas bank lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: Nanofab 2/Nanofab 2 workshop/Practical lights/Lamp bay west light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: Nanofab 2/Nanofab 2 workshop/Practical lights/Lamp between bay and door light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: Nanofab 2/Nanofab 2 workshop/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: watchtowers/Watchtower NE (3)/Practical lights/Door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: watchtowers/Watchtower NW (1)/Practical lights/Door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: watchtowers/Watchtower SE (4)/Practical lights/Door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward building: watchtowers/Watchtower SW (2)/Practical lights/Door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward life: West Gate bastions/Gate bastion north (post 2)/Practical lights/Post lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward life: West Gate bastions/Gate bastion south (post 1)/Practical lights/Post lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Air + Water/Practical lights/Door lamp north light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Air + Water/Practical lights/Door lamp south light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Air + Water/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Field Supply/Practical lights/Door lamp north light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Field Supply/Practical lights/Lamp between shutter and door light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Field Supply/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Finery/Practical lights/Door lamp north light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Finery/Practical lights/Door lamp south light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Finery/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Relay Works/Practical lights/Lamp between door and shutter light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Relay Works/Practical lights/Lamp shutter north light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Relay Works/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Tool Exchange/Practical lights/Door lamp north light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Tool Exchange/Practical lights/Door lamp south light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (hall district)/Tool Exchange/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Basic General/Practical lights/Counter lamp east light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Basic General/Practical lights/Counter lamp west light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Basic General/Practical lights/Pier lamp east light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Basic General/Practical lights/Pier lamp west light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Basic General/Practical lights/Rear lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Repairs/Practical lights/Door lamp north light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Repairs/Practical lights/Lamp between bay and door light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Repairs/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Repairs/Practical lights/Side door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Salvage/Practical lights/Door lamp south light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Salvage/Practical lights/Lamp between shutter and door light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Salvage/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Thread + Hide/Practical lights/Door lamp north light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Thread + Hide/Practical lights/Lamp between window and door light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  },
+  {
+   "path": "Ward shops (north avenue)/Thread + Hide/Practical lights/Rear door lamp light",
+   "type": "spot",
+   "spotAngle": 140,
+   "cookie": "Assets/AthenHill/Art/NightFacade/Textures/NF_WallLampCookie.png",
+   "circuit": "nightOnly"
+  }
+ ]
+}

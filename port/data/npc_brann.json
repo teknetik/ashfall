@@ -1,0 +1,297 @@
+{
+  "schema": "ashfall-port/data/NpcDefinition/1",
+  "source": "Assets/AthenHill/Data/npc_brann.asset",
+  "id": "npc_brann",
+  "displayName": "Brann",
+  "role": "Salvage dealer",
+  "entries": [
+    {"node": "brann_redirect", "requires": "order:order_nothing_off_the_shelf, !flag:brann_armour_told"},
+    {"node": "first_visit", "requires": "!primer, !flag:brann_met"},
+    {"node": "toolkit", "requires": "!flag:brann_toolkit, !carry:field_toolkit"},
+    {"node": "report_ready", "requires": "order:order_steady_hands, !reported, stage:Report"},
+    {"node": "steady_identify", "requires": "order:order_steady_hands, stage:Identify"},
+    {"node": "report_early", "requires": "order:order_steady_hands, !reported"},
+    {"node": "steady_gather", "requires": "order:order_steady_hands, stage:Gather"},
+    {"node": "steady_strip", "requires": "order:order_steady_hands, stage:Fabricate, !bench, !carry:droid_servo_damaged"},
+    {"node": "steady_bench_open", "requires": "order:order_steady_hands, bench"},
+    {"node": "steady_bench", "requires": "order:order_steady_hands, stage:Fabricate"},
+    {"node": "steady_fit", "requires": "order:order_steady_hands, stage:Fit"},
+    {"node": "steady_test", "requires": "order:order_steady_hands, stage:TestFire"},
+    {"node": "long_report", "requires": "order:order_long_arm, !reported, stage:Report"},
+    {"node": "long_gather", "requires": "order:order_long_arm, stage:Gather"},
+    {"node": "long_bench", "requires": "order:order_long_arm, stage:Fabricate"},
+    {"node": "kit_report", "requires": "order:order_kit_helmet, !reported, stage:Report"},
+    {"node": "kit_brief", "requires": "order:order_kit_helmet, !reported"},
+    {"node": "kit_gather", "requires": "order:order_kit_helmet, stage:Gather"},
+    {"node": "kit_gather", "requires": "order:order_kit_arms, stage:Gather"},
+    {"node": "kit_gather", "requires": "order:order_kit_hands, stage:Gather"},
+    {"node": "kit_gather", "requires": "order:order_kit_legs, stage:Gather"},
+    {"node": "kit_bench", "requires": "order:order_kit_helmet, stage:Fabricate"},
+    {"node": "kit_bench", "requires": "order:order_kit_arms, stage:Fabricate"},
+    {"node": "kit_bench", "requires": "order:order_kit_hands, stage:Fabricate"},
+    {"node": "kit_bench", "requires": "order:order_kit_legs, stage:Fabricate"},
+    {"node": "orders", "requires": "primer, !freeplay"}
+  ],
+  "nodes": [
+    {
+      "id": "steady_strip",
+      "title": "Steady Hands",
+      "text": "Bench is at the back. Lay the job out and strip that pistol down to the frame; the grip housing comes off clean. Then we'll need the servo.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-steady_strip.wav",
+      "choices": [
+        {"id": "fabricator_630", "label": "Use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "close_93", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "kit_report",
+      "title": "Warden kit",
+      "text": "Ossa's got you building Warden kit? Good. Let's see the haul. Webbing, liner, rivets. The bench presses scrap alloy into plate, three measures and two of nanites a plate, and rivets the rest into a helm. Same again for bracers, gloves and leg plates. Nobody sells this; you earn every strap.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-kit_report.wav",
+      "choices": [
+        {"id": "bench", "label": "Use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "shop", "label": "Trade first.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close", "label": "Later.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "kit_brief",
+      "title": "Warden kit",
+      "text": "Ossa radioed. You're building Warden kit. I can't sell you that, but I can help you make it. Strap webbing from the scrap heaps, padded liner from the wrecks, rivet stock off the droids. The bench rolls plate from scrap alloy and nanites, three and two a plate. Helm first. Two plates, a liner, two webbing, two rivets.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-kit_brief.wav",
+      "choices": [
+        {"id": "bench", "label": "Use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "shop", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close", "label": "I'll find them.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "kit_gather",
+      "title": "Warden kit",
+      "text": "Still short? Webbing turns up in the scrap heaps all over the Berms, liner in the wrecked trucks and drones, rivets on the droids. Scrap alloy and nanites I can sell you for plate. The rest you scavenge.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-kit_gather.wav",
+      "choices": [
+        {"id": "shop", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "bench", "label": "Use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "close", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "kit_bench",
+      "title": "Warden kit",
+      "text": "That's enough for the next piece. Use the bench at the back. Roll any plate you need, then build it, and wear it in your loadout.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-kit_bench.wav",
+      "choices": [
+        {"id": "bench", "label": "Use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "shop", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "long_report",
+      "title": "Rifle receiver",
+      "text": "A Warden receiver, off a gunner's rack. Bolt's still true. Give me alloy for the barrel and stock, filament for the charge path and nanite for the cell seat, and the bench will build the rest of it around this. Train your rifle hand before you carry it; it kicks harder than the pistol.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-long_report.wav",
+      "choices": [{"id": "bench", "label": "Let's build it.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+    },
+    {
+      "id": "long_gather",
+      "title": "Long arm",
+      "text": "Ossa wants you on a long arm? Bring me a Warden receiver off the relay-knoll gunners, six alloy, three filament and four nanite grade. I can build a field rifle around it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-long_gather.wav",
+      "choices": [{"id": "leave", "label": "I'll get them.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+    },
+    {
+      "id": "long_bench",
+      "title": "Long arm",
+      "text": "Receiver, alloy, filament, nanite. It's all here. Use the workbench behind me and fabricate the Field Rifle.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-long_bench.wav",
+      "choices": [{"id": "leave", "label": "Will do.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+    },
+    {
+      "id": "greeting",
+      "title": "Salvage",
+      "text": "Salvage. I buy what comes back over the Berms, strip it, and sell the parts that still work. What do you need?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-greeting.wav",
+      "choices": [
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "fabricator_460", "label": "Let me use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "about_839", "label": "Who are you?", "next": "about", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "first_visit",
+      "title": "Salvage",
+      "text": "Brann. This is Salvage: I buy what the machines out on the Berms leave behind, strip it, and sell what still works. You've no sidearm and nothing to sell yet. The Wardens issue arms at Ossa's post beyond the market gate. Come back when the Berms have given you something.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-first_visit.wav",
+      "choices": [
+        {"id": "shop_199", "label": "Show me what you trade anyway.", "next": "", "action": "shop", "requires": "", "setFlag": "brann_met"},
+        {"id": "about_839", "label": "Who are you?", "next": "about", "action": "", "requires": "", "setFlag": "brann_met"},
+        {"id": "close_361", "label": "I'll be back.", "next": "", "action": "close", "requires": "", "setFlag": "brann_met"}
+      ]
+    },
+    {
+      "id": "about",
+      "title": "Brann",
+      "text": "Ward runs on what comes back over the Berms. Servos, coils, charge cells: the depot out there used to make them. Now we pull them out of the machines that kept working after the people stopped. I pay fair for salvage, and my bench at the back is the best in Ward for turning it into something useful.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-about.wav",
+      "choices": [
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "greeting_594", "label": "Back to business.", "next": "greeting", "action": "", "requires": "", "setFlag": ""},
+        {"id": "close_93", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "report_ready",
+      "title": "Steady Hands",
+      "text": "Ossa radioed ahead. Let's see it... a scavenger's pistol. Frame's cracked through, no saving that. But the grip housing's sound, and the fittings. Build them round a worker servo and your own pistol stops kicking like a mule. I'm out of servos. The worker droids at the old machine depot carry them.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-report_ready.wav",
+      "choices": [
+        {"id": "bench_how_373", "label": "Show me the bench.", "next": "bench_how", "action": "", "requires": "", "setFlag": ""},
+        {"id": "shop_227", "label": "Trade first.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close_182", "label": "Later.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "report_early",
+      "title": "Steady Hands",
+      "text": "Ossa radioed ahead about you. Want a steadier grip on that pistol? I build them round a worker servo, and I'm out of servos. The worker droids at the old machine depot carry them, south along the service road. Bring one back with a couple of measures of scrap alloy and the bench is yours.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-report_early.wav",
+      "choices": [
+        {"id": "depot_490", "label": "Where's the depot?", "next": "depot", "action": "", "requires": "", "setFlag": ""},
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close_832", "label": "I'll find one.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "bench_how",
+      "title": "The workbench",
+      "text": "Pick the Stabilised Pistol Grip from the schematics: the broken pistol's housing, one servo, two measures of scrap alloy and a pinch of tier-one nanites. Build it by hand and fit it to your pistol at the same bench. Short of nanites? I sell them, and servos too if you've the credits.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-bench_how.wav",
+      "choices": [
+        {"id": "fabricator_630", "label": "Use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close_132", "label": "Thanks, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "depot",
+      "title": "The machine depot",
+      "text": "Out through the market gate, past Ossa's post, then south along the service road. The old machine depot is where the worker droids nest. They drop servos when you put them down. Watch their clamps.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-depot.wav",
+      "choices": [
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close_832", "label": "I'll find one.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "toolkit",
+      "title": "Salvage",
+      "text": "No toolkit on you? Then you're not touching my bench. Here, take this one: a screwdriver, a few gauges, the basics. Every salvager starts with one. Don't leave it lying about.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-toolkit.wav",
+      "choices": [
+        {"id": "report", "label": "I've brought the servo.", "next": "report_ready", "action": "", "requires": "order:order_steady_hands, !reported, stage:Report", "setFlag": ""},
+        {"id": "shop", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "thanks", "label": "Thanks, Brann.", "next": "greeting", "action": "", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "steady_identify",
+      "title": "Steady Hands",
+      "text": "That's a worker servo. Good. Before I touch it, show it to Ossa. She reads salvage better than I do, and she'll tell you what it's good for. Then come back with alloy and nanites.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-steady_identify.wav",
+      "choices": [
+        {"id": "shop", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close", "label": "I'll go and see her.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "steady_gather",
+      "title": "Steady Hands",
+      "text": "Still no servo? The worker droids at the depot carry them, south along the service road. One servo, two measures of scrap alloy and a pinch of nanites, and the bench is yours.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-steady_gather.wav",
+      "choices": [
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "depot_490", "label": "Where's the depot?", "next": "depot", "action": "", "requires": "", "setFlag": ""},
+        {"id": "close_93", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "steady_bench_open",
+      "title": "Steady Hands",
+      "text": "Pick up where you left off.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-steady_bench_open.wav",
+      "choices": [
+        {"id": "fabricator_630", "label": "Back to the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "close_93", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "steady_bench",
+      "title": "Steady Hands",
+      "text": "That servo's ready. Bench is at the back: fabricate the grip, then fit it to the pistol right there.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-steady_bench.wav",
+      "choices": [
+        {"id": "fabricator_630", "label": "Use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "bench_how_676", "label": "How does the bench work?", "next": "bench_how", "action": "", "requires": "", "setFlag": ""},
+        {"id": "close_93", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "steady_fit",
+      "title": "Steady Hands",
+      "text": "That's a good grip. Fit it to the pistol at the bench before you walk out with it in your pocket.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-steady_fit.wav",
+      "choices": [
+        {"id": "fabricator_630", "label": "Use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close_93", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "steady_test",
+      "title": "Steady Hands",
+      "text": "Feels steadier, doesn't it? Take it out past the gate and put a few shots into something. Ossa won't believe it until she hears it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-steady_test.wav",
+      "choices": [
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "fabricator_460", "label": "Let me use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "close_86", "label": "On my way.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "orders",
+      "title": "Salvage",
+      "text": "Ossa keeps sending schematics to my bench. Whatever she's after next, the bench is yours, and I'm buying whatever the Berms give up.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-orders.wav",
+      "choices": [
+        {"id": "fabricator_460", "label": "Let me use the bench.", "next": "", "action": "fabricator", "requires": "pistol", "setFlag": ""},
+        {"id": "shop_722", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
+        {"id": "close_93", "label": "Later, Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+      ]
+    },
+    {
+      "id": "brann_redirect",
+      "title": "Salvage",
+      "text": "I do guns. Plate is Torr's trade. I just sell Torr the rust.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_brann-brann_redirect.wav",
+      "choices": [
+        {"id": "shop", "label": "Show me what you trade.", "next": "", "action": "shop", "requires": "", "setFlag": "brann_armour_told"},
+        {"id": "leave", "label": "I'll see Torr.", "next": "", "action": "close", "requires": "", "setFlag": "brann_armour_told"}
+      ]
+    }
+  ],
+  "shop": {
+    "title": "Salvage",
+    "subtitle": "Brann · Parts and salvage",
+    "supplies": false,
+    "parts": true,
+    "salvage": true,
+    "stockTags": [],
+    "excludeTags": [],
+    "magazines": false,
+    "buysMade": ["made:weapon", "made:component", "made:armour"]
+  },
+  "firstVisitGift": "",
+  "firstVisitGiftCount": 1
+}

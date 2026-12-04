@@ -1,0 +1,138 @@
+{
+  "id": "steady_hands_field_fit",
+  "craftRecipeId": "recipe_grip_stabilised_pistol",
+  "weaponId": "weapon_scrap_pistol",
+  "modItemId": "grip_stabilised_pistol",
+  "startingEffects": [
+    "pistol.frame>fixtures.vise/seat_work",
+    "fixtures.vise_jaw=0.6",
+    "pistol.housing_pin>gone",
+    "pistol.housing_spring>gone",
+    "pistol.screw_grip_a>gone",
+    "pistol.screw_grip_b>gone",
+    "pistol.scale_l>gone",
+    "pistol.scale_r>gone"
+  ],
+  "waits": [
+    {
+      "stage": "s2",
+      "parts": [
+        "servo.",
+        "materials.sheet_a",
+        "materials.sheet_b",
+        "materials.vial"
+      ]
+    }
+  ],
+  "byproducts": [
+    {
+      "itemId": "copper_filament",
+      "quantity": 1
+    }
+  ],
+  "stages": [
+    {
+      "id": "salvage",
+      "label": "Salvage the housing",
+      "shot": "vise",
+      "steps": [
+        {
+          "id": "field.housing",
+          "label": "Lift the freed housing onto the parts mat",
+          "actions": [
+            {
+              "key": "lift",
+              "verb": "Seat",
+              "part": "pistol.housing",
+              "target": "fixtures.partsmat/seat_pistol_housing",
+              "line": "Lift the grip housing off the broken pistol and set it on the marked mat.",
+              "tolMm": 14,
+              "tolDeg": 28
+            }
+          ],
+          "effects": [
+            "pistol.housing>gone",
+            "grip.core>fixtures.workmat/seat_grip",
+            "servo.gimbal_cradle>fixtures.workmat/seat_small",
+            "servo.case_body>gone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "label": "Fit the salvaged servo",
+      "shot": "mat",
+      "steps": [
+        {
+          "id": "field.servo",
+          "label": "Seat the worker servo in the housing",
+          "actions": [
+            {
+              "key": "seat",
+              "verb": "Seat",
+              "part": "servo.gimbal_cradle",
+              "target": "grip.core/seat_gimbal",
+              "line": "Move the salvaged servo into the round socket in the grip.",
+              "tolMm": 14,
+              "tolDeg": 28
+            }
+          ],
+          "effects": [
+            "materials.sheet_a_plate>grip.core/seat_plate_l",
+            "materials.sheet_b_plate>grip.core/seat_plate_r"
+          ]
+        },
+        {
+          "id": "field.grip",
+          "label": "Fit the grip to your sidearm",
+          "requires": [
+            "field.servo"
+          ],
+          "shot": "vise",
+          "actions": [
+            {
+              "key": "fit",
+              "verb": "Seat",
+              "part": "grip.core",
+              "target": "seat",
+              "line": "Slide the assembled grip onto the frame until it clicks.",
+              "tolMm": 14,
+              "tolDeg": 28,
+              "done": "asm.seat.dovetail"
+            }
+          ],
+          "effects": [
+            "fixtures.vise_jaw=0",
+            "pistol.frame>fixtures.workmat/seat_pistol",
+            "grip.screw_a>seat",
+            "grip.screw_b>seat"
+          ]
+        },
+        {
+          "id": "field.holster",
+          "label": "Holster your pistol for the range",
+          "requires": [
+            "field.grip"
+          ],
+          "onLeave": true,
+          "actions": [
+            {
+              "key": "holster",
+              "verb": "Seat",
+              "part": "pistol.frame",
+              "target": "place.holster",
+              "line": "Holster your pistol or press Esc. Ossa is waiting at the firing line.",
+              "tolMm": 14,
+              "tolDeg": 28,
+              "weight": 0
+            }
+          ],
+          "effects": [
+            "pistol.frame>gone"
+          ]
+        }
+      ]
+    }
+  ]
+}

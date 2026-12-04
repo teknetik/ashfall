@@ -1,0 +1,118 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "Assets/AthenHill/Data/Barks/barks_npc_mira.asset",
+  "speakerId": "npc_mira",
+  "displayName": "Mira",
+  "lines": [
+    {
+      "id": "greet_morning",
+      "trigger": "Greeting",
+      "text": "Morning! Flasks are fresh sealed today.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-greet_morning.wav",
+      "requires": "",
+      "hours": [5, 11],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_day",
+      "trigger": "Greeting",
+      "text": "Afternoon. Counter's open if you need anything.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-greet_day.wav",
+      "requires": "",
+      "hours": [11, 18],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_evening",
+      "trigger": "Greeting",
+      "text": "Evening, love. Still open, just about.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-greet_evening.wav",
+      "requires": "",
+      "hours": [18, 2],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_any",
+      "trigger": "Greeting",
+      "text": "There you are. Need a top-up?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-greet_any.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_seals",
+      "trigger": "Idle",
+      "text": "Now, where did I put the spare seals?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-idle_seals.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_greens",
+      "trigger": "Idle",
+      "text": "Hydroponics still owes me two crates of greens.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-idle_greens.wav",
+      "requires": "",
+      "hours": [6, 20],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_quiet",
+      "trigger": "Idle",
+      "text": "Quiet tonight. I like it quiet.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-idle_quiet.wav",
+      "requires": "",
+      "hours": [20, 5],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Not near my counter, please. Holster it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-weapon.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_primer",
+      "trigger": "Acknowledge",
+      "text": "Heard you came back from the Berms in one piece. Good.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-ack_primer.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_home",
+      "trigger": "Acknowledge",
+      "text": "Linn says you've taken the container on the south wall. Welcome home.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-ack_home.wav",
+      "requires": "flag:home_leased",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "order_done",
+      "trigger": "OrderDone",
+      "text": "Word is Ossa's pleased with you. That's rare.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-order_done.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}

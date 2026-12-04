@@ -1,0 +1,98 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "Assets/AthenHill/Data/Barks/barks_npc_linn.asset",
+  "speakerId": "npc_linn",
+  "displayName": "Linn",
+  "lines": [
+    {
+      "id": "greet_shade",
+      "trigger": "Greeting",
+      "text": "Sit a while. The shade's free.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-greet_shade.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_evening",
+      "trigger": "Greeting",
+      "text": "Evening. Best light on the hill, this.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-greet_evening.wav",
+      "requires": "",
+      "hours": [17, 21],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_market",
+      "trigger": "Idle",
+      "text": "You can hear the whole market from up here.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-idle_market.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_tree",
+      "trigger": "Idle",
+      "text": "This tree was old when I was young.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-idle_tree.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_pumps",
+      "trigger": "Idle",
+      "text": "Listen. You can hear the aquifer pumps at night.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-idle_pumps.wav",
+      "requires": "",
+      "hours": [21, 5],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Not on the hill, please. Put it away.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-weapon.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_primer",
+      "trigger": "Acknowledge",
+      "text": "You came back from the Berms. I'm glad.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-ack_primer.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_home",
+      "trigger": "Acknowledge",
+      "text": "How's the container? Keep the window shut against the dust.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-ack_home.wav",
+      "requires": "flag:home_leased",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "order_done",
+      "trigger": "OrderDone",
+      "text": "The Wardens talk about you now. Don't let it go to your head.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-order_done.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}

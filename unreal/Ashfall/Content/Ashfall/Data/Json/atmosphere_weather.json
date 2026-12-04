@@ -1,0 +1,385 @@
+{
+ "schema": "ashfall-port/data/atmosphere-weather/1",
+ "source": "Assets/AthenHill/Scenes/AthenHill.unity",
+ "schedule": {
+  "seed": 0,
+  "startGraceSeconds": 480,
+  "firstFrontEarliestSeconds": 900,
+  "minSecondsBetweenFronts": 1200,
+  "states": [
+   {
+    "kind": "Calm",
+    "minSeconds": 150,
+    "maxSeconds": 360,
+    "weight": 1,
+    "easeSeconds": 25,
+    "mix": {
+     "windStrength": 0.85,
+     "windRate": 0.9,
+     "gust": 0.05,
+     "haze": 1,
+     "dust": 0.75,
+     "sand": 0,
+     "sunDim": 0,
+     "warmth": 0
+    }
+   },
+   {
+    "kind": "Breezy",
+    "minSeconds": 150,
+    "maxSeconds": 360,
+    "weight": 1.4,
+    "easeSeconds": 25,
+    "mix": {
+     "windStrength": 1,
+     "windRate": 1,
+     "gust": 0.2,
+     "haze": 1,
+     "dust": 1,
+     "sand": 0,
+     "sunDim": 0,
+     "warmth": 0
+    }
+   },
+   {
+    "kind": "Gusting",
+    "minSeconds": 90,
+    "maxSeconds": 210,
+    "weight": 0.9,
+    "easeSeconds": 20,
+    "mix": {
+     "windStrength": 1.3,
+     "windRate": 1.15,
+     "gust": 0.55,
+     "haze": 1.08,
+     "dust": 1.4,
+     "sand": 0,
+     "sunDim": 0,
+     "warmth": 0.05
+    }
+   },
+   {
+    "kind": "FrontBuildUp",
+    "minSeconds": 70,
+    "maxSeconds": 100,
+    "weight": 0.45,
+    "easeSeconds": 60,
+    "mix": {
+     "windStrength": 1.45,
+     "windRate": 1.25,
+     "gust": 0.5,
+     "haze": 1.5,
+     "dust": 1.7,
+     "sand": 0.35,
+     "sunDim": 0.2,
+     "warmth": 0.35
+    }
+   },
+   {
+    "kind": "FrontPeak",
+    "minSeconds": 100,
+    "maxSeconds": 180,
+    "weight": 0,
+    "easeSeconds": 30,
+    "mix": {
+     "windStrength": 1.7,
+     "windRate": 1.35,
+     "gust": 0.4,
+     "haze": 2.2,
+     "dust": 2,
+     "sand": 1,
+     "sunDim": 0.4,
+     "warmth": 0.8
+    }
+   },
+   {
+    "kind": "FrontClearing",
+    "minSeconds": 70,
+    "maxSeconds": 110,
+    "weight": 0,
+    "easeSeconds": 60,
+    "mix": {
+     "windStrength": 1.15,
+     "windRate": 1.1,
+     "gust": 0.3,
+     "haze": 1.3,
+     "dust": 1.3,
+     "sand": 0.2,
+     "sunDim": 0.1,
+     "warmth": 0.25
+    }
+   }
+  ]
+ },
+ "holdFrontsBeforePrimer": true,
+ "windDirection": [
+  0.95,
+  0,
+  0.31
+ ],
+ "baseWindSpeed": 5,
+ "gustFrequency": 0.12,
+ "shaderGustShare": 0.35,
+ "reducedMotionEaseScale": 2.5,
+ "sandRate": 28,
+ "sandUpwind": 9,
+ "radioSpeaker": "Warden Ossa",
+ "frontLine": "Dust front rolling in off the berms. Visibility's dropping. Keep your bearings and stay near cover.",
+ "clearLine": "Front's passing. Air's clearing over the berms.",
+ "radioGap": 1.5,
+ "look": {
+  "fogTint": [
+   1.06,
+   0.93,
+   0.76,
+   1
+  ],
+  "sunTint": [
+   1,
+   0.84,
+   0.64,
+   1
+  ],
+  "skyVeil": 0.7,
+  "fillLift": 0.2,
+  "sunDiscDim": 0.6,
+  "ambientVeil": 0.25
+ },
+ "sandTint": [
+  1.12,
+  1.02,
+  0.9,
+  0.16
+ ],
+ "blowingSand": {
+  "name": "Blowing sand",
+  "path": "Ward weather/Blowing sand",
+  "position": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "forward": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "lossyScale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "activeInHierarchy": true,
+  "approximate": false,
+  "duration": 5,
+  "looping": true,
+  "prewarm": false,
+  "playOnAwake": false,
+  "simulationSpeed": 1,
+  "worldSpace": true,
+  "startLifetime": {
+   "mode": "random",
+   "max": 4,
+   "min": 2.5
+  },
+  "startSpeed": {
+   "mode": "constant",
+   "max": 0,
+   "min": 0
+  },
+  "startSize": {
+   "mode": "random",
+   "max": 6,
+   "min": 2.5
+  },
+  "startRotation": {
+   "mode": "random",
+   "max": 6.2831855,
+   "min": 0
+  },
+  "gravityModifier": {
+   "mode": "constant",
+   "max": 0,
+   "min": 0
+  },
+  "maxParticles": 80,
+  "startColor": {
+   "mode": 0,
+   "max": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "min": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "emission": {
+   "rateOverTime": {
+    "mode": "constant",
+    "max": 1,
+    "min": 1
+   },
+   "rateOverDistance": {
+    "mode": "constant",
+    "max": 0,
+    "min": 0
+   },
+   "bursts": 0,
+   "enabled": true
+  },
+  "shape": {
+   "enabled": true,
+   "type": 5,
+   "angle": 25,
+   "radius": 1,
+   "radiusThickness": 1,
+   "position": [
+    0,
+    1.1,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    34,
+    2.2,
+    34
+   ]
+  },
+  "velocity": {
+   "x": {
+    "mode": "random",
+    "max": 6.25,
+    "min": 4
+   },
+   "y": {
+    "mode": "random",
+    "max": 0.35,
+    "min": -0.1
+   },
+   "z": {
+    "mode": "random",
+    "max": 2,
+    "min": 1.3
+   },
+   "worldSpace": true,
+   "speedModifier": {
+    "mode": "constant",
+    "max": 1,
+    "min": 1
+   },
+   "orbitalY": {
+    "mode": "constant",
+    "max": 0,
+    "min": 0
+   },
+   "radial": {
+    "mode": "constant",
+    "max": 0,
+    "min": 0
+   }
+  },
+  "colorOverLifetime": {
+   "colorKeys": [
+    [
+     0.0,
+     1,
+     1,
+     1
+    ],
+    [
+     1.0,
+     1,
+     1,
+     1
+    ]
+   ],
+   "alphaKeys": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.25,
+     1
+    ],
+    [
+     0.65,
+     1
+    ],
+    [
+     1.0,
+     0
+    ]
+   ],
+   "mode": 0
+  },
+  "sizeOverLifetime": {
+   "mode": "curve",
+   "max": 1,
+   "min": 1,
+   "curve": [
+    [
+     0,
+     0.7
+    ],
+    [
+     1,
+     1.3
+    ]
+   ]
+  },
+  "rotationOverLifetime": {
+   "mode": "random",
+   "max": 0.15,
+   "min": -0.15
+  },
+  "renderer": {
+   "enabled": true,
+   "renderMode": "billboard",
+   "lengthScale": 2,
+   "velocityScale": 0,
+   "maxParticleSize": 0.33,
+   "minParticleSize": 0,
+   "material": {
+    "path": "Assets/AthenHill/Art/Weather/BlowingSand.mat",
+    "shader": "builtin:4800000",
+    "texture": "Assets/AthenHill/Art/Atmosphere/Dustbowl/SoftPuff.png",
+    "baseColor": [
+     0.82,
+     0.7,
+     0.54,
+     0.16
+    ],
+    "emissionColor": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "surface": 1,
+    "blend": "alpha",
+    "softParticles": 1,
+    "keywords": [
+     "_FADING_ON",
+     "_SOFTPARTICLES_ON",
+     "_SURFACE_TYPE_TRANSPARENT"
+    ]
+   }
+  }
+ },
+ "saved": false
+}

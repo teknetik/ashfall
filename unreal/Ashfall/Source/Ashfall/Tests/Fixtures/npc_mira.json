@@ -1,0 +1,56 @@
+{
+ "schema": "ashfall-port/data/npc_definition/1",
+ "source": "Assets/AthenHill/Data/npc_mira.asset",
+ "id": "npc_mira",
+ "displayName": "Mira",
+ "role": "Basic General",
+ "entries": [
+  { "node": "manifest_take", "requires": "errand:errand_dock_manifest:Deliver, carry:dock_manifest" },
+  { "node": "mira_no_armour", "requires": "order:order_nothing_off_the_shelf, !flag:mira_armour_told" }
+ ],
+ "nodes": [
+  {
+   "id": "manifest_take",
+   "title": "Node 07 Manifest",
+   "text": "Pell's slate? Let me see what the Tube coughed up this week. Seed stock, filter cloth... good, I can price the flasks before the haulers do.",
+   "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-manifest_take.wav",
+   "choices": [
+    { "id": "shop", "label": "Show me what you have.", "next": "", "action": "shop", "requires": "", "setFlag": "" },
+    { "id": "close", "label": "Glad to help.", "next": "", "action": "close", "requires": "", "setFlag": "" }
+   ]
+  },
+  {
+   "id": "greeting",
+   "title": "Basic General",
+   "text": "Welcome to Basic General. Fresh seals on the flasks, checked packs in the medkits. I can buy that scrap coil if you need a few credits.",
+   "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-greeting.wav",
+   "choices": [
+    { "id": "browse", "label": "Show me your stock.", "next": "", "action": "shop", "requires": "", "setFlag": "" },
+    { "id": "leave", "label": "Just looking. Thanks, Mira.", "next": "", "action": "close", "requires": "", "setFlag": "" }
+   ]
+  },
+  {
+   "id": "mira_no_armour",
+   "title": "Basic General",
+   "text": "Armour? Not from me. I sell things you can bring back if they don't work.",
+   "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-mira_no_armour.wav",
+   "choices": [
+    { "id": "browse", "label": "Show me your stock, then.", "next": "", "action": "shop", "requires": "", "setFlag": "mira_armour_told" },
+    { "id": "leave", "label": "Fair enough.", "next": "", "action": "close", "requires": "", "setFlag": "mira_armour_told" }
+   ]
+  }
+ ],
+ "shop": {
+  "title": "Basic General",
+  "subtitle": "Mira · Supplies, parts and salvage",
+  "supplies": true,
+  "parts": true,
+  "salvage": true,
+  "stockTags": [],
+  "excludeTags": ["field_supply_only", "provisions_only"],
+  "magazines": false,
+  "buysMade": []
+ },
+ "firstVisitGift": "field_bandage",
+ "firstVisitGiftCount": 2
+}

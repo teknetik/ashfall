@@ -1,0 +1,78 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "Assets/AthenHill/Data/Barks/barks_npc_ossa.asset",
+  "speakerId": "npc_ossa",
+  "displayName": "Warden Ossa",
+  "lines": [
+    {
+      "id": "greet_locker",
+      "trigger": "Greeting",
+      "text": "The arms locker's under the canopy. Start there.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-greet_locker.wav",
+      "requires": "!primer",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_quiet",
+      "trigger": "Greeting",
+      "text": "Colonist. The Berms are quiet. Don't trust it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-greet_quiet.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_ridge",
+      "trigger": "Idle",
+      "text": "Eyes on the ridge. Always the ridge.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-idle_ridge.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_night",
+      "trigger": "Idle",
+      "text": "Machines don't sleep. Neither does the watch.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-idle_night.wav",
+      "requires": "",
+      "hours": [20, 5],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Weapon away inside the walls, colonist.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-weapon.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_primer",
+      "trigger": "Acknowledge",
+      "text": "Primer done. You'll do.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-ack_primer.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "order_done",
+      "trigger": "OrderDone",
+      "text": "Order logged. Good work out there.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-order_done.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,780 @@
+#include "Game/AshfallSessionSubsystem.h"
+
+#include "Assembly/AshfallBenchHooks.h"
+#include "Interact/AshfallInteractHooks.h"
+#include "Dom/JsonValue.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "Game/AshfallDataLoader.h"
+#include "Game/AshfallGameLog.h"
+#include "Game/AshfallMerchantStock.h"
+#include "Game/AshfallNpc.h"
+#include "Core/AshfallCommandLine.h"
+#include "World/AshfallTimeSubsystem.h"
+#include "Game/AshfallHotbarModel.h"
+#include "Game/AshfallItemLocks.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/Paths.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallSessionSubsystem)
+
+namespace AshfallSession
+{
+	static const TCHAR* Times = TEXT("×");
+
+	/** C# DevBridgeCommands.ItemId: ^[a-z][a-z0-9_]{1,63}$ */
+	static bool IsValidItemId(const FString& Id)
+	{
+		if (Id.Len() < 2 || Id.Len() > 64 || !(Id[0] >= TEXT('a') && Id[0] <= TEXT('z')))
+		{
+			return false;
+		}
+		for (const TCHAR Char : Id)
+		{
+			if (!((Char >= TEXT('a') && Char <= TEXT('z')) || (Char >= TEXT('0') && Char <= TEXT('9')) || Char == TEXT('_')))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** C# DevBridgeCommands.Integer: a JSON integer in [Min, Max]. */
+	static bool ReadInteger(const TSharedPtr<FJsonObject>& Args, const TCHAR* Key, int32 Min, int32 Max, int32& OutValue)
+	{
+		OutValue = 0;
+		const TSharedPtr<FJsonValue> Value = Args.IsValid() ? Args->TryGetField(Key) : nullptr;
+		if (!Value.IsValid() || Value->Type != EJson::Number)
+		{
+			return false;
+		}
+		const double Number = Value->AsNumber();
+		if (Number != FMath::RoundToDouble(Number) || Number < Min || Number > Max)
+		{
+			return false;
+		}
+		OutValue = int32(Number);
+		return true;
+	}
+}
+
+UAshfallSessionSubsystem* UAshfallSessionSubsystem::Get(const UObject* WorldContext)
+{
+	if (!WorldContext)
+	{
+		return nullptr;
+	}
+	if (const UGameInstance* GameInstance = Cast<UGameInstance>(WorldContext))
+	{
+		return GameInstance->GetSubsystem<UAshfallSessionSubsystem>();
+	}
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
+	const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
+	return GameInstance ? GameInstance->GetSubsystem<UAshfallSessionSubsystem>() : nullptr;
+}
+
+void UAshfallSessionSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	QuestState.Owner = this;
+	LoadData();
+	// Save folder: --athen-save-dir, else (development) <qa dir>/save under --athen-qa, else Saved/SaveGames.
+	FString Dir;
+	if (FAshfallCommandLine::GetValue(TEXT("athen-save-dir"), Dir)) Core.SaveDirectory = FPaths::ConvertRelativePathToFull(Dir);
+#if !UE_BUILD_SHIPPING
+	else if (FAshfallCommandLine::GetValue(TEXT("athen-qa"), Dir)) Core.SaveDirectory = FPaths::Combine(FPaths::ConvertRelativePathToFull(Dir), TEXT("save"));
+#endif
+	else Core.SaveDirectory = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"));
+	Core.Hooks.NpcName = [this](const FString& NpcId)
+	{
+		const FAshfallNpcDefinition* D = Npcs.Find(FName(*NpcId));
+		return D ? D->DisplayName : FString();
+	};
+	auto Clock = [this]() -> UAshfallTimeSubsystem*
+	{
+		const UGameInstance* GameInstance = GetGameInstance();
+		UWorld* World = GameInstance ? GameInstance->GetWorld() : nullptr;
+		return World ? World->GetSubsystem<UAshfallTimeSubsystem>() : nullptr;
+	};
+	Core.Hooks.GetHour = [Clock]() { const UAshfallTimeSubsystem* T = Clock(); return T ? T->GetHour() : 12.f; };
+	Core.Hooks.SetHour = [Clock](float Hour) { if (UAshfallTimeSubsystem* T = Clock()) T->SetHour(Hour); };
+	Core.NoticeRaised.AddWeakLambda(this, [this](const FString& Text, const FString& Speaker) { OnNotice.Broadcast(Text, Speaker); });
+	Core.Changed.AddWeakLambda(this, [this]() { OnChanged.Broadcast(); });
+	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UAshfallSessionSubsystem::Tick));
+	// No start menu yet: a game with a save continues it (--athen-new-game starts fresh, keeping the old save as .previous).
+	if (bDataLoaded)
+	{
+		if (Core.HasSave() && !FAshfallCommandLine::HasSwitch(TEXT("athen-new-game"))) ContinueGame();
+		else StartNewGame();
+	}
+}
+
+bool UAshfallSessionSubsystem::Tick(float DeltaSeconds)
+{
+	if (!bDataLoaded) return true;
+	const bool bPlaying = Modal == EAshfallModal::None;
+	Core.Tick(DeltaSeconds, bPlaying, bPlayerRunning, bPlayerOutside);
+	// Timed fabrication and field repair (C# CraftingSession.Update): at the bench while the Fabricator is open; a repair runs in play or the pack.
+	Core.DriveCraftTimer(Modal == EAshfallModal::Fabricator, Modal == EAshfallModal::None || Modal == EAshfallModal::Inventory);
+	// Coalesce every change in a frame into one write (C# WardSaveGame.LateUpdate).
+	Core.AutosaveIfDirty();
+	return true;
+}
+
+void UAshfallSessionSubsystem::Deinitialize()
+{
+	FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
+	// C# OnApplicationQuit: a last save.
+	if (Core.bStarted && Core.IsReady()) Core.SaveNow(TEXT("quit"));
+	StopActiveVoice();
+	ActiveNpc.Reset();
+	QuestState.Owner = nullptr;
+	Super::Deinitialize();
+}
+
+bool UAshfallSessionSubsystem::LoadData(const FString& Directory)
+{
+	const FString Dir = Directory.IsEmpty() ? FAshfallDataLoader::JsonDirectory() : Directory;
+	FString Error;
+	bDataLoaded = false;
+	Catalog = FAshfallCityCatalog();
+	if (!FAshfallDataLoader::LoadCatalogFile(FPaths::Combine(Dir, TEXT("city_catalog.json")), Catalog, Error))
+	{
+		UE_LOG(LogAshfallGame, Error, TEXT("Catalog not loaded: %s"), *Error);
+	}
+	TArray<FString> NpcErrors;
+	Npcs = FAshfallDataLoader::LoadAllNpcDefinitions(Dir, NpcErrors);
+	for (const FString& NpcError : NpcErrors)
+	{
+		UE_LOG(LogAshfallGame, Error, TEXT("NPC definition not loaded: %s"), *NpcError);
+	}
+	if (!Core.LoadData(Dir, Error))
+	{
+		UE_LOG(LogAshfallGame, Error, TEXT("Session core not loaded: %s"), *Error);
+		return false;
+	}
+	bDataLoaded = Catalog.Items.Num() > 0 && Core.IsReady();
+	UE_LOG(LogAshfallGame, Log, TEXT("Session data: %d items, %d NPCs, %d credits from %s"), Catalog.Items.Num(), Npcs.Num(), Core.Shop().GetCredits(), *Dir);
+	OnChanged.Broadcast();
+	return bDataLoaded;
+}
+
+FString UAshfallSessionSubsystem::GetStateName() const
+{
+	switch (Modal)
+	{
+	case EAshfallModal::Dialogue: return TEXT("Dialogue");
+	case EAshfallModal::Shop: return TEXT("Shop");
+	case EAshfallModal::Paused: return TEXT("Paused");
+	case EAshfallModal::None: return TEXT("Play");
+	default: return StaticEnum<EAshfallModal>()->GetNameStringByValue(int64(Modal));
+	}
+}
+
+bool UAshfallSessionSubsystem::HasFlag(const FString& FlagId) const
+{
+	return Core.HasFlag(FlagId);
+}
+
+bool UAshfallSessionSubsystem::HasItem(const FString& ItemId) const
+{
+	return !ItemId.IsEmpty() && Core.Shop().Quantity(FName(*ItemId)) > 0;
+}
+
+void UAshfallSessionSubsystem::SetFlag(const FString& FlagId)
+{
+	Core.SetFlag(FlagId);
+}
+
+void UAshfallSessionSubsystem::Notify(const FString& Text, const FString& Speaker)
+{
+	// The core raises NoticeRaised and Changed, which this subsystem forwards as OnNotice and OnChanged.
+	Core.Notify(Text, Speaker);
+}
+
+void UAshfallSessionSubsystem::SetModal(EAshfallModal NewModal)
+{
+	const EAshfallModal Previous = Modal;
+	if (Previous == NewModal)
+	{
+		OnChanged.Broadcast();
+		return;
+	}
+	// Unity SetState: leaving the dialogue stops the voice (the counter keeps the colonist, silent).
+	if (Previous == EAshfallModal::Dialogue)
+	{
+		StopActiveVoice();
+	}
+	Modal = NewModal;
+	if (UGameInstance* GameInstance = GetGameInstance())
+	{
+		if (UWorld* World = GameInstance->GetWorld())
+		{
+			// Unity: Time.timeScale 0 and AudioListener.pause while paused.
+			UGameplayStatics::SetGamePaused(World, NewModal == EAshfallModal::Paused);
+		}
+	}
+	OnModalChanged.Broadcast(Previous, NewModal);
+	OnChanged.Broadcast();
+}
+
+const FAshfallNpcDefinition* UAshfallSessionSubsystem::GetActiveDefinition() const
+{
+	return ActiveNpcId.IsNone() ? nullptr : Npcs.Find(ActiveNpcId);
+}
+
+const FAshfallDialogueNode* UAshfallSessionSubsystem::GetDialogueNode() const
+{
+	const FAshfallNpcDefinition* Definition = GetActiveDefinition();
+	return Definition ? Definition->FindNode(DialogueNodeId) : nullptr;
+}
+
+TArray<FAshfallDialogueChoice> UAshfallSessionSubsystem::GetDialogueChoices() const
+{
+	TArray<FAshfallDialogueChoice> Result;
+	for (const FAshfallDialogueChoice* Choice : FAshfallDialogueFlow::Choices(GetDialogueNode(), &QuestState, MaxChoices))
+	{
+		Result.Add(*Choice);
+	}
+	return Result;
+}
+
+bool UAshfallSessionSubsystem::StartConversation(AAshfallNpc* Npc)
+{
+	if (Modal != EAshfallModal::None || !Npc)
+	{
+		return false;
+	}
+	const FAshfallNpcDefinition* Definition = Npcs.Find(Npc->NpcId);
+	if (!Definition)
+	{
+		UE_LOG(LogAshfallGame, Warning, TEXT("%s has no NPC definition for '%s'."), *Npc->GetName(), *Npc->NpcId.ToString());
+		Notify(TEXT("Move closer to a colonist or terminal."));
+		return false;
+	}
+	const FString StartNode = FAshfallDialogueFlow::StartNode(*Definition, &QuestState);
+	if (!Definition->FindNode(StartNode))
+	{
+		UE_LOG(LogAshfallGame, Error, TEXT("%s has no '%s' dialogue node."), *Definition->Id.ToString(), *StartNode);
+		return false;
+	}
+	ActiveNpc = Npc;
+	ActiveNpcId = Definition->Id;
+	DialogueNodeId = StartNode;
+	Npc->SetTalking(true);
+	const FString NpcKey = Definition->Id.ToString();
+	const bool bFirstVisit = Npc->bCountsForCityVisit && !Core.Spoken.Contains(NpcKey);
+	if (bFirstVisit)
+	{
+		Core.Spoken.Add(NpcKey);
+		FirstVisitGift(*Definition);
+	}
+	SetModal(EAshfallModal::Dialogue);
+	SpeakCurrentNode();
+	// C# Talked: orders count report visits, the Lattice discovers the colonist.
+	Core.Talked(NpcKey, false);
+	return true;
+}
+
+void UAshfallSessionSubsystem::FirstVisitGift(const FAshfallNpcDefinition& Who)
+{
+	if (Who.FirstVisitGift.IsEmpty())
+	{
+		return;
+	}
+	const FName GiftId(*Who.FirstVisitGift);
+	FAshfallShopModel& Shop = Core.Shop();
+	const FAshfallItemSpec* Spec = Shop.Spec(GiftId);
+	if (!Spec)
+	{
+		return;
+	}
+	const int32 Count = FMath::Max(1, Who.FirstVisitGiftCount);
+	const FString What = Count > 1 ? FString::Printf(TEXT("%d %s %s"), Count, AshfallSession::Times, *Spec->Name) : Spec->Name;
+	FString Why;
+	if (Shop.Grant(GiftId, Count, 0, Why))
+	{
+		Notify(FString::Printf(TEXT("%s gives you %s."), *Who.DisplayName, *What), Who.DisplayName);
+	}
+	else
+	{
+		Notify(FString::Printf(TEXT("%s has %s for you, but your pack is full."), *Who.DisplayName, *What), Who.DisplayName);
+	}
+}
+
+void UAshfallSessionSubsystem::SpeakCurrentNode()
+{
+	AAshfallNpc* Npc = ActiveNpc.Get();
+	const FAshfallDialogueNode* Node = GetDialogueNode();
+	// C# SpeakDialogue: schematics this node identifies and its one-time gift come first.
+	if (const FAshfallNpcDefinition* Definition = GetActiveDefinition())
+	{
+		Core.DialogueNodeShown(Definition->Id.ToString(), DialogueNodeId, Definition->DisplayName);
+	}
+	if (Npc && Node)
+	{
+		Npc->Speak(*Node);
+	}
+}
+
+void UAshfallSessionSubsystem::StopActiveVoice()
+{
+	if (AAshfallNpc* Npc = ActiveNpc.Get())
+	{
+		Npc->StopSpeaking();
+	}
+}
+
+void UAshfallSessionSubsystem::ChooseDialogue(int32 Index)
+{
+	if (Modal != EAshfallModal::Dialogue)
+	{
+		return;
+	}
+	const TArray<FAshfallDialogueChoice> Choices = GetDialogueChoices();
+	if (!Choices.IsValidIndex(Index))
+	{
+		return;
+	}
+	const FAshfallDialogueChoice Choice = Choices[Index];
+	SetFlag(Choice.SetFlag);
+	if (Choice.Action == TEXT("shop"))
+	{
+		SetModal(EAshfallModal::Shop);
+		return;
+	}
+	if (Choice.Action == TEXT("close"))
+	{
+		CloseModal();
+		return;
+	}
+	if (Choice.Action == TEXT("lease_home"))
+	{
+		// Linn's housing roll: the lease is paid before the conversation moves on; a refusal stays on this node.
+		if (!Core.LeaseHome(GetVendorName()))
+		{
+			OnChanged.Broadcast();
+			return;
+		}
+	}
+	else if (Choice.Action == TEXT("fabricator"))
+	{
+		// "Use the bench.": the NPC's assembly bench opens on its job (benches agent); else the old path below
+		if (FAshfallBenchHooks::OpenForNpc && FAshfallBenchHooks::OpenForNpc(this, ActiveNpcId))
+		{
+			return;
+		}
+		// No hands-on job due: the colonist's workbench opens the fabricator window (interact area, Unity
+		// GameSession.Choose "fabricator" -> CityState.Fabricator at ActiveNpc.workbench).
+		if (FAshfallInteractHooks::OpenFabricatorForNpc && FAshfallInteractHooks::OpenFabricatorForNpc(this, ActiveNpcId))
+		{
+			return;
+		}
+		// The workbench window is the interface agent's; until it exists Unity's no-workbench path follows "next".
+		UE_LOG(LogAshfallGame, Warning, TEXT("Dialogue action 'fabricator' has no bench window yet; following 'next'."));
+	}
+	const FAshfallNpcDefinition* Definition = GetActiveDefinition();
+	if (!Definition || !Definition->FindNode(Choice.Next))
+	{
+		UE_LOG(LogAshfallGame, Error, TEXT("Choice '%s' leads to missing node '%s'; closing the conversation."), *Choice.Id, *Choice.Next);
+		CloseModal();
+		return;
+	}
+	DialogueNodeId = Choice.Next;
+	SpeakCurrentNode();
+	OnChanged.Broadcast();
+}
+
+void UAshfallSessionSubsystem::OpenBenchModal()
+{
+	StopActiveVoice();
+	if (AAshfallNpc* Npc = ActiveNpc.Get())
+	{
+		Npc->SetTalking(false);
+	}
+	ActiveNpc.Reset();
+	ActiveNpcId = NAME_None;
+	SetModal(EAshfallModal::Assembly);
+}
+
+void UAshfallSessionSubsystem::CloseModal()
+{
+	switch (Modal)
+	{
+	case EAshfallModal::Paused:
+	case EAshfallModal::Inventory:
+	case EAshfallModal::Journal:
+	case EAshfallModal::Map:
+	case EAshfallModal::Lattice:
+	case EAshfallModal::Slate:
+	case EAshfallModal::Stash:
+	case EAshfallModal::Rest:
+	case EAshfallModal::Fabricator:
+	case EAshfallModal::Assembly:
+	case EAshfallModal::Loot:
+		SetModal(EAshfallModal::None);
+		return;
+	case EAshfallModal::Dialogue:
+	case EAshfallModal::Shop:
+		StopActiveVoice();
+		if (AAshfallNpc* Npc = ActiveNpc.Get())
+		{
+			Npc->SetTalking(false);
+		}
+		ActiveNpc.Reset();
+		ActiveNpcId = NAME_None;
+		SetModal(EAshfallModal::None);
+		return;
+	default:
+		return;
+	}
+}
+
+void UAshfallSessionSubsystem::OpenPause()
+{
+	if (Modal == EAshfallModal::None)
+	{
+		SetModal(EAshfallModal::Paused);
+	}
+}
+
+void UAshfallSessionSubsystem::HandleCancel()
+{
+	if (Modal == EAshfallModal::None)
+	{
+		OpenPause();
+	}
+	else
+	{
+		CloseModal();
+	}
+}
+
+const FAshfallShopProfile& UAshfallSessionSubsystem::GetActiveShopProfile() const
+{
+	static const FAshfallShopProfile DefaultShop;
+	const FAshfallNpcDefinition* Definition = GetActiveDefinition();
+	return Definition ? Definition->Shop : DefaultShop;
+}
+
+FString UAshfallSessionSubsystem::GetVendorName() const
+{
+	const FAshfallNpcDefinition* Definition = GetActiveDefinition();
+	return Definition ? Definition->DisplayName : FString(TEXT("Mira"));
+}
+
+bool UAshfallSessionSubsystem::CountsAsScrap(const FAshfallItemSpec* Spec)
+{
+	return Spec && (Spec->Id == FName(TEXT("scrap_coil")) || Spec->bSellOnly || Spec->HasTag(TEXT("salvage")));
+}
+
+bool UAshfallSessionSubsystem::TradeItem(FName ItemId, bool bSelling)
+{
+	const FAshfallItemSpec* Item = Core.Shop().Spec(ItemId);
+	if (!Item)
+	{
+		return false;
+	}
+	if (bSelling)
+	{
+		return FAshfallShopModel::BuysAsSalvage(Item) ? SellSalvage(ItemId, 1) : Trade(ItemId, false);
+	}
+	return FAshfallMerchantStock::UsesPartsPrice(*Item, GetActiveShopProfile()) ? BuyPart(ItemId) : Trade(ItemId, true);
+}
+
+bool UAshfallSessionSubsystem::SellAllSalvage(FName ItemId)
+{
+	return SellSalvage(ItemId, Core.Shop().Quantity(ItemId));
+}
+
+bool UAshfallSessionSubsystem::Trade(FName ItemId, bool bBuy)
+{
+	if (Modal != EAshfallModal::Shop)
+	{
+		return false;
+	}
+	const FAshfallShopProfile& Profile = GetActiveShopProfile();
+	const FString Vendor = GetVendorName();
+	FAshfallShopModel& Shop = Core.Shop();
+	const FAshfallItemSpec* Spec = Shop.Spec(ItemId);
+	FString Message;
+	// A locked item kind is never sold (unlock it in the pack first).
+	if (!bBuy && Spec && Core.Locks().IsLocked(ItemId))
+	{
+		Notify(FString::Printf(TEXT("%s is locked. Unlock it in your pack (right-click or L) to sell it."), *Spec->Name), Vendor);
+		OnTradeFinished.Broadcast(false);
+		return false;
+	}
+	// A counter trades only its own stock.
+	const bool bStocked = Spec && (bBuy
+		? FAshfallMerchantStock::CanBuy(*Spec, Profile) && !FAshfallMerchantStock::UsesPartsPrice(*Spec, Profile)
+		: FAshfallMerchantStock::CanSell(*Spec, Profile));
+	const bool bOk = bStocked && Shop.Trade(ItemId, bBuy, Message, Vendor);
+	if (!bStocked)
+	{
+		Message = !Spec ? FString(TEXT("That item is not available."))
+			: FAshfallMerchantStock::IsMagazine(*Spec) ? FString::Printf(TEXT("%s is on the magazine shelf."), *Spec->Name)
+			: bBuy ? FString::Printf(TEXT("%s does not stock %s."), *Vendor, *Spec->Name)
+			: FString::Printf(TEXT("%s does not buy %s."), *Vendor, *Spec->Name);
+	}
+	if (bOk)
+	{
+		// The flask and scrap checklist, provisions onto the hotbar, the autosave.
+		Message += Core.AfterTrade(ItemId, bBuy);
+	}
+	Notify(Message, Vendor);
+	OnTradeFinished.Broadcast(bOk);
+	return bOk;
+}
+
+bool UAshfallSessionSubsystem::SellSalvage(FName ItemId, int32 Count)
+{
+	if (Modal != EAshfallModal::Shop)
+	{
+		return false;
+	}
+	const FString Vendor = GetVendorName();
+	FAshfallShopModel& Shop = Core.Shop();
+	if (Core.Locks().IsLocked(ItemId))
+	{
+		const FAshfallItemSpec* Spec = Shop.Spec(ItemId);
+		Notify(FString::Printf(TEXT("%s is locked. Unlock it in your pack (right-click or L) to sell it."), Spec ? *Spec->Name : *ItemId.ToString()), Vendor);
+		OnTradeFinished.Broadcast(false);
+		return false;
+	}
+	FString Message = FString::Printf(TEXT("%s does not buy that."), *Vendor);
+	const bool bOk = GetActiveShopProfile().bSalvage && FAshfallShopModel::BuysAsSalvage(Shop.Spec(ItemId)) && Shop.Sell(ItemId, Count, Message);
+	if (bOk)
+	{
+		Core.AfterTrade(ItemId, false);
+	}
+	Notify(Message, Vendor);
+	OnTradeFinished.Broadcast(bOk);
+	return bOk;
+}
+
+bool UAshfallSessionSubsystem::BuyPart(FName ItemId)
+{
+	if (Modal != EAshfallModal::Shop)
+	{
+		return false;
+	}
+	const FString Vendor = GetVendorName();
+	FString Message = FString::Printf(TEXT("%s does not sell parts."), *Vendor);
+	const bool bOk = GetActiveShopProfile().bParts && Core.Shop().BuyPart(ItemId, 1, Message, Vendor);
+	if (bOk)
+	{
+		Core.AfterTrade(ItemId, true);
+	}
+	Notify(Message, Vendor);
+	OnTradeFinished.Broadcast(bOk);
+	return bOk;
+}
+
+bool UAshfallSessionSubsystem::DevAdjustable() const
+{
+	// Unity: Play, Paused, Inventory or Shop (not during a conversation).
+	return Modal == EAshfallModal::None || Modal == EAshfallModal::Paused || Modal == EAshfallModal::Shop || Modal == EAshfallModal::Inventory;
+}
+
+bool UAshfallSessionSubsystem::HandleQaCommand(const FString& Name, const TSharedPtr<FJsonObject>& Args, FString& OutError)
+{
+	OutError.Reset();
+	// dev.assembly.* belong to the benches (Assembly/AshfallBenchSubsystem), reached through their hook
+	if (Name.StartsWith(TEXT("dev.assembly.")) && FAshfallBenchHooks::QaCommand) return FAshfallBenchHooks::QaCommand(this, Name, Args, OutError);
+	// dev.credits.set (slice addition) and every model command live in the core, with Unity's names and arguments.
+	if (Name == TEXT("dev.state")) return true;
+	if (Name == TEXT("dev.save.continue") || Name == TEXT("dev.save.newGame"))
+	{
+		if (Name == TEXT("dev.save.continue"))
+		{
+			// Restart from the save (QA): back to the start-menu state, then Continue.
+			CloseModal();
+			Core.bStarted = false;
+			if (!ContinueGame()) OutError = TEXT("unavailable: The save could not be loaded; a new game started.");
+		}
+		else
+		{
+			CloseModal();
+			Core.bStarted = false;
+			StartNewGame();
+		}
+		return true;
+	}
+	bool bExtensionHandled = false;
+	QaCommandExtensions.Broadcast(Name, Args, bExtensionHandled, OutError);
+	if (bExtensionHandled) return true;
+	return Core.HandleDevCommand(Name, Args, DevAdjustable(), OutError);
+}
+
+void UAshfallSessionSubsystem::AppendQaSnapshot(const TSharedRef<FJsonObject>& Snapshot) const
+{
+	if (FAshfallBenchHooks::QaSnapshot) FAshfallBenchHooks::QaSnapshot(this, Snapshot);   // the "assembly" block
+	auto Strings = [](const TArray<FString>& Values)
+	{
+		TArray<FString> Sorted = Values;
+		Sorted.Sort();
+		TArray<TSharedPtr<FJsonValue>> Array;
+		for (const FString& Value : Sorted)
+		{
+			Array.Add(MakeShared<FJsonValueString>(Value));
+		}
+		return Array;
+	};
+
+	// Merge into objects the QA bridge has already written (contract section 5), creating them only when absent.
+	auto ObjectIn = [&Snapshot](const TCHAR* Field) -> TSharedRef<FJsonObject>
+	{
+		const TSharedPtr<FJsonObject>* Existing = nullptr;
+		if (Snapshot->TryGetObjectField(Field, Existing) && Existing && Existing->IsValid())
+		{
+			return Existing->ToSharedRef();
+		}
+		const TSharedRef<FJsonObject> Created = MakeShared<FJsonObject>();
+		Snapshot->SetObjectField(Field, Created);
+		return Created;
+	};
+
+	const TSharedRef<FJsonObject> Session = ObjectIn(TEXT("session"));
+	Session->SetStringField(TEXT("state"), GetStateName());
+	Session->SetStringField(TEXT("modal"), StaticEnum<EAshfallModal>()->GetNameStringByValue(int64(Modal)));
+	const FAshfallShopModel& Shop = Core.Shop();
+	Session->SetNumberField(TEXT("credits"), Shop.GetCredits());
+	Session->SetNumberField(TEXT("purchases"), Shop.GetPurchases());
+	Session->SetNumberField(TEXT("sales"), Shop.GetSales());
+	Session->SetBoolField(TEXT("boughtFlask"), Core.bBoughtFlask);
+	Session->SetBoolField(TEXT("soldScrap"), Core.bSoldScrap);
+	Session->SetStringField(TEXT("notice"), Core.GetNotice());
+	Session->SetArrayField(TEXT("spoken"), Strings(Core.Spoken.Array()));
+	Core.AppendSnapshot(Session);
+	Session->SetBoolField(TEXT("dataLoaded"), bDataLoaded);
+	const TSharedRef<FJsonObject> Quantities = MakeShared<FJsonObject>();
+	for (const FName& Id : Shop.GetOrder())
+	{
+		Quantities->SetNumberField(Id.ToString(), Shop.Quantity(Id));
+	}
+	Session->SetObjectField(TEXT("quantities"), Quantities);
+
+	// "prompt" and "target" belong to the bridge (from the character); only the conversation fields are added here.
+	const TSharedRef<FJsonObject> Interaction = ObjectIn(TEXT("interaction"));
+	const FAshfallNpcDefinition* Definition = GetActiveDefinition();
+	if (Definition)
+	{
+		Interaction->SetStringField(TEXT("npc"), Definition->DisplayName);
+	}
+	else
+	{
+		Interaction->SetField(TEXT("npc"), MakeShared<FJsonValueNull>());
+	}
+	// Whether the colonist's voice line is playing right now (its audio component).
+	const AAshfallNpc* Speaker = ActiveNpc.Get();
+	Interaction->SetBoolField(TEXT("speaking"), Speaker && Speaker->IsSpeaking());
+	if (Modal == EAshfallModal::Dialogue)
+	{
+		Interaction->SetStringField(TEXT("node"), DialogueNodeId);
+		TArray<TSharedPtr<FJsonValue>> Labels;
+		for (const FAshfallDialogueChoice& Choice : GetDialogueChoices())
+		{
+			Labels.Add(MakeShared<FJsonValueString>(Choice.Label));
+		}
+		Interaction->SetArrayField(TEXT("choices"), Labels);
+	}
+	else
+	{
+		Interaction->SetField(TEXT("node"), MakeShared<FJsonValueNull>());
+		Interaction->SetField(TEXT("choices"), MakeShared<FJsonValueNull>());
+	}
+	if (Modal == EAshfallModal::Shop)
+	{
+		Interaction->SetStringField(TEXT("shop"), GetActiveShopProfile().Title);
+	}
+	else
+	{
+		Interaction->SetField(TEXT("shop"), MakeShared<FJsonValueNull>());
+	}
+	Interaction->SetArrayField(TEXT("flags"), Strings(Core.GetFlags().Array()));
+	QaSnapshotExtensions.Broadcast(Snapshot);
+}
+
+// ------------------------------------------------------------------ play (session core)
+
+void UAshfallSessionSubsystem::UseHotbar(int32 Slot)
+{
+	if (Modal == EAshfallModal::None) Core.UseHotbar(Slot);
+}
+
+bool UAshfallSessionSubsystem::DropItem(FName ItemId, int32 Count)
+{
+	const bool bOk = Core.DropItem(ItemId, Count);
+	OnChanged.Broadcast();
+	return bOk;
+}
+
+bool UAshfallSessionSubsystem::UseItem(FName ItemId)
+{
+	return Modal == EAshfallModal::None && Core.UseItem(ItemId);
+}
+
+bool UAshfallSessionSubsystem::AssignHotbar(int32 Slot, FName ItemId)
+{
+	return Core.AssignHotbar(Slot, ItemId);
+}
+
+bool UAshfallSessionSubsystem::ToggleLock(FName ItemId)
+{
+	return Core.ToggleLock(ItemId);
+}
+
+bool UAshfallSessionSubsystem::OpenStash()
+{
+	if (Modal != EAshfallModal::None) return false;
+	if (!Core.IsLeased())
+	{
+		Notify(TEXT("The locker is chained. Linn on the hill holds the lease."), TEXT("Ward"));
+		return false;
+	}
+	SetModal(EAshfallModal::Stash);
+	return true;
+}
+
+bool UAshfallSessionSubsystem::MoveStash(FName ItemId, int32 Count, bool bStore)
+{
+	return Modal == EAshfallModal::Stash && Core.MoveStash(ItemId, Count, bStore);
+}
+
+bool UAshfallSessionSubsystem::OpenRest()
+{
+	if (Modal != EAshfallModal::None || !Core.IsLeased()) return false;
+	SetModal(EAshfallModal::Rest);
+	return true;
+}
+
+void UAshfallSessionSubsystem::Rest(float Hour)
+{
+	if (Modal != EAshfallModal::Rest) return;
+	Core.Rest(Hour);
+	CloseModal();
+	Core.SaveNow(TEXT("rest"));
+}
+
+void UAshfallSessionSubsystem::TogglePersonalWindow(EAshfallModal Window)
+{
+	auto Personal = [](EAshfallModal M) { return M == EAshfallModal::Inventory || M == EAshfallModal::Journal || M == EAshfallModal::Map || M == EAshfallModal::Lattice || M == EAshfallModal::Slate; };
+	if (!Personal(Window)) return;
+	if (Modal == Window) CloseModal();
+	else if (Modal == EAshfallModal::None || Personal(Modal)) SetModal(Window);
+}
+
+bool UAshfallSessionSubsystem::ContinueGame()
+{
+	const bool bOk = Core.Continue();
+	OnChanged.Broadcast();
+	return bOk;
+}
+
+void UAshfallSessionSubsystem::StartNewGame()
+{
+	Core.NewGame();
+	OnChanged.Broadcast();
+}

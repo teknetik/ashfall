@@ -1,0 +1,88 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "Assets/AthenHill/Data/Barks/barks_npc_tamsin.asset",
+  "speakerId": "npc_tamsin",
+  "displayName": "Tamsin",
+  "lines": [
+    {
+      "id": "greet_step",
+      "trigger": "Greeting",
+      "text": "Mind the step. Always mind the step.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-greet_step.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_pack",
+      "trigger": "Greeting",
+      "text": "Back again. Pack holding up?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-greet_pack.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_straps",
+      "trigger": "Idle",
+      "text": "Twenty years of caravan straps. My shoulders remember every one.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-idle_straps.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_issue",
+      "trigger": "Idle",
+      "text": "New issue on the shelf. The fab co-op's been busy.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-idle_issue.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Not in here, dear. Holster it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-weapon.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_primer",
+      "trigger": "Acknowledge",
+      "text": "First run in the Berms done? Your pack will want upgrading.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-ack_primer.wav",
+      "requires": "primer",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_home",
+      "trigger": "Acknowledge",
+      "text": "A home of your own. Don't fill the locker with junk.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-ack_home.wav",
+      "requires": "flag:home_leased",
+      "hours": [0, 24],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "order_done",
+      "trigger": "OrderDone",
+      "text": "Ossa's work again? I'll restock the medkits.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-order_done.wav",
+      "requires": "",
+      "hours": [0, 24],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}
