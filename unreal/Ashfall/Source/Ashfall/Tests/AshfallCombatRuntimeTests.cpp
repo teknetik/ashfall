@@ -8,6 +8,7 @@
 #include "Combat/AshfallCombatRuntimeRules.h"
 #include "Combat/AshfallCombatRules.h"
 #include "Combat/AshfallFirstPersonViewModel.h"
+#include "Combat/AshfallPlayerCombat.h"
 #include "Core/AshfallUnitySpace.h"
 
 #define ASHFALL_COMBAT_RUNTIME_TEST(Class, Path) \
@@ -175,6 +176,7 @@ ASHFALL_COMBAT_RUNTIME_TEST(FAshfallCombatRuntime_FirstPersonViewModel, "Ashfall
 {
 	UAshfallFirstPersonViewModel* Vm = NewObject<UAshfallFirstPersonViewModel>();
 	TestFalse(TEXT("hidden by default"), Vm->IsVisible());
+	TestFalse(TEXT("hands disabled in FPS"), Vm->AreHandsVisible());
 	TestEqual(TEXT("draw blend 0"), Vm->GetDrawBlend(), 0.f);
 	TestEqual(TEXT("aim blend 0"), Vm->GetAimBlend(), 0.f);
 	const FTransform Hip = UAshfallFirstPersonViewModel::CameraRelativeTransform(FVector(0.14, -0.15, 0.38), FVector(-1.5, -3.5, -4.0), 0.65f);
@@ -186,6 +188,55 @@ ASHFALL_COMBAT_RUNTIME_TEST(FAshfallCombatRuntime_FirstPersonViewModel, "Ashfall
 	FVector VerbOff = FVector::ZeroVector, VerbRot = FVector::ZeroVector;
 	FAshfallViewModelMotion::VerbPose(0.f, 1.f, 0.f, 0.f, false, 0.f, 0.f, false, VerbOff, VerbRot);
 	TestTrue(TEXT("shove verb produces kick"), !VerbOff.IsZero() && !VerbRot.IsZero());
+	return true;
+}
+
+ASHFALL_COMBAT_RUNTIME_TEST(FAshfallCombatRuntime_ShotScatter, "Ashfall.Combat.Runtime.ShotScatterIsCenterWeightedAndAdsTighterThanHip")
+{
+	const float AdsCone = UAshfallPlayerCombat::ComputeRuntimeShotCone(2.0f, true);
+	const float HipCone = UAshfallPlayerCombat::ComputeRuntimeShotCone(4.0f, false);
+	TestTrue(TEXT("ADS cone matches 1.10 deg"), RtNear(AdsCone, 1.10f));
+	TestTrue(TEXT("Hip cone matches 2.88 deg"), RtNear(HipCone, 2.88f));
+	TestTrue(TEXT("ADS cone tighter than hip cone"), AdsCone < HipCone);
+	const FVector2D Median = UAshfallPlayerCombat::ComputeShotScatter(2.0f, 0.f, 0.5f);
+	TestTrue(TEXT("center-weighted scatter keeps median inside half-cone"), Median.X > 0.f && Median.X < 1.0f && RtNear(Median.Y, 0.f));
+	return true;
+}
+
+ASHFALL_COMBAT_RUNTIME_TEST(FAshfallCombatRuntime_WalkerWindupStep, "Ashfall.Combat.Runtime.WalkerWindupStepConnectsAgainstBackpedalAndRespectsStandoff")
+{
+	const float ChaseSpeed = 4.8f;
+	const float AttackRange = 2.1f;
+	const float WindupSeconds = 0.48f;
+	const float Dt = 0.02f;
+	const FVector Forward(0, 0, 1);
+
+	auto SimulateWindup = [&](float PlayerBackpedalSpeed, float SpeedScale) -> FVector
+	{
+		FVector DroidPos = FVector::ZeroVector;
+		FVector PlayerPos(0, 0, AttackRange);
+		for (float T = 0.f; T < WindupSeconds - 1e-4f; T += Dt)
+		{
+			PlayerPos.Z += PlayerBackpedalSpeed * Dt;
+			DroidPos += FAshfallDroidSteering::WalkerWindupStep(DroidPos, PlayerPos, ChaseSpeed * SpeedScale, Dt);
+		}
+		return PlayerPos - DroidPos;
+	};
+
+	const FVector AimDelta = SimulateWindup(2.11f, 1.f);
+	TestTrue(TEXT("aiming backpedal stays within strike reach"), FAshfallDroidSteering::StrikeReaches(FVector::ZeroVector, Forward, AimDelta, AttackRange));
+
+	const FVector WalkDelta = SimulateWindup(3.4f, 1.f);
+	TestTrue(TEXT("walking backpedal stays within strike reach"), FAshfallDroidSteering::StrikeReaches(FVector::ZeroVector, Forward, WalkDelta, AttackRange));
+
+	const FVector SprintDelta = SimulateWindup(6.0f, 1.f);
+	TestFalse(TEXT("sprinting escapes windup swing"), FAshfallDroidSteering::StrikeReaches(FVector::ZeroVector, Forward, SprintDelta, AttackRange));
+
+	const FVector SnaredWalkDelta = SimulateWindup(3.4f, FAshfallCombatVerbs::SnareSpeedScale);
+	TestFalse(TEXT("nano snare keeps worker out of reach on walking backpedal"), FAshfallDroidSteering::StrikeReaches(FVector::ZeroVector, Forward, SnaredWalkDelta, AttackRange));
+
+	const FVector AtStandoff = FAshfallDroidSteering::WalkerWindupStep(FVector::ZeroVector, FVector(0, 0, 0.90f), ChaseSpeed, Dt);
+	TestTrue(TEXT("no step once inside 0.95 m standoff"), AtStandoff.IsZero());
 	return true;
 }
 

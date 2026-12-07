@@ -3,6 +3,7 @@
 #include "Animation/AnimSequence.h"
 #include "Ashfall.h"
 #include "Camera/CameraComponent.h"
+#include "CineCameraComponent.h"
 #include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -16,9 +17,17 @@
 #include "GameFramework/PlayerStart.h"
 #include "Engine/NavigationObjectBase.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Camera/AshfallCinematicSubsystem.h"
 #include "Camera/AshfallConversationCamera.h"
+#include "Characters/AshfallWardrobeComponent.h"
+#include "Characters/AshfallWardrobeData.h"
 #include "Dom/JsonObject.h"
+#include "Game/AshfallCharacterModel.h"
+#include "Game/AshfallSessionSubsystem.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/PackageName.h"
 #include "Npc/AshfallPeopleAnimInstance.h"
+#include "Npc/AshfallPersonAnimInstance.h"
 #include "Npc/AshfallPeopleSubsystem.h"
 #include "UI/AshfallSettings.h"
 
@@ -26,8 +35,8 @@ namespace
 {
 	constexpr float UnityCapsuleRadius = 35.f;      // CharacterController.radius 0.35 m
 	constexpr float UnityCapsuleHalfHeight = 90.f;  // CharacterController.height 1.8 m (centre 0.9 m)
-	constexpr float UnityStepOffset = 30.f;         // CharacterController.stepOffset 0.3 m
-	constexpr float UnitySlopeLimit = 45.f;         // CharacterController.slopeLimit 45 degrees
+	constexpr float UnityStepOffset = 48.f;         // Raised from 0.30 m so West Gate threshold / minor curbs step smoothly without jumping
+	constexpr float UnitySlopeLimit = 48.f;         // Walkable slope angle limit (degrees)
 	constexpr float TeleportClearance = 1.5f;       // PlayerMotor.Teleport lifts the feet 0.015 m
 
 	template <typename T>
@@ -54,8 +63,9 @@ AAshfallCharacter::AAshfallCharacter(const FObjectInitializer& ObjectInitializer
 	bUseControllerRotationRoll = false;
 
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	Movement->bOrientRotationToMovement = false;
+	Movement->bOrientRotationToMovement = true;
 	Movement->bUseControllerDesiredRotation = false;
+	Movement->RotationRate = FRotator(0.0, RotationRateYaw, 0.0);
 	Movement->MaxStepHeight = UnityStepOffset;
 	Movement->SetWalkableFloorAngle(UnitySlopeLimit);
 	Movement->AirControl = 1.f;
@@ -65,32 +75,59 @@ AAshfallCharacter::AAshfallCharacter(const FObjectInitializer& ObjectInitializer
 	Movement->MaxAcceleration = ResponseAcceleration;
 	Movement->BrakingDecelerationWalking = ResponseAcceleration;
 	Movement->BrakingDecelerationFalling = ResponseAcceleration;
+	Movement->bEnablePhysicsInteraction = false;
+	Movement->PushForceFactor = 0.f;
+	Movement->InitialPushForceFactor = 0.f;
+	Movement->TouchForceFactor = 0.f;
 
 	USkeletalMeshComponent* MeshComponent = GetMesh();
 	MeshComponent->SetRelativeLocation(FVector(0.0, 0.0, -UnityCapsuleHalfHeight + MeshSoleOffset));
 	MeshComponent->SetRelativeRotation(FRotator(0.0, MeshYaw, 0.0));
+	MeshComponent->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	PlayerAnimBlueprint = TSoftClassPtr<UAnimInstance>(FSoftObjectPath(TEXT("/Game/Ashfall/Rig/ABP_AshfallPlayer.ABP_AshfallPlayer_C")));
+	ModularOutfitPreset = TSoftObjectPtr<UAshfallOutfitPresetData>(FSoftObjectPath(TEXT("/Game/Ashfall/Characters/Presets/DA_Outfit_Player.DA_Outfit_Player")));
+	ModularPlayerAnimBlueprint = TSoftClassPtr<UAnimInstance>(FSoftObjectPath(TEXT("/Game/Ashfall/Characters/Rig/ABP_AshfallPlayerMannequin.ABP_AshfallPlayerMannequin_C")));
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
 	CameraBoom->SetRelativeLocation(FVector(0.0, 0.0, TargetHeight - UnityCapsuleHalfHeight));
 	CameraBoom->TargetArmLength = Boom;
 	CameraBoom->bUsePawnControlRotation = true;
-	// The wall sweep is done here (UpdateCamera) to keep Unity's snap-in / ease-out behaviour.
-	CameraBoom->bDoCollisionTest = false;
-	CameraBoom->bEnableCameraLag = false;
-	CameraBoom->bEnableCameraRotationLag = false;
+	CameraBoom->bDoCollisionTest = Boom > 0.f;
+	CameraBoom->ProbeSize = SweepRadius;
+	CameraBoom->ProbeChannel = ECC_Camera;
+	CameraBoom->bEnableCameraLag = Boom > 0.f;
+	CameraBoom->bEnableCameraRotationLag = Boom > 0.f;
+	CameraBoom->CameraLagSpeed = CameraLagSpeed;
+	CameraBoom->CameraRotationLagSpeed = CameraRotationLagSpeed;
+	CameraBoom->CameraLagMaxDistance = CameraLagMaxDistance;
+	CameraBoom->bUseCameraLagSubstepping = true;
+	CameraBoom->CameraLagMaxTimeStep = 1.f / 60.f;
 
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	FollowCamera->bUsePawnControlRotation = false;
 	FollowCamera->SetFieldOfView(FAshfallUnitySpace::VerticalToHorizontalFov(VerticalFieldOfView));
 
+	ConversationCineCamera = CreateDefaultSubobject<UCineCameraComponent>(TEXT("ConversationCineCamera"));
+	ConversationCineCamera->SetupAttachment(RootComponent);
+	ConversationCineCamera->bUsePawnControlRotation = false;
+	ConversationCineCamera->SetAutoActivate(false);
+	ConversationCineCamera->SetActive(false);
+
 	ConversationCamera = CreateDefaultSubobject<UAshfallConversationCamera>(TEXT("ConversationCamera"));
+	ConversationCamera->SetCineCamera(ConversationCineCamera);
+	Wardrobe = CreateDefaultSubobject<UAshfallWardrobeComponent>(TEXT("Wardrobe"));
 }
 
 void AAshfallCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (ConversationCamera && ConversationCineCamera)
+	{
+		ConversationCamera->SetCineCamera(ConversationCineCamera);
+	}
 
 	ApplyMovementSettings();
 	FollowCamera->SetFieldOfView(FAshfallUnitySpace::VerticalToHorizontalFov(VerticalFieldOfView));
@@ -109,12 +146,25 @@ void AAshfallCharacter::BeginPlay()
 	ViewYaw = DefaultViewYaw;
 	ViewPitch = DefaultViewPitch;
 	CameraDistance = Boom;
+	if (Controller)
+	{
+		Controller->SetControlRotation(FRotator(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0));
+	}
+	SnapCameraBoomLag();
 	SetupAppearance();
+	BindSessionEquipmentSync();
+}
+
+void AAshfallCharacter::EndPlay(const EEndPlayReason::Type Reason)
+{
+	UnbindEquipmentSync();
+	Super::EndPlay(Reason);
 }
 
 void AAshfallCharacter::ApplyMovementSettings()
 {
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	Movement->RotationRate = FRotator(0.0, RotationRateYaw, 0.0);
 	Movement->MaxWalkSpeed = WalkSpeed;
 	Movement->JumpZVelocity = FMath::Sqrt(2.f * Gravity * JumpHeight);
 	Movement->MaxAcceleration = ResponseAcceleration;
@@ -122,6 +172,7 @@ void AAshfallCharacter::ApplyMovementSettings()
 	Movement->BrakingDecelerationFalling = ResponseAcceleration;
 	const float WorldGravity = GetWorld() ? FMath::Abs(GetWorld()->GetDefaultGravityZ()) : 980.f;
 	Movement->GravityScale = WorldGravity > KINDA_SMALL_NUMBER ? Gravity / WorldGravity : 1.f;
+	UpdateRotationMode();
 }
 
 // ---- Input ----
@@ -136,9 +187,45 @@ void AAshfallCharacter::AddLookInput(const FVector2D& MouseDelta)
 	PendingLook += MouseDelta;
 }
 
+void AAshfallCharacter::AddGamepadLookInput(const FVector2D& Stick, float DeltaTime)
+{
+	const float Mag = FMath::Clamp(static_cast<float>(Stick.Size()), 0.f, 1.f);
+	if (Mag <= KINDA_SMALL_NUMBER || DeltaTime <= 0.f || bInputBlocked)
+	{
+		return;
+	}
+	const FVector2D Dir = Stick / Mag;
+	const float Curved = FMath::Pow(Mag, GamepadLookExponent);
+	const float AimScale = bCombatAiming ? GamepadAimLookScale : 1.f;
+	const float S = SensitivityScale * AimScale * DeltaTime;
+	ViewYaw = static_cast<float>(FRotator::NormalizeAxis(ViewYaw + Dir.X * Curved * GamepadLookRateYaw * S));
+	ViewPitch = FMath::Clamp(static_cast<float>(ViewPitch + Dir.Y * Curved * GamepadLookRatePitch * S * (bInvertY ? -1.f : 1.f)), -PitchLimit, PitchLimit);
+	if (Controller)
+	{
+		Controller->SetControlRotation(FRotator(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0));
+	}
+}
+
 void AAshfallCharacter::AddZoomInput(float WheelNotches)
 {
 	PendingZoom += WheelNotches;
+}
+
+void AAshfallCharacter::ToggleFirstPerson()
+{
+	if (bCameraConfined)
+	{
+		return;
+	}
+	if (Boom > 5.f)
+	{
+		ThirdPersonBoom = Boom;
+		SetBoom(0.f);
+	}
+	else
+	{
+		SetBoom(ThirdPersonBoom > 5.f ? ThirdPersonBoom : 420.f);
+	}
 }
 
 void AAshfallCharacter::SetRunHeld(bool bHeld)
@@ -167,18 +254,8 @@ void AAshfallCharacter::SetInputBlocked(bool bBlocked)
 	}
 }
 
-// ---- Tick ----
-
-void AAshfallCharacter::Tick(float DeltaSeconds)
+void AAshfallCharacter::ApplyPendingLook()
 {
-	Super::Tick(DeltaSeconds);
-
-	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	if (Movement->Velocity.Z < -MaxFallSpeed)
-	{
-		Movement->Velocity.Z = -MaxFallSpeed;
-	}
-
 	// Mouse look (Unity FollowCamera.LateUpdate): yaw += dx * s; pitch -= dy * s (inverted when asked).
 	if (!PendingLook.IsZero())
 	{
@@ -191,6 +268,53 @@ void AAshfallCharacter::Tick(float DeltaSeconds)
 	{
 		Controller->SetControlRotation(FRotator(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0));
 	}
+}
+
+void AAshfallCharacter::UpdateRotationMode()
+{
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	if (!Movement)
+	{
+		return;
+	}
+	Movement->RotationRate = FRotator(0.0, RotationRateYaw, 0.0);
+	const bool bInTalkYaw = ConversationCamera && ConversationCamera->GetTalkYaw().IsSet();
+	if (bHasCinematicMoveTarget && !HasReachedCinematicMoveTarget(30.f))
+	{
+		Movement->bOrientRotationToMovement = true;
+		Movement->bUseControllerDesiredRotation = false;
+	}
+	else if (bInTalkYaw || bHasCinematicFaceTarget)
+	{
+		// Conversation framing / scripted cinematic facing slerps actor yaw toward target; disable CMC auto-rotation so it does not fight it.
+		Movement->bOrientRotationToMovement = false;
+		Movement->bUseControllerDesiredRotation = false;
+	}
+	else if (bCombatArmed)
+	{
+		Movement->bOrientRotationToMovement = false;
+		Movement->bUseControllerDesiredRotation = true;
+	}
+	else
+	{
+		Movement->bOrientRotationToMovement = true;
+		Movement->bUseControllerDesiredRotation = false;
+	}
+}
+
+// ---- Tick ----
+
+void AAshfallCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	if (Movement->Velocity.Z < -MaxFallSpeed)
+	{
+		Movement->Velocity.Z = -MaxFallSpeed;
+	}
+
+	ApplyPendingLook();
 
 	if (!bMovementInputApplied)
 	{
@@ -200,6 +324,7 @@ void AAshfallCharacter::Tick(float DeltaSeconds)
 	bMovementInputApplied = false;
 	UpdateCamera(DeltaSeconds);
 	UpdateInteraction(DeltaSeconds);
+	UpdateRotationMode();
 	if (ConversationCamera)
 	{
 		// Unity PlayerMotor.TalkYaw: face the NPC while the conversation camera frames over the shoulder.
@@ -209,14 +334,24 @@ void AAshfallCharacter::Tick(float DeltaSeconds)
 			const FQuat Target = FRotator(0.0, TalkYaw.GetValue(), 0.0).Quaternion();
 			SetActorRotation(FQuat::Slerp(GetActorQuat(), Target, 1.f - FMath::Exp(-TurnSpeed * DeltaSeconds)));
 		}
-		if (ConversationCamera->HidesPlayer()) { SetBodyHidden(true); }
 	}
-	if (bCombatArmed && (!ConversationCamera || !ConversationCamera->GetTalkYaw().IsSet()))
+	if (bHasCinematicFaceTarget && (!bHasCinematicMoveTarget || HasReachedCinematicMoveTarget(30.f)))
 	{
-		const FQuat Target = FRotator(0.0, FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0).Quaternion();
-		SetActorRotation(FQuat::Slerp(GetActorQuat(), Target, 1.f - FMath::Exp(-TurnSpeed * DeltaSeconds)));
+		FVector To = CinematicFaceTargetUe - GetFeetLocation();
+		To.Z = 0.0;
+		if (To.SizeSquared() > 25.0)
+		{
+			const FQuat Target = FRotator(0.0, To.Rotation().Yaw, 0.0).Quaternion();
+			SetActorRotation(FQuat::Slerp(GetActorQuat(), Target, 1.f - FMath::Exp(-TurnSpeed * DeltaSeconds)));
+		}
 	}
-	if (UAshfallPeopleAnimInstance* Anim = PeopleAnim.Get())
+	UpdateBodyVisibility();
+	if (UAshfallPersonAnimInstance* NativeAnim = PersonAnim.Get())
+	{
+		NativeAnim->bIsInAir = !IsGrounded();
+		NativeAnim->SetMotion(GetGroundSpeed(), IsSprinting(), false);
+	}
+	else if (UAshfallPeopleAnimInstance* Anim = PeopleAnim.Get())
 	{
 		Anim->SetMotion(GetGroundSpeed(), IsSprinting(), false);
 	}
@@ -228,6 +363,7 @@ void AAshfallCharacter::Tick(float DeltaSeconds)
 
 void AAshfallCharacter::ApplyMovementInput(float DeltaSeconds)
 {
+	ApplyPendingLook();
 	UpdateMovement(DeltaSeconds);
 	bMovementInputApplied = true;
 }
@@ -235,24 +371,30 @@ void AAshfallCharacter::ApplyMovementInput(float DeltaSeconds)
 void AAshfallCharacter::UpdateMovement(float DeltaSeconds)
 {
 	GetCharacterMovement()->MaxWalkSpeed = bRunHeld && !bInputBlocked ? RunSpeed : WalkSpeed;
+	UpdateRotationMode();
+	if (bHasCinematicMoveTarget)
+	{
+		FVector Delta = CinematicMoveTargetUe - GetFeetLocation();
+		Delta.Z = 0.0;
+		const float Dist = static_cast<float>(Delta.Size());
+		if (Dist > 30.f)
+		{
+			GetCharacterMovement()->MaxWalkSpeed = CinematicWalkSpeedCms;
+			AddMovementInput(Delta / Dist, FMath::Clamp(Dist / 90.f, 0.25f, 1.f));
+		}
+		return;
+	}
 	if (bInputBlocked || MoveInput.IsNearlyZero())
 	{
 		return;
 	}
 	// Unity PlayerMotor: direction = camera forward on the ground plane * move.y + right * move.x, clamped to 1.
-	const FRotator YawOnly(0.0, FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0);
+	const double ControlYaw = Controller ? Controller->GetControlRotation().Yaw : FAshfallUnitySpace::YawToUnreal(ViewYaw);
+	const FRotator YawOnly(0.0, ControlYaw, 0.0);
 	const FVector Forward = FRotationMatrix(YawOnly).GetUnitAxis(EAxis::X);
 	const FVector Right = FRotationMatrix(YawOnly).GetUnitAxis(EAxis::Y);
-	const FVector Direction = (Forward * MoveInput.Y + Right * MoveInput.X).GetClampedToMaxSize(1.0);
 	AddMovementInput(Forward, MoveInput.Y);
 	AddMovementInput(Right, MoveInput.X);
-
-	if (Direction.SizeSquared2D() > 1e-6)
-	{
-		const FQuat Target = FRotator(0.0, Direction.Rotation().Yaw, 0.0).Quaternion();
-		const float Alpha = 1.f - FMath::Exp(-TurnSpeed * DeltaSeconds);
-		SetActorRotation(FQuat::Slerp(GetActorQuat(), Target, Alpha));
-	}
 }
 
 void AAshfallCharacter::SetCombatAim(bool bInAiming, bool bInArmed, bool bInDodging)
@@ -260,6 +402,7 @@ void AAshfallCharacter::SetCombatAim(bool bInAiming, bool bInArmed, bool bInDodg
 	bCombatAiming = bInAiming;
 	bCombatArmed = bInArmed;
 	bCombatDodging = bInDodging;
+	UpdateRotationMode();
 }
 
 void AAshfallCharacter::UpdateCamera(float DeltaSeconds)
@@ -292,53 +435,67 @@ void AAshfallCharacter::UpdateCamera(float DeltaSeconds)
 	const float HalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	CameraBoom->SetRelativeLocation(FVector(0.0, 0.0, FocusHeight - HalfHeight));
 
-	const FRotator View(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0);
 	float Shoulder = 0.f;
-	float Wanted = ActiveBoom;
-	if (ActiveBoom > 0.f && GetWorld())
+	if (ActiveBoom > 0.f && AimBlend > 1e-3f && AimShoulder > 0.f && GetWorld())
 	{
-		FVector Focus = GetActorLocation() + FVector(0.0, 0.0, FocusHeight - HalfHeight);
-		const FVector Behind = -View.Vector();
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallCameraSweep), false, this);
-		// Every hit is reported as a touch so that shapes the sphere starts inside can be skipped (Unity SphereCast ignores them).
+		const FRotator View = Controller
+			? Controller->GetControlRotation()
+			: FRotator(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0);
+		const FVector Focus = GetActorLocation() + FVector(0.0, 0.0, FocusHeight - HalfHeight);
+		const FVector Side = FRotationMatrix(View).GetUnitAxis(EAxis::Y);
+		Shoulder = AimShoulder * AimBlend;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallCameraShoulderSweep), false, this);
 		FCollisionResponseParams Responses;
 		Responses.CollisionResponse.SetAllChannels(ECR_Overlap);
-		if (AimBlend > 1e-3f && AimShoulder > 0.f)
-		{
-			const FVector Side = FRotationMatrix(View).GetUnitAxis(EAxis::Y);
-			Shoulder = AimShoulder * AimBlend;
-			TArray<FHitResult> SideHits;
-			GetWorld()->SweepMultiByChannel(SideHits, Focus, Focus + Side * Shoulder, FQuat::Identity, ECC_Camera,
-				FCollisionShape::MakeSphere(SweepRadius), Params, Responses);
-			for (const FHitResult& Hit : SideHits)
-			{
-				if (!Hit.bStartPenetrating)
-				{
-					Shoulder = FMath::Max(0.f, static_cast<float>(Hit.Distance) - 5.f);
-					break;
-				}
-			}
-			Focus += Side * Shoulder;
-		}
-		TArray<FHitResult> Hits;
-		GetWorld()->SweepMultiByChannel(Hits, Focus, Focus + Behind * ActiveBoom, FQuat::Identity, ECC_Camera,
+		TArray<FHitResult> SideHits;
+		GetWorld()->SweepMultiByChannel(SideHits, Focus, Focus + Side * Shoulder, FQuat::Identity, ECC_Camera,
 			FCollisionShape::MakeSphere(SweepRadius), Params, Responses);
-		for (const FHitResult& Hit : Hits)
+		for (const FHitResult& Hit : SideHits)
 		{
 			if (!Hit.bStartPenetrating)
 			{
-				Wanted = FMath::Min(ActiveBoom, FMath::Max(12.f, static_cast<float>(Hit.Distance) - 4.f));
+				Shoulder = FMath::Max(0.f, static_cast<float>(Hit.Distance) - 5.f);
 				break;
 			}
 		}
 	}
-	CameraBoom->SocketOffset = FVector(0.0, Shoulder, 0.0);
-	CameraDistance = Wanted < CameraDistance
-		? Wanted
-		: FMath::Lerp(CameraDistance, Wanted, 1.f - FMath::Exp(-RecoverySpeed * DeltaSeconds));
-	CameraBoom->TargetArmLength = CameraDistance;
 
 	const bool bReducedMotion = FAshfallSettings::Get().bReducedMotion;
+	const bool bThirdPerson = ActiveBoom > 0.f;
+	const bool bThirdPersonLag = bThirdPerson && !bReducedMotion;
+	const bool bWasProbeEnabled = CameraBoom->bDoCollisionTest;
+	const bool bLagWasEnabled = CameraBoom->bEnableCameraLag;
+
+	CameraBoom->TargetArmLength = ActiveBoom;
+	CameraBoom->SocketOffset = FVector(0.0, Shoulder, 0.0);
+	CameraBoom->bDoCollisionTest = bThirdPerson;
+	CameraBoom->ProbeSize = SweepRadius;
+	CameraBoom->ProbeChannel = ECC_Camera;
+	// First-person viewmodels & wrist rig attach directly to FollowCamera, so spring-arm lag MUST stay off at boom 0.
+	CameraBoom->bEnableCameraLag = bThirdPersonLag;
+	CameraBoom->bEnableCameraRotationLag = bThirdPersonLag;
+	CameraBoom->CameraLagSpeed = CameraLagSpeed;
+	CameraBoom->CameraRotationLagSpeed = CameraRotationLagSpeed;
+	CameraBoom->CameraLagMaxDistance = CameraLagMaxDistance;
+	if (bThirdPersonLag && !bLagWasEnabled)
+	{
+		SnapCameraBoomLag();
+	}
+
+	if (!bThirdPerson)
+	{
+		CameraDistance = 0.f;
+	}
+	else if (!bWasProbeEnabled)
+	{
+		// Entering third person from first person: seed CameraDistance until CameraBoom ticks in TG_PostPhysics.
+		CameraDistance = ActiveBoom;
+	}
+	else
+	{
+		RefreshCameraDistance();
+	}
+
 	const float FovTarget = (bReducedMotion || bCombatAiming) ? 0.f : (bCombatDodging ? DodgeFovKick : (IsSprinting() ? SprintFovKick : 0.f));
 	const float FovRate = FovTarget > KineticFov ? 12.f : 7.f;
 	KineticFov = bReducedMotion ? 0.f : FMath::FInterpConstantTo(KineticFov, FovTarget, DeltaSeconds, FovRate);
@@ -348,19 +505,144 @@ void AAshfallCharacter::UpdateCamera(float DeltaSeconds)
 		FollowCamera->SetFieldOfView(FAshfallUnitySpace::VerticalToHorizontalFov(TargetVFov));
 	}
 
-	SetBodyHidden(IsFollowCameraTheView() && CameraDistance < HideBodyDistance);
+	UpdateBodyVisibility();
+}
+
+void AAshfallCharacter::SnapCameraBoomLag()
+{
+	if (!CameraBoom)
+	{
+		return;
+	}
+	const FVector Origin = CameraBoom->GetComponentLocation() + CameraBoom->TargetOffset;
+	CameraBoom->PreviousArmOrigin = Origin;
+	CameraBoom->PreviousDesiredLoc = Origin;
+	CameraBoom->PreviousDesiredRot = Controller
+		? Controller->GetControlRotation()
+		: FRotator(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0);
+}
+
+void AAshfallCharacter::RefreshCameraDistance()
+{
+	if (!CameraBoom || !FollowCamera)
+	{
+		return;
+	}
+	if (CameraBoom->TargetArmLength <= 0.f)
+	{
+		CameraDistance = 0.f;
+	}
+	else
+	{
+		const FVector BoomOrigin = CameraBoom->GetComponentLocation() + CameraBoom->TargetOffset;
+		CameraDistance = static_cast<float>(FVector::Dist(FollowCamera->GetComponentLocation(), BoomOrigin));
+	}
+	UpdateBodyVisibility();
+}
+
+void AAshfallCharacter::UpdateBodyVisibility()
+{
+	const bool bConvHides = ConversationCamera && ConversationCamera->HidesPlayer();
+	if (const UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(this); Cine && Cine->IsActive())
+	{
+		// Cinematics control their own lens distance (e.g. pulling out from first-person to follow the hero).
+		SetBodyHidden(Cine->HidesPlayerBody());
+		return;
+	}
+	SetBodyHidden(IsFollowCameraTheView() && (CameraDistance < HideBodyDistance || bConvHides));
+}
+
+void AAshfallCharacter::SetCinematicMoveTarget(const FVector& WorldFeetTargetUe, float WalkSpeedCms)
+{
+	bHasCinematicMoveTarget = true;
+	CinematicMoveTargetUe = WorldFeetTargetUe;
+	CinematicWalkSpeedCms = FMath::Max(60.f, WalkSpeedCms);
+	UpdateRotationMode();
+}
+
+void AAshfallCharacter::ClearCinematicMoveTarget()
+{
+	bHasCinematicMoveTarget = false;
+	CinematicMoveTargetUe = FVector::ZeroVector;
+	UpdateRotationMode();
+}
+
+bool AAshfallCharacter::HasReachedCinematicMoveTarget(float ToleranceCm) const
+{
+	if (!bHasCinematicMoveTarget)
+	{
+		return true;
+	}
+	return FVector::Dist2D(GetFeetLocation(), CinematicMoveTargetUe) <= ToleranceCm;
+}
+
+void AAshfallCharacter::SetCinematicFaceTarget(const FVector& WorldLocationUe)
+{
+	bHasCinematicFaceTarget = true;
+	CinematicFaceTargetUe = WorldLocationUe;
+	UpdateRotationMode();
+}
+
+void AAshfallCharacter::ClearCinematicFaceTarget()
+{
+	bHasCinematicFaceTarget = false;
+	CinematicFaceTargetUe = FVector::ZeroVector;
+	UpdateRotationMode();
+}
+
+void AAshfallCharacter::BlendViewTo(AActor* NewViewTarget, float BlendTime, EViewTargetBlendFunction BlendFunc, float BlendExp, bool bLockOutgoing)
+{
+	APlayerController* PC = Cast<APlayerController>(Controller);
+	if (!PC || !NewViewTarget)
+	{
+		return;
+	}
+	const float EffectiveBlend = FAshfallSettings::Get().bReducedMotion ? 0.f : FMath::Max(0.f, BlendTime);
+	PC->SetViewTargetWithBlend(NewViewTarget, EffectiveBlend, BlendFunc, BlendExp, bLockOutgoing);
+}
+
+void AAshfallCharacter::BlendToFollowCamera(float BlendTime, EViewTargetBlendFunction BlendFunc, float BlendExp)
+{
+	SnapCameraBoomLag();
+	BlendViewTo(this, BlendTime, BlendFunc, BlendExp, false);
+}
+
+bool AAshfallCharacter::IsBlendingViewTarget() const
+{
+	const APlayerController* PC = Cast<APlayerController>(Controller);
+	const APlayerCameraManager* CamMgr = PC ? PC->PlayerCameraManager.Get() : nullptr;
+	return CamMgr && CamMgr->PendingViewTarget.Target != nullptr && CamMgr->BlendTimeToGo > 0.f;
+}
+
+float AAshfallCharacter::GetViewTargetBlendAlpha() const
+{
+	const APlayerController* PC = Cast<APlayerController>(Controller);
+	const APlayerCameraManager* CamMgr = PC ? PC->PlayerCameraManager.Get() : nullptr;
+	if (!CamMgr || !CamMgr->PendingViewTarget.Target || CamMgr->BlendParams.BlendTime <= KINDA_SMALL_NUMBER)
+	{
+		return 1.f;
+	}
+	return FMath::Clamp(1.f - (CamMgr->BlendTimeToGo / CamMgr->BlendParams.BlendTime), 0.f, 1.f);
 }
 
 void AAshfallCharacter::SetBodyHidden(bool bHide)
 {
 	if (bBodyHidden == bHide)
 	{
+		if (Wardrobe && Wardrobe->IsBodyHidden() != bHide)
+		{
+			Wardrobe->SetBodyHidden(bHide, true);
+		}
 		return;
 	}
 	bBodyHidden = bHide;
 	// Unity keeps the shadow while the lens is inside the body (ShadowCastingMode.ShadowsOnly).
 	GetMesh()->SetCastHiddenShadow(true);
 	GetMesh()->SetHiddenInGame(bHide, true);
+	if (Wardrobe)
+	{
+		Wardrobe->SetBodyHidden(bHide, true);
+	}
 }
 
 bool AAshfallCharacter::IsFollowCameraTheView() const
@@ -393,7 +675,8 @@ void AAshfallCharacter::UpdateInteraction(float DeltaSeconds)
 	}
 
 	const FVector Feet = GetFeetLocation();
-	const FVector2D ViewForward = FVector2D(FRotator(0.0, FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0).Vector());
+	const double ControlYaw = Controller ? Controller->GetControlRotation().Yaw : FAshfallUnitySpace::YawToUnreal(ViewYaw);
+	const FVector2D ViewForward = FVector2D(FRotator(0.0, ControlYaw, 0.0).Vector());
 	AActor* Best = nullptr;
 	int32 BestPriority = TNumericLimits<int32>::Lowest();
 	float BestScore = TNumericLimits<float>::Max();
@@ -469,7 +752,7 @@ bool AAshfallCharacter::TryInteract()
 
 float AAshfallCharacter::GetGroundSpeed() const
 {
-	return static_cast<float>(GetVelocity().Size2D() / FAshfallUnitySpace::MetresToCm);
+	return static_cast<float>(GetVelocity().Size2D() / 100.0);
 }
 
 bool AAshfallCharacter::IsGrounded() const
@@ -496,6 +779,7 @@ void AAshfallCharacter::TeleportFeetTo(const FVector& FeetLocation)
 		Movement->StopMovementImmediately();
 		Movement->SetMovementMode(MOVE_Falling);
 	}
+	SnapCameraBoomLag();
 }
 
 void AAshfallCharacter::ReturnToSpawn()
@@ -507,9 +791,14 @@ void AAshfallCharacter::SetViewAngles(float UnityYaw, float UnityPitch)
 {
 	ViewYaw = static_cast<float>(FRotator::NormalizeAxis(UnityYaw));
 	ViewPitch = FMath::Clamp(UnityPitch, -PitchLimit, PitchLimit);
+	const FRotator ControlRot(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0);
 	if (Controller)
 	{
-		Controller->SetControlRotation(FRotator(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0));
+		Controller->SetControlRotation(ControlRot);
+	}
+	if (CameraBoom)
+	{
+		CameraBoom->PreviousDesiredRot = ControlRot;
 	}
 }
 
@@ -520,6 +809,335 @@ void AAshfallCharacter::SetBoom(float NewBoom)
 
 // ---- Appearance and animation ----
 
+void AAshfallCharacter::BindCharacterModelEquipmentSync(FAshfallCharacterModel* Model)
+{
+	if (BoundCharacterModel && CharacterModelChangedHandle.IsValid())
+	{
+		BoundCharacterModel->Changed.Remove(CharacterModelChangedHandle);
+	}
+	CharacterModelChangedHandle.Reset();
+	BoundCharacterModel = Model;
+	if (!BoundCharacterModel || !Wardrobe)
+	{
+		return;
+	}
+	TWeakObjectPtr<AAshfallCharacter> WeakSelf(this);
+	CharacterModelChangedHandle = BoundCharacterModel->Changed.AddLambda([WeakSelf]()
+	{
+		if (AAshfallCharacter* Self = WeakSelf.Get())
+		{
+			if (Self->Wardrobe && Self->BoundCharacterModel)
+			{
+				Self->Wardrobe->SyncFromCharacterModel(*Self->BoundCharacterModel, true);
+			}
+		}
+	});
+	Wardrobe->SyncFromCharacterModel(*BoundCharacterModel, true);
+}
+
+void AAshfallCharacter::BindSessionEquipmentSync()
+{
+	UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this);
+	if (!Session || !Wardrobe)
+	{
+		return;
+	}
+	if (SessionCoreChangedHandle.IsValid())
+	{
+		Session->GetCore().Changed.Remove(SessionCoreChangedHandle);
+		SessionCoreChangedHandle.Reset();
+	}
+	TWeakObjectPtr<AAshfallCharacter> WeakSelf(this);
+	SessionCoreChangedHandle = Session->GetCore().Changed.AddLambda([WeakSelf]()
+	{
+		if (AAshfallCharacter* Self = WeakSelf.Get())
+		{
+			Self->SyncWardrobeFromSession();
+		}
+	});
+	SyncWardrobeFromSession();
+}
+
+void AAshfallCharacter::UnbindEquipmentSync()
+{
+	if (BoundCharacterModel && CharacterModelChangedHandle.IsValid())
+	{
+		BoundCharacterModel->Changed.Remove(CharacterModelChangedHandle);
+	}
+	CharacterModelChangedHandle.Reset();
+	BoundCharacterModel = nullptr;
+	if (SessionCoreChangedHandle.IsValid())
+	{
+		if (UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this))
+		{
+			Session->GetCore().Changed.Remove(SessionCoreChangedHandle);
+		}
+		SessionCoreChangedHandle.Reset();
+	}
+}
+
+bool AAshfallCharacter::SyncWardrobeFromSession()
+{
+	if (!Wardrobe)
+	{
+		return false;
+	}
+	UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this);
+	FAshfallCharacterModel* Model = Session ? Session->GetCore().Character() : nullptr;
+	if (!Model)
+	{
+		return false;
+	}
+	if (Model != BoundCharacterModel)
+	{
+		BindCharacterModelEquipmentSync(Model);
+		return true;
+	}
+	return Wardrobe->SyncFromCharacterModel(*Model, true);
+}
+
+bool AAshfallCharacter::TrySetupModularAppearance(UClass*& OutDesiredAnimClass, bool& OutUsingUE5Clips)
+{
+	OutDesiredAnimClass = nullptr;
+	OutUsingUE5Clips = false;
+	bModularCharacterActive = false;
+
+	USkeletalMeshComponent* MeshComponent = GetMesh();
+	if (!bUseModularCharacter || !Wardrobe || !MeshComponent || !CharacterMesh.IsNull() || MeshComponent->GetSkeletalMeshAsset())
+	{
+		return false;
+	}
+
+	TSharedPtr<FJsonObject> RootDoc;
+	const bool bHasDoc = UAshfallWardrobeComponent::LoadModularOutfitsDocument(RootDoc);
+	if (bHasDoc && RootDoc.IsValid())
+	{
+		bool bDefaultEnabled = true;
+		if (RootDoc->TryGetBoolField(TEXT("defaultEnabled"), bDefaultEnabled) && !bDefaultEnabled)
+		{
+			return false;
+		}
+		const TSharedPtr<FJsonObject>* GlobalEquipMap = nullptr;
+		if (RootDoc->TryGetObjectField(TEXT("equipmentItemMap"), GlobalEquipMap) || RootDoc->TryGetObjectField(TEXT("equipmentLinks"), GlobalEquipMap))
+		{
+			Wardrobe->RegisterEquipmentMapFromJson(**GlobalEquipMap);
+		}
+	}
+
+	const TSharedPtr<FJsonObject>* PlayerObjPtr = nullptr;
+	const bool bHasPlayerObj = bHasDoc && RootDoc.IsValid() && RootDoc->TryGetObjectField(TEXT("player"), PlayerObjPtr) && PlayerObjPtr && PlayerObjPtr->IsValid();
+
+	FString PresetObjPath;
+	if (bHasPlayerObj)
+	{
+		FString RawPreset;
+		if ((*PlayerObjPtr)->TryGetStringField(TEXT("preset"), RawPreset) && !RawPreset.IsEmpty())
+		{
+			PresetObjPath = FAshfallWardrobeMaskHelper::NormalizeAssetPath(RawPreset, false);
+		}
+	}
+	if (PresetObjPath.IsEmpty() && !ModularOutfitPreset.IsNull())
+	{
+		PresetObjPath = ModularOutfitPreset.ToSoftObjectPath().ToString();
+	}
+
+	UAshfallOutfitPresetData* Preset = nullptr;
+	if (!PresetObjPath.IsEmpty())
+	{
+		FString PkgPath;
+		if (PresetObjPath.Split(TEXT("."), &PkgPath, nullptr) && FPackageName::DoesPackageExist(PkgPath))
+		{
+			Preset = LoadQuiet<UAshfallOutfitPresetData>(PresetObjPath);
+		}
+	}
+	if (!Preset && !bHasPlayerObj)
+	{
+		return false;
+	}
+
+	// Verify base body mesh can be loaded before committing modular mode.
+	USkeletalMesh* BaseBody = nullptr;
+	if (Preset && !Preset->BaseBodyMesh.IsNull())
+	{
+		const FString BodyPkg = Preset->BaseBodyMesh.ToSoftObjectPath().GetLongPackageName();
+		if (!BodyPkg.IsEmpty() && FPackageName::DoesPackageExist(BodyPkg))
+		{
+			BaseBody = Preset->BaseBodyMesh.LoadSynchronous();
+		}
+	}
+	if (!BaseBody && bHasPlayerObj)
+	{
+		FString BodyPath;
+		if ((*PlayerObjPtr)->TryGetStringField(TEXT("baseBodyMesh"), BodyPath) && !BodyPath.IsEmpty())
+		{
+			const FString NormBody = FAshfallWardrobeMaskHelper::NormalizeAssetPath(BodyPath, false);
+			FString Pkg;
+			if (NormBody.Split(TEXT("."), &Pkg, nullptr) && FPackageName::DoesPackageExist(Pkg))
+			{
+				BaseBody = LoadQuiet<USkeletalMesh>(NormBody);
+			}
+		}
+		if (!BaseBody)
+		{
+			FString ArchStr;
+			EAshfallBodyArchetype Arch = EAshfallBodyArchetype::AdultMale;
+			if ((*PlayerObjPtr)->TryGetStringField(TEXT("archetype"), ArchStr) && FAshfallWardrobeMaskHelper::TryParseArchetype(ArchStr, Arch))
+			{
+				const FString ArchPath = FAshfallWardrobeMaskHelper::GetDefaultBodyMeshPath(Arch);
+				FString Pkg;
+				if (ArchPath.Split(TEXT("."), &Pkg, nullptr) && FPackageName::DoesPackageExist(Pkg))
+				{
+					BaseBody = LoadQuiet<USkeletalMesh>(ArchPath);
+				}
+			}
+		}
+	}
+	if (!BaseBody)
+	{
+		return false;
+	}
+
+	Wardrobe->SetLeaderMesh(MeshComponent);
+	const bool bApplied = bHasPlayerObj
+		? Wardrobe->ApplyModularConfigEntry(**PlayerObjPtr, true)
+		: Wardrobe->ApplyOutfitPreset(Preset, true);
+	if (!bApplied || !MeshComponent->GetSkeletalMeshAsset())
+	{
+		Wardrobe->ClearAllSlots();
+		MeshComponent->SetSkeletalMeshAsset(nullptr);
+		return false;
+	}
+
+	float Scale = 1.f;
+	float LiftCm = 0.f;
+	float YawDeg = MeshYaw;
+	if (bHasDoc && RootDoc.IsValid())
+	{
+		double Val = 0.0;
+		if (RootDoc->TryGetNumberField(TEXT("defaultYawDeg"), Val)) { YawDeg = static_cast<float>(Val); }
+	}
+	if (bHasPlayerObj)
+	{
+		double Val = 0.0;
+		if ((*PlayerObjPtr)->TryGetNumberField(TEXT("scale"), Val)) { Scale = static_cast<float>(Val); }
+		if ((*PlayerObjPtr)->TryGetNumberField(TEXT("liftCm"), Val)) { LiftCm = static_cast<float>(Val); }
+		if ((*PlayerObjPtr)->TryGetNumberField(TEXT("yawDeg"), Val)) { YawDeg = static_cast<float>(Val); }
+	}
+	MeshComponent->SetRelativeLocation(FVector(0.0, 0.0, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() + LiftCm));
+	MeshComponent->SetRelativeRotation(FRotator(0.0, YawDeg, 0.0));
+	MeshComponent->SetRelativeScale3D(FVector(Scale));
+
+	auto LoadMannequinClip = [&RootDoc, &PlayerObjPtr, bHasDoc, bHasPlayerObj](const TCHAR* Role) -> UAnimSequence*
+	{
+		auto TryFromDoc = [Role](const TSharedPtr<FJsonObject>& Doc) -> UAnimSequence*
+		{
+			if (!Doc.IsValid()) { return nullptr; }
+			const TSharedPtr<FJsonObject>* AnimsObj = nullptr;
+			FString ClipPath;
+			if (Doc->TryGetObjectField(TEXT("animations"), AnimsObj) && (*AnimsObj)->TryGetStringField(Role, ClipPath) && !ClipPath.IsEmpty())
+			{
+				const FString Norm = FAshfallWardrobeMaskHelper::NormalizeAssetPath(ClipPath, false);
+				FString Pkg;
+				if (Norm.Split(TEXT("."), &Pkg, nullptr) && FPackageName::DoesPackageExist(Pkg))
+				{
+					if (UAnimSequence* Seq = LoadQuiet<UAnimSequence>(Norm)) { return Seq; }
+				}
+			}
+			return nullptr;
+		};
+		if (bHasPlayerObj)
+		{
+			if (UAnimSequence* Seq = TryFromDoc(*PlayerObjPtr)) { return Seq; }
+		}
+		if (bHasDoc)
+		{
+			if (UAnimSequence* Seq = TryFromDoc(RootDoc)) { return Seq; }
+		}
+		const FString Candidates[2] = {
+			FString::Printf(TEXT("/Game/Ashfall/Characters/Animations/A_Mannequin_%s"), Role),
+			FString::Printf(TEXT("/Game/Ashfall/Characters/Animations/A_mannequin_%s"), Role)
+		};
+		for (const FString& Pkg : Candidates)
+		{
+			if (!FPackageName::DoesPackageExist(Pkg)) { continue; }
+			const FString Leaf = FPackageName::GetLongPackageAssetName(Pkg);
+			if (UAnimSequence* Seq = LoadQuiet<UAnimSequence>(FString::Printf(TEXT("%s.%s"), *Pkg, *Leaf)))
+			{
+				return Seq;
+			}
+		}
+		return nullptr;
+	};
+
+	LoadedIdle = LoadMannequinClip(TEXT("idle"));
+	LoadedWalk = LoadMannequinClip(TEXT("walk"));
+	LoadedRun = LoadMannequinClip(TEXT("run"));
+	if (!LoadedRun) { LoadedRun = LoadedWalk; }
+
+	WalkStrideSpeed = UAshfallPersonAnimInstance::UE5WalkStrideSpeed;
+	RunStrideSpeed = UAshfallPersonAnimInstance::UE5RunStrideSpeed;
+	if (bHasDoc && RootDoc.IsValid())
+	{
+		double Stride = 0.0;
+		if (RootDoc->TryGetNumberField(TEXT("walkStrideSpeed"), Stride) && Stride > 0.1) { WalkStrideSpeed = static_cast<float>(Stride); }
+		if (RootDoc->TryGetNumberField(TEXT("runStrideSpeed"), Stride) && Stride > 0.1) { RunStrideSpeed = static_cast<float>(Stride); }
+	}
+	if (bHasPlayerObj)
+	{
+		double Stride = 0.0;
+		if ((*PlayerObjPtr)->TryGetNumberField(TEXT("walkStrideSpeed"), Stride) && Stride > 0.1) { WalkStrideSpeed = static_cast<float>(Stride); }
+		if ((*PlayerObjPtr)->TryGetNumberField(TEXT("runStrideSpeed"), Stride) && Stride > 0.1) { RunStrideSpeed = static_cast<float>(Stride); }
+	}
+
+	auto LoadBpClass = [](const FString& RawPath) -> UClass*
+	{
+		const FString Norm = FAshfallWardrobeMaskHelper::NormalizeAssetPath(RawPath, true);
+		FString Pkg;
+		if (Norm.Split(TEXT("."), &Pkg, nullptr) && FPackageName::DoesPackageExist(Pkg))
+		{
+			return LoadQuiet<UClass>(Norm);
+		}
+		return nullptr;
+	};
+
+	auto TryAbpFromDoc = [&LoadBpClass](const TSharedPtr<FJsonObject>& Doc) -> UClass*
+	{
+		if (!Doc.IsValid()) { return nullptr; }
+		FString AbpPath;
+		if (Doc->TryGetStringField(TEXT("playerAnimBlueprint"), AbpPath) && !AbpPath.IsEmpty())
+		{
+			if (UClass* Cls = LoadBpClass(AbpPath)) { return Cls; }
+		}
+		if (Doc->TryGetStringField(TEXT("animBlueprint"), AbpPath) && !AbpPath.IsEmpty())
+		{
+			if (UClass* Cls = LoadBpClass(AbpPath)) { return Cls; }
+		}
+		return nullptr;
+	};
+
+	if (bHasPlayerObj)
+	{
+		OutDesiredAnimClass = TryAbpFromDoc(*PlayerObjPtr);
+	}
+	if (!OutDesiredAnimClass && bHasDoc)
+	{
+		OutDesiredAnimClass = TryAbpFromDoc(RootDoc);
+	}
+	if (!OutDesiredAnimClass && !ModularPlayerAnimBlueprint.IsNull())
+	{
+		OutDesiredAnimClass = LoadBpClass(ModularPlayerAnimBlueprint.ToSoftObjectPath().ToString());
+	}
+	if (!OutDesiredAnimClass)
+	{
+		OutDesiredAnimClass = LoadBpClass(TEXT("/Game/Ashfall/Characters/Rig/ABP_AshfallMannequin.ABP_AshfallMannequin_C"));
+	}
+
+	OutUsingUE5Clips = true;
+	bModularCharacterActive = true;
+	Wardrobe->SetBodyHidden(bBodyHidden, true);
+	return true;
+}
+
 void AAshfallCharacter::SetupAppearance()
 {
 	USkeletalMeshComponent* MeshComponent = GetMesh();
@@ -528,7 +1146,11 @@ void AAshfallCharacter::SetupAppearance()
 		return;
 	}
 
-	if (!MeshComponent->GetSkeletalMeshAsset())
+	UClass* ModularAnimClass = nullptr;
+	bool bUsingUE5Clips = false;
+	const bool bModularSetup = TrySetupModularAppearance(ModularAnimClass, bUsingUE5Clips);
+
+	if (!bModularSetup && !MeshComponent->GetSkeletalMeshAsset())
 	{
 		USkeletalMesh* Loaded = CharacterMesh.IsNull() ? nullptr : CharacterMesh.LoadSynchronous();
 		if (!Loaded)
@@ -549,12 +1171,6 @@ void AAshfallCharacter::SetupAppearance()
 		}
 	}
 
-	if (MeshComponent->AnimClass)
-	{
-		bUseFallbackAnimation = false;
-		return;
-	}
-
 	auto Resolve = [this](const TSoftObjectPtr<UAnimSequence>& Explicit, const TCHAR* Role) -> UAnimSequence*
 	{
 		if (!Explicit.IsNull())
@@ -566,33 +1182,119 @@ void AAshfallCharacter::SetupAppearance()
 		}
 		return LoadQuiet<UAnimSequence>(ConventionPath(CharacterId, FString::Printf(TEXT("A_%s_%s"), *CharacterId.ToString(), Role)));
 	};
-	LoadedIdle = Resolve(IdleAnimation, TEXT("idle"));
-	LoadedWalk = Resolve(WalkAnimation, TEXT("walk"));
-	LoadedRun = Resolve(RunAnimation, TEXT("run"));
+	if (!bModularSetup)
+	{
+		if (!CharacterId.IsNone() && IdleAnimation.IsNull() && WalkAnimation.IsNull() && RunAnimation.IsNull())
+		{
+			const FString Id = CharacterId.ToString();
+			auto LoadUE5 = [&Id](const TCHAR* Role) -> UAnimSequence*
+			{
+				const FString Pkg = FString::Printf(TEXT("/Game/Ashfall/Rig/Locomotion/%s/A_%s_ue5_%s"), *Id, *Id, Role);
+				if (!FPackageName::DoesPackageExist(Pkg)) { return nullptr; }
+				const FString ObjPath = FString::Printf(TEXT("%s.A_%s_ue5_%s"), *Pkg, *Id, Role);
+				return LoadQuiet<UAnimSequence>(ObjPath);
+			};
+			UAnimSequence* UE5Idle = LoadUE5(TEXT("idle"));
+			UAnimSequence* UE5Walk = LoadUE5(TEXT("walk"));
+			UAnimSequence* UE5Run = LoadUE5(TEXT("run"));
+			if (UE5Idle && UE5Walk)
+			{
+				LoadedIdle = UE5Idle;
+				LoadedWalk = UE5Walk;
+				LoadedRun = UE5Run ? UE5Run : UE5Walk;
+				WalkStrideSpeed = UAshfallPersonAnimInstance::UE5WalkStrideSpeed;
+				RunStrideSpeed = UAshfallPersonAnimInstance::UE5RunStrideSpeed;
+				bUsingUE5Clips = true;
+			}
+		}
+		if (!bUsingUE5Clips)
+		{
+			LoadedIdle = Resolve(IdleAnimation, TEXT("idle"));
+			LoadedWalk = Resolve(WalkAnimation, TEXT("walk"));
+			LoadedRun = Resolve(RunAnimation, TEXT("run"));
+		}
+	}
+
+	auto ConfigureAnimInstance = [this, bUsingUE5Clips](UAnimInstance* Instance) -> bool
+	{
+		UAshfallPeopleAnimInstance* Anim = Cast<UAshfallPeopleAnimInstance>(Instance);
+		if (!Anim)
+		{
+			return false;
+		}
+		Anim->WalkStrideSpeed = WalkStrideSpeed;
+		Anim->RunStrideSpeed = RunStrideSpeed;
+		Anim->BlendSeconds = .15f;
+		Anim->IdleRate = 1.f;   // the colonist's idle jitter is 0 (MeshyPlayer ActorAnimation)
+		if (UAshfallPeopleSubsystem* People = UAshfallPeopleSubsystem::Get(this))
+		{
+			if (const TSharedPtr<FJsonObject> Player = People->PlayerEntry())
+			{
+				const TSharedPtr<FJsonObject>* ArmJson;
+				if (Player->TryGetObjectField(TEXT("armPose"), ArmJson)) { Anim->Arms.ReadJson(**ArmJson); }
+			}
+		}
+		PeopleAnim = Anim;
+		if (UAshfallPersonAnimInstance* NativeAnim = Cast<UAshfallPersonAnimInstance>(Anim))
+		{
+			NativeAnim->bEnableFootIK = true;
+			NativeAnim->bUsingUE5LocomotionClips = bUsingUE5Clips;
+			if (LoadedIdle)
+			{
+				NativeAnim->SetClips(LoadedIdle, LoadedWalk, LoadedRun, LoadedIdle);
+			}
+			PersonAnim = NativeAnim;
+		}
+		else
+		{
+			if (LoadedIdle)
+			{
+				Anim->SetClips(LoadedIdle, LoadedWalk, LoadedRun, LoadedIdle);
+			}
+			PersonAnim = nullptr;
+		}
+		return true;
+	};
+
+	if (MeshComponent->AnimClass)
+	{
+		ConfigureAnimInstance(MeshComponent->GetAnimInstance());
+		bUseFallbackAnimation = false;
+		return;
+	}
+
 	bUseFallbackAnimation = LoadedIdle || LoadedWalk || LoadedRun;
 	if (bUseFallbackAnimation && LoadedIdle && !bSingleNodeAnimation)
 	{
-		// People animation runtime (Unity ActorAnimation + ArmPoseCorrector): cross-fades, gait rate, arm pose.
-		MeshComponent->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-		MeshComponent->SetAnimInstanceClass(UAshfallPeopleAnimInstance::StaticClass());
-		if (UAshfallPeopleAnimInstance* Anim = Cast<UAshfallPeopleAnimInstance>(MeshComponent->GetAnimInstance()))
+		UClass* DesiredAnimClass = ModularAnimClass;
+		if (!DesiredAnimClass && !bModularSetup)
 		{
-			Anim->WalkStrideSpeed = WalkStrideSpeed;
-			Anim->RunStrideSpeed = RunStrideSpeed;
-			Anim->BlendSeconds = .15f;
-			Anim->IdleRate = 1.f;   // the colonist's idle jitter is 0 (MeshyPlayer ActorAnimation)
-			if (UAshfallPeopleSubsystem* People = UAshfallPeopleSubsystem::Get(this))
-			{
-				if (const TSharedPtr<FJsonObject> Player = People->PlayerEntry())
-				{
-					const TSharedPtr<FJsonObject>* ArmJson;
-					if (Player->TryGetObjectField(TEXT("armPose"), ArmJson)) { Anim->Arms.ReadJson(**ArmJson); }
-				}
-			}
-			Anim->SetClips(LoadedIdle, LoadedWalk, LoadedRun, LoadedIdle);
-			PeopleAnim = Anim;
+			DesiredAnimClass = PlayerAnimBlueprint.IsNull() ? nullptr : PlayerAnimBlueprint.LoadSynchronous();
+		}
+		if (!DesiredAnimClass && !bModularSetup)
+		{
+			DesiredAnimClass = LoadQuiet<UClass>(TEXT("/Game/Ashfall/Rig/ABP_AshfallPerson.ABP_AshfallPerson_C"));
+		}
+		if (!DesiredAnimClass)
+		{
+			DesiredAnimClass = UAshfallPeopleAnimInstance::StaticClass();
+		}
+		// Native ABP_AshfallPlayer (UAshfallPersonAnimInstance + CR_AshfallPersonIK), with graceful fallback.
+		MeshComponent->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+		MeshComponent->SetAnimInstanceClass(DesiredAnimClass);
+		if (ConfigureAnimInstance(MeshComponent->GetAnimInstance()))
+		{
 			bUseFallbackAnimation = false;
 			return;
+		}
+		if (DesiredAnimClass != UAshfallPeopleAnimInstance::StaticClass())
+		{
+			MeshComponent->SetAnimInstanceClass(UAshfallPeopleAnimInstance::StaticClass());
+			if (ConfigureAnimInstance(MeshComponent->GetAnimInstance()))
+			{
+				bUseFallbackAnimation = false;
+				return;
+			}
 		}
 	}
 	if (bUseFallbackAnimation)
@@ -605,10 +1307,33 @@ void AAshfallCharacter::SetupAppearance()
 
 void AAshfallCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
+	RefreshCameraDistance();
 	Super::CalcCamera(DeltaTime, OutResult);
+	if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(this); Cine && Cine->ComposeCamera(DeltaTime, OutResult))
+	{
+		UpdateBodyVisibility();
+		return;
+	}
 	if (ConversationCamera && IsFollowCameraTheView())
 	{
 		ConversationCamera->Compose(DeltaTime, GetFeetLocation(), IsFirstPerson(), OutResult);
+	}
+	UpdateBodyVisibility();
+}
+
+void AAshfallCharacter::BecomeViewTarget(APlayerController* PC)
+{
+	Super::BecomeViewTarget(PC);
+	SnapCameraBoomLag();
+	RefreshCameraDistance();
+}
+
+void AAshfallCharacter::EndViewTarget(APlayerController* PC)
+{
+	Super::EndViewTarget(PC);
+	if (ConversationCamera && ConversationCamera->GetWeight() > 0.f)
+	{
+		ConversationCamera->ResetFraming();
 	}
 }
 

@@ -30,7 +30,7 @@ static bool IsBlank(const FString& Text)
 	return FAshfallRadioQueue::Words(Text) == 0;
 }
 
-bool FAshfallRadioQueue::Say(const FString& InText, const FString& InSpeaker, float GapBefore, const FString& InTag, bool bUrgent)
+bool FAshfallRadioQueue::Say(const FString& InText, const FString& InSpeaker, float GapBefore, const FString& InTag, bool bUrgent, const FString& InVoiceClip)
 {
 	if (IsBlank(InText)) return false;
 	auto Same = [](const FString& A, const FString& B) { return A.Equals(B, ESearchCase::CaseSensitive); };
@@ -43,6 +43,7 @@ bool FAshfallRadioQueue::Say(const FString& InText, const FString& InSpeaker, fl
 	Line.Text = InText;
 	Line.Speaker = InSpeaker;
 	Line.Tag = InTag;
+	Line.VoiceClip = InVoiceClip;
 	Line.bUrgent = bUrgent;
 	Line.Seconds = Timing.For(InText);
 	Line.GapBefore = bUrgent ? 0.f : FMath::Max(0.f, GapBefore);
@@ -82,8 +83,21 @@ bool FAshfallRadioQueue::Say(const FString& InText, const FString& InSpeaker, fl
 void FAshfallRadioQueue::Begin(const FLine& Line)
 {
 	Current = Line;
-	RemainingSeconds = Line.Seconds;
+	float Dur = Line.Seconds;
+	if (!Line.VoiceClip.IsEmpty() && VoiceDuration)
+	{
+		const float ClipDur = VoiceDuration(Line.VoiceClip);
+		if (FMath::IsFinite(ClipDur) && ClipDur > 0.f)
+		{
+			Dur = FMath::Max(Dur, ClipDur + 0.6f);
+		}
+	}
+	RemainingSeconds = Dur;
 	Gap = Line.GapBefore;
+	if (Gap <= 0.f)
+	{
+		++ShowingSequence;
+	}
 }
 
 bool FAshfallRadioQueue::Next()
@@ -120,7 +134,12 @@ bool FAshfallRadioQueue::Tick(float Dt, bool bPlaying)
 	if (Gap > 0.f)
 	{
 		Gap -= Dt;
-		return Gap <= 0.f;
+		if (Gap <= 0.f)
+		{
+			++ShowingSequence;
+			return true;
+		}
+		return false;
 	}
 	RemainingSeconds -= Dt;
 	if (RemainingSeconds > 0.f) return false;

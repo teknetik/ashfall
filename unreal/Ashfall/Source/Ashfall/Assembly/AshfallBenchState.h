@@ -43,9 +43,7 @@ struct ASHFALL_API FAshfallBenchPartDef
 
 	bool IsTool() const;
 	bool IsBit() const;
-	bool IsFixture() const { return Kind == TEXT("fixture"); }
 	bool IsFastener() const { return Kind == TEXT("fastener"); }
-	bool IsConsumable() const { return Kind == TEXT("consumable"); }
 	bool HasTag(const FString& Tag) const { return !Tag.IsEmpty() && (Id == Tag || Tags.Contains(Tag)); }
 };
 

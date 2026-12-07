@@ -406,10 +406,16 @@ def unity_local_bounds_to_ue_local(center, size):
     return aabb_of([unity_point_to_ue(c) for c in aabb_corners(center, size)])
 
 
-def unity_world_bounds_to_ue(m16, center, size):
-    m4 = mat4_from_row_major(m16)
-    return aabb_of([unity_point_to_ue(mat4_point(m4, c)) for c in aabb_corners(center, size)])
-
-
 def unity_world_point_to_ue(m16, local_point):
     return unity_point_to_ue(mat4_point(mat4_from_row_major(m16), local_point))
+
+
+def yaw_quat(yaw_deg):
+    h = math.radians(float(yaw_deg)) * 0.5
+    return (0.0, 0.0, math.sin(h), math.cos(h))
+
+
+def unity_yaw_to_ue_actor_yaw(unity_yaw_deg):
+    """Unreal actor yaw whose +X looks along the Unity yaw (P maps Unity (x, y, z) to Unreal (-x, z, y))."""
+    r = math.radians(unity_yaw_deg)
+    return math.degrees(math.atan2(math.cos(r), -math.sin(r)))

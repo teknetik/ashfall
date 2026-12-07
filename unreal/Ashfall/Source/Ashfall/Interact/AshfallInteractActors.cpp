@@ -1,23 +1,43 @@
 #include "Interact/AshfallInteractActors.h"
 
+#include "Combat/AshfallCombatData.h"
+#include "Combat/AshfallCombatFx.h"
 #include "Combat/AshfallCombatPlaces.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/AshfallColliderSet.h"
 #include "Core/AshfallUnitySpace.h"
+#include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Game/AshfallJobBoard.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Game/AshfallShopModel.h"
 #include "Interact/AshfallInteractData.h"
 #include "Interact/AshfallInteractSubsystem.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "NavAreas/NavArea_Default.h"
+#include "NavAreas/NavArea_Null.h"
+#include "NavModifierComponent.h"
 #include "Player/AshfallCharacter.h"
+#include "Sound/SoundBase.h"
 #include "UI/AshfallInterfaceAudio.h"
 #include "UI/Stations/AshfallStations.h"
+
+#if WITH_EDITOR
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "MeshDescription.h"
+#include "Misc/PackageName.h"
+#include "StaticMeshAttributes.h"
+#include "UObject/Package.h"
+#include "UObject/SavePackage.h"
+#endif
 
 DEFINE_LOG_CATEGORY_STATIC(LogAshfallInteract, Log, All);
 
@@ -315,6 +335,10 @@ AAshfallHomeDoor::AAshfallHomeDoor()
 	Hinge->SetupAttachment(RootComponent);
 	Hinge->SetMobility(EComponentMobility::Movable);
 	RootComponent->SetMobility(EComponentMobility::Movable);
+	NavModifier = CreateDefaultSubobject<UNavModifierComponent>(TEXT("NavModifier"));
+	NavModifier->FailsafeExtent = FVector(80.f, 80.f, 100.f);
+	NavModifier->bIncludeAgentHeight = true;
+	NavModifier->AreaClass = UNavArea_Null::StaticClass();
 	Tags.Add(TEXT("interact.homeDoor"));
 }
 
@@ -332,6 +356,8 @@ void AAshfallHomeDoor::BeginPlay()
 		Hinge->SetWorldLocationAndRotation(D.Leaf.Location(), FAshfallUnitySpace::RotationToUnreal(D.Leaf.Rotation));
 	}
 	HingeClosed = Hinge->GetComponentQuat();
+	OpenSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Ashfall/Ported/Audio/BurnZones/creak.creak"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	CloseSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Ashfall/Ported/Audio/BurnZones/piece_drop.piece_drop"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	TakeOverLeaf();
 	FindLeafCollider();
 }
@@ -393,7 +419,11 @@ void AAshfallHomeDoor::FindLeafCollider()
 			if (Dist < Best) { Best = Dist; LeafCollider = B; }
 		}
 	}
-	if (!LeafCollider.IsValid()) UE_LOG(LogAshfallInteract, Warning, TEXT("Home door: no collider-set box at the leaf (%s)."), *Want.ToString());
+	if (LeafCollider.IsValid())
+	{
+		LeafCollider->SetCanEverAffectNavigation(false);
+	}
+	else UE_LOG(LogAshfallInteract, Warning, TEXT("Home door: no collider-set box at the leaf (%s)."), *Want.ToString());
 }
 
 bool AAshfallHomeDoor::LeafColliderOn() const
@@ -418,12 +448,34 @@ void AAshfallHomeDoor::Tick(float DeltaSeconds)
 	const FVector DoorAt = D.Door.bValid ? D.Door.Location() : GetActorLocation();
 	const bool bNear = P && FVector::DistSquared(P->GetFeetLocation(), DoorAt) < FMath::Square(Model.OpenDistance * 100.0);
 	Model.Step(bNear, DeltaSeconds);
+	const bool bNowOpen = Model.OpenFraction > 0.15f;
+	if (bNowOpen && !bDoorWasOpen)
+	{
+		bDoorWasOpen = true;
+		bDoorAudioLatched = false;
+		if (OpenSound) UGameplayStatics::PlaySoundAtLocation(this, OpenSound, DoorAt, 0.55f, 1.05f);
+	}
+	else if (!bNowOpen && bDoorWasOpen)
+	{
+		bDoorWasOpen = false;
+	}
+	if (!bDoorWasOpen && !bDoorAudioLatched && Model.OpenFraction <= 0.04f)
+	{
+		bDoorAudioLatched = true;
+		if (CloseSound) UGameplayStatics::PlaySoundAtLocation(this, CloseSound, DoorAt, 0.5f, 1.15f);
+	}
 	const FQuat Delta(FVector::UpVector, FMath::DegreesToRadians(Model.Yaw() - Model.ClosedYaw));
 	Hinge->SetWorldRotation(HingeClosed * Delta);
+	const bool bNavBlocked = Model.LeafBlocks();
 	if (LeafCollider.IsValid())
 	{
-		const ECollisionEnabled::Type Want = Model.LeafBlocks() ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
+		const ECollisionEnabled::Type Want = bNavBlocked ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
 		if (LeafCollider->GetCollisionEnabled() != Want) LeafCollider->SetCollisionEnabled(Want);
+	}
+	if (NavModifier && bNavBlocked != bLastNavBlocked)
+	{
+		bLastNavBlocked = bNavBlocked;
+		NavModifier->SetAreaClass(bNavBlocked ? UNavArea_Null::StaticClass() : UNavArea_Default::StaticClass());
 	}
 }
 
@@ -482,4 +534,536 @@ AAshfallDroppedPack::AAshfallDroppedPack()
 void AAshfallDroppedPack::Interact(AAshfallCharacter* Instigator)
 {
 	if (UAshfallInteractSubsystem* I = UAshfallInteractSubsystem::Get(this)) I->PickUpPack(FString());
+}
+
+// ---------------------------------------------------------------------------------------------------- shutter door
+AAshfallShutterDoor::AAshfallShutterDoor()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	RootComponent->SetMobility(EComponentMobility::Movable);
+	RangeMetres = 2.5f;
+	Tags.Add(TEXT("interact.shutterDoor"));
+
+	SlatIsm = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("SlatIsm"));
+	SlatIsm->SetupAttachment(RootComponent);
+	SlatIsm->SetMobility(EComponentMobility::Movable);
+	SlatIsm->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SlatIsm->SetCastShadow(true);
+	SlatIsm->LDMaxDrawDistance = 5500.f;
+
+	BackingMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BackingMesh"));
+	BackingMesh->SetupAttachment(RootComponent);
+	BackingMesh->SetMobility(EComponentMobility::Movable);
+	BackingMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	BackingMesh->SetCastShadow(true);
+	BackingMesh->LDMaxDrawDistance = 5500.f;
+
+	BottomBarMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BottomBarMesh"));
+	BottomBarMesh->SetupAttachment(RootComponent);
+	BottomBarMesh->SetMobility(EComponentMobility::Movable);
+	BottomBarMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	BottomBarMesh->SetCastShadow(true);
+	BottomBarMesh->LDMaxDrawDistance = 5500.f;
+
+	IndicatorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("IndicatorMesh"));
+	IndicatorMesh->SetupAttachment(RootComponent);
+	IndicatorMesh->SetMobility(EComponentMobility::Movable);
+	IndicatorMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	IndicatorMesh->SetCastShadow(false);
+	IndicatorMesh->LDMaxDrawDistance = 4500.f;
+
+	ShutterCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("ShutterCollider"));
+	ShutterCollider->SetupAttachment(RootComponent);
+	ShutterCollider->SetMobility(EComponentMobility::Movable);
+	ShutterCollider->SetRelativeLocation(FVector(0.f, 0.f, 170.f));
+	ShutterCollider->SetBoxExtent(FVector(WidthCm * 0.5f + 12.f, 10.f, 170.f), false);
+	ShutterCollider->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+	ShutterCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	ShutterCollider->SetHiddenInGame(true);
+	ShutterCollider->SetCastShadow(false);
+	ShutterCollider->SetCanEverAffectNavigation(false);
+
+	NavModifier = CreateDefaultSubobject<UNavModifierComponent>(TEXT("NavModifier"));
+	NavModifier->FailsafeExtent = FVector(225.f, 45.f, 110.f);
+	NavModifier->bIncludeAgentHeight = true;
+	NavModifier->AreaClass = UNavArea_Default::StaticClass();
+
+	Model.bWantOpen = bStartOpen;
+	Model.OpenFraction = bStartOpen ? 1.f : 0.f;
+	Model.OpenSpeed = OpenSpeed;
+	Prompt = Model.PromptText(DoorLabel);
+}
+
+void AAshfallShutterDoor::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	Model.bWantOpen = bStartOpen;
+	Model.OpenFraction = bStartOpen ? 1.f : 0.f;
+	Model.OpenSpeed = OpenSpeed;
+	Prompt = Model.PromptText(DoorLabel);
+	bVisualsBuilt = false;
+	EnsureVisualsBuilt();
+	ApplyState(true);
+}
+
+void AAshfallShutterDoor::BeginPlay()
+{
+	Super::BeginPlay();
+	Model.bWantOpen = bStartOpen;
+	Model.OpenFraction = bStartOpen ? 1.f : 0.f;
+	Model.OpenSpeed = OpenSpeed;
+	Prompt = Model.PromptText(DoorLabel);
+	MoveSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Ashfall/Ported/Audio/BurnZones/creak.creak"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	LatchSound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Ashfall/Ported/Audio/BurnZones/piece_drop.piece_drop"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	EnsureVisualsBuilt();
+	ApplyState(true);
+}
+
+void AAshfallShutterDoor::EnsureVisualsBuilt()
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UMaterialInterface* BaseShapeMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+
+	if (BaseShapeMat && !FallbackMetalMid)
+	{
+		FallbackMetalMid = UMaterialInstanceDynamic::Create(BaseShapeMat, this);
+		if (FallbackMetalMid)
+		{
+			FallbackMetalMid->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.14f, 0.15f, 0.17f, 1.f));
+			FallbackMetalMid->SetScalarParameterValue(TEXT("Metallic"), 0.75f);
+			FallbackMetalMid->SetScalarParameterValue(TEXT("Roughness"), 0.45f);
+		}
+	}
+	if (BaseShapeMat && !IndicatorMid)
+	{
+		IndicatorMid = UMaterialInstanceDynamic::Create(BaseShapeMat, this);
+	}
+
+	UMaterialInterface* LoadedShutterMat = ShutterMaterial.LoadSynchronous();
+	UMaterialInterface* LoadedRailMat = RailMaterial.LoadSynchronous();
+	UMaterialInterface* SlatMat = LoadedShutterMat ? LoadedShutterMat : FallbackMetalMid.Get();
+	UMaterialInterface* RailMat = LoadedRailMat ? LoadedRailMat : FallbackMetalMid.Get();
+
+	if (Cube)
+	{
+		if (SlatIsm)
+		{
+			SlatIsm->SetStaticMesh(Cube);
+			if (SlatMat) SlatIsm->SetMaterial(0, SlatMat);
+		}
+		if (BackingMesh)
+		{
+			BackingMesh->SetStaticMesh(Cube);
+			if (FallbackMetalMid) BackingMesh->SetMaterial(0, FallbackMetalMid);
+			else if (SlatMat) BackingMesh->SetMaterial(0, SlatMat);
+		}
+		if (BottomBarMesh)
+		{
+			BottomBarMesh->SetStaticMesh(Cube);
+			if (RailMat) BottomBarMesh->SetMaterial(0, RailMat);
+		}
+		if (IndicatorMesh)
+		{
+			IndicatorMesh->SetStaticMesh(Cube);
+			if (IndicatorMid) IndicatorMesh->SetMaterial(0, IndicatorMid);
+			IndicatorMesh->SetRelativeLocation(FVector(-WidthCm * 0.5f - 8.f, 0.f, 135.f));
+			IndicatorMesh->SetRelativeScale3D(FVector(0.08f, 0.26f, 0.18f));
+		}
+	}
+
+	if (ShutterCollider)
+	{
+		ShutterCollider->SetRelativeLocation(FVector(0.f, 0.f, 170.f));
+		ShutterCollider->SetBoxExtent(FVector(WidthCm * 0.5f + 12.f, 10.f, 170.f), false);
+	}
+
+	const float SafeSlatH = FMath::Max(2.f, SlatHeightCm);
+	const int32 DesiredCount = FMath::Max(1, FMath::CeilToInt((TopHideZ - ClosedBottomZ) / SafeSlatH));
+	if (SlatIsm && (!bVisualsBuilt || SlatIsm->GetInstanceCount() != DesiredCount))
+	{
+		SlatIsm->ClearInstances();
+		for (int32 I = 0; I < DesiredCount; ++I)
+		{
+			SlatIsm->AddInstance(FTransform::Identity, false);
+		}
+	}
+	bVisualsBuilt = true;
+}
+
+void AAshfallShutterDoor::UpdateIndicatorMaterial()
+{
+	if (!IndicatorMid) return;
+	const FLinearColor GlowColor = Model.bWantOpen
+		? FLinearColor(0.15f, 0.85f, 1.0f, 1.f)
+		: FLinearColor(1.0f, 0.52f, 0.12f, 1.f);
+	IndicatorMid->SetVectorParameterValue(TEXT("Color"), GlowColor);
+	IndicatorMid->SetScalarParameterValue(TEXT("Metallic"), 0.1f);
+	IndicatorMid->SetScalarParameterValue(TEXT("Roughness"), 0.25f);
+}
+
+void AAshfallShutterDoor::ApplyState(bool bForce)
+{
+	if (!bForce && FMath::IsNearlyEqual(LastAppliedFraction, Model.OpenFraction, 1e-4f))
+	{
+		return;
+	}
+	LastAppliedFraction = Model.OpenFraction;
+
+	const float BottomZ = Model.BottomZ(ClosedBottomZ, OpenBottomZ);
+	const float SafeSlatH = FMath::Max(2.f, SlatHeightCm);
+	const float VisibleSlatH = FMath::Max(1.f, SafeSlatH - 0.9f);
+
+	if (BottomBarMesh)
+	{
+		BottomBarMesh->SetRelativeLocation(FVector(0.f, 0.f, BottomZ + 5.f));
+		BottomBarMesh->SetRelativeScale3D(FVector(WidthCm / 100.f, 0.075f, 0.10f));
+	}
+
+	if (BackingMesh)
+	{
+		const float BackingBottom = BottomZ + 5.f;
+		const float BackingHeight = FMath::Max(0.f, TopHideZ - BackingBottom);
+		if (BackingHeight > 1.f)
+		{
+			BackingMesh->SetVisibility(true);
+			BackingMesh->SetRelativeLocation(FVector(0.f, -1.8f, BackingBottom + BackingHeight * 0.5f));
+			BackingMesh->SetRelativeScale3D(FVector(WidthCm / 100.f, 0.015f, BackingHeight / 100.f));
+		}
+		else
+		{
+			BackingMesh->SetVisibility(false);
+		}
+	}
+
+	if (SlatIsm)
+	{
+		const int32 Count = SlatIsm->GetInstanceCount();
+		for (int32 I = 0; I < Count; ++I)
+		{
+			const float CenterZ = BottomZ + 10.f + (I + 0.5f) * SafeSlatH;
+			const float TopZ = CenterZ + VisibleSlatH * 0.5f;
+			FTransform T = FTransform::Identity;
+			if (TopZ <= TopHideZ)
+			{
+				T.SetLocation(FVector(0.f, 0.f, CenterZ));
+				T.SetScale3D(FVector(WidthCm / 100.f, SlatThicknessCm / 100.f, VisibleSlatH / 100.f));
+			}
+			else
+			{
+				T.SetLocation(FVector(0.f, 0.f, TopHideZ));
+				T.SetScale3D(FVector::ZeroVector);
+			}
+			SlatIsm->UpdateInstanceTransform(I, T, false, I == Count - 1, true);
+		}
+	}
+
+	const bool bBlocking = Model.BlocksPassage();
+	if (bForce || bBlocking != bLastBlocking)
+	{
+		bLastBlocking = bBlocking;
+		if (ShutterCollider)
+		{
+			ShutterCollider->SetCollisionEnabled(bBlocking ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		}
+		if (NavModifier)
+		{
+			NavModifier->SetAreaClass(bBlocking ? UNavArea_Null::StaticClass() : UNavArea_Default::StaticClass());
+		}
+	}
+
+	UpdateIndicatorMaterial();
+}
+
+FVector AAshfallShutterDoor::GetInteractionLocation() const
+{
+	const FTransform ActorXf = GetActorTransform();
+	float ClampedX = 0.f;
+	if (const AAshfallCharacter* P = LocalPlayer(this))
+	{
+		const FVector LocalFeet = ActorXf.InverseTransformPosition(P->GetFeetLocation());
+		const float HalfW = FMath::Max(10.f, WidthCm * 0.5f);
+		ClampedX = FMath::Clamp(static_cast<float>(LocalFeet.X), -HalfW, HalfW);
+	}
+	return ActorXf.TransformPosition(FVector(ClampedX, 0.f, 110.f));
+}
+
+void AAshfallShutterDoor::Interact(AAshfallCharacter* Instigator)
+{
+	Model.Toggle();
+	Prompt = Model.PromptText(DoorLabel);
+	Cue(EAshfallCue::SystemToggle);
+	if (MoveSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, MoveSound, GetActorLocation() + FVector(0.f, 0.f, 140.f), 0.65f, 0.78f);
+	}
+
+	// Keep the player capsule clear of the shutter plane when closing from directly underneath.
+	if (Instigator && !Model.bWantOpen)
+	{
+		const FTransform ActorXf = GetActorTransform();
+		const FVector LocalActor = ActorXf.InverseTransformPosition(Instigator->GetActorLocation());
+		if (FMath::Abs(LocalActor.X) <= WidthCm * 0.52f && FMath::Abs(LocalActor.Y) < 55.f)
+		{
+			const float PushY = LocalActor.Y >= 0.f ? 62.f : -62.f;
+			const FVector TargetWorld = ActorXf.TransformPosition(FVector(LocalActor.X, PushY, LocalActor.Z));
+			Instigator->SetActorLocation(TargetWorld, true, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}
+
+	UpdateIndicatorMaterial();
+	ApplyState(true);
+}
+
+void AAshfallShutterDoor::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	Model.OpenSpeed = OpenSpeed;
+	const int32 EndpointCue = Model.Step(DeltaSeconds);
+	if (EndpointCue != 0 && LatchSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, LatchSound, GetActorLocation() + FVector(0.f, 0.f, 120.f), 0.6f, 0.85f);
+	}
+	ApplyState(false);
+}
+
+#if WITH_EDITOR
+UStaticMesh* AAshfallShutterDoor::CreatePrunedStaticMeshCopy(
+	UStaticMesh* SourceMesh,
+	const FString& DestPackagePath,
+	FVector PruneMin,
+	FVector PruneMax,
+	int32& OutRemovedPolygons,
+	UMaterialInterface*& OutFirstPrunedMaterial)
+{
+	OutRemovedPolygons = 0;
+	OutFirstPrunedMaterial = nullptr;
+	if (!SourceMesh || DestPackagePath.IsEmpty())
+	{
+		return nullptr;
+	}
+
+	SourceMesh->ConditionalPostLoad();
+	FString PackageName = DestPackagePath;
+	if (PackageName.Contains(TEXT(".")))
+	{
+		PackageName = PackageName.Left(PackageName.Find(TEXT(".")));
+	}
+	const FString AssetName = FPackageName::GetShortName(PackageName);
+	if (AssetName.IsEmpty())
+	{
+		return nullptr;
+	}
+
+	UPackage* Pkg = CreatePackage(*PackageName);
+	if (!Pkg)
+	{
+		return nullptr;
+	}
+	Pkg->FullyLoad();
+
+	UStaticMesh* Copy = DuplicateObject<UStaticMesh>(SourceMesh, Pkg, FName(*AssetName));
+	if (!Copy)
+	{
+		return nullptr;
+	}
+	Copy->SetFlags(RF_Public | RF_Standalone);
+
+	const FVector MinPt(
+		FMath::Min(PruneMin.X, PruneMax.X),
+		FMath::Min(PruneMin.Y, PruneMax.Y),
+		FMath::Min(PruneMin.Z, PruneMax.Z));
+	const FVector MaxPt(
+		FMath::Max(PruneMin.X, PruneMax.X),
+		FMath::Max(PruneMin.Y, PruneMax.Y),
+		FMath::Max(PruneMin.Z, PruneMax.Z));
+
+	const int32 NumLods = Copy->GetNumSourceModels();
+	for (int32 Lod = 0; Lod < NumLods; ++Lod)
+	{
+		FMeshDescription* MD = Copy->GetMeshDescription(Lod);
+		if (!MD)
+		{
+			continue;
+		}
+		const TVertexAttributesConstRef<FVector3f> Positions = MD->GetVertexPositions();
+		const FStaticMeshConstAttributes ConstAttrs(*MD);
+		const TPolygonGroupAttributesConstRef<FName> SlotNames = ConstAttrs.GetPolygonGroupMaterialSlotNames();
+
+		TArray<FPolygonID> ToDelete;
+		TArray<FVertexID> PolyVerts;
+		for (const FPolygonID PolyId : MD->Polygons().GetElementIDs())
+		{
+			PolyVerts.Reset();
+			MD->GetPolygonPerimeterVertices(PolyId, PolyVerts);
+			if (PolyVerts.Num() == 0)
+			{
+				continue;
+			}
+			FVector Centroid = FVector::ZeroVector;
+			for (const FVertexID Vid : PolyVerts)
+			{
+				Centroid += FVector(Positions[Vid]);
+			}
+			Centroid /= static_cast<double>(PolyVerts.Num());
+			if (Centroid.X >= MinPt.X && Centroid.X <= MaxPt.X
+				&& Centroid.Y >= MinPt.Y && Centroid.Y <= MaxPt.Y
+				&& Centroid.Z >= MinPt.Z && Centroid.Z <= MaxPt.Z)
+			{
+				if (!OutFirstPrunedMaterial && Lod == 0)
+				{
+					const FPolygonGroupID GroupId = MD->GetPolygonPolygonGroup(PolyId);
+					const FName SlotName = SlotNames.IsValid() ? SlotNames[GroupId] : NAME_None;
+					const int32 MatIdx = SlotName != NAME_None ? Copy->GetMaterialIndexFromImportedMaterialSlotName(SlotName) : INDEX_NONE;
+					if (MatIdx != INDEX_NONE)
+					{
+						OutFirstPrunedMaterial = Copy->GetMaterial(MatIdx);
+					}
+				}
+				ToDelete.Add(PolyId);
+			}
+		}
+
+		if (ToDelete.Num() > 0)
+		{
+			MD->DeletePolygons(ToDelete);
+			OutRemovedPolygons += ToDelete.Num();
+			Copy->CommitMeshDescription(Lod);
+		}
+	}
+
+	Copy->Build(false);
+	Copy->PostEditChange();
+	FAssetRegistryModule::AssetCreated(Copy);
+	Pkg->MarkPackageDirty();
+
+	const FString FilePath = FPackageName::LongPackageNameToFilename(PackageName, FPackageName::GetAssetPackageExtension());
+	FSavePackageArgs SaveArgs;
+	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+	UPackage::SavePackage(Pkg, Copy, *FilePath, SaveArgs);
+	return Copy;
+}
+#endif
+
+// ---------------------------------------------------------------------------------------------------- Job Terminal
+AAshfallJobTerminal::AAshfallJobTerminal()
+{
+	RangeMetres = 2.8f;
+	Prompt = TEXT("E · Job Terminal");
+	Tags.Add(TEXT("interact.jobTerminal"));
+}
+
+FText AAshfallJobTerminal::GetInteractionPrompt() const
+{
+	const UAshfallSessionSubsystem* S = Session();
+	const FAshfallJobBoardModel* Jobs = S && S->GetCore().IsReady() ? S->GetCore().Jobs() : nullptr;
+	const FString Label = TerminalLabel.IsEmpty() ? FString(TEXT("Job Terminal")) : TerminalLabel;
+	if (Jobs && S && Jobs->AnyReadyToTurnIn(S->GetCore().Shop()))
+	{
+		return FText::FromString(FString::Printf(TEXT("E · %s (Turn-In Ready)"), *Label));
+	}
+	return FText::FromString(FString::Printf(TEXT("E · %s"), *Label));
+}
+
+void AAshfallJobTerminal::Interact(AAshfallCharacter* Instigator)
+{
+	UAshfallSessionSubsystem* S = Session();
+	if (!S || !S->GetCore().IsReady()) return;
+	if (S->IsModalOpen()) return;
+	UAshfallStations* Stations = UAshfallStations::Get(this);
+	if (!Stations || !Stations->OpenJobTerminal(TerminalId, TerminalLabel))
+	{
+		S->GetCore().Notify(TEXT("The Job Terminal screen is unresponsive."), TerminalLabel);
+		Cue(EAshfallCue::Unavailable);
+		return;
+	}
+	Cue(EAshfallCue::LatticeOpen);
+}
+
+// ---------------------------------------------------------------------------------------------------- Job Objective Pickup
+AAshfallJobObjectivePickup::AAshfallJobObjectivePickup()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.05f;
+	RangeMetres = 2.4f;
+	Prompt = TEXT("E · Recover contract part");
+	Tags.Add(TEXT("interact.jobPickup"));
+
+	Box = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Box"));
+	Box->SetupAttachment(RootComponent);
+	Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Box->SetRelativeRotation(FRotator(0.0, -90.0, 0.0));
+
+	CoreGlow = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CoreGlow"));
+	CoreGlow->SetupAttachment(RootComponent);
+	CoreGlow->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	CoreGlow->SetCastShadow(false);
+	CoreGlow->SetRelativeLocation(FVector(0.0, 0.0, 32.0));
+	CoreGlow->SetRelativeScale3D(FVector(0.14));
+
+	Pool = CreateDefaultSubobject<UPointLightComponent>(TEXT("Pool"));
+	Pool->SetupAttachment(RootComponent);
+	Pool->SetRelativeLocation(FVector(0.0, 0.0, 44.0));
+	Pool->SetCastShadows(false);
+	Pool->SetIntensityUnits(ELightUnits::Candelas);
+	Pool->SetLightColor(FLinearColor(1.0f, 0.65f, 0.15f));
+	Pool->SetIntensity(26.f);
+	Pool->SetAttenuationRadius(150.f);
+}
+
+FText AAshfallJobObjectivePickup::GetInteractionPrompt() const
+{
+	const FString What = ItemDisplayName.IsEmpty() ? FString(TEXT("contract part")) : ItemDisplayName;
+	return FText::FromString(FString::Printf(TEXT("E · Recover %s"), *What));
+}
+
+void AAshfallJobObjectivePickup::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!Box->GetStaticMesh())
+	{
+		FAshfallCombatAssets::Warm();
+		UStaticMesh* M = FAshfallCombatAssets::Static(TEXT("/Game/Ashfall/Ported/Combat/Props/SM_SalvageCache"));
+		if (FAshfallCombatAssets::StaticReady(M) && AAshfallCombatFx::Ready())
+		{
+			Box->SetStaticMesh(M);
+			CoreGlow->SetStaticMesh(AAshfallCombatFx::SphereMesh());
+			GlowMid = AAshfallCombatFx::MakeGlow(this, FLinearColor(4.5f, 2.0f, 0.25f), 1.f);
+			if (GlowMid) CoreGlow->SetMaterial(0, GlowMid);
+		}
+	}
+	if (GlowMid && GetWorld())
+	{
+		const float Pulse = 1.f + 0.35f * FMath::Sin(float(GetWorld()->GetTimeSeconds()) * 3.5f);
+		AAshfallCombatFx::SetGlow(GlowMid, FLinearColor(4.5f, 2.0f, 0.25f) * Pulse, 1.f);
+	}
+}
+
+void AAshfallJobObjectivePickup::Interact(AAshfallCharacter* Instigator)
+{
+	UAshfallSessionSubsystem* S = Session();
+	if (!S || !S->GetCore().IsReady() || ItemId.IsNone()) return;
+	FAshfallSessionCore& Core = S->GetCore();
+	const FString What = ItemDisplayName.IsEmpty() ? ItemId.ToString() : ItemDisplayName;
+	if (Core.Shop().Room(ItemId) < 1)
+	{
+		Core.Notify(FString::Printf(TEXT("Your pack has no room for %s."), *What), TEXT("Field Pack"));
+		Cue(EAshfallCue::Unavailable);
+		return;
+	}
+	FString Msg;
+	if (!Core.Shop().Grant(ItemId, 1, 0, Msg))
+	{
+		Core.Notify(Msg.IsEmpty() ? FString(TEXT("Cannot pick up contract part right now.")) : Msg, TEXT("Field Pack"));
+		Cue(EAshfallCue::Unavailable);
+		return;
+	}
+	if (Core.Jobs())
+	{
+		Core.Jobs()->MarkPickupCollected(JobId);
+	}
+	Core.RebuildJournal();
+	Core.MarkDirty();
+	Cue(EAshfallCue::Trade);
+	Core.Notify(FString::Printf(TEXT("Recovered %s. Return to any Ward Job Terminal to claim your payout."), *What), TEXT("Job Terminal"));
+	Destroy();
 }

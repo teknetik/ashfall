@@ -23,6 +23,7 @@ class UMaterialInterface;
 class UStaticMeshComponent;
 class UAudioComponent;
 class USoundBase;
+class UNavModifierComponent;
 
 USTRUCT()
 struct FAshfallVehicleWheel
@@ -79,6 +80,9 @@ struct FAshfallVehiclePart
 	UPROPERTY(EditAnywhere) FName Pivot;
 	UPROPERTY(EditAnywhere) FTransform Relative;
 	UPROPERTY(EditAnywhere) bool bCastShadows = true;
+	/** Optional modular slot ("wheel_fl", "engine", "power_cell", "bed", "armor", "weapon_mount", "luggage_rack", "pip_mount", "jack_stands") and variant id. */
+	UPROPERTY(EditAnywhere) FName ModuleSlot;
+	UPROPERTY(EditAnywhere) FName VariantId;
 };
 
 USTRUCT()
@@ -105,10 +109,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") FString VehicleId = TEXT("yard_mule");
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") FString DisplayName = TEXT("Yard Mule");
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float BaseMass = 700;
-	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float MotorTorque = 500;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float MotorTorque = 1093.75f;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float BrakeTorque = 3000;
-	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float MaxForwardSpeed = 6;
-	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float MaxReverseSpeed = 3;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float MaxForwardSpeed = 7.5f;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float MaxReverseSpeed = 3.75f;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float MaxSteerAngle = 24;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float SteeringWheelDegrees = 65;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float SteerRate = 90;
@@ -120,7 +124,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float BaseRangeMetres = 240;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float UpgradedRangeMetres = 400;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float CellRangeMetres = 250;
-	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float UpgradedForwardSpeed = 9;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") float UpgradedForwardSpeed = 11.25f;
 	/** Unity space envelopes (metres): saved pose, journey, rescue road. */
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") FVector SavedEnvelopeCentre = FVector(80, 1, 32.5);
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") FVector SavedEnvelopeSize = FVector(40, 4, 65);
@@ -135,8 +139,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TArray<FAshfallVehicleWheel> Wheels;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TArray<FAshfallVehiclePivot> Pivots;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TArray<FAshfallVehiclePart> Parts;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TArray<FAshfallVehiclePart> ModularCatalogParts;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TArray<FAshfallVehicleLamp> Lamps;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TArray<FAshfallVehicleSuspension> Suspension;
+	/** Local transform behind the operator bulkhead where Pip docks when mounted on the hardpoint (cm). */
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") FTransform PipMountLocal = FTransform(FRotator::ZeroRotator, FVector(0.f, -44.f, 106.f));
+	/** True for the Bay 1 rundown starter Mule (starts unowned, missing parts, hood open). */
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") bool bIsPersonalStarter = false;
 	/** Road Hauler power bay (C# RoadHaulerMechanisms service hinge): clearance box centre/half size, local cm. */
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") FVector ServiceBayCentre = FVector(165, 40, 300);
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") FVector ServiceBayHalfSize = FVector(55, 85, 68);
@@ -177,9 +186,19 @@ public:
 	const FAshfallVehicleModel& Model() const { return *ModelValue; }
 	bool IsOccupied() const { return Driver.IsValid(); }
 	bool IsPrimary() const { return VehicleId == TEXT("yard_mule"); }
+	bool IsPersonalMule() const { return VehicleId == TEXT("personal_mule"); }
+	bool IsMuleVariant() const { return IsPrimary() || IsPersonalMule(); }
 	float SpeedMps() const;
 	bool Parked() const { return SpeedMps() <= MaxExitSpeed; }
 	FAshfallVehicleWorld WorldFacts() const;
+	/** Refreshes visibility of modular part meshes to match Model().Modular(). */
+	void RefreshModularVisuals();
+	/** World transform of the Pip hardpoint dock behind the operator bulkhead. */
+	FTransform GetPipMountWorldTransform() const;
+	/** Fires the rollbar pintle pulse weapon if fitted and off cooldown. */
+	bool TryFirePintlePulse(FString& OutMessage);
+	/** Global combat hook for vehicle-mounted pulse emitters (origin UE, forward UE, range cm, damage, stun s). */
+	static TFunction<void(AAshfallVehicle*, const FVector&, const FVector&, float, float, float)> GlobalVehiclePulse;
 	/** Unity space origin pose. */
 	FVector UnityPosition() const;
 	float UnityYaw() const;
@@ -199,6 +218,22 @@ public:
 	bool ServiceBayOpen() const { return bServiceOpen; }
 	/** QA: drive input override for seconds (throttle/steer -1..1, brake). */
 	void SetQaInput(const FVector2D& Move, bool bBrake, float Seconds);
+	/** Returns true when a vehicle pose is tipped past 30 deg or buried deep relative to a reference surface height. */
+	static bool IsPoseSeverelyTiltedOrBuried(const FVector& UpVector, double OriginZCm, double ReferenceZCm);
+	/** Computes pedestrian AEB stop range and advance-yield warning range (cm) from vehicle speed (m/s). */
+	static void ComputePedestrianSafetyDistances(float SpeedMps, float& OutAebRangeCm, float& OutWarnRangeCm);
+	struct FModalSuspensionGains
+	{
+		float HeavePitchSpring = 0.f;
+		float RollSpring = 0.f;
+		float HeaveDamper = 0.f;
+		float PitchDamper = 0.f;
+		float RollDamper = 0.f;
+	};
+	/** Computes symplectic-Euler-safe modal spring and damper gains across heave, pitch, and roll. */
+	static FModalSuspensionGains ComputeModalSuspensionGains(
+		float Spring, float Damper, float SuspensionDistM, float AntiRollStiffness,
+		float WheelMass, float PitchWheelMass, float RollWheelMass, float StabDt);
 	/** Loaded cargo mass (kg), set by the mission actor. */
 	TFunction<float()> LoadedMassKg;
 	/** True while a crate is in the player's hands (blocks entry and service). */
@@ -209,6 +244,7 @@ public:
 
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void PostInitializeComponents() override;
+	virtual void RegisterActorTickFunctions(bool bRegister) override;
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
@@ -216,7 +252,20 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
+	struct FPostPhysicsTick : public FTickFunction
+	{
+		AAshfallVehicle* Target = nullptr;
+		virtual void ExecuteTick(float DeltaTime, ELevelTick TickType, ENamedThreads::Type CurrentThread, const FGraphEventRef& MyCompletionGraphEvent) override;
+		virtual FString DiagnosticMessage() override { return TEXT("AAshfallVehicle::PostPhysicsTick"); }
+	};
+	FPostPhysicsTick PostPhysicsTick;
+	void PostPhysicsTickUpdate(float Dt);
+	void ConfigureDriverTickSync(AAshfallCharacter* Character, bool bSeated);
+	void SyncChassisMass(bool bForce = false);
+	void SnapCameraArmLag();
 	void BuildComponents();
+	void WakeVehiclePhysics();
+	void LockParkedPhysics();
 	void ApplyPhysics(float Dt, const FVector2D& Move, bool bBraking);
 	void UpdateVisuals(float Dt);
 	void UpdateCamera();
@@ -233,15 +282,24 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> Chassis;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USpringArmComponent> CameraArm;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> DriveCamera;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UNavModifierComponent> NavModifier;
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<USceneComponent>> PivotComponents;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> PartComponents;
+	struct FPartBinding
+	{
+		TObjectPtr<UStaticMeshComponent> Component;
+		FName ModuleSlot;
+		FName VariantId;
+	};
+	TArray<FPartBinding> PartBindings;
 	UPROPERTY(Transient) TArray<TObjectPtr<USpotLightComponent>> LampComponents;
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> MotorAudio;
 
 	TUniquePtr<FAshfallVehicleModel> ModelValue;
+	FDelegateHandle ModelChangedHandle;
 	TWeakObjectPtr<AAshfallCharacter> Driver;
 	static TWeakObjectPtr<AAshfallVehicle> DrivenVehicle;
-	struct FWheelState { bool bGrounded = false; float Compression = 0, Extension = 0, PrevCompression = 0, Spin = 0, SteerDegrees = 0, Torque = 0, Load = 0; FVector Contact = FVector::ZeroVector, Normal = FVector::UpVector; };
+	struct FWheelState { bool bGrounded = false; float Compression = 0, Extension = 0, VisualExtension = 0, PrevCompression = 0, Spin = 0, SteerDegrees = 0, Torque = 0, Load = 0; bool bVisualExtensionInit = false; FVector Contact = FVector::ZeroVector, Normal = FVector::UpVector; };
 	TArray<FWheelState> WheelState;
 	FAshfallDriveOutput LastDrive;
 	FVector LastFuelPosition = FVector::ZeroVector;
@@ -249,6 +307,9 @@ private:
 	float TransitionUntil = 0.f;
 	bool bExitRight = false;
 	float DoorWeight = 0.f;
+	float HoodWeight = 0.f;
+	float CassetteWeight = 0.f;
+	float NextPulseAt = -10.f;
 	bool bServiceOpen = false;
 	float ServiceWeight = 0.f;
 	float PreviousViewYaw = 0.f, PreviousViewPitch = 0.f;
@@ -258,4 +319,11 @@ private:
 	FVector2D QaMove = FVector2D::ZeroVector;
 	bool bQaBrake = false;
 	float QaUntil = 0.f;
+	float ParkedSettledSeconds = 0.f;
+	float AppliedMassKg = -1.f;
+	float EffectiveStabDt = 1.f / 45.f;
+	bool bParkedSleeping = false;
+	bool bAutoBrakeActive = false;
+	float AutoBrakeHoldUntil = 0.f;
+	float LastAutoBrakeNotice = -10.f;
 };

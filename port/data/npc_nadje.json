@@ -4,7 +4,16 @@
   "id": "npc_nadje",
   "displayName": "Nadje",
   "role": "Karaveen trader",
-  "entries": [{"node": "letter_give", "requires": "errand:errand_karaveen_letter:Pickup"}, {"node": "letter_wait", "requires": "errand:errand_karaveen_letter:Deliver"}],
+  "entries": [
+    {
+      "node": "letter_give",
+      "requires": "errand:errand_karaveen_letter:Pickup"
+    },
+    {
+      "node": "letter_wait",
+      "requires": "errand:errand_karaveen_letter:Deliver"
+    }
+  ],
   "nodes": [
     {
       "id": "greeting",
@@ -12,9 +21,38 @@
       "text": "Pots from the south kilns, dried fruit from the date wells, cloth that's crossed more desert than you have. Ward buys water and fabricator work; we bring everything else. The Tubes never reached the places we come from.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-greeting.wav",
       "choices": [
-        {"id": "provisions", "label": "What have you got to eat and drink?", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "trade", "label": "Where do the caravans come from?", "next": "routes", "action": "", "requires": "", "setFlag": ""},
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "provisions",
+          "label": "What have you got to eat and drink?",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "trade",
+          "label": "Where do the caravans come from?",
+          "next": "routes",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "caravan_talk",
+          "label": "Ask about the road and the wreck.",
+          "next": "nadje_road",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -23,8 +61,22 @@
       "text": "Outposts too small for the Tube network. Wells, mines, a kiln town or two. A caravan is a moving market, and a moving market is a lifeline. My grandmother walked the same roads.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-routes.wav",
       "choices": [
-        {"id": "provisions", "label": "What have you got to eat and drink?", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "provisions",
+          "label": "What have you got to eat and drink?",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -32,7 +84,16 @@
       "title": "Word from the Karaveen",
       "text": "You've got honest boots. There's a letter for Linn, up on the hill. Sealed by an old friend of hers who still walks the southern loop. I'd take it myself, but the stall doesn't watch itself.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-letter_give.wav",
-      "choices": [{"id": "ok", "label": "I'll take it to her.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "choices": [
+        {
+          "id": "ok",
+          "label": "I'll take it to her.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     },
     {
       "id": "letter_wait",
@@ -40,8 +101,110 @@
       "text": "Linn's on the hill, by the big tree. Don't let the seal crack; Karaveen take their wax seriously.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-letter_wait.wav",
       "choices": [
-        {"id": "provisions", "label": "What have you got to eat and drink?", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "provisions",
+          "label": "What have you got to eat and drink?",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "nadje_road",
+      "title": "Karaveen road",
+      "text": "The desert takes a toll on everyone who leaves the wall. What are you asking after?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-nadje_road.wav",
+      "choices": [
+        {
+          "id": "rescue",
+          "label": "Your haulers brought me in from the crash.",
+          "next": "nadje_rescue",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "taro",
+          "label": "I found Hauler Nine's waybill in the east wash.",
+          "next": "nadje_taro",
+          "action": "",
+          "requires": "flag:slate:slate_karaveen_manifest",
+          "setFlag": ""
+        },
+        {
+          "id": "seals",
+          "label": "Daro got the pump seals for the cart.",
+          "next": "nadje_seals",
+          "action": "",
+          "requires": "flag:freight:first_caravan",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "nadje_rescue",
+      "title": "Debt of the road",
+      "text": "Out past the Berms, if you find a breather in torn metal, you drag them to water. Simple as that. Didn't think Dr. Lee's clinic would pull you all the way back, honestly—you owe the road a good turn.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-nadje_rescue.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "nadje_road",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "nadje_taro",
+      "title": "Caravan Master Taro",
+      "text": "Taro... We lost signal on Hauler Nine two seasons back. He always said to leave the harness bolts and save the dressings for whoever came next. Thank you for bringing his name back inside the gate.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-nadje_taro.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "nadje_road",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "nadje_seals",
+      "title": "Road-kin",
+      "text": "You gave the first seals to the cart instead of keeping them inside the walls. Ward rarely remembers the towns past the dunes. You've got Karaveen credit at my stall whenever you pass.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_nadje-nadje_seals.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "nadje_road",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     }
   ],
@@ -51,7 +214,9 @@
     "supplies": true,
     "parts": false,
     "salvage": false,
-    "stockTags": ["provisions"],
+    "stockTags": [
+      "provisions"
+    ],
     "excludeTags": [],
     "magazines": false,
     "buysMade": []

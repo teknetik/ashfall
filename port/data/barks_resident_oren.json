@@ -10,7 +10,10 @@
       "text": "Two cans a house. Same as in my father's day.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_oren-pass_ration.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Mind the old man. Slow, but he gets there.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_oren-pass_slow.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Cold, from the deep rock. Best water on Tir.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_oren-idle_tap.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "Forty years I've lived on that wall. It's never fallen.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_oren-idle_wall.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Dust front tonight, mark me. My knees know.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_oren-idle_dust.wav",
       "requires": "",
-      "hours": [12, 20],
+      "hours": [
+        12,
+        20
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,8 +75,37 @@
       "text": "Put it away, son. The Wardens are watching.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_oren-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_water",
+      "trigger": "Passing",
+      "text": "Four taps running clean. Best morning in ten years.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_oren-ack_water.wav",
+      "requires": "flag:freight:first_water",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Passing",
+      "text": "Look at that little walker go. Doesn't ask for water, either.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_oren-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

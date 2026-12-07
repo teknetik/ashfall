@@ -17,6 +17,7 @@ class FAshfallSessionCore;
 class USceneComponent;
 class UShapeComponent;
 class UStaticMeshComponent;
+class UNavModifierComponent;
 
 struct ASHFALL_API FAshfallBurnHazardDef
 {
@@ -88,7 +89,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Burn") float RangeMetres = 2.4f;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Burn") FString Prompt = TEXT("E · Inspect");
 
-	bool IsInspected() const { return bInspected; }
 	bool IsTaken() const;
 	void RefreshPrompt();
 
@@ -114,6 +114,7 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "Ashfall|Burn") TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere, Category = "Ashfall|Burn") TObjectPtr<UStaticMeshComponent> StandingMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Ashfall|Burn") TObjectPtr<UStaticMeshComponent> FallenMesh;
+	UPROPERTY(VisibleAnywhere, Category = "Ashfall|Burn") TObjectPtr<UNavModifierComponent> NavModifier;
 
 	FString HazardId, ZoneId, Title;
 	EAshfallBurnHazardKind Kind = EAshfallBurnHazardKind::Span;
@@ -155,7 +156,6 @@ public:
 	bool IsZoneQuiet(const FString& ZoneId) const;
 	void AddZoneNoise(const FString& ZoneId, float Amount);
 	void NoteSalvageTaken() { ++SalvageTaken; }
-	bool IsOutside() const { return bOutside; }
 	float GetHeat() const { return Heat; }
 	float GetDose() const { return Dose; }
 	int32 GetBand() const { return CurrentBand; }

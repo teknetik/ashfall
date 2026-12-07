@@ -5,11 +5,12 @@
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallCraftingText.h"
 #include "Game/AshfallIngredientAllocator.h"
+#include "Game/AshfallJson.h"
 #include "Game/AshfallShopModel.h"
 
 namespace AshfallCraftingAssembly
 {
-	static bool Same(const FString& A, const FString& B) { return A.Equals(B, ESearchCase::CaseSensitive); }
+	using AshfallJson::Same;
 	static bool EarlyInput(const FAshfallCraftIngredient& Input) { return Input.Stage.IsEmpty(); }
 	static bool NameLess(const FName& A, const FName& B) { return A.ToString().Compare(B.ToString(), ESearchCase::CaseSensitive) < 0; }
 }
@@ -291,6 +292,7 @@ bool FAshfallCraftingModel::CompleteAssembly(const FAshfallAssemblyResult* Resul
 	AssemblyStageLabel.Reset();
 	OutReason = bByGiven ? TEXT("ok") : TEXT("byproducts_left");
 	Changed.Broadcast();
+	AssemblyCompleted.Broadcast(Last);
 	return true;
 }
 

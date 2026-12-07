@@ -52,7 +52,6 @@ public:
 	void Opened();
 	void Activate(AshfallStations::EPhotoRow Row);
 	void Adjust(int32 Direction, bool bCoarse);
-	bool IsPanelHidden() const { return bPanelHidden; }
 	void AppendQaState(const TSharedRef<class FJsonObject>& Out) const;
 
 protected:

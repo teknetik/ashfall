@@ -36,11 +36,6 @@ FQuat FAshfallUnitySpace::FacingRotationToUnreal(const FQuat& UnityRotation)
 	return RotationToUnreal(UnityRotation) * FQuat(FRotator(0.0, 90.0, 0.0));
 }
 
-FQuat FAshfallUnitySpace::FacingRotationToUnity(const FQuat& UnrealRotation)
-{
-	return RotationToUnity(UnrealRotation * FQuat(FRotator(0.0, -90.0, 0.0)));
-}
-
 float FAshfallUnitySpace::YawToUnreal(float UnityYaw)
 {
 	return static_cast<float>(FRotator::NormalizeAxis(UnityYaw + 90.0));

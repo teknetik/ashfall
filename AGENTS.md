@@ -31,3 +31,10 @@ Operational scripts live under `~/.local/state/ward-programme/unreal-slice/` (wi
 - **Package Linux Build:** `ue_package.sh <name>`.
 - **Native QA Runs (Private Display `:5`):** `ue_native_check.sh <name> <script.py|launch> <build>` and `ue_game.sh <tag> <script.py|launch>`, backed by [unreal/Ashfall/Tools/qa/qa_display.sh](unreal/Ashfall/Tools/qa/qa_display.sh) (`down && rm -f /tmp/.X11-unix/X5 && up` before heavy GPU runs; check `nvidia-smi -q | grep -A3 "BAR1 Memory Usage"`).
 - **One heavy GPU/Unreal job at a time** on `:5`. Keep prior commits/builds intact unless explicitly asked to replace.
+
+## Voice Generation (ElevenLabs)
+
+- **Required model:** Always generate and regenerate narrative/character/cinematic dialogue audio with ElevenLabs `eleven_v3` (`model_id = "eleven_v3"` in `unreal/Ashfall/Tools/generate_narrative_voices_elevenlabs.py`). Do NOT regress to `eleven_flash_v2_5` or other flat monotone models.
+- **Voice settings:** `eleven_v3` accepts `stability` values of `0.0` (Creative), `0.5` (Natural), or `1.0` (Robust) only — default to `0.5`.
+- **Expressive audio tags:** Inject inline `[expressive]` performance tags (e.g. `[calm]`, `[weary]`, `[tense]`, `[urgent]`) only into the ElevenLabs TTS request payload inside `generate_narrative_voices_elevenlabs.py`; keep subtitle JSON (`npc_*.json`, `barks_*.json`, `ward_field_orders.json`, `Pip/lines.json`) and C++ cutscene captions free of brackets.
+

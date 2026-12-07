@@ -4,12 +4,57 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimInstanceProxy.h"
 #include "Components/ActorComponent.h"
 #include "AshfallFirstPersonViewModel.generated.h"
 
 class AAshfallCharacter;
+class UAnimSequence;
 class UAshfallPlayerCombat;
 class USceneComponent;
+class USkeletalMeshComponent;
+
+/** Worker-thread proxy that hides torso/head/legs and solves two-bone IK for MetaHuman first-person hands. */
+USTRUCT()
+struct ASHFALL_API FAshfallFpArmsAnimProxy : public FAnimInstanceProxy
+{
+	GENERATED_BODY()
+
+	FAshfallFpArmsAnimProxy() = default;
+	explicit FAshfallFpArmsAnimProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance) {}
+
+	virtual bool Evaluate(FPoseContext& Output) override;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UAnimSequence> BaseIdlePose = nullptr;
+
+	FTransform HandTargetCS[2] = { FTransform::Identity, FTransform::Identity };
+	FVector PoleCS[2] = { FVector(18.f, -10.f, 115.f), FVector(-18.f, -10.f, 115.f) };
+	float HandWeight = 1.f;
+	float FingerCurlDeg = 24.f;
+	float ThumbCurlDeg = 14.f;
+};
+
+UCLASS(Transient, NotBlueprintable)
+class ASHFALL_API UAshfallFpArmsAnimInstance : public UAnimInstance
+{
+	GENERATED_BODY()
+
+public:
+	void SetPoseTargets(
+		UAnimSequence* InBaseIdle,
+		const FTransform& LeftTargetCS,
+		const FTransform& RightTargetCS,
+		const FVector& LeftPole,
+		const FVector& RightPole,
+		float InFingerCurlDeg,
+		float InThumbCurlDeg);
+
+protected:
+	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FAshfallFpArmsAnimProxy(this); }
+	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override { delete InProxy; }
+};
 
 UCLASS(ClassGroup = (Ashfall))
 class ASHFALL_API UAshfallFirstPersonViewModel : public UActorComponent
@@ -22,7 +67,10 @@ public:
 	/** Binds to the owning player character and its combat component. */
 	void Setup(AAshfallCharacter* InCharacter, UAshfallPlayerCombat* InCombat);
 
+	static constexpr bool bShowFirstPersonHands = false;
+
 	bool IsVisible() const { return bVisible; }
+	bool AreHandsVisible() const { return bHandsVisible; }
 	float GetDrawBlend() const { return DrawBlend; }
 	float GetAimBlend() const { return AimBlend; }
 	FString ActiveWeaponName() const { return bShowingRifle ? TEXT("FieldRifle") : TEXT("ScrapPistol"); }
@@ -38,6 +86,8 @@ protected:
 
 private:
 	void EnsureVisuals();
+	void EnsureHandsVisuals();
+	void UpdateHandsPose(float TimeNow, float CurSpeed, float DrawEase, bool bShowArmed, bool bShowUnarmed);
 	void DestroyVisuals();
 
 	TWeakObjectPtr<AAshfallCharacter> Character;
@@ -48,11 +98,19 @@ private:
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RifleHolder;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> PistolMuzzle;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RifleMuzzle;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<class UStaticMeshComponent>> PistolModMeshes;
+
+	UPROPERTY(Transient) TObjectPtr<USceneComponent> FpArmsRoot;
+	UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> FpBodyMesh;
+	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> FpOutfitMeshes;
+	UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedIdleClip;
 
 	bool bVisible = false;
+	bool bHandsVisible = false;
 	bool bShowingRifle = false;
 	bool bLooked = false;
 	bool bHaveLastPos = false;
+	float UnarmedBobPhase = 0.f;
 
 	float DrawBlend = 0.f;
 	float AimBlend = 0.f;

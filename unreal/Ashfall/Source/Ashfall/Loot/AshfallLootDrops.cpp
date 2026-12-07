@@ -5,6 +5,7 @@
 #include "Game/AshfallCraftingCatalog.h"
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallCraftingText.h"
+#include "Game/AshfallFieldOrders.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Game/AshfallShopModel.h"
 #include "Loot/AshfallSalvageCache.h"
@@ -154,6 +155,7 @@ FAshfallLootPickup FAshfallLootDrops::Collect(UWorld* World, FAshfallSalvageCont
 		if (C->Loot()) C->Loot()->MarkCollected(S.ItemId);
 		Found.Append(C->Crafting()->Acquire(S.ItemId));
 	}
+	if (P.Taken.Num() > 0 && C->Orders()) C->Orders()->MarkDirty();
 	P.Discovered = Found.Num();
 	LastLoot = (P.Taken.Num() > 0 ? TEXT("Collected: ") + Describe(P.Taken, &C->Shop()) : FString(TEXT("Collected nothing")))
 		+ (P.Left.Num() > 0 ? TEXT(" · pack full, left in the cache: ") + Describe(P.Left, &C->Shop()) : FString());
@@ -178,6 +180,7 @@ FAshfallLootPickup FAshfallLootDrops::Take(UWorld* World, FAshfallSalvageContent
 		P.Taken.Emplace(ItemId, Moved);
 		if (C->Loot()) C->Loot()->MarkCollected(ItemId);
 		Found = C->Crafting()->Acquire(ItemId);
+		if (C->Orders()) C->Orders()->MarkDirty();
 	}
 	if (Want - Moved > 0) P.Left.Emplace(ItemId, Want - Moved);
 	P.Discovered = Found.Num();

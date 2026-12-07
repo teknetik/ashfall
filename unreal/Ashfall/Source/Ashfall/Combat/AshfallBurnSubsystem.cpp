@@ -1,5 +1,7 @@
 #include "Combat/AshfallBurnSubsystem.h"
 
+#include "Camera/AshfallSequenceDirector.h"
+#include "Combat/AshfallChaosCollapseHelper.h"
 #include "Combat/AshfallDroidEncounter.h"
 #include "Combat/AshfallHealthComponent.h"
 #include "Combat/AshfallPlayerCombat.h"
@@ -16,6 +18,7 @@
 #include "Materials/MaterialInterface.h"
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallGameTypes.h"
+#include "Game/AshfallJson.h"
 #include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Game/AshfallShopModel.h"
@@ -23,6 +26,9 @@
 #include "Loot/AshfallLootDrops.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "NavAreas/NavArea_Default.h"
+#include "NavAreas/NavArea_Null.h"
+#include "NavModifierComponent.h"
 #include "Player/AshfallCharacter.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -31,50 +37,14 @@
 
 namespace AshfallBurnLocal
 {
-	FString Str(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, const FString& Default = FString())
-	{
-		FString V;
-		return O.IsValid() && O->TryGetStringField(Key, V) ? V : Default;
-	}
-
-	float Num(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, float Default)
-	{
-		double V = Default;
-		return O.IsValid() && O->TryGetNumberField(Key, V) ? float(V) : Default;
-	}
-
-	int32 Int(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, int32 Default)
-	{
-		int32 V = Default;
-		return O.IsValid() && O->TryGetNumberField(Key, V) ? V : Default;
-	}
-
-	bool Bool(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, bool Default)
-	{
-		bool V = Default;
-		return O.IsValid() && O->TryGetBoolField(Key, V) ? V : Default;
-	}
-
-	TSharedPtr<FJsonObject> Obj(const TSharedPtr<FJsonObject>& O, const TCHAR* Key)
-	{
-		const TSharedPtr<FJsonObject>* Out = nullptr;
-		return O.IsValid() && O->TryGetObjectField(Key, Out) && Out ? *Out : nullptr;
-	}
-
 	FVector TransformPos(const TSharedPtr<FJsonObject>& O)
 	{
-		const TSharedPtr<FJsonObject> Tr = Obj(O, TEXT("transform"));
-		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
-		if (Tr.IsValid() && Tr->TryGetArrayField(TEXT("position"), Arr) && Arr && Arr->Num() >= 3)
-		{
-			return FVector((*Arr)[0]->AsNumber(), (*Arr)[1]->AsNumber(), (*Arr)[2]->AsNumber());
-		}
-		return FVector::ZeroVector;
+		return AshfallJson::GetVector3(AshfallJson::GetObject(O, TEXT("transform")), TEXT("position"));
 	}
 
 	float TransformYaw(const TSharedPtr<FJsonObject>& O)
 	{
-		return Num(Obj(O, TEXT("transform")), TEXT("yaw"), 0.f);
+		return AshfallJson::GetFloat(AshfallJson::GetObject(O, TEXT("transform")), TEXT("yaw"), 0.f);
 	}
 
 	EAshfallBurnHazardKind ParseHazardKind(int32 Raw)
@@ -142,15 +112,15 @@ bool FAshfallBurnWorldData::LoadString(const FString& Json)
 			const TSharedPtr<FJsonObject> ZO = V->AsObject();
 			if (!ZO.IsValid()) continue;
 			FAshfallBurnZoneDef Z;
-			Z.Id = Str(ZO, TEXT("id"));
-			Z.Title = Str(ZO, TEXT("title"));
-			Z.Warning = Str(ZO, TEXT("warning"));
-			Z.Path = Str(ZO, TEXT("path"));
-			Z.Tier = Int(ZO, TEXT("tier"), 1);
-			Z.Radius = Num(ZO, TEXT("radius"), 23.f);
-			Z.TickBeyond = Num(ZO, TEXT("tickBeyond"), 30.f);
-			Z.DetailBeyond = Num(ZO, TEXT("detailBeyond"), 75.f);
-			Z.bActive = Bool(ZO, TEXT("active"), true);
+			Z.Id = AshfallJson::GetString(ZO, TEXT("id"));
+			Z.Title = AshfallJson::GetString(ZO, TEXT("title"));
+			Z.Warning = AshfallJson::GetString(ZO, TEXT("warning"));
+			Z.Path = AshfallJson::GetString(ZO, TEXT("path"));
+			Z.Tier = AshfallJson::GetInt(ZO, TEXT("tier"), 1);
+			Z.Radius = AshfallJson::GetFloat(ZO, TEXT("radius"), 23.f);
+			Z.TickBeyond = AshfallJson::GetFloat(ZO, TEXT("tickBeyond"), 30.f);
+			Z.DetailBeyond = AshfallJson::GetFloat(ZO, TEXT("detailBeyond"), 75.f);
+			Z.bActive = AshfallJson::GetBool(ZO, TEXT("active"), true);
 			Z.Position = TransformPos(ZO);
 			ZO->TryGetStringArrayField(TEXT("encounters"), Z.Encounters);
 
@@ -162,25 +132,25 @@ bool FAshfallBurnWorldData::LoadString(const FString& Json)
 					const TSharedPtr<FJsonObject> HO = HV->AsObject();
 					if (!HO.IsValid()) continue;
 					FAshfallBurnHazardDef H;
-					H.Id = Str(HO, TEXT("id"));
-					H.Title = Str(HO, TEXT("title"));
-					H.ReadText = Str(HO, TEXT("read"));
-					H.Path = Str(HO, TEXT("path"));
-					H.Kind = ParseHazardKind(Int(HO, TEXT("kind"), 0));
+					H.Id = AshfallJson::GetString(HO, TEXT("id"));
+					H.Title = AshfallJson::GetString(HO, TEXT("title"));
+					H.ReadText = AshfallJson::GetString(HO, TEXT("read"));
+					H.Path = AshfallJson::GetString(HO, TEXT("path"));
+					H.Kind = ParseHazardKind(AshfallJson::GetInt(HO, TEXT("kind"), 0));
 					H.Position = TransformPos(HO);
-					H.Radius = Num(HO, TEXT("radius"), 2.f);
-					H.Inner = Num(HO, TEXT("inner"), 1.f);
-					H.Height = Num(HO, TEXT("height"), 2.f);
-					H.Intensity = Num(HO, TEXT("intensity"), 1.f);
-					H.bOccluded = Bool(HO, TEXT("occluded"), false);
-					H.bActive = Bool(HO, TEXT("active"), true);
-					H.Off = Num(HO, TEXT("off"), 0.f);
-					H.Warn = Num(HO, TEXT("warn"), 0.f);
-					H.On = Num(HO, TEXT("on"), 0.f);
-					H.Phase = Num(HO, TEXT("phase"), 0.f);
-					H.WeakKg = Num(HO, TEXT("weakKg"), 16.f);
-					H.Dwell = Num(HO, TEXT("dwell"), 2.5f);
-					H.FloorY = Num(HO, TEXT("floorY"), float(H.Position.Y) - 2.f);
+					H.Radius = AshfallJson::GetFloat(HO, TEXT("radius"), 2.f);
+					H.Inner = AshfallJson::GetFloat(HO, TEXT("inner"), 1.f);
+					H.Height = AshfallJson::GetFloat(HO, TEXT("height"), 2.f);
+					H.Intensity = AshfallJson::GetFloat(HO, TEXT("intensity"), 1.f);
+					H.bOccluded = AshfallJson::GetBool(HO, TEXT("occluded"), false);
+					H.bActive = AshfallJson::GetBool(HO, TEXT("active"), true);
+					H.Off = AshfallJson::GetFloat(HO, TEXT("off"), 0.f);
+					H.Warn = AshfallJson::GetFloat(HO, TEXT("warn"), 0.f);
+					H.On = AshfallJson::GetFloat(HO, TEXT("on"), 0.f);
+					H.Phase = AshfallJson::GetFloat(HO, TEXT("phase"), 0.f);
+					H.WeakKg = AshfallJson::GetFloat(HO, TEXT("weakKg"), 16.f);
+					H.Dwell = AshfallJson::GetFloat(HO, TEXT("dwell"), 2.5f);
+					H.FloorY = AshfallJson::GetFloat(HO, TEXT("floorY"), float(H.Position.Y) - 2.f);
 					const TArray<TSharedPtr<FJsonValue>>* SzArr = nullptr;
 					if (HO->TryGetArrayField(TEXT("size"), SzArr) && SzArr && SzArr->Num() >= 2)
 					{
@@ -193,7 +163,7 @@ bool FAshfallBurnWorldData::LoadString(const FString& Json)
 						{
 							const TSharedPtr<FJsonObject> RO = RV->AsObject();
 							if (!RO.IsValid()) continue;
-							H.Rings.Add(FAshfallDoseRing{ Num(RO, TEXT("radius"), 0.f), Num(RO, TEXT("rate"), 0.f) });
+							H.Rings.Add(FAshfallDoseRing{ AshfallJson::GetFloat(RO, TEXT("radius"), 0.f), AshfallJson::GetFloat(RO, TEXT("rate"), 0.f) });
 						}
 					}
 					Z.Hazards.Add(H);
@@ -208,22 +178,22 @@ bool FAshfallBurnWorldData::LoadString(const FString& Json)
 					const TSharedPtr<FJsonObject> SO = SV->AsObject();
 					if (!SO.IsValid()) continue;
 					FAshfallBurnSalvageDef S;
-					S.Id = Str(SO, TEXT("id"));
-					S.Title = Str(SO, TEXT("title"), TEXT("Salvage"));
-					S.Verb = Str(SO, TEXT("verb"), TEXT("Pry"));
-					S.PieceItem = Str(SO, TEXT("pieceItem"));
-					S.LootTable = Str(SO, TEXT("lootTable"));
-					S.ReadText = Str(SO, TEXT("read"));
-					S.Path = Str(SO, TEXT("path"));
-					S.Prompt = Str(SO, TEXT("prompt"));
-					S.Count = FMath::Max(1, Int(SO, TEXT("count"), 1));
-					S.Seconds = Num(SO, TEXT("seconds"), 2.f);
-					S.Noise = Num(SO, TEXT("noise"), 15.f);
-					S.CancelDistance = Num(SO, TEXT("cancelDistance"), 3.f);
-					S.Range = Num(SO, TEXT("range"), 2.4f);
+					S.Id = AshfallJson::GetString(SO, TEXT("id"));
+					S.Title = AshfallJson::GetString(SO, TEXT("title"), TEXT("Salvage"));
+					S.Verb = AshfallJson::GetString(SO, TEXT("verb"), TEXT("Pry"));
+					S.PieceItem = AshfallJson::GetString(SO, TEXT("pieceItem"));
+					S.LootTable = AshfallJson::GetString(SO, TEXT("lootTable"));
+					S.ReadText = AshfallJson::GetString(SO, TEXT("read"));
+					S.Path = AshfallJson::GetString(SO, TEXT("path"));
+					S.Prompt = AshfallJson::GetString(SO, TEXT("prompt"));
+					S.Count = FMath::Max(1, AshfallJson::GetInt(SO, TEXT("count"), 1));
+					S.Seconds = AshfallJson::GetFloat(SO, TEXT("seconds"), 2.f);
+					S.Noise = AshfallJson::GetFloat(SO, TEXT("noise"), 15.f);
+					S.CancelDistance = AshfallJson::GetFloat(SO, TEXT("cancelDistance"), 3.f);
+					S.Range = AshfallJson::GetFloat(SO, TEXT("range"), 2.4f);
 					S.Yaw = TransformYaw(SO);
-					S.bRequiresClear = Bool(SO, TEXT("requiresClear"), false);
-					S.bActive = Bool(SO, TEXT("active"), true);
+					S.bRequiresClear = AshfallJson::GetBool(SO, TEXT("requiresClear"), false);
+					S.bActive = AshfallJson::GetBool(SO, TEXT("active"), true);
 					S.Position = TransformPos(SO);
 					Z.Salvage.Add(S);
 				}
@@ -370,13 +340,20 @@ AAshfallBurnUnstableHazard::AAshfallBurnUnstableHazard()
 	StandingMesh->SetupAttachment(Root);
 	StandingMesh->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 	StandingMesh->SetGenerateOverlapEvents(false);
+	StandingMesh->SetCanEverAffectNavigation(false);
 
 	FallenMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FallenMesh"));
 	FallenMesh->SetupAttachment(Root);
 	FallenMesh->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 	FallenMesh->SetGenerateOverlapEvents(false);
+	FallenMesh->SetCanEverAffectNavigation(false);
 	FallenMesh->SetVisibility(false);
 	FallenMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	NavModifier = CreateDefaultSubobject<UNavModifierComponent>(TEXT("NavModifier"));
+	NavModifier->AreaClass = UNavArea_Default::StaticClass();
+	NavModifier->bIncludeAgentHeight = true;
+	NavModifier->FailsafeExtent = FVector(100.0, 200.0, 60.0);
 }
 
 void AAshfallBurnUnstableHazard::Configure(const FString& InZoneId, const FAshfallBurnHazardDef& Def, EAshfallBurnCondition InitialCondition)
@@ -471,6 +448,11 @@ void AAshfallBurnUnstableHazard::Configure(const FString& InZoneId, const FAshfa
 			Paint(FallenMesh, FLinearColor(0.04f, 0.035f, 0.03f));
 		}
 	}
+	if (NavModifier)
+	{
+		NavModifier->FailsafeExtent = FVector(FMath::Max(0.5, Size.Y) * 50.0, FMath::Max(0.5, Size.X) * 50.0, 60.0);
+		NavModifier->RefreshNavigationModifiers();
+	}
 	ResetState(InitialCondition);
 }
 
@@ -521,6 +503,24 @@ void AAshfallBurnUnstableHazard::Collapse()
 	{
 		FallenMesh->SetVisibility(true);
 		FallenMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	}
+	if (UWorld* World = GetWorld())
+	{
+		FAshfallChaosCollapseHelper::SpawnCollapseDebris(
+			World,
+			GetActorTransform(),
+			FVector(FMath::Max(0.5, Size.Y) * 50.0, FMath::Max(0.5, Size.X) * 50.0, 22.0),
+			Kind == EAshfallBurnHazardKind::Overhead,
+			FallenMesh ? FallenMesh->GetStaticMesh() : nullptr,
+			FallenMesh ? FallenMesh->GetMaterial(0) : nullptr);
+		if (UAshfallSequenceDirector* SeqDir = UAshfallSequenceDirector::Get(World))
+		{
+			SeqDir->PlayBeatOnce(EAshfallStoryBeat::SpanCollapse);
+		}
+	}
+	if (NavModifier)
+	{
+		NavModifier->SetAreaClass(UNavArea_Null::StaticClass());
 	}
 	if (UWorld* World = GetWorld())
 	{
@@ -575,6 +575,10 @@ void AAshfallBurnUnstableHazard::ResetState(EAshfallBurnCondition InitialConditi
 	}
 	DisabledShapes.Reset();
 	DisabledColliders = 0;
+	if (NavModifier)
+	{
+		NavModifier->SetAreaClass(UNavArea_Default::StaticClass());
+	}
 	const bool bUseFallback = SceneVisualActors.Num() == 0;
 	if (StandingMesh)
 	{

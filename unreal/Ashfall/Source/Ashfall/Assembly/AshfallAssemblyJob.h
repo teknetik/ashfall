@@ -42,7 +42,6 @@ public:
 	explicit FAshfallAssemblyJob(TSharedRef<const FAshfallAssemblyRecipeData> InRecipe);
 
 	const FAshfallAssemblyRecipeData& Recipe() const { return *RecipeRef; }
-	TSharedRef<const FAshfallAssemblyRecipeData> RecipeShared() const { return RecipeRef; }
 
 	/** Seconds worked at the bench. */
 	float Seconds = 0.f;
@@ -82,7 +81,6 @@ public:
 	// ---- working
 	FAshfallAssemblyProgress CompleteAction(const FString& StepId, const FString& Key, float Precision, bool bForce = false);
 	bool CanReopenSeat(const FString& PartId, const FString& PlaceId) const;
-	bool ReopenSeat(const FString& PartId, const FString& PlaceId);
 	FAshfallAssemblyProgress CompleteStep(const FString& StepId, float Precision = 1.f, bool bGranted = false);
 	TArray<FString> Grant(const TArray<FString>& StageIds, float Precision = 1.f);
 	FAshfallAssemblyFaultResult Fault(const FString& StepId, const FString& Key, const FString& Kind);

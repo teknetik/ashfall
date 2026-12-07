@@ -27,6 +27,8 @@ public:
 	{
 		/** GameSession.Radio(line, speaker, delay, tag, urgent): the radio queue. */
 		TFunction<void(const FString& Line, const FString& Speaker, float Delay, const FString& Tag, bool bUrgent)> Radio;
+		/** GameSession.Radio with attached voice clip serialized through the radio queue. */
+		TFunction<void(const FString& Line, const FString& Speaker, float Delay, const FString& Tag, bool bUrgent, const FString& VoiceClip)> RadioVoiced;
 		/** GameSession.RadioLine.Drop(): drop queued lines (after orders complete). */
 		TFunction<void()> DropRadio;
 		/** GameSession.Notify(text, title). */
@@ -96,8 +98,6 @@ public:
 	const FAshfallFieldOrder* FreightHunt() const;
 	bool IsErrand(const FAshfallFieldOrder* Order) const { return DataRef->IsErrand(Order); }
 	TArray<const FAshfallFieldOrder*> ActiveErrands() const { return ProgressValue.ActiveErrands(); }
-	/** Pre-v2 tooling name for the grip tutorial state (Dormant, Salvage, Report, Fabricate, Fit, TestFire, Done). */
-	FString LegacyGripStep() const;
 
 	/** For FAshfallRadioQueue's stale check: tags "order:INDEX:brief|done|engage|group|testfire|crack" (FAshfallRadioQueue::RadioTag). */
 	bool StaleRadioTag(const FString& Tag) const;
@@ -120,7 +120,7 @@ private:
 	void RangeArrival(const FVector& Position, float Now);
 	void EngageWarning();
 	void Refresh();
-	void Radio(const FString& Line, const FString& Speaker, float Delay = 0.f, const FString& Tag = FString(), bool bUrgent = false) const;
+	void Radio(const FString& Line, const FString& Speaker, float Delay = 0.f, const FString& Tag = FString(), bool bUrgent = false, const FString& VoiceClip = FString()) const;
 	void Notify(const FString& Text, const FString& Title) const;
 	void Voice(const FString& Clip, float Delay) const;
 	FString NpcName(const FString& NpcId) const;

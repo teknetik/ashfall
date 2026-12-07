@@ -12,12 +12,7 @@
 #include "Game/AshfallMerchantStock.h"
 #include "Game/AshfallQuestConditions.h"
 #include "Game/AshfallWeaponLoadout.h"
-#if __has_include("Game/AshfallStashModel.h")
 #include "Game/AshfallStashModel.h"
-#define ASHFALL_CRAFTING_TESTS_HAVE_STASH 1
-#else
-#define ASHFALL_CRAFTING_TESTS_HAVE_STASH 0
-#endif
 
 using namespace AshfallCraftingTests;
 
@@ -1019,7 +1014,6 @@ bool FAshfallCraftingAWaitingJobSurvivesTheSave::RunTest(const FString& Paramete
 	return true;
 }
 
-#if ASHFALL_CRAFTING_TESTS_HAVE_STASH
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallCraftingPinnedPartsTrackPackLocker, "Ashfall.Crafting.PinnedPartsTrackPackLockerAndOverlappingRequirements", AshfallTests::Flags)
 bool FAshfallCraftingPinnedPartsTrackPackLocker::RunTest(const FString& Parameters)
 {
@@ -1098,7 +1092,6 @@ bool FAshfallCraftingTopUpTakesTheLockerAfterThePack::RunTest(const FString& Par
 	Run.M().Reserve = nullptr;
 	return true;
 }
-#endif
 
 // ==== BenchStationTests. Not ported: WornQualityScalesArmourAndComesBack (ArmourTraining, character side),
 // BrannsBenchRolesAreTheOldIds (AssemblyBench), GuidanceFollowsTheStation (FieldOrderSet). ====

@@ -11,6 +11,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Assembly/AshfallAssemblySession.h"
+#include "Game/AshfallFieldOrders.h"
+#include "Game/AshfallSessionCore.h"
+#include "Game/AshfallWeaponLoadout.h"
 
 namespace AshfallAssemblySessionTests
 {
@@ -325,6 +328,116 @@ bool FAshfallAssemblyFaultsSession::RunTest(const FString& Parameters)
 	TestTrue(TEXT("recovery done"), R.Session.Job()->IsDone(TEXT("s1.screw_b.r")));
 	TestTrue(TEXT("screw step done"), R.Session.Job()->IsDone(TEXT("s1.screw_b")));
 	TestEqualSensitive(TEXT("the screw in the dish"), R.Bench.Place(TEXT("pistol.screw_grip_b")), TEXT("fixtures.dish/slot_01"));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallAssemblySteadyHandsFieldFitE2E, "Ashfall.Assembly.FirstBuild.SteadyHandsFieldFitTwoVisitAndOneVisitEndToEnd", AshfallTests::Flags)
+bool FAshfallAssemblySteadyHandsFieldFitE2E::RunTest(const FString& Parameters)
+{
+	const TSharedRef<FRecipe> D = Grip();
+	const TSharedRef<FRecipe> Opening = MakeShared<FRecipe>();
+	FString Error;
+	checkf(FRecipe::LoadFile(FRecipe::DataPath(D->OpeningJob), *Opening, Error), TEXT("%s"), *Error);
+	const TSharedRef<FAshfallBenchLayout> Layout = SteadyHands();
+	const FString DataDir = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Ashfall/Data/Json"));
+
+	auto SetupCore = [&](FAshfallSessionCore& Core)
+	{
+		TestTrue(TEXT("load data"), Core.LoadData(DataDir, Error));
+		Core.SetBermsStep(TEXT("Complete"));
+		Core.Tick(0.1f, true, false, false);
+		TestEqualSensitive(TEXT("steady hands started"), FAshfallOrdersQuestState::CurrentOrderId(Core.Orders()), FString(TEXT("order_steady_hands")));
+		TestEqual(TEXT("toolkit"), Core.Shop().Quantity(FName(TEXT("field_toolkit"))), 1);
+		Core.Talked(TEXT("npc_brann"), false);
+	};
+
+	auto LoadSession = [&](FAshfallSessionCore& Core, FAshfallBenchState& Bench, FSession& Session)
+	{
+		Session.OpeningRecipe = Opening;
+		Session.StationId = Layout->StationId;
+		Session.Settings.LoadFile(FPaths::Combine(DataDir, TEXT("assembly/AssemblySettings.json")), Error);
+		Session.Lines.LoadFile(FPaths::Combine(DataDir, TEXT("assembly/AssemblyAudioTable.json")), Error);
+	};
+
+	// 1. Two-visit flow: lift housing without servo -> pause for parts -> grant servo/alloy/nanites -> reopen at s2 with active servo -> finish -> test-fire.
+	{
+		FAshfallSessionCore Core;
+		SetupCore(Core);
+		FAshfallBenchState Bench(Layout);
+		FSession Session(D, Core.Crafting(), &Bench);
+		LoadSession(Core, Bench, Session);
+
+		TestTrue(TEXT("open first visit without servo"), Session.Open(false));
+		TestTrue(TEXT("first build active"), Session.FirstBuild());
+		TestEqualSensitive(TEXT("stage 0 salvage"), Session.Job()->Stage()->Id, FString(TEXT("salvage")));
+		TestTrue(TEXT("housing active"), Bench.Active(TEXT("pistol.housing")));
+		TestFalse(TEXT("servo hidden while waiting"), Bench.Active(TEXT("servo.gimbal_cradle")));
+
+		TestTrue(TEXT("lift housing"), Session.DevComplete(TEXT("field.housing"), TEXT("lift"), 0.95f));
+		TestTrue(TEXT("paused for parts"), Session.PausedForParts());
+		TestFalse(TEXT("waiting notice non-empty"), Session.WaitingNotice().IsEmpty());
+		TestTrue(TEXT("session closed on wait"), Session.State() == FSession::EPhase::Closed);
+
+		FString Why;
+		TestTrue(TEXT("grant servo"), Core.Shop().Grant(FName(TEXT("droid_servo_damaged")), 1, 0, Why));
+		TestTrue(TEXT("grant alloy"), Core.Shop().Grant(FName(TEXT("scrap_alloy")), 2, 0, Why));
+		TestTrue(TEXT("grant nanite"), Core.Shop().Grant(FName(TEXT("nanite_residue")), 2, 0, Why));
+
+		TestTrue(TEXT("reopen second visit"), Session.Open(false));
+		TestEqualSensitive(TEXT("stage s2"), Session.Job()->Stage()->Id, FString(TEXT("s2")));
+		TestTrue(TEXT("servo active on reopen"), Bench.Active(TEXT("servo.gimbal_cradle")));
+
+		TestTrue(TEXT("seat servo"), Session.DevComplete(TEXT("field.servo"), TEXT("seat"), 0.95f));
+		TestTrue(TEXT("fit grip"), Session.DevComplete(TEXT("field.grip"), TEXT("fit"), 0.95f));
+		TestNotNull(TEXT("onLeave step ready"), Session.Job()->LeaveStep());
+		Session.Close(true);
+		Core.Tick(0.1f, true, false, false);
+		TestTrue(TEXT("session finished"), Session.LastResult().IsSet());
+		TestEqual(TEXT("grip fitted"), Core.Crafting()->Loadout().Fitted(TEXT("grip")), FName(TEXT("grip_stabilised_pistol")));
+		TestTrue(TEXT("order benched"), Core.Orders()->Progress().Benched(TEXT("order_steady_hands")));
+		TestTrue(TEXT("range test active"), Core.Orders()->Progress().RangeTest());
+		TestTrue(TEXT("stage TestFire"), Core.Orders()->Stage() == EAshfallOrderStage::TestFire);
+
+		const FAshfallFieldOrder* O = Core.Orders()->Progress().Current();
+		TestNotNull(TEXT("current order"), O);
+		if (O)
+		{
+			for (int32 I = 0; I < O->TestFireShots; ++I)
+			{
+				Core.Orders()->OnShot(FVector(0, 0, 1), O->TestFireAt, 1.f + I);
+			}
+			Core.Tick(0.1f, true, false, false, O->TestFireAt);
+		}
+		TestTrue(TEXT("steady hands completed"), Core.Orders()->Progress().Completed(TEXT("order_steady_hands")));
+		TestEqualSensitive(TEXT("advanced to scavenger camp"), FAshfallOrdersQuestState::CurrentOrderId(Core.Orders()), FString(TEXT("order_scavenger_camp")));
+	}
+
+	// 2. One-visit flow: all inputs carried upfront -> stage s2 unlocks servo immediately without pausing.
+	{
+		FAshfallSessionCore Core;
+		SetupCore(Core);
+		FString Why;
+		TestTrue(TEXT("grant servo"), Core.Shop().Grant(FName(TEXT("droid_servo_damaged")), 1, 0, Why));
+		TestTrue(TEXT("grant alloy"), Core.Shop().Grant(FName(TEXT("scrap_alloy")), 2, 0, Why));
+		TestTrue(TEXT("grant nanite"), Core.Shop().Grant(FName(TEXT("nanite_residue")), 2, 0, Why));
+
+		FAshfallBenchState Bench(Layout);
+		FSession Session(D, Core.Crafting(), &Bench);
+		LoadSession(Core, Bench, Session);
+
+		TestTrue(TEXT("open one visit"), Session.Open(false));
+		TestTrue(TEXT("lift housing"), Session.DevComplete(TEXT("field.housing"), TEXT("lift"), 0.95f));
+		TestFalse(TEXT("did not pause"), Session.PausedForParts());
+		TestTrue(TEXT("still working"), Session.State() == FSession::EPhase::Working);
+		TestEqualSensitive(TEXT("stage s2"), Session.Job()->Stage()->Id, FString(TEXT("s2")));
+		TestTrue(TEXT("servo active immediately"), Bench.Active(TEXT("servo.gimbal_cradle")));
+
+		TestTrue(TEXT("seat servo"), Session.DevComplete(TEXT("field.servo"), TEXT("seat"), 0.95f));
+		TestTrue(TEXT("fit grip"), Session.DevComplete(TEXT("field.grip"), TEXT("fit"), 0.95f));
+		Session.Close(true);
+		TestEqual(TEXT("grip fitted in one visit"), Core.Crafting()->Loadout().Fitted(TEXT("grip")), FName(TEXT("grip_stabilised_pistol")));
+	}
+
 	return true;
 }
 

@@ -1,4 +1,4 @@
-// Base of every Anchor application (the body of the wrist workspace, 838 x 402 units inside the 870 x 563 panel).
+// Base of every Anchor application (the body of the wrist workspace, 1048 x 459 units inside the 1080 x 620 panel).
 // An app is a UAshfallWidgetBase built in code; the shell (UAshfallAnchorWidget) creates it once, shows it while its bar
 // entry is active, asks it for its footer hints and its QA state, and hands focus to it. Apps read and write only
 // through the session core (UAshfallSessionSubsystem::GetCore()). How to add one: port/NOTES-anchor.md.
@@ -24,7 +24,7 @@ class ASHFALL_API UAshfallAnchorApp : public UAshfallWidgetBase
 
 public:
 	/** The body's size in panel units. */
-	static constexpr float BodyW = 838.f, BodyH = 402.f;
+	static constexpr float BodyW = 1048.f, BodyH = 459.f;
 
 	/** Set by the shell before the app is constructed. */
 	EAshfallAnchorApp App = EAshfallAnchorApp::Inventory;
@@ -33,6 +33,8 @@ public:
 
 	/** The app was shown (bar, key or Ctrl+arrow) or the session changed while it shows: re-read the models. */
 	virtual void Refresh() {}
+	/** Called when another app replaces this one or the Anchor workspace closes. */
+	virtual void OnAppHidden() {}
 	/** Called every frame while shown (cheap checks only). */
 	virtual void TickApp(float DeltaTime) {}
 	/** Footer hints for the focused element, in order (the shell adds Ctrl ← → and the Close hint). */
@@ -50,6 +52,8 @@ public:
 	/** Item picture (/Game/Ashfall/UI/Items/T_<icon class>), cached; null when the item has none. */
 	static UTexture2D* ItemPicture(const FString& IconClass);
 	static UTexture2D* ItemPicture(const FAshfallItemSpec* Spec);
+	/** Equipment slot placeholder silhouette (/Game/Ashfall/UI/SlotIcons/T_Slot_<glyph>), cached; null falls back to vector glyph. */
+	static UTexture2D* SlotPicture(const FString& GlyphName);
 	/** A slot's short player-facing name (Unity body-map boxes: HEAD, PACK, BELT, SLING ...). */
 	static FString SlotLabel(const struct FAshfallCharacterCatalog& Data, const FString& SlotId);
 

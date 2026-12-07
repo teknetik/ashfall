@@ -20,6 +20,12 @@ namespace
 		static TMap<FString, TStrongObjectPtr<UTexture2D>> Cache;
 		return Cache;
 	}
+
+	TMap<FString, TStrongObjectPtr<UTexture2D>>& SlotPictures()
+	{
+		static TMap<FString, TStrongObjectPtr<UTexture2D>> Cache;
+		return Cache;
+	}
 }
 
 UTexture2D* UAshfallAnchorApp::ItemPicture(const FString& IconClass)
@@ -46,6 +52,22 @@ UTexture2D* UAshfallAnchorApp::ItemPicture(const FAshfallItemSpec* Spec)
 	}
 	// The rifle's picture is a 512 square with the rifle across its middle; Unity's HUD uses rifle-slot-icon for it.
 	return ItemPicture(Spec->Icon);
+}
+
+UTexture2D* UAshfallAnchorApp::SlotPicture(const FString& GlyphName)
+{
+	if (GlyphName.IsEmpty())
+	{
+		return nullptr;
+	}
+	if (const TStrongObjectPtr<UTexture2D>* Found = SlotPictures().Find(GlyphName))
+	{
+		return Found->Get();
+	}
+	const FString Name = TEXT("T_Slot_") + GlyphName.Replace(TEXT("-"), TEXT("_"));
+	UTexture2D* Tex = LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("/Game/Ashfall/UI/SlotIcons/%s.%s"), *Name, *Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	SlotPictures().Add(GlyphName, TStrongObjectPtr<UTexture2D>(Tex));
+	return Tex;
 }
 
 FString UAshfallAnchorApp::SlotLabel(const FAshfallCharacterCatalog& Data, const FString& SlotId)
@@ -94,7 +116,13 @@ void UAshfallAnchorApp::NativeTick(const FGeometry& G, float Dt)
 
 void UAshfallAnchorApp::Section(AshfallDraw::FCtx& C, FVector2f Pos, FVector2f Size, const FString& Title, bool bFocused)
 {
-	AshfallDraw::CutFrame(C, Pos, Size, FVector4f(8.f, 0.f, 8.f, 0.f), BgPanel(), WithAlpha(CyanDim(), bFocused ? 0.95f : 0.55f), 1.f); C.Layer += 1;
+	AshfallDraw::CutFrame(C, Pos, Size, FVector4f(8.f, 0.f, 8.f, 0.f), BgPanel(), WithAlpha(bFocused ? Cyan() : CyanDim(), bFocused ? 0.95f : 0.58f), 1.f); C.Layer += 1;
+	// Subtle top rim highlight and corner registration ticks across all holographic sections.
+	if (Size.X > 36.f && Size.Y > 24.f)
+	{
+		AshfallDraw::Line(C, Pos + FVector2f(12.f, 1.f), Pos + FVector2f(Size.X - 6.f, 1.f), WithAlpha(Cyan(), bFocused ? 0.42f : 0.18f), 1.f);
+		AshfallDraw::Line(C, Pos + FVector2f(Size.X - 10.f, Size.Y - 1.f), Pos + FVector2f(Size.X - 1.f, Size.Y - 10.f), WithAlpha(CyanBright(), 0.45f), 1.2f);
+	}
 	if (!Title.IsEmpty())
 	{
 		AshfallDraw::Text(C, Title.ToUpper(), FontPx(EFace::CapsSemiBold, 14.f, 0.4f, false), Pos + FVector2f(12.f, 7.f), Cyan());
@@ -146,8 +174,17 @@ void UAshfallAnchorApp::ItemBox(AshfallDraw::FCtx& C, const FBox2f& R, const FAs
 	}
 	else if (!EmptyGlyph.IsEmpty())
 	{
-		const float G = S.Y * 0.5f;
-		AshfallDraw::Icon(C, EmptyGlyph, P + (S - FVector2f(G, G)) * 0.5f, FVector2f(G, G), WithAlpha(CyanDim(), 0.9f));
+		if (UTexture2D* SlotTex = SlotPicture(EmptyGlyph))
+		{
+			const float G = FMath::Min(S.X, S.Y) * 0.68f;
+			const FLinearColor Tint = (bSelected || bHovered) ? WithAlpha(CyanBright(), 0.90f) : WithAlpha(Cyan(), 0.56f);
+			AshfallDraw::Texture(C, SlotTex, P + (S - FVector2f(G, G)) * 0.5f, FVector2f(G, G), Tint);
+		}
+		else
+		{
+			const float G = S.Y * 0.5f;
+			AshfallDraw::Icon(C, EmptyGlyph, P + (S - FVector2f(G, G)) * 0.5f, FVector2f(G, G), WithAlpha(CyanDim(), 0.9f));
+		}
 	}
 	if (bLocked)
 	{

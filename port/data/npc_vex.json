@@ -12,8 +12,38 @@
       "text": "Keep the passage clear and watch for the carts. Free Column rules are simple: everyone gets through, and everyone helps keep the gate standing.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_vex-greeting.wav",
       "choices": [
-        {"id": "gate", "label": "Has this gate always been here?", "next": "gate", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "Understood. Safe watch.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "gate",
+          "label": "Has this gate always been here?",
+          "next": "gate",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "column",
+          "label": "What is the Free Column?",
+          "next": "free_column",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "news",
+          "label": "Any word from the gate watch?",
+          "next": "vex_news",
+          "action": "",
+          "requires": "primer",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Understood. Safe watch.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -22,8 +52,134 @@
       "text": "The stone is older than the towers. Look closely and you can see three generations of repairs. We keep the old blocks because they still do the job.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_vex-gate.wav",
       "choices": [
-        {"id": "back", "label": "About those gate rules...", "next": "greeting", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "I will keep the path clear.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "back",
+          "label": "About those gate rules...",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "I will keep the path clear.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "free_column",
+      "title": "The Free Column",
+      "text": "Wardens hold the Berms; the Free Column holds the city gates. Subtle difference until you've got six Karaveen carts waiting in the heat and a Warden sergeant wanting to drop the bars at dusk. They keep the city alive; we keep it worth coming back to.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_vex-free_column.wav",
+      "choices": [
+        {
+          "id": "gate",
+          "label": "And the old stone?",
+          "next": "gate",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "vex_news",
+      "title": "Gate watch",
+      "text": "Everything crosses a gate sooner or later—salvage, caravans, and rumours.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_vex-vex_news.wav",
+      "choices": [
+        {
+          "id": "vest",
+          "label": "Notice the proof marks on the vest?",
+          "next": "vex_vest",
+          "action": "",
+          "requires": "flag:vest_proved",
+          "setFlag": ""
+        },
+        {
+          "id": "caravan",
+          "label": "Daro's caravan cleared the south cisterns.",
+          "next": "vex_caravan",
+          "action": "",
+          "requires": "flag:freight:first_caravan",
+          "setFlag": ""
+        },
+        {
+          "id": "pip",
+          "label": "What do you make of Pip?",
+          "next": "vex_pip",
+          "action": "",
+          "requires": "flag:robot:pip:trusted",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "vex_vest",
+      "title": "Three dents",
+      "text": "Three clean strikes and still standing. Column's got a standing rule: anyone wearing proved Ward plate skips the gate tax on water rations.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_vex-vex_vest.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "vex_news",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "vex_caravan",
+      "title": "Open lanes",
+      "text": "Heard the bells before dawn. When the caravans keep moving, mira's shelves stay full and the Wardens stay fed. Good work out there.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_vex-vex_caravan.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "vex_news",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "vex_pip",
+      "title": "Quiet passenger",
+      "text": "Ossa looked ready to chew iron when you walked a live droid past the ramp, but it keeps step better than half the porters. Just keep it clear of the cart wheels.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_vex-vex_pip.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "vex_news",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     }
   ],

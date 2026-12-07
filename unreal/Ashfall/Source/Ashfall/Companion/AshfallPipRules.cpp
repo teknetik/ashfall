@@ -1,5 +1,6 @@
 #include "Companion/AshfallPipRules.h"
 
+#include "Core/AshfallMath.h"
 #include "Dom/JsonValue.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -8,10 +9,10 @@
 
 namespace
 {
-	float SmoothStep01(float T) { T = FMath::Clamp(T, 0.f, 1.f); return T * T * (3.f - 2.f * T); }
-	float Repeat(float T, float Length) { return FMath::Clamp(T - FMath::FloorToFloat(T / Length) * Length, 0.f, Length); }
+	using AshfallMath::Repeat;
+	using AshfallMath::SmoothStep01;
+	inline FVector Flat(const FVector& V) { return AshfallMath::FlatUnity(V); }
 	FVector2D YZ(const FVector& V) { return FVector2D(V.Y, V.Z); }
-	FVector Flat(FVector V) { V.Y = 0; return V; }
 	const FString PaidFlag = TEXT("karaveen:mule:first:paid");
 }
 

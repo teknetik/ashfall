@@ -56,6 +56,7 @@ struct FAshfallBodyOverride
 	FVector HandCS[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	FVector PoleCS[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	float HandWeight = 0.f;
+	bool bUpperBodyOnly = false;
 };
 
 USTRUCT()
@@ -124,21 +125,23 @@ public:
 	/** Vehicles hook: body clip and hand reach (see FAshfallBodyOverride). */
 	FAshfallBodyOverride BodyOverride;
 	/** The last solved hand errors (cm; -1 = none) and a counter that moves on each solve. */
-	float GetHandError(int32 Side) const;
-	int32 GetHandSample() const;
+	virtual float GetHandError(int32 Side) const;
+	virtual int32 GetHandSample() const;
 
 	/** Sets the clips; call once after the mesh is set. Resets the playing state. */
-	void SetClips(UAnimSequence* Idle, UAnimSequence* Walk, UAnimSequence* Run, UAnimSequence* Talk);
+	virtual void SetClips(UAnimSequence* Idle, UAnimSequence* Walk, UAnimSequence* Run, UAnimSequence* Talk);
 	/** Unity ActorAnimation.SetMotion: idle at or below 0.05 m/s, run when asked, talk overrides. */
-	void SetMotion(float SpeedMetresPerSecond, bool bRunning, bool bTalking);
+	virtual void SetMotion(float SpeedMetresPerSecond, bool bRunning, bool bTalking, float InTravelledMetres = -1.f);
+	/** Advances clip layers and offscreen-resume snap; invoked by NativeUpdateAnimation and unit tests. */
+	void StepAnimation(float DeltaSeconds, float WorldTimeSeconds = -1.f, bool bRendered = true);
 
 	// QA
 	EAshfallMotionClip GetCurrentClip() const { return Current; }
-	FString GetCurrentClipName() const;
-	float GetCurrentRate() const;
-	float GetCurrentTime() const;
+	virtual FString GetCurrentClipName() const;
+	virtual float GetCurrentRate() const;
+	virtual float GetCurrentTime() const;
 	const TArray<FAshfallClipLayer, TInlineAllocator<4>>& GetLayers() const { return Layers; }
-	bool IsRigBound() const;
+	virtual bool IsRigBound() const;
 
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
@@ -155,6 +158,9 @@ private:
 	float Speed = 0.f;
 	bool bRunning = false;
 	bool bTalking = false;
+	float TravelledMetres = -1.f;
+	float LastUpdateWorldTime = -1.f;
+	bool bWasRenderedLastUpdate = false;
 	FAshfallArmPoseProfile CurrentProfile;
 	bool bProfileStarted = false;
 };

@@ -5,6 +5,7 @@
 #include "Audio/AshfallAtmosphereQa.h"
 #include "Audio/AshfallAudioMix.h"
 #include "Audio/AshfallFootstepComponent.h"
+#include "Combat/AshfallDroid.h"
 #include "Components/AudioComponent.h"
 #include "Core/AshfallCommandLine.h"
 #include "Dom/JsonObject.h"
@@ -25,6 +26,7 @@
 #include "Sound/AmbientSound.h"
 #include "Sound/SoundBase.h"
 #include "Sound/SoundClass.h"
+#include "Sound/SoundWave.h"
 #include "UI/AshfallSettings.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogAshfallAudio, Log, All);
@@ -159,6 +161,120 @@ UAudioComponent* UAshfallAudioSubsystem::PlayOneShot2D(USoundBase* Sound, EAshfa
 	return C;
 }
 
+USoundBase* UAshfallAudioSubsystem::LoadMetaSound(EAshfallMetaSoundKind Kind)
+{
+	const uint8 Key = static_cast<uint8>(Kind);
+	if (const TObjectPtr<USoundBase>* Found = MetaSoundCache.Find(Key))
+	{
+		return Found->Get();
+	}
+	USoundBase* MSS = LoadObject<USoundBase>(nullptr, AshfallMetaSounds::AssetPath(Kind), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	MetaSoundCache.Add(Key, MSS);
+	return MSS;
+}
+
+bool UAshfallAudioSubsystem::IsMetaSoundLoaded(EAshfallMetaSoundKind Kind) const
+{
+	if (const TObjectPtr<USoundBase>* Found = MetaSoundCache.Find(static_cast<uint8>(Kind)))
+	{
+		return Found->Get() != nullptr;
+	}
+	return false;
+}
+
+UAudioComponent* UAshfallAudioSubsystem::PlayMetaSound2D(
+	EAshfallMetaSoundKind Kind,
+	USoundBase* FallbackSound,
+	EAshfallAudioGroup Group,
+	float Volume,
+	float Pitch,
+	const TArray<USoundWave*>& Waves)
+{
+	if (!GetWorld()) return nullptr;
+	USoundBase* MSS = LoadMetaSound(Kind);
+	if (!MSS)
+	{
+		return PlayOneShot2D(FallbackSound, Group, Volume, Pitch);
+	}
+
+	UAudioComponent* C = UGameplayStatics::CreateSound2D(GetWorld(), MSS, Volume, 1.f, 0.f, nullptr, false, /*bAutoDestroy*/ true);
+	if (!C)
+	{
+		return PlayOneShot2D(FallbackSound, Group, Volume, Pitch);
+	}
+
+	C->SoundClassOverride = GetClass(Group);
+
+	TArray<UObject*> WaveObjs;
+	for (USoundWave* W : Waves)
+	{
+		if (W) WaveObjs.Add(W);
+	}
+	if (WaveObjs.IsEmpty())
+	{
+		if (USoundWave* FallbackWave = Cast<USoundWave>(FallbackSound))
+		{
+			WaveObjs.Add(FallbackWave);
+		}
+	}
+	if (!WaveObjs.IsEmpty())
+	{
+		C->SetObjectArrayParameter(TEXT("Waves"), WaveObjs);
+	}
+
+	const float PitchSemitones = 12.f * FMath::Log2(FMath::Max(0.1f, Pitch));
+	C->SetFloatParameter(TEXT("PitchShift"), PitchSemitones);
+	C->SetFloatParameter(TEXT("Volume"), 1.f);
+	if (!WaveObjs.IsEmpty() || !FMath::IsNearlyEqual(Pitch, 1.f))
+	{
+		// Exact pitch/volume requested by caller; disable double-jitter inside the graph.
+		C->SetFloatParameter(TEXT("PitchMin"), 0.f);
+		C->SetFloatParameter(TEXT("PitchMax"), 0.f);
+		C->SetFloatParameter(TEXT("GainMin"), 1.f);
+		C->SetFloatParameter(TEXT("GainMax"), 1.f);
+	}
+
+	C->Play();
+	return C;
+}
+
+UAudioComponent* UAshfallAudioSubsystem::SpawnMetaSoundComponent(
+	AActor* Owner,
+	USceneComponent* AttachTo,
+	EAshfallMetaSoundKind Kind,
+	USoundBase* FallbackSound,
+	EAshfallAudioGroup Group,
+	bool bAutoActivate)
+{
+	if (!Owner) return nullptr;
+	USoundBase* MSS = LoadMetaSound(Kind);
+	USoundBase* SoundToUse = MSS ? MSS : FallbackSound;
+	if (!SoundToUse) return nullptr;
+
+	UAudioComponent* C = NewObject<UAudioComponent>(Owner, NAME_None, RF_Transient);
+	if (!C) return nullptr;
+	if (AttachTo)
+	{
+		C->SetupAttachment(AttachTo);
+	}
+	else if (Owner->GetRootComponent())
+	{
+		C->SetupAttachment(Owner->GetRootComponent());
+	}
+	C->bAutoActivate = bAutoActivate;
+	C->SoundClassOverride = GetClass(Group);
+	C->SetSound(SoundToUse);
+	if (MSS)
+	{
+		if (USoundWave* Wave = Cast<USoundWave>(FallbackSound))
+		{
+			C->SetObjectArrayParameter(TEXT("Waves"), { Wave });
+		}
+	}
+	C->RegisterComponent();
+	return C;
+}
+
 // ---------------------------------------------------------------------------------------------------------- set up
 
 void UAshfallAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
@@ -176,6 +292,10 @@ void UAshfallAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		USceneComponent* Root = NewObject<USceneComponent>(Holder, TEXT("Root"));
 		Holder->SetRootComponent(Root);
 		Root->RegisterComponent();
+	}
+	for (uint8 K = 0; K < static_cast<uint8>(EAshfallMetaSoundKind::Count); ++K)
+	{
+		LoadMetaSound(static_cast<EAshfallMetaSoundKind>(K));
 	}
 	SetUpMusic();
 	ConfigurePlacedSources();
@@ -198,8 +318,13 @@ void UAshfallAudioSubsystem::LoadData()
 	{
 		const TSharedPtr<FJsonObject> City = AshfallJson::GetObject(Audio, TEXT("cityAudio"));
 		Playlist = AshfallJson::GetStringArray(City, TEXT("playlist"));
+		CombatPlaylist = AshfallJson::GetStringArray(City, TEXT("combatPlaylist"));
 		MusicSourceVolume = AshfallJson::GetNumber(City, TEXT("musicSourceVolume"), MusicSourceVolume);
 		MusicFadeSeconds = AshfallJson::GetNumber(City, TEXT("musicFadeSeconds"), MusicFadeSeconds);
+		CombatFadeInSeconds = AshfallJson::GetNumber(City, TEXT("combatFadeInSeconds"), CombatFadeInSeconds);
+		CombatFadeOutSeconds = AshfallJson::GetNumber(City, TEXT("combatFadeOutSeconds"), CombatFadeOutSeconds);
+		CombatCooldownSeconds = AshfallJson::GetNumber(City, TEXT("combatCooldownSeconds"), CombatCooldownSeconds);
+		CombatMusicVolumeScale = AshfallJson::GetNumber(City, TEXT("combatMusicVolumeScale"), CombatMusicVolumeScale);
 		DuckAttackSeconds = AshfallJson::GetNumber(City, TEXT("duckAttackSeconds"), DuckAttackSeconds);
 		DuckReleaseSeconds = AshfallJson::GetNumber(City, TEXT("duckReleaseSeconds"), DuckReleaseSeconds);
 		DialogueMusicLevel = AshfallJson::GetNumber(City, TEXT("dialogueMusicLevel"), DialogueMusicLevel);
@@ -300,6 +425,19 @@ void UAshfallAudioSubsystem::SetUpMusic()
 		if (!LoadSound(P)) P.Reset();
 	}
 	Playlist = Playable;
+	for (FString& P : CombatPlaylist)
+	{
+		if (!LoadSound(P)) P.Reset();
+	}
+	CombatShuffleOrder = FAshfallAudioMix::ShuffledOrder(CombatPlaylist, -1, ShuffleRandom);
+	CombatShufflePosition = -1;
+	CombatTrackIndex = -1;
+	bCombatMusicActive = false;
+	bHostileCached = false;
+	CombatPollTimer = 0.f;
+	CombatCooldownTimer = 0.f;
+	CombatGain = 1.f;
+	ActiveCrossfadeDuration = FMath::Max(.1f, MusicFadeSeconds);
 	FString LastStart;
 	GConfig->GetString(*LastStartKey(), TEXT("LastStart"), LastStart, GGameUserSettingsIni);
 	TArray<FString> Names;
@@ -320,6 +458,49 @@ void UAshfallAudioSubsystem::SetUpMusic()
 	Duck = 1.f;
 }
 
+bool UAshfallAudioSubsystem::DetectCombatEngaged() const
+{
+	if (CombatOverride.IsSet())
+	{
+		return CombatOverride.GetValue();
+	}
+	const UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AAshfallDroid> It(const_cast<UWorld*>(World)); It; ++It)
+	{
+		const AAshfallDroid* D = *It;
+		if (IsValid(D) && D->Engaged())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void UAshfallAudioSubsystem::StartMusicCrossfade(USoundBase* NextSound, float FadeSeconds)
+{
+	if (!ActiveMusic || !IncomingMusic || !NextSound)
+	{
+		return;
+	}
+	if (bTransitioning)
+	{
+		// Interrupt an in-progress crossfade cleanly without overlapping three components.
+		IncomingMusic->Stop();
+	}
+	IncomingMusic->SetSound(NextSound);
+	IncomingMusic->SetVolumeMultiplier(0.f);
+	IncomingMusic->Play();
+	IncomingTime = 0.f;
+	Crossfade = 0.f;
+	ActiveCrossfadeDuration = FMath::Max(.1f, FadeSeconds);
+	bTransitioning = true;
+	++MusicTransitions;
+}
+
 FString UAshfallAudioSubsystem::GetCurrentTrack() const
 {
 	return ActiveMusic && ActiveMusic->Sound ? ActiveMusic->Sound->GetName() : FString(TEXT("Music unavailable"));
@@ -333,24 +514,27 @@ FString UAshfallAudioSubsystem::MusicStateName() const
 
 void UAshfallAudioSubsystem::NextMusic()
 {
-	if (!ActiveMusic || !IncomingMusic || bTransitioning || Playlist.Num() == 0) return;
+	if (!ActiveMusic || !IncomingMusic || bTransitioning) return;
+	if (bCombatMusicActive && CombatShuffleOrder.Num() > 0)
+	{
+		const int32 Next = FAshfallAudioMix::AdvanceShuffle(CombatPlaylist, CombatShuffleOrder, CombatShufflePosition, CombatTrackIndex, ShuffleRandom);
+		if (Next < 0) return;
+		CombatTrackIndex = Next;
+		StartMusicCrossfade(LoadSound(CombatPlaylist[Next]), FMath::Min(2.f, CombatFadeOutSeconds));
+		return;
+	}
+	if (Playlist.Num() == 0) return;
 	const int32 Next = FAshfallAudioMix::AdvanceShuffle(Playlist, ShuffleOrder, ShufflePosition, TrackIndex, ShuffleRandom);
 	if (Next < 0) return;
 	TrackIndex = Next;
-	IncomingMusic->SetSound(LoadSound(Playlist[Next]));
-	IncomingMusic->SetVolumeMultiplier(0.f);
-	IncomingMusic->Play();
-	IncomingTime = 0.f;
-	Crossfade = 0.f;
-	bTransitioning = true;
-	++MusicTransitions;
+	StartMusicCrossfade(LoadSound(Playlist[Next]), MusicFadeSeconds);
 }
 
 void UAshfallAudioSubsystem::ApplyMusicLevels()
 {
 	if (!ActiveMusic) return;
-	// The Music setting is the class volume; the component carries the source level, duck, fade-in and crossfade.
-	const float Level = MusicSourceVolume * Duck * FadeIn;
+	// The Music setting is the class volume; the component carries the source level, duck, fade-in, combat boost and crossfade.
+	const float Level = MusicSourceVolume * Duck * FadeIn * CombatGain;
 	if (bTransitioning)
 	{
 		float OutGain = 1.f, InGain = 0.f;
@@ -370,21 +554,64 @@ void UAshfallAudioSubsystem::StepMusic(float Dt)
 	if (!ActiveMusic) return;
 	const float Target = FAshfallAudioMix::TargetMusicDuck(MusicStateName(), DialogueMusicLevel, TravelMusicLevel);
 	Duck = FAshfallAudioMix::StepDuck(Duck, Target, Dt, DuckAttackSeconds, DuckReleaseSeconds);
-	const float Delta = Dt / FMath::Max(.1f, MusicFadeSeconds);
-	FadeIn = FMath::Min(1.f, FadeIn + Delta);
+	const float FadeInDelta = Dt / FMath::Max(.1f, MusicFadeSeconds);
+	FadeIn = FMath::Min(1.f, FadeIn + FadeInDelta);
+
+	if (CombatShuffleOrder.Num() > 0)
+	{
+		CombatPollTimer -= Dt;
+		if (CombatPollTimer <= 0.f)
+		{
+			CombatPollTimer = 0.25f;
+			bHostileCached = DetectCombatEngaged();
+		}
+		if (bHostileCached)
+		{
+			CombatCooldownTimer = CombatCooldownSeconds;
+			if (!bCombatMusicActive)
+			{
+				const int32 Next = FAshfallAudioMix::AdvanceShuffle(CombatPlaylist, CombatShuffleOrder, CombatShufflePosition, CombatTrackIndex, ShuffleRandom);
+				if (Next >= 0)
+				{
+					bCombatMusicActive = true;
+					CombatTrackIndex = Next;
+					StartMusicCrossfade(LoadSound(CombatPlaylist[Next]), CombatFadeInSeconds);
+				}
+			}
+		}
+		else if (bCombatMusicActive)
+		{
+			CombatCooldownTimer -= Dt;
+			if (CombatCooldownTimer <= 0.f)
+			{
+				bCombatMusicActive = false;
+				const int32 Next = FAshfallAudioMix::AdvanceShuffle(Playlist, ShuffleOrder, ShufflePosition, TrackIndex, ShuffleRandom);
+				if (Next >= 0)
+				{
+					TrackIndex = Next;
+					StartMusicCrossfade(LoadSound(Playlist[Next]), CombatFadeOutSeconds);
+				}
+			}
+		}
+	}
+
+	const float TargetCombatGain = bCombatMusicActive ? CombatMusicVolumeScale : 1.f;
+	CombatGain = FMath::FInterpTo(CombatGain, TargetCombatGain, Dt, 2.5f);
+
 	ActiveTime += Dt;
 	if (bTransitioning) IncomingTime += Dt;
 	if (!bTransitioning && ActiveMusic->Sound)
 	{
 		const float Length = ActiveMusic->Sound->GetDuration();
-		const float FadeWindow = FMath::Min(MusicFadeSeconds, Length * .45f);
+		const float FadeWindow = FMath::Min(bCombatMusicActive ? FMath::Min(2.f, CombatFadeOutSeconds) : MusicFadeSeconds, Length * .45f);
 		// A component that has not started yet (stream warming up) is given a second before it counts as stopped.
 		const bool bStopped = ActiveTime > 1.f && !ActiveMusic->IsPlaying();
 		if (bStopped || (Length > 0.f && Length < INDEFINITELY_LOOPING_DURATION && Length - ActiveTime <= FadeWindow)) NextMusic();
 	}
 	if (bTransitioning)
 	{
-		Crossfade = FMath::Min(1.f, Crossfade + Delta);
+		const float CrossDelta = Dt / FMath::Max(.1f, ActiveCrossfadeDuration);
+		Crossfade = FMath::Min(1.f, Crossfade + CrossDelta);
 		if (Crossfade >= 1.f)
 		{
 			ActiveMusic->Stop();
@@ -440,10 +667,28 @@ void UAshfallAudioSubsystem::ConfigurePlacedSources()
 			C->bAutoActivate = false;
 			C->Stop();
 		}
-		else if (C->IsPlaying())
+		else
 		{
-			C->Stop();
-			C->Play();
+			if (P->MixerGroup == TEXT("Ambience") && P->bLoop)
+			{
+				if (USoundBase* MssAmb = LoadMetaSound(EAshfallMetaSoundKind::AmbienceLayer))
+				{
+					if (USoundWave* OrigWave = Cast<USoundWave>(C->Sound))
+					{
+						const bool bWasPlaying = C->IsPlaying();
+						if (bWasPlaying) C->Stop();
+						C->SetSound(MssAmb);
+						C->SetObjectArrayParameter(TEXT("Waves"), { OrigWave });
+						C->SetBoolParameter(TEXT("Loop"), true);
+						if (bWasPlaying) C->Play();
+					}
+				}
+			}
+			else if (C->IsPlaying())
+			{
+				C->Stop();
+				C->Play();
+			}
 		}
 		++ConfiguredSources;
 	}
@@ -492,6 +737,8 @@ void UAshfallAudioSubsystem::AppendQaSnapshot(const TSharedRef<FJsonObject>& Roo
 	A->SetNumberField(TEXT("duck"), Duck);
 	A->SetNumberField(TEXT("fadeIn"), FadeIn);
 	A->SetBoolField(TEXT("crossfading"), bTransitioning);
+	A->SetBoolField(TEXT("combatMusic"), bCombatMusicActive);
+	A->SetNumberField(TEXT("combatTrackCount"), CombatShuffleOrder.Num());
 	A->SetStringField(TEXT("state"), MusicStateName());
 	A->SetBoolField(TEXT("transientClasses"), bTransientClasses);
 	TSharedRef<FJsonObject> Vols = MakeShared<FJsonObject>();
@@ -511,6 +758,17 @@ void UAshfallAudioSubsystem::AppendQaSnapshot(const TSharedRef<FJsonObject>& Roo
 	A->SetObjectField(TEXT("settings"), Set);
 	A->SetNumberField(TEXT("placedSourcesConfigured"), ConfiguredSources);
 	A->SetNumberField(TEXT("placedSourcesMissing"), PlacedMissing.Num());
+	int32 MetaSoundLoadedCount = 0;
+	TSharedRef<FJsonObject> MetaSoundMap = MakeShared<FJsonObject>();
+	for (uint8 K = 0; K < static_cast<uint8>(EAshfallMetaSoundKind::Count); ++K)
+	{
+		const EAshfallMetaSoundKind Kind = static_cast<EAshfallMetaSoundKind>(K);
+		const bool bHas = IsMetaSoundLoaded(Kind);
+		if (bHas) ++MetaSoundLoadedCount;
+		MetaSoundMap->SetBoolField(AshfallMetaSounds::AssetName(Kind), bHas);
+	}
+	A->SetNumberField(TEXT("metaSoundsLoaded"), MetaSoundLoadedCount);
+	A->SetObjectField(TEXT("metaSounds"), MetaSoundMap);
 	TArray<TSharedPtr<FJsonValue>> Sources;
 	if (const UWorld* World = GetWorld())
 	{
@@ -556,6 +814,22 @@ bool UAshfallAudioSubsystem::HandleQaCommand(const FString& Action, const TShare
 	if (Action == TEXT("dev.audio.next"))
 	{
 		NextMusic();
+		return true;
+	}
+	if (Action == TEXT("dev.audio.combat"))
+	{
+		bool bActive = false;
+		if (Command.IsValid() && Command->TryGetBoolField(TEXT("active"), bActive))
+		{
+			CombatOverride = bActive;
+			bHostileCached = bActive;
+			CombatPollTimer = 0.25f;
+		}
+		else
+		{
+			CombatOverride.Reset();
+			CombatPollTimer = 0.f;
+		}
 		return true;
 	}
 	if (Action == TEXT("dev.audio.volumes"))

@@ -49,7 +49,7 @@ protected:
 private:
 	FAshfallDayNightProfile Profile;
 	bool bProfileValid = false;
-	double Hour = 17.0;
+	double Hour = 9.0;
 	float Speed = 1.f;
-	bool bPaused = true;
+	bool bPaused = false;
 };

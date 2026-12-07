@@ -5,14 +5,38 @@
   "displayName": "Warden Ossa",
   "role": "West Gate watch",
   "entries": [
-    {"node": "medrun_deliver", "requires": "errand:order_med_run:Deliver, carry:field_supply_crate"},
-    {"node": "servo", "requires": "carry:droid_servo_damaged, !recipe:recipe_grip_stabilised_pistol"},
-    {"node": "warden_kit", "requires": "order:order_kit_helmet"},
-    {"node": "warden_kit", "requires": "order:order_kit_arms"},
-    {"node": "warden_kit", "requires": "order:order_kit_hands"},
-    {"node": "warden_kit", "requires": "order:order_kit_legs"},
-    {"node": "plate_carrier", "requires": "order:order_plate_carrier"},
-    {"node": "long_arm", "requires": "order:order_long_arm"}
+    {
+      "node": "medrun_deliver",
+      "requires": "errand:order_med_run:Deliver, carry:field_supply_crate"
+    },
+    {
+      "node": "servo",
+      "requires": "carry:droid_servo_damaged, !recipe:recipe_grip_stabilised_pistol"
+    },
+    {
+      "node": "warden_kit",
+      "requires": "order:order_kit_helmet"
+    },
+    {
+      "node": "warden_kit",
+      "requires": "order:order_kit_arms"
+    },
+    {
+      "node": "warden_kit",
+      "requires": "order:order_kit_hands"
+    },
+    {
+      "node": "warden_kit",
+      "requires": "order:order_kit_legs"
+    },
+    {
+      "node": "plate_carrier",
+      "requires": "order:order_plate_carrier"
+    },
+    {
+      "node": "long_arm",
+      "requires": "order:order_long_arm"
+    }
   ],
   "nodes": [
     {
@@ -20,7 +44,16 @@
       "title": "Med Run",
       "text": "Tamsin's crate. You didn't drop it once, I can tell. Two of those kits are yours; the rest stays at the post for whoever comes back bleeding.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-medrun_deliver.wav",
-      "choices": [{"id": "close", "label": "Glad to help.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "choices": [
+        {
+          "id": "close",
+          "label": "Glad to help.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     },
     {
       "id": "servo",
@@ -28,8 +61,22 @@
       "text": "Hold it up. Worker servo. Anything you pull off the machines, you can sell, or you can build it into guns and armour. That's how it works around here: we salvage what we can. Let me look closer.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-servo.wav",
       "choices": [
-        {"id": "look", "label": "Go on.", "next": "servo_look", "action": "", "requires": "", "setFlag": ""},
-        {"id": "later", "label": "Another time.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "look",
+          "label": "Go on.",
+          "next": "servo_look",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "later",
+          "label": "Another time.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -38,8 +85,22 @@
       "text": "Hm. The gimbal is still true. Wired into a pistol grip, that should take the kick out of your scrap pistol. Brann at Salvage has the bench, on the north avenue. Take him alloy and nanites too.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-servo_look.wav",
       "choices": [
-        {"id": "brann", "label": "I'll find Brann.", "next": "", "action": "close", "requires": "", "setFlag": ""},
-        {"id": "else", "label": "Anything else, Ossa?", "next": "greeting", "action": "", "requires": "", "setFlag": ""}
+        {
+          "id": "brann",
+          "label": "I'll find Brann.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "else",
+          "label": "Anything else, Ossa?",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -48,18 +109,46 @@
       "text": "Nobody issues Warden kit; you build it. Webbing turns up in the scrap heaps all over the Berms, padded liner in the wrecked trucks and drones, rivets on the droids you put down. Brann's bench rolls scrap alloy and nanites into plate and rivets the rest together. Helm, bracers, gloves, then leg plates.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-warden_kit.wav",
       "choices": [
-        {"id": "range", "label": "Remind me of the controls.", "next": "range", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "On my way.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "range",
+          "label": "Remind me of the controls.",
+          "next": "range",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "On my way.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "long_arm",
       "title": "Long arm",
-      "text": "Three Wardens are pinned at the relay outpost. A fourth is down. Finish Tamsin's expedition equipment work orders, take the distress call by my checkpoint, and help them. Their fallen mate's rifle should be kept in service. Clear the machines, check each survivor and recover the rifle by the low wall. Train Rifle in your pack, equip the rifle, then draw it from your hotbar.",
-      "voice": null,
+      "text": "Three Wardens are pinned at the relay outpost: Hale, Maren, and Corv. Kell is down. Take the distress call by my checkpoint, clear the machines, check every survivor, and bring Kell's rifle back into service.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-long_arm.wav",
       "choices": [
-        {"id": "range", "label": "Remind me of the controls.", "next": "range", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "On my way.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "range",
+          "label": "Remind me of the controls.",
+          "next": "range",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "On my way.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -68,8 +157,22 @@
       "text": "The caravan is north of the trail, past the northgate drones; the scavengers picking it are workers with a drone. The strongbox is by the lead truck. Wear the carrier in your chest slot; it is heavier than your vest, so mind your carry weight.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-plate_carrier.wav",
       "choices": [
-        {"id": "range", "label": "Remind me of the controls.", "next": "range", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "Understood.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "range",
+          "label": "Remind me of the controls.",
+          "next": "range",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Understood.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -78,18 +181,62 @@
       "text": "Ossa. West Gate watch. Nobody walks the Berms unarmed. The ARMS LOCKER is under the canopy at the post, left of my issue window; the cyan light on top marks it. Rell keeps the return lane clear.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-greeting.wav",
       "choices": [
-        {"id": "locker", "label": "Where is the locker?", "next": "locker", "action": "", "requires": "", "setFlag": ""},
-        {"id": "machines", "label": "What are those machines?", "next": "machines", "action": "", "requires": "", "setFlag": ""}
+        {
+          "id": "locker",
+          "label": "Where is the locker?",
+          "next": "locker",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "machines",
+          "label": "What are those machines?",
+          "next": "machines",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "watch_news",
+          "label": "Report on the Berms and Wardens.",
+          "next": "watch_news",
+          "action": "",
+          "requires": "primer",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Stay sharp, Ossa.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "locker",
       "title": "Arms issue",
-      "text": "The green steel cabinet under the shade canopy, next to the crates, with ARMS stencilled on the door and a cyan beacon on top. Walk up to it and press E. Press 2 to draw the pistol outside the walls; it runs on nano charge. The range is across the lane, past the barriers.",
+      "text": "The green steel cabinet under the shade canopy, next to the crates, with ARMS stencilled on the door and a cyan beacon on top. Take the sidearm—nobody walks past the barrier unarmed. The range is across the lane.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-locker.wav",
       "choices": [
-        {"id": "back", "label": "Tell me about the machines.", "next": "machines", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "I'll check the locker.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "back",
+          "label": "Tell me about the machines.",
+          "next": "machines",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "I'll check the locker.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -98,18 +245,174 @@
       "text": "The walkers are cargo-handling droids; the hovering ones are inspection and salvage drones. Feral industrial code makes them treat people as obstacles or raw material. The aquifer service droid inside Ward is maintained and loyal. Keep your aim on the hostile machines beyond the range.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-machines.wav",
       "choices": [
-        {"id": "range", "label": "How do I use the range?", "next": "range", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "Understood.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "range",
+          "label": "How do I use the range?",
+          "next": "range",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Understood.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "range",
       "title": "Safe range practice",
-      "text": "Draw with 2. Left mouse fires, and so does F; hold right mouse to steady your aim. Knock down all three plates. Watch for the loose drone on the service road afterward. If you get hurt, break contact. Vitality recovers and nano refills when you stop firing.",
+      "text": "Keep your breathing steady, drop all three steel plates from the firing line, and watch for the loose drone on the service road afterward. If you take a hit, break contact back toward the post until your vitals and nano reserves recover.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-range.wav",
       "choices": [
-        {"id": "back", "label": "Where was the locker?", "next": "locker", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "I'm ready.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "back",
+          "label": "Where was the locker?",
+          "next": "locker",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "I'm ready.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "watch_news",
+      "title": "West Gate watch",
+      "text": "Watch holds as long as our intel holds. What have you got for the post?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-watch_news.wav",
+      "choices": [
+        {
+          "id": "sera",
+          "label": "Who was Sera Venn?",
+          "next": "ossa_sera",
+          "action": "",
+          "requires": "flag:freight:page",
+          "setFlag": ""
+        },
+        {
+          "id": "vest",
+          "label": "About the proved Warden vest.",
+          "next": "ossa_vest",
+          "action": "",
+          "requires": "flag:vest_proved",
+          "setFlag": ""
+        },
+        {
+          "id": "pip",
+          "label": "About walking Pip through the gate.",
+          "next": "ossa_pip",
+          "action": "",
+          "requires": "flag:robot:pip:trusted",
+          "setFlag": ""
+        },
+        {
+          "id": "kell",
+          "label": "About Kell and the relay outpost.",
+          "next": "ossa_kell",
+          "action": "",
+          "requires": "flag:journey:warden_rescue:rifle",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "ossa_sera",
+      "title": "Sera Venn",
+      "text": "Stubborn scout. Logged herself out past the range three weeks ago hunting a dead loading rail and never called back in. We didn't have the hands to go after her. Seeing her pistol finished on your hip... better that than rusting in the wash.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-ossa_sera.wav",
+      "choices": [
+        {
+          "id": "slate",
+          "label": "I found Halv and Dera's patrol slates too.",
+          "next": "ossa_slates",
+          "action": "",
+          "requires": "flag:slate:slate_northgate_watch",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back to the post.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "ossa_slates",
+      "title": "Halv and Dera",
+      "text": "Good. Halv knows how those ore-sorters think better than anyone on the roster. If you're pulling cipher codes off old patrol slates, use the gear inside—Wardens leave stashes for the people still breathing.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-ossa_slates.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back to the post.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "ossa_vest",
+      "title": "Proof marks",
+      "text": "Three clean dents and no daylight. Most newcomers try to polish the marks out before sundown. Leave them. Out on the Berms, people look at your chest plate to see whether you earned it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-ossa_vest.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back to the post.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "ossa_pip",
+      "title": "A machine on the roster",
+      "text": "I've spent twenty years shooting walkers that looked just like that one. The only reason it's still upright inside my walls is because Hale says it's on your Lattice. Keep its clamps folded in the market.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-ossa_pip.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back to the post.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "ossa_kell",
+      "title": "Warden Kell",
+      "text": "Hale told me what happened on the knoll. Kell held the east gap so three Wardens could breathe. Keep that rifle oiled—it has more miles left in it, and we're short of hands who know how to shoot straight.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_ossa-ossa_kell.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back to the post.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     }
   ],

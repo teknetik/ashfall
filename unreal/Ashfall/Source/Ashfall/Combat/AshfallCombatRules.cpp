@@ -3,6 +3,7 @@
 // (Lerp clamps t; RoundToInt rounds half to even; Vector3.Angle/normalized/ProjectOnPlane thresholds).
 #include "Combat/AshfallCombatRules.h"
 
+#include "Core/AshfallMath.h"
 #include "Dom/JsonObject.h"
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallJson.h"
@@ -12,9 +13,8 @@
 
 namespace AshfallCombatMath
 {
-	static float Clamp01(float V) { return FMath::Clamp(V, 0.f, 1.f); }
-	/** Mathf.Lerp: t clamped to 0..1. */
-	static float Lerp(float A, float B, float T) { return A + (B - A) * Clamp01(T); }
+	using AshfallMath::Clamp01;
+	inline float Lerp(float A, float B, float T) { return AshfallMath::LerpClamped(A, B, T); }
 	static float Dot(const FVector& A, const FVector& B) { return (float)FVector::DotProduct(A, B); }
 	/** Vector3.normalized: zero below magnitude 1e-5. */
 	static FVector Normalized(const FVector& V)
@@ -777,6 +777,24 @@ FAshfallDroidProfile FAshfallDroidProfile::FromRecord(const TSharedPtr<FJsonObje
 EAshfallThreatTier FAshfallDroidThreat::TierFor(float Threat)
 {
 	return Threat < EasyBelow ? EAshfallThreatTier::Easy : Threat >= DangerFrom ? EAshfallThreatTier::Danger : EAshfallThreatTier::Normal;
+}
+
+EAshfallEnemyCon FAshfallDroidThreat::ConFor(int32 EnemyLevel, int32 PlayerLevel, float Threat)
+{
+	const int32 Delta = EnemyLevel - FMath::Max(1, PlayerLevel);
+	if (Delta <= -2 || (Delta == -1 && Threat >= 0.f && Threat < EasyBelow))
+	{
+		return EAshfallEnemyCon::Grey;
+	}
+	if (Delta <= 0)
+	{
+		return Threat >= DangerFrom * 2.5f ? EAshfallEnemyCon::Orange : EAshfallEnemyCon::Green;
+	}
+	if (Delta == 1)
+	{
+		return Threat >= DangerFrom * 3.0f ? EAshfallEnemyCon::Red : EAshfallEnemyCon::Orange;
+	}
+	return EAshfallEnemyCon::Red;
 }
 
 FAshfallThreatEstimate FAshfallDroidThreat::Estimate(const FAshfallDroidProfile& Droid, const FAshfallPlayerProfile& Player)

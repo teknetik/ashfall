@@ -4,10 +4,12 @@
 #include "Engine/Texture2D.h"
 #include "Misc/AutomationTest.h"
 #include "UI/AshfallFonts.h"
+#include "UI/AshfallHudWidget.h"
 #include "UI/AshfallInterfaceAudio.h"
 #include "UI/AshfallSettings.h"
 #include "UI/AshfallTokens.h"
 #include "UI/AshfallVector.h"
+#include "UI/AshfallWidgetBase.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -173,16 +175,32 @@ bool FAshfallUiSettings::RunTest(const FString& Parameters)
 	Live.Sensitivity = 1.75f;
 	Live.bLargerText = !Before.bLargerText;
 	Live.Mode = EAshfallInterfaceMode::Full;
+	Live.Master = 0.25f;
+	Live.Effects = 0.8f;
+	Live.bMuted = false;
+	Live.RenderScale = 73;
+	Live.LumenQuality = 1;
+	Live.EffectsQuality = 3;
+	Live.FrameLimit = 90;
+	TestTrue(TEXT("interface cue volume scales linearly with Effects, not Master^2"), FMath::IsNearlyEqual(Live.InterfaceVolume(), 0.8f, 0.001f));
+	Live.bMuted = true;
+	TestEqual(TEXT("interface cue volume is 0 when muted"), Live.InterfaceVolume(), 0.f);
+	Live.bMuted = false;
 	Live.Save();
 	FAshfallSettings Read = FAshfallSettings::Defaults();
 	Read.Load();
 	TestEqual(TEXT("sensitivity persists"), Read.Sensitivity, 1.75f);
 	TestEqual(TEXT("larger text persists"), Read.bLargerText, !Before.bLargerText);
 	TestTrue(TEXT("interface mode persists"), Read.Mode == EAshfallInterfaceMode::Full);
+	TestEqual(TEXT("TSR render scale persists"), Read.RenderScale, 73);
+	TestEqual(TEXT("Lumen scalability persists"), Read.LumenQuality, 1);
+	TestEqual(TEXT("Effects scalability persists"), Read.EffectsQuality, 3);
+	TestEqual(TEXT("Frame limit persists"), Read.FrameLimit, 90);
 	Live = Before;
 	Live.Save();
 	TestTrue(TEXT("music volume is wired"), FAshfallSettings::IsWired(TEXT("music-volume")));
 	TestTrue(TEXT("camera shake is wired"), FAshfallSettings::IsWired(TEXT("camera-shake")));
+	TestTrue(TEXT("bench guidance is wired"), FAshfallSettings::IsWired(TEXT("bench-guidance")));
 	TestFalse(TEXT("minimap zoom is inert"), FAshfallSettings::IsWired(TEXT("minimap-zoom")));
 	TestTrue(TEXT("master volume is wired"), FAshfallSettings::IsWired(TEXT("master-volume")));
 	return true;
@@ -193,6 +211,86 @@ bool FAshfallUiAssets::RunTest(const FString& Parameters)
 {
 	TestTrue(TEXT("the four Sofia Sans faces load (importer step ui)"), AshfallFonts::AreLoaded());
 	TestEqual(TEXT("every cue has its sound (49 interface + 4 legacy, variants counted once)"), AshfallInterfaceAudio::LoadedCount(), static_cast<int32>(EAshfallCue::Count));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallUiCommonInputGlyphs, "Ashfall.Ui.CommonInputDynamicPromptGlyphs", AshfallUiTests::Flags)
+bool FAshfallUiCommonInputGlyphs::RunTest(const FString& Parameters)
+{
+	const TOptional<bool> Prev = UAshfallWidgetBase::TestGamepadOverride;
+	UAshfallWidgetBase::TestGamepadOverride = false;
+	TestFalse(TEXT("KBM mode reported when override is false"), UAshfallWidgetBase::IsGamepadActive());
+	TestEqualSensitive(TEXT("KBM keeps Enter"), UAshfallWidgetBase::DisplayKeyCap(TEXT("Enter"), false), FString(TEXT("Enter")));
+
+	UAshfallWidgetBase::TestGamepadOverride = true;
+	TestTrue(TEXT("Gamepad mode reported when override is true"), UAshfallWidgetBase::IsGamepadActive());
+	TestEqualSensitive(TEXT("Enter -> A"), UAshfallWidgetBase::DisplayKeyCap(TEXT("Enter"), true), FString(TEXT("A")));
+	TestEqualSensitive(TEXT("Esc -> B"), UAshfallWidgetBase::DisplayKeyCap(TEXT("Esc"), true), FString(TEXT("B")));
+	TestEqualSensitive(TEXT("K -> X"), UAshfallWidgetBase::DisplayKeyCap(TEXT("K"), true), FString(TEXT("X")));
+	TestEqualSensitive(TEXT("Tab -> Y"), UAshfallWidgetBase::DisplayKeyCap(TEXT("Tab"), true), FString(TEXT("Y")));
+	TestEqualSensitive(TEXT("Ctrl ← -> LB"), UAshfallWidgetBase::DisplayKeyCap(TEXT("Ctrl ←"), true), FString(TEXT("LB")));
+	TestEqualSensitive(TEXT("Ctrl → -> RB"), UAshfallWidgetBase::DisplayKeyCap(TEXT("Ctrl →"), true), FString(TEXT("RB")));
+	TestEqualSensitive(TEXT("Alt -> LT"), UAshfallWidgetBase::DisplayKeyCap(TEXT("Alt"), true), FString(TEXT("LT")));
+	TestEqualSensitive(TEXT("F12 -> RT"), UAshfallWidgetBase::DisplayKeyCap(TEXT("F12"), true), FString(TEXT("RT")));
+	UAshfallWidgetBase::TestGamepadOverride = Prev;
+
+	const TOptional<bool> PrevDualSense = UAshfallWidgetBase::TestDualSenseOverride;
+	UAshfallWidgetBase::TestDualSenseOverride = false;
+	TestFalse(TEXT("DualSense detection returns false when override is false"), UAshfallWidgetBase::IsDualSenseConnected());
+	UAshfallWidgetBase::TestDualSenseOverride = true;
+	TestTrue(TEXT("DualSense detection returns true when override is true"), UAshfallWidgetBase::IsDualSenseConnected());
+	UAshfallWidgetBase::TestDualSenseOverride = PrevDualSense;
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallUiHeroStatsAlwaysVisible, "Ashfall.Ui.HeroStatsAlwaysVisibleInAdaptiveMode", AshfallUiTests::Flags)
+bool FAshfallUiHeroStatsAlwaysVisible::RunTest(const FString& Parameters)
+{
+	for (const EAshfallHudLayout ActiveLayout : { EAshfallHudLayout::Play, EAshfallHudLayout::Window, EAshfallHudLayout::Device })
+	{
+		TestEqual(TEXT("vitals stay visible after Adaptive quiet timeout"),
+			UAshfallHudWidget::ComputeGroupTarget(ActiveLayout, UAshfallHudWidget::GVitals, true, false, false, false, true), 1.f);
+		TestEqual(TEXT("needs stay visible after Adaptive quiet timeout"),
+			UAshfallHudWidget::ComputeGroupTarget(ActiveLayout, UAshfallHudWidget::GNeeds, true, false, false, false, true), 1.f);
+		TestEqual(TEXT("level stays visible after Adaptive quiet timeout"),
+			UAshfallHudWidget::ComputeGroupTarget(ActiveLayout, UAshfallHudWidget::GLevel, true, false, false, false, true), 1.f);
+		TestEqual(TEXT("status stays visible after Adaptive quiet timeout"),
+			UAshfallHudWidget::ComputeGroupTarget(ActiveLayout, UAshfallHudWidget::GStatus, true, false, false, false, true), 1.f);
+		TestEqual(TEXT("compass detail follows layout rule after Adaptive quiet timeout"),
+			UAshfallHudWidget::ComputeGroupTarget(ActiveLayout, UAshfallHudWidget::GCompassDetail, true, false, false, false, true),
+			ActiveLayout == EAshfallHudLayout::Window ? 1.f : 0.f);
+		TestEqual(TEXT("level stays hidden when character has no level"),
+			UAshfallHudWidget::ComputeGroupTarget(ActiveLayout, UAshfallHudWidget::GLevel, true, false, false, false, false), 0.f);
+	}
+	for (const EAshfallHudLayout InactiveLayout : { EAshfallHudLayout::Dialogue, EAshfallHudLayout::Station, EAshfallHudLayout::Hidden })
+	{
+		TestEqual(TEXT("status hides outside play/window/device"),
+			UAshfallHudWidget::ComputeGroupTarget(InactiveLayout, UAshfallHudWidget::GStatus, false, true, true, true, true), 0.f);
+		TestEqual(TEXT("vitals hide outside play/window/device"),
+			UAshfallHudWidget::ComputeGroupTarget(InactiveLayout, UAshfallHudWidget::GVitals, false, true, true, true, true), 0.f);
+		TestEqual(TEXT("needs hide outside play/window/device"),
+			UAshfallHudWidget::ComputeGroupTarget(InactiveLayout, UAshfallHudWidget::GNeeds, false, true, true, true, true), 0.f);
+		TestEqual(TEXT("level hides outside play/window/device"),
+			UAshfallHudWidget::ComputeGroupTarget(InactiveLayout, UAshfallHudWidget::GLevel, false, true, true, true, true), 0.f);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallUiVehicleHudVisibleWhileDriving, "Ashfall.Ui.VehicleHudVisibleWhileDriving", AshfallUiTests::Flags)
+bool FAshfallUiVehicleHudVisibleWhileDriving::RunTest(const FString& Parameters)
+{
+	for (const EAshfallHudLayout ActiveLayout : { EAshfallHudLayout::Play, EAshfallHudLayout::Window })
+	{
+		TestEqual(TEXT("vehicle HUD stays visible while driving even in Adaptive quiet state"),
+			UAshfallHudWidget::ComputeGroupTarget(ActiveLayout, UAshfallHudWidget::GVehicle, true, false, false, false, true, true), 1.f);
+		TestEqual(TEXT("vehicle HUD hides on foot"),
+			UAshfallHudWidget::ComputeGroupTarget(ActiveLayout, UAshfallHudWidget::GVehicle, false, true, true, false, true, false), 0.f);
+	}
+	for (const EAshfallHudLayout OtherLayout : { EAshfallHudLayout::Dialogue, EAshfallHudLayout::Station, EAshfallHudLayout::Device, EAshfallHudLayout::Hidden })
+	{
+		TestEqual(TEXT("vehicle HUD hides outside play/window"),
+			UAshfallHudWidget::ComputeGroupTarget(OtherLayout, UAshfallHudWidget::GVehicle, false, true, true, true, true, true), 0.f);
+	}
 	return true;
 }
 

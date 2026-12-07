@@ -16,9 +16,8 @@ import json
 import math
 import shutil
 
-import unreal
-
 from . import convert, paths, ue
+from .convert import unity_yaw_to_ue_actor_yaw as actor_yaw, yaw_quat
 
 TAG = "ashfall.combat"
 WORLD_JSON = paths.EXPORT / "combat" / "world.json"
@@ -41,18 +40,6 @@ def unity_yaw(q):
     """Unity yaw (degrees) of a Unity quaternion's forward (+Z)."""
     f = convert.quat_rotate(tuple(q), (0.0, 0.0, 1.0))
     return math.degrees(math.atan2(f[0], f[2]))
-
-
-def actor_yaw(unity_yaw_deg):
-    """Unreal actor yaw whose +X looks along the Unity yaw (P maps Unity (x, y, z) to Unreal (-x, z, y))."""
-    r = math.radians(unity_yaw_deg)
-    fx, fz = math.sin(r), math.cos(r)
-    return math.degrees(math.atan2(fz, -fx))
-
-
-def yaw_quat(yaw_deg):
-    h = math.radians(yaw_deg) * 0.5
-    return (0.0, 0.0, math.sin(h), math.cos(h))
 
 
 def load_world(ctx):

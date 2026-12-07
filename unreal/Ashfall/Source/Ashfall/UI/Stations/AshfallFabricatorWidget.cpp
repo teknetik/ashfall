@@ -399,7 +399,7 @@ void UAshfallFabricatorWidget::RebuildDetail()
 		}))->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
 	}
 
-	// Right column: what it makes.
+	// Right column: what it makes, plus NOW / WITH MOD / CHANGE comparison for weapon mods.
 	Facts->AddChildToVerticalBox(MakeText(TEXT("SCHEMATIC"), FontPx(EFace::CapsMedium, 10.f, 1.f), Cyan()))->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
 	auto Fact = [&](const FString& L, const FString& V)
 	{
@@ -415,6 +415,82 @@ void UAshfallFabricatorWidget::RebuildDetail()
 	for (const FString& Tool : R->RequiredTools)
 	{
 		Fact(TEXT("Tool"), FAshfallCraftingText::ToolLine(M, Tool, StationId));
+	}
+
+	FitButton = nullptr;
+	if (const FAshfallCraftModifier* Mod = !R->OutputItemId.IsNone() ? M->Data().FindModifierByItem(R->OutputItemId) : nullptr)
+	{
+		FAshfallWeaponLoadout* Loadout = nullptr;
+		for (const FString& WId : Mod->WeaponIds)
+		{
+			if (FAshfallWeaponLoadout* L = M->GetLoadout(WId))
+			{
+				if (!Loadout || M->HasWeapon(WId)) { Loadout = L; }
+				if (M->HasWeapon(WId)) { break; }
+			}
+		}
+		if (Loadout)
+		{
+			const FAshfallWeaponStats NowS = Loadout->Stats();
+			const FAshfallWeaponStats AfterS = Loadout->Preview(Mod->Slot, Mod->ItemId);
+			const FAshfallWeaponStats MaxS = FAshfallWeaponStats::DefaultMax();
+			struct FCompRow { FString Label; float NowVal; float AfterVal; float MaxVal; bool bLowerBetter; const TCHAR* Unit; };
+			TArray<FCompRow> RowsComp;
+			auto AddComp = [&](const TCHAR* Name, float A, float B, float Cap, bool bLow, const TCHAR* Unit)
+			{
+				if (!FMath::IsNearlyEqual(A, B, 0.05f))
+				{
+					RowsComp.Add({ Name, A, B, FMath::Max(1.f, Cap), bLow, Unit });
+				}
+			};
+			AddComp(TEXT("DAMAGE"), NowS.Damage, AfterS.Damage, MaxS.Damage, false, TEXT(""));
+			AddComp(TEXT("ACCURACY"), NowS.Accuracy, AfterS.Accuracy, MaxS.Accuracy, false, TEXT(""));
+			AddComp(TEXT("RANGE"), NowS.Range, AfterS.Range, MaxS.Range, false, TEXT(" m"));
+			AddComp(TEXT("RECOIL"), NowS.Recoil, AfterS.Recoil, MaxS.Recoil, true, TEXT(""));
+			AddComp(TEXT("SPREAD"), NowS.Spread, AfterS.Spread, MaxS.Spread, true, TEXT("°"));
+			AddComp(TEXT("RPM"), NowS.FireInterval > 0.f ? 60.f / NowS.FireInterval : 0.f,
+				AfterS.FireInterval > 0.f ? 60.f / AfterS.FireInterval : 0.f, 600.f, false, TEXT(""));
+			AddComp(TEXT("ARMOUR PEN"), NowS.ArmourPenetration, AfterS.ArmourPenetration, FMath::Max(20.f, MaxS.ArmourPenetration), false, TEXT(""));
+			if (RowsComp.Num() == 0)
+			{
+				RowsComp.Add({ TEXT("ACCURACY"), NowS.Accuracy, AfterS.Accuracy, MaxS.Accuracy, false, TEXT("") });
+				RowsComp.Add({ TEXT("RECOIL"), NowS.Recoil, AfterS.Recoil, MaxS.Recoil, true, TEXT("") });
+			}
+			Facts->AddChildToVerticalBox(MakeText(FString::Printf(TEXT("%s · NOW / WITH MOD / CHANGE"), *Loadout->WeaponName().ToUpper()),
+				FontPx(EFace::CapsMedium, 10.f, 1.f), Cyan()))->SetPadding(FMargin(0.f, 16.f, 0.f, 6.f));
+			for (const FCompRow& Row : RowsComp)
+			{
+				Facts->AddChildToVerticalBox(MakePaint(FVector2D(360.0, Larger(34.f)), [Row](AshfallDraw::FCtx& C, FVector2f S)
+				{
+					const FSlateFontInfo LF = FontPx(EFace::CapsMedium, 10.f, 0.4f, false);
+					const FSlateFontInfo NF = AshfallFonts::Make(EFace::NumSemiBold, Larger(11.f));
+					const float Delta = Row.AfterVal - Row.NowVal;
+					const bool bBetter = Row.bLowerBetter ? (Delta < -0.01f) : (Delta > 0.01f);
+					const bool bWorse = Row.bLowerBetter ? (Delta > 0.01f) : (Delta < -0.01f);
+					const FLinearColor DeltaCol = bBetter ? Mint() : (bWorse ? AmberText() : WhiteDim());
+					AshfallDraw::Text(C, Row.Label, LF, FVector2f(0.f, 0.f), WhiteDim());
+					const FString Numbers = FString::Printf(TEXT("%.1f -> %.1f%s  (%s%.1f)"),
+						Row.NowVal, Row.AfterVal, Row.Unit, Delta > 0.f ? TEXT("+") : TEXT(""), Delta);
+					const FVector2f NS = AshfallDraw::Measure(Numbers, NF);
+					AshfallDraw::Text(C, Numbers, NF, FVector2f(S.X - NS.X, 0.f), DeltaCol);
+					const float BarW = S.X;
+					PaintMeter(C, FVector2f(0.f, S.Y - 14.f), FVector2f(BarW, 3.f), Row.NowVal / Row.MaxVal, WhiteDim(), false);
+					PaintMeter(C, FVector2f(0.f, S.Y - 8.f), FVector2f(BarW, 3.f), Row.AfterVal / Row.MaxVal, DeltaCol, false);
+				}))->SetPadding(FMargin(0.f, 0.f, 0.f, 4.f));
+			}
+			FString FitReason;
+			const bool bCanFit = !bWorking && M->CanFit(Loadout->WeaponId(), Mod->ItemId, FitReason, StationId);
+			TWeakObjectPtr<UAshfallFabricatorWidget> Weak(this);
+			FitButton = MakeStationAction([]() { return FString(TEXT("Fit to weapon")); }, FString(), TEXT("modify"), false,
+				[Weak]() { if (Weak.IsValid()) { Weak->FitMod(); } }, FVector2D(200.0, 38.0));
+			FitButton->SetIsEnabled(bCanFit);
+			Facts->AddChildToVerticalBox(FitButton)->SetPadding(FMargin(0.f, 12.f, 0.f, 4.f));
+			NameForQa(FitButton, TEXT("fab-fit"));
+			if (!bCanFit && !FitReason.IsEmpty())
+			{
+				Facts->AddChildToVerticalBox(MakeText(FitReason, FontPx(EFace::TextRegular, 11.f), WhiteDim(), true))->SetPadding(FMargin(0.f, 4.f, 0.f, 0.f));
+			}
+		}
 	}
 }
 
@@ -507,15 +583,45 @@ bool UAshfallFabricatorWidget::TogglePin()
 	return bOk;
 }
 
+bool UAshfallFabricatorWidget::FitMod()
+{
+	FAshfallCraftingModel* M = AshfallFab::Model(this);
+	const FAshfallCraftRecipe* R = M ? M->Recipe(Selected) : nullptr;
+	const FAshfallCraftModifier* Mod = (R && !R->OutputItemId.IsNone()) ? M->Data().FindModifierByItem(R->OutputItemId) : nullptr;
+	if (!M || !Mod)
+	{
+		Cue(EAshfallCue::Unavailable);
+		return false;
+	}
+	FString WeaponId;
+	for (const FString& WId : Mod->WeaponIds)
+	{
+		if (M->HasWeapon(WId)) { WeaponId = WId; break; }
+		if (WeaponId.IsEmpty()) { WeaponId = WId; }
+	}
+	FString Reason;
+	const bool bOk = !WeaponId.IsEmpty() && M->TryFit(WeaponId, Mod->ItemId, Reason, StationId);
+	Cue(bOk ? EAshfallCue::AnchorInstall : EAshfallCue::Unavailable);
+	ShowNotice(bOk ? FString::Printf(TEXT("Fitted %s."), *FAshfallCraftingText::ItemName(M, Mod->ItemId)) : Reason, !bOk);
+	ListSignature.Reset();
+	Refresh();
+	return bOk;
+}
+
 FReply UAshfallFabricatorWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
 	const FKey Key = InKeyEvent.GetKey();
-	if (Key == EKeys::K)
+	if (Key == EKeys::K || Key == EKeys::Gamepad_FaceButton_Top)
 	{
 		TogglePin();
 		return FReply::Handled();
 	}
-	if (Key == EKeys::Escape)
+	if (Key == EKeys::Gamepad_FaceButton_Left)
+	{
+		FitMod();
+		return FReply::Handled();
+	}
+	if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right)
 	{
 		// Esc first stops a running craft (nothing is used), then closes.
 		const FAshfallCraftingModel* M = AshfallFab::Model(this);

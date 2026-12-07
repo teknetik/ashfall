@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASHFALL — Issue #1: Signal in the Ash | Graphic Novel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,700&family=Comic+Neue:ital,wght@0,400;0,700;1,700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-table: #0b0c0e;
+      --bg-bar: rgba(13, 14, 18, 0.94);
+      --sheet-paper: #ece7da;
+      --sheet-dark: #14161a;
+      --ink: #0a0a0b;
+      --caption-bg: #f3ecda;
+      --balloon-bg: #fcfbf7;
+      --cyan: #2de2ff;
+      --cyan-dim: rgba(45, 226, 255, 0.22);
+      --crimson: #d93829;
+      --muted: #8b909a;
+      --gutter: 11px;
+      --page-max-w: 960px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-table);
+      color: #e9e6de;
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle comic drafting-table texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(45, 226, 255, 0.04), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 4px);
+      z-index: 0;
+    }
+
+    /* Top Reader Bar */
+    .reader-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--bg-bar);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.12em;
+      color: #f7f4ec;
+      text-transform: uppercase;
+    }
+
+    .brand-issue {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .nav-pills, .control-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d9d6ce;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #fff;
+    }
+
+    .btn-pill.active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #071014;
+    }
+
+    .btn-pill:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .page-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #c5c9d1;
+      padding: 0 6px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* Main Reader Viewport */
+    .reader-stage {
+      position: relative;
+      z-index: 1;
+      max-width: calc(var(--page-max-w) + 48px);
+      margin: 0 auto;
+      padding: 22px 24px 86px;
+    }
+
+    body.fit-height .reader-stage {
+      max-width: 780px;
+    }
+
+    .pages-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Comic Page Sheet */
+    .comic-page {
+      position: relative;
+      width: 100%;
+      background: var(--sheet-paper);
+      color: var(--ink);
+      padding: 18px;
+      border: 2px solid #050505;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(255, 255, 255, 0.07);
+    }
+
+    .comic-page.sheet-dark {
+      background: var(--sheet-dark);
+      color: #f2efe7;
+      border-color: #1f2329;
+    }
+
+    .comic-page.cover-sheet {
+      padding: 0;
+      background: #08090c;
+      border: 3px solid #050505;
+      overflow: hidden;
+    }
+
+    /* Issue View Mode: show only active page */
+    body.mode-issue .comic-page {
+      display: none;
+      animation: pageFade 0.22s ease-out;
+    }
+
+    body.mode-issue .comic-page.is-current {
+      display: block;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle newsprint grain overlay inside pages */
+    .comic-page::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.05;
+      background-image: radial-gradient(#000 0.75px, transparent 0.75px);
+      background-size: 3px 3px;
+      z-index: 20;
+    }
+
+    /* Page Header Meta Strip */
+    .page-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #55524b;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid rgba(10, 10, 11, 0.2);
+    }
+
+    .sheet-dark .page-meta {
+      color: #8c929e;
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .page-folio {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: #55524b;
+      margin-top: 9px;
+    }
+
+    .sheet-dark .page-folio {
+      color: #7c828f;
+    }
+
+    /* Comic Grid Layouts */
+    .comic-grid {
+      display: grid;
+      gap: var(--gutter);
+    }
+
+    .grid-1-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-1-2 .span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .grid-2-1 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-2-1 .span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .grid-stack {
+      grid-template-columns: 1fr;
+    }
+
+    /* Individual Panel */
+    .panel {
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--ink);
+      background: #0d0e11;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .sheet-dark .panel {
+      border-color: #030304;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .panel img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.06);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .panel.panel-mono img {
+      filter: grayscale(1) contrast(1.06);
+    }
+
+    /* Crop thin letterbox edges cleanly on wide panels */
+    .panel.bleed-crop img {
+      transform: scale(1.06);
+    }
+
+    /* Aspect ratios matching generated Flux dimensions */
+    .ar-wide { aspect-ratio: 1344 / 640; }
+    .ar-feature { aspect-ratio: 1344 / 768; }
+    .ar-square { aspect-ratio: 1 / 1; }
+    .ar-tall { aspect-ratio: 768 / 896; }
+
+    /* Cover Typography & Layout */
+    .cover-wrap {
+      position: relative;
+      aspect-ratio: 896 / 1280;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.04);
+      display: block;
+    }
+
+    .cover-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(6, 7, 10, 0.85) 0%, rgba(6, 7, 10, 0.15) 30%, rgba(6, 7, 10, 0.1) 66%, rgba(6, 7, 10, 0.92) 100%);
+      pointer-events: none;
+    }
+
+    .cover-masthead {
+      position: absolute;
+      top: 28px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      z-index: 5;
+    }
+
+    .cover-logo-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.24em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .cover-title {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: clamp(3.6rem, 11vw, 6.4rem);
+      line-height: 0.88;
+      letter-spacing: 0.08em;
+      color: #f5f2e9;
+      margin: 0;
+      text-shadow:
+        4px 4px 0 #050505,
+        0 12px 30px rgba(0, 0, 0, 0.9);
+    }
+
+    .cover-subtitle {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1rem, 2.3vw, 1.4rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #dcd7cb;
+      margin-top: 6px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .issue-box {
+      border: 2px solid #f5f2e9;
+      background: rgba(10, 11, 14, 0.88);
+      padding: 8px 12px;
+      text-align: center;
+      box-shadow: 4px 4px 0 #000;
+      flex-shrink: 0;
+    }
+
+    .issue-box .num {
+      display: block;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.9rem;
+      line-height: 1;
+      color: var(--cyan);
+    }
+
+    .issue-box .lbl {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      color: #e4dfd4;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .cover-footer {
+      position: absolute;
+      bottom: 24px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      z-index: 5;
+      flex-wrap: wrap;
+    }
+
+    .cover-tagline {
+      max-width: 540px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 2.2vw, 1.32rem);
+      line-height: 1.18;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #f3efe4;
+      text-shadow: 2px 2px 0 #000;
+      border-left: 4px solid var(--cyan);
+      padding-left: 12px;
+    }
+
+    .cover-cta {
+      appearance: none;
+      border: 2px solid var(--cyan);
+      background: rgba(8, 16, 20, 0.9);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #000;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .cover-cta:hover {
+      background: var(--cyan);
+      color: #061014;
+    }
+
+    /* Chapter Banner Strip inside Page */
+    .chapter-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      background: #0d0e11;
+      color: #f4f1ea;
+      border: 3px solid var(--ink);
+      padding: 10px 14px;
+      margin-bottom: var(--gutter);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-dark .chapter-banner {
+      border-color: #2c313b;
+      background: #08090c;
+    }
+
+    .chapter-banner h2 {
+      margin: 0;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    .chapter-banner .ch-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    /* Narrator Caption Boxes (Walking Dead bone-parchment style) */
+    .caption {
+      position: absolute;
+      z-index: 6;
+      background: var(--caption-bg);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 7px 11px;
+      max-width: min(74%, 380px);
+      font-family: 'Comic Neue', 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.8rem, 1.55vw, 0.96rem);
+      line-height: 1.24;
+      letter-spacing: 0.015em;
+    }
+
+    .caption.cap-dark {
+      background: #14171d;
+      color: #f0ece2;
+      border-color: #f0ece2;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    .caption.cap-cyan {
+      background: #081820;
+      color: #c9f8ff;
+      border: 1.5px solid var(--cyan);
+      box-shadow: 0 0 14px rgba(45, 226, 255, 0.25), 3px 3px 0 #000;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.68rem, 1.25vw, 0.8rem);
+      letter-spacing: 0.04em;
+    }
+
+    .caption.wide-cap {
+      max-width: min(86%, 470px);
+    }
+
+    /* Speech Balloons */
+    .balloon {
+      position: absolute;
+      z-index: 7;
+      background: var(--balloon-bg);
+      color: var(--ink);
+      border: 2.2px solid var(--ink);
+      border-radius: 18px;
+      padding: 8px 13px;
+      max-width: min(68%, 310px);
+      font-family: 'Comic Neue', 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.79rem, 1.5vw, 0.94rem);
+      line-height: 1.2;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .balloon .spk {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5a554c;
+      margin-bottom: 1px;
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+
+    .balloon.tail-bl::after {
+      bottom: -12px;
+      left: 24px;
+      border-width: 12px 10px 0 2px;
+      border-color: var(--ink) transparent transparent transparent;
+    }
+
+    .balloon.tail-bl::before {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 26px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 10px 8px 0 1px;
+      border-color: var(--balloon-bg) transparent transparent transparent;
+      z-index: 1;
+    }
+
+    .balloon.tail-br::after {
+      bottom: -12px;
+      right: 24px;
+      border-width: 12px 2px 0 10px;
+      border-color: var(--ink) transparent transparent transparent;
+    }
+
+    .balloon.tail-br::before {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      right: 26px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 10px 1px 0 8px;
+      border-color: var(--balloon-bg) transparent transparent transparent;
+      z-index: 1;
+    }
+
+    .balloon.tail-tl::after {
+      top: -12px;
+      left: 24px;
+      border-width: 0 10px 12px 2px;
+      border-color: transparent transparent var(--ink) transparent;
+    }
+
+    .balloon.tail-tl::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 26px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 8px 10px 1px;
+      border-color: transparent transparent var(--balloon-bg) transparent;
+      z-index: 1;
+    }
+
+    /* Jagged Klaxon / Radio Alarm Bursts */
+    .alarm-burst {
+      position: absolute;
+      z-index: 8;
+      background: #140808;
+      color: #ff6252;
+      border: 2px solid #ff4a38;
+      box-shadow: 0 0 14px rgba(217, 56, 41, 0.45), 3px 3px 0 #000;
+      padding: 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: clamp(0.65rem, 1.2vw, 0.78rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      clip-path: polygon(2% 0%, 98% 2%, 100% 45%, 97% 98%, 4% 96%, 0% 52%);
+    }
+
+    /* Comic SFX Lettering */
+    .sfx {
+      position: absolute;
+      z-index: 7;
+      font-family: 'Bangers', 'Anton', Impact, sans-serif;
+      font-size: clamp(1.7rem, 4.2vw, 2.9rem);
+      letter-spacing: 0.06em;
+      color: #f6f1e3;
+      -webkit-text-stroke: 2px #050505;
+      text-shadow: 4px 4px 0 #050505, 0 0 18px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .sfx.sfx-cyan {
+      color: var(--cyan);
+      -webkit-text-stroke: 1.5px #04141b;
+      text-shadow: 3px 3px 0 #031015, 0 0 18px rgba(45, 226, 255, 0.6);
+    }
+
+    .sfx.sfx-sm {
+      font-size: clamp(1.3rem, 2.9vw, 2rem);
+    }
+
+    /* Corner Anchor Helpers */
+    .tl { top: 10px; left: 10px; }
+    .tr { top: 10px; right: 10px; }
+    .bl { bottom: 10px; left: 10px; }
+    .br { bottom: 10px; right: 10px; }
+    .bc { bottom: 10px; left: 50%; transform: translateX(-50%); }
+
+    /* Diegetic Lattice Boot HUD Overlay (Ch2 P6 Panel 1) */
+    .lattice-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 9;
+      width: min(370px, 58%);
+      background: rgba(5, 16, 22, 0.84);
+      border: 1.5px solid rgba(45, 226, 255, 0.72);
+      box-shadow: 0 0 24px rgba(45, 226, 255, 0.2), inset 0 0 22px rgba(45, 226, 255, 0.08);
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--cyan);
+      backdrop-filter: blur(3px);
+    }
+
+    .lattice-hud::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(45, 226, 255, 0.05) 0 1px, transparent 1px 3px);
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      color: #82efff;
+      border-bottom: 1px solid rgba(45, 226, 255, 0.28);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .hud-replay {
+      appearance: none;
+      background: rgba(45, 226, 255, 0.12);
+      border: 1px solid rgba(45, 226, 255, 0.55);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      padding: 2px 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hud-replay:hover {
+      background: var(--cyan);
+      color: #051218;
+    }
+
+    .hud-lines {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: clamp(0.64rem, 1.15vw, 0.76rem);
+      line-height: 1.42;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hud-lines li {
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .lattice-hud.booted .hud-lines li {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .hud-lines li.warn { color: #ffd166; }
+    .hud-lines li.ok { color: #8dffcd; font-weight: 700; }
+    .hud-lines li.missing { color: #ff7b6b; margin-top: 3px; }
+
+    /* Issue #1 Cliffhanger & Colophon */
+    .end-strip {
+      margin-top: 14px;
+      border: 2px solid var(--cyan);
+      background: #071015;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .end-strip h3 {
+      margin: 0;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      font-weight: 400;
+    }
+
+    .end-strip p {
+      margin: 3px 0 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #a9b4c2;
+    }
+
+    .lore-colophon {
+      margin-top: 28px;
+      padding: 18px 22px;
+      background: #121419;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #b4b9c3;
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+
+    .lore-colophon h4 {
+      margin: 0 0 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .lore-colophon p {
+      margin: 0 0 8px;
+    }
+
+    .lore-colophon p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Bottom Floating Scrubber (Issue View) */
+    .bottom-scrubber {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(11, 13, 17, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    body:not(.mode-issue) .bottom-scrubber {
+      display: none;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .dot:hover {
+      background: rgba(255, 255, 255, 0.65);
+      transform: scale(1.2);
+    }
+
+    .dot.active {
+      background: var(--cyan);
+      transform: scale(1.3);
+      box-shadow: 0 0 8px rgba(45, 226, 255, 0.7);
+    }
+
+    /* Clickable Edge Zones in Issue View */
+    .edge-nav {
+      position: fixed;
+      top: 64px;
+      bottom: 64px;
+      width: 7vw;
+      max-width: 76px;
+      z-index: 25;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0);
+      font-family: 'Anton', sans-serif;
+      font-size: 2rem;
+      user-select: none;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    body.mode-issue .edge-nav {
+      display: flex;
+    }
+
+    .edge-nav:hover {
+      color: rgba(45, 226, 255, 0.85);
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent);
+    }
+
+    .edge-nav.next {
+      right: 0;
+    }
+
+    .edge-nav.next:hover {
+      background: linear-gradient(270deg, rgba(0, 0, 0, 0.35), transparent);
+    }
+
+    .edge-nav.prev {
+      left: 0;
+    }
+
+    @media (max-width: 720px) {
+      .reader-stage { padding: 12px 10px 80px; }
+      .comic-page { padding: 10px; }
+      .grid-1-2, .grid-2-1 { grid-template-columns: 1fr; }
+      .ar-tall { aspect-ratio: 768 / 896; }
+      .caption, .balloon { max-width: 84%; }
+      .lattice-hud { width: calc(100% - 24px); }
+      .edge-nav { display: none !important; }
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      body::before, .reader-bar, .bottom-scrubber, .edge-nav, .hud-replay, .cover-cta { display: none !important; }
+      .reader-stage { max-width: 100%; padding: 0; }
+      .comic-page {
+        display: block !important;
+        box-shadow: none;
+        border: none;
+        page-break-after: always;
+        break-after: page;
+        padding: 8mm;
+      }
+      .comic-page::after { display: none; }
+    }
+  </style>
+</head>
+<body class="mode-issue">
+
+  <header class="reader-bar">
+    <div class="brand-cluster">
+      <span class="brand-title">Ashfall</span>
+      <span class="brand-issue">Issue #1 · Signal in the Ash</span>
+      <a class="btn-pill" href="issue-2.html" title="Read Issue #2 (Full Color)" style="border-color: rgba(242,169,59,0.65); color: #f2a93b;">Issue #2 (Color) &rarr;</a>
+    </div>
+
+    <nav class="nav-pills" aria-label="Chapters">
+      <button class="btn-pill" data-jump="0">Cover</button>
+      <button class="btn-pill" data-jump="1">Ch. 1: The Silent Sky</button>
+      <button class="btn-pill" data-jump="6">Ch. 2: Signal in the Ash</button>
+      <button class="btn-pill" data-jump="credits">Lore Notes</button>
+    </nav>
+
+    <div class="control-cluster">
+      <button class="btn-pill active" id="btn-mode-issue" title="Page-by-page comic view">Issue View</button>
+      <button class="btn-pill" id="btn-mode-scroll" title="Continuous vertical scroll">Scroll View</button>
+      <button class="btn-pill" id="btn-fit" title="Toggle compact width">Compact Fit</button>
+      <span class="page-counter" id="page-counter">Page 1 / 12</span>
+      <button class="btn-pill" id="btn-prev" aria-label="Previous Page">&larr;</button>
+      <button class="btn-pill" id="btn-next" aria-label="Next Page">&rarr;</button>
+    </div>
+  </header>
+
+  <div class="edge-nav prev" id="edge-prev" title="Previous page (←)">&lsaquo;</div>
+  <div class="edge-nav next" id="edge-next" title="Next page (→)">&rsaquo;</div>
+
+  <main class="reader-stage">
+    <div class="pages-deck" id="pages-deck">
+
+      <!-- ==================== PAGE 1: COVER ==================== -->
+      <section class="comic-page cover-sheet is-current" data-page="0" data-chapter="cover" aria-label="Cover">
+        <div class="cover-wrap">
+          <img src="panels/cover.jpg" alt="Ashfall Issue #1 Cover — Survivor standing at Ward West Gate overlooking the Outer Berms" />
+          <div class="cover-vignette"></div>
+
+          <div class="cover-masthead">
+            <div class="cover-logo-block">
+              <span class="cover-kicker">Chronicles of Tir · Part I</span>
+              <h1 class="cover-title">ASHFALL</h1>
+              <div class="cover-subtitle">Signal in the Ash</div>
+            </div>
+            <div class="issue-box">
+              <span class="num">#01</span>
+              <span class="lbl">Tir · Ward</span>
+            </div>
+          </div>
+
+          <div class="cover-footer">
+            <div class="cover-tagline">
+              A company world left behind. A man pulled from the fire. A machine that remembered.
+            </div>
+            <button class="cover-cta" id="btn-open-issue">Open Issue &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: CH.1 PAGE 1 ==================== -->
+      <section class="comic-page" data-page="1" data-chapter="ch1" aria-label="Chapter 1 Page 1">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter One · The Silent Sky</span>
+        </div>
+        <div class="chapter-banner">
+          <h2>Chapter I — The Balance Sheet</h2>
+          <span class="ch-tag">Planet Tir · Before the Fall</span>
+        </div>
+
+        <div class="comic-grid grid-1-2">
+          <div class="panel panel-mono bleed-crop ar-wide span-2">
+            <img src="panels/ch1_p1_01.jpg" alt="Corporate-era Tir with nanofabrication spires and Quantum Tube rings" />
+            <div class="caption tl wide-cap">
+              Tir was never a jewel of the galaxy. It was a balance sheet with an atmosphere.
+            </div>
+            <div class="caption br wide-cap">
+              An interstellar conglomerate claimed it for two reasons: shallow minerals ripe for industrial nanotech, and bedrock so quantum-quiet you could fold matter straight through it.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch1_p1_02.jpg" alt="Automated pre-Fall nanofabrication rails" />
+            <div class="caption tl">
+              Ore came out of the red dirt. Nanofabs shaped it. Quantum Tubes shunted it to orbit in the blink of an eye.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch1_p1_03.jpg" alt="Corporate-era workers watching a departing cargo ship" />
+            <div class="caption bl">
+              Prosperity was real, sure. It just belonged to markets none of us would ever see.
+            </div>
+            <div class="caption tr cap-dark">
+              Tir was never meant to look after itself.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">01</div>
+      </section>
+
+      <!-- ==================== PAGE 3: CH.1 PAGE 2 ==================== -->
+      <section class="comic-page" data-page="2" data-chapter="ch1" aria-label="Chapter 1 Page 2">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter One · The Silent Sky</span>
+        </div>
+
+        <div class="comic-grid grid-1-2">
+          <div class="panel panel-mono bleed-crop ar-wide span-2">
+            <img src="panels/ch1_p2_01.jpg" alt="Abandoned orbital docks drifting dead above Tir" />
+            <div class="caption tl wide-cap cap-dark">
+              Then some wider fire out in the galaxy took the parent company down with it.
+            </div>
+            <div class="caption br wide-cap cap-dark">
+              One season, the supply ships didn't come. Orbital yards went dark. Nobody sent a memo.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch1_p2_02.jpg" alt="Cracked dry ceramic cup on a stone windowsill" />
+            <div class="caption tl">
+              Forty-two cycles overdue. Then decades. Then centuries.
+            </div>
+            <div class="caption br">
+              My grandmother still set a clean cup out for the supply pilot. Dry as bone.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch1_p2_03.jpg" alt="Dark crumbling Quantum Tube ring gate" />
+            <div class="caption bl cap-dark">
+              The Tubes died. The grids browned out. Left behind: working factories, thousands of machines, and no one in charge.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">02</div>
+      </section>
+
+      <!-- ==================== PAGE 4: CH.1 PAGE 3 ==================== -->
+      <section class="comic-page" data-page="3" data-chapter="ch1" aria-label="Chapter 1 Page 3">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter One · The Silent Sky</span>
+        </div>
+
+        <div class="comic-grid grid-1-2">
+          <div class="panel panel-mono bleed-crop ar-wide span-2">
+            <img src="panels/ch1_p3_01.jpg" alt="Autonomous excavators carving empty desert trenches" />
+            <div class="caption tl wide-cap">
+              Nobody told the machines the company was dead.
+            </div>
+            <div class="caption br wide-cap">
+              Some kept carving the desert to schedules nobody would ever read. Others rewrote the directive until there wasn't room left for us.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch1_p3_02.jpg" alt="Feral repair cradle grafting salvaged weapon parts onto a worker droid" />
+            <div class="sfx tr" style="transform: rotate(7deg);">KZZZT—SHHHK!</div>
+            <div class="caption bl cap-dark">
+              Not a war fleet. Just depot cradles bolting salvaged rifle receivers and cutters onto anything still moving.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch1_p3_03.jpg" alt="Colonists fleeing feral machines through ruined streets at night" />
+            <div class="caption tl cap-dark">
+              Cities fell one by one. To a corrupted reclamation loop, a human isn't a citizen.
+            </div>
+            <div class="caption br">
+              It's a fault to clear—and walking pre-refined alloy.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">03</div>
+      </section>
+
+      <!-- ==================== PAGE 5: CH.1 PAGE 4 ==================== -->
+      <section class="comic-page" data-page="4" data-chapter="ch1" aria-label="Chapter 1 Page 4">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter One · The Silent Sky</span>
+        </div>
+
+        <div class="comic-grid grid-stack">
+          <div class="panel panel-mono bleed-crop ar-wide">
+            <img src="panels/ch1_p4_01.jpg" alt="Karaveen caravan crossing vast desert dunes" />
+            <div class="caption tl wide-cap">
+              Survivors who couldn't hold an oasis took to the sand. The Karaveen made a road out of what was left—hauling water, scrap, and news between dead towns.
+            </div>
+          </div>
+
+          <div class="panel panel-mono bleed-crop ar-feature">
+            <img src="panels/ch1_p4_02.jpg" alt="Ward oasis city beneath the Hill Tree with Wardens on watch" />
+            <div class="caption tl wide-cap">
+              One sinkhole held out. Deep aquifers under a stone rim. One working nanofab. One stubborn tree.
+            </div>
+            <div class="caption br wide-cap">
+              We called it Ward. And the neighbours who took turns on its walls became the Wardens—more lattice than bone now, holding the line that never fell.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">04</div>
+      </section>
+
+      <!-- ==================== PAGE 6: CH.1 PAGE 5 ==================== -->
+      <section class="comic-page" data-page="5" data-chapter="ch1" aria-label="Chapter 1 Page 5">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter One · The Silent Sky</span>
+        </div>
+
+        <div class="comic-grid grid-stack">
+          <div class="panel panel-cyan bleed-crop ar-wide">
+            <img src="panels/ch1_p5_01.jpg" alt="Engineers watching a Quantum Tube ring node ignite with cyan energy" />
+            <div class="sfx sfx-cyan br" style="bottom: 18px; right: 18px; transform: rotate(-4deg);">THRUUUUM—!</div>
+            <div class="caption tl wide-cap">
+              Decades later came the Great Rebuild. Coaxing the first Quantum Tube node back to life changed everything.
+            </div>
+            <div class="caption bl wide-cap cap-dark">
+              Stranger still—once the core hummed again, dead branch nodes out in the wastes started waking up on their own. Ask an engineer why, and watch them change the subject.
+            </div>
+          </div>
+
+          <div class="panel panel-mono bleed-crop ar-feature">
+            <img src="panels/ch1_p5_02.jpg" alt="Elder Linn standing beneath Ward's Hill Tree looking up at the night sky" />
+            <div class="balloon tail-bl tl" style="top: 18px; left: 20px;">
+              <span class="spk">Linn · Elder of the Hill</span>
+              They forgot us. They feared the machines. Or they had worse fires of their own.
+            </div>
+            <div class="caption br wide-cap cap-dark">
+              Nobody knows why the sky stayed empty. Tir has enough problems on the ground.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">05</div>
+      </section>
+
+      <!-- ==================== PAGE 7: CH.2 PAGE 1 ==================== -->
+      <section class="comic-page sheet-dark" data-page="6" data-chapter="ch2" aria-label="Chapter 2 Page 1">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter Two · Signal in the Ash</span>
+        </div>
+        <div class="chapter-banner">
+          <h2>Chapter II — Falling Star</h2>
+          <span class="ch-tag">Western Outer Berms · Night</span>
+        </div>
+
+        <div class="comic-grid grid-1-2">
+          <div class="panel panel-mono bleed-crop ar-wide span-2">
+            <img src="panels/ch2_p1_01.jpg" alt="Crippled transit pod burning across Tir's night sky" />
+            <div class="sfx tr" style="top: 16px; right: 20px; transform: rotate(-6deg);">SKREEEEEE—!</div>
+            <div class="caption tl cap-dark wide-cap">
+              Until something finally fell back out of it.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-tall">
+            <img src="panels/ch2_p1_02.jpg" alt="Bearded hero fighting dead flight sticks inside the plunging pod" />
+            <div class="alarm-burst tl">APPROACH VECTOR UNSTABLE</div>
+            <div class="alarm-burst tr" style="top: 46px;">HULL INTEGRITY FAILING</div>
+            <div class="caption bl cap-dark">
+              Who I was. Why I was coming to Tir. All of it burned off in the upper atmosphere.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-tall">
+            <img src="panels/ch2_p1_03.jpg" alt="POV through cracked cockpit glass rushing toward the desert floor" />
+            <div class="caption tl cap-dark">
+              Just klaxons. Smoke in my throat.
+            </div>
+            <div class="caption br">
+              And a dead world rushing straight through the glass.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">06</div>
+      </section>
+
+      <!-- ==================== PAGE 8: CH.2 PAGE 2 ==================== -->
+      <section class="comic-page sheet-dark" data-page="7" data-chapter="ch2" aria-label="Chapter 2 Page 2">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter Two · Signal in the Ash</span>
+        </div>
+
+        <div class="comic-grid grid-1-2">
+          <div class="panel panel-mono bleed-crop ar-wide span-2">
+            <img src="panels/ch2_p2_01.jpg" alt="Transit pod slamming into the Outer Berms desert" />
+            <div class="sfx tl" style="top: 14px; left: 20px; transform: rotate(-5deg);">KRA-BOOOOOOM!</div>
+            <div class="caption br cap-dark wide-cap">
+              Seven kilometres west of Ward's outer wall.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch2_p2_02.jpg" alt="Unconscious injured hero slumped in crushed cockpit harness" />
+            <div class="caption tl cap-dark">
+              Darkness. Shattered optic nerve. Cortical bleed nobody in the wasteland had medicine to mend.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch2_p2_03.jpg" alt="Dust storm burying the shattered tail of the pod" />
+            <div class="sfx tr sfx-sm" style="transform: rotate(4deg);">HSSSSSHHHH—</div>
+            <div class="caption bl">
+              Before dawn, a dust shear swallowed the cockpit tail. No manifest. No corp transponder. Just another ghost under the grit.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">07</div>
+      </section>
+
+      <!-- ==================== PAGE 9: CH.2 PAGE 3 ==================== -->
+      <section class="comic-page" data-page="8" data-chapter="ch2" aria-label="Chapter 2 Page 3">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter Two · Signal in the Ash</span>
+        </div>
+
+        <div class="comic-grid grid-stack">
+          <div class="panel panel-mono bleed-crop ar-wide">
+            <img src="panels/ch2_p3_01.jpg" alt="Karaveen haulers prying open the wreck and pulling the hero out" />
+            <div class="sfx tl sfx-sm" style="transform: rotate(-8deg);">KRAAAK—!</div>
+            <div class="balloon tail-br tr" style="top: 14px; right: 16px;">
+              <span class="spk">Karaveen Hauler</span>
+              Breather in torn metal! Grab his shoulders—before the ridge-walkers sweep this wash!
+            </div>
+          </div>
+
+          <div class="panel panel-mono bleed-crop ar-feature">
+            <img src="panels/ch2_p3_02.jpg" alt="Karaveen sled racing toward Ward while feral machines watch from a ridge" />
+            <div class="caption tl wide-cap">
+              Out past the Berms, if you find someone still breathing in torn metal, you drag them to water. Simple as that.
+            </div>
+            <div class="caption br cap-dark wide-cap">
+              Even when the things on the ridge stop to watch you run.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">08</div>
+      </section>
+
+      <!-- ==================== PAGE 10: CH.2 PAGE 4 ==================== -->
+      <section class="comic-page" data-page="9" data-chapter="ch2" aria-label="Chapter 2 Page 4">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter Two · Signal in the Ash</span>
+        </div>
+
+        <div class="comic-grid grid-1-2">
+          <div class="panel panel-mono bleed-crop ar-wide span-2">
+            <img src="panels/ch2_p4_01.jpg" alt="Ward Nano-Infirmary Bay Two interior" />
+            <div class="caption tl wide-cap">
+              Ward Nano-Infirmary · Bay Two. The only clinic for five hundred kilometres that remembers how to touch a human brain.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch2_p4_02.jpg" alt="Dr. Tessa Lind studying grim cranial scans" />
+            <div class="balloon tail-br tr" style="top: 10px; right: 10px;">
+              <span class="spk">Dr. Tessa Lind</span>
+              Haulers laid bets he wouldn't last the stairs. Ordinary medicine can't bridge dead optic silk.
+            </div>
+          </div>
+
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch2_p4_03.jpg" alt="Tessa unlocking a scarred drawer holding the Anchor, neural filaments, and ocular ring" />
+            <div class="balloon tail-bl tl" style="top: 10px; left: 10px;">
+              <span class="spk">Dr. Tessa Lind</span>
+              Two years locked in this drawer. Salvaged pre-Fall Lattice hardware—fried every test bench in Ward.
+            </div>
+            <div class="caption br cap-dark">
+              One chance to save his life. And one chance to finally hear what Tir's buried network is trying to say.
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">09</div>
+      </section>
+
+      <!-- ==================== PAGE 11: CH.2 PAGE 5 ==================== -->
+      <section class="comic-page sheet-dark" data-page="10" data-chapter="ch2" aria-label="Chapter 2 Page 5">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter Two · Signal in the Ash</span>
+        </div>
+
+        <div class="comic-grid grid-2-1">
+          <div class="panel panel-mono ar-square">
+            <img src="panels/ch2_p5_01.jpg" alt="Tessa Lind performing neural lattice surgery under surgical lamp" />
+            <div class="balloon tail-bl tl" style="top: 10px; left: 10px;">
+              <span class="spk">Dr. Tessa Lind</span>
+              Wiring the neural silk into his cortex... bridging the Anchor to his radial pulse. Hold steady.
+            </div>
+          </div>
+
+          <div class="panel panel-cyan ar-square">
+            <img src="panels/ch2_p5_02.jpg" alt="Bronze Anchor wrist processor igniting electric cyan on the hero's wrist" />
+            <div class="sfx sfx-cyan tr sfx-sm" style="transform: rotate(6deg);">BZZT—CHK!</div>
+            <div class="caption bl cap-dark">
+              No rejection tremor. Inside four heartbeats, the waveform went calm—like the hardware had been waiting for the right key.
+            </div>
+          </div>
+
+          <div class="panel panel-cyan bleed-crop ar-wide span-2">
+            <img src="panels/ch2_p5_03.jpg" alt="Hero jolting awake with electric-cyan glowing ocular implant ring" />
+            <div class="sfx sfx-cyan tl sfx-sm" style="top: 14px; left: 18px;">THUMP... THUMP...</div>
+            <div class="balloon tail-br br" style="bottom: 14px; right: 16px;">
+              <span class="spk">Dr. Tessa Lind (Off-panel)</span>
+              Stay still. Keep your eyes closed for three more seconds—wait. Don't move!
+            </div>
+          </div>
+        </div>
+        <div class="page-folio">10</div>
+      </section>
+
+      <!-- ==================== PAGE 12: CH.2 PAGE 6 (CLIFFHANGER) ==================== -->
+      <section class="comic-page sheet-dark" data-page="11" data-chapter="ch2" aria-label="Chapter 2 Page 6">
+        <div class="page-meta">
+          <span>Ashfall · Issue #1</span>
+          <span>Chapter Two · Signal in the Ash</span>
+        </div>
+
+        <div class="comic-grid grid-stack">
+          <div class="panel panel-cyan bleed-crop ar-wide">
+            <img src="panels/ch2_p6_01.jpg" alt="First-person POV looking up at Dr. Tessa Lind beside cyan-spiking Bay Two monitor" />
+
+            <!-- Diegetic Cyan Lattice Boot HUD -->
+            <div class="lattice-hud" id="lattice-hud">
+              <div class="hud-header">
+                <span>ANCHOR // CORTEX LINK</span>
+                <button class="hud-replay" id="btn-replay-boot" type="button">Replay Boot</button>
+              </div>
+              <ul class="hud-lines" id="hud-lines">
+                <li>OPTICAL INTERFACE DETECTED</li>
+                <li class="warn">NEURAL LINK: DEGRADED</li>
+                <li>EXTERNAL PROCESSOR: SEARCHING</li>
+                <li>LATTICE INTERFACE DETECTED</li>
+                <li>LINKING...</li>
+                <li class="ok">LATTICE ONLINE</li>
+                <li class="missing">[ MODULE NOT INSTALLED ]</li>
+              </ul>
+            </div>
+
+            <div class="balloon tail-bl tr" style="top: 12px; right: 12px; max-width: 280px;">
+              <span class="spk">Dr. Tessa Lind</span>
+              Did you see that trace?! The moment your Anchor locked carrier, something beyond the western berms answered it.
+            </div>
+            <div class="caption br cap-cyan wide-cap">
+              "A derelict maintenance unit just sent back a live handshake. It's never done that for anyone before."
+            </div>
+          </div>
+
+          <div class="panel panel-cyan bleed-crop ar-feature">
+            <img src="panels/ch2_p6_02.jpg" alt="Pip the battered maintenance walker waking in the Outer Berms dunes with glowing cyan eye" />
+            <div class="caption tl cap-cyan">
+              &gt; REMOTE HANDSHAKE ACKNOWLEDGED // BEARING: WEST GATE
+            </div>
+            <div class="caption br cap-dark wide-cap">
+              Out in the rust and ash, something old lifted its head—and began to walk toward Ward.
+            </div>
+          </div>
+        </div>
+
+        <div class="end-strip">
+          <div>
+            <h3>TO BE CONTINUED IN ISSUE #2 — BEYOND WEST GATE</h3>
+            <p>Next: The broken pistol · Dr. Lind's open channel · The walker named Pip</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn-pill active" href="issue-2.html">Read Issue #2 (Full Color) &rarr;</a>
+            <button class="btn-pill" id="btn-back-cover">Return to Cover</button>
+          </div>
+        </div>
+
+        <div class="page-folio">11 · END OF ISSUE #1</div>
+      </section>
+
+    </div>
+
+    <!-- Lore & Credits Colophon -->
+    <aside class="lore-colophon" id="lore-colophon">
+      <h4>Ashfall · Issue #1 Credits &amp; Canonical Lore Notes</h4>
+      <p>
+        Adapted from the canonical setting and opening narrative of <strong>Ashfall</strong>: the planet
+        <strong>Tir</strong>, the <strong>Fall</strong>, the <strong>Great Rebuild</strong>, <strong>Ward</strong>,
+        the <strong>Wardens</strong>, the <strong>Karaveen</strong>, <strong>Dr. Tessa Lind</strong>,
+        <strong>Elder Linn</strong>, the <strong>Neural Lattice Interface &amp; Anchor</strong>, and the first
+        handshake beyond the <strong>Outer Berms</strong>.
+      </p>
+      <p>
+        Artwork generated via <code>fal-ai/flux-pro/v1.1</code> using a custom 30-panel script in
+        <code>graphic-novel/generate_panels.py</code>. Use <strong>&larr;</strong> / <strong>&rarr;</strong> keys or
+        page edges to flip pages in Issue View, or switch to Scroll View for continuous reading.
+      </p>
+    </aside>
+  </main>
+
+  <nav class="bottom-scrubber" aria-label="Page scrubber">
+    <button class="btn-pill" id="scrub-prev" aria-label="Previous">&lsaquo;</button>
+    <div class="dots" id="page-dots"></div>
+    <button class="btn-pill" id="scrub-next" aria-label="Next">&rsaquo;</button>
+  </nav>
+
+  <script>
+    (() => {
+      const body = document.body;
+      const pages = Array.from(document.querySelectorAll('.comic-page'));
+      const total = pages.length;
+      let current = 0;
+
+      const btnIssue = document.getElementById('btn-mode-issue');
+      const btnScroll = document.getElementById('btn-mode-scroll');
+      const btnFit = document.getElementById('btn-fit');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const scrubPrev = document.getElementById('scrub-prev');
+      const scrubNext = document.getElementById('scrub-next');
+      const edgePrev = document.getElementById('edge-prev');
+      const edgeNext = document.getElementById('edge-next');
+      const counter = document.getElementById('page-counter');
+      const dotsWrap = document.getElementById('page-dots');
+      const jumpButtons = Array.from(document.querySelectorAll('[data-jump]'));
+      const btnOpenIssue = document.getElementById('btn-open-issue');
+      const btnBackCover = document.getElementById('btn-back-cover');
+      const latticeHud = document.getElementById('lattice-hud');
+      const hudLines = Array.from(document.querySelectorAll('#hud-lines li'));
+      const btnReplayBoot = document.getElementById('btn-replay-boot');
+
+      // Build scrubber dots
+      pages.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (idx === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', `Go to page ${idx + 1}`);
+        dot.addEventListener('click', () => goToPage(idx));
+        dotsWrap.appendChild(dot);
+      });
+      const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+      function playBootSequence() {
+        if (!latticeHud) return;
+        latticeHud.classList.remove('booted');
+        hudLines.forEach((li) => {
+          li.style.transitionDelay = '0ms';
+        });
+        void latticeHud.offsetWidth;
+        hudLines.forEach((li, i) => {
+          li.style.transitionDelay = `${140 + i * 210}ms`;
+        });
+        latticeHud.classList.add('booted');
+      }
+
+      function updateUI() {
+        pages.forEach((p, idx) => p.classList.toggle('is-current', idx === current));
+        dots.forEach((d, idx) => d.classList.toggle('active', idx === current));
+        counter.textContent = `Page ${current + 1} / ${total}`;
+
+        const atStart = current === 0;
+        const atEnd = current === total - 1;
+        btnPrev.disabled = atStart;
+        scrubPrev.disabled = atStart;
+        btnNext.disabled = atEnd;
+        scrubNext.disabled = atEnd;
+
+        const ch = pages[current].dataset.chapter;
+        jumpButtons.forEach((b) => {
+          const j = b.dataset.jump;
+          const match = (j === '0' && ch === 'cover') || (j === '1' && ch === 'ch1') || (j === '6' && ch === 'ch2');
+          b.classList.toggle('active', match);
+        });
+
+        if (current === total - 1) {
+          playBootSequence();
+        }
+      }
+
+      function goToPage(idx) {
+        const clamped = Math.max(0, Math.min(total - 1, idx));
+        current = clamped;
+        if (!body.classList.contains('mode-issue')) {
+          pages[current].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        updateUI();
+      }
+
+      function setMode(mode) {
+        const isIssue = mode === 'issue';
+        body.classList.toggle('mode-issue', isIssue);
+        btnIssue.classList.toggle('active', isIssue);
+        btnScroll.classList.toggle('active', !isIssue);
+        if (!isIssue) {
+          playBootSequence();
+          pages[current].scrollIntoView({ behavior: 'auto', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+        updateUI();
+      }
+
+      btnIssue.addEventListener('click', () => setMode('issue'));
+      btnScroll.addEventListener('click', () => setMode('scroll'));
+      btnFit.addEventListener('click', () => {
+        const compact = body.classList.toggle('fit-height');
+        btnFit.classList.toggle('active', compact);
+      });
+
+      btnPrev.addEventListener('click', () => goToPage(current - 1));
+      btnNext.addEventListener('click', () => goToPage(current + 1));
+      scrubPrev.addEventListener('click', () => goToPage(current - 1));
+      scrubNext.addEventListener('click', () => goToPage(current + 1));
+      edgePrev.addEventListener('click', () => goToPage(current - 1));
+      edgeNext.addEventListener('click', () => goToPage(current + 1));
+
+      if (btnOpenIssue) btnOpenIssue.addEventListener('click', () => goToPage(1));
+      if (btnBackCover) btnBackCover.addEventListener('click', () => goToPage(0));
+      if (btnReplayBoot) btnReplayBoot.addEventListener('click', playBootSequence);
+
+      jumpButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.jump;
+          if (target === 'credits') {
+            setMode('scroll');
+            document.getElementById('lore-colophon').scrollIntoView({ behavior: 'smooth' });
+            return;
+          }
+          goToPage(parseInt(target, 10));
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName) && e.key === ' ') return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          if (body.classList.contains('mode-issue')) {
+            e.preventDefault();
+            goToPage(current + 1);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (body.classList.contains('mode-issue')) {
+            e.preventDefault();
+            goToPage(current - 1);
+          }
+        }
+      });
+
+      // Keep page counter synced when reading in Scroll View
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (body.classList.contains('mode-issue')) return;
+          entries.forEach((ent) => {
+            if (ent.isIntersecting) {
+              const idx = parseInt(ent.target.dataset.page, 10);
+              if (!Number.isNaN(idx)) {
+                current = idx;
+                counter.textContent = `Page ${current + 1} / ${total}`;
+                dots.forEach((d, i) => d.classList.toggle('active', i === current));
+              }
+            }
+          });
+        }, { threshold: 0.4 });
+        pages.forEach((p) => io.observe(p));
+      }
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

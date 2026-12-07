@@ -16,6 +16,7 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Engine/Texture2D.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallMerchantStock.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "InputCoreTypes.h"
@@ -399,6 +400,14 @@ FString UAshfallTradeWidget::ReasonFor(const FAshfallItemSpec& Item) const
 	if (Pack.Room(Item.Id) <= 0)
 	{
 		return FString::Printf(TEXT("You can carry at most %d."), Item.MaxStack);
+	}
+	if (const FAshfallCharacterModel* Ch = Session->GetCore().Character())
+	{
+		if (Ch->PackWeightKg() + Item.WeightKg > Ch->StorageCapacity() + 0.05f
+			|| (Pack.Quantity(Item.Id) == 0 && Ch->PackSlotsUsed() >= Ch->PackSlotCapacity()))
+		{
+			return TEXT("Not enough carrying capacity.");
+		}
 	}
 	return FString();
 }
@@ -804,12 +813,26 @@ void UAshfallTradeWidget::ShowNotice(const FString& Text, bool bRefused)
 
 FReply UAshfallTradeWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
-	if (InKeyEvent.GetKey() == EKeys::Escape)
+	const FKey Key = InKeyEvent.GetKey();
+	if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right)
 	{
 		if (UAshfallSessionSubsystem* Session = GetSession())
 		{
 			Session->CloseModal();
 		}
+		return FReply::Handled();
+	}
+	if (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder)
+	{
+		const UAshfallSessionSubsystem* Session = GetSession();
+		const bool bHasMag = Session && Session->GetActiveShopProfile().bMagazines;
+		if (Key == EKeys::Gamepad_LeftShoulder) { if (bShelf) SetSelling(true); else if (bSelling) SetSelling(false); }
+		else { if (!bSelling && !bShelf) SetSelling(true); else if (bSelling && bHasMag) ShowShelf(); else if (bHasMag && bShelf) SetSelling(false); }
+		return FReply::Handled();
+	}
+	if (Key == EKeys::Gamepad_FaceButton_Left)
+	{
+		TradeSelected();
 		return FReply::Handled();
 	}
 	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);

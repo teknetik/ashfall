@@ -178,11 +178,6 @@ const FAshfallFieldOrder* FAshfallFieldOrderSet::FindOrder(const FString& OrderI
 	return Orders.FindByPredicate([&OrderId](const FAshfallFieldOrder& O) { return O.Id.Equals(OrderId, ESearchCase::CaseSensitive); });
 }
 
-const FAshfallFieldOrder* FAshfallFieldOrderSet::FindErrand(const FString& ErrandId) const
-{
-	return Errands.FindByPredicate([&ErrandId](const FAshfallFieldOrder& O) { return O.Id.Equals(ErrandId, ESearchCase::CaseSensitive); });
-}
-
 int32 FAshfallFieldOrderSet::IndexOfOrder(const FAshfallFieldOrder* Order) const
 {
 	if (!Order || Orders.Num() == 0) return INDEX_NONE;

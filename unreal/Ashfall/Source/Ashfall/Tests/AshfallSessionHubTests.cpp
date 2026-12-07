@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Combat/AshfallCombatRules.h"
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallFieldOrderProgress.h"
@@ -11,7 +12,9 @@
 #include "Game/AshfallHotbarModel.h"
 #include "Game/AshfallJson.h"
 #include "Game/AshfallItemLocks.h"
+#include "Game/AshfallLatticeModel.h"
 #include "Game/AshfallLootBook.h"
+#include "Game/AshfallMerchantStock.h"
 #include "Game/AshfallSessionCore.h"
 #include "Game/AshfallStashModel.h"
 #include "Game/AshfallSurvivalModel.h"
@@ -458,6 +461,85 @@ bool FAshfallHubHotbarCarry::RunTest(const FString& Parameters)
 	TestFalse(TEXT("1 and 2 hold weapons"), Core->AssignHotbar(1, TEXT("medkit")));
 	TestTrue(TEXT("weapon slot notice"), Core->GetNotice().Contains(TEXT("primary weapon and sidearm")));
 	TestFalse(TEXT("scrap is not usable"), Core->AssignHotbar(5, TEXT("scrap_alloy")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallHubHillTreeVisit, "Ashfall.Session.HillTreeVisitRegistersArrivalStep", AshfallTests::Flags)
+bool FAshfallHubHillTreeVisit::RunTest(const FString& Parameters)
+{
+	using namespace AshfallHubTests;
+	FHubSaveFolder Folder;
+	TUniquePtr<FAshfallSessionCore> Core = Rig(*this, Folder);
+	if (!Core->IsReady()) return false;
+	Core->bStarted = true;
+	TestFalse(TEXT("starts unvisited"), Core->bVisitedHill);
+	TestEqualSensitive(TEXT("initial objective asks for hill tree"), Core->CityObjective(), FString(TEXT("Reach the Hill Tree.")));
+	TestFalse(TEXT("spawn at East Gate is not Hill Tree"), FAshfallSessionCore::IsAtHillTree(FVector(-4300.0, 0.0, 2.0)));
+	TestFalse(TEXT("lower avenue near terrace is too low"), FAshfallSessionCore::IsAtHillTree(FVector(-1300.0, 0.0, 2.0)));
+	TestFalse(TEXT("under terrace height rejected"), FAshfallSessionCore::IsAtHillTree(FVector(-400.0, 0.0, 50.0)));
+	TestTrue(TEXT("hill_tree landmark is at Hill Tree"), FAshfallSessionCore::IsAtHillTree(FVector(-400.0, 0.0, 152.0)));
+	TestTrue(TEXT("far side of Hill Tree terrace accepted"), FAshfallSessionCore::IsAtHillTree(FVector(350.0, 200.0, 152.0)));
+	TestTrue(TEXT("MarkHillVisited returns true first time"), Core->MarkHillVisited());
+	TestTrue(TEXT("bVisitedHill flipped"), Core->bVisitedHill);
+	TestTrue(TEXT("session marked dirty"), Core->IsDirty());
+	TestTrue(TEXT("objective advances past Reach the Hill Tree"), Core->CityObjective().Contains(TEXT("Meet the colonists")));
+	TestFalse(TEXT("MarkHillVisited is idempotent"), Core->MarkHillVisited());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallSessionNanostimAndPrograms, "Ashfall.Session.NanostimGeneralStoreAndLatticeProgramRun", AshfallTests::Flags)
+bool FAshfallSessionNanostimAndPrograms::RunTest(const FString& Parameters)
+{
+	using namespace AshfallHubTests;
+	FHubSaveFolder Folder;
+	TUniquePtr<FAshfallSessionCore> Core = Rig(*this, Folder);
+	if (!TestTrue(TEXT("session ready"), Core->IsReady()))
+	{
+		return false;
+	}
+
+	const FAshfallItemSpec* Nanostim = Core->Shop().Spec(TEXT("nanostim"));
+	if (!TestNotNull(TEXT("nanostim in city catalog"), Nanostim))
+	{
+		return false;
+	}
+	FAshfallShopProfile BasicGeneral;
+	BasicGeneral.bSupplies = true;
+	BasicGeneral.ExcludeTags = { TEXT("field_supply_only"), TEXT("provisions_only") };
+	TestTrue(TEXT("Basic General stocks nanostim"), FAshfallMerchantStock::CanBuy(*Nanostim, BasicGeneral));
+
+	FString Msg;
+	TestTrue(TEXT("grant nanostim"), Core->Shop().Grant(TEXT("nanostim"), 2, 0, Msg));
+	float RechargedNano = 0.f;
+	Core->Hooks.HasNanoWeapon = []() { return false; };
+	Core->Hooks.Recharge = [&RechargedNano](float Nano, float, float) { RechargedNano = Nano; return Nano; };
+	TestTrue(TEXT("unarmed UseItem nanostim works via Lattice"), Core->UseItem(TEXT("nanostim")));
+	TestEqual(TEXT("recharged +60 nano"), RechargedNano, 60.f);
+
+	const FString TradeNote = Core->AfterTrade(TEXT("nanostim"), true);
+	TestTrue(TEXT("AfterTrade slots nanostim on hotbar 5"), Core->Quickbar()->Item(5) == TEXT("nanostim"));
+	TestTrue(TEXT("trade note mentions hotbar 5"), TradeNote.Contains(TEXT("5")));
+
+	FString RanProgram;
+	Core->Hooks.RunProgram = [&RanProgram](const FString& Id) { RanProgram = Id; return true; };
+	Core->UseHotbar(8);
+	TestEqual(TEXT("hotbar 8 invokes nano_aegis"), RanProgram, FAshfallLatticeModel::NanoAegis);
+
+	TestTrue(TEXT("AssignHotbarProgram moves nano_aegis to 7"), Core->AssignHotbarProgram(7, FAshfallLatticeModel::NanoAegis));
+	TestEqual(TEXT("slot 7 has nano_aegis"), Core->Quickbar()->Program(7), FAshfallLatticeModel::NanoAegis);
+	TestTrue(TEXT("slot 8 cleared after move"), Core->Quickbar()->Program(8).IsEmpty());
+
+	const float PhysBefore = FAshfallPlayerDamage::ComputePhysicalDamage(Core->Character(), 40.f);
+	const float RangedBefore = FAshfallPlayerDamage::ComputeRangedDamage(Core->Character(), 40.f);
+	const TArray<FAshfallCharacterModifier> AegisMods = {
+		{ TEXT("armour"), FAshfallCombatVerbs::ShieldArmourBonus, 0.f },
+		{ TEXT("physicalResistance"), FAshfallCombatVerbs::ShieldPhysicalResistBonus, 0.f }
+	};
+	Core->Character()->SetEffects(TEXT("nano:aegis"), &AegisMods);
+	const float PhysAfter = FAshfallPlayerDamage::ComputePhysicalDamage(Core->Character(), 40.f);
+	const float RangedAfter = FAshfallPlayerDamage::ComputeRangedDamage(Core->Character(), 40.f);
+	TestTrue(TEXT("nano:aegis reduces physical damage"), PhysAfter < PhysBefore);
+	TestTrue(TEXT("nano:aegis reduces ranged damage"), RangedAfter < RangedBefore);
 	return true;
 }
 

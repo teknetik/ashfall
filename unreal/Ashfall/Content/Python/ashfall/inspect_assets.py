@@ -4,8 +4,6 @@ Per mesh: material slot names (expect submesh_<i> in order), slot count vs subme
 importer's decision, bounds in cm vs P*100 of the Unity bounds, LOD0 triangle count vs triangleCount. Also counts
 assets in the Ported folders. Writes inspect-report.json; mismatches are logged as errors.
 """
-import unreal
-
 from . import convert, paths, scene as S, ue, units, import_meshes
 
 

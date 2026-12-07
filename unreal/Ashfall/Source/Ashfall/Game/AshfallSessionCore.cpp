@@ -26,7 +26,7 @@ namespace AshfallCore
 {
 	static const TCHAR* Times = TEXT("×");
 
-	static bool Same(const FString& A, const FString& B) { return A.Equals(B, ESearchCase::CaseSensitive); }
+	using AshfallJson::Same;
 
 	/** C# DevBridgeCommands.ItemId: ^[a-z][a-z0-9_]{1,63}$ */
 	static bool IsId(const FString& Id)
@@ -171,6 +171,20 @@ bool FAshfallSessionCore::LoadData(const FString& Dir, FString& OutError)
 	{
 		UE_LOG(LogAshfallGame, Warning, TEXT("lattice_catalog.json not loaded: %s"), *Error);
 	}
+	JobBoardData = FAshfallJobBoardCatalog();
+	const FString JobsPath = FPaths::Combine(Dir, TEXT("ward_jobs.json"));
+	if (IFileManager::Get().FileExists(*JobsPath))
+	{
+		if (!FAshfallJobBoardCatalog::LoadFile(JobsPath, JobBoardData, Error))
+		{
+			OutError = TEXT("ward_jobs.json: ") + Error;
+			return false;
+		}
+	}
+	else
+	{
+		UE_LOG(LogAshfallGame, Warning, TEXT("ward_jobs.json not found in %s; Ward Job Terminals will be empty."), *Dir);
+	}
 	NewSession();
 	OutError.Reset();
 	return bReady;
@@ -179,6 +193,7 @@ bool FAshfallSessionCore::LoadData(const FString& Dir, FString& OutError)
 void FAshfallSessionCore::BuildModels(uint64 LootSeed)
 {
 	JournalModel.Reset();
+	JobBoardModel.Reset();
 	OrdersModel.Reset();
 	Timer.Reset();
 	LatticeModel.Reset();
@@ -212,6 +227,7 @@ void FAshfallSessionCore::BuildModels(uint64 LootSeed)
 	StashModel = MakeUnique<FAshfallStashModel>(LockerSlots);
 	SurvivalModel = MakeUnique<FAshfallSurvivalModel>(CityData.Survival);
 	OrdersModel = MakeUnique<FAshfallFieldOrders>(OrderData.ToSharedRef(), *CraftingModel, Pack);
+	JobBoardModel = MakeUnique<FAshfallJobBoardModel>(JobBoardData);
 	JournalModel = MakeUnique<FAshfallQuestJournal>();
 	HookModels();
 	bReady = true;
@@ -227,26 +243,38 @@ void FAshfallSessionCore::HookModels()
 	CharacterModel->ReturnQuality = [this](FName Id, EAshfallCraftQuality Q) { CraftingModel->ReturnFromEquip(Id, Q); };
 
 	auto Dirty = [this]() { MarkDirty(); Changed.Broadcast(); };
+	auto DirtyOrders = [this]() { if (OrdersModel) OrdersModel->MarkDirty(); MarkDirty(); Changed.Broadcast(); };
 	auto DirtyCarry = [this]() { CarryCache.Reset(); MarkDirty(); Changed.Broadcast(); };
-	CraftingModel->Changed.AddLambda(Dirty);
-	CharacterModel->Changed.AddLambda(DirtyCarry);
+	auto DirtyCarryOrders = [this]() { CarryCache.Reset(); if (OrdersModel) OrdersModel->MarkDirty(); MarkDirty(); Changed.Broadcast(); };
+	CraftingModel->Changed.AddLambda(DirtyOrders);
+	CraftingModel->AssemblyCompleted.AddLambda([this](const FAshfallAssemblyResult& Result)
+	{
+		if (OrdersModel) OrdersModel->OnBenchBuilt(Result.RecipeId);
+	});
+	CharacterModel->Changed.AddLambda(DirtyCarryOrders);
 	Hotbar->Changed.AddLambda(DirtyCarry);
 	LatticeModel->Changed.AddLambda(Dirty);
 	LocksModel->Changed.AddLambda(Dirty);
-	StashModel->Changed.AddLambda(Dirty);
+	StashModel->Changed.AddLambda(DirtyOrders);
 	SurvivalModel->Changed.AddLambda([this]() { Changed.Broadcast(); });
 	Timer->Notice.AddLambda([this](const FString& Text, const FString& By) { Notify(Text, By); });
 	OrdersModel->Completed.AddLambda([this](const FAshfallFieldOrder&) { MarkDirty(); });
-	OrdersModel->Changed.AddLambda([this]() { Changed.Broadcast(); });
+	OrdersModel->Changed.AddLambda([this]() { JournalTimer = 0.f; Changed.Broadcast(); });
+	if (JobBoardModel)
+	{
+		JobBoardModel->Changed.AddLambda([this]() { JournalTimer = 0.f; MarkDirty(); Changed.Broadcast(); });
+	}
 
 	FAshfallFieldOrders::FHooks& H = OrdersModel->Hooks;
 	H.Radio = [this](const FString& Line, const FString& Speaker, float Delay, const FString& Tag, bool bUrgent) { RadioSay(Line, Speaker, Delay, Tag, bUrgent); };
+	H.RadioVoiced = [this](const FString& Line, const FString& Speaker, float Delay, const FString& Tag, bool bUrgent, const FString& VoiceClip) { RadioSay(Line, Speaker, Delay, Tag, bUrgent, VoiceClip); };
 	H.DropRadio = [this]() { Radio.Drop(); };
 	H.Notify = [this](const FString& Text, const FString& Title) { Notify(Text, Title); };
 	H.HasFlag = [this](const FString& Flag) { return HasFlag(Flag); };
 	H.SetFlag = [this](const FString& Flag) { SetFlag(Flag); };
 	H.LootCollected = [this](FName Id) { return LootModel && LootModel->HasCollected(Id); };
 	H.NpcName = [this](const FString& NpcId) { return Hooks.NpcName ? Hooks.NpcName(NpcId) : FString(); };
+	H.Voice = [this](const FString& Clip, float Delay) { if (Hooks.PlayOrderVoice) Hooks.PlayOrderVoice(Clip, Delay); };
 	Radio.IsStale = [this](const FString& Tag) { return OrdersModel && FAshfallRadioQueue::IsOrderTagStale(Tag, OrdersModel->Progress().Index()); };
 }
 
@@ -279,6 +307,29 @@ void FAshfallSessionCore::ResetCityVisit()
 	LastDiscovery.Reset();
 }
 
+bool FAshfallSessionCore::IsAtHillTree(const FVector& PlayerFeetCm)
+{
+	// Unity GameSession.cs: hillPoint = (0,0,0), hillRadius = 7 m (+0.5 m tolerance), hillMinimumHeight = 1.0 m.
+	const double HorizSq = PlayerFeetCm.X * PlayerFeetCm.X + PlayerFeetCm.Y * PlayerFeetCm.Y;
+	return HorizSq < (750.0 * 750.0) && PlayerFeetCm.Z > 100.0;
+}
+
+bool FAshfallSessionCore::MarkHillVisited()
+{
+	if (bVisitedHill)
+	{
+		return false;
+	}
+	bVisitedHill = true;
+	if (OrdersModel)
+	{
+		OrdersModel->MarkDirty();
+	}
+	MarkDirty();
+	Changed.Broadcast();
+	return true;
+}
+
 const FAshfallCarryReport& FAshfallSessionCore::Carry()
 {
 	if (!CarryCache)
@@ -308,11 +359,11 @@ void FAshfallSessionCore::Notify(const FString& Text, const FString& Speaker)
 	Changed.Broadcast();
 }
 
-void FAshfallSessionCore::RadioSay(const FString& Text, const FString& Speaker, float GapBefore, const FString& Tag, bool bUrgent)
+void FAshfallSessionCore::RadioSay(const FString& Text, const FString& Speaker, float GapBefore, const FString& Tag, bool bUrgent, const FString& VoiceClip)
 {
 	if (FAshfallRadioQueue::Words(Text) == 0) return;
 	AddLog(Speaker, Text);
-	Radio.Say(Text, Speaker, GapBefore, Tag, bUrgent);
+	Radio.Say(Text, Speaker, GapBefore, Tag, bUrgent, VoiceClip);
 	Changed.Broadcast();
 }
 
@@ -395,7 +446,7 @@ bool FAshfallSessionCore::UseItem(FName Id)
 	else if (Pack.Quantity(Id) < 1)
 	{
 		Message = FString::Printf(TEXT("No %s carried."), *Item->Name)
-			+ (Item->HasTag(TEXT("field_supply")) ? TEXT(" Field Supply stocks them.") : Item->HasTag(TEXT("provisions")) ? TEXT(" Nadje sells them at the caravan market by the West Gate.") : TEXT(""));
+			+ (Item->HasTag(TEXT("field_supply")) ? TEXT(" Field Supply stocks them.") : Item->HasTag(TEXT("nano")) ? TEXT(" Basic General stocks them.") : Item->HasTag(TEXT("provisions")) ? TEXT(" Nadje sells them at the caravan market by the West Gate.") : TEXT(""));
 	}
 	else if (Clock < ConsumableReady)
 	{
@@ -408,7 +459,8 @@ bool FAshfallSessionCore::UseItem(FName Id)
 		const float Missing = bCombat ? Max - Current : 0.f;
 		const bool bHeals = Spec->RestoreHealth > 0 && bCombat && Current > 0 && Missing > .5f;
 		const bool bWeapon = Hooks.HasNanoWeapon ? Hooks.HasNanoWeapon() : false;
-		const bool bCharges = (Spec->RestoreNano > 0 || Spec->OverclockSeconds > 0) && Hooks.Recharge && bWeapon;
+		const bool bHasLattice = LatticeModel && LatticeModel->CapacityMax() > 0;
+		const bool bCharges = (Spec->RestoreNano > 0 || Spec->OverclockSeconds > 0) && Hooks.Recharge && (bWeapon || bHasLattice);
 		FAshfallSurvivalModel* Meters = SurvivalModel && SurvivalModel->Rules.bEnabled ? SurvivalModel.Get() : nullptr;
 		const bool bFeeds = Meters && Spec->RestoreFood > 0 && !Meters->FoodFull();
 		const bool bWaters = Meters && Spec->RestoreWater > 0 && !Meters->WaterFull();
@@ -417,7 +469,7 @@ bool FAshfallSessionCore::UseItem(FName Id)
 			Message = Spec->RestoreHealth > 0 ? TEXT("You are not hurt.")
 				: Spec->RestoreWater > 0 && Spec->RestoreFood <= 0 ? TEXT("You are not thirsty.")
 				: Spec->RestoreFood > 0 ? TEXT("You are not hungry.")
-				: Hooks.HasNanoWeapon && !bWeapon ? TEXT("You have no nano weapon to charge.")
+				: Hooks.HasNanoWeapon && !bWeapon && !bHasLattice ? TEXT("You have no nano weapon or Lattice interface to charge.")
 				: FString::Printf(TEXT("%s would do nothing now."), *Item->Name);
 		}
 		else
@@ -452,6 +504,7 @@ bool FAshfallSessionCore::UseItem(FName Id)
 	Notify(Message, TEXT("Field Pack"));
 	if (bOk)
 	{
+		if (OrdersModel) OrdersModel->MarkDirty();
 		MarkDirty();
 		ItemUsed.Broadcast(Id);
 		CueSound(TEXT("trade"));
@@ -476,7 +529,25 @@ void FAshfallSessionCore::UseHotbar(int32 Slot)
 	const FString Program = Hotbar->Program(Slot);
 	if (!Program.IsEmpty())
 	{
-		// Lattice programs run through combat (PlayerCombat.TryRunLatticeProgram), not ported yet.
+		const FAshfallLatticeModule* Def = LatticeModel ? LatticeModel->Definition(Program) : nullptr;
+		if (!LatticeModel || !Def || !LatticeModel->Installed(Program))
+		{
+			Notify(TEXT("That nanoprogram is not installed on your Lattice."), TEXT("Lattice"));
+			CueSound(TEXT("unavailable"));
+			return;
+		}
+		if (!LatticeModel->Online(Program))
+		{
+			Notify(FString::Printf(TEXT("%s is offline (%s). Open Lattice (N) to load it."), *Def->Label, *LatticeModel->Status(Program)), TEXT("Lattice"));
+			CueSound(TEXT("unavailable"));
+			return;
+		}
+		if (Hooks.RunProgram)
+		{
+			const bool bCast = Hooks.RunProgram(Program);
+			CueSound(bCast ? TEXT("trade") : TEXT("unavailable"));
+			return;
+		}
 		Notify(TEXT("Program unavailable."), TEXT("Lattice"));
 		CueSound(TEXT("unavailable"));
 		return;
@@ -495,7 +566,7 @@ void FAshfallSessionCore::UseHotbar(int32 Slot)
 		UseItem(Id);
 		return;
 	}
-	Notify(FString::Printf(TEXT("Hotbar %s is empty. In your field pack (Tab), drag a medkit or nano recharge onto the hotbar strip, or select one and press %s."), *Key, *Key), TEXT("Field Pack"));
+	Notify(FString::Printf(TEXT("Hotbar %s is empty. In your field pack (Tab), drag a medkit or nano recharge onto the hotbar strip, select one and press %s, or bind a Lattice program (N)."), *Key, *Key), TEXT("Field Pack"));
 	CueSound(TEXT("unavailable"));
 }
 
@@ -527,10 +598,33 @@ bool FAshfallSessionCore::AssignHotbar(int32 Slot, FName ItemId)
 	return bOk;
 }
 
+bool FAshfallSessionCore::AssignHotbarProgram(int32 Slot, const FString& ProgramId)
+{
+	if (!Hotbar) return false;
+	const FAshfallLatticeModule* Def = LatticeModel ? LatticeModel->Definition(ProgramId) : nullptr;
+	const FString Label = Def ? Def->Label : ProgramId;
+	FString Reason;
+	const bool bOk = Hotbar->AssignProgram(Slot, ProgramId, Reason);
+	if (bOk)
+	{
+		Notify(FString::Printf(TEXT("%s on hotbar %s."), *Label, *FAshfallHotbarModel::Key(Slot)), TEXT("Lattice"));
+		MarkDirty();
+	}
+	else
+	{
+		Notify(Reason == TEXT("weapon_slot") ? FString(TEXT("Hotbar 1 and 2 hold your primary weapon and sidearm."))
+			: Reason == TEXT("not_usable") ? FString::Printf(TEXT("%s is not an installed Lattice program."), *Label)
+			: FString(TEXT("That is not a hotbar slot.")), TEXT("Lattice"));
+	}
+	CueSound(bOk ? TEXT("trade") : TEXT("unavailable"));
+	return bOk;
+}
+
 FString FAshfallSessionCore::PlaceProvisionOnHotbar(FName Id)
 {
 	const FAshfallConsumableSpec* C = CityData.Consumable(Id);
-	if (!C || (C->RestoreFood <= 0 && C->RestoreWater <= 0) || !Hotbar || Hotbar->SlotOf(Id) > 0) return FString();
+	const bool bAutoSlot = C && (C->RestoreFood > 0 || C->RestoreWater > 0 || (C->RestoreNano > 0 && !FAshfallCarryMounts::NeedsMount(&CharacterData, Id)));
+	if (!bAutoSlot || !Hotbar || Hotbar->SlotOf(Id) > 0) return FString();
 	for (int32 Slot = FAshfallHotbarModel::FirstItemSlot; Slot <= FAshfallHotbarModel::Slots; ++Slot)
 	{
 		FString Reason;
@@ -548,7 +642,7 @@ FString FAshfallSessionCore::AfterTrade(FName Id, bool bBuy)
 		Extra += PlaceProvisionOnHotbar(Id);
 		if (LatticeData.Modules.ContainsByPredicate([Id](const FAshfallLatticeModule& M) { return M.ChipItemId == Id; }))
 		{
-			Extra += TEXT(" Open Lattice (F1) after leaving the counter to install it.");
+			Extra += TEXT(" Open Lattice (N) after leaving the counter to install it.");
 		}
 	}
 	const FAshfallItemSpec* Spec = Pack.Spec(Id);
@@ -653,6 +747,7 @@ void FAshfallSessionCore::Reward(int32 Credits, FName ItemId, int32 Quantity, co
 		Notify(Message);
 	}
 	CueSound(TEXT("trade"));
+	if (OrdersModel) OrdersModel->MarkDirty();
 	MarkDirty();
 }
 
@@ -742,8 +837,17 @@ void FAshfallSessionCore::RebuildJournal()
 	In.NpcName = [this](const FString& Id) { return Hooks.NpcName ? Hooks.NpcName(Id) : FString(); };
 	In.Orders = OrdersModel.Get();
 	In.bCanDispatchPip = CanDispatchPip ? CanDispatchPip() : false;
-	if (MissionSources.Num() > 0)
-		In.AddMissions = [this](TArray<FAshfallMission>& Missions) { for (TPair<FString, TFunction<void(TArray<FAshfallMission>&)>>& S : MissionSources) if (S.Value) S.Value(Missions); };
+	if (JobBoardModel || MissionSources.Num() > 0)
+	{
+		In.AddMissions = [this](TArray<FAshfallMission>& Missions)
+		{
+			if (JobBoardModel) JobBoardModel->AddJournalMissions(Missions, Pack);
+			for (TPair<FString, TFunction<void(TArray<FAshfallMission>&)>>& S : MissionSources)
+			{
+				if (S.Value) S.Value(Missions);
+			}
+		};
+	}
 	JournalModel->Rebuild(In);
 	for (const FString& Text : JournalModel->TakeNotices()) Notify(Text, TEXT("Journal"));
 	if (JournalModel->ConsumeChanged())
@@ -796,6 +900,7 @@ FAshfallSaveData FAshfallSessionCore::Capture() const
 	Data.SetObject(TEXT("crafting"), CraftingModel->Capture().ToJson());
 	Data.SetObject(TEXT("loot"), LootModel->Capture().ToJson());
 	Data.SetObject(TEXT("orders"), OrdersModel->Capture().ToJson());
+	if (JobBoardModel) Data.SetObject(TEXT("jobs"), JobBoardModel->Capture());
 	Data.SetObject(TEXT("character"), CharacterModel->Capture().ToJson());
 	Data.SetObject(TEXT("lattice"), LatticeModel->Capture().ToJson());
 	TArray<TSharedPtr<FJsonValue>> HotbarRows;
@@ -887,6 +992,10 @@ TArray<FString> FAshfallSessionCore::Apply(const FAshfallSaveData& Data)
 	{
 		OrdersModel->Restore(nullptr);
 	}
+	if (JobBoardModel)
+	{
+		JobBoardModel->Apply(Data.Object(TEXT("jobs")));
+	}
 	// A field rifle from an earlier catalog's starting pack is withdrawn until Ossa's Long Arm order builds one.
 	if (!OrdersModel->Progress().Completed(TEXT("order_long_arm")) && Pack.Quantity(TEXT("field_rifle")) > 0 && CharacterModel->Equipped(TEXT("primary")) != FName(TEXT("field_rifle")))
 	{
@@ -954,7 +1063,7 @@ TArray<FString> FAshfallSessionCore::Apply(const FAshfallSaveData& Data)
 	}
 	// Sections this build does not own yet (map, expedition, yardMule, vehicles, pip, ...) are kept for the next save.
 	Passthrough.Reset();
-	static const TCHAR* Owned[] = { TEXT("crafting"), TEXT("loot"), TEXT("orders"), TEXT("character"), TEXT("lattice"), TEXT("hotbar"),
+	static const TCHAR* Owned[] = { TEXT("crafting"), TEXT("loot"), TEXT("orders"), TEXT("jobs"), TEXT("character"), TEXT("lattice"), TEXT("hotbar"),
 		TEXT("survival"), TEXT("city"), TEXT("journal") };
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& S : Data.Sections)
 	{
@@ -1233,6 +1342,53 @@ bool FAshfallSessionCore::HandleDevCommand(const FString& Name, const TSharedPtr
 		Notify(TEXT("City visit and dialogue flags reset; inventory and tutorial unchanged."), TEXT("Dev"));
 		return true;
 	}
+	if (Name.StartsWith(TEXT("dev.jobs.")))
+	{
+		if (!bAdjustable) { OutError = Fail(TEXT("invalid_state"), NeedState); return true; }
+		if (!JobBoardModel) { OutError = Fail(TEXT("unavailable"), TEXT("Job board is not initialized.")); return true; }
+		FString Msg;
+		if (Name == TEXT("dev.jobs.accept"))
+		{
+			FString Id;
+			if (!String(Args, TEXT("id"), Id)) { OutError = Fail(TEXT("bad_args"), TEXT("Missing job id.")); return true; }
+			if (!JobBoardModel->Accept(Id, Msg)) { OutError = Fail(TEXT("refused"), Msg); return true; }
+			MarkDirty();
+			Notify(Msg, TEXT("Dev"));
+			return true;
+		}
+		if (Name == TEXT("dev.jobs.abandon"))
+		{
+			FString Id;
+			if (!String(Args, TEXT("id"), Id)) { OutError = Fail(TEXT("bad_args"), TEXT("Missing job id.")); return true; }
+			if (!JobBoardModel->Abandon(Id, Msg)) { OutError = Fail(TEXT("refused"), Msg); return true; }
+			MarkDirty();
+			Notify(Msg, TEXT("Dev"));
+			return true;
+		}
+		if (Name == TEXT("dev.jobs.turn_in"))
+		{
+			FString Id;
+			if (!String(Args, TEXT("id"), Id)) { OutError = Fail(TEXT("bad_args"), TEXT("Missing job id.")); return true; }
+			int32 Credits = 0; FName RewardItem; int32 RewardQty = 0;
+			if (!JobBoardModel->TurnIn(Id, Pack, CraftingModel.Get(), LootModel.Get(), Credits, RewardItem, RewardQty, Msg))
+			{
+				OutError = Fail(TEXT("refused"), Msg);
+				return true;
+			}
+			MarkDirty();
+			Notify(Msg, TEXT("Dev"));
+			return true;
+		}
+		if (Name == TEXT("dev.jobs.kill"))
+		{
+			FString DroidId;
+			if (!String(Args, TEXT("droidId"), DroidId)) { OutError = Fail(TEXT("bad_args"), TEXT("Missing droidId.")); return true; }
+			const TArray<FString> Notices = JobBoardModel->RecordKill(DroidId);
+			MarkDirty();
+			Notify(Notices.Num() > 0 ? FString::Join(Notices, TEXT(" ")) : FString::Printf(TEXT("Recorded kill: %s."), *DroidId), TEXT("Dev"));
+			return true;
+		}
+	}
 	return false;
 }
 
@@ -1272,6 +1428,28 @@ void FAshfallSessionCore::AppendSnapshot(const TSharedRef<FJsonObject>& Session)
 	Session->SetNumberField(TEXT("saveCount"), SaveCount);
 	Session->SetStringField(TEXT("lastSave"), LastSaveReason);
 	Session->SetStringField(TEXT("savePath"), SavePath());
+	if (JobBoardModel)
+	{
+		TSharedRef<FJsonObject> JobsObj = MakeShared<FJsonObject>();
+		JobsObj->SetNumberField(TEXT("activeCount"), JobBoardModel->ActiveJobs().Num());
+		JobsObj->SetNumberField(TEXT("totalCompleted"), JobBoardModel->TotalCompleted());
+		TArray<TSharedPtr<FJsonValue>> ActiveArr;
+		for (const FAshfallActiveJobState& S : JobBoardModel->ActiveJobs())
+		{
+			const FAshfallJobDefinition* Def = JobBoardModel->Catalog().FindJob(S.Id);
+			if (!Def) continue;
+			TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
+			Entry->SetStringField(TEXT("id"), S.Id);
+			Entry->SetNumberField(TEXT("kills"), S.Kills);
+			Entry->SetNumberField(TEXT("needKills"), Def->RequiredKillCount);
+			Entry->SetNumberField(TEXT("haveItems"), !Def->RequiredItemId.IsNone() ? Pack.Quantity(Def->RequiredItemId) : 0);
+			Entry->SetNumberField(TEXT("needItems"), Def->RequiredItemCount);
+			Entry->SetBoolField(TEXT("ready"), JobBoardModel->IsReadyToTurnIn(S.Id, Pack));
+			ActiveArr.Add(MakeShared<FJsonValueObject>(Entry));
+		}
+		JobsObj->SetArrayField(TEXT("active"), ActiveArr);
+		Session->SetObjectField(TEXT("jobs"), JobsObj);
+	}
 }
 
 FString FAshfallSessionCore::SavedWhen(const FDateTime& LocalTime)
@@ -1341,6 +1519,7 @@ bool FAshfallSessionCore::DropItem(FName Id, int32 Count)
 		return false;
 	}
 	Notify(FString::Printf(TEXT("Dropped %d × %s."), N, *Name), TEXT("Field Pack"));
+	if (OrdersModel) OrdersModel->MarkDirty();
 	MarkDirty();
 	Changed.Broadcast();
 	return true;

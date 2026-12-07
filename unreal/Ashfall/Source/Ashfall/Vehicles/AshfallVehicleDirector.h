@@ -14,7 +14,10 @@
 
 class AAshfallVehicleDirector;
 class UAudioComponent;
+class UMaterialInstanceDynamic;
+class UPointLightComponent;
 class USoundBase;
+class UStaticMeshComponent;
 
 /** What a post does when used (Unity: which WorldInteractable it is). */
 UENUM()
@@ -40,8 +43,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TObjectPtr<AAshfallVehicleDirector> Director;
 
 	virtual FText GetInteractionPrompt() const override;
-	virtual FVector GetInteractionLocation() const override { return GetActorLocation(); }
+	virtual FVector GetInteractionLocation() const override;
 	virtual float GetInteractionRadius() const override;
+	virtual int32 GetInteractionPriority() const override;
+	virtual bool RequiresFacingForInteraction() const override;
 	virtual void Interact(AAshfallCharacter* Instigator) override;
 };
 
@@ -62,6 +67,7 @@ public:
 	virtual float GetInteractionRadius() const override;
 	virtual void Interact(AAshfallCharacter* Instigator) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
+	virtual void PostInitializeComponents() override;
 	/** Collision only at rest on the ground (C# SetHandling: off on the moving vehicle and in hands). */
 	void SetCollision(bool bOn);
 
@@ -79,6 +85,8 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TObjectPtr<AAshfallVehicle> Mule;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TObjectPtr<AAshfallVehicle> Hauler;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Garage") TObjectPtr<AAshfallVehicle> PersonalMule;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Garage") FVector GarageBay1Center = FVector(-6500.f, -1400.f, 0.f);
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TArray<TObjectPtr<AAshfallCargoCrate>> Crates;
 	/** World seats (Unreal space): source slots, Mule cargo sockets (local to the Mule origin), receiving slots. */
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Vehicle") TArray<FTransform> SourceSlots;
@@ -116,6 +124,10 @@ public:
 	void UsePost(const AAshfallVehiclePost& Post);
 	FString PostPrompt(const AAshfallVehiclePost& Post) const;
 	bool PostEnabled(const AAshfallVehiclePost& Post) const;
+	FVector PostInteractionLocation(const AAshfallVehiclePost& Post) const;
+	float PostInteractionRadius(const AAshfallVehiclePost& Post) const;
+	int32 PostInteractionPriority(const AAshfallVehiclePost& Post) const;
+	bool PostRequiresFacing(const AAshfallVehiclePost& Post) const;
 	bool PlayerNear(const FVector& Point, float Range) const;
 	FAshfallCargoMotion& Motion() { return MotionValue; }
 	/** Pip's rescue (the companion area) plugs in here: tray in hands, bed mass, recover. */
@@ -141,9 +153,13 @@ private:
 	void StartMotionNow();
 	void UpdateApproach(float Dt);
 	void UpdateBodyPose();
+	void UpdateReceiverDropIndicators(float Dt);
+	FVector ReceiverSlotsCentroid(bool bUnfilledOnly = true) const;
 	void GripsOf(const AAshfallCargoCrate* Crate, FVector& OutLeft, FVector& OutRight) const;
 	bool HandleCommand(const FString& Name, const TSharedPtr<FJsonObject>& Args, FString& OutError);
 	AAshfallVehiclePost* PostOf(EAshfallPostKind Kind, int32 Index = 0) const;
+	void SpawnModularPartPointsFor(AAshfallVehicle* Vehicle, bool bFullSet);
+	void UpdateGarageProgression(float Dt);
 
 	TUniquePtr<FAshfallCargoMission> MissionValue;
 	TUniquePtr<FAshfallMuleWorkshop> WorkshopValue;
@@ -163,7 +179,18 @@ private:
 	int32 ApproachIndex = 0;
 	float ApproachSeconds = 0.f;
 	float HoldClock = 0.f;
+	float DropPulseClock = 0.f;
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> VoiceAudio;
-	FDelegateHandle MuleChanged, HaulerChanged;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> ReceiverDropPads;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> ReceiverDropGhosts;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> ReceiverDropPadMids;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> ReceiverDropGhostMids;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> ReceiverDropLight;
+	bool bDropIndicatorsBuilt = false;
+	FDelegateHandle MuleChanged, HaulerChanged, PersonalMuleChanged;
+	UPROPERTY(Transient) TArray<TObjectPtr<class AAshfallMulePartPoint>> SpawnedPartPoints;
+	FVector PersonalMuleLastDrivePos = FVector::ZeroVector;
+	float PersonalMuleDrivenMeters = 0.f;
+	bool bHasPersonalDrivePos = false;
 	FString LastStance;
 };

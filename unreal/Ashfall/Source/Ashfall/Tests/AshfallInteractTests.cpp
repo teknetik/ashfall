@@ -242,4 +242,47 @@ bool FAshfallInteractBermsWorldExportTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallInteractShutterDoorTest, "Ashfall.Interact.ShutterDoor.TogglesSmoothlyAndBlocksWhenClosed", AshfallTests::Flags)
+bool FAshfallInteractShutterDoorTest::RunTest(const FString& Parameters)
+{
+	FAshfallShutterDoorModel S;
+	TestTrue(TEXT("starts open"), S.bWantOpen);
+	TestEqual(TEXT("open fraction starts at 1"), S.OpenFraction, 1.f);
+	TestFalse(TEXT("open shutter does not block"), S.BlocksPassage());
+	TestTrue(TEXT("open prompt offers Close"), S.PromptText().Contains(TEXT("Close")));
+
+	// Toggle closed.
+	TestEqual(TEXT("toggle returns -1 when closing"), S.Toggle(), -1);
+	TestFalse(TEXT("wants closed"), S.bWantOpen);
+	TestTrue(TEXT("closed prompt offers Open"), S.PromptText().Contains(TEXT("Open")));
+
+	int32 ClosedCueCount = 0;
+	bool bBlockedDuringClose = false;
+	for (int32 I = 0; I < 30; ++I)
+	{
+		const int32 Cue = S.Step(0.1f);
+		if (Cue == -1) ++ClosedCueCount;
+		if (S.OpenFraction < 0.72f && S.BlocksPassage()) bBlockedDuringClose = true;
+	}
+	TestEqual(TEXT("reached closed fraction 0"), S.OpenFraction, 0.f);
+	TestEqual(TEXT("closed cue fires once"), ClosedCueCount, 1);
+	TestTrue(TEXT("blocks passage once lowered below threshold"), bBlockedDuringClose && S.BlocksPassage());
+	TestTrue(TEXT("bottom Z at ClosedZ"), FMath::IsNearlyEqual(S.BottomZ(0.f, 275.f), 0.f, 0.01f));
+
+	// Toggle open again.
+	TestEqual(TEXT("toggle returns +1 when opening"), S.Toggle(), 1);
+	TestTrue(TEXT("wants open"), S.bWantOpen);
+	int32 OpenCueCount = 0;
+	for (int32 I = 0; I < 30; ++I)
+	{
+		const int32 Cue = S.Step(0.1f);
+		if (Cue == 1) ++OpenCueCount;
+	}
+	TestEqual(TEXT("reached open fraction 1"), S.OpenFraction, 1.f);
+	TestEqual(TEXT("open cue fires once"), OpenCueCount, 1);
+	TestFalse(TEXT("unblocked when open"), S.BlocksPassage());
+	TestTrue(TEXT("bottom Z at OpenZ"), FMath::IsNearlyEqual(S.BottomZ(0.f, 275.f), 275.f, 0.01f));
+	return true;
+}
+
 #endif

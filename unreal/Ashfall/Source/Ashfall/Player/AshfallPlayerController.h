@@ -13,6 +13,8 @@ struct FInputActionValue;
 DECLARE_MULTICAST_DELEGATE_OneParam(FAshfallNumberKeyPressed, int32 /*Number*/);
 /** Escape (Unity UI map "Cancel"): pause or close the open window. Fires whether or not a modal window is open. */
 DECLARE_MULTICAST_DELEGATE(FAshfallCancelPressed);
+/** F9: toggle the Developer tuning menu. */
+DECLARE_MULTICAST_DELEGATE(FAshfallDeveloperTogglePressed);
 
 /**
  * Enhanced Input built entirely in C++ (no input assets): actions and mapping contexts are created at run time with
@@ -49,9 +51,7 @@ public:
 
 	FAshfallNumberKeyPressed OnNumberKeyPressed;
 	FAshfallCancelPressed OnCancelPressed;
-
-	/** Created at run time; exposed for UI code that wants to bind more triggers to the same actions. */
-	UInputAction* GetCancelAction() const { return CancelAction; }
+	FAshfallDeveloperTogglePressed OnDeveloperTogglePressed;
 
 protected:
 	virtual void SetupInputComponent() override;
@@ -66,32 +66,45 @@ private:
 	void OnMove(const FInputActionValue& Value);
 	void OnMoveCompleted(const FInputActionValue& Value);
 	void OnLook(const FInputActionValue& Value);
+	void OnLookGamepad(const FInputActionValue& Value);
 	void OnRunStarted(const FInputActionValue& Value);
 	void OnRunCompleted(const FInputActionValue& Value);
+	void OnSprintToggle(const FInputActionValue& Value);
 	void OnJump(const FInputActionValue& Value);
 	void OnInteract(const FInputActionValue& Value);
 	void OnZoom(const FInputActionValue& Value);
+	void OnCameraZoomCycle(const FInputActionValue& Value);
+	void OnQuickHeal(const FInputActionValue& Value);
 	void OnFreeCursorStarted(const FInputActionValue& Value);
 	void OnFreeCursorCompleted(const FInputActionValue& Value);
 	void OnCancel(const FInputActionValue& Value);
+	void OnDeveloperToggle(const FInputActionValue& Value);
 	void OnNumber(const FInputActionValue& Value, int32 Number);
 
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> GameplayContext;
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> UiContext;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> MoveAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> LookAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> LookGamepadAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> RunAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> SprintToggleAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> JumpAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> InteractAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ZoomAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> CameraZoomCycleAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> QuickHealAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> FreeCursorAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> CancelAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> DevMenuAction;
 	UPROPERTY(Transient) TArray<TObjectPtr<UInputAction>> ChoiceActions;
 
 	bool bModalRequested = false;
 	bool bModalApplied = false;
 	bool bGameplayContextAdded = false;
 	bool bFreeCursorHeld = false;
+	bool bRunKeyHeld = false;
+	bool bGamepadSprintToggled = false;
+	float SprintIdleSeconds = 0.f;
 	bool bCursorLocked = false;
 	bool bStateInitialised = false;
 	/** Unity GameInput.settleFrames: the lock's recentring shows up as one large delta, so look is ignored briefly. */

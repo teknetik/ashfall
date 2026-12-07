@@ -14,24 +14,27 @@
 #include "EngineUtils.h"
 #include "Engine/OverlapResult.h"
 #include "Game/AshfallSessionCore.h"
+#include "Game/AshfallJson.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "GroomComponent.h"
 #include "InputCoreTypes.h"
+#include "NavAreas/NavArea_Null.h"
+#include "NavModifierComponent.h"
+#include "Npc/AshfallPerson.h"
+#include "PhysicsEngine/PhysicsSettings.h"
 #include "Player/AshfallCharacter.h"
 #include "World/AshfallTimeSubsystem.h"
 #include "Vehicles/AshfallBodyPose.h"
 
 TWeakObjectPtr<AAshfallVehicle> AAshfallVehicle::DrivenVehicle;
+TFunction<void(AAshfallVehicle*, const FVector&, const FVector&, float, float, float)> AAshfallVehicle::GlobalVehiclePulse;
 
 namespace
 {
 	constexpr float Gravity = 9.81f;
-	TArray<TSharedPtr<FJsonValue>> Vec(const FVector& V)
-	{
-		return { MakeShared<FJsonValueNumber>(V.X), MakeShared<FJsonValueNumber>(V.Y), MakeShared<FJsonValueNumber>(V.Z) };
-	}
 }
 
 AAshfallVehicle::AAshfallVehicle()
@@ -43,17 +46,58 @@ AAshfallVehicle::AAshfallVehicle()
 	Chassis->SetSimulatePhysics(true);
 	Chassis->SetNotifyRigidBodyCollision(true);
 	Chassis->SetHiddenInGame(true);
+	Chassis->SetCanEverAffectNavigation(false);
 	RootComponent = Chassis;
+	NavModifier = CreateDefaultSubobject<UNavModifierComponent>(TEXT("NavModifier"));
+	NavModifier->AreaClass = UNavArea_Null::StaticClass();
+	NavModifier->bIncludeAgentHeight = true;
+	NavModifier->FailsafeExtent = ChassisHalfSize + FVector(15.f, 15.f, 10.f);
 	CameraArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraArm"));
 	CameraArm->SetupAttachment(Chassis);
 	CameraArm->SetUsingAbsoluteRotation(true);
 	CameraArm->bDoCollisionTest = true;
 	CameraArm->ProbeSize = 23.f;
+	CameraArm->bEnableCameraLag = false;
+	CameraArm->bEnableCameraRotationLag = false;
+	CameraArm->PrimaryComponentTick.TickGroup = TG_PostPhysics;
 	DriveCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("DriveCamera"));
 	DriveCamera->SetupAttachment(CameraArm);
 	DriveCamera->SetAutoActivate(false);
 	DriveCamera->FieldOfView = FAshfallUnitySpace::VerticalToHorizontalFov(50.f);
+	PostPhysicsTick.bCanEverTick = true;
+	PostPhysicsTick.bStartWithTickEnabled = true;
+	PostPhysicsTick.TickGroup = TG_PostPhysics;
 	ModelValue = MakeUnique<FAshfallVehicleModel>();
+}
+
+void AAshfallVehicle::FPostPhysicsTick::ExecuteTick(float DeltaTime, ELevelTick TickType, ENamedThreads::Type CurrentThread, const FGraphEventRef& MyCompletionGraphEvent)
+{
+	if (Target && IsValid(Target) && Target->IsActorTickEnabled())
+	{
+		Target->PostPhysicsTickUpdate(DeltaTime);
+	}
+}
+
+void AAshfallVehicle::RegisterActorTickFunctions(bool bRegister)
+{
+	Super::RegisterActorTickFunctions(bRegister);
+	if (bRegister)
+	{
+		if (PostPhysicsTick.bCanEverTick && !PostPhysicsTick.IsTickFunctionRegistered())
+		{
+			PostPhysicsTick.Target = this;
+			PostPhysicsTick.TickGroup = TG_PostPhysics;
+			PostPhysicsTick.RegisterTickFunction(GetLevel());
+			if (CameraArm)
+			{
+				CameraArm->PrimaryComponentTick.AddPrerequisite(this, PostPhysicsTick);
+			}
+		}
+	}
+	else if (PostPhysicsTick.IsTickFunctionRegistered())
+	{
+		PostPhysicsTick.UnRegisterTickFunction();
+	}
 }
 
 FTransform AAshfallVehicle::OriginTransform() const
@@ -76,10 +120,16 @@ void AAshfallVehicle::PostInitializeComponents()
 void AAshfallVehicle::BuildComponents()
 {
 	Chassis->SetBoxExtent(ChassisHalfSize);
+	if (NavModifier)
+	{
+		NavModifier->FailsafeExtent = ChassisHalfSize + FVector(15.f, 15.f, 10.f);
+		NavModifier->RefreshNavigationModifiers();
+	}
 	for (UStaticMeshComponent* C : PartComponents) if (C) C->DestroyComponent();
 	for (TPair<FName, TObjectPtr<USceneComponent>>& P : PivotComponents) if (P.Value) P.Value->DestroyComponent();
 	for (USpotLightComponent* L : LampComponents) if (L) L->DestroyComponent();
 	PartComponents.Reset();
+	PartBindings.Reset();
 	PivotComponents.Reset();
 	LampComponents.Reset();
 	const FTransform FromOrigin(-ChassisCentre);
@@ -91,9 +141,9 @@ void AAshfallVehicle::BuildComponents()
 		S->RegisterComponent();
 		PivotComponents.Add(P.Name, S);
 	}
-	for (const FAshfallVehiclePart& Part : Parts)
+	auto AddPartComp = [&](const FAshfallVehiclePart& Part)
 	{
-		if (!Part.Mesh) continue;
+		if (!Part.Mesh) return;
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
 		C->SetStaticMesh(Part.Mesh);
 		for (int32 I = 0; I < Part.Materials.Num(); ++I) if (Part.Materials[I]) C->SetMaterial(I, Part.Materials[I]);
@@ -105,7 +155,10 @@ void AAshfallVehicle::BuildComponents()
 		C->SetRelativeTransform(Pivot ? Part.Relative : Part.Relative * FromOrigin);
 		C->RegisterComponent();
 		PartComponents.Add(C);
-	}
+		PartBindings.Add({ C, Part.ModuleSlot, Part.VariantId });
+	};
+	for (const FAshfallVehiclePart& Part : Parts) AddPartComp(Part);
+	for (const FAshfallVehiclePart& Part : ModularCatalogParts) AddPartComp(Part);
 	for (const FAshfallVehicleLamp& Lamp : Lamps)
 	{
 		USpotLightComponent* L = NewObject<USpotLightComponent>(this, NAME_None, RF_Transient);
@@ -123,11 +176,19 @@ void AAshfallVehicle::BuildComponents()
 	CameraArm->SetRelativeLocation(CameraFocus - ChassisCentre);
 	CameraArm->TargetArmLength = DrivingCameraBoom;
 	WheelState.SetNum(Wheels.Num());
+	RefreshModularVisuals();
 }
 
 void AAshfallVehicle::BeginPlay()
 {
 	Super::BeginPlay();
+	if (IsMuleVariant())
+	{
+		if (MaxForwardSpeed <= 6.05f) MaxForwardSpeed = 7.5f;
+		if (MaxReverseSpeed <= 3.05f) MaxReverseSpeed = 3.75f;
+		if (MotorTorque <= 630.f) MotorTorque = 1093.75f;
+		if (UpgradedForwardSpeed <= 9.05f) UpgradedForwardSpeed = 11.25f;
+	}
 	FAshfallVehicleModel& M = *ModelValue;
 	M.VehicleId = VehicleId; M.DisplayName = DisplayName;
 	M.BaseMass = BaseMass; M.MotorTorque = MotorTorque; M.BrakeTorque = BrakeTorque;
@@ -140,9 +201,20 @@ void AAshfallVehicle::BeginPlay()
 	M.UpgradedForwardSpeed = UpgradedForwardSpeed;
 	if (UAshfallSessionSubsystem* S = UAshfallSessionSubsystem::Get(this)) M.Session = &S->GetCore();
 	M.Restore(nullptr);
+	HoodWeight = M.Modular().bHoodOpen ? 1.f : 0.f;
+	CassetteWeight = M.Modular().bCassetteExtracted ? 1.f : 0.f;
+	RefreshModularVisuals();
+	ModelChangedHandle = M.Changed.AddUObject(this, &AAshfallVehicle::RefreshModularVisuals);
 	InitialPose = OriginTransform();
-	Chassis->SetMassOverrideInKg(NAME_None, BaseMass, true);
-	Chassis->SetCenterOfMass(CentreOfMass - ChassisCentre);
+	if (CameraArm)
+	{
+		CameraArm->bEnableCameraLag = false;
+		CameraArm->bEnableCameraRotationLag = false;
+		CameraArm->PrimaryComponentTick.TickGroup = TG_PostPhysics;
+	}
+	AppliedMassKg = -1.f;
+	EffectiveStabDt = 1.f / 45.f;
+	SyncChassisMass(true);
 	Chassis->SetLinearDamping(.12f);
 	Chassis->SetAngularDamping(2.5f);
 	Chassis->OnComponentHit.AddDynamic(this, &AAshfallVehicle::OnChassisHit);
@@ -158,8 +230,75 @@ void AAshfallVehicle::BeginPlay()
 
 void AAshfallVehicle::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (Driver.IsValid())
+	{
+		ConfigureDriverTickSync(Driver.Get(), false);
+	}
+	if (ModelValue && ModelChangedHandle.IsValid())
+	{
+		ModelValue->Changed.Remove(ModelChangedHandle);
+		ModelChangedHandle.Reset();
+	}
 	if (DrivenVehicle.Get() == this) DrivenVehicle.Reset();
 	Super::EndPlay(Reason);
+}
+
+void AAshfallVehicle::RefreshModularVisuals()
+{
+	const FAshfallMuleModularState& Mod = Model().Modular();
+	const bool bNeedJacks = Mod.WheelCountInstalled() < 4 && !IsOccupied();
+	for (const FPartBinding& B : PartBindings)
+	{
+		if (!B.Component) continue;
+		bool bShow = true;
+		if (!B.ModuleSlot.IsNone())
+		{
+			if (B.ModuleSlot == TEXT("jack_stands"))
+			{
+				bShow = bNeedJacks;
+			}
+			else if (TOptional<EAshfallMuleSlot> Slot = FAshfallMuleModularState::SlotFromId(B.ModuleSlot.ToString()))
+			{
+				const FName Installed = Mod.GetSlot(*Slot);
+				bShow = (Installed == B.VariantId);
+			}
+		}
+		B.Component->SetVisibility(bShow, false);
+	}
+}
+
+FTransform AAshfallVehicle::GetPipMountWorldTransform() const
+{
+	return PipMountLocal * OriginTransform();
+}
+
+bool AAshfallVehicle::TryFirePintlePulse(FString& OutMessage)
+{
+	if (!Model().HasWeaponMount())
+	{
+		OutMessage = TEXT("No weapon hardpoint is fitted to this Mule.");
+		return false;
+	}
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	if (Now < NextPulseAt)
+	{
+		OutMessage = FString::Printf(TEXT("Pulse emitter recharging (%.1f s)."), NextPulseAt - Now);
+		return false;
+	}
+	NextPulseAt = Now + 6.0f;
+	const FTransform O = OriginTransform();
+	const FVector EmitterOrigin = O.TransformPosition(FVector(-55.f, 65.f, 231.f));
+	const FVector Forward = O.GetUnitAxis(EAxis::Y);
+	if (GlobalVehiclePulse)
+	{
+		GlobalVehiclePulse(this, EmitterOrigin, Forward, 1800.f, 22.f, 1.4f);
+	}
+	if (UAshfallSessionSubsystem* S = UAshfallSessionSubsystem::Get(this))
+	{
+		S->GetCore().Notify(TEXT("Mule pulse emitter discharged."), DisplayName);
+	}
+	OutMessage = TEXT("Pulse emitted.");
+	return true;
 }
 
 AAshfallVehicle* AAshfallVehicle::FindById(const UWorld* World, const FString& Id)
@@ -178,7 +317,62 @@ void AAshfallVehicle::SetQaInput(const FVector2D& Move, bool bBrake, float Secon
 	QaUntil = GetWorld() ? GetWorld()->GetTimeSeconds() + Seconds : 0.f;
 }
 
-float AAshfallVehicle::SpeedMps() const { return Chassis ? Chassis->GetPhysicsLinearVelocity().Size() / 100.f : 0.f; }
+float AAshfallVehicle::SpeedMps() const
+{
+	if (bParkedSleeping || !Chassis || !Chassis->IsSimulatingPhysics()) return 0.f;
+	return Chassis->GetPhysicsLinearVelocity().Size() / 100.f;
+}
+
+void AAshfallVehicle::SyncChassisMass(bool bForce)
+{
+	if (!Chassis || !Chassis->IsSimulatingPhysics()) return;
+	const float Mass = BaseMass + FMath::Max(0.f, LoadedMassKg ? LoadedMassKg() : 0.f);
+	if (bForce || FMath::Abs(Mass - AppliedMassKg) > 0.1f)
+	{
+		Chassis->SetMassOverrideInKg(NAME_None, Mass, true);
+		Chassis->SetCenterOfMass(CentreOfMass - ChassisCentre);
+		AppliedMassKg = Mass;
+	}
+}
+
+void AAshfallVehicle::SnapCameraArmLag()
+{
+	if (!CameraArm) return;
+	const FVector Origin = CameraArm->GetComponentLocation() + CameraArm->TargetOffset;
+	CameraArm->PreviousArmOrigin = Origin;
+	CameraArm->PreviousDesiredLoc = Origin;
+	CameraArm->PreviousDesiredRot = CameraArm->GetComponentRotation();
+}
+
+void AAshfallVehicle::WakeVehiclePhysics()
+{
+	bParkedSleeping = false;
+	ParkedSettledSeconds = 0.f;
+	if (!Chassis) return;
+	if (!Chassis->IsSimulatingPhysics())
+	{
+		Chassis->SetSimulatePhysics(true);
+		AppliedMassKg = -1.f;
+		SyncChassisMass(true);
+		Chassis->SetLinearDamping(.12f);
+		Chassis->SetAngularDamping(2.5f);
+	}
+	Chassis->WakeAllRigidBodies();
+}
+
+void AAshfallVehicle::LockParkedPhysics()
+{
+	bParkedSleeping = true;
+	ParkedSettledSeconds = 0.f;
+	if (!Chassis) return;
+	if (Chassis->IsSimulatingPhysics())
+	{
+		Chassis->SetPhysicsLinearVelocity(FVector::ZeroVector);
+		Chassis->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
+		Chassis->PutAllRigidBodiesToSleep();
+		Chassis->SetSimulatePhysics(false);
+	}
+}
 
 bool AAshfallVehicle::PlayInput() const
 {
@@ -191,6 +385,7 @@ FAshfallVehicleWorld AAshfallVehicle::WorldFacts() const
 	FAshfallVehicleWorld W;
 	W.bPlaying = PlayInput();
 	W.bOccupied = IsOccupied();
+	W.bAutoBrakeActive = bAutoBrakeActive;
 	W.SpeedMps = SpeedMps();
 	W.bCargoBlocks = CargoBlocks && CargoBlocks();
 	if (const APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
@@ -255,6 +450,16 @@ bool AAshfallVehicle::TryEnter(AAshfallCharacter* Character, FString& OutResult)
 	if (!S || !S->GetCore().bStarted) return Reject(TEXT("session_not_started"));
 	if (S->IsModalOpen()) return Reject(TEXT("session_not_play"));
 	if (!Character) return Reject(TEXT("player_missing"));
+	if (!Model().IsOwned())
+	{
+		S->GetCore().Notify(TEXT("Speak with Kess in the East Gate garage to purchase this starter Mule (2,725 credits)."), DisplayName);
+		return Reject(TEXT("not_owned"));
+	}
+	if (!Model().IsRoadworthy())
+	{
+		S->GetCore().Notify(FString::Printf(TEXT("Not roadworthy yet. Missing: %s."), *Model().Modular().MissingRoadworthySummary()), DisplayName);
+		return Reject(TEXT("not_roadworthy"));
+	}
 	if (!Parked()) return Reject(TEXT("vehicle_moving"));
 	if (CargoBlocks && CargoBlocks())
 	{
@@ -269,6 +474,7 @@ bool AAshfallVehicle::TryEnter(AAshfallCharacter* Character, FString& OutResult)
 	}
 	Driver = Character;
 	DrivenVehicle = this;
+	WakeVehiclePhysics();
 	bExitRight = false;
 	TransitionUntil = GetWorld()->GetTimeSeconds() + .6f;
 	PreviousViewYaw = Character->GetViewYaw();
@@ -280,16 +486,16 @@ bool AAshfallVehicle::TryEnter(AAshfallCharacter* Character, FString& OutResult)
 	}
 	Character->SetActorEnableCollision(false);
 	// Unity fallback: player root (feet) one metre below the seat hip; Unreal's actor origin is the capsule centre.
-	const FTransform O = OriginTransform();
-	const FTransform Seat = SeatHip * O;
 	const float HalfHeight = Character->GetCapsuleComponent() ? Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.f;
-	const FVector Fwd = O.GetUnitAxis(EAxis::Y);
-	const float FwdYaw = FMath::RadiansToDegrees(FMath::Atan2(Fwd.Y, Fwd.X));
-	Character->SetActorLocationAndRotation(Seat.GetLocation() - Seat.GetRotation().GetUpVector() * (100.f - HalfHeight),
-		FRotator(0.f, FwdYaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
-	Character->AttachToComponent(Chassis, FAttachmentTransformRules::KeepWorldTransform);
+	const FVector SeatRelLoc = SeatHip.GetLocation() - SeatHip.GetRotation().GetUpVector() * (100.f - HalfHeight) - ChassisCentre;
+	const FRotator SeatRelRot(0.f, 90.f, 0.f);
+	Character->AttachToComponent(Chassis, FAttachmentTransformRules::KeepRelativeTransform);
+	Character->SetActorRelativeTransform(FTransform(SeatRelRot, SeatRelLoc), false, nullptr, ETeleportType::TeleportPhysics);
+	ConfigureDriverTickSync(Character, true);
 	Character->SetViewAngles(UnityYaw(), 15.f);
 	DriveCamera->SetActive(true);
+	UpdateCamera();
+	SnapCameraArmLag();
 	if (APlayerController* PC = Cast<APlayerController>(Character->GetController())) PC->SetViewTargetWithBlend(this, .3f);
 	LastEntryResult = TEXT("entered");
 	OutResult = LastEntryResult;
@@ -379,6 +585,7 @@ void AAshfallVehicle::FinishExit(const FVector& Feet)
 	DriveCamera->SetActive(false);
 	if (!C) return;
 	AshfallBodyPose::Clear(C);
+	ConfigureDriverTickSync(C, false);
 	C->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	C->SetActorEnableCollision(true);
 	if (UCharacterMovementComponent* Move = C->GetCharacterMovement()) Move->SetMovementMode(MOVE_Walking);
@@ -413,9 +620,12 @@ void AAshfallVehicle::SetUnityPose(const FVector& UnityPos, float UnityYawDegree
 	const FQuat Rot = FAshfallUnitySpace::RotationToUnreal(FQuat(FVector(0, 1, 0), FMath::DegreesToRadians(UnityYawDegrees)));
 	const FTransform Origin(Rot, FAshfallUnitySpace::PositionToUnreal(UnityPos));
 	const FTransform Actor = FTransform(ChassisCentre) * Origin;
+	WakeVehiclePhysics();
 	Chassis->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Chassis->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
 	SetActorTransform(Actor, false, nullptr, ETeleportType::ResetPhysics);
+	Chassis->WakeAllRigidBodies();
+	SnapCameraArmLag();
 	bFuelKnown = false;
 }
 
@@ -432,11 +642,14 @@ bool AAshfallVehicle::TryRecover(FString& OutMessage)
 		FVector Feet = DepotPose.TransformPosition(FVector(180, 0, 0));
 		FinishExit(Feet);
 	}
+	WakeVehiclePhysics();
 	Chassis->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Chassis->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
 	SetActorTransform(FTransform(ChassisCentre) * DepotPose, false, nullptr, ETeleportType::ResetPhysics);
+	Chassis->WakeAllRigidBodies();
+	SnapCameraArmLag();
 	bFuelKnown = false;
-	OutMessage = IsPrimary() ? TEXT("Mule recovered to dispatch. Loaded freight and completed receipts are retained.") : TEXT("Road Hauler recovered to its bay.");
+	OutMessage = IsPersonalMule() ? TEXT("Personal Mule recovered to Bay 1.") : (IsPrimary() ? TEXT("Mule recovered to dispatch. Loaded freight and completed receipts are retained.") : TEXT("Road Hauler recovered to its bay."));
 	Model().Changed.Broadcast();
 	return true;
 }
@@ -464,15 +677,74 @@ void AAshfallVehicle::RestoreState(const FAshfallVehicleState* State)
 			S->GetCore().Notify(TEXT("The Road Hauler bay is occupied. Its current position is retained until space is clear."), DisplayName);
 		return;
 	}
+	WakeVehiclePhysics();
 	Chassis->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Chassis->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
 	SetActorTransform(FTransform(ChassisCentre) * Target, false, nullptr, ETeleportType::ResetPhysics);
+	Chassis->WakeAllRigidBodies();
+	SnapCameraArmLag();
 	bFuelKnown = false;
+}
+
+bool AAshfallVehicle::IsPoseSeverelyTiltedOrBuried(const FVector& UpVector, double OriginZCm, double ReferenceZCm)
+{
+	const bool bTilted = !UpVector.IsNearlyZero() && UpVector.GetSafeNormal().Z < FMath::Cos(FMath::DegreesToRadians(30.0));
+	return bTilted || OriginZCm < ReferenceZCm - 85.0;
+}
+
+void AAshfallVehicle::ComputePedestrianSafetyDistances(float SpeedMps, float& OutAebRangeCm, float& OutWarnRangeCm)
+{
+	const float Speed = FMath::Max(0.f, SpeedMps);
+	OutAebRangeCm = FMath::Clamp(150.f + Speed * 52.f, 150.f, 520.f);
+	OutWarnRangeCm = FMath::Clamp(480.f + Speed * 80.f, 480.f, 1000.f);
+}
+
+AAshfallVehicle::FModalSuspensionGains AAshfallVehicle::ComputeModalSuspensionGains(
+	float Spring, float Damper, float SuspensionDistM, float AntiRollStiffness,
+	float WheelMass, float PitchWheelMass, float RollWheelMass, float StabDt)
+{
+	FModalSuspensionGains Out;
+	const float SafeDt = FMath::Max(StabDt, 1.f / 120.f);
+	const float Dt2 = SafeDt * SafeDt;
+	const float SafeWm = FMath::Max(1.f, WheelMass);
+	const float SafePitchM = FMath::Max(1.f, PitchWheelMass);
+	const float SafeRollM = FMath::Max(1.f, RollWheelMass);
+	const float SafeSuspM = FMath::Max(0.05f, SuspensionDistM);
+
+	// Symplectic Euler stability bounds (a = K*dt^2/m <= 0.35, b = C*dt/m <= 0.50..0.55,
+	// and critically damped ceiling 1.8*sqrt(K*m) -> a + 2*b <= 1.45 << 4.0).
+	const float MaxSpringStab = 0.35f;
+	const float MaxHeavePitchK = FMath::Min(SafeWm, SafePitchM) * MaxSpringStab / Dt2;
+	Out.HeavePitchSpring = FMath::Clamp(Spring, 0.f, MaxHeavePitchK);
+
+	const float DesiredRollK = Out.HeavePitchSpring + 2.f * FMath::Max(0.f, AntiRollStiffness) / SafeSuspM;
+	const float MaxRollK = SafeRollM * MaxSpringStab / Dt2;
+	Out.RollSpring = FMath::Clamp(DesiredRollK, 0.f, MaxRollK);
+
+	Out.HeaveDamper = FMath::Min(Damper, FMath::Min(SafeWm * 0.55f / SafeDt, 1.8f * FMath::Sqrt(Out.HeavePitchSpring * SafeWm)));
+	Out.PitchDamper = FMath::Min(Damper, FMath::Min(SafePitchM * 0.55f / SafeDt, 1.8f * FMath::Sqrt(Out.HeavePitchSpring * SafePitchM)));
+	Out.RollDamper  = FMath::Min(Damper, FMath::Min(SafeRollM * 0.50f / SafeDt, 1.8f * FMath::Sqrt(Out.RollSpring * SafeRollM)));
+	return Out;
 }
 
 void AAshfallVehicle::OnChassisHit(UPrimitiveComponent*, AActor* Other, UPrimitiveComponent*, FVector, const FHitResult&)
 {
 	if (Other == this || (Driver.IsValid() && Other == Driver.Get())) return;
+	if (Other && Other->IsA<APawn>())
+	{
+		if (IsOccupied())
+		{
+			if (AAshfallPerson* Person = Cast<AAshfallPerson>(Other))
+			{
+				const FTransform O = OriginTransform();
+				Person->EvadeVehicle(O.GetLocation(), O.GetUnitAxis(EAxis::Y), ChassisHalfSize.X);
+			}
+		}
+		// Pedestrian / player bumps must never wake, push, shake, or damage the vehicle.
+		return;
+	}
+	if (bParkedSleeping) WakeVehiclePhysics();
+	ParkedSettledSeconds = 0.f;
 	// Relative speed approximated by the chassis speed (Unity relativeVelocity of the contact).
 	Model().ApplyImpact(SpeedMps(), GetWorld()->GetTimeSeconds());
 }
@@ -482,12 +754,55 @@ void AAshfallVehicle::OnChassisHit(UPrimitiveComponent*, AActor* Other, UPrimiti
 void AAshfallVehicle::Tick(float Dt)
 {
 	Super::Tick(Dt);
-	if (Dt <= 0 || !Chassis || !Chassis->IsSimulatingPhysics()) return;
-	const float Mass = BaseMass + FMath::Max(0.f, LoadedMassKg ? LoadedMassKg() : 0.f);
-	Chassis->SetMassOverrideInKg(NAME_None, Mass, true);
+	if (Dt <= 0 || !Chassis || (!bParkedSleeping && !Chassis->IsSimulatingPhysics())) return;
+	if (!bParkedSleeping && Chassis->IsSimulatingPhysics())
+	{
+		SyncChassisMass(false);
+	}
 	const bool bPlay = PlayInput();
+	const float Now = GetWorld()->GetTimeSeconds();
 	// C# ConsumeJourneyFuel (flat distance since the last step).
 	const FVector Here = OriginTransform().GetLocation();
+	const FVector Up = OriginTransform().GetUnitAxis(EAxis::Z);
+	if (!IsOccupied() && QaUntil <= Now)
+	{
+		if (!bParkedSleeping)
+		{
+			FHitResult GroundHit;
+			FCollisionQueryParams GroundQuery(SCENE_QUERY_STAT(VehicleSurface), false, this);
+			const bool bHitSurface = GetWorld()->LineTraceSingleByChannel(GroundHit, Here + FVector(0.f, 0.f, 160.f), Here - FVector(0.f, 0.f, 500.f), ECC_Visibility, GroundQuery);
+			const bool bCleanHit = bHitSurface && !GroundHit.bStartPenetrating;
+			const double RefZ = bCleanHit ? GroundHit.ImpactPoint.Z : InitialPose.GetLocation().Z;
+			if (IsPoseSeverelyTiltedOrBuried(Up, Here.Z, RefZ))
+			{
+				const float Yaw = OriginTransform().Rotator().Yaw;
+				const FVector UprightOrigin(Here.X, Here.Y, RefZ + 12.f);
+				const FTransform Target(FRotator(0.f, Yaw, 0.f), UprightOrigin);
+				WakeVehiclePhysics();
+				Chassis->SetPhysicsLinearVelocity(FVector::ZeroVector);
+				Chassis->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
+				SetActorTransform(FTransform(ChassisCentre) * Target, false, nullptr, ETeleportType::ResetPhysics);
+				Chassis->WakeAllRigidBodies();
+				SnapCameraArmLag();
+				return;
+			}
+			int32 GroundedCount = 0;
+			for (const FWheelState& St : WheelState) if (St.bGrounded) ++GroundedCount;
+			const bool bSettled = GroundedCount >= FMath::Max(1, Wheels.Num() - 1)
+				&& Chassis->GetPhysicsLinearVelocity().SizeSquared() < 25.f
+				&& Chassis->GetPhysicsAngularVelocityInDegrees().SizeSquared() < 9.f;
+			ParkedSettledSeconds = bSettled ? (ParkedSettledSeconds + Dt) : 0.f;
+			if (ParkedSettledSeconds >= 0.6f)
+			{
+				LockParkedPhysics();
+			}
+		}
+	}
+	else
+	{
+		if (bParkedSleeping) WakeVehiclePhysics();
+		ParkedSettledSeconds = 0.f;
+	}
 	const float Distance = bFuelKnown ? FVector::Dist2D(Here, LastFuelPosition) / 100.f : 0.f;
 	LastFuelPosition = Here;
 	bFuelKnown = true;
@@ -505,14 +820,28 @@ void AAshfallVehicle::Tick(float Dt)
 		if (QaUntil > GetWorld()->GetTimeSeconds()) { Move = QaMove; bBrake = bQaBrake; }
 		else if (PC)
 		{
-			// Digital keyboard axes, as C# DriveAxes restores them for vehicles.
-			Move.X = (PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Right) ? 1 : 0) - (PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Left) ? 1 : 0);
-			Move.Y = (PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up) ? 1 : 0) - (PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down) ? 1 : 0);
-			bBrake = PC->IsInputKeyDown(EKeys::SpaceBar);
+			// Digital keyboard axes + DualSense steering/triggers, as C# DriveAxes restores them for vehicles.
+			Move.X = (PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Right) ? 1.f : 0.f) - (PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
+			const float StickX = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
+			if (FMath::Abs(StickX) > 0.12f) Move.X = FMath::Clamp(Move.X + StickX, -1.f, 1.f);
+
+			Move.Y = (PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up) ? 1.f : 0.f) - (PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down) ? 1.f : 0.f);
+			const float Gas = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis);
+			const float Rev = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis);
+			if (Gas > 0.05f || Rev > 0.05f)
+			{
+				Move.Y = FMath::Clamp(Move.Y + (Gas - Rev), -1.f, 1.f);
+			}
+			else
+			{
+				const float StickY = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
+				if (FMath::Abs(StickY) > 0.15f) Move.Y = FMath::Clamp(Move.Y + StickY, -1.f, 1.f);
+			}
+			bBrake = PC->IsInputKeyDown(EKeys::SpaceBar) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Right);
 		}
 	}
-	// H: recharge from inside or beside the Mule (C# ExpeditionUpdate).
-	if (IsPrimary() && PC && bPlay && PC->WasInputKeyJustPressed(EKeys::H) && S)
+	// H / Triangle: recharge from inside or beside the Mule (C# ExpeditionUpdate).
+	if (IsMuleVariant() && PC && bPlay && (PC->WasInputKeyJustPressed(EKeys::H) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top)) && S)
 	{
 		const FAshfallVehicleWorld W = WorldFacts();
 		if (IsOccupied() || W.PlayerDistance <= EntryRange + 1)
@@ -522,10 +851,66 @@ void AAshfallVehicle::Tick(float Dt)
 			S->GetCore().Notify(Why, TEXT("Mule charge"));
 		}
 	}
-	ApplyPhysics(Dt, Move, bBrake);
-	UpdateVisuals(Dt);
-	UpdateCamera();
-	UpdateDriverPose();
+	if (IsOccupied() && bPlay && Model().HasWeaponMount() && PC && PC->WasInputKeyJustPressed(EKeys::F))
+	{
+		FString Why;
+		if (!TryFirePintlePulse(Why) && S) S->GetCore().Notify(Why, DisplayName);
+	}
+	if (IsOccupied() && bPlay && !bParkedSleeping && Chassis)
+	{
+		const FTransform O = OriginTransform();
+		const FVector Forward = O.GetUnitAxis(EAxis::Y);
+		const float SignedSpeed = float(FVector::DotProduct(Chassis->GetPhysicsLinearVelocity(), Forward) / 100.0);
+		const int32 TravelSign = (Move.Y > 0.05f || SignedSpeed > 0.25f) ? 1 : ((Move.Y < -0.05f || SignedSpeed < -0.25f) ? -1 : 0);
+		bool bPedestrianInStopZone = false;
+		if (TravelSign != 0)
+		{
+			float AebRangeCm = 0.f, WarnRangeCm = 0.f;
+			ComputePedestrianSafetyDistances(FMath::Abs(SignedSpeed), AebRangeCm, WarnRangeCm);
+			for (TActorIterator<AAshfallPerson> It(GetWorld()); It; ++It)
+			{
+				AAshfallPerson* Person = *It;
+				if (!Person || Person->IsHidden() || !Person->GetActorEnableCollision()) continue;
+				const FVector Local = O.InverseTransformPosition(Person->GetActorLocation());
+				if (FMath::Abs(Local.Z - ChassisCentre.Z) >= ChassisHalfSize.Z + 120.f) continue;
+				const float Ahead = TravelSign * float(Local.Y) - ChassisHalfSize.Y;
+				const float Lat = FMath::Abs(float(Local.X));
+				if (Ahead >= -60.f && Ahead <= WarnRangeCm && Lat <= ChassisHalfSize.X + 120.f)
+				{
+					Person->EvadeVehicle(O.GetLocation(), Forward * float(TravelSign), ChassisHalfSize.X);
+				}
+				if (Ahead >= -25.f && Ahead <= AebRangeCm && Lat <= ChassisHalfSize.X + 42.f)
+				{
+					bPedestrianInStopZone = true;
+				}
+			}
+		}
+		if (bPedestrianInStopZone)
+		{
+			bAutoBrakeActive = true;
+			AutoBrakeHoldUntil = Now + 0.30f;
+			if (TravelSign > 0 && Move.Y > 0.f) Move.Y = 0.f;
+			if (TravelSign < 0 && Move.Y < 0.f) Move.Y = 0.f;
+			if (FMath::Abs(SignedSpeed) > 0.05f || (TravelSign > 0 && Move.Y >= 0.f) || (TravelSign < 0 && Move.Y <= 0.f))
+			{
+				bBrake = true;
+			}
+			if (S && Now - LastAutoBrakeNotice >= 3.5f)
+			{
+				LastAutoBrakeNotice = Now;
+				S->GetCore().Notify(TEXT("Proximity brake engaged — pedestrian ahead."), DisplayName);
+			}
+		}
+		else if (Now >= AutoBrakeHoldUntil)
+		{
+			bAutoBrakeActive = false;
+		}
+	}
+	else
+	{
+		bAutoBrakeActive = false;
+	}
+	if (!bParkedSleeping) ApplyPhysics(Dt, Move, bBrake);
 	if (MotorAudio)
 	{
 		const bool bRunning = IsOccupied() && bPlay;
@@ -544,70 +929,215 @@ void AAshfallVehicle::Tick(float Dt)
 	if (OriginTransform().GetLocation().Z < -800.f || OriginTransform().ContainsNaN()) { FString M; TryRecover(M); }
 }
 
+void AAshfallVehicle::PostPhysicsTickUpdate(float Dt)
+{
+	if (Dt <= 0.f || !Chassis) return;
+	UpdateVisuals(Dt);
+	UpdateCamera();
+	UpdateDriverPose();
+}
+
 void AAshfallVehicle::ApplyPhysics(float Dt, const FVector2D& Move, bool bBraking)
 {
-	const float SafeDt = FMath::Clamp(Dt, 0.005f, 0.033f);
+	const UPhysicsSettings* PhysSettings = UPhysicsSettings::Get();
+	const float MaxPhysDt = PhysSettings ? FMath::Clamp(PhysSettings->MaxPhysicsDeltaTime, 1.f / 60.f, 0.05f) : (1.f / 30.f);
+	const float PhysDt = FMath::Clamp(Dt, 1.f / 120.f, MaxPhysDt);
+	EffectiveStabDt = (PhysDt > EffectiveStabDt) ? PhysDt : FMath::FInterpTo(EffectiveStabDt, PhysDt, PhysDt, 2.f);
+	const float StabDt = FMath::Max(EffectiveStabDt, 1.f / 60.f);
+	const float VelDt = FMath::Max(StabDt, 0.02f);
+	const float WorldGravity = GetWorld() ? FMath::Abs(GetWorld()->GetGravityZ()) / 100.f : Gravity;
 	const FTransform O = OriginTransform();
-	const FVector Up = O.GetUnitAxis(EAxis::Z), Forward = O.GetUnitAxis(EAxis::Y), Right = -O.GetUnitAxis(EAxis::X);
+	const FVector AxisX = O.GetUnitAxis(EAxis::X), AxisY = O.GetUnitAxis(EAxis::Y);
+	const FVector Up = O.GetUnitAxis(EAxis::Z), Forward = AxisY, Right = -AxisX;
 	const FVector Velocity = Chassis->GetPhysicsLinearVelocity();
 	const float Signed = FVector::DotProduct(Velocity, Forward) / 100.f;
-	LastDrive = Model().Drive(Move, bBraking, Signed, Velocity.Size() / 100.f, SafeDt, Wheels.Num());
-	const float Mass = Chassis->GetMass();
+	LastDrive = Model().Drive(Move, bBraking, Signed, Velocity.Size() / 100.f, PhysDt, Wheels.Num());
+	const float Mass = FMath::Max(1.f, Chassis->GetMass());
 	const float WheelMass = Mass / FMath::Max(1, Wheels.Num());
-	const FVector ComWorld = O.TransformPosition(CentreOfMass);
+	const FVector BoxM = ChassisHalfSize * 0.02f;
+	FVector InertiaM(
+		Mass * (BoxM.Y * BoxM.Y + BoxM.Z * BoxM.Z) / 12.f,
+		Mass * (BoxM.X * BoxM.X + BoxM.Z * BoxM.Z) / 12.f,
+		Mass * (BoxM.X * BoxM.X + BoxM.Y * BoxM.Y) / 12.f);
+	if (const FBodyInstance* BI = Chassis->GetBodyInstance())
+	{
+		const FVector BodyI = BI->GetBodyInertiaTensor() / 10000.f;
+		if (BodyI.X > 1.f && BodyI.Y > 1.f && BodyI.Z > 1.f)
+		{
+			InertiaM = BodyI;
+		}
+	}
+	float SumRx2 = 0.f;
+	float SumRy2 = 0.f;
+	for (const FAshfallVehicleWheel& W : Wheels)
+	{
+		const FVector RelM = (W.Local - CentreOfMass) / 100.f;
+		SumRx2 += RelM.X * RelM.X;
+		SumRy2 += RelM.Y * RelM.Y;
+	}
+	const float RollWheelMass = SumRx2 > 0.01f ? (InertiaM.Y / SumRx2) : WheelMass;
+	const float PitchWheelMass = SumRy2 > 0.01f ? (InertiaM.X / SumRy2) : WheelMass;
+	FVector ComWorld = Chassis->GetCenterOfMass();
+	if (ComWorld.IsNearlyZero())
+	{
+		ComWorld = O.TransformPosition(CentreOfMass);
+	}
+
+	TArray<bool, TInlineAllocator<8>> WasGrounded;
+	WasGrounded.SetNumZeroed(Wheels.Num());
+	int32 GroundedCount = 0;
+	const float Lift = 35.f;
 	for (int32 I = 0; I < Wheels.Num(); ++I)
 	{
 		const FAshfallVehicleWheel& W = Wheels[I];
 		FWheelState& St = WheelState[I];
 		St.SteerDegrees = I < 2 ? (I == 0 ? LastDrive.SteerLeft : LastDrive.SteerRight) : 0.f;
 		St.Torque = LastDrive.TorquePerWheel;
+		const bool bWheelPresent = (I >= 4) || Model().Modular().HasWheel(I);
+		if (!bWheelPresent)
+		{
+			WasGrounded[I] = false;
+			St.bGrounded = false;
+			St.Extension = W.SuspensionDistance;
+			St.Compression = 0.f;
+			St.Load = 0.f;
+			continue;
+		}
 		const FVector Top = O.TransformPosition(W.Local);
 		FHitResult Hit;
-		const bool bWasGrounded = St.bGrounded;
+		WasGrounded[I] = St.bGrounded;
 		St.PrevCompression = St.Compression;
-		St.bGrounded = Trace(Top, Top - Up * (W.SuspensionDistance + W.Radius), Hit);
-		if (!St.bGrounded) { St.Extension = W.SuspensionDistance; St.Compression = 0; St.Load = 0; continue; }
-		St.Extension = FMath::Clamp(Hit.Distance - W.Radius, 0.f, W.SuspensionDistance);
+		St.bGrounded = Trace(Top + Up * Lift, Top - Up * (W.SuspensionDistance + W.Radius), Hit);
+		if (!St.bGrounded)
+		{
+			St.Extension = W.SuspensionDistance;
+			St.Compression = 0.f;
+			St.Load = 0.f;
+			continue;
+		}
+		++GroundedCount;
+		St.Extension = FMath::Clamp(Hit.Distance - Lift - W.Radius, 0.f, W.SuspensionDistance);
 		St.Compression = W.SuspensionDistance - St.Extension;
 		St.Contact = Hit.ImpactPoint;
 		St.Normal = Hit.ImpactNormal;
-		// Suspension in SI: sprung weight + spring about the target position + clamped damper to avoid touch-down/hitch spikes.
-		const float X = St.Compression / 100.f;
-		const float Xdot = bWasGrounded ? FMath::Clamp((St.Compression - St.PrevCompression) / 100.f / SafeDt, -2.5f, 2.5f) : 0.f;
-		const float MaxLoad = WheelMass * Gravity * 2.5f;
-		const float Load = FMath::Clamp(WheelMass * Gravity + W.Spring * (X - W.TargetPosition * W.SuspensionDistance / 100.f) + W.Damper * Xdot, 0.f, MaxLoad);
+	}
+
+	const FVector LinVel = Chassis->GetPhysicsLinearVelocity();
+	const FVector AngVelDeg = Chassis->GetPhysicsAngularVelocityInDegrees();
+	const bool bWantHold = (bBraking || !IsOccupied() || FMath::Abs(Move.Y) < 0.02f)
+		&& FMath::Abs(LastDrive.Throttle) < 0.02f
+		&& GroundedCount >= FMath::Max(1, Wheels.Num() - 1);
+	const bool bDeadStillHold = bWantHold && LinVel.Size() < 6.f && AngVelDeg.Size() < 3.f;
+	if (bDeadStillHold)
+	{
+		Chassis->SetPhysicsLinearVelocity(FVector::ZeroVector);
+		Chassis->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
+	}
+
+	const FVector AngVelRad = bDeadStillHold ? FVector::ZeroVector : Chassis->GetPhysicsAngularVelocityInRadians();
+	const FVector OmegaPitchVec = AxisX * FVector::DotProduct(AngVelRad, AxisX);
+	const FVector OmegaRollVec = AxisY * FVector::DotProduct(AngVelRad, AxisY);
+	float VHeave = bDeadStillHold ? 0.f : (FVector::DotProduct(LinVel, Up) / 100.f);
+	if (FMath::Abs(VHeave) < 0.006f) VHeave = 0.f;
+	VHeave = FMath::Clamp(VHeave, -2.5f, 2.5f);
+
+	const float AntiRollStiff = Model().AntiRollStiffness();
+	TArray<FModalSuspensionGains, TInlineAllocator<8>> Gains;
+	TArray<float, TInlineAllocator<8>> ErrX;
+	TArray<float, TInlineAllocator<8>> SpringForce;
+	Gains.SetNum(Wheels.Num());
+	ErrX.SetNumZeroed(Wheels.Num());
+	SpringForce.SetNumZeroed(Wheels.Num());
+	for (int32 I = 0; I < Wheels.Num(); ++I)
+	{
+		const FAshfallVehicleWheel& W = Wheels[I];
+		Gains[I] = ComputeModalSuspensionGains(W.Spring, W.Damper, W.SuspensionDistance / 100.f, AntiRollStiff, WheelMass, PitchWheelMass, RollWheelMass, StabDt);
+		ErrX[I] = (WheelState[I].Compression - W.TargetPosition * W.SuspensionDistance) / 100.f;
+	}
+	for (int32 A = 0; A < Wheels.Num(); A += 2)
+	{
+		if (A + 1 < Wheels.Num() && WheelState[A].bGrounded && WheelState[A + 1].bGrounded)
+		{
+			const float EMean = 0.5f * (ErrX[A] + ErrX[A + 1]);
+			const float EDiff = 0.5f * (ErrX[A] - ErrX[A + 1]);
+			SpringForce[A] = Gains[A].HeavePitchSpring * EMean + Gains[A].RollSpring * EDiff;
+			SpringForce[A + 1] = Gains[A + 1].HeavePitchSpring * EMean - Gains[A + 1].RollSpring * EDiff;
+		}
+		else
+		{
+			for (int32 J = A; J < FMath::Min(A + 2, Wheels.Num()); ++J)
+			{
+				SpringForce[J] = FMath::Min(Gains[J].HeavePitchSpring, Gains[J].RollSpring) * ErrX[J];
+			}
+		}
+	}
+
+	for (int32 I = 0; I < Wheels.Num(); ++I)
+	{
+		const FAshfallVehicleWheel& W = Wheels[I];
+		FWheelState& St = WheelState[I];
+		if (!St.bGrounded) continue;
+		const FVector Top = O.TransformPosition(W.Local);
+		const float MaxLoad = WheelMass * WorldGravity * 2.5f;
+		float Load = 0.f;
+		if (bDeadStillHold)
+		{
+			Load = FMath::Clamp(WheelMass * WorldGravity + SpringForce[I], 0.f, MaxLoad);
+		}
+		else
+		{
+			const FVector DiffM = (Top - ComWorld) / 100.f;
+			float VPitch = FVector::DotProduct(FVector::CrossProduct(OmegaPitchVec, DiffM), Up);
+			float VRoll = FVector::DotProduct(FVector::CrossProduct(OmegaRollVec, DiffM), Up);
+			if (FMath::Abs(VPitch) < 0.006f) VPitch = 0.f;
+			if (FMath::Abs(VRoll) < 0.006f) VRoll = 0.f;
+			VPitch = FMath::Clamp(VPitch, -2.5f, 2.5f);
+			VRoll = FMath::Clamp(VRoll, -2.5f, 2.5f);
+			const float DampForce = WasGrounded[I]
+				? (-Gains[I].HeaveDamper * VHeave - Gains[I].PitchDamper * VPitch - Gains[I].RollDamper * VRoll)
+				: 0.f;
+			Load = FMath::Clamp(WheelMass * WorldGravity + SpringForce[I] + DampForce, 0.f, MaxLoad);
+
+			const FQuat SteerQ(Up, FMath::DegreesToRadians(St.SteerDegrees));
+			const FVector WF = SteerQ.RotateVector(Forward), WR = SteerQ.RotateVector(Right);
+			const FVector TireForceAt(St.Contact.X, St.Contact.Y, FMath::Lerp(St.Contact.Z, ComWorld.Z, 0.75f));
+			const FVector PointVelocity = Chassis->GetPhysicsLinearVelocityAtPoint(TireForceAt) / 100.f;
+			const float VF = FVector::DotProduct(PointVelocity, WF), VS = FVector::DotProduct(PointVelocity, WR);
+			const float Radius = W.Radius / 100.f;
+			float Long = LastDrive.TorquePerWheel / FMath::Max(.05f, Radius);
+			const float BrakeMax = FMath::Abs(VF) * WheelMass / VelDt * (bAutoBrakeActive ? 0.85f : 0.65f);
+			const float SmoothSignF = FMath::Clamp(VF / 0.18f, -1.f, 1.f);
+			Long -= SmoothSignF * FMath::Min(LastDrive.BrakeTorque / FMath::Max(.05f, Radius), BrakeMax);
+			const float GripScale = Model().GripMultiplier();
+			Long = FMath::Clamp(Long, -W.ForwardGrip * GripScale * Load, W.ForwardGrip * GripScale * Load);
+			const float Side = FMath::Clamp(-VS * WheelMass / VelDt * 0.28f, -W.SideGrip * GripScale * Load, W.SideGrip * GripScale * Load);
+			Chassis->AddForceAtLocation((WF * Long + WR * Side) * 100.f, TireForceAt);
+			St.Spin += VF / FMath::Max(.05f, Radius) * PhysDt;
+		}
 		St.Load = Load;
 		const FVector Centre = Top - Up * St.Extension;
 		Chassis->AddForceAtLocation(Up * Load * 100.f, Centre);
-		// Grip at a roll-stable height (Unity forceAppPointDistance equivalent).
-		const FQuat SteerQ(Up, FMath::DegreesToRadians(St.SteerDegrees));
-		const FVector WF = SteerQ.RotateVector(Forward), WR = SteerQ.RotateVector(Right);
-		const FVector PointVelocity = Chassis->GetPhysicsLinearVelocityAtPoint(Hit.ImpactPoint) / 100.f;
-		const float VF = FVector::DotProduct(PointVelocity, WF), VS = FVector::DotProduct(PointVelocity, WR);
-		const float Radius = W.Radius / 100.f;
-		float Long = LastDrive.TorquePerWheel / FMath::Max(.05f, Radius);
-		const float BrakeMax = FMath::Abs(VF) * WheelMass / SafeDt;
-		Long -= FMath::Sign(VF) * FMath::Min(LastDrive.BrakeTorque / FMath::Max(.05f, Radius), BrakeMax);
-		Long = FMath::Clamp(Long, -W.ForwardGrip * Load, W.ForwardGrip * Load);
-		const float Side = FMath::Clamp(-VS * WheelMass / SafeDt * .5f, -W.SideGrip * Load, W.SideGrip * Load);
-		const FVector TireForceAt(Hit.ImpactPoint.X, Hit.ImpactPoint.Y, FMath::Lerp(Hit.ImpactPoint.Z, ComWorld.Z, 0.75f));
-		Chassis->AddForceAtLocation((WF * Long + WR * Side) * 100.f, TireForceAt);
-		St.Spin += VF / FMath::Max(.05f, Radius) * SafeDt;
 	}
-	// Anti-roll per axle pair (C# AntiRoll), clamped for variable frame steps.
-	for (int32 A = 0; A + 1 < Wheels.Num(); A += 2)
+
+	// Gentle excess-speed drag cap above target speed.
+	if (!bDeadStillHold)
 	{
-		const FWheelState &L = WheelState[A], &R = WheelState[A + 1];
-		const float LT = L.bGrounded ? L.Extension / FMath::Max(1.f, Wheels[A].SuspensionDistance) : 1.f;
-		const float RT = R.bGrounded ? R.Extension / FMath::Max(1.f, Wheels[A + 1].SuspensionDistance) : 1.f;
-		const float Force = FMath::Clamp((LT - RT) * Model().AntiRollStiffness(), -WheelMass * Gravity * 1.2f, WheelMass * Gravity * 1.2f);
-		if (L.bGrounded) Chassis->AddForceAtLocation(-Up * Force * 100.f, O.TransformPosition(Wheels[A].Local));
-		if (R.bGrounded) Chassis->AddForceAtLocation(Up * Force * 100.f, O.TransformPosition(Wheels[A + 1].Local));
+		const FVector Flat = FVector::VectorPlaneProject(LinVel, Up) / 100.f;
+		const float FlatSpeed = Flat.Size();
+		if (FlatSpeed > LastDrive.SpeedCap * 1.05f)
+		{
+			const float Excess = FMath::Min(FlatSpeed - LastDrive.SpeedCap * 1.05f, 3.f);
+			Chassis->AddForce(-Flat.GetSafeNormal() * Excess * Mass * 2.f * 100.f);
+		}
 	}
-	// C# fixed cap: excess flat speed is pushed back without teleporting.
-	const FVector Flat = FVector::VectorPlaneProject(Velocity, Up) / 100.f;
-	if (Flat.Size() > LastDrive.SpeedCap * 1.15f)
-		Chassis->AddForce(-Flat.GetSafeNormal() * (Flat.Size() - LastDrive.SpeedCap) * Mass * 3.f * 100.f);
+
+	// Smooth hold-brake settling when slowing to rest without zeroing after queued forces.
+	if (bWantHold && !bDeadStillHold && LinVel.Size() < 25.f && AngVelDeg.Size() < 12.f)
+	{
+		const float Damp = FMath::Exp(-10.f * PhysDt);
+		Chassis->SetPhysicsLinearVelocity(LinVel * Damp);
+		Chassis->SetPhysicsAngularVelocityInDegrees(AngVelDeg * Damp);
+	}
 }
 
 void AAshfallVehicle::UpdateVisuals(float Dt)
@@ -616,13 +1146,48 @@ void AAshfallVehicle::UpdateVisuals(float Dt)
 	DoorWeight = FMath::FInterpConstantTo(DoorWeight, bTransition ? 1.f : 0.f, Dt, 2.2f);
 	if (IsOccupied() || !Parked()) bServiceOpen = false;
 	ServiceWeight = FMath::FInterpConstantTo(ServiceWeight, bServiceOpen ? 1.f : 0.f, Dt, 2.2f);
+	HoodWeight = FMath::FInterpConstantTo(HoodWeight, Model().Modular().bHoodOpen ? 1.f : 0.f, Dt, 2.6f);
+	CassetteWeight = FMath::FInterpConstantTo(CassetteWeight, Model().Modular().bCassetteExtracted ? 1.f : 0.f, Dt, 2.2f);
 	const FTransform FromOrigin(-ChassisCentre);
+	if (const FAshfallVehiclePivot* HoodP = Pivots.FindByPredicate([](const FAshfallVehiclePivot& X) { return X.Name == TEXT("hinge_hood"); }))
+	{
+		if (TObjectPtr<USceneComponent>* C = PivotComponents.Find(TEXT("hinge_hood")))
+		{
+			if (*C)
+			{
+				FTransform T = HoodP->Rest;
+				T.SetRotation(T.GetRotation() * FQuat(FVector(1, 0, 0), FMath::DegreesToRadians(74.f * HoodWeight)));
+				(*C)->SetRelativeTransform(T * FromOrigin);
+			}
+		}
+	}
+	if (const FAshfallVehiclePivot* CassP = Pivots.FindByPredicate([](const FAshfallVehiclePivot& X) { return X.Name == TEXT("slide_cassette"); }))
+	{
+		if (TObjectPtr<USceneComponent>* C = PivotComponents.Find(TEXT("slide_cassette")))
+		{
+			if (*C)
+			{
+				FTransform T = CassP->Rest;
+				T.AddToTranslation(FVector(0.f, -115.f * CassetteWeight, 0.f));
+				(*C)->SetRelativeTransform(T * FromOrigin);
+			}
+		}
+	}
 	for (int32 I = 0; I < Wheels.Num() && I < WheelState.Num(); ++I)
 	{
 		const FAshfallVehicleWheel& W = Wheels[I];
-		const FWheelState& St = WheelState[I];
+		FWheelState& St = WheelState[I];
+		if (!St.bVisualExtensionInit)
+		{
+			St.VisualExtension = St.Extension;
+			St.bVisualExtensionInit = true;
+		}
+		else
+		{
+			St.VisualExtension = FMath::FInterpTo(St.VisualExtension, St.Extension, Dt, 24.f);
+		}
 		// Displacement from the authored rest (target position) along the vehicle up axis.
-		const float Rise = (W.SuspensionDistance * (1 - W.TargetPosition)) - St.Extension;
+		const float Rise = (W.SuspensionDistance * (1 - W.TargetPosition)) - St.VisualExtension;
 		const FQuat Steer(FVector::UpVector, FMath::DegreesToRadians(St.SteerDegrees));
 		auto Place = [&](FName Name, bool bSpin)
 		{
@@ -645,7 +1210,7 @@ void AAshfallVehicle::UpdateVisuals(float Dt)
 	{
 		if (!Wheels.IsValidIndex(S.Wheel) || !WheelState.IsValidIndex(S.Wheel)) continue;
 		const FAshfallVehicleWheel& W = Wheels[S.Wheel];
-		const float Rise = W.SuspensionDistance * (1 - W.TargetPosition) - WheelState[S.Wheel].Extension;
+		const float Rise = W.SuspensionDistance * (1 - W.TargetPosition) - WheelState[S.Wheel].VisualExtension;
 		const FAshfallVehiclePivot* HubPivot = PivotRest(!W.UprightPivot.IsNone() ? W.UprightPivot : W.WheelPivot);
 		const FVector Hub = HubPivot ? HubPivot->Rest.GetLocation() : W.Local;
 		auto Aim = [&](FName Name, const FVector& Outer)
@@ -695,12 +1260,53 @@ void AAshfallVehicle::UpdateVisuals(float Dt)
 	}
 }
 
+void AAshfallVehicle::ConfigureDriverTickSync(AAshfallCharacter* Character, bool bSeated)
+{
+	if (!Character) return;
+	const ETickingGroup Group = bSeated ? TG_PostPhysics : TG_PrePhysics;
+	USkeletalMeshComponent* Leader = Character->GetMesh();
+	if (Leader)
+	{
+		Leader->SetTickGroup(Group);
+		if (bSeated)
+		{
+			Leader->PrimaryComponentTick.AddPrerequisite(this, PostPhysicsTick);
+		}
+		else
+		{
+			Leader->PrimaryComponentTick.RemovePrerequisite(this, PostPhysicsTick);
+		}
+	}
+	TInlineComponentArray<UActorComponent*> Components(Character);
+	for (UActorComponent* Comp : Components)
+	{
+		if (USkeletalMeshComponent* Skel = Cast<USkeletalMeshComponent>(Comp))
+		{
+			if (Skel != Leader)
+			{
+				Skel->SetTickGroup(Group);
+				if (Leader) Skel->AddTickPrerequisiteComponent(Leader);
+			}
+		}
+		else if (UGroomComponent* Groom = Cast<UGroomComponent>(Comp))
+		{
+			Groom->SetTickGroup(Group);
+			Groom->SimulationSettings.bOverrideSettings = true;
+			Groom->SetEnableSimulation(false);
+			if (USceneComponent* Parent = Groom->GetAttachParent())
+			{
+				Groom->AddTickPrerequisiteComponent(Parent);
+			}
+		}
+	}
+}
+
 void AAshfallVehicle::UpdateDriverPose()
 {
 	// C# YardMuleDriverPose: enter clip, then the seated drive loop with both hands on the wheel.
 	AAshfallCharacter* C = Driver.Get();
 	if (!C) return;
-	// Pin the driver to the seat every tick so physics/teleports cannot drift them out of cab interaction range.
+	// Pin the driver to the seat via chassis attachment so physics/teleports cannot drift them without per-frame TeleportPhysics resets.
 	if (UCharacterMovementComponent* Move = C->GetCharacterMovement())
 	{
 		if (Move->MovementMode != MOVE_None)
@@ -710,22 +1316,27 @@ void AAshfallVehicle::UpdateDriverPose()
 		}
 	}
 	C->SetActorEnableCollision(false);
-	const FTransform O = OriginTransform();
-	const FTransform Seat = SeatHip * O;
 	const float HalfHeight = C->GetCapsuleComponent() ? C->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.f;
-	const FVector Fwd = O.GetUnitAxis(EAxis::Y);
-	const float FwdYaw = FMath::RadiansToDegrees(FMath::Atan2(Fwd.Y, Fwd.X));
-	const FVector SeatTarget = Seat.GetLocation() - Seat.GetRotation().GetUpVector() * (100.f - HalfHeight);
-	if (FVector::DistSquared(C->GetActorLocation(), SeatTarget) > 625.f)
+	const FVector SeatRelLoc = SeatHip.GetLocation() - SeatHip.GetRotation().GetUpVector() * (100.f - HalfHeight) - ChassisCentre;
+	const FRotator SeatRelRot(0.f, 90.f, 0.f);
+	const USceneComponent* RootComp = C->GetRootComponent();
+	const FTransform Rel = RootComp ? RootComp->GetRelativeTransform() : FTransform::Identity;
+	const float LocErrSq = FVector::DistSquared(Rel.GetLocation(), SeatRelLoc);
+	const float RotErrDeg = FMath::RadiansToDegrees(Rel.GetRotation().AngularDistance(SeatRelRot.Quaternion()));
+	if (C->GetAttachParentActor() != this || (RootComp && RootComp->GetAttachParent() != Chassis) || LocErrSq > 1.f || RotErrDeg > 0.5f)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("AshfallVehicle::UpdateDriverPose re-pinned drifted driver (dist=%.1f cm)"),
-			FVector::Dist(C->GetActorLocation(), SeatTarget));
+		if (LocErrSq > 625.f)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("AshfallVehicle::UpdateDriverPose re-pinned drifted driver (dist=%.1f cm)"),
+				FMath::Sqrt(LocErrSq));
+		}
+		if (C->GetAttachParentActor() != this || (RootComp && RootComp->GetAttachParent() != Chassis))
+		{
+			C->AttachToComponent(Chassis, FAttachmentTransformRules::KeepRelativeTransform);
+		}
+		C->SetActorRelativeTransform(FTransform(SeatRelRot, SeatRelLoc), false, nullptr, ETeleportType::None);
 	}
-	C->SetActorLocationAndRotation(SeatTarget, FRotator(0.f, FwdYaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
-	if (C->GetAttachParentActor() != this)
-	{
-		C->AttachToComponent(Chassis, FAttachmentTransformRules::KeepWorldTransform);
-	}
+	const FTransform O = OriginTransform();
 	const float Now = GetWorld()->GetTimeSeconds();
 	const float Since = Now - SeatedSince;
 	FAshfallBodyPoseRequest R;
@@ -750,7 +1361,14 @@ void AAshfallVehicle::UpdateCamera()
 {
 	AAshfallCharacter* C = Driver.Get();
 	if (!C) return;
-	CameraArm->SetWorldRotation(FRotator(FAshfallUnitySpace::PitchToUnreal(C->GetViewPitch()), FAshfallUnitySpace::YawToUnreal(C->GetViewYaw()), 0));
+	if (const AController* Ctrl = C->GetController())
+	{
+		CameraArm->SetWorldRotation(Ctrl->GetControlRotation());
+	}
+	else
+	{
+		CameraArm->SetWorldRotation(FRotator(FAshfallUnitySpace::PitchToUnreal(C->GetViewPitch()), FAshfallUnitySpace::YawToUnreal(C->GetViewYaw()), 0));
+	}
 }
 
 bool AAshfallVehicle::ToggleServiceBay(FString& OutReason)
@@ -779,12 +1397,13 @@ TSharedRef<FJsonObject> AAshfallVehicle::NativeSnapshot() const
 	const FTransform O = OriginTransform();
 	J->SetStringField(TEXT("id"), VehicleId);
 	J->SetStringField(TEXT("displayName"), DisplayName);
-	J->SetArrayField(TEXT("position"), Vec(UnityPosition()));
-	J->SetArrayField(TEXT("forward"), Vec(FAshfallUnitySpace::DirectionToUnity(O.GetUnitAxis(EAxis::Y))));
+	J->SetArrayField(TEXT("position"), AshfallJson::MakeVector3Array(UnityPosition()));
+	J->SetArrayField(TEXT("forward"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::DirectionToUnity(O.GetUnitAxis(EAxis::Y))));
 	J->SetNumberField(TEXT("yaw"), UnityYaw());
 	J->SetNumberField(TEXT("speedMps"), SpeedMps());
 	J->SetBoolField(TEXT("occupied"), IsOccupied());
 	J->SetBoolField(TEXT("parked"), Parked());
+	J->SetBoolField(TEXT("autoBrakeActive"), bAutoBrakeActive);
 	J->SetNumberField(TEXT("steering"), M.SteerState());
 	J->SetNumberField(TEXT("throttle"), M.AppliedThrottle());
 	J->SetNumberField(TEXT("condition"), M.Condition());
@@ -834,7 +1453,7 @@ TSharedRef<FJsonObject> AAshfallVehicle::NativeSnapshot() const
 	for (const FOverlapResult& R : Overlaps) if (R.GetActor()) Paths.Add(MakeShared<FJsonValueString>(R.GetActor()->GetName()));
 	Clear->SetArrayField(TEXT("bodyOverlapPaths"), Paths);
 	J->SetObjectField(TEXT("clearance"), Clear);
-	if (IsPrimary())
+	if (IsMuleVariant())
 	{
 		TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 		E->SetNumberField(TEXT("fuelMetres"), M.FuelMetres());
@@ -846,6 +1465,13 @@ TSharedRef<FJsonObject> AAshfallVehicle::NativeSnapshot() const
 		E->SetNumberField(TEXT("forwardSpeedLimit"), M.ForwardSpeedLimit());
 		E->SetBoolField(TEXT("ready"), M.ExpeditionReady());
 		J->SetObjectField(TEXT("expedition"), E);
+
+		TSharedRef<FJsonObject> ModObj = M.Modular().ToJson();
+		ModObj->SetBoolField(TEXT("roadworthy"), M.IsRoadworthy());
+		ModObj->SetStringField(TEXT("missing"), M.Modular().MissingRoadworthySummary());
+		ModObj->SetNumberField(TEXT("wheelCountInstalled"), M.Modular().WheelCountInstalled());
+		ModObj->SetNumberField(TEXT("upgradeCount"), M.Modular().UpgradeCount());
+		J->SetObjectField(TEXT("modular"), ModObj);
 	}
 	TSharedRef<FJsonObject> D = MakeShared<FJsonObject>();
 	D->SetNumberField(TEXT("entryAttempts"), EntryAttempts);
@@ -854,8 +1480,8 @@ TSharedRef<FJsonObject> AAshfallVehicle::NativeSnapshot() const
 	D->SetNumberField(TEXT("serviceWeight"), ServiceWeight);
 	J->SetObjectField(TEXT("entryDiagnostics"), D);
 	TSharedRef<FJsonObject> Points = MakeShared<FJsonObject>();
-	Points->SetArrayField(TEXT("entryApproach"), Vec(FAshfallUnitySpace::PositionToUnity(O.TransformPosition(EntryPoint))));
-	Points->SetArrayField(TEXT("seat"), Vec(FAshfallUnitySpace::PositionToUnity(O.TransformPosition(SeatHip.GetLocation()))));
+	Points->SetArrayField(TEXT("entryApproach"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::PositionToUnity(O.TransformPosition(EntryPoint))));
+	Points->SetArrayField(TEXT("seat"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::PositionToUnity(O.TransformPosition(SeatHip.GetLocation()))));
 	J->SetObjectField(TEXT("points"), Points);
 	return J;
 }

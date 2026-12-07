@@ -41,8 +41,27 @@ public:
 	 * bounds [x, y, w, h]} in viewport pixels (Unity NativeQa ui-layout.json elements). Read-only.
 	 */
 	void AppendQaElements(TArray<TSharedPtr<class FJsonValue>>& OutElements) const;
-	/** The QA name of the focused control on this screen, or empty. */
+	/** QA: the QA name of the focused control on this screen, or empty. */
 	FString FocusedQaName() const;
+
+	/** CommonInput + live Slate tracker: true when the active input device is a gamepad. */
+	static bool IsGamepadActive(const UObject* WorldContext = nullptr);
+	/** True when a gamepad (DualSense/Xbox/uhid) is currently connected on Linux. */
+	static bool IsGamepadConnected();
+	/** Registers the Slate input tracker eagerly so controller input is seen on the first screen. */
+	static void EnsureGamepadTracker();
+	/** True when a PlayStation (DualSense/DualShock, vendor 054c) gamepad is connected on Linux. */
+	static bool IsPlayStationGamepad();
+	/** True when a Sony DualSense / DualSense Edge controller is currently connected on Linux. */
+	static bool IsDualSenseConnected();
+	/** Translates KBM key cap labels into Xbox or PlayStation DualSense glyphs when bGamepad is true. */
+	static FString DisplayKeyCap(const FString& KbmCap, bool bGamepad);
+	/** Deterministic override for automated UI tests. */
+	static TOptional<bool> TestGamepadOverride;
+	/** Deterministic override for PlayStation glyph tests. */
+	static TOptional<bool> TestPlayStationOverride;
+	/** Deterministic override for DualSense controller detection tests. */
+	static TOptional<bool> TestDualSenseOverride;
 
 protected:
 	void NameForQa(UWidget* Widget, const FString& Name);
@@ -55,13 +74,13 @@ protected:
 	/** A text control: the label is drawn by the look so its colour follows the state. */
 	UAshfallButton* MakeTextButton(const FString& Label, const FSlateFontInfo& Font, EAshfallLook Look, TFunction<void()> OnClick,
 		FVector2D MinSize = FVector2D::ZeroVector, const FString& Icon = FString(), const FString& KeyCap = FString());
-	/** A control around arbitrary content with a station or system look. */
-	UAshfallButton* MakeContentButton(UWidget* Content, EAshfallLook Look, TFunction<void()> OnClick, const FMargin& Padding, FVector2D MinSize = FVector2D::ZeroVector);
 	/** A row of key hints ("Tab", "Select"), RULES 1.1: cap, 8, word, 24 to the next cap. */
 	UAshfallPaint* MakeHints(const TArray<TPair<FString, FString>>& Hints, bool bOverScene, float GlyphPx = 10.f, float WordPx = 11.f, float CapHeight = 18.f);
 	/** Pixel width a hint row will need. */
 	static float HintsWidth(const TArray<TPair<FString, FString>>& Hints, float GlyphPx, float WordPx, float CapHeight);
 	static void PaintHints(AshfallDraw::FCtx& C, FVector2f Pos, const TArray<TPair<FString, FString>>& Hints, bool bOverScene, float GlyphPx, float WordPx, float CapHeight);
+	/** Renders a framed diegetic holographic comms portrait (Dr. Lee live link / cinematics). */
+	static void PaintHoloPortrait(AshfallDraw::FCtx& C, FVector2f Size, class UTexture2D* Portrait, const FString& Tag, float PhaseSeconds, float VoiceActivity);
 
 	/** The look painters (shared by every screen). */
 	static FAshfallButtonLookFn LookFor(EAshfallLook Look, const FString& Label, const FSlateFontInfo& Font, const FString& Icon, const FString& KeyCap, TFunction<bool()> IsSelected = nullptr);
@@ -80,7 +99,8 @@ protected:
 	/** Drawn backings in an overlay fill the overlay both ways (UOverlaySlot defaults to top-left). Called on construct
 	 *  and after a screen rebuilds part of its tree. */
 	void FillOverlayPaints();
-	virtual void NativeConstruct() override { Super::NativeConstruct(); FillOverlayPaints(); }
+	virtual void NativeOnInitialized() override { Super::NativeOnInitialized(); EnsureGamepadTracker(); }
+	virtual void NativeConstruct() override { Super::NativeConstruct(); EnsureGamepadTracker(); FillOverlayPaints(); }
 
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	virtual FReply NativeOnMouseButtonUp(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;

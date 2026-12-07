@@ -13,10 +13,10 @@
 namespace R = AshfallAnchorRules;
 using EApp = EAshfallAnchorApp;
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallAnchorBar, "Ashfall.Ui.Anchor.BarHasTheNineApplicationsInOrderWithTheirElementNamesAndKeys", AshfallTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallAnchorBar, "Ashfall.Ui.Anchor.BarHasTheSevenApplicationsInOrderWithTheirElementNamesAndKeys", AshfallTests::Flags)
 bool FAshfallAnchorBar::RunTest(const FString& Parameters)
 {
-	const TArray<EApp> Want = { EApp::Inventory, EApp::Equipment, EApp::Implants, EApp::Stats, EApp::Craft, EApp::Map, EApp::Journal, EApp::Diagnostics, EApp::Assistant };
+	const TArray<EApp> Want = { EApp::Inventory, EApp::Stats, EApp::Craft, EApp::Map, EApp::Journal, EApp::Diagnostics, EApp::Assistant };
 	TestTrue(TEXT("bar order"), R::Bar() == Want);
 	TArray<FString> Names;
 	for (EApp A : R::Bar())
@@ -26,38 +26,38 @@ bool FAshfallAnchorBar::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("round trip %s"), *R::Label(A)), R::TryParse(R::ElementName(A), Parsed) && Parsed == A);
 		TestTrue(FString::Printf(TEXT("%s icon exists"), *R::Label(A)), AshfallVector::Icon(R::Icon(A)) != nullptr);
 	}
-	const TArray<FString> WantNames = { TEXT("lattice-app-inventory"), TEXT("lattice-app-equipment"), TEXT("lattice-app-implants"), TEXT("lattice-app-stats"),
+	const TArray<FString> WantNames = { TEXT("lattice-app-inventory"), TEXT("lattice-app-stats"),
 		TEXT("lattice-app-craft"), TEXT("lattice-app-map"), TEXT("lattice-app-journal"), TEXT("lattice-app-lattice"), TEXT("lattice-app-slate") };
 	TestTrue(TEXT("element names keep the ones tools use"), Names == WantNames);
 	TestEqualSensitive(TEXT("home app's player-facing name"), R::Label(EApp::Diagnostics), FString(TEXT("Diagnostics")));
 	TestEqualSensitive(TEXT("Inventory key"), R::Key(EApp::Inventory), FString(TEXT("Tab")));
-	TestEqualSensitive(TEXT("Diagnostics key"), R::Key(EApp::Diagnostics), FString(TEXT("F1")));
-	TestTrue(TEXT("pack pages other than Inventory have no key"), R::Key(EApp::Equipment).IsEmpty());
+	TestEqualSensitive(TEXT("Diagnostics key"), R::Key(EApp::Diagnostics), FString(TEXT("N")));
+	TestTrue(TEXT("pack pages other than Inventory have no key"), R::Key(EApp::Stats).IsEmpty());
 	TestEqualSensitive(TEXT("every pack page closes with Tab"), R::CloseKey(EApp::Stats), FString(TEXT("Tab")));
 	TestEqualSensitive(TEXT("the assistant closes with L"), R::CloseKey(EApp::Assistant), FString(TEXT("L")));
-	TestTrue(TEXT("five pack pages"), R::IsPackPage(EApp::Craft) && !R::IsPackPage(EApp::Map));
+	TestTrue(TEXT("three pack pages"), R::IsPackPage(EApp::Craft) && !R::IsPackPage(EApp::Map));
 	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallAnchorCtrlArrows, "Ashfall.Ui.Anchor.CtrlArrowsWalkTheBarWrapAndSkipEntriesThatCannotOpen", AshfallTests::Flags)
 bool FAshfallAnchorCtrlArrows::RunTest(const FString& Parameters)
 {
-	TestTrue(TEXT("Inventory > Equipment"), R::Step(EApp::Inventory, 1) == EApp::Equipment);
+	TestTrue(TEXT("Inventory > Stats"), R::Step(EApp::Inventory, 1) == EApp::Stats);
 	TestTrue(TEXT("Craft > Map"), R::Step(EApp::Craft, 1) == EApp::Map);
 	TestTrue(TEXT("wraps forward"), R::Step(EApp::Assistant, 1) == EApp::Inventory);
 	TestTrue(TEXT("wraps back"), R::Step(EApp::Inventory, -1) == EApp::Assistant);
 	EApp At = EApp::Map;
-	for (int32 I = 0; I < 9; ++I) At = R::Step(At, 1);
-	TestTrue(TEXT("nine steps come round"), At == EApp::Map);
+	for (int32 I = 0; I < 7; ++I) At = R::Step(At, 1);
+	TestTrue(TEXT("seven steps come round"), At == EApp::Map);
 	auto NoCraft = [](EApp A) { return A != EApp::Craft; };
 	TestTrue(TEXT("skips Craft forward"), R::Step(EApp::Stats, 1, NoCraft) == EApp::Map);
 	TestTrue(TEXT("skips Craft back"), R::Step(EApp::Map, -1, NoCraft) == EApp::Stats);
-	auto NoCharacter = [](EApp A) { return A != EApp::Equipment && A != EApp::Implants && A != EApp::Stats; };
+	auto NoCharacter = [](EApp A) { return A != EApp::Stats; };
 	TestTrue(TEXT("skips the character pages"), R::Step(EApp::Inventory, 1, NoCharacter) == EApp::Craft);
 	TestTrue(TEXT("and back"), R::Step(EApp::Craft, -1, NoCharacter) == EApp::Inventory);
 	TSet<EApp> Visited;
 	At = EApp::Inventory;
-	for (int32 I = 0; I < 9; ++I) { At = R::Step(At, 1, NoCraft); Visited.Add(At); }
+	for (int32 I = 0; I < 7; ++I) { At = R::Step(At, 1, NoCraft); Visited.Add(At); }
 	TestTrue(TEXT("reaches the far entries"), Visited.Contains(EApp::Map) && Visited.Contains(EApp::Journal) && Visited.Contains(EApp::Diagnostics) && Visited.Contains(EApp::Assistant));
 	TestFalse(TEXT("never Craft"), Visited.Contains(EApp::Craft));
 	TestTrue(TEXT("nothing usable: stays put"), R::Step(EApp::Map, 1, [](EApp) { return false; }) == EApp::Map);

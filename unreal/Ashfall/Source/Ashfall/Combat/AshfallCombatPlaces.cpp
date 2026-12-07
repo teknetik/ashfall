@@ -121,7 +121,7 @@ AAshfallRangeTarget::AAshfallRangeTarget()
 	PlateBox->SetupAttachment(Pivot);
 	// the struck face around the aim point (Health.aimOffset 1.03 m above the stand's foot)
 	PlateBox->SetRelativeLocation(FVector(0, 0, 103 - 47));
-	PlateBox->SetBoxExtent(FVector(4, 26, 30));
+	PlateBox->SetBoxExtent(FVector(8, 30, 34));
 	PlateBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	PlateBox->SetCollisionObjectType(ECC_WorldDynamic);
 	PlateBox->SetCollisionResponseToAllChannels(ECR_Block);

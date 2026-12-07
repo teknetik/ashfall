@@ -165,7 +165,6 @@ struct ASHFALL_API FAshfallFreightFieldNotes
 {
 	/** Each unlocked entry as "source\nfinding", joined by blank lines. */
 	static FString Entries(const TSet<FString>& Flags);
-	static FString StampAnswer(const TSet<FString>& Flags);
 	static bool IsDiscovery(const FString& Flag);
 	/** The Continue summary from a save's city flags, last discovery, pack items and locker. */
 	static FString Resume(const TSet<FString>& Flags, const FString& LastDiscovery, const TArray<FAshfallItemStack>& Items,

@@ -1,12 +1,22 @@
 // Session additions the Anchor needs (2 Dec 2026, anchor area): Drop, the device windows (Lattice, Slate) as personal
 // windows, and the primer's guidance keys for the tracked mission's marker. Names Ashfall.Ui.Anchor.Session.*.
 #include "CoreMinimal.h"
+#include "Core/AshfallLandmark.h"
+#include "Core/AshfallUnitySpace.h"
 #include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "Game/AshfallItemLocks.h"
 #include "Game/AshfallQuestJournal.h"
 #include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
+#include "HAL/FileManager.h"
+#include "Loot/AshfallSalvageNode.h"
+#include "Misc/Guid.h"
 #include "Tests/AshfallTestHelpers.h"
+#include "Tests/AutomationCommon.h"
+#include "TimerManager.h"
+#include "UI/AshfallHudWidget.h"
+#include "UI/AshfallUiSubsystem.h"
 #include "UObject/Package.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -83,6 +93,58 @@ bool FAshfallAnchorClosePersonalModals::RunTest(const FString& Parameters)
 		TestEqual(TEXT("CloseModal returns to None"), Session->GetModal(), EAshfallModal::None);
 	}
 	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallAnchorScavengerCampTarget, "Ashfall.Ui.Anchor.Session.ScavengerCampTargetResolvesToScavengerCamp", AshfallTests::Flags)
+bool FAshfallAnchorScavengerCampTarget::RunTest(const FString& Parameters)
+{
+	FVector DataUnreal = FVector::ZeroVector;
+	TestTrue(TEXT("data fallback resolves scavenger_camp"), UAshfallHudWidget::ResolveGuidanceTarget(nullptr, TEXT("scavenger_camp"), FVector::ZeroVector, DataUnreal));
+	const FVector DataUnity = FAshfallUnitySpace::PositionToUnity(DataUnreal);
+	TestTrue(TEXT("data fallback resolves north-west scavenger camp (~ -160, -1.16, 35) rather than scrapper_camp"),
+		FVector::Dist(DataUnity, FVector(-160.0, -1.16, 35.0)) < 1.0 && DataUnity.Z > 0.0);
+
+	const FString SaveDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("AshfallTests"), FGuid::NewGuid().ToString());
+	IFileManager::Get().MakeDirectory(*SaveDir, true);
+	FTestWorldWrapper Wrapper;
+	bool bOk = TestTrue(TEXT("CreateTestWorld"), Wrapper.CreateTestWorld(EWorldType::Game));
+	if (bOk)
+	{
+		UWorld* World = Wrapper.GetTestWorld();
+		if (UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(World))
+		{
+			Session->GetCore().SaveDirectory = SaveDir;
+			Session->GetCore().NewSession(1729);
+		}
+		if (UAshfallUiSubsystem* Ui = World->GetSubsystem<UAshfallUiSubsystem>())
+		{
+			World->GetTimerManager().ClearAllTimersForObject(Ui);
+		}
+		bOk &= TestTrue(TEXT("BeginPlayInTestWorld"), Wrapper.BeginPlayInTestWorld());
+		if (UAshfallUiSubsystem* Ui = World->GetSubsystem<UAshfallUiSubsystem>())
+		{
+			World->GetTimerManager().ClearAllTimersForObject(Ui);
+		}
+
+		const FVector ScrapperUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-190.61, 0.0, -35.36));
+		AAshfallLandmark* ScrapperLandmark = World->SpawnActor<AAshfallLandmark>(ScrapperUnreal, FRotator::ZeroRotator);
+		bOk &= TestNotNull(TEXT("spawned scrapper landmark"), ScrapperLandmark);
+		if (ScrapperLandmark) ScrapperLandmark->LandmarkId = FName(TEXT("berms_scrapper_camp"));
+
+		const FVector NodeUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-155.0, -1.0, 42.0));
+		AAshfallSalvageNode* CampNode = World->SpawnActor<AAshfallSalvageNode>(NodeUnreal, FRotator::ZeroRotator);
+		bOk &= TestNotNull(TEXT("spawned scavenger camp salvage node"), CampNode);
+		if (CampNode) CampNode->LootTableId = TEXT("loot_scavenger_camp");
+
+		FVector Resolved = FVector::ZeroVector;
+		bOk &= TestTrue(TEXT("world resolves scavenger_camp"), UAshfallHudWidget::ResolveGuidanceTarget(World, TEXT("scavenger_camp"), FVector::ZeroVector, Resolved));
+		bOk &= TestTrue(TEXT("resolves to live salvage node, not berms_scrapper_camp"),
+			FVector::Dist(Resolved, NodeUnreal) < 1.0 && FVector::Dist(Resolved, ScrapperUnreal) > 100.0);
+
+		Wrapper.DestroyTestWorld(false);
+	}
+	IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+	return bOk;
 }
 
 #endif

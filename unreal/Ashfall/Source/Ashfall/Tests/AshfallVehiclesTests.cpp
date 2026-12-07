@@ -8,12 +8,14 @@
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallLootBook.h"
 #include "Game/AshfallSessionCore.h"
+#include "Npc/AshfallPerson.h"
 #include "Save/AshfallSaveFile.h"
 #include "Vehicles/AshfallCargoMission.h"
 #include "Vehicles/AshfallCargoProgress.h"
 #include "Vehicles/AshfallDriveRoute.h"
 #include "Vehicles/AshfallCargoApproach.h"
 #include "Vehicles/AshfallMuleWorkshop.h"
+#include "Vehicles/AshfallVehicle.h"
 #include "Vehicles/AshfallVehicleModel.h"
 #include "Vehicles/AshfallVehicleRules.h"
 
@@ -651,7 +653,7 @@ bool FVehFactoryMotor::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVehThrottleGrade, "Ashfall.Vehicles.Mule.ThrottleAppliesTheFittedGradeToAllFourWheelColliders", AshfallTests::Flags)
 bool FVehThrottleGrade::RunTest(const FString&)
 {
-	const TPair<EAshfallCraftQuality, float> Cases[] = { { EAshfallCraftQuality::Rough, 137.5f }, { EAshfallCraftQuality::Standard, 143.75f }, { EAshfallCraftQuality::Fine, 150.f } };
+	const TPair<EAshfallCraftQuality, float> Cases[] = { { EAshfallCraftQuality::Rough, 300.78125f }, { EAshfallCraftQuality::Standard, 314.453125f }, { EAshfallCraftQuality::Fine, 328.125f } };
 	for (const TPair<EAshfallCraftQuality, float>& C : Cases)
 	{
 		TUniquePtr<FAshfallSessionCore> S = Session(*this, 20, 1);
@@ -1038,7 +1040,7 @@ bool FVehWorkshopUpgrades::RunTest(const FString&)
 	}
 	TestTrue(TEXT("ready"), M.ExpeditionReady());
 	TestEqual(TEXT("400 m"), M.FuelCapacity(), 400.f);
-	TestEqual(TEXT("9 m/s"), M.ForwardSpeedLimit(), 9.f);
+	TestEqual(TEXT("11.25 m/s"), M.ForwardSpeedLimit(), 11.25f);
 	const FAshfallVehicleState Saved = FAshfallVehicleState::FromJson(M.Capture(FVector::ZeroVector, 0).ToJson());
 	M.Restore(&Saved);
 	TestTrue(TEXT("restored"), M.HandlingUpgraded() && M.RangeUpgraded() && M.SpeedUpgraded());
@@ -1311,6 +1313,157 @@ bool FVehTwoBone::RunTest(const FString&)
 	AshfallTwoBone::Solve(A, B, C, FVector(0, 1, 10), FVector(-1, 0, 0));
 	TestTrue(TEXT("clamped"), FVector::Distance(A, C) <= AB + BC + .0001f);
 	TestFalse(TEXT("no NaN"), C.ContainsNaN());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVehTiltAndBurial, "Ashfall.Vehicles.TiltAndBurialDetection", AshfallTests::Flags)
+bool FVehTiltAndBurial::RunTest(const FString&)
+{
+	// Upright on surface -> clean.
+	TestFalse(TEXT("upright at surface is clean"),
+		AAshfallVehicle::IsPoseSeverelyTiltedOrBuried(FVector(0.f, 0.f, 1.f), 100.0, 100.0));
+	// Tilted 45 deg -> flagged.
+	const FVector Tilted45 = FVector(0.7071f, 0.f, 0.7071f).GetSafeNormal();
+	TestTrue(TEXT("45 degree pitch/roll triggers auto-recovery"),
+		AAshfallVehicle::IsPoseSeverelyTiltedOrBuried(Tilted45, 100.0, 100.0));
+	// Sunk > 85 cm below reference surface -> flagged.
+	TestTrue(TEXT("deeply buried chassis triggers auto-recovery"),
+		AAshfallVehicle::IsPoseSeverelyTiltedOrBuried(FVector(0.f, 0.f, 1.f), 5.0, 100.0));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVehDefaultSpeedAndPedestrianSafety, "Ashfall.Vehicles.DefaultSpeedAndPedestrianSafety", AshfallTests::Flags)
+bool FVehDefaultSpeedAndPedestrianSafety::RunTest(const FString&)
+{
+	const FAshfallVehicleModel DefaultModel;
+	TestEqual(TEXT("default forward speed +25%"), DefaultModel.MaxForwardSpeed, 7.5f, 1e-4f);
+	TestEqual(TEXT("default reverse speed +25%"), DefaultModel.MaxReverseSpeed, 3.75f, 1e-4f);
+	TestEqual(TEXT("default motor torque +75% over 625"), DefaultModel.MotorTorque, 1093.75f, 1e-4f);
+	TestEqual(TEXT("upgraded forward speed +25%"), DefaultModel.UpgradedForwardSpeed, 11.25f, 1e-4f);
+
+	float AebLow = 0.f, WarnLow = 0.f, AebFast = 0.f, WarnFast = 0.f;
+	AAshfallVehicle::ComputePedestrianSafetyDistances(0.5f, AebLow, WarnLow);
+	AAshfallVehicle::ComputePedestrianSafetyDistances(7.5f, AebFast, WarnFast);
+	TestTrue(TEXT("AEB range scales with speed"), AebFast > AebLow && AebLow >= 150.f);
+	TestTrue(TEXT("yield warning range exceeds AEB range"), WarnLow > AebLow && WarnFast > AebFast);
+
+	FAshfallVehicleWorld World;
+	World.bAutoBrakeActive = true;
+	TestTrue(TEXT("driving prompt shows AUTO-BRAKE when active"), DefaultModel.DrivingPrompt(World).Contains(TEXT("AUTO-BRAKE")));
+
+	const FVector RightEvade = AAshfallPerson::ComputeVehicleEvadeDirection(FVector(40.f, 300.f, 0.f), FVector(0.f, 0.f, 0.f), FVector(0.f, 1.f, 0.f));
+	TestEqual(TEXT("evade direction is unit length"), float(RightEvade.Size()), 1.f, 1e-4f);
+	TestTrue(TEXT("evade direction is perpendicular to forward"), FMath::Abs(float(FVector::DotProduct(RightEvade, FVector(0.f, 1.f, 0.f)))) < 1e-4f);
+	TestTrue(TEXT("evade pushes right when NPC is on +X side of +Y forward"), RightEvade.X > 0.9f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVehSmoothGovernor, "Ashfall.Vehicles.Mule.SmoothGovernorTapersTorqueWithoutCoastBrakeOscillation", AshfallTests::Flags)
+bool FVehSmoothGovernor::RunTest(const FString&)
+{
+	FAshfallVehicleModel M;
+	const FAshfallDriveOutput Full = M.Drive(FVector2D(0.f, 1.f), false, 3.0f, 3.0f, 1.f / 60.f, 4);
+	TestEqual(TEXT("full throttle well below limit"), Full.Throttle, 1.f, 1e-4f);
+	TestEqual(TEXT("no coast brake while throttling"), Full.BrakeTorque, 0.f, 1e-4f);
+
+	const FAshfallDriveOutput Taper = M.Drive(FVector2D(0.f, 1.f), false, 7.125f, 7.125f, 1.f / 60.f, 4);
+	TestTrue(TEXT("tapered throttle inside governor band"), Taper.Throttle > 0.45f && Taper.Throttle < 0.55f);
+	TestEqual(TEXT("no coast brake inside governor band"), Taper.BrakeTorque, 0.f, 1e-4f);
+
+	const FAshfallDriveOutput AtCap = M.Drive(FVector2D(0.f, 1.f), false, 7.5f, 7.5f, 1.f / 60.f, 4);
+	TestEqual(TEXT("zero torque at speed cap"), AtCap.Throttle, 0.f, 1e-4f);
+	TestEqual(TEXT("no coast brake drag while holding throttle at cap"), AtCap.BrakeTorque, 0.f, 1e-4f);
+
+	const FAshfallDriveOutput Coast = M.Drive(FVector2D(0.f, 0.f), false, 5.0f, 5.0f, 1.f / 60.f, 4);
+	TestEqual(TEXT("coast brake engages when driver releases throttle"), Coast.BrakeTorque, 80.f, 1e-4f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVehModalSuspensionStability, "Ashfall.Vehicles.Mule.ModalSuspensionStableAcrossFramerates", AshfallTests::Flags)
+bool FVehModalSuspensionStability::RunTest(const FString&)
+{
+	auto CheckJuryStability = [this](const TCHAR* Name, float Spring, float Damper, float SuspM, float AntiRoll,
+		float Mass, int32 NumWheels, float IxxPitch, float IyyRoll, float HalfTrackM, float HalfWheelbaseM)
+	{
+		const float Wm = Mass / float(NumWheels);
+		const float RollWheelM = IyyRoll / (float(NumWheels) * HalfTrackM * HalfTrackM);
+		const float PitchWheelM = IxxPitch / (float(NumWheels) * HalfWheelbaseM * HalfWheelbaseM);
+		const float TestFps[] = { 15.f, 20.f, 30.f, 35.f, 40.f, 60.f, 120.f };
+		for (float Fps : TestFps)
+		{
+			const float SimDt = FMath::Min(1.f / Fps, 1.f / 30.f);
+			const float StabDt = FMath::Max(SimDt, 1.f / 60.f);
+			const AAshfallVehicle::FModalSuspensionGains G = AAshfallVehicle::ComputeModalSuspensionGains(
+				Spring, Damper, SuspM, AntiRoll, Wm, PitchWheelM, RollWheelM, StabDt);
+			const float Dt2 = SimDt * SimDt;
+			const float HeaveJury = G.HeavePitchSpring * Dt2 / Wm + 2.f * G.HeaveDamper * SimDt / Wm;
+			const float PitchJury = G.HeavePitchSpring * Dt2 / PitchWheelM + 2.f * G.PitchDamper * SimDt / PitchWheelM;
+			const float RollJury = G.RollSpring * Dt2 / RollWheelM + 2.f * G.RollDamper * SimDt / RollWheelM;
+			TestTrue(FString::Printf(TEXT("%s %.0f fps heave Jury < 2 (%.3f)"), Name, Fps, HeaveJury), HeaveJury < 2.0f);
+			TestTrue(FString::Printf(TEXT("%s %.0f fps pitch Jury < 2 (%.3f)"), Name, Fps, PitchJury), PitchJury < 2.0f);
+			TestTrue(FString::Printf(TEXT("%s %.0f fps roll Jury < 2 (%.3f)"), Name, Fps, RollJury), RollJury < 2.0f);
+		}
+	};
+
+	CheckJuryStability(TEXT("YardMuleEmpty"), 22000.f, 3500.f, 0.20f, 4200.f, 700.f, 4, 557.23f, 101.41f, 0.69f, 1.02f);
+	CheckJuryStability(TEXT("YardMuleLoaded"), 22000.f, 3500.f, 0.20f, 4200.f, 880.f, 4, 700.52f, 127.49f, 0.69f, 1.02f);
+	CheckJuryStability(TEXT("RoadHauler"), 180000.f, 18000.f, 0.18f, 12000.f, 9000.f, 6, 45187.5f, 7320.f, 1.1f, 2.0f);
+
+	// 3-DOF symplectic Euler simulation for empty Yard Mule across low & high framerates from a large disturbance.
+	const float Mass = 700.f, Wm = 175.f, Grav = 9.81f, Susp = 0.20f, Target = 0.10f;
+	const float Ixx = 557.23f, Iyy = 101.41f;
+	const float WheelXY[4][2] = { { 0.69f, 1.02f }, { -0.69f, 1.02f }, { 0.69f, -1.02f }, { -0.69f, -1.02f } };
+	const float RollWm = Iyy / (4.f * 0.69f * 0.69f);
+	const float PitchWm = Ixx / (4.f * 1.02f * 1.02f);
+	const float SimFps[] = { 15.f, 20.f, 30.f, 35.f, 40.f, 60.f, 120.f };
+	for (float Fps : SimFps)
+	{
+		const float SimDt = FMath::Min(1.f / Fps, 1.f / 30.f);
+		const float StabDt = FMath::Max(SimDt, 1.f / 60.f);
+		const AAshfallVehicle::FModalSuspensionGains G = AAshfallVehicle::ComputeModalSuspensionGains(
+			22000.f, 3500.f, Susp, 4200.f, Wm, PitchWm, RollWm, StabDt);
+
+		float Z = 0.08f, Vz = -0.4f;
+		float Phi = FMath::DegreesToRadians(4.0f), WRoll = 0.5f;
+		float Theta = FMath::DegreesToRadians(3.0f), WPitch = -0.3f;
+		float MaxTailPhiDeg = 0.f, MaxTailZ = 0.f, MaxTailWRollDeg = 0.f;
+
+		for (int32 Step = 0; Step < 120; ++Step)
+		{
+			float Fz = -Mass * Grav, Tx = 0.f, Ty = 0.f;
+			for (int32 A = 0; A < 4; A += 2)
+			{
+				const float RxL = WheelXY[A][0], RyL = WheelXY[A][1];
+				const float RxR = WheelXY[A + 1][0], RyR = WheelXY[A + 1][1];
+				const float ExtL = FMath::Clamp(Target + (Z + RxL * Phi + RyL * Theta), 0.f, Susp);
+				const float ExtR = FMath::Clamp(Target + (Z + RxR * Phi + RyR * Theta), 0.f, Susp);
+				const float ErrL = (Susp - ExtL) - Target;
+				const float ErrR = (Susp - ExtR) - Target;
+				const float EMean = 0.5f * (ErrL + ErrR);
+				const float EDiff = 0.5f * (ErrL - ErrR);
+				const float FL = FMath::Clamp(Wm * Grav + G.HeavePitchSpring * EMean + G.RollSpring * EDiff - G.HeaveDamper * Vz - G.PitchDamper * (RyL * WPitch) - G.RollDamper * (RxL * WRoll), 0.f, Wm * Grav * 2.5f);
+				const float FR = FMath::Clamp(Wm * Grav + G.HeavePitchSpring * EMean - G.RollSpring * EDiff - G.HeaveDamper * Vz - G.PitchDamper * (RyR * WPitch) - G.RollDamper * (RxR * WRoll), 0.f, Wm * Grav * 2.5f);
+				Fz += FL + FR;
+				Ty += RxL * FL + RxR * FR;
+				Tx += RyL * FL + RyR * FR;
+			}
+			Vz = (Vz + (Fz / Mass) * SimDt) * FMath::Max(0.f, 1.f - 0.12f * SimDt);
+			WPitch = (WPitch + (Tx / Ixx) * SimDt) * FMath::Max(0.f, 1.f - 2.5f * SimDt);
+			WRoll = (WRoll + (Ty / Iyy) * SimDt) * FMath::Max(0.f, 1.f - 2.5f * SimDt);
+			Z += Vz * SimDt;
+			Theta += WPitch * SimDt;
+			Phi += WRoll * SimDt;
+			if (Step >= 60)
+			{
+				MaxTailPhiDeg = FMath::Max(MaxTailPhiDeg, FMath::Abs(FMath::RadiansToDegrees(Phi)));
+				MaxTailZ = FMath::Max(MaxTailZ, FMath::Abs(Z));
+				MaxTailWRollDeg = FMath::Max(MaxTailWRollDeg, FMath::Abs(FMath::RadiansToDegrees(WRoll)));
+			}
+		}
+		TestTrue(FString::Printf(TEXT("YardMule %.0f fps tail roll settled (%.4f deg)"), Fps, MaxTailPhiDeg), MaxTailPhiDeg < 0.05f);
+		TestTrue(FString::Printf(TEXT("YardMule %.0f fps tail heave settled (%.5f m)"), Fps, MaxTailZ), MaxTailZ < 0.002f);
+		TestTrue(FString::Printf(TEXT("YardMule %.0f fps tail roll rate settled (%.4f deg/s)"), Fps, MaxTailWRollDeg), MaxTailWRollDeg < 0.5f);
+	}
 	return true;
 }
 

@@ -33,11 +33,6 @@ void UAshfallDroidAnimInstance::Play(UAnimSequence* Sequence, float Rate, bool b
 	if (Layers.Num() > 4) Layers.RemoveAt(0, Layers.Num() - 4);
 }
 
-void UAshfallDroidAnimInstance::SetRate(float Rate)
-{
-	if (Layers.Num() > 0) Layers.Last().Rate = Rate;
-}
-
 void UAshfallDroidAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);

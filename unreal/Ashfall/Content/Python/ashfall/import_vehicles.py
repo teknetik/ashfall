@@ -171,7 +171,10 @@ class Step:
                         ("axleReference", "axle_reference"), ("halfTrack", "half_track"), ("maxExitSpeed", "max_exit_speed"),
                         ("entryRange", "entry_range"), ("baseRangeMetres", "base_range_metres"), ("upgradedRangeMetres", "upgraded_range_metres"),
                         ("cellRangeMetres", "cell_range_metres"), ("upgradedForwardSpeed", "upgraded_forward_speed")):
-            sp(prop, float(v[k]))
+            val = float(v[k])
+            if v["vehicleId"] == "yard_mule":
+                val = max(val, {"motorTorque": 1093.75, "maxForwardSpeed": 7.5, "maxReverseSpeed": 3.75, "upgradedForwardSpeed": 11.25}.get(k, val))
+            sp(prop, val)
         sp("driving_camera_boom", float(v["drivingCameraBoom"]) * 100.0)
         sp("allow_rear_dismount", bool(v["allowRearDismount"]))
         for k, prop in (("savedEnvelopeCentre", "saved_envelope_centre"), ("savedEnvelopeSize", "saved_envelope_size"),

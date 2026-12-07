@@ -14,8 +14,6 @@ public:
 	explicit FAshfallStashModel(int32 InSlotCapacity = 60) : SlotCapacity(FMath::Max(1, InSlotCapacity)) {}
 
 	int32 GetSlotCapacity() const { return SlotCapacity; }
-	/** C# SlotCapacity (get-only). */
-	int32 SlotCapacityValue() const { return SlotCapacity; }
 	TMulticastDelegate<void()> Changed;
 
 	int32 Quantity(FName Id) const;

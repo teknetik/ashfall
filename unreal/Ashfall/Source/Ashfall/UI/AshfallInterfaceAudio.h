@@ -24,7 +24,6 @@ enum class EAshfallCue : uint8
 namespace AshfallInterfaceAudio
 {
 	ASHFALL_API void Play(const UObject* WorldContext, EAshfallCue Cue);
-	ASHFALL_API const TCHAR* CueName(EAshfallCue Cue);
 	/** The last cues played (newest last, at most 32), for the QA snapshot. */
 	ASHFALL_API const TArray<FString>& Recent();
 	/** Number of cues whose sound asset loaded (of Count). */

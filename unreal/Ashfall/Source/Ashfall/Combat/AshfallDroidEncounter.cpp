@@ -6,6 +6,7 @@
 #include "Combat/AshfallHealthComponent.h"
 #include "Combat/AshfallPlayerCombat.h"
 #include "Core/AshfallUnitySpace.h"
+#include "Player/AshfallCharacter.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallDroidEncounter)
@@ -128,15 +129,17 @@ void AAshfallDroidEncounter::CallPack(AAshfallDroid* Caller)
 	{
 		AAshfallDroid* D = W.Get();
 		if (!D || D == Caller || D->IsParked() || !D->IsAliveDroid() || D->Engaged()) continue;
-		const float Dist = float(FVector::Dist(D->PositionUnity(), Caller->PositionUnity()));
+		const FVector CallerFeet = Caller->GetFeetLocation();
+		const FVector DroidFeet = D->GetFeetLocation();
+		const float Dist = float(FVector::Dist(DroidFeet, CallerFeet) / 100.0);
 		if (Dist > PackRadius) continue;
 		bool bClear = true;
 		if (World)
 		{
 			FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallPackSight), false, Caller);
 			Params.AddIgnoredActor(D);
-			bClear = !World->LineTraceTestByObjectType(FAshfallUnitySpace::PositionToUnreal(Caller->PositionUnity() + FVector(0, 1.2, 0)),
-				FAshfallUnitySpace::PositionToUnreal(D->PositionUnity() + FVector(0, 1.2, 0)), FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+			bClear = !World->LineTraceTestByObjectType(CallerFeet + FVector(0.0, 0.0, 120.0),
+				DroidFeet + FVector(0.0, 0.0, 120.0), FCollisionObjectQueryParams(ECC_WorldStatic), Params);
 		}
 		D->JoinFight(FAshfallEncounterRules::PackCallDelay(Dist, PackRadius, PackDelay, FMath::FRand(), bClear));
 	}
@@ -156,12 +159,15 @@ void AAshfallDroidEncounter::OnPlayerDowned()
 	for (const TWeakObjectPtr<AAshfallDroid>& D : Live) { if (D.IsValid()) D->ResetToHome(false); }
 }
 
-void AAshfallDroidEncounter::Reform()
+void AAshfallDroidEncounter::ReformNow()
 {
 	if (!bSpawned) return;
 	AwayFor = 0.f;
-	for (const TWeakObjectPtr<AAshfallDroid>& D : Live) { if (D.IsValid()) D->ResetToHome(true); }
-	if (bParked) { bParked = false; ParkedSet.Reset(); for (const TWeakObjectPtr<AAshfallDroid>& D : Live) if (D.IsValid()) D->SetParked(false); }
+	ClearedAt = 0.f;
+	for (const TWeakObjectPtr<AAshfallDroid>& W : Live)
+	{
+		if (W.IsValid()) W->ResetToHome(true);
+	}
 }
 
 void AAshfallDroidEncounter::Park(bool bFar)
@@ -184,8 +190,10 @@ void AAshfallDroidEncounter::Park(bool bFar)
 	}
 	else if (P)
 	{
-		const float Unpark = FAshfallEncounterRules::UnparkDistance(ParkBeyond, 15.f);
-		if (FVector::DistSquared(P->FeetUnity(), PositionUnity()) > double(Unpark) * Unpark) return;
+		const AAshfallCharacter* Ch = Cast<AAshfallCharacter>(P->GetOwner());
+		const FVector PlayerFeet = Ch ? Ch->GetFeetLocation() : FVector::ZeroVector;
+		const double UnparkCm = double(FAshfallEncounterRules::UnparkDistance(ParkBeyond, 15.f)) * 100.0;
+		if (FVector::DistSquared(PlayerFeet, GetActorLocation()) > UnparkCm * UnparkCm) return;
 	}
 	bParked = bFar;
 	if (bFar)
@@ -205,12 +213,15 @@ void AAshfallDroidEncounter::Tick(float DeltaSeconds)
 	if (bActivatePending) Activate();
 	UAshfallPlayerCombat* P = Player();
 	if (!P) return;
-	const FVector PlayerPos = P->FeetUnity();
-	const double D2 = FVector::DistSquared(PlayerPos, PositionUnity());
-	if (!bSpawned && ActivateWithin > 0.f && (!bRequirePistol || P->HasPistol()) && D2 < double(ActivateWithin) * ActivateWithin) Activate();
-	if (bSpawned && ParkBeyond > 0.f) Park(D2 > double(ParkBeyond) * ParkBeyond);
+	const AAshfallCharacter* Ch = Cast<AAshfallCharacter>(P->GetOwner());
+	const FVector PlayerPos = Ch ? Ch->GetFeetLocation() : FVector::ZeroVector;
+	const double D2Cm = FVector::DistSquared(PlayerPos, GetActorLocation());
+	const double ActivateWithinCm = double(ActivateWithin) * 100.0;
+	const double ParkBeyondCm = double(ParkBeyond) * 100.0;
+	if (!bSpawned && ActivateWithin > 0.f && (!bRequirePistol || P->HasPistol()) && D2Cm < ActivateWithinCm * ActivateWithinCm) Activate();
+	if (bSpawned && ParkBeyond > 0.f) Park(D2Cm > ParkBeyondCm * ParkBeyondCm);
 	if (RespawnSeconds <= 0.f || !Cleared()) { AwayFor = 0.f; return; }
-	const bool bAway = FMath::Sqrt(D2) >= RespawnClearance;
+	const bool bAway = FMath::Sqrt(D2Cm) >= double(RespawnClearance) * 100.0;
 	AwayFor = bAway ? AwayFor + DeltaSeconds : 0.f;
 	const float Now = float(GetWorld()->GetTimeSeconds());
 	if (!FAshfallEncounterRules::ShouldReform(RespawnSeconds, Now - ClearedAt, bAway, AwayFor, AwaySeconds)) return;

@@ -17,6 +17,7 @@ import shutil
 import unreal
 
 from . import convert, paths, ue
+from .convert import unity_yaw_to_ue_actor_yaw as actor_yaw, yaw_quat
 
 TAG = "ashfall.interact.placed"
 SRC = paths.EXPORT / "interact" / "interact.json"
@@ -34,16 +35,6 @@ CLASSES = {
 def unity_yaw(q):
     f = convert.quat_rotate(tuple(q), (0.0, 0.0, 1.0))
     return math.degrees(math.atan2(f[0], f[2]))
-
-
-def actor_yaw(unity_yaw_deg):
-    r = math.radians(unity_yaw_deg)
-    return math.degrees(math.atan2(math.cos(r), -math.sin(r)))
-
-
-def yaw_quat(yaw_deg):
-    h = math.radians(yaw_deg) * 0.5
-    return (0.0, 0.0, math.sin(h), math.cos(h))
 
 
 def load(ctx):

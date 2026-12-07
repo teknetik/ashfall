@@ -1,5 +1,6 @@
 #include "Combat/AshfallDroid.h"
 
+#include "AI/AshfallCrowdAIController.h"
 #include "Combat/AshfallCombatData.h"
 #include "Combat/AshfallCombatFx.h"
 #include "Combat/AshfallCombatRuntimeRules.h"
@@ -7,10 +8,17 @@
 #include "Combat/AshfallDroidBolt.h"
 #include "Combat/AshfallDroidEncounter.h"
 #include "Combat/AshfallHealthComponent.h"
+#include "Combat/AshfallPhysicalHitComponent.h"
 #include "Combat/AshfallPlayerCombat.h"
+#include "Core/AshfallMath.h"
 #include "Core/AshfallUnitySpace.h"
+#include "Player/AshfallCharacter.h"
+#include "Game/AshfallJobBoard.h"
 #include "Game/AshfallSessionSubsystem.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Loot/AshfallLootDrops.h"
+#include "Navigation/CrowdFollowingComponent.h"
+#include "StateTree.h"
 #include "UI/AshfallSettings.h"
 #include "Weather/AshfallWeatherModel.h"
 #include "Animation/AnimSequence.h"
@@ -28,7 +36,7 @@ float AAshfallDroid::PackLungeAt = -99.f;
 namespace AshfallDroidLocal
 {
 	using FD = FAshfallCombatData;
-	FVector Flat(const FVector& V) { return FVector(V.X, 0, V.Z); }
+	inline FVector Flat(const FVector& V) { return AshfallMath::FlatUnity(V); }
 	float FlatDist(const FVector& A, const FVector& B) { return float(Flat(A - B).Size()); }
 
 	TArray<TWeakObjectPtr<AAshfallDroid>>& Registry()
@@ -60,29 +68,51 @@ namespace AshfallDroidLocal
 	}
 }
 
-AAshfallDroid::AAshfallDroid()
+AAshfallDroid::AAshfallDroid(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
 {
 	PrimaryActorTick.bCanEverTick = true;
-	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	RootComponent = Root;
-	Root->SetMobility(EComponentMobility::Movable);
-	Body = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Body"));
-	Body->SetupAttachment(Root);
-	Body->InitCapsuleSize(40.f, 90.f);
-	Body->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-	Body->SetCollisionObjectType(ECC_Pawn);
-	Body->SetCollisionResponseToAllChannels(ECR_Block);
-	Body->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
-	Body->SetGenerateOverlapEvents(false);
-	Body->SetCanEverAffectNavigation(false);
-	Mesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Mesh"));
-	Mesh->SetupAttachment(Root);
-	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Mesh->SetGenerateOverlapEvents(false);
-	Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+	AIControllerClass = AAshfallCrowdAIController::StaticClass();
+	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationYaw = false;
+	bUseControllerRotationRoll = false;
+
+	UCapsuleComponent* Capsule = GetCapsuleComponent();
+	Capsule->InitCapsuleSize(40.f, 90.f);
+	Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	Capsule->SetCollisionObjectType(ECC_Pawn);
+	Capsule->SetCollisionResponseToAllChannels(ECR_Block);
+	Capsule->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	// Keep ECC_Visibility blocking so AshfallPlayerCombat weapon traces hit the droid capsule directly.
+	Capsule->SetGenerateOverlapEvents(false);
+	Capsule->SetCanEverAffectNavigation(false);
+	Capsule->SetMobility(EComponentMobility::Movable);
+
+	USkeletalMeshComponent* SkMeshComp = GetMesh();
+	SkMeshComp->SetupAttachment(Capsule);
+	SkMeshComp->SetRelativeLocation(FVector(0.f, 0.f, -90.f));
+	SkMeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SkMeshComp->SetGenerateOverlapEvents(false);
+	SkMeshComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->bOrientRotationToMovement = false;
+		Move->bUseControllerDesiredRotation = false;
+		Move->MaxStepHeight = 45.f;
+		Move->SetWalkableFloorAngle(46.f);
+		Move->MaxAcceleration = 2800.f;
+		Move->BrakingDecelerationWalking = 2800.f;
+		Move->bUseRVOAvoidance = false;
+		Move->bRequestedMoveUseAcceleration = false;
+	}
+
 	HealthComp = CreateDefaultSubobject<UAshfallHealthComponent>(TEXT("Health"));
+	PhysicalHitComp = CreateDefaultSubobject<UAshfallPhysicalHitComponent>(TEXT("PhysicalHit"));
 	Laser = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AimLaser"));
-	Laser->SetupAttachment(Root);
+	Laser->SetupAttachment(Capsule);
 	Laser->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Laser->SetCastShadow(false);
 	Laser->SetUsingAbsoluteLocation(true);
@@ -90,6 +120,55 @@ AAshfallDroid::AAshfallDroid()
 	Laser->SetUsingAbsoluteScale(true);
 	Laser->SetVisibility(false);
 	Tags.Add(TEXT("ashfall.combat.droid"));
+}
+
+FVector AAshfallDroid::GetFeetLocation() const
+{
+	return GetActorLocation() - FVector(0.f, 0.f, CapsuleHalfHeightCm);
+}
+
+void AAshfallDroid::StopNavMove()
+{
+	if (bNavMoveActive)
+	{
+		Pos = FAshfallUnitySpace::PositionToUnity(GetFeetLocation());
+	}
+	bNavMoveActive = false;
+	CrowdStuckTimer = 0.f;
+	if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController()))
+	{
+		if (AI->GetMoveStatus() != EPathFollowingStatus::Idle) { AI->StopMovement(); }
+	}
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->StopMovementImmediately();
+	}
+}
+
+void AAshfallDroid::StartStateTreeIfReady()
+{
+	if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController()))
+	{
+		AI->ConfigureCrowdAgent(Separation, 250.f, 1, 0x7FFFFFFF);
+		if (UCrowdFollowingComponent* Crowd = AI->GetCrowdFollowingComponent())
+		{
+			Crowd->SetCrowdSlowdownAtGoal(false);
+			Crowd->SetCrowdSimulationState(Kind == EAshfallDroidKind::Hover ? ECrowdSimulationState::ObstacleOnly : ECrowdSimulationState::Enabled);
+		}
+		if (!AI->IsStateTreeRunning())
+		{
+			if (UStateTree* Tree = LoadObject<UStateTree>(nullptr, TEXT("/Game/Ashfall/AI/ST_DroidCombat.ST_DroidCombat"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+			{
+				AI->StartStateTreeAsset(Tree);
+			}
+		}
+	}
+}
+
+bool AAshfallDroid::IsStateTreeRunning() const
+{
+	const AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController());
+	return AI && AI->IsStateTreeRunning();
 }
 
 bool AAshfallDroid::Configure(const FString& InDroidId)
@@ -183,13 +262,43 @@ bool AAshfallDroid::Configure(const FString& InDroidId)
 	const TSharedPtr<FJsonObject> UeVis = FD::Obj(Visual, TEXT("unreal"));
 	const FString MeshPath = FD::Str(UeVis, TEXT("skeletalMesh"));
 	USkeletalMesh* SkMesh = FAshfallCombatAssets::Skeletal(MeshPath);
-	if (SkMesh)
+	USkeletalMeshComponent* SkMeshComp = GetMesh();
+	if (SkMesh && SkMeshComp)
 	{
-		Mesh->SetSkeletalMesh(SkMesh);
-		Mesh->SetAnimInstanceClass(UAshfallDroidAnimInstance::StaticClass());
+		SkMeshComp->SetSkeletalMesh(SkMesh);
+		SkMeshComp->SetAnimInstanceClass(UAshfallDroidAnimInstance::StaticClass());
 	}
-	MeshBase = FTransform(FRotator(0.0, -90.0, 0.0), FAshfallUnitySpace::PositionToUnreal(MeshOffsetUnity * RootScale), FVector(MeshScale * RootScale));
-	Mesh->SetRelativeTransform(MeshBase);
+	// Capsule from the model bounds (Unity: the prefab's collider; the droids keep blocking the player).
+	const TSharedPtr<FJsonObject> Bounds = FD::Obj(Visual, TEXT("boundsUnscaled"));
+	const FVector BMin = FD::Vec3(Bounds, TEXT("min"), FVector(-.4, 0, -.4)) * MeshScale * RootScale;
+	const FVector BMax = FD::Vec3(Bounds, TEXT("max"), FVector(.4, 1.8, .4)) * MeshScale * RootScale;
+	const float Radius = FMath::Clamp(float(FMath::Min(BMax.X - BMin.X, BMax.Z - BMin.Z)) * .5f, .2f, .8f);
+	const float Half = FMath::Max(Radius, float(BMax.Y - BMin.Y) * .5f);
+	CapsuleHalfHeightCm = Half * 100.f;
+	if (HealthComp)
+	{
+		// HealthComp->AimPointUnity() adds AimOffsetUnity*AimScale to GetActorLocation() (capsule center); offset by HalfHeight so AimOffsetUnity stays feet-relative.
+		HealthComp->AimOffsetUnity.Y -= (CapsuleHalfHeightCm / 100.f) / FMath::Max(0.01f, HealthComp->AimScale);
+	}
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		Capsule->SetCapsuleSize(Radius * 100.f, CapsuleHalfHeightCm, true);
+	}
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		if (Kind == EAshfallDroidKind::Hover)
+		{
+			Move->SetMovementMode(MOVE_Flying);
+			Move->MaxFlySpeed = ChaseSpeed * 100.f;
+		}
+		else
+		{
+			Move->SetMovementMode(MOVE_Walking);
+			Move->MaxWalkSpeed = ChaseSpeed * 100.f;
+		}
+	}
+	MeshBase = FTransform(FRotator(0.0, -90.0, 0.0), FAshfallUnitySpace::PositionToUnreal(MeshOffsetUnity * RootScale) - FVector(0.0, 0.0, CapsuleHalfHeightCm), FVector(MeshScale * RootScale));
+	if (SkMeshComp) { SkMeshComp->SetRelativeTransform(MeshBase); }
 	Clips.SetNum(int32(EClip::Count));
 	const TSharedPtr<FJsonObject> Anims = FD::Obj(UeVis, TEXT("animations"));
 	const TCHAR* Roles[] = { TEXT("idle"), TEXT("walk"), TEXT("run"), TEXT("attack"), TEXT("hit"), TEXT("death"), TEXT("aim"), TEXT("strafeLeft"), TEXT("strafeRight") };
@@ -199,27 +308,17 @@ bool AAshfallDroid::Configure(const FString& InDroidId)
 		Clips[I] = P.IsEmpty() ? nullptr : LoadObject<UAnimSequence>(nullptr, *(P + TEXT(".") + FPaths::GetBaseFilename(P)), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	}
 	const TArray<FString> GlowSlots = FD::Strings(Visual, TEXT("glowMaterialSlots"));
-	if (SkMesh)
+	if (SkMesh && SkMeshComp)
 	{
-		const TArray<FName> SlotNames = Mesh->GetMaterialSlotNames();
+		const TArray<FName> SlotNames = SkMeshComp->GetMaterialSlotNames();
 		for (int32 I = 0; I < SlotNames.Num(); ++I)
 		{
 			if (GlowSlots.Contains(SlotNames[I].ToString()))
 			{
-				if (UMaterialInstanceDynamic* Mid = Mesh->CreateDynamicMaterialInstance(I)) GlowMids.Add(Mid);
+				if (UMaterialInstanceDynamic* Mid = SkMeshComp->CreateDynamicMaterialInstance(I)) GlowMids.Add(Mid);
 			}
 		}
 	}
-
-	// Capsule from the model bounds (Unity: the prefab's collider; the droids keep blocking the player).
-	const TSharedPtr<FJsonObject> Bounds = FD::Obj(Visual, TEXT("boundsUnscaled"));
-	const FVector BMin = FD::Vec3(Bounds, TEXT("min"), FVector(-.4, 0, -.4)) * MeshScale * RootScale;
-	const FVector BMax = FD::Vec3(Bounds, TEXT("max"), FVector(.4, 1.8, .4)) * MeshScale * RootScale;
-	const FVector Centre = (BMin + BMax) * .5 + MeshOffsetUnity * RootScale;
-	const float Radius = FMath::Clamp(float(FMath::Min(BMax.X - BMin.X, BMax.Z - BMin.Z)) * .5f, .2f, .8f);
-	const float Half = FMath::Max(Radius, float(BMax.Y - BMin.Y) * .5f);
-	Body->SetCapsuleSize(Radius * 100.f, Half * 100.f);
-	Body->SetRelativeLocation(FAshfallUnitySpace::PositionToUnreal(FVector(0, Centre.Y, 0)));
 
 	// Sounds (audio.json): shared clips and per-droid variants
 	const TSharedPtr<FJsonObject> A = Data.DroidAudio(DroidId);
@@ -237,6 +336,35 @@ bool AAshfallDroid::Configure(const FString& InDroidId)
 	{
 		LaserMid = AAshfallCombatFx::MakeGlow(this, LaserColour, 6.f);
 		if (LaserMid) { Laser->SetStaticMesh(AAshfallCombatFx::CylinderMesh()); Laser->SetMaterial(0, LaserMid); }
+	}
+	const TArray<TSharedPtr<FJsonValue>>* BlurDiscs = nullptr;
+	if (Kind == EAshfallDroidKind::Hover && SkMeshComp && RotorBones.Num() > 0 && Visual.IsValid() && Visual->TryGetArrayField(TEXT("rotorBlurDiscs"), BlurDiscs) && BlurDiscs)
+	{
+		RotorBlurMid = AAshfallCombatFx::MakeGlow(this, FLinearColor(0.28f, 0.36f, 0.42f), 0.35f);
+		if (UStaticMesh* Cyl = AAshfallCombatFx::CylinderMesh())
+		{
+			const float InvScale = 1.f / FMath::Max(0.01f, MeshScale * RootScale);
+			for (int32 I = 0; I < BlurDiscs->Num() && I < RotorBones.Num(); ++I)
+			{
+				const TSharedPtr<FJsonObject> D = (*BlurDiscs)[I]->AsObject();
+				if (!D.IsValid()) continue;
+				const float RadiusM = FMath::Max(0.05f, FD::Num(D, TEXT("radius"), 0.24f));
+				const FVector LocalU = FD::Vec3(D, TEXT("localPosition"), FVector(0, 0.005, 0));
+				UStaticMeshComponent* Disc = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+				Disc->SetStaticMesh(Cyl);
+				if (RotorBlurMid) Disc->SetMaterial(0, RotorBlurMid);
+				Disc->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Disc->SetGenerateOverlapEvents(false);
+				Disc->SetCastShadow(false);
+				Disc->AttachToComponent(SkMeshComp, FAttachmentTransformRules::KeepRelativeTransform, RotorBones[I]);
+				Disc->SetRelativeLocation(FAshfallUnitySpace::PositionToUnreal(LocalU) * InvScale);
+				const float Dia = (RadiusM * 2.f) * InvScale;
+				Disc->SetRelativeScale3D(FVector(Dia, Dia, 0.004f * InvScale));
+				Disc->SetVisibility(false);
+				Disc->RegisterComponent();
+				RotorBlurDiscs.Add(Disc);
+			}
+		}
 	}
 
 	// HealthComp hooks
@@ -261,12 +389,14 @@ void AAshfallDroid::Bind(UAshfallPlayerCombat* InPlayer, AAshfallDroidEncounter*
 	Play(EClip::Idle, 1.f);
 	SnapToGround(1.f);
 	ApplyTransform();
+	StartStateTreeIfReady();
 }
 
 void AAshfallDroid::BeginPlay()
 {
 	Super::BeginPlay();
 	AshfallDroidLocal::Registry().Add(this);
+	StartStateTreeIfReady();
 }
 
 void AAshfallDroid::EndPlay(const EEndPlayReason::Type Reason)
@@ -313,8 +443,18 @@ bool AAshfallDroid::PlayerAvailable() const
 }
 
 FVector AAshfallDroid::PlayerPos() const { const UAshfallPlayerCombat* P = Player.Get(); return P ? P->FeetUnity() : Pos; }
-FVector AAshfallDroid::PlayerAim() const { const UAshfallPlayerCombat* P = Player.Get(); return P ? P->AimPointUnity() : Pos + FVector(0, 1.2, 0); }
-float AAshfallDroid::PlayerDistance() const { return AshfallDroidLocal::FlatDist(PlayerPos(), Pos); }
+FVector AAshfallDroid::PlayerAim() const
+{
+	const UAshfallPlayerCombat* P = Player.Get();
+	const AAshfallCharacter* Ch = P ? Cast<AAshfallCharacter>(P->GetOwner()) : nullptr;
+	return (Ch ? Ch->GetFeetLocation() : GetFeetLocation()) + FVector(0.0, 0.0, 120.0);
+}
+float AAshfallDroid::PlayerDistance() const
+{
+	const UAshfallPlayerCombat* P = Player.Get();
+	const AAshfallCharacter* Ch = P ? Cast<AAshfallCharacter>(P->GetOwner()) : nullptr;
+	return Ch ? float(FVector::Dist2D(Ch->GetFeetLocation(), GetFeetLocation()) / 100.0) : 0.f;
+}
 
 float AAshfallDroid::SightRadius() const
 {
@@ -333,71 +473,114 @@ void AAshfallDroid::SetState(EAshfallDroidState S)
 {
 	if (State == EAshfallDroidState::Windup && S != EAshfallDroidState::Windup) HideLaser();
 	if (S != EAshfallDroidState::Stagger) StaggerNow = StaggerSeconds;
+	if (S != EAshfallDroidState::Idle && S != EAshfallDroidState::Chase && S != EAshfallDroidState::Returning && !(S == EAshfallDroidState::Recover && IsRanged()))
+	{
+		StopNavMove();
+	}
 	State = S;
 	Timer = 0.f;
 }
 
 // ------------------------------------------------------------------------------------------------ Update
 
-void AAshfallDroid::Tick(float DeltaSeconds)
+void AAshfallDroid::EvaluateStateTreeBlackboard(float InDt)
 {
-	Super::Tick(DeltaSeconds);
-	if (bSunk || bParkedState || !Player.IsValid()) return;
+	if (bSunk || bParkedState || !Player.IsValid())
+	{
+		bFarIdleThrottled = true;
+		return;
+	}
 	const UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this);
-	const bool bModal = Session && Session->IsModalOpen();
+	if (Session && Session->IsModalOpen())
+	{
+		StopNavMove();
+		bFarIdleThrottled = true;
+		return;
+	}
 	if (State == EAshfallDroidState::Dead)
 	{
-		// non-walkers topple onto the ground (Unity: a physics tumble); the cache drops once it rests
-		if (!bWreckSettled)
-		{
-			DeathTip = FMath::Min(1.f, DeathTip + DeltaSeconds / .6f);
-			float Ground = Pos.Y;
-			if (GroundHeight(Pos, Ground)) { Pos.Y = FMath::Max(Ground, Pos.Y - (Kind == EAshfallDroidKind::Hover ? 4.f : 1.f) * DeltaSeconds); }
-			if (DeathTip >= 1.f && (!GroundHeight(Pos, Ground) || Pos.Y <= Ground + .02f || Now() - DeadAt > 4.f)) bWreckSettled = true;
-		}
-		if (bLootPending) TryPayLoot();
-		if (Now() - DeadAt >= CorpseSeconds)
-		{
-			bSunk = true;
-			SetActorHiddenInGame(true);
-			SetActorEnableCollision(false);
-			HealthComp->Deactivate();
-			HideLaser();
-			return;
-		}
+		bFarIdleThrottled = false;
+		BlackboardDt = InDt;
+		return;
 	}
-	else if (!bModal) Think(DeltaSeconds);
-	Present(DeltaSeconds);
-	ApplyTransform();
-}
 
-void AAshfallDroid::Think(float InDt)
-{
-	using namespace AshfallDroidLocal;
 	float Dt = InDt;
 	bFarIdle = State == EAshfallDroidState::Idle && JoinAt < 0.f && IdleThrottleDistance > 0.f && PlayerDistance() > IdleThrottleDistance;
-	if (UAshfallDroidAnimInstance* Anim = Cast<UAshfallDroidAnimInstance>(Mesh->GetAnimInstance())) Anim->bAdvance = !bFarIdle || WasRecentlyRendered(.2f);
+	if (UAshfallDroidAnimInstance* Anim = GetMesh() ? Cast<UAshfallDroidAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr)
+	{
+		Anim->bAdvance = !bFarIdle || WasRecentlyRendered(.2f);
+	}
 	if (bFarIdle)
 	{
 		FarClock += Dt;
-		if (FarClock < FarTickSeconds) return;
+		if (FarClock < FarTickSeconds)
+		{
+			bFarIdleThrottled = true;
+			return;
+		}
 		Dt = FarClock; FarClock = 0.f; Timer += Dt; RepairStep(Dt);
 		if (!Velocity.IsZero()) { Velocity = FVector::ZeroVector; Play(EClip::Idle, 1.f); }
+		bFarIdleThrottled = true;
 		return;
 	}
-	FarClock = 0.f; Timer += Dt;
+
+	bFarIdleThrottled = false;
+	FarClock = 0.f;
+	Timer += Dt;
+	BlackboardDt = Dt;
+
+	const UAshfallPlayerCombat* P = Player.Get();
+	const AAshfallCharacter* Ch = P ? Cast<AAshfallCharacter>(P->GetOwner()) : nullptr;
+	const FVector PPUe = Ch ? Ch->GetFeetLocation() : GetFeetLocation();
+	if (Dt > 0.f)
 	{
-		const FVector PP = PlayerPos();
-		if (Dt > 0.f) PlayerVelocity = FMath::Lerp(PlayerVelocity, Flat(PP - LastPlayerPos) / Dt, 1.0 - FMath::Exp(-5.0 * Dt));
-		LastPlayerPos = PP;
+		const FVector Delta2D(PPUe.X - LastPlayerPos.X, PPUe.Y - LastPlayerPos.Y, 0.0);
+		PlayerVelocity = FMath::Lerp(PlayerVelocity, Delta2D / Dt, 1.0 - FMath::Exp(-5.0 * Dt));
 	}
+	LastPlayerPos = PPUe;
+
 	if (State == EAshfallDroidState::Idle || State == EAshfallDroidState::Returning) RepairStep(Dt);
 	if (JoinAt >= 0.f && Now() >= JoinAt)
 	{
 		JoinAt = -1.f;
 		if ((State == EAshfallDroidState::Idle || State == EAshfallDroidState::Returning) && PlayerAvailable()) Alert();
 	}
-	switch (State)
+}
+
+void AAshfallDroid::StepStateTreeState(EAshfallDroidState ExpectedState, float InDt)
+{
+	if (bSunk || bParkedState || !Player.IsValid() || State != ExpectedState) return;
+	const UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this);
+	if (Session && Session->IsModalOpen()) return;
+
+	if (ExpectedState == EAshfallDroidState::Dead)
+	{
+		// non-walkers topple onto the ground (Unity: a physics tumble); the cache drops once it rests
+		if (!bWreckSettled)
+		{
+			DeathTip = FMath::Min(1.f, DeathTip + InDt / .6f);
+			float Ground = Pos.Y;
+			if (GroundHeight(Pos, Ground)) { Pos.Y = FMath::Max(Ground, Pos.Y - (Kind == EAshfallDroidKind::Hover ? 4.f : 1.f) * InDt); }
+			if (DeathTip >= 1.f && (!GroundHeight(Pos, Ground) || Pos.Y <= Ground + .02f || Now() - DeadAt > 4.f)) bWreckSettled = true;
+		}
+		if (bLootPending) TryPayLoot();
+		if (Now() - DeadAt >= CorpseSeconds)
+		{
+			bSunk = true;
+			StopNavMove();
+			SetActorHiddenInGame(true);
+			SetActorEnableCollision(false);
+			HealthComp->Deactivate();
+			HideLaser();
+		}
+		return;
+	}
+
+	if (bFarIdleThrottled) return;
+	const float Dt = BlackboardDt > 0.f ? BlackboardDt : InDt;
+	BlackboardDt = 0.f;
+
+	switch (ExpectedState)
 	{
 	case EAshfallDroidState::Idle:
 		Wander(Dt);
@@ -411,7 +594,7 @@ void AAshfallDroid::Think(float InDt)
 		break;
 	}
 	case EAshfallDroidState::Chase:
-		if (!PlayerAvailable() || FlatDist(Pos, Home) > LeashRadius) { SetState(EAshfallDroidState::Returning); break; }
+		if (!PlayerAvailable() || AshfallDroidLocal::FlatDist(Pos, Home) > LeashRadius) { SetState(EAshfallDroidState::Returning); break; }
 		if (IsRanged()) { RangedManoeuvre(Dt, true); break; }
 		if (PlayerDistance() <= AttackRange)
 		{
@@ -421,7 +604,7 @@ void AAshfallDroid::Think(float InDt)
 			Say(Choose(WindupVariants, WindupClip, LastWindupV), WindupVolume, true);
 			break;
 		}
-		if (bLunge && FAshfallDroidRules::LungeReady(Now(), LungeReadyAt, PackLungeAt, LungePackSpacing, PlayerDistance(), LungeMinRange, LungeMaxRange) && CanSee()) { StartLungeTell(); break; }
+		if (bLunge && !IsSnared() && FAshfallDroidRules::LungeReady(Now(), LungeReadyAt, PackLungeAt, LungePackSpacing, PlayerDistance(), LungeMinRange, LungeMaxRange) && CanSee()) { StartLungeTell(); break; }
 		Steer(FAshfallDroidSteering::FlankTarget(Pos, PlayerPos(), Flank, FlankSide), ChaseSpeed, Dt);
 		Play(HasClip(EClip::Run) ? EClip::Run : EClip::Walk, FMath::Max(.6f, float(Velocity.Size()) / RunStrideSpeed));
 		break;
@@ -431,6 +614,7 @@ void AAshfallDroid::Think(float InDt)
 		if (IsRanged()) { RangedWindup(Dt); break; }
 		if (!bStruck) Face(PlayerPos(), Dt);
 		if (Kind == EAshfallDroidKind::Hover) HoverLunge(Dt);
+		else if (Kind == EAshfallDroidKind::Walker && !bStruck && !bSlamming) WalkerWindupStep(Dt);
 		if (!bStruck && Timer >= WindupNow) { bStruck = true; Strike(); }
 		if (Timer >= WindupNow + .2f) SetState(EAshfallDroidState::Recover);
 		break;
@@ -452,11 +636,25 @@ void AAshfallDroid::Think(float InDt)
 	case EAshfallDroidState::Returning:
 		Steer(Home, WanderSpeed * 1.6f, Dt);
 		Play(EClip::Walk, FMath::Max(.6f, float(Velocity.Size()) / WalkStrideSpeed));
-		if (FlatDist(Pos, Home) < 1.f) { SetState(EAshfallDroidState::Idle); Velocity = FVector::ZeroVector; }
+		if (AshfallDroidLocal::FlatDist(Pos, Home) < 1.f) { SetState(EAshfallDroidState::Idle); Velocity = FVector::ZeroVector; StopNavMove(); }
 		if (PlayerAvailable() && PlayerDistance() < SightRadius() * .6f && CanSee()) Alert();
 		break;
 	default: break;
 	}
+}
+
+void AAshfallDroid::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (bSunk || bParkedState || !Player.IsValid()) return;
+	if (!IsStateTreeRunning())
+	{
+		EvaluateStateTreeBlackboard(DeltaSeconds);
+		StepStateTreeState(State, DeltaSeconds);
+		if (bSunk) return;
+	}
+	Present(DeltaSeconds);
+	if (!bNavMoveActive) { ApplyTransform(); }
 }
 
 void AAshfallDroid::RepairStep(float Dt)
@@ -490,6 +688,10 @@ void AAshfallDroid::ApplyShove(const FVector& AwayDir, float Knockback, float St
 	if (Step > 0.f && !Blocked(Dir)) { Pos += Dir * Step; SnapToGround(1.f); }
 	if (Damage > 0.f) HealthComp->Damage(Damage, Pos + FVector(0, 1, 0));
 	if (!HealthComp->Alive()) return;
+	if (PhysicalHitComp)
+	{
+		PhysicalHitComp->TriggerHitImpulse(GetMesh(), FAshfallUnitySpace::DirectionToUnreal(Dir), 750.f);
+	}
 	if (!(State == EAshfallDroidState::Windup && bSlamming) && State != EAshfallDroidState::Lunge)
 	{
 		Poise = 0.f; LastStaggerAt = Now(); StaggerNow = FMath::Max(StaggerSeconds, StaggerFor);
@@ -499,7 +701,7 @@ void AAshfallDroid::ApplyShove(const FVector& AwayDir, float Knockback, float St
 
 void AAshfallDroid::ApplyEmp(float StunFor, float StripFraction, float StripSeconds)
 {
-	if (bOrganic || !HealthComp->Alive() || State == EAshfallDroidState::Dead) return;
+	if (!HealthComp->Alive() || State == EAshfallDroidState::Dead) return;
 	if (State == EAshfallDroidState::Idle || State == EAshfallDroidState::Returning || State == EAshfallDroidState::Alert)
 	{
 		const bool bWasCalm = State != EAshfallDroidState::Alert;
@@ -507,13 +709,65 @@ void AAshfallDroid::ApplyEmp(float StunFor, float StripFraction, float StripSeco
 		if (bWasCalm) Alerted.Broadcast(this);
 	}
 	HideLaser();
-	EmpStripFraction = FMath::Max(EmpStripFraction, FMath::Clamp(StripFraction, 0.f, 1.f));
-	EmpUntil = FMath::Max(EmpUntil, Now() + FMath::Max(0.f, StripSeconds));
-	Poise = 0.f; LastStaggerAt = Now(); StaggerNow = FMath::Max(StaggerSeconds, StunFor);
+	if (!bOrganic)
+	{
+		EmpStripFraction = FMath::Max(EmpStripFraction, FMath::Clamp(StripFraction, 0.f, 1.f));
+		EmpUntil = FMath::Max(EmpUntil, Now() + FMath::Max(0.f, StripSeconds));
+	}
+	const float EffectiveStun = bOrganic ? StunFor * 0.7f : StunFor;
+	Poise = 0.f; LastStaggerAt = Now(); StaggerNow = FMath::Max(StaggerSeconds, EffectiveStun);
 	SetState(EAshfallDroidState::Stagger); Play(EClip::Hit, 1.1f);
 	Flash = 1.8f;
-	AAshfallCombatFx::Sparks(GetWorld(), FAshfallUnitySpace::PositionToUnreal(Pos + FVector(0, 1.1, 0)), FVector::UpVector, FLinearColor(.35f, 2.6f, 3.2f), 10);
+	AAshfallCombatFx::Sparks(GetWorld(), GetFeetLocation() + FVector(0.0, 0.0, 110.0), FVector::UpVector, FLinearColor(.35f, 2.6f, 3.2f), 10);
 	Say(Choose(HitVariants, HitClip, LastHitV), .95f, true);
+}
+
+void AAshfallDroid::ApplySnare(float DurationSeconds, float InSpeedScale)
+{
+	if (!HealthComp->Alive() || State == EAshfallDroidState::Dead) return;
+	if (State == EAshfallDroidState::Idle || State == EAshfallDroidState::Returning || State == EAshfallDroidState::Alert)
+	{
+		const bool bWasCalm = State != EAshfallDroidState::Alert;
+		SetState(EAshfallDroidState::Chase);
+		if (bWasCalm) Alerted.Broadcast(this);
+	}
+	SnareUntil = FMath::Max(SnareUntil, Now() + FMath::Max(0.f, DurationSeconds));
+	SnareSpeedScale = FMath::Clamp(InSpeedScale, 0.1f, 1.f);
+	Flash = FMath::Max(Flash, 1.1f);
+	AAshfallCombatFx::Sparks(GetWorld(), GetFeetLocation() + FVector(0.0, 0.0, 35.0), FVector::UpVector, FLinearColor(0.28f, 2.4f, 1.9f), 10);
+	Say(Choose(HitVariants, HitClip, LastHitV), .7f, false);
+}
+
+bool AAshfallDroid::IsSnared() const
+{
+	return IsAliveDroid() && Now() < SnareUntil;
+}
+
+float AAshfallDroid::SnareRemaining() const
+{
+	return IsSnared() ? FMath::Max(0.f, SnareUntil - Now()) : 0.f;
+}
+
+bool AAshfallDroid::IsStunned() const
+{
+	return IsAliveDroid() && State == EAshfallDroidState::Stagger;
+}
+
+float AAshfallDroid::StunRemaining() const
+{
+	return IsStunned() ? FMath::Max(0.f, FMath::Max(StaggerSeconds, StaggerNow) - Timer) : 0.f;
+}
+
+float AAshfallDroid::EffectiveSpeedScale() const
+{
+	return IsSnared() ? SnareSpeedScale : 1.f;
+}
+
+float AAshfallDroid::GetOverheadBarHeightCm() const
+{
+	const float BodyCm = FMath::Max(HeightM * RootScale * 100.f, CapsuleHalfHeightCm * 2.f);
+	const float HoverLift = (Kind == EAshfallDroidKind::Hover) ? HoverHeight * 45.f : 0.f;
+	return BodyCm + HoverLift + 32.f;
 }
 
 // ------------------------------------------------------------------------------------------------ movement and senses
@@ -536,9 +790,60 @@ void AAshfallDroid::Wander(float Dt)
 	Play(EClip::Walk, FMath::Max(.5f, float(Velocity.Size()) / WalkStrideSpeed));
 }
 
-void AAshfallDroid::Steer(const FVector& Target, float Speed, float Dt, const FVector* FaceAt)
+void AAshfallDroid::Steer(const FVector& Target, float InSpeed, float Dt, const FVector* FaceAt)
 {
 	using namespace AshfallDroidLocal;
+	const float Speed = InSpeed * EffectiveSpeedScale();
+	if (Kind != EAshfallDroidKind::Hover && Speed > 0.f && Now() >= CrowdRetryAt)
+	{
+		if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController()))
+		{
+			const FVector GoalUnreal = FAshfallUnitySpace::PositionToUnreal(Target);
+			FVector StartProj = FVector::ZeroVector;
+			FVector GoalProj = FVector::ZeroVector;
+			if (AI->ProjectToNavMesh(GetActorLocation(), StartProj, FVector(150.f, 150.f, 250.f))
+				&& AI->ProjectToNavMesh(GoalUnreal, GoalProj, FVector(150.f, 150.f, 250.f)))
+			{
+				if (UCharacterMovementComponent* Move = GetCharacterMovement())
+				{
+					if (Move->MovementMode != MOVE_Walking) { Move->SetMovementMode(MOVE_Walking); }
+					Move->MaxWalkSpeed = Speed * 100.f;
+				}
+				const bool bNeedMove = !bNavMoveActive
+					|| AI->GetMoveStatus() == EPathFollowingStatus::Idle
+					|| FVector::DistSquared(LastNavTarget, GoalProj) > 1600.f;
+				if (bNeedMove)
+				{
+					const EPathFollowingRequestResult::Type Req = AI->MoveToLocationCrowd(GoalProj, 25.f, false, true, false);
+					if (Req == EPathFollowingRequestResult::RequestSuccessful)
+					{
+						LastNavTarget = GoalProj;
+						bNavMoveActive = true;
+					}
+					else
+					{
+						bNavMoveActive = false;
+					}
+				}
+				if (bNavMoveActive)
+				{
+					const float Vel2DCm = float(GetVelocity().Size2D());
+					CrowdStuckTimer = (Vel2DCm < 10.f && FlatDist(Pos, Target) > 0.6f) ? CrowdStuckTimer + Dt : 0.f;
+					if (CrowdStuckTimer <= 0.45f)
+					{
+						Pos = FAshfallUnitySpace::PositionToUnity(GetFeetLocation());
+						Velocity = FAshfallUnitySpace::PositionToUnity(GetVelocity());
+						if (FaceAt) Face(*FaceAt, Dt);
+						else if (Velocity.SizeSquared() > .01) Face(Pos + Velocity, Dt);
+						SetActorRotation(FAshfallCombatData::ActorRotationForUnityYaw(Yaw));
+						return;
+					}
+					CrowdRetryAt = Now() + 2.0f;
+				}
+			}
+		}
+	}
+	StopNavMove();
 	const FVector To = Flat(Target - Pos);
 	FVector Dir = To.SizeSquared() > .01 ? To.GetSafeNormal() : FVector::ZeroVector;
 	if (!Dir.IsZero() && Blocked(Dir))
@@ -575,9 +880,8 @@ bool AAshfallDroid::Blocked(const FVector& Dir) const
 {
 	const UWorld* World = GetWorld();
 	if (!World) return false;
-	const FVector Origin = Pos + FVector(0, Kind == EAshfallDroidKind::Hover ? 0.0 : .9, 0);
-	const FVector From = FAshfallUnitySpace::PositionToUnreal(Origin);
-	const FVector To = FAshfallUnitySpace::PositionToUnreal(Origin + Dir.GetSafeNormal() * 1.3);
+	const FVector From = GetFeetLocation() + FVector(0.0, 0.0, Kind == EAshfallDroidKind::Hover ? 0.0 : 90.0);
+	const FVector To = From + FAshfallUnitySpace::DirectionToUnreal(Dir.GetSafeNormal()) * 130.0;
 	TArray<FHitResult> Hits;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallDroidBlocked), false, this);
 	World->SweepMultiByObjectType(Hits, From, To, FQuat::Identity, AshfallDroidLocal::StaticWorld(), FCollisionShape::MakeSphere(40.f), Params);
@@ -594,8 +898,10 @@ bool AAshfallDroid::CanSee() const
 {
 	const UWorld* World = GetWorld();
 	if (!World) return true;
-	const FVector Eye = FAshfallUnitySpace::PositionToUnreal(Pos + FVector(0, 1.3, 0));
-	const FVector Target = FAshfallUnitySpace::PositionToUnreal(PlayerPos() + FVector(0, 1.2, 0));
+	const FVector Eye = GetFeetLocation() + FVector(0.0, 0.0, 130.0);
+	const UAshfallPlayerCombat* P = Player.Get();
+	const AAshfallCharacter* Ch = P ? Cast<AAshfallCharacter>(P->GetOwner()) : nullptr;
+	const FVector Target = (Ch ? Ch->GetFeetLocation() : GetFeetLocation()) + FVector(0.0, 0.0, 120.0);
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallDroidSight), false, this);
 	return !World->LineTraceTestByObjectType(Eye, Target, AshfallDroidLocal::StaticWorld(), Params);
 }
@@ -605,18 +911,18 @@ bool AAshfallDroid::LineOfFire() const
 	const UWorld* World = GetWorld();
 	if (!World) return true;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallDroidFire), false, this);
-	return !World->LineTraceTestByObjectType(FAshfallUnitySpace::PositionToUnreal(MuzzlePoint()), FAshfallUnitySpace::PositionToUnreal(PlayerAim()), AshfallDroidLocal::StaticWorld(), Params);
+	return !World->LineTraceTestByObjectType(MuzzlePoint(), PlayerAim(), AshfallDroidLocal::StaticWorld(), Params);
 }
 
 bool AAshfallDroid::GroundHeight(const FVector& At, float& OutY) const
 {
 	const UWorld* World = GetWorld();
 	if (!World) return false;
-	const FVector Top = At + FVector(0, Kind == EAshfallDroidKind::Hover ? 1.0 : 2.2, 0);
+	const FVector Top = FAshfallUnitySpace::PositionToUnreal(At) + FVector(0.0, 0.0, Kind == EAshfallDroidKind::Hover ? 100.0 : 220.0);
 	FHitResult Hit;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallDroidGround), false, this);
-	if (!World->LineTraceSingleByObjectType(Hit, FAshfallUnitySpace::PositionToUnreal(Top), FAshfallUnitySpace::PositionToUnreal(Top - FVector(0, 8, 0)), AshfallDroidLocal::StaticWorld(), Params)) return false;
-	OutY = float(FAshfallUnitySpace::PositionToUnity(Hit.ImpactPoint).Y);
+	if (!World->LineTraceSingleByObjectType(Hit, Top, Top - FVector(0.0, 0.0, 800.0), AshfallDroidLocal::StaticWorld(), Params)) return false;
+	OutY = float(Hit.ImpactPoint.Z / 100.0);
 	return true;
 }
 
@@ -631,15 +937,16 @@ void AAshfallDroid::SnapToGround(float Dt)
 
 FVector AAshfallDroid::MuzzlePoint() const
 {
-	if (!MuzzleBone.IsNone() && Mesh->GetSkeletalMeshAsset() && Mesh->GetBoneIndex(MuzzleBone) != INDEX_NONE)
-		return FAshfallUnitySpace::PositionToUnity(Mesh->GetBoneLocation(MuzzleBone));
-	return Pos + FVector(0, Kind == EAshfallDroidKind::Hover ? 0.0 : 1.4, 0) + FAshfallCombatData::UnityForward(Yaw) * .6;
+	const USkeletalMeshComponent* SkMeshComp = GetMesh();
+	if (!MuzzleBone.IsNone() && SkMeshComp && SkMeshComp->GetSkeletalMeshAsset() && SkMeshComp->GetBoneIndex(MuzzleBone) != INDEX_NONE)
+		return SkMeshComp->GetBoneLocation(MuzzleBone);
+	return GetFeetLocation() + FVector(0.0, 0.0, Kind == EAshfallDroidKind::Hover ? 0.0 : 140.0) + GetActorForwardVector() * 60.0;
 }
 
 FVector AAshfallDroid::PredictedAim(const FVector& From) const
 {
 	const FVector At = PlayerAim();
-	const float T = float(FVector::Dist(From, At)) / FMath::Max(1.f, BoltSpeed);
+	const float T = float(FVector::Dist(From, At)) / FMath::Max(100.f, BoltSpeed * 100.f);
 	return At + PlayerVelocity * T * LeadFactor;
 }
 
@@ -703,7 +1010,7 @@ void AAshfallDroid::RangedFiring(float Dt)
 		FireBolt(); ++ShotsThisBurst; NextShot += BurstInterval;
 		if (bFireClipPerShot && HasClip(EClip::Attack))
 		{
-			if (UAshfallDroidAnimInstance* Anim = Cast<UAshfallDroidAnimInstance>(Mesh->GetAnimInstance())) Anim->Play(Clips[int32(EClip::Attack)], 1.f, false, true, .05f);
+			if (UAshfallDroidAnimInstance* Anim = GetMesh() ? Cast<UAshfallDroidAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr) Anim->Play(Clips[int32(EClip::Attack)], 1.f, false, true, .05f);
 		}
 	}
 	if (ShotsThisBurst >= BurstCount && Timer >= NextShot)
@@ -715,17 +1022,18 @@ void AAshfallDroid::RangedFiring(float Dt)
 
 void AAshfallDroid::FireBolt()
 {
-	const FVector From = MuzzlePoint();
-	const FVector At = PredictedAim(From);
-	FVector Dir = (At - From).GetSafeNormal();
+	const FVector FromUe = MuzzlePoint();
+	const FVector AtUe = PredictedAim(FromUe);
+	FVector DirUe = (AtUe - FromUe).GetSafeNormal();
 	const FVector2D Spread = AshfallDroidLocal::InsideUnitCircle() * AimSpread;
-	const FVector SideAxis = FVector::CrossProduct(Dir, FVector(0, 1, 0)).GetSafeNormal();
-	Dir = FQuat(FVector(0, 1, 0), FMath::DegreesToRadians(Spread.X)).RotateVector(FQuat(SideAxis.IsNearlyZero() ? FVector(1, 0, 0) : SideAxis, FMath::DegreesToRadians(Spread.Y)).RotateVector(Dir));
-	if (AAshfallDroidBolt::Fire(GetWorld(), BoltId, this, From, Dir, BoltSpeed, BoltDamage)) ++BoltsFired;
+	const FVector SideAxis = FVector::CrossProduct(DirUe, FVector(0, 0, 1)).GetSafeNormal();
+	DirUe = FQuat(FVector(0, 0, 1), FMath::DegreesToRadians(Spread.X)).RotateVector(
+		FQuat(SideAxis.IsNearlyZero() ? FVector(-1, 0, 0) : SideAxis, FMath::DegreesToRadians(Spread.Y)).RotateVector(DirUe));
+	if (AAshfallDroidBolt::Fire(GetWorld(), BoltId, this, FAshfallUnitySpace::PositionToUnity(FromUe), FAshfallUnitySpace::DirectionToUnity(DirUe), BoltSpeed, BoltDamage)) ++BoltsFired;
 	Flash = FMath::Max(Flash, .45f);
 	Say(Choose(FireVariants, FireClip, LastFireV), FireVolume * FMath::FRandRange(.85f, 1.f), true);
 	if (!FAshfallSettings::Get().bReducedMotion)
-		AAshfallCombatFx::Sparks(GetWorld(), FAshfallUnitySpace::PositionToUnreal(From), FAshfallUnitySpace::DirectionToUnreal(Dir), FLinearColor(4.f, 1.2f, .3f), 3, 2.5f);
+		AAshfallCombatFx::Sparks(GetWorld(), FromUe, DirUe, FLinearColor(4.f, 1.2f, .3f), 3, 2.5f);
 }
 
 // ------------------------------------------------------------------------------------------------ lunge
@@ -757,7 +1065,8 @@ void AAshfallDroid::CommitLunge()
 	const FVector P = PlayerPos();
 	const float Remaining = FMath::Max(0.f, LungeTellSeconds - Timer);
 	const float Dash = FlatDist(P, Pos) / FMath::Max(1.f, LungeDashSpeed);
-	LungeAim = P + Flat(PlayerVelocity) * LungeLead * (Remaining + Dash);
+	const FVector PlayerVelUnity = FAshfallUnitySpace::PositionToUnity(PlayerVelocity);
+	LungeAim = P + Flat(PlayerVelUnity) * LungeLead * (Remaining + Dash);
 	const FVector To = Flat(LungeAim - Pos);
 	LungeDir = To.SizeSquared() > .01 ? To.GetSafeNormal() : Flat(FAshfallCombatData::UnityForward(Yaw)).GetSafeNormal();
 }
@@ -807,6 +1116,19 @@ void AAshfallDroid::HoverLunge(float Dt)
 	SnapToGround(Dt);
 }
 
+void AAshfallDroid::WalkerWindupStep(float Dt)
+{
+	const FVector Step = FAshfallDroidSteering::WalkerWindupStep(Pos, PlayerPos(), ChaseSpeed * EffectiveSpeedScale(), Dt);
+	if (Step.SizeSquared() <= 1e-8 || Blocked(Step.GetSafeNormal()))
+	{
+		Velocity = FVector::ZeroVector;
+		return;
+	}
+	Pos += Step;
+	Velocity = Dt > 1e-4f ? Step / Dt : FVector::ZeroVector;
+	SnapToGround(Dt);
+}
+
 void AAshfallDroid::Strike()
 {
 	if (bSlamming) { Slam(); return; }
@@ -820,12 +1142,13 @@ void AAshfallDroid::Slam()
 	USoundBase* Shared = SlamClip ? SlamClip : Choose(StrikeVariants, StrikeClip, LastStrikeV);
 	Say(Choose(SlamVariants, Shared, LastSlamV), 1.f, true);
 	const bool bReduced = FAshfallSettings::Get().bReducedMotion;
-	AAshfallCombatFx::Sparks(GetWorld(), FAshfallUnitySpace::PositionToUnreal(Pos + FVector(0, .3, 0)), FVector::UpVector, FLinearColor(4.f, 1.6f, .4f), bReduced ? 6 : 16);
+	const FVector FeetUe = GetFeetLocation();
+	AAshfallCombatFx::Sparks(GetWorld(), FeetUe + FVector(0.0, 0.0, 30.0), FVector::UpVector, FLinearColor(4.f, 1.6f, .4f), bReduced ? 6 : 16);
 	for (int32 I = 0; I < 8; ++I)
 	{
 		const float A = I * PI / 4.f;
-		const FVector At = Pos + FVector(FMath::Cos(A), 0, FMath::Sin(A)) * SlamRadius * .45f + FVector(0, .05, 0);
-		AAshfallCombatFx::Flash(GetWorld(), FAshfallUnitySpace::PositionToUnreal(At), FLinearColor(.5f, .42f, .3f), bReduced ? 20.f : 45.f, .5f);
+		const FVector AtUe = FeetUe + FVector(-FMath::Cos(A), FMath::Sin(A), 0.0) * (SlamRadius * 45.f) + FVector(0.0, 0.0, 5.0);
+		AAshfallCombatFx::Flash(GetWorld(), AtUe, FLinearColor(.5f, .42f, .3f), bReduced ? 20.f : 45.f, .5f);
 	}
 	if (PlayerAvailable() && PlayerDistance() <= SlamRadius) Player->TakeHit(SlamDamage, Pos);
 }
@@ -845,9 +1168,14 @@ void AAshfallDroid::OnDamaged(float Amount, const FVector& Point)
 	bCriticalPending = false;
 	if (Amount <= 0.f) return;
 	Flash = bCritical ? 1.6f : 1.f;
-	AAshfallCombatFx::Sparks(GetWorld(), FAshfallUnitySpace::PositionToUnreal(Point), FVector::UpVector, FLinearColor(4.f, 1.8f, .5f), bCritical ? 9 : 5);
+	const FVector PointUe = FAshfallUnitySpace::PositionToUnreal(Point);
+	AAshfallCombatFx::Sparks(GetWorld(), PointUe, FVector::UpVector, FLinearColor(4.f, 1.8f, .5f), bCritical ? 9 : 5);
 	Say(Choose(HitVariants, HitClip, LastHitV), .8f, false);
 	if (!HealthComp->Alive()) return;
+	if (PhysicalHitComp)
+	{
+		PhysicalHitComp->TriggerHitImpulse(GetMesh(), (GetFeetLocation() - PointUe).GetSafeNormal(), bCritical ? 950.f : 550.f);
+	}
 	if (State == EAshfallDroidState::Idle || State == EAshfallDroidState::Returning || State == EAshfallDroidState::Alert)
 	{
 		const bool bWasCalm = State != EAshfallDroidState::Alert;
@@ -868,19 +1196,33 @@ void AAshfallDroid::OnDamaged(float Amount, const FVector& Point)
 void AAshfallDroid::OnDied()
 {
 	SetState(EAshfallDroidState::Dead);
+	StopNavMove();
+	SetActorEnableCollision(false);
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	if (UCharacterMovementComponent* Move = GetCharacterMovement()) { Move->SetMovementMode(MOVE_None); }
 	Velocity = FVector::ZeroVector; DeadAt = Now(); JoinAt = -1.f;
 	HideLaser();
 	bWreckSettled = Kind == EAshfallDroidKind::Walker;
 	DeathTip = Kind == EAshfallDroidKind::Walker ? 1.f : 0.f;
 	DeathFall = FVector(FMath::FRandRange(-1.f, 1.f), 0, FMath::FRandRange(-1.f, 1.f));
 	Say(Choose(DeathVariants, DeathClip, LastDeathV), 1.f, true);
-	AAshfallCombatFx::Sparks(GetWorld(), FAshfallUnitySpace::PositionToUnreal(Pos + FVector(0, .8, 0)), FVector::UpVector, FLinearColor(4.f, 1.6f, .4f), 14);
+	AAshfallCombatFx::Sparks(GetWorld(), GetFeetLocation() + FVector(0.0, 0.0, 80.0), FVector::UpVector, FLinearColor(4.f, 1.6f, .4f), 14);
 	if (Kind == EAshfallDroidKind::Walker && HasClip(EClip::Death))
 	{
-		if (UAshfallDroidAnimInstance* Anim = Cast<UAshfallDroidAnimInstance>(Mesh->GetAnimInstance())) Anim->Play(Clips[int32(EClip::Death)], 1.f, false, true, .1f);
+		if (UAshfallDroidAnimInstance* Anim = GetMesh() ? Cast<UAshfallDroidAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr) Anim->Play(Clips[int32(EClip::Death)], 1.f, false, true, .1f);
 	}
-	if (UAshfallDroidAnimInstance* Anim = Cast<UAshfallDroidAnimInstance>(Mesh->GetAnimInstance())) Anim->bAdvance = true;
+	if (UAshfallDroidAnimInstance* Anim = GetMesh() ? Cast<UAshfallDroidAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr) Anim->bAdvance = true;
 	Killed.Broadcast(this);
+	if (UAshfallSessionSubsystem* S = UAshfallSessionSubsystem::Get(GetWorld()); S && S->GetCore().IsReady() && S->GetCore().Jobs())
+	{
+		for (const FString& Notice : S->GetCore().Jobs()->RecordKill(DroidId))
+		{
+			S->GetCore().Notify(Notice, TEXT("Job Terminal"));
+		}
+	}
 	if (!bLootPaid) { bLootPending = true; TryPayLoot(); }
 }
 
@@ -896,26 +1238,48 @@ void AAshfallDroid::ResetToHome(bool bRevive)
 	if (!HealthComp->Alive() && !bRevive) return;
 	const bool bWasDead = !HealthComp->Alive();
 	bSunk = false;
-	if (!bParkedState) { SetActorHiddenInGame(false); SetActorEnableCollision(true); }
+	StopNavMove();
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->SetMovementMode(Kind == EAshfallDroidKind::Hover ? MOVE_Flying : MOVE_Walking);
+	}
+	if (!bParkedState)
+	{
+		SetActorHiddenInGame(false);
+		if (UCapsuleComponent* Capsule = GetCapsuleComponent()) { Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics); }
+		SetActorEnableCollision(true);
+	}
 	HealthComp->Activate();
 	Pos = Home; Yaw = HomeYaw;
 	HealthComp->Health.Restore();
 	SetState(EAshfallDroidState::Idle); Play(EClip::Idle, 1.f); SnapToGround(1.f);
 	Poise = 0.f; Strikes = 0; bSlamming = false; bLungeRecovering = false; bLungeCommitted = false; bWreckSettled = false; JoinAt = -1.f; ShotsThisBurst = 0;
-	StaggerNow = StaggerSeconds; EmpUntil = -99.f; EmpStripFraction = 0.f; DeathTip = 0.f;
+	StaggerNow = StaggerSeconds; EmpUntil = -99.f; EmpStripFraction = 0.f; SnareUntil = -99.f; SnareSpeedScale = 1.f; DeathTip = 0.f;
 	HideLaser();
 	if (bRevive && bWasDead) { bLootPaid = false; bLootPending = false; }
 	Flash = 0.f; RotorSpin = RotorSpeed;
 	ApplyTransform();
+	StartStateTreeIfReady();
 }
 
 void AAshfallDroid::SetParked(bool bParked)
 {
 	bParkedState = bParked;
+	if (bParked) { StopNavMove(); }
 	const bool bShow = !bParked && !bSunk;
+	const bool bCollide = bShow && State != EAshfallDroidState::Dead;
 	SetActorHiddenInGame(!bShow);
-	SetActorEnableCollision(bShow);
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		Capsule->SetCollisionEnabled(bCollide ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	}
+	SetActorEnableCollision(bCollide);
 	SetActorTickEnabled(!bParked);
+	if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController()))
+	{
+		if (bParked) { AI->StopStateTreeLogic(TEXT("Parked")); }
+		else if (!bSunk) { StartStateTreeIfReady(); }
+	}
 	if (bParked) HealthComp->Deactivate(); else if (!bSunk) HealthComp->Activate();
 }
 
@@ -927,8 +1291,9 @@ bool AAshfallDroid::WeakPointTest(const FVector& Origin, const FVector& Directio
 FVector AAshfallDroid::WeakPointCentre() const
 {
 	FVector Anchor = Pos;
-	if (!WeakAnchorBone.IsNone() && Mesh->GetSkeletalMeshAsset() && Mesh->GetBoneIndex(WeakAnchorBone) != INDEX_NONE)
-		Anchor = FAshfallUnitySpace::PositionToUnity(Mesh->GetBoneLocation(WeakAnchorBone));
+	const USkeletalMeshComponent* SkMeshComp = GetMesh();
+	if (!WeakAnchorBone.IsNone() && SkMeshComp && SkMeshComp->GetSkeletalMeshAsset() && SkMeshComp->GetBoneIndex(WeakAnchorBone) != INDEX_NONE)
+		Anchor = FAshfallUnitySpace::PositionToUnity(SkMeshComp->GetBoneLocation(WeakAnchorBone));
 	// The offset is in the anchor bone's frame in Unity; the droid's heading stands in for it (offsets are a few cm).
 	return FAshfallDroidWeakPointRules::Centre(Anchor, FQuat(FVector(0, 1, 0), FMath::DegreesToRadians(Yaw)), WeakOffset, RootScale);
 }
@@ -944,7 +1309,7 @@ bool AAshfallDroid::HasClip(EClip Clip) const
 void AAshfallDroid::Play(EClip Clip, float Speed)
 {
 	if (!HasClip(Clip)) return;
-	UAshfallDroidAnimInstance* Anim = Cast<UAshfallDroidAnimInstance>(Mesh->GetAnimInstance());
+	UAshfallDroidAnimInstance* Anim = GetMesh() ? Cast<UAshfallDroidAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr;
 	if (!Anim) return;
 	const bool bOneShot = Clip == EClip::Attack || Clip == EClip::Hit || Clip == EClip::Death;
 	UAnimSequence* Seq = Clips[int32(Clip)];
@@ -954,7 +1319,7 @@ void AAshfallDroid::Play(EClip Clip, float Speed)
 
 void AAshfallDroid::ApplyTransform()
 {
-	SetActorLocationAndRotation(FAshfallUnitySpace::PositionToUnreal(Pos), FAshfallCombatData::ActorRotationForUnityYaw(Yaw));
+	SetActorLocationAndRotation(FAshfallUnitySpace::PositionToUnreal(Pos) + FVector(0.0, 0.0, CapsuleHalfHeightCm), FAshfallCombatData::ActorRotationForUnityYaw(Yaw));
 }
 
 void AAshfallDroid::Present(float Dt)
@@ -964,7 +1329,7 @@ void AAshfallDroid::Present(float Dt)
 	PoseVisual(Dt, bReduced);
 	if (bFarIdle && !WasRecentlyRendered(.2f)) return;
 	if (Kind == EAshfallDroidKind::Walker) Footsteps(Dt);
-	UAshfallDroidAnimInstance* Anim = Cast<UAshfallDroidAnimInstance>(Mesh->GetAnimInstance());
+	UAshfallDroidAnimInstance* Anim = GetMesh() ? Cast<UAshfallDroidAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr;
 	if (!Anim) return;
 	Anim->Spins.Reset();
 	const bool bDead = State == EAshfallDroidState::Dead;
@@ -976,6 +1341,20 @@ void AAshfallDroid::Present(float Dt)
 		{
 			RotorAngles[I] = FMath::Fmod(RotorAngles[I] + RotorSpin * Dt * (I % 2 == 0 ? 1.f : -1.f), 360.f);
 			Anim->Spins.Add({ RotorBones[I], FVector(0, 0, 1), RotorAngles[I] });
+		}
+		const bool bBlurVisible = !bDead && RotorSpin > 250.f;
+		if (RotorBlurMid && bBlurVisible)
+		{
+			const float Intensity = (State == EAshfallDroidState::Windup ? 0.85f : 0.35f) * FMath::Clamp(RotorSpin / FMath::Max(1.f, RotorSpeed), 0.2f, 1.4f);
+			AAshfallCombatFx::SetGlow(RotorBlurMid, State == EAshfallDroidState::Windup ? FLinearColor(0.65f, 0.45f, 0.22f) : FLinearColor(0.28f, 0.36f, 0.42f), Intensity);
+		}
+		for (int32 I = 0; I < RotorBlurDiscs.Num(); ++I)
+		{
+			if (UStaticMeshComponent* Disc = RotorBlurDiscs[I])
+			{
+				if (Disc->IsVisible() != bBlurVisible) Disc->SetVisibility(bBlurVisible);
+				if (bBlurVisible) Disc->AddLocalRotation(FRotator(0.f, (I % 2 == 0 ? 1.f : -1.f) * RotorSpin * 0.4f * Dt, 0.f));
+			}
 		}
 	}
 	else if (Kind == EAshfallDroidKind::Wheeled && !WheelBone.IsNone() && !bDead)
@@ -1027,7 +1406,7 @@ void AAshfallDroid::PoseVisual(float Dt, bool bReduced)
 	FTransform T = MeshBase;
 	T.SetRotation(Lean * MeshBase.GetRotation());
 	T.SetLocation(Lean.RotateVector(MeshBase.GetLocation()) + OffsetCm);
-	Mesh->SetRelativeTransform(T);
+	if (USkeletalMeshComponent* SkMeshComp = GetMesh()) { SkMeshComp->SetRelativeTransform(T); }
 }
 
 void AAshfallDroid::Glow(float Dt, bool bReduced)
@@ -1080,7 +1459,7 @@ void AAshfallDroid::Footsteps(float Dt)
 	Say(Choose(StepVariants, Shared, LastStepV), FootstepVolume * FMath::FRandRange(.75f, 1.f), false);
 }
 
-void AAshfallDroid::UpdateLaser(const FVector& From, const FVector& To, float Width)
+void AAshfallDroid::UpdateLaser(const FVector& FromUe, const FVector& ToUe, float Width)
 {
 	if (!Laser->GetStaticMesh() && IsRanged() && (LaserMid = AAshfallCombatFx::MakeGlow(this, LaserColour, 6.f)) != nullptr)
 	{
@@ -1088,11 +1467,10 @@ void AAshfallDroid::UpdateLaser(const FVector& From, const FVector& To, float Wi
 		Laser->SetMaterial(0, LaserMid);
 	}
 	if (!Laser->GetStaticMesh()) return;
-	const FVector A = FAshfallUnitySpace::PositionToUnreal(From), B = FAshfallUnitySpace::PositionToUnreal(To);
-	const FVector D = B - A;
+	const FVector D = ToUe - FromUe;
 	const double Len = D.Size();
 	if (Len < 1.0) { HideLaser(); return; }
-	Laser->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(D / Len).Rotator(), (A + B) * .5, FVector(Width, Width, Len / 100.0)));
+	Laser->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(D / Len).Rotator(), (FromUe + ToUe) * .5, FVector(Width, Width, Len / 100.0)));
 	Laser->SetVisibility(true);
 }
 

@@ -13,8 +13,8 @@ import sys
 
 from . import paths, runctx
 
-STEP_ORDER = ("calibrate", "textures", "meshes", "materials", "inspect", "data", "characters", "place", "people", "benches", "combat-assets", "combat", "interact", "vehicles", "replacements", "atmosphere", "look", "interiors",
-              "ui", "verify", "capture")
+STEP_ORDER = ("calibrate", "textures", "meshes", "materials", "inspect", "data", "characters", "place", "people", "benches", "combat-assets", "combat", "interact", "vehicles", "replacements", "primitive-replacements", "restore-originals", "lattice-setup", "garage-setup", "north-wall-close", "atmosphere", "look", "interiors", "infirmary-setup",
+              "ui", "item-icons", "slot-icons", "rig-audit", "rig", "wardrobe", "metahuman-probe", "metahuman-pilot", "metahuman-rig", "metahuman-motion-matching", "metahuman-cast", "metahuman-cloth", "nav", "niagara", "ui-icons", "audio", "audio-volumes", "combat-music", "narrative-voices", "narrative-portraits", "sky-lumen", "hero-look", "perf-cull", "world-optimize", "wall-fortify", "env-fidelity", "living-city", "chaos-and-prune", "ui-diegetic", "sequencer-setup", "world-streaming", "polish-look", "polish-buildings", "polish-audio", "verify", "capture")
 
 
 def parse(argv):
@@ -44,7 +44,7 @@ def _module(step):
     import importlib
     name = {"calibrate": "calibrate", "textures": "import_textures", "meshes": "import_meshes",
             "materials": "build_materials", "data": "import_data", "characters": "import_characters",
-            "place": "place_scene", "people": "place_people", "benches": "bench_place", "combat-assets": "import_combat_assets", "combat": "place_combat", "interact": "place_interact", "vehicles": "import_vehicles", "replacements": "replacements", "atmosphere": "atmosphere", "look": "look_apply", "interiors": "look_interiors", "verify": "verify", "inspect": "inspect_assets", "ui": "ui_assets", "capture": "capture"}[step]
+            "place": "place_scene", "people": "place_people", "benches": "bench_place", "combat-assets": "import_combat_assets", "combat": "place_combat", "interact": "place_interact", "vehicles": "import_vehicles", "replacements": "replacements", "primitive-replacements": "primitive_replacements", "restore-originals": "restore_originals", "lattice-setup": "lattice_setup", "garage-setup": "garage_setup", "north-wall-close": "north_wall_close", "atmosphere": "atmosphere", "look": "look_apply", "interiors": "look_interiors", "infirmary-setup": "infirmary_setup", "verify": "verify", "inspect": "inspect_assets", "ui": "ui_assets", "item-icons": "import_item_icons", "slot-icons": "import_slot_icons", "rig-audit": "rig_audit", "rig": "rig_pipeline", "wardrobe": "wardrobe_setup", "metahuman-probe": "metahuman_probe", "metahuman-pilot": "metahuman_pilot", "metahuman-rig": "metahuman_rig", "metahuman-motion-matching": "metahuman_motion_matching", "metahuman-cast": "metahuman_cast", "metahuman-cloth": "metahuman_cloth", "nav": "nav_setup", "niagara": "niagara_setup", "ui-icons": "import_ui_icons", "audio": "audio_setup", "audio-volumes": "audio_volumes", "combat-music": "import_combat_music", "narrative-voices": "import_narrative_voices", "narrative-portraits": "import_narrative_portraits", "sky-lumen": "sky_lumen", "hero-look": "hero_look", "perf-cull": "perf_cull", "world-optimize": "world_optimize", "wall-fortify": "wall_fortify", "env-fidelity": "env_fidelity", "living-city": "living_city", "chaos-and-prune": "chaos_and_prune", "ui-diegetic": "ui_diegetic", "sequencer-setup": "sequencer_setup", "world-streaming": "world_streaming", "polish-look": "polish_look", "polish-buildings": "polish_buildings", "polish-audio": "polish_audio", "capture": "capture"}[step]
     return importlib.import_module("ashfall." + name)
 
 

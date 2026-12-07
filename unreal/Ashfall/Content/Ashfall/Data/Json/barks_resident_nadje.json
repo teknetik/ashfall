@@ -10,7 +10,10 @@
       "text": "Fresh off the caravan. Dates, beans and salt.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_nadje-pass_caravan.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Water jars, sealed and tested. Mind your feet.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_nadje-pass_jars.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Every jar on this table crossed the Berms on a beast's back.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_nadje-idle_berms.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "Dust front's coming. I can smell it. Cover the grain.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_nadje-idle_dust.wav",
       "requires": "",
-      "hours": [10, 18],
+      "hours": [
+        10,
+        18
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Ward keeps its lamps low. Good for prices, bad for eyes.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_nadje-idle_lamps.wav",
       "requires": "",
-      "hours": [18, 23],
+      "hours": [
+        18,
+        23
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,8 +75,37 @@
       "text": "Holster that. Nobody haggles at gunpoint.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_nadje-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_caravan",
+      "trigger": "Passing",
+      "text": "Daro's cart reached the south wells. You've got road-kin at this stall.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_nadje-ack_caravan.wav",
+      "requires": "flag:freight:first_caravan",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Passing",
+      "text": "Quiet little walker. Keeps the sand off the jars, at least.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_nadje-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

@@ -100,7 +100,6 @@ public:
 	/** The primer is complete: the first order becomes current. Null if orders had already begun. */
 	const FAshfallFieldOrder* Begin();
 
-	int32 ProofHitsSoFar() const { return ProofHits; }
 	bool Proved(const FString& OrderId) const { return ProvedSet.Contains(OrderId); }
 	bool Cracked(const FString& OrderId) const { return CrackedMap.Contains(OrderId); }
 	bool Benched(const FString& OrderId) const { return BenchedSet.Contains(OrderId); }

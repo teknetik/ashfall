@@ -11,6 +11,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallSessionSubsystem.h"
+#include "UI/AshfallSettings.h"
 #include "UI/Stations/AshfallStationWidget.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallBenchHudWidget)
@@ -46,16 +47,34 @@ void UAshfallBenchHudWidget::Bind(AAshfallAssemblyBench* Bench)
 	{
 		return;
 	}
+	if (Bound.IsValid() && LineHandle.IsValid())
+	{
+		if (FAshfallAssemblySession* OldSession = Bound->GetSession())
+		{
+			OldSession->OnLine.Remove(LineHandle);
+		}
+		LineHandle.Reset();
+	}
 	Bound = Bench;
 	if (FAshfallAssemblySession* Session = Bench ? Bench->GetSession() : nullptr)
 	{
-		Session->OnLine.AddWeakLambda(this, [this](const FAshfallBenchLine& Line) { ShowCaption(Line.Speaker, Line.Text); });
+		LineHandle = Session->OnLine.AddWeakLambda(this, [this](const FAshfallBenchLine& Line) { ShowCaption(Line.Speaker, Line.Text); });
 	}
 }
 
 void UAshfallBenchHudWidget::ShowCaption(const FString& Speaker, const FString& Text)
 {
-	CaptionSpeaker = Speaker;
+	FString Display = Speaker;
+	if (Display.StartsWith(TEXT("npc_")))
+	{
+		if (const UAshfallSessionSubsystem* Session = GetSession(); Session && Session->GetCore().Hooks.NpcName)
+		{
+			const FString Resolved = Session->GetCore().Hooks.NpcName(Display);
+			if (!Resolved.IsEmpty()) Display = Resolved;
+		}
+		if (Display.StartsWith(TEXT("npc_"))) Display = Display.Mid(4);
+	}
+	CaptionSpeaker = Display;
 	CaptionText = Text;
 	CaptionUntil = FSlateApplication::Get().GetCurrentTime() + FMath::Clamp(2.5 + Text.Len() * 0.06, 3.0, 9.0);
 }
@@ -63,18 +82,22 @@ void UAshfallBenchHudWidget::ShowCaption(const FString& Speaker, const FString& 
 void UAshfallBenchHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
+	GeoScale = FMath::Max(0.01f, MyGeometry.GetAccumulatedLayoutTransform().GetScale());
 	if (StandIn.IsSet())
 	{
 		Hud = StandIn.GetValue();
+		Overlay = FAshfallBenchHudOverlay();
 		return;
 	}
 	AAshfallAssemblyBench* Bench = LiveBench();
 	Bind(Bench);
 	if (!Bench || !Bench->GetSession())
 	{
+		Overlay = FAshfallBenchHudOverlay();
 		return;
 	}
 	Hud = AshfallStations::BenchHud(*Bench->GetSession(), Bench->ActionLine());
+	Overlay = Bench->GetHudOverlay();
 	CueLine = Bench->CueText();
 	Gauge = Bench->Gauge();
 	if (!Bench->HeldTool().IsEmpty())
@@ -94,6 +117,65 @@ void UAshfallBenchHudWidget::Paint(AshfallDraw::FCtx& C, FVector2f S) const
 	const FSlateFontInfo Body = FontPx(EFace::TextMedium, 13.f, 0.f, false);
 	const FSlateFontInfo Small = FontPx(EFace::TextRegular, 11.f, 0.f, false);
 	const FSlateFontInfo Caps = FontPx(EFace::CapsMedium, 10.f, 1.f, false);
+
+	// World-projected reticles and drop-zone markers for the current bench action.
+	const double NowSec = FSlateApplication::IsInitialized() ? FSlateApplication::Get().GetCurrentTime() : 0.0;
+	auto ToLocal = [this](const FVector2D& Screen) { return FVector2f(Screen) / FMath::Max(0.01f, GeoScale); };
+	auto DrawReticle = [&](FVector2f Center, const FString& Tag, const FLinearColor& Color, float Radius, bool bProminent, bool bPulse)
+	{
+		const float R = Radius + (bPulse ? float(FMath::Sin(NowSec * 5.0)) * 3.5f : 0.f);
+		constexpr int32 Segs = 24;
+		TArray<FVector2f> Ring;
+		Ring.Reserve(Segs);
+		for (int32 i = 0; i < Segs; ++i)
+		{
+			const float A = (2.f * PI * i) / Segs;
+			Ring.Add(Center + FVector2f(FMath::Cos(A) * R, FMath::Sin(A) * R));
+		}
+		AshfallDraw::Lines(C, Ring, Color, bProminent ? 2.0f : 1.4f, true, true);
+		const float Tick = bProminent ? 7.f : 5.f;
+		AshfallDraw::Line(C, Center - FVector2f(R + Tick, 0.f), Center - FVector2f(R - 3.f, 0.f), Color, 1.5f, true);
+		AshfallDraw::Line(C, Center + FVector2f(R - 3.f, 0.f), Center + FVector2f(R + Tick, 0.f), Color, 1.5f, true);
+		AshfallDraw::Line(C, Center - FVector2f(0.f, R + Tick), Center - FVector2f(0.f, R - 3.f), Color, 1.5f, true);
+		AshfallDraw::Line(C, Center + FVector2f(0.f, R - 3.f), Center + FVector2f(0.f, R + Tick), Color, 1.5f, true);
+		if (!Tag.IsEmpty())
+		{
+			const FVector2f TS = AshfallDraw::Measure(Tag, Caps);
+			const FVector2f BoxSize(TS.X + 16.f, 20.f);
+			const float TagY = Center.Y - R - 28.f > 18.f ? Center.Y - R - 28.f : Center.Y + R + 10.f;
+			const FVector2f BoxPos(FMath::Clamp(Center.X - BoxSize.X * 0.5f, 12.f, S.X - BoxSize.X - 12.f), TagY);
+			AshfallDraw::CutFrame(C, BoxPos, BoxSize, FVector4f(0.f, 5.f, 0.f, 5.f), BgPanel(), WithAlpha(Color, 0.7f), 1.f);
+			C.Layer += 1;
+			AshfallDraw::Text(C, Tag, Caps, BoxPos + FVector2f(8.f, 4.f), Color);
+		}
+	};
+	if (Overlay.bCarrying && Overlay.Source.bValid && Overlay.Target.bValid)
+	{
+		const FVector2f SrcP = ToLocal(Overlay.Source.Screen);
+		const FVector2f DstP = ToLocal(Overlay.Target.Screen);
+		AshfallDraw::Line(C, SrcP, DstP, WithAlpha(AmberText(), 0.7f), 1.5f, true);
+		DrawReticle(DstP, Overlay.Target.Label, AmberText(), 24.f, true, true);
+		C.Layer += 1;
+	}
+	else
+	{
+		if (Overlay.Target.bValid)
+		{
+			DrawReticle(ToLocal(Overlay.Target.Screen), Overlay.Target.Label, WithAlpha(Cyan(), 0.65f), 20.f, false, Overlay.Target.bPulse);
+			C.Layer += 1;
+		}
+		if (Overlay.Source.bValid)
+		{
+			const FLinearColor Col = Overlay.Source.bPulse ? AmberText() : CyanBright();
+			DrawReticle(ToLocal(Overlay.Source.Screen), Overlay.Source.Label, Col, 22.f, true, Overlay.Source.bPulse);
+			C.Layer += 1;
+		}
+	}
+	if (Overlay.Focus.bValid)
+	{
+		AshfallDraw::Diamond(C, ToLocal(Overlay.Focus.Screen), 12.f, White(), false, 1.8f, true);
+		C.Layer += 1;
+	}
 
 	// Stage line.
 	if (!Hud.Stage.IsEmpty())
@@ -167,6 +249,26 @@ void UAshfallBenchHudWidget::Paint(AshfallDraw::FCtx& C, FVector2f S) const
 		AshfallDraw::Text(C, Hud.Grade, FontPx(EFace::CapsSemiBold, 14.f, 0.8f, false), P + FVector2f(16.f, 26.f), Hud.Grade == TEXT("ROUGH") ? AmberText() : (Hud.Grade == TEXT("FINE") ? Mint() : White()));
 		AshfallDraw::Text(C, TEXT("FAULTS"), Caps, P + FVector2f(150.f, 10.f), Cyan());
 		AshfallDraw::Text(C, FString::FromInt(Hud.Faults), AshfallFonts::Make(EFace::NumSemiBold, Larger(14.f)), P + FVector2f(150.f, 26.f), Hud.Faults > 0 ? AmberText() : White());
+	}
+	if (FAshfallSettings::Get().bBenchGuidance)
+	{
+		const FVector2f P(S.X - 300.f, 232.f), Size(272.f, 146.f);
+		Plate(P, Size, false);
+		C.Layer += 1;
+		AshfallDraw::Text(C, TEXT("AT THE BENCH"), Caps, P + FVector2f(16.f, 10.f), Cyan());
+		const TPair<const TCHAR*, const TCHAR*> Rows[] = {
+			{ TEXT("LMB"), TEXT("Take tool, place or work") },
+			{ TEXT("RMB drag"), TEXT("Look around bench") },
+			{ TEXT("Wheel / Q E"), TEXT("Rotate carried part") },
+			{ TEXT("R"), TEXT("Flip part or swap bit") },
+			{ TEXT("V / G / H"), TEXT("Turn vise · Reset · Hint") },
+		};
+		for (int32 I = 0; I < UE_ARRAY_COUNT(Rows); ++I)
+		{
+			const float RY = P.Y + 30.f + I * 21.f;
+			AshfallDraw::Text(C, Rows[I].Key, Small, FVector2f(P.X + 16.f, RY), CyanBright());
+			AshfallDraw::Text(C, Rows[I].Value, Small, FVector2f(P.X + 104.f, RY), WhiteDim());
+		}
 	}
 	// Verb card: MOUSE / KEYS for the next action.
 	if (!Hud.Verb.IsEmpty())

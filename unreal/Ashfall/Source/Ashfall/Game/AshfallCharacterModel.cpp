@@ -5,10 +5,7 @@
 
 namespace AshfallCharacter
 {
-	static bool Same(const FString& A, const FString& B)
-	{
-		return A.Equals(B, ESearchCase::CaseSensitive);
-	}
+	using AshfallJson::Same;
 
 	static bool Contains(const TArray<FString>& List, const FString& Value)
 	{

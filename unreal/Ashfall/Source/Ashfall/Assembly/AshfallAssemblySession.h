@@ -43,6 +43,7 @@ public:
 	FAshfallAssemblySession(TSharedRef<const FAshfallAssemblyRecipeData> InRecipe, FAshfallCraftingModel* InCrafting, FAshfallBenchState* InBench);
 
 	const FAshfallAssemblyRecipeData& Recipe() const { return *RecipeRef; }
+	const FAshfallAssemblyRecipeData& ActiveRecipe() const;
 	/** The shorter first-build recipe (opening job), when the recipe has one. */
 	TSharedPtr<const FAshfallAssemblyRecipeData> OpeningRecipe;
 	FAshfallAssemblySettings Settings;
@@ -91,8 +92,6 @@ public:
 	void Tick(float Dt, bool bWorking = false);
 	/** The player pressed H: the ghost at once. */
 	void AskHint() { Hint(3); }
-	/** Asks the voice for a trigger (the tutor's lines too): true when a line was said. */
-	bool SayTrigger(const FString& Trigger) { return Say(Trigger); }
 	/** Brann's tutor (BenchTutorLines): on-screen instruction per action "step:key", guided while the job is the tutored
 	 *  grip (or its first-build fitting) up to stage `TutorLastStage`. */
 	TMap<FString, FString> TutorActions;

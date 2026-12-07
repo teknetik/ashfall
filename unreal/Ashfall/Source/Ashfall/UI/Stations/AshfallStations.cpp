@@ -13,7 +13,10 @@
 #include "UI/AshfallUiSubsystem.h"
 #include "UI/Stations/AshfallBenchHudWidget.h"
 #include "UI/Stations/AshfallFabricatorWidget.h"
+#include "UI/Stations/AshfallGarageModalWidget.h"
 #include "UI/Stations/AshfallGridWidget.h"
+#include "UI/Stations/AshfallJobTerminalWidget.h"
+#include "Vehicles/AshfallVehicle.h"
 #include "UI/Stations/AshfallLockerWidget.h"
 #include "UI/Stations/AshfallLootWidget.h"
 #include "UI/Stations/AshfallOverlayWidgets.h"
@@ -34,7 +37,7 @@ UAshfallSessionSubsystem* UAshfallStations::Session() const
 
 TArray<UAshfallWidgetBase*> UAshfallStations::Screens() const
 {
-	return { Loot, Locker, RestScreen, Fabricator, Grid, Photo, BenchHud, Knockdown };
+	return { Loot, Locker, RestScreen, Fabricator, GarageBay, JobTerminal, Grid, Photo, BenchHud, Knockdown };
 }
 
 void UAshfallStations::Create(APlayerController* PC)
@@ -44,6 +47,8 @@ void UAshfallStations::Create(APlayerController* PC)
 	Locker = CreateWidget<UAshfallLockerWidget>(PC, UAshfallLockerWidget::StaticClass(), TEXT("AshfallLocker"));
 	RestScreen = CreateWidget<UAshfallRestWidget>(PC, UAshfallRestWidget::StaticClass(), TEXT("AshfallRest"));
 	Fabricator = CreateWidget<UAshfallFabricatorWidget>(PC, UAshfallFabricatorWidget::StaticClass(), TEXT("AshfallFabricator"));
+	GarageBay = CreateWidget<UAshfallGarageModalWidget>(PC, UAshfallGarageModalWidget::StaticClass(), TEXT("AshfallGarageBay"));
+	JobTerminal = CreateWidget<UAshfallJobTerminalWidget>(PC, UAshfallJobTerminalWidget::StaticClass(), TEXT("AshfallJobTerminal"));
 	Grid = CreateWidget<UAshfallGridWidget>(PC, UAshfallGridWidget::StaticClass(), TEXT("AshfallGrid"));
 	BenchHud = CreateWidget<UAshfallBenchHudWidget>(PC, UAshfallBenchHudWidget::StaticClass(), TEXT("AshfallBenchHud"));
 	Knockdown = CreateWidget<UAshfallKnockdownWidget>(PC, UAshfallKnockdownWidget::StaticClass(), TEXT("AshfallKnockdown"));
@@ -55,6 +60,10 @@ void UAshfallStations::Create(APlayerController* PC)
 		W->AddToViewport(22);
 		W->SetVisibility(ESlateVisibility::Collapsed);
 	}
+	GarageBay->AddToViewport(24);
+	GarageBay->SetVisibility(ESlateVisibility::Collapsed);
+	JobTerminal->AddToViewport(24);
+	JobTerminal->SetVisibility(ESlateVisibility::Collapsed);
 	Grid->AddToViewport(24);
 	Grid->SetVisibility(ESlateVisibility::Collapsed);
 	Photo->AddToViewport(28);
@@ -62,6 +71,8 @@ void UAshfallStations::Create(APlayerController* PC)
 	BenchHud->SetVisibility(ESlateVisibility::Collapsed);
 	Knockdown->SetVisibility(ESlateVisibility::HitTestInvisible);
 	TWeakObjectPtr<UAshfallStations> Weak(this);
+	GarageBay->OnClose = [Weak]() { if (Weak.IsValid()) { Weak->CloseGarageBay(); } };
+	JobTerminal->OnClose = [Weak]() { if (Weak.IsValid()) { Weak->CloseJobTerminal(); } };
 	Grid->OnClose = [Weak]() { if (Weak.IsValid()) { Weak->CloseGrid(); } };
 	Photo->OnExit = [Weak]() { if (Weak.IsValid()) { Weak->ClosePhoto(); } };
 
@@ -129,7 +140,7 @@ bool UAshfallStations::ApplyModal(EAshfallModal Modal, EAshfallModal Previous)
 
 void UAshfallStations::SessionChanged()
 {
-	for (UAshfallStationWidget* W : TArray<UAshfallStationWidget*>{ Loot, Locker, RestScreen, Fabricator, Grid })
+	for (UAshfallStationWidget* W : TArray<UAshfallStationWidget*>{ Loot, Locker, RestScreen, Fabricator, GarageBay, JobTerminal, Grid })
 	{
 		if (W && W->IsVisible()) { W->Refresh(); }
 	}
@@ -137,7 +148,7 @@ void UAshfallStations::SessionChanged()
 
 bool UAshfallStations::ShowNotice(const FString& Text)
 {
-	for (UAshfallStationWidget* W : TArray<UAshfallStationWidget*>{ Loot, Locker, RestScreen, Fabricator, Grid })
+	for (UAshfallStationWidget* W : TArray<UAshfallStationWidget*>{ Loot, Locker, RestScreen, Fabricator, GarageBay, JobTerminal, Grid })
 	{
 		if (W && W->IsVisible())
 		{
@@ -150,7 +161,7 @@ bool UAshfallStations::ShowNotice(const FString& Text)
 
 bool UAshfallStations::IsPageOpen() const
 {
-	return bGridOpen || bPhotoOpen;
+	return bGridOpen || bGarageOpen || bJobTerminalOpen || bPhotoOpen;
 }
 
 bool UAshfallStations::HidesHud() const
@@ -161,6 +172,8 @@ bool UAshfallStations::HidesHud() const
 bool UAshfallStations::HandleCancel()
 {
 	if (bPhotoOpen) { ClosePhoto(); return true; }
+	if (bGarageOpen) { CloseGarageBay(); return true; }
+	if (bJobTerminalOpen) { CloseJobTerminal(); return true; }
 	if (bGridOpen) { Grid->CloseStation(); return true; }
 	return false;
 }
@@ -201,6 +214,62 @@ bool UAshfallStations::OpenFabricator(const FString& StationId, const FString& T
 	if (!Title.IsEmpty()) { Fabricator->StationTitle = Title; }
 	if (!Subtitle.IsEmpty()) { Fabricator->StationSubtitle = Subtitle; }
 	return S->OpenStationModal(EAshfallModal::Fabricator);
+}
+
+bool UAshfallStations::OpenGarageBay(AAshfallVehicle* Vehicle, uint8 InitialSlot)
+{
+	UAshfallSessionSubsystem* S = Session();
+	if (!GarageBay || !Vehicle || bGarageOpen || (S && S->IsModalOpen()))
+	{
+		return false;
+	}
+	bGarageOpen = true;
+	GarageBay->SetTargetVehicle(Vehicle, EAshfallMuleSlot(FMath::Min<uint8>(InitialSlot, uint8(EAshfallMuleSlot::Count) - 1)));
+	GarageBay->SetVisibility(ESlateVisibility::Visible);
+	GarageBay->Opened();
+	GarageBay->SetUserFocus(Owner.Get());
+	ApplyInput();
+	return true;
+}
+
+void UAshfallStations::CloseGarageBay()
+{
+	if (!bGarageOpen)
+	{
+		return;
+	}
+	bGarageOpen = false;
+	GarageBay->SetVisibility(ESlateVisibility::Collapsed);
+	AshfallInterfaceAudio::Play(GarageBay, EAshfallCue::SystemClose);
+	ApplyInput();
+}
+
+bool UAshfallStations::OpenJobTerminal(const FString& TerminalId, const FString& TerminalLabel)
+{
+	UAshfallSessionSubsystem* S = Session();
+	if (!JobTerminal || bJobTerminalOpen || bGridOpen || bGarageOpen || bPhotoOpen || (S && S->IsModalOpen()))
+	{
+		return false;
+	}
+	bJobTerminalOpen = true;
+	JobTerminal->SetTerminalContext(TerminalId, TerminalLabel);
+	JobTerminal->SetVisibility(ESlateVisibility::Visible);
+	JobTerminal->Opened();
+	JobTerminal->SetUserFocus(Owner.Get());
+	ApplyInput();
+	return true;
+}
+
+void UAshfallStations::CloseJobTerminal()
+{
+	if (!bJobTerminalOpen)
+	{
+		return;
+	}
+	bJobTerminalOpen = false;
+	JobTerminal->SetVisibility(ESlateVisibility::Collapsed);
+	AshfallInterfaceAudio::Play(JobTerminal, EAshfallCue::SystemClose);
+	ApplyInput();
 }
 
 bool UAshfallStations::OpenGrid()
@@ -275,6 +344,14 @@ void UAshfallStations::ShowKnockdown(const AshfallStations::FKnockdown& Down)
 	}
 }
 
+void UAshfallStations::SetBunkOnScreen(TFunction<bool(FVector2D& OutMin, FVector2D& OutMax)> Fn)
+{
+	if (RestScreen)
+	{
+		RestScreen->BunkOnScreen = MoveTemp(Fn);
+	}
+}
+
 void UAshfallStations::AppendQaElements(TArray<TSharedPtr<FJsonValue>>& Out) const
 {
 	for (const UAshfallWidgetBase* W : Screens())
@@ -307,6 +384,8 @@ void UAshfallStations::AppendQaState(const TSharedRef<FJsonObject>& Out) const
 	Add(TEXT("stash"), Locker->IsVisible(), [this](const TSharedRef<FJsonObject>& O) { Locker->AppendQaState(O); });
 	Add(TEXT("rest"), RestScreen->IsVisible(), nullptr);
 	Add(TEXT("fabricator"), Fabricator->IsVisible(), [this](const TSharedRef<FJsonObject>& O) { Fabricator->AppendQaState(O); });
+	Add(TEXT("garageBay"), bGarageOpen, [this](const TSharedRef<FJsonObject>& O) { if (GarageBay) GarageBay->AppendQaState(O); });
+	Add(TEXT("jobTerminal"), bJobTerminalOpen, [this](const TSharedRef<FJsonObject>& O) { if (JobTerminal) JobTerminal->AppendQaState(O); });
 	Add(TEXT("grid"), bGridOpen, [this](const TSharedRef<FJsonObject>& O) { Grid->AppendQaState(O); });
 	Add(TEXT("photo"), bPhotoOpen, [this](const TSharedRef<FJsonObject>& O) { Photo->AppendQaState(O); });
 	Add(TEXT("bench"), BenchHud->IsVisible(), [this](const TSharedRef<FJsonObject>& O) { BenchHud->AppendQaState(O); });
@@ -362,6 +441,8 @@ bool UAshfallStations::HandleQaCommand(const FString& Action, const TSharedPtr<F
 			if (bOk && Args.IsValid() && Args->TryGetStringField(TEXT("recipe"), Recipe)) { Fabricator->SelectRecipe(Recipe); }
 		}
 		else if (Screen == TEXT("grid")) { bOk = OpenGrid(); }
+		else if (Screen == TEXT("garageBay")) { bOk = OpenGarageBay(AAshfallVehicle::FindById(Owner.IsValid() ? Owner->GetWorld() : nullptr, TEXT("personal_mule"))); }
+		else if (Screen == TEXT("jobTerminal")) { bOk = OpenJobTerminal(); }
 		else if (Screen == TEXT("photo")) { bOk = OpenPhoto(); }
 		else if (Screen == TEXT("knockdown"))
 		{

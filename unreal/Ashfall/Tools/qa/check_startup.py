@@ -4,7 +4,7 @@ until frame 1200. Written for the 2 Dec 2026 frame-3 renderer crash (port/NOTES-
 
 Run: ~/.local/state/ward-programme/unreal-slice/ue_game.sh TAG unreal/Ashfall/Tools/qa/check_startup.py [ATHEN_BERMS=1]
 """
-import os, subprocess, sys, time
+import os, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

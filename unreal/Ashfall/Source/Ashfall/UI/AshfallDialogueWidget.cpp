@@ -11,6 +11,7 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Engine/Texture2D.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "InputCoreTypes.h"
 #include "UI/AshfallInterfaceAudio.h"
@@ -53,6 +54,22 @@ void UAshfallDialogueWidget::NativeOnInitialized()
 	UVerticalBox* Column = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	UOverlaySlot* ColumnSlot = Overlay->AddChildToOverlay(Column);
 	ColumnSlot->SetHorizontalAlignment(HAlign_Fill);
+
+	// Holographic Comms Portrait card (shown centered above Name Plate during remote Lattice calls)
+	DoctorPortrait = LoadObject<UTexture2D>(nullptr, TEXT("/Game/Ashfall/UI/Portraits/T_Portrait_DrLee.T_Portrait_DrLee"));
+	PortraitBox = MakePaint(FVector2D(132.f, 160.f), [Weak](AshfallDraw::FCtx& C, FVector2f S)
+	{
+		const UAshfallDialogueWidget* Self = Weak.Get();
+		const UAshfallSessionSubsystem* Ses = Self ? Self->GetSession() : nullptr;
+		if (!Self || !Ses || !Ses->IsRemoteConversation() || !Self->DoctorPortrait) return;
+		const float Pulse = Self->VoiceAlpha > 0.05f ? FMath::Max(0.25f, 1.f - 0.1f * Self->VoiceProgress) : 0.18f;
+		PaintHoloPortrait(C, S, Self->DoctorPortrait.Get(), TEXT("LATTICE COMMS // LIVE"), Self->CommsAnimSeconds, Pulse);
+	});
+	PortraitBox->SetVisibility(ESlateVisibility::Collapsed);
+	UVerticalBoxSlot* PortraitSlot = Column->AddChildToVerticalBox(PortraitBox);
+	PortraitSlot->SetHorizontalAlignment(HAlign_Center);
+	PortraitSlot->SetPadding(FMargin(0.f, 0.f, 0.f, 10.f));
+	NameForQa(PortraitBox, TEXT("dialogue-portrait"));
 
 	// Name plate: diamond, NAME (value step caps, amber-text, tracking 1.5 px), //, role · topic.
 	UHorizontalBox* Plate = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
@@ -167,6 +184,7 @@ void UAshfallDialogueWidget::NativeTick(const FGeometry& MyGeometry, float InDel
 		FocusFirst();
 	}
 	UpdateVoice(InDeltaTime);
+	CommsAnimSeconds += InDeltaTime;
 	// Opening: fade in and rise 8 px over notice-in (Reduced Motion: fade only).
 	const float S = Seconds(AshfallTokens::Motion::NoticeIn);
 	OpenAlpha = S <= 0.f ? 1.f : FMath::FInterpConstantTo(OpenAlpha, 1.f, InDeltaTime, 1.f / S);
@@ -216,6 +234,10 @@ void UAshfallDialogueWidget::Rebuild()
 	}
 	const FAshfallNpcDefinition* Definition = Session->GetActiveDefinition();
 	const FAshfallDialogueNode* Node = Session->GetDialogueNode();
+	if (PortraitBox)
+	{
+		PortraitBox->SetVisibility(Session->IsRemoteConversation() && DoctorPortrait ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	}
 	SpeakerText->SetText(FText::FromString(Definition ? Definition->DisplayName.ToUpper() : FString()));
 	// Role · topic; a topic equal to the role is left out (DialogueLayoutRule.NamePlateSubtitle).
 	const FString Role = Definition ? Definition->Role : FString();
@@ -344,13 +366,22 @@ FReply UAshfallDialogueWidget::NativeOnKeyDown(const FGeometry& InGeometry, cons
 		return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 	}
 	const FKey Key = InKeyEvent.GetKey();
-	if (Key == EKeys::Escape)
+	if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right)
 	{
 		if (UAshfallSessionSubsystem* Session = GetSession())
 		{
 			Session->CloseModal();
 		}
 		return FReply::Handled();
+	}
+	if (Key == EKeys::K && !InKeyEvent.IsRepeat())
+	{
+		if (UAshfallSessionSubsystem* Session = GetSession(); Session && Session->IsRemoteConversation())
+		{
+			AshfallInterfaceAudio::Play(this, EAshfallCue::SystemClose);
+			Session->CloseModal();
+			return FReply::Handled();
+		}
 	}
 	if (const int32 Number = NumberForKey(Key))
 	{

@@ -1,9 +1,14 @@
 #include "UI/Anchor/AshfallAnchorWristRig.h"
 
+#include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
+#include "Characters/AshfallWardrobeComponent.h"
+#include "Combat/AshfallFirstPersonViewModel.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -18,10 +23,10 @@ namespace AshfallAnchorWristLocal
 {
 	constexpr float RaiseSeconds = 0.22f;
 	// Camera-space poses (+X forward, +Y right, +Z up) so the raised left wrist sits in the lower-left under SHOT-v2
-	// while its emitter bar aims upward toward the tilted projection panel.
+	// while its emitter bar aims upward toward the tilted holographic projection panel.
 	const FVector LoweredPos(24.0, -4.0, -36.0);
 	const FRotator LoweredRot(28.0, 56.0, -22.0);
-	const FVector RaisedPos(42.0, 2.8, -16.8);
+	const FVector RaisedPos(42.0, 1.5, -14.2);
 	const FRotator RaisedRot(10.0, 42.0, -14.0);
 
 	UMaterialInstanceDynamic* MakeTint(UObject* Outer, const FLinearColor& Color, float EmissiveBoost = 0.f)
@@ -36,6 +41,21 @@ namespace AshfallAnchorWristLocal
 			Color.B * (1.f + EmissiveBoost),
 			1.f));
 		return Mid;
+	}
+
+	FQuat MakeLeftHandBoneQuatCS(const FVector& FingerDirCS, const FVector& ThumbUpCS)
+	{
+		// SKM_MHC_Pilot_Male_BodyMesh hand_l frame: +X = fingers, -Z = thumb-side, +Y = dorsal.
+		const FVector F = FingerDirCS.GetSafeNormal(1e-4f, FVector(0.f, 1.f, 0.f));
+		FVector U = (ThumbUpCS - F * FVector::DotProduct(ThumbUpCS, F)).GetSafeNormal();
+		if (U.IsNearlyZero())
+		{
+			U = FVector::CrossProduct(FVector(1.f, 0.f, 0.f), F).GetSafeNormal(1e-4f, FVector(0.f, 0.f, 1.f));
+		}
+		const FVector XAxis = F;
+		const FVector ZAxis = -U;
+		const FVector YAxis = FVector::CrossProduct(ZAxis, XAxis).GetSafeNormal();
+		return FMatrix(XAxis, YAxis, ZAxis, FVector::ZeroVector).ToQuat().GetNormalized();
 	}
 }
 
@@ -69,6 +89,10 @@ void UAshfallAnchorWristRig::SetOpen(bool bInOpen)
 		{
 			WristRoot->SetVisibility(false, true);
 		}
+		if (FpArmRoot)
+		{
+			FpArmRoot->SetVisibility(false, true);
+		}
 	}
 }
 
@@ -92,8 +116,8 @@ FTransform UAshfallAnchorWristRig::ComputePose(float Blend, float TimeSeconds) c
 FTransform UAshfallAnchorWristRig::DeviceRelativeTransform()
 {
 	// Interchange imports glTF meshes in cm (~11.7 x 12.2 x 13.3 cm). Align the strap cradle along the forearm
-	// with the angled projector lens facing upper-right toward the holographic canvas.
-	return FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, 0.0, 0.0), FVector(0.95));
+	// with the angled projector lens sitting cleanly above the MetaHuman wrist surface.
+	return FTransform(FRotator(0.0, -90.0, 0.0), FVector(0.0, 0.0, 0.8), FVector(1.08));
 }
 
 FVector UAshfallAnchorWristRig::EmitterRelativeLocation()
@@ -124,15 +148,28 @@ void UAshfallAnchorWristRig::EndPlay(const EEndPlayReason::Type Reason)
 
 void UAshfallAnchorWristRig::DestroyVisuals()
 {
+	for (USkeletalMeshComponent* Comp : FpArmOutfitMeshes)
+	{
+		if (Comp) Comp->DestroyComponent();
+	}
+	FpArmOutfitMeshes.Reset();
+	if (FpArmBodyMesh) FpArmBodyMesh->DestroyComponent();
+	if (FpArmRoot) FpArmRoot->DestroyComponent();
+	if (HardwareRimLight) HardwareRimLight->DestroyComponent();
 	if (EmitterLight) EmitterLight->DestroyComponent();
 	if (EmitterAnchor) EmitterAnchor->DestroyComponent();
+	if (EmitterHaloMesh) EmitterHaloMesh->DestroyComponent();
 	if (EmitterStripMesh) EmitterStripMesh->DestroyComponent();
 	if (DeviceMesh) DeviceMesh->DestroyComponent();
 	if (GloveMesh) GloveMesh->DestroyComponent();
 	if (ForearmMesh) ForearmMesh->DestroyComponent();
 	if (WristRoot) WristRoot->DestroyComponent();
+	FpArmBodyMesh = nullptr;
+	FpArmRoot = nullptr;
+	HardwareRimLight = nullptr;
 	EmitterLight = nullptr;
 	EmitterAnchor = nullptr;
+	EmitterHaloMesh = nullptr;
 	EmitterStripMesh = nullptr;
 	DeviceMesh = nullptr;
 	GloveMesh = nullptr;
@@ -142,9 +179,151 @@ void UAshfallAnchorWristRig::DestroyVisuals()
 	bVisible = false;
 }
 
+void UAshfallAnchorWristRig::EnsureMetaHumanArm()
+{
+	if (FpArmRoot)
+	{
+		return;
+	}
+	AAshfallCharacter* Ch = Character.Get();
+	UCameraComponent* Cam = Ch ? Ch->GetFollowCamera() : nullptr;
+	const USkeletalMeshComponent* CharMesh = Ch ? Ch->GetMesh() : nullptr;
+	USkeletalMesh* BodySk = CharMesh ? CharMesh->GetSkeletalMeshAsset() : nullptr;
+	const UAshfallWardrobeComponent* Wardrobe = Ch ? Ch->FindComponentByClass<UAshfallWardrobeComponent>() : nullptr;
+	if (!Ch || !Cam || !BodySk || !BodySk->GetSkeleton() || !BodySk->GetSkeleton()->GetName().Contains(TEXT("metahuman_base_skel")))
+	{
+		return;
+	}
+	if (Wardrobe && Wardrobe->GetOutfitMeshComponents().Num() == 0)
+	{
+		return;
+	}
+	if (!CachedIdleClip)
+	{
+		CachedIdleClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Ashfall/MetaHumans/Animations/A_MetaHuman_idle.A_MetaHuman_idle"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
+
+	FpArmRoot = NewObject<USceneComponent>(Ch, NAME_None, RF_Transient);
+	FpArmRoot->SetupAttachment(Cam);
+	FpArmRoot->SetRelativeTransform(FTransform::Identity);
+	FpArmRoot->SetVisibility(false, true);
+	FpArmRoot->RegisterComponent();
+
+	FpArmBodyMesh = NewObject<USkeletalMeshComponent>(Ch, NAME_None, RF_Transient);
+	FpArmBodyMesh->SetupAttachment(FpArmRoot);
+	// Keep torso, shirt collar and shoulders completely behind the camera near plane (-44 X, -18 Y, -158 Z)
+	// so only the extended left forearm and hand enter cleanly from the lower-left foreground.
+	FpArmBodyMesh->SetRelativeLocation(FVector(-44.0, -18.0, -158.0));
+	FpArmBodyMesh->SetRelativeRotation(FRotator(0.0, -90.0, 0.0));
+	FpArmBodyMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FpArmBodyMesh->SetGenerateOverlapEvents(false);
+	FpArmBodyMesh->SetCastShadow(false);
+	FpArmBodyMesh->bCastDynamicShadow = false;
+	FpArmBodyMesh->bReceivesDecals = false;
+	FpArmBodyMesh->SetBoundsScale(10.f);
+	FpArmBodyMesh->SetForcedLOD(1);
+	FpArmBodyMesh->SetSkeletalMeshAsset(BodySk);
+	for (int32 M = 0; M < CharMesh->GetNumMaterials(); ++M)
+	{
+		if (UMaterialInterface* Mat = CharMesh->GetMaterial(M))
+		{
+			FpArmBodyMesh->SetMaterial(M, Mat);
+		}
+	}
+	FpArmBodyMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	FpArmBodyMesh->SetAnimInstanceClass(UAshfallFpArmsAnimInstance::StaticClass());
+	FpArmBodyMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	FpArmBodyMesh->RegisterComponent();
+
+	if (Wardrobe)
+	{
+		for (USkeletalMeshComponent* SrcComp : Wardrobe->GetOutfitMeshComponents())
+		{
+			const USkeletalMesh* OutSk = SrcComp ? SrcComp->GetSkeletalMeshAsset() : nullptr;
+			if (!OutSk) continue;
+			const FString OutName = OutSk->GetName();
+			if (OutName.Contains(TEXT("Backpack")) || OutName.Contains(TEXT("Scarf"))) continue;
+			USkeletalMeshComponent* FpOut = NewObject<USkeletalMeshComponent>(Ch, NAME_None, RF_Transient);
+			FpOut->SetupAttachment(FpArmBodyMesh);
+			FpOut->SetRelativeTransform(FTransform::Identity);
+			FpOut->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			FpOut->SetGenerateOverlapEvents(false);
+			FpOut->SetCastShadow(false);
+			FpOut->bCastDynamicShadow = false;
+			FpOut->bReceivesDecals = false;
+			FpOut->SetBoundsScale(10.f);
+			FpOut->SetForcedLOD(1);
+			FpOut->SetSkeletalMeshAsset(SrcComp->GetSkeletalMeshAsset());
+			for (int32 M = 0; M < SrcComp->GetNumMaterials(); ++M)
+			{
+				if (UMaterialInterface* Mat = SrcComp->GetMaterial(M))
+				{
+					FpOut->SetMaterial(M, Mat);
+				}
+			}
+			FpOut->SetLeaderPoseComponent(FpArmBodyMesh, true);
+			FpOut->RegisterComponent();
+			FpArmOutfitMeshes.Add(FpOut);
+		}
+	}
+
+	// Hide primitive fallback forearm/glove when real MetaHuman forearm is built.
+	if (ForearmMesh) ForearmMesh->SetVisibility(false);
+	if (GloveMesh) GloveMesh->SetVisibility(false);
+}
+
+void UAshfallAnchorWristRig::UpdateMetaHumanArmPose(float TimeNow)
+{
+	if (!FpArmRoot || !FpArmBodyMesh || !WristRoot)
+	{
+		return;
+	}
+	const bool bShow = bVisible && RaiseBlend > 0.02f;
+	if (FpArmRoot->IsVisible() != bShow)
+	{
+		FpArmRoot->SetVisibility(bShow, true);
+	}
+	if (!bShow)
+	{
+		return;
+	}
+
+	const FTransform WristInCam = WristRoot->GetRelativeTransform();
+	const FTransform MeshInCam = FpArmBodyMesh->GetRelativeTransform();
+
+	// Place left hand just ahead of the Anchor cuff along the wrist axis, with dorsal face angled toward viewer.
+	const FVector LeftHandCam = WristInCam.TransformPosition(FVector(7.8, 0.0, -2.5));
+	const FVector LeftFingerCam = WristInCam.TransformVectorNoScale(FVector(0.96, 0.14, -0.22)).GetSafeNormal();
+	const FVector LeftThumbCam = WristInCam.TransformVectorNoScale(FVector(0.18, -0.35, 0.92)).GetSafeNormal();
+	const FTransform LeftCS(
+		AshfallAnchorWristLocal::MakeLeftHandBoneQuatCS(
+			MeshInCam.InverseTransformVectorNoScale(LeftFingerCam),
+			MeshInCam.InverseTransformVectorNoScale(LeftThumbCam)),
+		MeshInCam.InverseTransformPosition(LeftHandCam));
+
+	// Tuck right hand completely out of the camera frustum.
+	const FTransform RightCS(FQuat::Identity, MeshInCam.InverseTransformPosition(FVector(-18.0, 36.0, -68.0)));
+
+	if (UAshfallFpArmsAnimInstance* ArmsAnim = Cast<UAshfallFpArmsAnimInstance>(FpArmBodyMesh->GetAnimInstance()))
+	{
+		ArmsAnim->SetPoseTargets(
+			CachedIdleClip,
+			LeftCS,
+			RightCS,
+			FVector(38.f, 20.f, 102.f),
+			FVector(-36.f, -22.f, 70.f),
+			14.f,
+			8.f);
+	}
+}
+
 void UAshfallAnchorWristRig::EnsureVisuals()
 {
-	if (WristRoot) return;
+	if (WristRoot)
+	{
+		EnsureMetaHumanArm();
+		return;
+	}
 	AAshfallCharacter* Ch = Character.Get();
 	UCameraComponent* Cam = Ch ? Ch->GetFollowCamera() : nullptr;
 	if (!Ch || !Cam) return;
@@ -177,12 +356,11 @@ void UAshfallAnchorWristRig::EnsureVisuals()
 		return Comp;
 	};
 
-	// Tapered dark linear-tinted forearm sleeve extending cleanly behind the wrist housing cuff.
+	// Fallback tapered forearm sleeve + glove palm (hidden automatically when MetaHuman arm is attached).
 	if (Cyl)
 	{
 		ForearmMesh = MakeLimb(Cyl, FTransform(FRotator(90.0, 0.0, 0.0), FVector(-13.5, 0.0, -3.8), FVector(0.068, 0.064, 0.22)), FLinearColor(0.014f, 0.018f, 0.016f), 0.f);
 	}
-	// Contoured dark glove palm tucked inside the front strap of the Anchor housing (no protruding box corners).
 	if (Sph)
 	{
 		GloveMesh = MakeLimb(Sph, FTransform(FRotator(0.0, 0.0, 0.0), FVector(4.8, 0.0, -3.4), FVector(0.088, 0.064, 0.042)), FLinearColor(0.018f, 0.020f, 0.022f), 0.f);
@@ -208,14 +386,19 @@ void UAshfallAnchorWristRig::EnsureVisuals()
 	DeviceMesh->SetRelativeTransform(DeviceRelativeTransform());
 	DeviceMesh->RegisterComponent();
 
-	// Glowing cyan emitter lens strip anchored on top of the housing so the projection beam origin always reads brightly.
+	// Glowing cyan emitter lens strip + surrounding emitter halo anchored on top of the housing.
 	if (Box)
 	{
 		EmitterStripMesh = MakeLimb(
 			Box,
-			FTransform(FRotator(-12.0, 0.0, 0.0), EmitterRelativeLocation() - FVector(0.2, 0.0, 0.3), FVector(0.048, 0.016, 0.010)),
-			FLinearColor(0.08f, 0.90f, 1.0f),
-			3.2f);
+			FTransform(FRotator(-12.0, 0.0, 0.0), EmitterRelativeLocation() - FVector(0.2, 0.0, 0.3), FVector(0.056, 0.018, 0.011)),
+			FLinearColor(0.14f, 0.94f, 1.0f),
+			4.5f);
+		EmitterHaloMesh = MakeLimb(
+			Box,
+			FTransform(FRotator(-12.0, 0.0, 0.0), EmitterRelativeLocation() - FVector(0.2, 0.0, 0.38), FVector(0.068, 0.026, 0.005)),
+			FLinearColor(0.04f, 0.45f, 0.65f),
+			2.2f);
 	}
 
 	EmitterAnchor = NewObject<USceneComponent>(Ch, NAME_None, RF_Transient);
@@ -225,13 +408,23 @@ void UAshfallAnchorWristRig::EnsureVisuals()
 
 	EmitterLight = NewObject<UPointLightComponent>(Ch, NAME_None, RF_Transient);
 	EmitterLight->SetupAttachment(EmitterAnchor);
-	EmitterLight->SetRelativeLocation(FVector(0.0, 0.0, 3.0));
+	EmitterLight->SetRelativeLocation(FVector(0.0, 0.0, 3.2));
 	EmitterLight->SetLightColor(FLinearColor(0.16f, 0.88f, 1.0f));
 	EmitterLight->SetIntensity(0.f);
-	EmitterLight->SetAttenuationRadius(45.f);
+	EmitterLight->SetAttenuationRadius(52.f);
 	EmitterLight->SetCastShadows(false);
 	EmitterLight->RegisterComponent();
 
+	HardwareRimLight = NewObject<UPointLightComponent>(Ch, NAME_None, RF_Transient);
+	HardwareRimLight->SetupAttachment(WristRoot);
+	HardwareRimLight->SetRelativeLocation(FVector(3.0, 6.0, 12.0));
+	HardwareRimLight->SetLightColor(FLinearColor(0.45f, 0.88f, 1.0f));
+	HardwareRimLight->SetIntensity(0.f);
+	HardwareRimLight->SetAttenuationRadius(65.f);
+	HardwareRimLight->SetCastShadows(false);
+	HardwareRimLight->RegisterComponent();
+
+	EnsureMetaHumanArm();
 	WristRoot->SetVisibility(bVisible, true);
 }
 
@@ -257,16 +450,30 @@ void UAshfallAnchorWristRig::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		bVisible = bShow;
 		WristRoot->SetVisibility(bVisible, true);
+		if (FpArmBodyMesh)
+		{
+			if (ForearmMesh) ForearmMesh->SetVisibility(false);
+			if (GloveMesh) GloveMesh->SetVisibility(false);
+		}
 	}
 	if (!bVisible)
 	{
+		if (FpArmRoot && FpArmRoot->IsVisible())
+		{
+			FpArmRoot->SetVisibility(false, true);
+		}
 		return;
 	}
 	const float TimeNow = GetWorld() ? float(GetWorld()->GetTimeSeconds()) : 0.f;
 	WristRoot->SetRelativeTransform(ComputePose(RaiseBlend, TimeNow));
+	UpdateMetaHumanArmPose(TimeNow);
+	const float Flicker = AshfallStyle::ReducedMotion() ? 1.f : (0.93f + 0.07f * FMath::Sin(TimeNow * 9.5f));
 	if (EmitterLight)
 	{
-		const float Flicker = AshfallStyle::ReducedMotion() ? 1.f : (0.94f + 0.06f * FMath::Sin(TimeNow * 9.5f));
-		EmitterLight->SetIntensity(75.f * RaiseBlend * Flicker);
+		EmitterLight->SetIntensity(95.f * RaiseBlend * Flicker);
+	}
+	if (HardwareRimLight)
+	{
+		HardwareRimLight->SetIntensity(42.f * RaiseBlend);
 	}
 }

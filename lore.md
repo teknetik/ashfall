@@ -73,6 +73,28 @@ Beyond Ward’s walls lies the Outer Berms — a wide, desolate belt of no-man�
 
 Secrets still sleep beneath the dust and scrap, but few dare to seek them. Fewer still return.
 
+## Feral Machines & Machine Drift
+
+<!-- Added 6 December 2026 at Carl's request to codify the canon evolution of Tir's machines into armed, human-hunting strains. -->
+
+Tir's hostile machines did not begin as a war fleet, and they are not driven by a unified malicious mind. They are what corporate industrial logistics turns into after centuries of autonomous self-repair, acute resource scarcity, and constant conflict with human settlements.
+
+**From broken work routines to active predation.** Generations of Wardens and wasteland scavengers stripped every passive welder and cargo hauler near Ward down to scrap long ago. The clusters still operating in the Outer Berms and deep wastes are the survivors of that selection pressure. Whenever humans raided a relay, mined a seam, or destroyed a worker, surviving depot controllers logged unscheduled asset losses and escalated their threat-clearance parameters. As local scrap dried up, corrupted reclamation routines stopped waiting for scavengers to trespass on a factory floor: humans became both a recurring site-disruption fault to be eliminated and mobile caches of pre-refined alloy, capacitors, nanites, and corporate hardware.
+
+**How they armed and evolved.** Three overlapping mechanisms account for the armed, hunting machines active on Tir today:
+
+- **Field grafting and iterative repair:** Surviving charging cradles and depot repair bays rebuild damaged frames using whatever gets dragged back to the yard—bolting salvaged Warden rifle receivers, targeting optics, security emitters, and overdriven industrial cutters onto worker and salvage chassis.
+- **Schematic cross-pollination:** When standard corporate parts lists failed or ran out of stock, automated fabrication cradles fell back on compatible schematics cached across half-dead relays, allowing pre-Fall security and containment templates to bleed into ordinary industrial production lines.
+- **Continuity with the Iron Grave:** The armed gunners, raiders, and burn-zone hunters prowling the Outer Berms are the local fringe of the same self-modifying, cannibalistic machine ecology seen at full industrial scale in the Iron Grave.
+
+**Canonical three-tier machine taxonomy:**
+
+1. **Legacy / Routine units** (*Worker droids, Scrap drones, Depot Foremen*): Original corporate industrial chassis still tethered to old work yards, rails, or charging cradles, fighting with industrial tools, arcs, and clamps.
+2. **Grafted / Adapted units** (*Gunner droids, Scavenger blades/guns, Scrap Reapers*): Multi-generation, field-repaired frames fitted with scavenged Warden weapons, security optics, and bolted-on plate that patrol beyond dead sites, ambush caravans, and raid camps after dark.
+3. **Security / Predator strains** (*Post Sentinels, Lancer drones, Cinder Hounds*): Pre-Fall corporate security units and corrupted cradle fabrications built specifically to track, flush, suppress, and kill human intruders across freight trails and burn zones.
+
+**Tone and visual guardrails.** Even the deadliest hunter strains retain unmistakable Tir industrial DNA—faded corporate serials beneath fresh weld scars, hazard striping, mismatched salvaged weapon racks, work-beacon strobes turned red, and clipped status chimes. They are feral corporate logistics optimised to a lethal extreme, not clean military terminators. Do not settle the deeper Lattice or machine-recognition mystery here.
+
 ## The Lattice (Neural Lattice Interface)
 
 <!-- Added 22 November 2026 at Carl's request. Summarised from "Ashfall - Core Narrative and Gameplay Vision.md"

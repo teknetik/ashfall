@@ -290,7 +290,7 @@ void UAshfallPhotoWidget::Paint(AshfallDraw::FCtx& C, FVector2f S) const
 	}
 	Y += 10.f;
 	AshfallDraw::Text(C, Status, FontPx(EFace::TextMedium, 11.f), FVector2f(P.X, Y), Status.StartsWith(TEXT("Capture failed")) ? AmberText() : White());
-	PaintHints(C, FVector2f(64.f, S.Y - 64.f), { { TEXT("↑ ↓"), TEXT("Choose") }, { TEXT("← →"), TEXT("Adjust") }, { TEXT("Enter"), TEXT("Toggle") }, { TEXT("H"), TEXT("Hide panel") }, { TEXT("F12"), TEXT("Capture") }, { TEXT("Esc"), TEXT("Exit") } }, true, 10.f, 11.f, 18.f);
+	PaintHints(C, FVector2f(64.f, S.Y - 64.f), { { TEXT("↑ ↓"), TEXT("Choose") }, { TEXT("← →"), TEXT("Adjust") }, { TEXT("Enter"), TEXT("Toggle") }, { TEXT("O"), TEXT("Orbit") }, { TEXT("Alt"), TEXT("Cursor") }, { TEXT("H"), TEXT("Hide panel") }, { TEXT("F12"), TEXT("Capture") }, { TEXT("Esc"), TEXT("Exit") } }, true, 10.f, 11.f, 18.f);
 }
 
 void UAshfallPhotoWidget::AppendQaState(const TSharedRef<FJsonObject>& Out) const

@@ -8,7 +8,7 @@ Captures frames to look at. Real X input on :5 for every verb; the mailbox obser
 
   ~/.local/state/ward-programme/unreal-slice/ue_game.sh TAG unreal/Ashfall/Tools/qa/check_people.py
 """
-import json, math, os, statistics, sys, time
+import json, math, os, sys, time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +16,10 @@ import check_slice_loop as L  # noqa: E402  (helpers: mailbox, X input, captures
 from check_slice_loop import ok, cmd, snap, read, wait, capture, good_image, hold_sample, tap, release_all, teleport, horiz  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
-PEOPLE = json.loads((ROOT / 'port/export/characters/people.json').read_text())
+_PEOPLE_PATH = ROOT / 'unreal/Ashfall/Content/Ashfall/Data/Json/People/people.json'
+if not _PEOPLE_PATH.exists():
+    _PEOPLE_PATH = ROOT / 'port/export/characters/people.json'
+PEOPLE = json.loads(_PEOPLE_PATH.read_text())
 OUT = L.OUT
 report = L.report
 

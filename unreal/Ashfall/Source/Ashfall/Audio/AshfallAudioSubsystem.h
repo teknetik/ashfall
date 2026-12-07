@@ -9,6 +9,7 @@
 #include "Math/RandomStream.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "Audio/AshfallFootstepModel.h"
+#include "Audio/AshfallMetaSoundBuilder.h"
 
 #include "AshfallAudioSubsystem.generated.h"
 
@@ -51,14 +52,32 @@ public:
 	USoundBase* LoadSound(const FString& UnityAssetPath);
 	/** A 2D one-shot in a group (Unity PlayOneShot on a 2D source). */
 	UAudioComponent* PlayOneShot2D(USoundBase* Sound, EAshfallAudioGroup Group, float Volume, float Pitch = 1.f);
+	/** Loads a generated MSS_* MetaSound Source (returns nullptr quietly if not yet built). */
+	USoundBase* LoadMetaSound(EAshfallMetaSoundKind Kind);
+	bool IsMetaSoundLoaded(EAshfallMetaSoundKind Kind) const;
+	/** Plays the requested MSS_* MetaSound Source when loaded, falling back to FallbackSound (USoundWave) otherwise. */
+	UAudioComponent* PlayMetaSound2D(
+		EAshfallMetaSoundKind Kind,
+		USoundBase* FallbackSound,
+		EAshfallAudioGroup Group,
+		float Volume,
+		float Pitch = 1.f,
+		const TArray<USoundWave*>& Waves = TArray<USoundWave*>());
+	/** Creates a MetaSound-backed (or USoundWave-fallback) AudioComponent attached to an owner/scene component. */
+	UAudioComponent* SpawnMetaSoundComponent(
+		AActor* Owner,
+		USceneComponent* AttachTo,
+		EAshfallMetaSoundKind Kind,
+		USoundBase* FallbackSound,
+		EAshfallAudioGroup Group,
+		bool bAutoActivate = false);
 
 	/** Unity CityAudio.NextMusic: cross-fade to the next track of the shuffle bag. */
 	void NextMusic();
 	FString GetCurrentTrack() const;
-	int32 GetMusicTransitions() const { return MusicTransitions; }
 
 	void AppendQaSnapshot(const TSharedRef<FJsonObject>& Root) const;
-	/** dev.audio.next, dev.audio.volumes {master, music, ambience, effects}, dev.audio.state (audio-state.json). */
+	/** dev.audio.next, dev.audio.volumes {master, music, ambience, effects}, dev.audio.state (audio-state.json), dev.audio.combat. */
 	bool HandleQaCommand(const FString& Action, const TSharedPtr<FJsonObject>& Command, const FString& Folder, FString& OutError);
 
 	const FAshfallFootstepModel& GetFootsteps() const { return Footsteps; }
@@ -68,6 +87,10 @@ public:
 	/** Mix data (C# CityAudio fields). */
 	float MusicSourceVolume = .65f;
 	float MusicFadeSeconds = 3.f;
+	float CombatFadeInSeconds = 1.2f;
+	float CombatFadeOutSeconds = 3.f;
+	float CombatCooldownSeconds = 6.f;
+	float CombatMusicVolumeScale = 1.15f;
 	float DuckAttackSeconds = .45f, DuckReleaseSeconds = 1.6f;
 	float DialogueMusicLevel = .65f, TravelMusicLevel = .4f;
 
@@ -92,6 +115,8 @@ private:
 	void SetUpMusic();
 	void StepMusic(float Dt);
 	void ApplyMusicLevels();
+	void StartMusicCrossfade(USoundBase* NextSound, float FadeSeconds);
+	bool DetectCombatEngaged() const;
 	void ConfigurePlacedSources();
 	void EnsureFootsteps();
 	FString MusicStateName() const;
@@ -102,13 +127,25 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> ActiveMusic;
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> IncomingMusic;
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<USoundBase>> SoundCache;
+	UPROPERTY(Transient) TMap<uint8, TObjectPtr<USoundBase>> MetaSoundCache;
 
 	TArray<FString> Playlist;            // Unity asset paths; empty = not imported
 	TArray<int32> ShuffleOrder;
 	int32 ShufflePosition = 0;
 	int32 TrackIndex = -1;
+	TArray<FString> CombatPlaylist;      // Fast combat tracks; empty = not imported
+	TArray<int32> CombatShuffleOrder;
+	int32 CombatShufflePosition = -1;
+	int32 CombatTrackIndex = -1;
+	bool bCombatMusicActive = false;
+	bool bHostileCached = false;
+	float CombatPollTimer = 0.f;
+	float CombatCooldownTimer = 0.f;
+	float CombatGain = 1.f;
+	TOptional<bool> CombatOverride;
 	int32 MusicTransitions = 0;
 	float Duck = 1.f, FadeIn = 0.f, Crossfade = 0.f;
+	float ActiveCrossfadeDuration = 3.f;
 	float ActiveTime = 0.f, IncomingTime = 0.f;
 	bool bTransitioning = false;
 	FRandomStream ShuffleRandom;

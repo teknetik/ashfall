@@ -139,10 +139,21 @@ struct ASHFALL_API FAshfallWeatherConditions
 	static float WindStrength() { return State.WindStrength; }
 	static float WindRate() { return State.WindRate; }
 	static float DustEmission() { return State.DustEmission; }
+	static float RainStrength() { return State.RainStrength; }
+	static float CloudCoverageOverride() { return State.CloudCoverageOverride; }
+	static bool HasCloudCoverageOverride() { return State.CloudCoverageOverride >= 0.f; }
 	static EAshfallWeatherKind Kind() { return State.Kind; }
 	static bool IsActive() { return State.bActive; }
 
-	static void Publish(EAshfallWeatherKind Kind, float Visibility, const FVector& Wind, float Strength, float Rate, float Dust);
+	static void Publish(
+		EAshfallWeatherKind Kind,
+		float Visibility,
+		const FVector& Wind,
+		float Strength,
+		float Rate,
+		float Dust,
+		float Rain = 0.f,
+		float CloudCoverageOverride = -1.f);
 	static void Clear();
 
 private:
@@ -155,6 +166,8 @@ private:
 		float WindStrength = 1.f;
 		float WindRate = 1.f;
 		float DustEmission = 1.f;
+		float RainStrength = 0.f;
+		float CloudCoverageOverride = -1.f;
 	};
 	static FState State;
 };

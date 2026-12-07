@@ -101,6 +101,19 @@ bool FAshfallDroidSteering::StrikeReaches(const FVector& Droid, const FVector& F
 	return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Cos, -1.0, 1.0))) < 75.0;
 }
 
+FVector FAshfallDroidSteering::WalkerWindupStep(const FVector& Droid, const FVector& Player, float ChaseSpeed, float Dt, float MinStandoff)
+{
+	if (Dt <= 0.f || ChaseSpeed <= 0.f) return FVector::ZeroVector;
+	const FVector To = Flat(Player - Droid);
+	const double Dist = To.Size();
+	if (Dist <= 1e-4) return FVector::ZeroVector;
+	const double Gap = Dist - double(FMath::Max(0.f, MinStandoff));
+	if (Gap <= 1e-4) return FVector::ZeroVector;
+	const double StepSpeed = double(FMath::Min(ChaseSpeed * .68f, 3.1f));
+	const double Step = FMath::Min(Gap, StepSpeed * double(Dt));
+	return (To / Dist) * Step;
+}
+
 FVector FAshfallDroidSteering::RangedGoal(const FVector& Droid, const FVector& Player, bool bClear, float StrafeSign, float FlankSide,
 	float RetreatRange, float PreferredRange, float ChaseSpeed, float StrafeSpeed, bool bHover, bool bHasStrafe, float& OutSpeed, bool& bOutFacePlayer)
 {

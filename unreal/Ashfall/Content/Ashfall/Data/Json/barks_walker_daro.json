@@ -10,7 +10,10 @@
       "text": "Coming through. Heavy load.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_daro-pass_load.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Caravan's in at noon, if you're buying.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_daro-pass_caravan.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "The Tubes took the trade. Never took the road.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_daro-pass_road.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,8 +49,24 @@
       "text": "Easy, friend. I'm only carrying rope.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_daro-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_caravan",
+      "trigger": "Passing",
+      "text": "Cistern pump held all the way south. Safe roads, friend.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_daro-ack_caravan.wav",
+      "requires": "flag:freight:first_caravan",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

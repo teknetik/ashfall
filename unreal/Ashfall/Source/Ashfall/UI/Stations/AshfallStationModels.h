@@ -13,6 +13,9 @@
 class FAshfallShopModel;
 class FAshfallCharacterModel;
 class FAshfallAssemblySession;
+class FAshfallCraftingModel;
+class FAshfallFieldOrders;
+class FAshfallJobBoardModel;
 struct FAshfallTravelNode;
 
 namespace AshfallStations
@@ -176,7 +179,7 @@ namespace AshfallStations
 	{
 		FIntPoint Resolution = FIntPoint(0, 0);
 		bool bFullscreen = false;
-		int32 Preset = 2, RenderScale = 100, Shadows = 3, AntiAliasing = 2, Textures = 0, FrameLimit = 60;
+		int32 Preset = 2, RenderScale = 100, Shadows = 3, LumenQuality = 2, EffectsQuality = 2, AntiAliasing = 2, Textures = 0, FrameLimit = 60;
 		bool bPostProcessing = true, bVSync = false;
 		bool operator==(const FVideoValues& O) const;
 		bool operator!=(const FVideoValues& O) const { return !(*this == O); }
@@ -299,4 +302,6 @@ namespace AshfallStations
 	/** Unity bench verb help (MOUSE / KEYS) for a verb name. */
 	ASHFALL_API void VerbHelp(uint8 Verb, FString& OutMouse, FString& OutKeys);
 	ASHFALL_API FString GradeName(EAshfallCraftQuality Quality);
+	/** Concise "Used in: ..." summary of known recipes, active field orders, and active jobs that use ItemId. */
+	ASHFALL_API FString KnownUsesLine(FName ItemId, const FAshfallCraftingModel* Crafting, const FAshfallFieldOrders* Orders, const FAshfallItemSpec* Spec = nullptr, const FAshfallJobBoardModel* Jobs = nullptr);
 }

@@ -4,8 +4,6 @@ Idempotent: every actor created here carries the tag `ashfall.imported`; a re-ru
 places them again, so anything other areas put in L_Ward survives. A manifest of what was placed (and skipped)
 goes to import-state/place-manifest.json for `verify`.
 """
-import math
-
 import unreal
 
 from . import convert, paths, scene as S, ue, units

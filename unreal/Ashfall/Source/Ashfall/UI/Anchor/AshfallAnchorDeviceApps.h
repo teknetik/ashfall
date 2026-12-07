@@ -69,6 +69,7 @@ private:
 	void Paint(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintRow(AshfallDraw::FCtx& C, const FAshfallCell& Cell, const FAshfallCellState& S, const FBox2f& R) const;
 	void TogglePin();
+	void UpdatePinButton();
 	UPROPERTY(Transient) TObjectPtr<UAshfallAnchorCells> Cells;
 	UPROPERTY(Transient) TObjectPtr<class UAshfallButton> PinButton;
 	FString Selected;
@@ -130,9 +131,12 @@ private:
 	void Paint(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintRow(AshfallDraw::FCtx& C, const FAshfallCell& Cell, const FAshfallCellState& S, const FBox2f& R) const;
 	void Act(bool bInstall);
+	void AssignSelectedToHotbar(int32 SlotNo = 0);
+	void UpdateButtons();
 	UPROPERTY(Transient) TObjectPtr<UAshfallAnchorCells> Cells;
 	UPROPERTY(Transient) TObjectPtr<class UAshfallButton> InstallButton;
 	UPROPERTY(Transient) TObjectPtr<class UAshfallButton> EnableButton;
+	UPROPERTY(Transient) TObjectPtr<class UAshfallButton> HotbarButton;
 	FString Selected;
 };
 
@@ -158,6 +162,7 @@ private:
 	void Layout();
 	UPROPERTY(Transient) TObjectPtr<UAshfallAnchorCells> Cells;
 	UPROPERTY(Transient) TObjectPtr<UEditableText> Query;
+	UPROPERTY(Transient) TObjectPtr<class UScrollBox> PageScroll;
 	UPROPERTY(Transient) TObjectPtr<class UVerticalBox> PageBox;
 	FAshfallSlateArchive Archive;
 	FAshfallSlateDoc Doc;

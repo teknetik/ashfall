@@ -134,7 +134,6 @@ struct ASHFALL_API FAshfallFieldOrderSet
 	FString GuidanceFor(const FString& StationId) const;
 
 	const FAshfallFieldOrder* FindOrder(const FString& OrderId) const;
-	const FAshfallFieldOrder* FindErrand(const FString& ErrandId) const;
 	/** Index of this order object in Orders (pointer identity, C# Array.IndexOf), or INDEX_NONE. */
 	int32 IndexOfOrder(const FAshfallFieldOrder* Order) const;
 	/** True when this object is one of Errands (pointer identity). */

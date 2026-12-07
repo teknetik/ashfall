@@ -80,7 +80,11 @@
         "recovery": 5,
         "scatterGrowth": 5
       },
-      "slots": ["grip", "barrel", "cell"],
+      "slots": [
+        "grip",
+        "barrel",
+        "cell"
+      ],
       "wearPerShot": 0.15
     },
     {
@@ -161,7 +165,10 @@
         "recovery": 5,
         "scatterGrowth": 5
       },
-      "slots": ["barrel", "cell"],
+      "slots": [
+        "barrel",
+        "cell"
+      ],
       "wearPerShot": 0.2
     }
   ],
@@ -170,13 +177,40 @@
       "id": "mod_rifle_precision_barrel",
       "itemId": "rifle_precision_barrel",
       "slot": "barrel",
-      "weaponIds": ["weapon_field_rifle"],
+      "weaponIds": [
+        "weapon_field_rifle"
+      ],
       "effects": [
-        {"stat": "accuracy", "op": "add", "value": 8, "byQuality": []},
-        {"stat": "spread", "op": "percent", "value": -25, "byQuality": []},
-        {"stat": "range", "op": "add", "value": 15, "byQuality": []},
-        {"stat": "criticalChance", "op": "add", "value": 3, "byQuality": []},
-        {"stat": "armourPenetration", "op": "add", "value": 8, "byQuality": []}
+        {
+          "stat": "accuracy",
+          "op": "add",
+          "value": 8,
+          "byQuality": []
+        },
+        {
+          "stat": "spread",
+          "op": "percent",
+          "value": -25,
+          "byQuality": []
+        },
+        {
+          "stat": "range",
+          "op": "add",
+          "value": 15,
+          "byQuality": []
+        },
+        {
+          "stat": "criticalChance",
+          "op": "add",
+          "value": 3,
+          "byQuality": []
+        },
+        {
+          "stat": "armourPenetration",
+          "op": "add",
+          "value": 8,
+          "byQuality": []
+        }
       ],
       "requirements": [],
       "requiredTools": [],
@@ -186,13 +220,60 @@
       "id": "mod_grip_stabilised",
       "itemId": "grip_stabilised_pistol",
       "slot": "grip",
-      "weaponIds": ["weapon_scrap_pistol"],
+      "weaponIds": [
+        "weapon_scrap_pistol"
+      ],
       "effects": [
-        {"stat": "recoil", "op": "add", "value": -7, "byQuality": [-5, -7, -10]},
-        {"stat": "sway", "op": "add", "value": -0.75, "byQuality": [-0.6, -0.75, -0.95]},
-        {"stat": "sideKick", "op": "add", "value": -0.7, "byQuality": [-0.5, -0.7, -0.82]},
-        {"stat": "recovery", "op": "add", "value": -0.16, "byQuality": [-0.1, -0.16, -0.2]},
-        {"stat": "scatterGrowth", "op": "add", "value": -0.23, "byQuality": [-0.17, -0.23, -0.28]}
+        {
+          "stat": "recoil",
+          "op": "add",
+          "value": -7,
+          "byQuality": [
+            -5,
+            -7,
+            -10
+          ]
+        },
+        {
+          "stat": "sway",
+          "op": "add",
+          "value": -0.75,
+          "byQuality": [
+            -0.6,
+            -0.75,
+            -0.95
+          ]
+        },
+        {
+          "stat": "sideKick",
+          "op": "add",
+          "value": -0.7,
+          "byQuality": [
+            -0.5,
+            -0.7,
+            -0.82
+          ]
+        },
+        {
+          "stat": "recovery",
+          "op": "add",
+          "value": -0.16,
+          "byQuality": [
+            -0.1,
+            -0.16,
+            -0.2
+          ]
+        },
+        {
+          "stat": "scatterGrowth",
+          "op": "add",
+          "value": -0.23,
+          "byQuality": [
+            -0.17,
+            -0.23,
+            -0.28
+          ]
+        }
       ],
       "requirements": [],
       "requiredTools": [],
@@ -202,11 +283,28 @@
       "id": "mod_barrel_bored_alloy",
       "itemId": "barrel_bored_alloy",
       "slot": "barrel",
-      "weaponIds": ["weapon_scrap_pistol"],
+      "weaponIds": [
+        "weapon_scrap_pistol"
+      ],
       "effects": [
-        {"stat": "spread", "op": "percent", "value": -10, "byQuality": []},
-        {"stat": "damage", "op": "percent", "value": 20, "byQuality": []},
-        {"stat": "range", "op": "add", "value": 6, "byQuality": []}
+        {
+          "stat": "spread",
+          "op": "percent",
+          "value": -10,
+          "byQuality": []
+        },
+        {
+          "stat": "damage",
+          "op": "percent",
+          "value": 20,
+          "byQuality": []
+        },
+        {
+          "stat": "range",
+          "op": "add",
+          "value": 6,
+          "byQuality": []
+        }
       ],
       "requirements": [],
       "requiredTools": [],
@@ -216,8 +314,23 @@
       "id": "mod_cell_salvaged_capacitor",
       "itemId": "cell_salvaged_capacitor",
       "slot": "cell",
-      "weaponIds": ["weapon_scrap_pistol"],
-      "effects": [{"stat": "nanoMax", "op": "add", "value": 35, "byQuality": []}, {"stat": "nanoRegen", "op": "percent", "value": 15, "byQuality": []}],
+      "weaponIds": [
+        "weapon_scrap_pistol"
+      ],
+      "effects": [
+        {
+          "stat": "nanoMax",
+          "op": "add",
+          "value": 35,
+          "byQuality": []
+        },
+        {
+          "stat": "nanoRegen",
+          "op": "percent",
+          "value": 15,
+          "byQuality": []
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "qualityScale": []
@@ -226,14 +339,46 @@
       "id": "mod_grip_gyro_braced",
       "itemId": "grip_gyro_braced",
       "slot": "grip",
-      "weaponIds": ["weapon_scrap_pistol"],
+      "weaponIds": [
+        "weapon_scrap_pistol"
+      ],
       "effects": [
-        {"stat": "recoil", "op": "add", "value": -15, "byQuality": []},
-        {"stat": "aimAssist", "op": "add", "value": 1, "byQuality": []},
-        {"stat": "sway", "op": "add", "value": -0.98, "byQuality": []},
-        {"stat": "sideKick", "op": "add", "value": -0.84, "byQuality": []},
-        {"stat": "recovery", "op": "add", "value": -0.2, "byQuality": []},
-        {"stat": "scatterGrowth", "op": "add", "value": -0.29, "byQuality": []}
+        {
+          "stat": "recoil",
+          "op": "add",
+          "value": -15,
+          "byQuality": []
+        },
+        {
+          "stat": "aimAssist",
+          "op": "add",
+          "value": 1,
+          "byQuality": []
+        },
+        {
+          "stat": "sway",
+          "op": "add",
+          "value": -0.98,
+          "byQuality": []
+        },
+        {
+          "stat": "sideKick",
+          "op": "add",
+          "value": -0.84,
+          "byQuality": []
+        },
+        {
+          "stat": "recovery",
+          "op": "add",
+          "value": -0.2,
+          "byQuality": []
+        },
+        {
+          "stat": "scatterGrowth",
+          "op": "add",
+          "value": -0.29,
+          "byQuality": []
+        }
       ],
       "requirements": [],
       "requiredTools": [],
@@ -243,12 +388,34 @@
       "id": "mod_barrel_lattice_focused",
       "itemId": "barrel_lattice_focused",
       "slot": "barrel",
-      "weaponIds": ["weapon_scrap_pistol"],
+      "weaponIds": [
+        "weapon_scrap_pistol"
+      ],
       "effects": [
-        {"stat": "spread", "op": "percent", "value": -20, "byQuality": []},
-        {"stat": "damage", "op": "percent", "value": 45, "byQuality": []},
-        {"stat": "range", "op": "add", "value": 12, "byQuality": []},
-        {"stat": "fireInterval", "op": "percent", "value": 8, "byQuality": []}
+        {
+          "stat": "spread",
+          "op": "percent",
+          "value": -20,
+          "byQuality": []
+        },
+        {
+          "stat": "damage",
+          "op": "percent",
+          "value": 45,
+          "byQuality": []
+        },
+        {
+          "stat": "range",
+          "op": "add",
+          "value": 12,
+          "byQuality": []
+        },
+        {
+          "stat": "fireInterval",
+          "op": "percent",
+          "value": 8,
+          "byQuality": []
+        }
       ],
       "requirements": [],
       "requiredTools": [],
@@ -258,18 +425,58 @@
       "id": "mod_cell_overclocked",
       "itemId": "cell_overclocked",
       "slot": "cell",
-      "weaponIds": ["weapon_scrap_pistol"],
+      "weaponIds": [
+        "weapon_scrap_pistol"
+      ],
       "effects": [
-        {"stat": "nanoMax", "op": "add", "value": 60, "byQuality": []},
-        {"stat": "nanoPerShot", "op": "add", "value": -2, "byQuality": []},
-        {"stat": "nanoRegen", "op": "percent", "value": 30, "byQuality": []}
+        {
+          "stat": "nanoMax",
+          "op": "add",
+          "value": 60,
+          "byQuality": []
+        },
+        {
+          "stat": "nanoPerShot",
+          "op": "add",
+          "value": -2,
+          "byQuality": []
+        },
+        {
+          "stat": "nanoRegen",
+          "op": "percent",
+          "value": 30,
+          "byQuality": []
+        }
       ],
       "requirements": [],
       "requiredTools": [],
       "qualityScale": []
     }
   ],
-  "stations": [{"id": "station_field_fabricator", "name": "Salvage workbench", "tools": ["tool:vise", "tool:grinder", "tool:solder", "tool:nanite_press", "tool:welder"]}],
+  "stations": [
+    {
+      "id": "station_field_fabricator",
+      "name": "Salvage workbench",
+      "tools": [
+        "tool:vise",
+        "tool:grinder",
+        "tool:solder",
+        "tool:nanite_press",
+        "tool:welder"
+      ]
+    },
+    {
+      "id": "station_garage_bench",
+      "name": "Engineering Bay Workbench",
+      "tools": [
+        "tool:vise",
+        "tool:grinder",
+        "tool:solder",
+        "tool:nanite_press",
+        "tool:welder"
+      ]
+    }
+  ],
   "recipes": [
     {
       "id": "recipe_field_rifle",
@@ -278,18 +485,48 @@
       "requiresWeaponId": "",
       "outputItemId": "field_rifle",
       "outputWeaponId": "weapon_field_rifle",
-      "outputSlots": ["barrel", "cell"],
+      "outputSlots": [
+        "barrel",
+        "cell"
+      ],
       "inputs": [
-        {"kind": "item", "id": "rifle_receiver", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "scrap_alloy", "quantity": 6, "stage": ""},
-        {"kind": "item", "id": "copper_filament", "quantity": 3, "stage": ""},
-        {"kind": "tag", "id": "nanite:tier1", "quantity": 4, "stage": ""}
+        {
+          "kind": "item",
+          "id": "rifle_receiver",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 6,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 4,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": true,
       "unlocks": [],
-      "requirements": [{"stat": "engineering", "minimum": 20}],
-      "requiredTools": ["field_toolkit"],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 20
+        }
+      ],
+      "requiredTools": [
+        "field_toolkit"
+      ],
       "requiredSchematics": [],
       "group": "Weapon",
       "lockedHint": "Ossa's Long Arm order. A Warden rifle receiver from the relay-knoll gunners, then Brann's bench.",
@@ -307,13 +544,35 @@
       "outputItemId": "rifle_precision_barrel",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "scrap_alloy", "quantity": 3, "stage": ""}, {"kind": "item", "id": "copper_filament", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": true,
       "unlocks": [],
-      "requirements": [{"stat": "engineering", "minimum": 35}],
-      "requiredTools": ["field_toolkit"],
-      "requiredSchematics": ["recipe_field_rifle"],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 35
+        }
+      ],
+      "requiredTools": [
+        "field_toolkit"
+      ],
+      "requiredSchematics": [
+        "recipe_field_rifle"
+      ],
       "group": "WeaponMod",
       "lockedHint": "",
       "craftSeconds": 12,
@@ -330,10 +589,32 @@
       "outputItemId": "wound_coil",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "copper_filament", "quantity": 2, "stage": ""}, {"kind": "tag", "id": "material:conductive", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "material:conductive",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_keep_charge"}, {"type": "acquireItem", "id": "mule_stator_core"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_keep_charge"
+        },
+        {
+          "type": "acquireItem",
+          "id": "mule_stator_core"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -354,13 +635,37 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "tag", "id": "component:capacitor", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "wound_coil", "quantity": 1, "stage": ""},
-        {"kind": "tag", "id": "nanite:tier1", "quantity": 3, "stage": ""}
+        {
+          "kind": "tag",
+          "id": "component:capacitor",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 3,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_keep_charge"}, {"type": "acquireItem", "id": "micro_capacitor"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_keep_charge"
+        },
+        {
+          "type": "acquireItem",
+          "id": "micro_capacitor"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -380,10 +685,32 @@
       "outputItemId": "alloy_plate",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "scrap_alloy", "quantity": 3, "stage": ""}, {"kind": "tag", "id": "nanite:tier1", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_kit_helmet"}, {"type": "orderStart", "id": "order_bore_true"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_kit_helmet"
+        },
+        {
+          "type": "orderStart",
+          "id": "order_bore_true"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -404,16 +731,43 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "scavenger_pistol_broken", "quantity": 1, "stage": ""},
-        {"kind": "tag", "id": "component:servo", "quantity": 1, "stage": "s2"},
-        {"kind": "item", "id": "scrap_alloy", "quantity": 2, "stage": "s2"},
-        {"kind": "tag", "id": "nanite:tier1", "quantity": 2, "stage": "s2"}
+        {
+          "kind": "item",
+          "id": "scavenger_pistol_broken",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "component:servo",
+          "quantity": 1,
+          "stage": "s2"
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": "s2"
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 2,
+          "stage": "s2"
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_steady_hands"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_steady_hands"
+        }
+      ],
       "requirements": [],
-      "requiredTools": ["tool:screwdriver"],
+      "requiredTools": [
+        "tool:screwdriver"
+      ],
       "requiredSchematics": [],
       "group": "MarkI",
       "lockedHint": "Brann works this out when you bring him the broken pistol.",
@@ -431,10 +785,28 @@
       "outputItemId": "cell_salvaged_capacitor",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "tag", "id": "component:capacitor", "quantity": 2, "stage": ""}, {"kind": "item", "id": "scrap_alloy", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "tag",
+          "id": "component:capacitor",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_keep_charge"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_keep_charge"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -454,10 +826,28 @@
       "outputItemId": "barrel_bored_alloy",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "alloy_plate", "quantity": 1, "stage": ""}, {"kind": "item", "id": "scrap_alloy", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_bore_true"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_bore_true"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -477,10 +867,28 @@
       "outputItemId": "grip_gyro_braced",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "actuator_intact", "quantity": 1, "stage": ""}, {"kind": "item", "id": "alloy_plate", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "actuator_intact",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "foreman_control_core"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "foreman_control_core"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -501,14 +909,39 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "lattice_shard", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "alloy_plate", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "wound_coil", "quantity": 2, "stage": ""},
-        {"kind": "tag", "id": "component:optic", "quantity": 1, "stage": ""}
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "component:optic",
+          "quantity": 1,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "foreman_control_core"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "foreman_control_core"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -528,10 +961,28 @@
       "outputItemId": "cell_overclocked",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "charge_cell_core", "quantity": 2, "stage": ""}, {"kind": "item", "id": "lattice_shard", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "charge_cell_core",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "foreman_control_core"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "foreman_control_core"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -552,14 +1003,39 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "alloy_plate", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "padded_liner", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_kit_helmet"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_kit_helmet"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -580,13 +1056,33 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "alloy_plate", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_kit_arms"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_kit_arms"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -607,14 +1103,39 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "strap_webbing", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "padded_liner", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "copper_filament", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_kit_hands"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_kit_hands"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -635,14 +1156,39 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "alloy_plate", "quantity": 3, "stage": ""},
-        {"kind": "item", "id": "padded_liner", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 3, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 3, "stage": ""}
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 3,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_kit_legs"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_kit_legs"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -663,13 +1209,33 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "strap_webbing", "quantity": 4, "stage": ""},
-        {"kind": "item", "id": "padded_liner", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 4,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_packcraft_12"}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_packcraft_12"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -689,10 +1255,28 @@
       "outputItemId": "pack_side_pouches",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "strap_webbing", "quantity": 2, "stage": ""}, {"kind": "item", "id": "rivet_stock", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_packcraft_12"}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_packcraft_12"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -713,13 +1297,33 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "strap_webbing", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "padded_liner", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 1, "stage": ""}
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 1,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_packcraft_12"}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_packcraft_12"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -740,15 +1344,45 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "alloy_plate", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 4, "stage": ""},
-        {"kind": "item", "id": "padded_liner", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 3, "stage": ""}
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 4,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 3,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_karaveen_freight_3"}],
-      "requirements": [{"stat": "fabrication", "minimum": 10}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_karaveen_freight_3"
+        }
+      ],
+      "requirements": [
+        {
+          "stat": "fabrication",
+          "minimum": 10
+        }
+      ],
       "requiredTools": [],
       "requiredSchematics": [],
       "group": "Gear",
@@ -768,16 +1402,51 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "alloy_plate", "quantity": 3, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 5, "stage": ""},
-        {"kind": "item", "id": "padded_liner", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 4, "stage": ""},
-        {"kind": "item", "id": "droid_servo_damaged", "quantity": 1, "stage": ""}
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 5,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 4,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "droid_servo_damaged",
+          "quantity": 1,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_karaveen_freight_3"}],
-      "requirements": [{"stat": "fabrication", "minimum": 15}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_karaveen_freight_3"
+        }
+      ],
+      "requirements": [
+        {
+          "stat": "fabrication",
+          "minimum": 15
+        }
+      ],
       "requiredTools": [],
       "requiredSchematics": [],
       "group": "Gear",
@@ -797,14 +1466,39 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "strap_webbing", "quantity": 2, "stage": ""},
-        {"kind": "tag", "id": "nanite:tier1", "quantity": 6, "stage": ""},
-        {"kind": "item", "id": "copper_filament", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 6,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_nanoweave_monthly"}],
-      "requirements": [{"stat": "nanotechnology", "minimum": 10}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_nanoweave_monthly"
+        }
+      ],
+      "requirements": [
+        {
+          "stat": "nanotechnology",
+          "minimum": 10
+        }
+      ],
       "requiredTools": [],
       "requiredSchematics": [],
       "group": "Gear",
@@ -824,15 +1518,45 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "droid_servo_damaged", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "wound_coil", "quantity": 1, "stage": ""},
-        {"kind": "tag", "id": "component:capacitor", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "alloy_plate", "quantity": 1, "stage": ""}
+        {
+          "kind": "item",
+          "id": "droid_servo_damaged",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "component:capacitor",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_nanoweave_monthly"}],
-      "requirements": [{"stat": "engineering", "minimum": 30}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_nanoweave_monthly"
+        }
+      ],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 30
+        }
+      ],
       "requiredTools": [],
       "requiredSchematics": [],
       "group": "Gear",
@@ -852,17 +1576,61 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "alloy_plate", "quantity": 3, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 4, "stage": ""},
-        {"kind": "tag", "id": "nanite:tier1", "quantity": 8, "stage": ""},
-        {"kind": "item", "id": "wound_coil", "quantity": 2, "stage": ""},
-        {"kind": "tag", "id": "component:capacitor", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "droid_servo_damaged", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 4,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 8,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "component:capacitor",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "droid_servo_damaged",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_nanoweave_monthly"}],
-      "requirements": [{"stat": "fabrication", "minimum": 20}, {"stat": "nanotechnology", "minimum": 10}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_nanoweave_monthly"
+        }
+      ],
+      "requirements": [
+        {
+          "stat": "fabrication",
+          "minimum": 20
+        },
+        {
+          "stat": "nanotechnology",
+          "minimum": 10
+        }
+      ],
       "requiredTools": [],
       "requiredSchematics": [],
       "group": "Gear",
@@ -882,13 +1650,33 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "padded_liner", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 1, "stage": ""},
-        {"kind": "tag", "id": "nanite:tier1", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_ward_armourer"}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_ward_armourer"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -909,13 +1697,33 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "padded_liner", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "copper_filament", "quantity": 2, "stage": ""},
-        {"kind": "tag", "id": "nanite:tier1", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_ward_armourer"}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_ward_armourer"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -935,10 +1743,28 @@
       "outputItemId": "armour_extra_plate",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "alloy_plate", "quantity": 2, "stage": ""}, {"kind": "item", "id": "rivet_stock", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "magazine", "id": "mag_ward_armourer"}],
+      "unlocks": [
+        {
+          "type": "magazine",
+          "id": "mag_ward_armourer"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -959,15 +1785,45 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "salvaged_chest_plate", "quantity": 3, "stage": ""},
-        {"kind": "item", "id": "chest_rig_harness", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "alloy_plate", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 4, "stage": ""},
-        {"kind": "item", "id": "rivet_stock", "quantity": 4, "stage": ""}
+        {
+          "kind": "item",
+          "id": "salvaged_chest_plate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "chest_rig_harness",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 4,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 4,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_nothing_off_the_shelf"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_nothing_off_the_shelf"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -987,10 +1843,28 @@
       "outputItemId": "scrap_alloy",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "alloy_plate", "quantity": 1, "stage": ""}, {"kind": "item", "id": "rivet_stock", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "orderStart", "id": "order_nothing_off_the_shelf"}],
+      "unlocks": [
+        {
+          "type": "orderStart",
+          "id": "order_nothing_off_the_shelf"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1011,14 +1885,47 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "ceramic_ballistic_plate", "quantity": 3, "stage": ""},
-        {"kind": "item", "id": "nanoweave_backing", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "rig_harness_frame", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "alloy_plate", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "ceramic_ballistic_plate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nanoweave_backing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rig_harness_frame",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "ceramic_ballistic_plate"}, {"type": "acquireItem", "id": "nanoweave_backing"}, {"type": "acquireItem", "id": "rig_harness_frame"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "ceramic_ballistic_plate"
+        },
+        {
+          "type": "acquireItem",
+          "id": "nanoweave_backing"
+        },
+        {
+          "type": "acquireItem",
+          "id": "rig_harness_frame"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1039,14 +1946,43 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "tread_strut", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "reinforced_sole", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "alloy_plate", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "strap_webbing", "quantity": 2, "stage": ""}
+        {
+          "kind": "item",
+          "id": "tread_strut",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "reinforced_sole",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "tread_strut"}, {"type": "acquireItem", "id": "reinforced_sole"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "tread_strut"
+        },
+        {
+          "type": "acquireItem",
+          "id": "reinforced_sole"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1066,10 +2002,22 @@
       "outputItemId": "field_bandage",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "med_dressing", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "med_dressing",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "med_dressing"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "med_dressing"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1089,10 +2037,28 @@
       "outputItemId": "medkit",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "med_dressing", "quantity": 2, "stage": ""}, {"kind": "item", "id": "med_biogel", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "med_dressing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_biogel",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "med_biogel"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "med_biogel"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1113,13 +2079,33 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "medkit", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "med_nanosuture", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "med_biogel", "quantity": 1, "stage": ""}
+        {
+          "kind": "item",
+          "id": "medkit",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_nanosuture",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_biogel",
+          "quantity": 1,
+          "stage": ""
+        }
       ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "med_nanosuture"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "med_nanosuture"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1139,10 +2125,28 @@
       "outputItemId": "ammo_rifle_standard",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "scrap_alloy", "quantity": 1, "stage": ""}, {"kind": "item", "id": "propellant_tin", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "propellant_tin",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 12,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "propellant_tin"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "propellant_tin"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1162,10 +2166,28 @@
       "outputItemId": "ammo_rifle_ap",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "alloy_plate", "quantity": 1, "stage": ""}, {"kind": "item", "id": "hardened_slug_core", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "hardened_slug_core",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 12,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "hardened_slug_core"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "hardened_slug_core"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1186,13 +2208,33 @@
       "outputWeaponId": "",
       "outputSlots": [],
       "inputs": [
-        {"kind": "item", "id": "capacitor_filament", "quantity": 2, "stage": ""},
-        {"kind": "item", "id": "copper_filament", "quantity": 1, "stage": ""},
-        {"kind": "item", "id": "charge_cell_core", "quantity": 1, "stage": ""}
+        {
+          "kind": "item",
+          "id": "capacitor_filament",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "charge_cell_core",
+          "quantity": 1,
+          "stage": ""
+        }
       ],
       "outputQuantity": 10,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "capacitor_filament"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "capacitor_filament"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1212,10 +2254,22 @@
       "outputItemId": "droid_servo_damaged",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "raw_servo_cluster", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "raw_servo_cluster",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 2,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "raw_servo_cluster"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "raw_servo_cluster"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1235,10 +2289,22 @@
       "outputItemId": "scrap_alloy",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "raw_slag_billet", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "raw_slag_billet",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 8,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "raw_slag_billet"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "raw_slag_billet"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1258,10 +2324,22 @@
       "outputItemId": "copper_filament",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "raw_cable_bundle", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "raw_cable_bundle",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 6,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "raw_cable_bundle"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "raw_cable_bundle"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1281,10 +2359,22 @@
       "outputItemId": "nanite_residue",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "raw_nanite_crust", "quantity": 1, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "raw_nanite_crust",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 7,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "raw_nanite_crust"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "raw_nanite_crust"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1304,10 +2394,28 @@
       "outputItemId": "ceramic_ballistic_plate",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "raw_refractory_tile", "quantity": 1, "stage": ""}, {"kind": "item", "id": "nanite_residue", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "raw_refractory_tile",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nanite_residue",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "raw_refractory_tile"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "raw_refractory_tile"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1327,10 +2435,28 @@
       "outputItemId": "nano_dormant_matrix",
       "outputWeaponId": "",
       "outputSlots": [],
-      "inputs": [{"kind": "item", "id": "raw_fab_core", "quantity": 1, "stage": ""}, {"kind": "item", "id": "copper_filament", "quantity": 2, "stage": ""}],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "raw_fab_core",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
       "outputQuantity": 1,
       "knownByDefault": false,
-      "unlocks": [{"type": "acquireItem", "id": "raw_fab_core"}],
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "raw_fab_core"
+        }
+      ],
       "requirements": [],
       "requiredTools": [],
       "requiredSchematics": [],
@@ -1341,362 +2467,2214 @@
       "craftXp": 4,
       "skillUse": 0.5,
       "assembly": ""
+    },
+    {
+      "id": "recipe_mule_wheel_stock",
+      "name": "Stock Yard Wheel",
+      "stationId": "station_garage_bench",
+      "requiresWeaponId": "",
+      "outputItemId": "mule_wheel_stock",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Vehicle",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "engineering",
+      "craftXp": 5,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_mule_wheel_allterrain",
+      "name": "All-Terrain Desert Wheel",
+      "stationId": "station_garage_bench",
+      "requiresWeaponId": "",
+      "outputItemId": "mule_wheel_allterrain",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 3,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Vehicle",
+      "lockedHint": "",
+      "craftSeconds": 8,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.75,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_mule_drive_controller",
+      "name": "Rebuilt Drive Controller",
+      "stationId": "station_garage_bench",
+      "requiresWeaponId": "",
+      "outputItemId": "mule_drive_controller",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "tag",
+          "id": "nanite:tier1",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Vehicle",
+      "lockedHint": "",
+      "craftSeconds": 7,
+      "skill": "electronics",
+      "craftXp": 8,
+      "skillUse": 0.75,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_mule_power_cassette",
+      "name": "Standard Nano-Cell Cassette",
+      "stationId": "station_garage_bench",
+      "requiresWeaponId": "",
+      "outputItemId": "mule_power_cassette",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_cell",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Vehicle",
+      "lockedHint": "",
+      "craftSeconds": 6,
+      "skill": "electronics",
+      "craftXp": 7,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_mule_bed_flatbed",
+      "name": "Karaveen Flatbed Deck",
+      "stationId": "station_garage_bench",
+      "requiresWeaponId": "",
+      "outputItemId": "mule_bed_flatbed",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 3,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Vehicle",
+      "lockedHint": "",
+      "craftSeconds": 8,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.75,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_mule_armor_kit",
+      "name": "Bolted Salvage Armor Kit",
+      "stationId": "station_garage_bench",
+      "requiresWeaponId": "",
+      "outputItemId": "mule_armor_kit",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 4,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Vehicle",
+      "lockedHint": "",
+      "craftSeconds": 10,
+      "skill": "engineering",
+      "craftXp": 10,
+      "skillUse": 0.75,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_mule_pip_bracket",
+      "name": "Pip Latch Cradle",
+      "stationId": "station_garage_bench",
+      "requiresWeaponId": "",
+      "outputItemId": "mule_pip_bracket",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "droid_servo_damaged",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Vehicle",
+      "lockedHint": "",
+      "craftSeconds": 9,
+      "skill": "engineering",
+      "craftXp": 10,
+      "skillUse": 0.75,
+      "assembly": ""
     }
   ],
   "lootTables": [
     {
       "id": "loot_feral_scrap_drone",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 1, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.45, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "optic_lens_cracked", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_lens_cracked",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_feral_worker_droid",
       "entries": [
-        {"itemId": "droid_servo_damaged", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "scrap_alloy", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 1, "chance": 0.65, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 1, "chance": 0.06, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "rivet_stock", "minQuantity": 1, "maxQuantity": 2, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "salvaged_chest_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "propellant_tin", "minQuantity": 1, "maxQuantity": 1, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false}
+        {
+          "itemId": "droid_servo_damaged",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.65,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.06,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "rivet_stock",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "salvaged_chest_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "propellant_tin",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_depot_foreman",
       "entries": [
-        {"itemId": "foreman_control_core", "minQuantity": 1, "maxQuantity": 1, "chance": 0, "pityAfter": 0, "guaranteeUntilCollected": true},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 1, "guaranteeUntilCollected": false},
-        {"itemId": "scrap_alloy", "minQuantity": 2, "maxQuantity": 4, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 3, "maxQuantity": 5, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 2, "chance": 0.6, "pityAfter": 1, "guaranteeUntilCollected": false},
-        {"itemId": "droid_servo_damaged", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "berms_relay_key", "minQuantity": 1, "maxQuantity": 1, "chance": 0, "pityAfter": 0, "guaranteeUntilCollected": true},
-        {"itemId": "salvaged_chest_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 4, "guaranteeUntilCollected": false}
+        {
+          "itemId": "foreman_control_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 1,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 2,
+          "maxQuantity": 4,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 3,
+          "maxQuantity": 5,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.6,
+          "pityAfter": 1,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "droid_servo_damaged",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "berms_relay_key",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "salvaged_chest_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_scrap_heap",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 1, "maxQuantity": 3, "chance": 0.9, "pityAfter": 1, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 1, "maxQuantity": 2, "chance": 0.7, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "optic_lens_cracked", "minQuantity": 1, "maxQuantity": 1, "chance": 0.08, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.03, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "rivet_stock", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "salvaged_chest_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "med_dressing", "minQuantity": 1, "maxQuantity": 2, "chance": 0.45, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "propellant_tin", "minQuantity": 1, "maxQuantity": 1, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 1,
+          "maxQuantity": 3,
+          "chance": 0.9,
+          "pityAfter": 1,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.7,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_lens_cracked",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.08,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.03,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "rivet_stock",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "salvaged_chest_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_dressing",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.45,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "propellant_tin",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_wreck_carcass",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 1, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "droid_servo_damaged", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": true},
-        {"itemId": "nanite_residue", "minQuantity": 1, "maxQuantity": 2, "chance": 0.8, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 1, "chance": 0.04, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.02, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "padded_liner", "minQuantity": 1, "maxQuantity": 1, "chance": 0.45, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "chest_rig_harness", "minQuantity": 1, "maxQuantity": 1, "chance": 0.22, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "reinforced_sole", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "med_dressing", "minQuantity": 2, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "mule_stator_core", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 2, "guaranteeUntilCollected": true}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 1,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "droid_servo_damaged",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.8,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.04,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.02,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "padded_liner",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "chest_rig_harness",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.22,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "reinforced_sole",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_dressing",
+          "minQuantity": 2,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "mule_stator_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": true
+        }
       ]
     },
     {
       "id": "loot_drone_wreck",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 1, "guaranteeUntilCollected": false},
-        {"itemId": "optic_lens_cracked", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 1, "maxQuantity": 2, "chance": 0.8, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "padded_liner", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "chest_rig_harness", "minQuantity": 1, "maxQuantity": 1, "chance": 0.22, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "med_biogel", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 1,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_lens_cracked",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.8,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "padded_liner",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "chest_rig_harness",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.22,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_biogel",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_feral_gunner",
       "entries": [
-        {"itemId": "rifle_receiver", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 2, "guaranteeUntilCollected": true},
-        {"itemId": "droid_servo_damaged", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "scrap_alloy", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.7, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.55, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 1, "chance": 0.14, "pityAfter": 5, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.08, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "rivet_stock", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "salvaged_chest_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "ceramic_ballistic_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "rig_harness_frame", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "propellant_tin", "minQuantity": 1, "maxQuantity": 2, "chance": 0.55, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "hardened_slug_core", "minQuantity": 1, "maxQuantity": 2, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "ammo_rifle_standard", "minQuantity": 4, "maxQuantity": 8, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false}
+        {
+          "itemId": "rifle_receiver",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "droid_servo_damaged",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.7,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.55,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.14,
+          "pityAfter": 5,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.08,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "rivet_stock",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "salvaged_chest_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "ceramic_ballistic_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "rig_harness_frame",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "propellant_tin",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.55,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "hardened_slug_core",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "ammo_rifle_standard",
+          "minQuantity": 4,
+          "maxQuantity": 8,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_feral_lancer",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.75, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "optic_lens_cracked", "minQuantity": 1, "maxQuantity": 1, "chance": 0.55, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.16, "pityAfter": 6, "guaranteeUntilCollected": false},
-        {"itemId": "rivet_stock", "minQuantity": 1, "maxQuantity": 2, "chance": 0.45, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "rig_harness_frame", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "armoured_shell_casing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "optic_visor_lens", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "hardened_slug_core", "minQuantity": 1, "maxQuantity": 2, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "capacitor_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.75,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_lens_cracked",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.55,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.16,
+          "pityAfter": 6,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "rivet_stock",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.45,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "rig_harness_frame",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "armoured_shell_casing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_visor_lens",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "hardened_slug_core",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "capacitor_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_berms_outer",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 1, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.7, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.45, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "optic_lens_cracked", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "droid_servo_damaged", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 1, "chance": 0.1, "pityAfter": 6, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.12, "pityAfter": 6, "guaranteeUntilCollected": false},
-        {"itemId": "strap_webbing", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "salvaged_chest_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "nanoweave_backing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "tread_strut", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "med_dressing", "minQuantity": 1, "maxQuantity": 2, "chance": 0.55, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "propellant_tin", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 1,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.7,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_lens_cracked",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "droid_servo_damaged",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.1,
+          "pityAfter": 6,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.12,
+          "pityAfter": 6,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "strap_webbing",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "salvaged_chest_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanoweave_backing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "tread_strut",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_dressing",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.55,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "propellant_tin",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_caravan_strongbox",
       "entries": [
-        {"itemId": "warden_plate_carrier", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": true},
-        {"itemId": "scrap_alloy", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 1, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "strap_webbing", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "berms_relay_key", "minQuantity": 1, "maxQuantity": 1, "chance": 0, "pityAfter": 0, "guaranteeUntilCollected": true},
-        {"itemId": "ceramic_ballistic_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "nanoweave_backing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "med_biogel", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "ammo_rifle_standard", "minQuantity": 6, "maxQuantity": 12, "chance": 0.8, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "scavenger_pistol_broken", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false}
+        {
+          "itemId": "warden_plate_carrier",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "strap_webbing",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "berms_relay_key",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "ceramic_ballistic_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanoweave_backing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_biogel",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "ammo_rifle_standard",
+          "minQuantity": 6,
+          "maxQuantity": 12,
+          "chance": 0.8,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "scavenger_pistol_broken",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_scavenger_camp",
       "entries": [
-        {"itemId": "scavenger_notes", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": true},
-        {"itemId": "micro_capacitor", "minQuantity": 2, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": true},
-        {"itemId": "trail_ration", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "water_flask", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "field_bandage", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nano_cell", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "field_boots", "minQuantity": 1, "maxQuantity": 1, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scavenger_notes",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 2,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "trail_ration",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "water_flask",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "field_bandage",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_cell",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "field_boots",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_berms_outpost",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 2, "maxQuantity": 4, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 2, "chance": 0.7, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.7, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "optic_lens_cracked", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "padded_liner", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "chest_rig_harness", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "ceramic_ballistic_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "nanoweave_backing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "rig_harness_frame", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "reinforced_sole", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "armoured_shell_casing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "med_dressing", "minQuantity": 1, "maxQuantity": 2, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "med_biogel", "minQuantity": 1, "maxQuantity": 1, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "med_nanosuture", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "capacitor_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "ammo_rifle_standard", "minQuantity": 4, "maxQuantity": 8, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 2,
+          "maxQuantity": 4,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.7,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.7,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_lens_cracked",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "padded_liner",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "chest_rig_harness",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "ceramic_ballistic_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanoweave_backing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "rig_harness_frame",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "reinforced_sole",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "armoured_shell_casing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_dressing",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_biogel",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_nanosuture",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "capacitor_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "ammo_rifle_standard",
+          "minQuantity": 4,
+          "maxQuantity": 8,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_scrap_reaper",
       "entries": [
-        {"itemId": "reaper_blade", "minQuantity": 1, "maxQuantity": 1, "chance": 0.45, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "droid_servo_damaged", "minQuantity": 1, "maxQuantity": 1, "chance": 0.8, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "scrap_alloy", "minQuantity": 2, "maxQuantity": 4, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 2, "maxQuantity": 4, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.15, "pityAfter": 6, "guaranteeUntilCollected": false},
-        {"itemId": "tread_strut", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "reinforced_sole", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "hardened_slug_core", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "nano_resonator_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "nano_targeting_core", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false}
+        {
+          "itemId": "reaper_blade",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "droid_servo_damaged",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.8,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 2,
+          "maxQuantity": 4,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 2,
+          "maxQuantity": 4,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.15,
+          "pityAfter": 6,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "tread_strut",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "reinforced_sole",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "hardened_slug_core",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_resonator_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_targeting_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_post_sentinel",
       "entries": [
-        {"itemId": "sentinel_optic", "minQuantity": 1, "maxQuantity": 1, "chance": 0.55, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "optic_lens_cracked", "minQuantity": 1, "maxQuantity": 1, "chance": 0.8, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 2, "chance": 0.75, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "charge_cell_core", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "armoured_shell_casing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "optic_visor_lens", "minQuantity": 1, "maxQuantity": 1, "chance": 0.45, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "capacitor_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "nano_dormant_matrix", "minQuantity": 1, "maxQuantity": 1, "chance": 0.25, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "nano_targeting_core", "minQuantity": 1, "maxQuantity": 1, "chance": 0.2, "pityAfter": 4, "guaranteeUntilCollected": false}
+        {
+          "itemId": "sentinel_optic",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.55,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_lens_cracked",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.8,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.75,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "charge_cell_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "armoured_shell_casing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_visor_lens",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "capacitor_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_dormant_matrix",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_targeting_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_nextlevel_crate",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 4, "maxQuantity": 6, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 3, "maxQuantity": 5, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 1, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 2, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "medkit", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "wound_coil", "minQuantity": 1, "maxQuantity": 1, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "tread_strut", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "optic_visor_lens", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "med_biogel", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "med_nanosuture", "minQuantity": 1, "maxQuantity": 1, "chance": 0.45, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "hardened_slug_core", "minQuantity": 1, "maxQuantity": 2, "chance": 0.55, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "capacitor_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 4,
+          "maxQuantity": 6,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 3,
+          "maxQuantity": 5,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "medkit",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "wound_coil",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "tread_strut",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "optic_visor_lens",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_biogel",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_nanosuture",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "hardened_slug_core",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.55,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "capacitor_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_nextlevel_strongbox",
       "entries": [
-        {"itemId": "reaper_blade", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 3, "guaranteeUntilCollected": true},
-        {"itemId": "sentinel_optic", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 3, "guaranteeUntilCollected": true},
-        {"itemId": "lattice_shard", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "actuator_intact", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "charge_cell_core", "minQuantity": 1, "maxQuantity": 1, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "medkit", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "micro_capacitor", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "med_nanosuture", "minQuantity": 1, "maxQuantity": 2, "chance": 0.65, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "nano_dormant_matrix", "minQuantity": 1, "maxQuantity": 1, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "nano_resonator_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "nano_targeting_core", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false}
+        {
+          "itemId": "reaper_blade",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "sentinel_optic",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "actuator_intact",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "charge_cell_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "medkit",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_nanosuture",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.65,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_dormant_matrix",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_resonator_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_targeting_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_berms_scavenger",
       "entries": [
-        {"itemId": "scrap_alloy", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 1, "maxQuantity": 2, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "propellant_tin", "minQuantity": 1, "maxQuantity": 1, "chance": 0.4, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "med_dressing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.35, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "strap_webbing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false}
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "propellant_tin",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.4,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_dressing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "strap_webbing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_burn_cinderline",
       "entries": [
-        {"itemId": "droid_servo_damaged", "minQuantity": 1, "maxQuantity": 2, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "copper_filament", "minQuantity": 2, "maxQuantity": 4, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "scrap_alloy", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "salvaged_chest_plate", "minQuantity": 1, "maxQuantity": 1, "chance": 0.6, "pityAfter": 2, "guaranteeUntilCollected": false},
-        {"itemId": "med_dressing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false}
+        {
+          "itemId": "droid_servo_damaged",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "copper_filament",
+          "minQuantity": 2,
+          "maxQuantity": 4,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "scrap_alloy",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "salvaged_chest_plate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.6,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_dressing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_burn_bloomworks",
       "entries": [
-        {"itemId": "micro_capacitor", "minQuantity": 2, "maxQuantity": 3, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 4, "maxQuantity": 8, "chance": 1, "pityAfter": 0, "guaranteeUntilCollected": false},
-        {"itemId": "nanoweave_backing", "minQuantity": 1, "maxQuantity": 1, "chance": 0.7, "pityAfter": 1, "guaranteeUntilCollected": false},
-        {"itemId": "lattice_shard", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "med_biogel", "minQuantity": 1, "maxQuantity": 1, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false}
+        {
+          "itemId": "micro_capacitor",
+          "minQuantity": 2,
+          "maxQuantity": 3,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 4,
+          "maxQuantity": 8,
+          "chance": 1,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanoweave_backing",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.7,
+          "pityAfter": 1,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "lattice_shard",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_biogel",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        }
       ]
     },
     {
       "id": "loot_cinder_hound",
       "entries": [
-        {"itemId": "med_biogel", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 3, "guaranteeUntilCollected": false},
-        {"itemId": "padded_liner", "minQuantity": 1, "maxQuantity": 1, "chance": 0.3, "pityAfter": 4, "guaranteeUntilCollected": false},
-        {"itemId": "nanite_residue", "minQuantity": 1, "maxQuantity": 2, "chance": 0.5, "pityAfter": 2, "guaranteeUntilCollected": false}
+        {
+          "itemId": "hound_meat",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 1.0,
+          "pityAfter": 1,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "med_biogel",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "padded_liner",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nanite_residue",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.5,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        }
       ]
     }
   ],
-  "nodeGifts": [{"topic": "npc_brann:toolkit", "itemId": "field_toolkit", "flag": "brann_toolkit", "quantity": 1}],
+  "nodeGifts": [
+    {
+      "topic": "npc_brann:toolkit",
+      "itemId": "field_toolkit",
+      "flag": "brann_toolkit",
+      "quantity": 1
+    }
+  ],
   "condition": {
     "spreadBelow": 50,
     "spreadMaxScale": 2,
     "misfireBelow": 30,
     "misfireMaxChance": 0.35,
-    "repairAmounts": [30, 20, 12, 6],
+    "repairAmounts": [
+      30,
+      20,
+      12,
+      6
+    ],
     "capLossPerRepair": 8,
     "brokenBelow": 70,
     "repairSeconds": 4,
     "repairTool": "tool:screwdriver",
     "overhaulStationId": "station_field_fabricator",
-    "overhaulInputs": [{"kind": "item", "id": "scrap_alloy", "quantity": 3, "stage": ""}, {"kind": "tag", "id": "nanite:tier1", "quantity": 4, "stage": ""}]
+    "overhaulInputs": [
+      {
+        "kind": "item",
+        "id": "scrap_alloy",
+        "quantity": 3,
+        "stage": ""
+      },
+      {
+        "kind": "tag",
+        "id": "nanite:tier1",
+        "quantity": 4,
+        "stage": ""
+      }
+    ]
   },
   "useGainCap": 1.5,
   "useRepeatFactor": 0.5,
-  "slotLabels": [{"id": "grip", "label": "Grip"}, {"id": "barrel", "label": "Barrel"}, {"id": "cell", "label": "Nano cell"}],
+  "slotLabels": [
+    {
+      "id": "grip",
+      "label": "Grip"
+    },
+    {
+      "id": "barrel",
+      "label": "Barrel"
+    },
+    {
+      "id": "cell",
+      "label": "Nano cell"
+    }
+  ],
   "tagLabels": [
-    {"id": "component:servo", "label": "Any servo"},
-    {"id": "nanite:tier1", "label": "Any tier-one nanites"},
-    {"id": "material:conductive", "label": "Any conductor (coil or filament)"},
-    {"id": "component:capacitor", "label": "Any capacitor"},
-    {"id": "component:optic", "label": "Any optic lens"},
-    {"id": "tool:screwdriver", "label": "Screwdriver"},
-    {"id": "tool:vise", "label": "Bench vise"},
-    {"id": "tool:grinder", "label": "Bench grinder"},
-    {"id": "tool:solder", "label": "Soldering station"},
-    {"id": "tool:nanite_press", "label": "Nanite press"},
-    {"id": "tool:welder", "label": "Bench welder"}
+    {
+      "id": "component:servo",
+      "label": "Any servo"
+    },
+    {
+      "id": "nanite:tier1",
+      "label": "Any tier-one nanites"
+    },
+    {
+      "id": "material:conductive",
+      "label": "Any conductor (coil or filament)"
+    },
+    {
+      "id": "component:capacitor",
+      "label": "Any capacitor"
+    },
+    {
+      "id": "component:optic",
+      "label": "Any optic lens"
+    },
+    {
+      "id": "tool:screwdriver",
+      "label": "Screwdriver"
+    },
+    {
+      "id": "tool:vise",
+      "label": "Bench vise"
+    },
+    {
+      "id": "tool:grinder",
+      "label": "Bench grinder"
+    },
+    {
+      "id": "tool:solder",
+      "label": "Soldering station"
+    },
+    {
+      "id": "tool:nanite_press",
+      "label": "Nanite press"
+    },
+    {
+      "id": "tool:welder",
+      "label": "Bench welder"
+    }
   ],
   "groupLabels": [
-    {"id": "Component", "label": "Refined components"},
-    {"id": "MarkI", "label": "Mark I pistol mods"},
-    {"id": "MarkII", "label": "Mark II pistol mods"},
-    {"id": "Weapon", "label": "Weapons"},
-    {"id": "WeaponMod", "label": "Weapon mods"},
-    {"id": "Armour", "label": "Armour"},
-    {"id": "Gear", "label": "Packs and pack upgrades"},
-    {"id": "ArmourMod", "label": "Armour upgrades"}
+    {
+      "id": "Component",
+      "label": "Refined components"
+    },
+    {
+      "id": "MarkI",
+      "label": "Mark I pistol mods"
+    },
+    {
+      "id": "MarkII",
+      "label": "Mark II pistol mods"
+    },
+    {
+      "id": "Weapon",
+      "label": "Weapons"
+    },
+    {
+      "id": "WeaponMod",
+      "label": "Weapon mods"
+    },
+    {
+      "id": "Armour",
+      "label": "Armour"
+    },
+    {
+      "id": "Gear",
+      "label": "Packs and pack upgrades"
+    },
+    {
+      "id": "ArmourMod",
+      "label": "Armour upgrades"
+    },
+    {
+      "id": "Vehicle",
+      "label": "Mule parts & modules"
+    }
   ],
   "statLabels": [
-    {"stat": "damage", "label": "Damage", "format": "0.#", "unit": "", "lowerIsBetter": false},
-    {"stat": "fireInterval", "label": "Fire interval", "format": "0.00", "unit": " s", "lowerIsBetter": true},
-    {"stat": "range", "label": "Range", "format": "0", "unit": " m", "lowerIsBetter": false},
-    {"stat": "recoil", "label": "Recoil", "format": "0.#", "unit": "", "lowerIsBetter": true},
-    {"stat": "nanoMax", "label": "Nano capacity", "format": "0", "unit": "", "lowerIsBetter": false},
-    {"stat": "nanoPerShot", "label": "Nano per shot", "format": "0.#", "unit": "", "lowerIsBetter": true},
-    {"stat": "nanoRegen", "label": "Nano refill", "format": "0.#", "unit": "/s", "lowerIsBetter": false},
-    {"stat": "aimAssist", "label": "Aim assist", "format": "0.#", "unit": "°", "lowerIsBetter": false},
-    {"stat": "accuracy", "label": "Accuracy", "format": "0", "unit": "", "lowerIsBetter": false},
-    {"stat": "spread", "label": "Spread", "format": "0.0", "unit": "°", "lowerIsBetter": true},
-    {"stat": "sway", "label": "Aim sway", "format": "0.00", "unit": "°", "lowerIsBetter": true},
-    {"stat": "sideKick", "label": "Side kick", "format": "0.00", "unit": "°", "lowerIsBetter": true},
-    {"stat": "recovery", "label": "Recovery", "format": "0.00", "unit": " s", "lowerIsBetter": true},
-    {"stat": "scatterGrowth", "label": "Rapid-fire scatter", "format": "0%", "unit": "", "lowerIsBetter": true}
+    {
+      "stat": "damage",
+      "label": "Damage",
+      "format": "0.#",
+      "unit": "",
+      "lowerIsBetter": false
+    },
+    {
+      "stat": "fireInterval",
+      "label": "Fire interval",
+      "format": "0.00",
+      "unit": " s",
+      "lowerIsBetter": true
+    },
+    {
+      "stat": "range",
+      "label": "Range",
+      "format": "0",
+      "unit": " m",
+      "lowerIsBetter": false
+    },
+    {
+      "stat": "recoil",
+      "label": "Recoil",
+      "format": "0.#",
+      "unit": "",
+      "lowerIsBetter": true
+    },
+    {
+      "stat": "nanoMax",
+      "label": "Nano capacity",
+      "format": "0",
+      "unit": "",
+      "lowerIsBetter": false
+    },
+    {
+      "stat": "nanoPerShot",
+      "label": "Nano per shot",
+      "format": "0.#",
+      "unit": "",
+      "lowerIsBetter": true
+    },
+    {
+      "stat": "nanoRegen",
+      "label": "Nano refill",
+      "format": "0.#",
+      "unit": "/s",
+      "lowerIsBetter": false
+    },
+    {
+      "stat": "aimAssist",
+      "label": "Aim assist",
+      "format": "0.#",
+      "unit": "°",
+      "lowerIsBetter": false
+    },
+    {
+      "stat": "accuracy",
+      "label": "Accuracy",
+      "format": "0",
+      "unit": "",
+      "lowerIsBetter": false
+    },
+    {
+      "stat": "spread",
+      "label": "Spread",
+      "format": "0.0",
+      "unit": "°",
+      "lowerIsBetter": true
+    },
+    {
+      "stat": "sway",
+      "label": "Aim sway",
+      "format": "0.00",
+      "unit": "°",
+      "lowerIsBetter": true
+    },
+    {
+      "stat": "sideKick",
+      "label": "Side kick",
+      "format": "0.00",
+      "unit": "°",
+      "lowerIsBetter": true
+    },
+    {
+      "stat": "recovery",
+      "label": "Recovery",
+      "format": "0.00",
+      "unit": " s",
+      "lowerIsBetter": true
+    },
+    {
+      "stat": "scatterGrowth",
+      "label": "Rapid-fire scatter",
+      "format": "0%",
+      "unit": "",
+      "lowerIsBetter": true
+    }
   ],
   "rattleClips": [
     "Assets/AthenHill/Audio/ElevenLabs/Bench/rattle/rattle-shake-01.wav",

@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Core/AshfallUnitySpace.h"
+#include "World/AshfallDayCycle.h"
 #include "World/AshfallDayNight.h"
 
 #include <limits>
@@ -179,6 +180,35 @@ bool FAshfallDustbowlFixture::RunTest(const FString& Parameters)
 	TestEqual(TEXT("midnight sun down"), Midnight.SunVisibility, 0.f);
 	const float Dusk = Profile.Evaluate(18.25f).LampStrength;
 	TestTrue(TEXT("lamps come up between 17:30 and 19:00"), Dusk > 0.f && Dusk < 1.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallDayNightExposureOffsetTest, "Ashfall.DayNight.NightExposureOffset", AshfallTests::Flags)
+bool FAshfallDayNightExposureOffsetTest::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("full daylight adds zero night boost"), AAshfallDayCycle::ComputeNightExposureOffset(1.0f, 0.42f), 0.f, 1e-4f);
+	TestEqual(TEXT("deep night adds full night boost"), AAshfallDayCycle::ComputeNightExposureOffset(0.0f, 0.42f), 0.42f, 1e-4f);
+	const float DuskBoost = AAshfallDayCycle::ComputeNightExposureOffset(0.5f, 0.42f);
+	TestTrue(TEXT("mid dusk smoothly interpolates between 0 and 0.42"), DuskBoost > 0.f && DuskBoost < 0.42f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallDayNightProductionNineAm, "Ashfall.DayNight.ProductionProfileStartsBrightAtNineAm", AshfallTests::Flags)
+bool FAshfallDayNightProductionNineAm::RunTest(const FString& Parameters)
+{
+	FAshfallDayNightProfile Profile;
+	FString Error;
+	if (!FAshfallDayNightProfile::LoadJsonFile(FAshfallDayNightProfile::DefaultJsonPath(), Profile, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("starts at 09:00"), Profile.DefaultHour, 9.f);
+	TestFalse(TEXT("clock runs on start"), Profile.bStartPaused);
+	const FAshfallDayNightFrame NineAm = Profile.Evaluate(9.f);
+	TestTrue(TEXT("9 AM sun is fully visible"), NineAm.SunVisibility >= 0.99f);
+	TestTrue(TEXT("9 AM streetlamps are off"), NineAm.LampStrength <= 0.01f);
+	TestTrue(TEXT("9 AM key light is bright"), NineAm.KeyIntensity >= 2.0f);
 	return true;
 }
 

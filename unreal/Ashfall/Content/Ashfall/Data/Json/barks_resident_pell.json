@@ -10,7 +10,10 @@
       "text": "Bay two's live. Stand clear of the canisters.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_pell-pass_bay.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Forty-one in, nine out. Don't make me count again.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_pell-pass_count.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Goods only through the Tube. People still ask.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_pell-idle_goods.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "Scale's reading heavy again. Sand in the plate.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_pell-idle_scale.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Night shift. The node runs on half power, so we count slow.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_pell-idle_night.wav",
       "requires": "",
-      "hours": [20, 5],
+      "hours": [
+        20,
+        5
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,8 +75,37 @@
       "text": "Not near the canisters. Please.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_pell-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_conflict",
+      "trigger": "Passing",
+      "text": "That lot seven mark's still causing headaches at the rail.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_pell-ack_conflict.wav",
+      "requires": "flag:freight:conflict",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Passing",
+      "text": "Keep your metal friend clear of the canister hoist.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/resident_pell-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

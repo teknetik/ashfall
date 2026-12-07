@@ -19,9 +19,15 @@ FAshfallFieldOrders::FAshfallFieldOrders(TSharedRef<const FAshfallFieldOrderSet>
 {
 }
 
-void FAshfallFieldOrders::Radio(const FString& Line, const FString& Speaker, float Delay, const FString& Tag, bool bUrgent) const
+void FAshfallFieldOrders::Radio(const FString& Line, const FString& Speaker, float Delay, const FString& Tag, bool bUrgent, const FString& VoiceClip) const
 {
+	if (Hooks.RadioVoiced)
+	{
+		Hooks.RadioVoiced(Line, Speaker, Delay, Tag, bUrgent, VoiceClip);
+		return;
+	}
 	if (Hooks.Radio) Hooks.Radio(Line, Speaker, Delay, Tag, bUrgent);
+	if (!VoiceClip.IsEmpty()) Voice(VoiceClip, Delay);
 }
 
 void FAshfallFieldOrders::Notify(const FString& Text, const FString& Title) const
@@ -91,10 +97,14 @@ void FAshfallFieldOrders::OnShot(const FVector& Direction, const TOptional<FVect
 	{
 		const bool bTight = Verdict == EAshfallTestFireVerdict::Tight;
 		const FString& Line = bTight ? O->TestFireTightLine : O->TestFirePoorLine;
+		const FString& Clip = bTight ? O->TestFireTightVoice : O->TestFirePoorVoice;
 		if (!Line.IsEmpty())
 		{
-			Radio(Line, O->Speaker, 0.f, FAshfallRadioQueue::RadioTag(OrderIndex(O), TEXT("group")), true);
-			Voice(bTight ? O->TestFireTightVoice : O->TestFirePoorVoice, 0.f);
+			Radio(Line, O->Speaker, 0.f, FAshfallRadioQueue::RadioTag(OrderIndex(O), TEXT("group")), true, Clip);
+		}
+		else if (!Clip.IsEmpty())
+		{
+			Voice(Clip, 0.f);
 		}
 	}
 	if (bDone || Verdict != EAshfallTestFireVerdict::None) bDirty = true;
@@ -145,9 +155,12 @@ void FAshfallFieldOrders::OnTalked(const FString& NpcId)
 			const FString RewardText = Reward(*Give);
 			if (!Give->CompleteLine.IsEmpty())
 			{
-				Radio(Give->CompleteLine, Give->Speaker.IsEmpty() ? NpcName(NpcId) : Give->Speaker, 0.f, TEXT("errand:") + Give->Id + TEXT(":done"));
+				Radio(Give->CompleteLine, Give->Speaker.IsEmpty() ? NpcName(NpcId) : Give->Speaker, 0.f, TEXT("errand:") + Give->Id + TEXT(":done"), false, Give->CompleteVoice);
 			}
-			Voice(Give->CompleteVoice, 0.f);
+			else if (!Give->CompleteVoice.IsEmpty())
+			{
+				Voice(Give->CompleteVoice, 0.f);
+			}
 			if (!RewardText.IsEmpty()) Notify(RewardText, TEXT("Errand · ") + Give->Title);
 			ErrandCompleted.Broadcast(*Give);
 		}
@@ -165,8 +178,14 @@ void FAshfallFieldOrders::OpenErrands(bool bSpeak)
 		for (const FAshfallFieldOrder* E : Opened)
 		{
 			GrantStartItems(*E);
-			if (!E->StartLine.IsEmpty()) Radio(E->StartLine, E->Speaker, DataRef->NextLineDelay * 2, TEXT("errand:") + E->Id + TEXT(":brief"));
-			Voice(E->StartVoice, DataRef->NextLineDelay * 2);
+			if (!E->StartLine.IsEmpty())
+			{
+				Radio(E->StartLine, E->Speaker, 1.0f, TEXT("errand:") + E->Id + TEXT(":brief"), false, E->StartVoice);
+			}
+			else if (!E->StartVoice.IsEmpty())
+			{
+				Voice(E->StartVoice, DataRef->NextLineDelay * 2);
+			}
 		}
 	}
 	ErrandsChanged.Broadcast();
@@ -198,7 +217,10 @@ void FAshfallFieldOrders::RangeArrival(const FVector& Position, float Now)
 		RangeGreeted.Add(O->Id);
 		if (!O->TestFireLine.IsEmpty())
 		{
-			Radio(O->TestFireLine, O->Speaker, 0.f, FAshfallRadioQueue::RadioTag(OrderIndex(O), TEXT("testfire")), true);
+			Radio(O->TestFireLine, O->Speaker, 0.f, FAshfallRadioQueue::RadioTag(OrderIndex(O), TEXT("testfire")), true, O->TestFireVoice);
+		}
+		else if (!O->TestFireVoice.IsEmpty())
+		{
 			Voice(O->TestFireVoice, 0.f);
 		}
 	}
@@ -255,8 +277,15 @@ void FAshfallFieldOrders::Evaluate()
 		// Ossa's words go on the radio; the reward (credits, schematics) is a notice.
 		if (Order == Done.Last())
 		{
-			Radio(Order->CompleteLine, Order->Speaker, 0.f, FAshfallRadioQueue::RadioTag(OrderIndex(Order), TEXT("done")));
-			Voice(Order->CompleteVoice, ProgressValue.Benched(Order->Id) ? 2.5f : 0.f);
+			const float CompleteGap = Order->bRequireTestFire ? 0.6f : 0.f;
+			if (!Order->CompleteLine.IsEmpty())
+			{
+				Radio(Order->CompleteLine, Order->Speaker, CompleteGap, FAshfallRadioQueue::RadioTag(OrderIndex(Order), TEXT("done")), false, Order->CompleteVoice);
+			}
+			else if (!Order->CompleteVoice.IsEmpty())
+			{
+				Voice(Order->CompleteVoice, ProgressValue.Benched(Order->Id) ? 2.5f : 0.f);
+			}
 			if (!RewardText.IsEmpty()) Notify(RewardText, TEXT("Field Orders"));
 		}
 		Completed.Broadcast(*Order);
@@ -280,10 +309,13 @@ void FAshfallFieldOrders::BeginOrder(const FAshfallFieldOrder* Order, bool bImme
 	if (!bSpeak) return;
 	GrantStartItems(*Order);
 	const FString Line = Join(Order->StartLine, FAshfallCraftingText::Discovered(Discovered));
-	if (Line.IsEmpty()) return;
-	const float Delay = bImmediate || Order->bUrgentStart ? 0.f : DataRef->NextLineDelay;
-	Radio(Line, Order->Speaker, Delay, FAshfallRadioQueue::RadioTag(OrderIndex(Order), TEXT("brief")), Order->bUrgentStart);
-	Voice(Order->StartVoice, Delay);
+	if (Line.IsEmpty())
+	{
+		if (!Order->StartVoice.IsEmpty()) Voice(Order->StartVoice, bImmediate || Order->bUrgentStart ? 0.f : 1.0f);
+		return;
+	}
+	const float Delay = bImmediate || Order->bUrgentStart ? 0.f : 1.0f;
+	Radio(Line, Order->Speaker, Delay, FAshfallRadioQueue::RadioTag(OrderIndex(Order), TEXT("brief")), Order->bUrgentStart, Order->StartVoice);
 }
 
 void FAshfallFieldOrders::Activate(const FString& Key)
@@ -377,8 +409,7 @@ EAshfallProofVerdict FAshfallFieldOrders::NoteProofHit(EAshfallCraftQuality Qual
 	const EAshfallProofVerdict V = ProgressValue.NoteProofHit(&ModelRef, &PackRef, Quality);
 	if (O && V == EAshfallProofVerdict::Crack && !O->ProofCrackLine.IsEmpty())
 	{
-		Radio(O->ProofCrackLine, O->Speaker, 0.f, FAshfallRadioQueue::RadioTag(OrderIndex(O), TEXT("crack")), true);
-		Voice(O->ProofCrackVoice, 0.f);
+		Radio(O->ProofCrackLine, O->Speaker, 0.f, FAshfallRadioQueue::RadioTag(OrderIndex(O), TEXT("crack")), true, O->ProofCrackVoice);
 	}
 	if (O && V == EAshfallProofVerdict::Pass && !O->ProofFlag.IsEmpty() && Hooks.SetFlag) Hooks.SetFlag(O->ProofFlag);
 	if (V != EAshfallProofVerdict::None) bDirty = true;
@@ -406,21 +437,6 @@ void FAshfallFieldOrders::Restore(const FAshfallFieldOrderState* State)
 		if (I == ProgressValue.Index() || ProgressValue.Completed(O.Id)) BeginOrder(&O, true, false);
 	}
 	bDirty = true;
-}
-
-FString FAshfallFieldOrders::LegacyGripStep() const
-{
-	if (!ProgressValue.Started()) return TEXT("Dormant");
-	if (ProgressValue.Index() > 0) return TEXT("Done");
-	switch (StageValue)
-	{
-	case EAshfallOrderStage::Gather:
-	case EAshfallOrderStage::Identify: return TEXT("Salvage");
-	case EAshfallOrderStage::Report: return TEXT("Report");
-	case EAshfallOrderStage::Fabricate: return TEXT("Fabricate");
-	case EAshfallOrderStage::Fit: return TEXT("Fit");
-	default: return TEXT("TestFire");
-	}
 }
 
 // ---- Quest state adapter -------------------------------------------------------------------------------------------

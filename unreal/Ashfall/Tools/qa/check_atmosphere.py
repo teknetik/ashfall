@@ -17,7 +17,7 @@ Commands go through the main mailbox when the QA bridge routes them (FAshfallAtm
 atmosphere side mailbox (atmosphere-command.json / atmosphere-ack.json / atmosphere.json).
 Run: ue_game.sh TAG unreal/Ashfall/Tools/qa/check_atmosphere.py
 """
-import json, math, os, signal, subprocess, sys, time, uuid
+import json, os, signal, subprocess, sys, time, uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

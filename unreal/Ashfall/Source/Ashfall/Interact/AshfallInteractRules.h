@@ -76,6 +76,23 @@ struct ASHFALL_API FAshfallHomeDoorModel
 	bool LeafBlocks() const { return OpenFraction < .15f; }
 };
 
+/** Interactive roll-up shutter door: toggles open/closed and blocks passage until mostly raised. */
+struct ASHFALL_API FAshfallShutterDoorModel
+{
+	bool bWantOpen = true;
+	float OpenFraction = 1.f;
+	float OpenSpeed = 0.85f;
+	/** Flips bWantOpen and returns +1 if now opening, -1 if now closing. */
+	int32 Toggle();
+	/** Advances OpenFraction toward target; returns +1 when reaching 1.f, -1 when reaching 0.f, else 0. */
+	int32 Step(float Dt);
+	/** Smoothstep-eased bottom rail Z (cm) between ClosedZ and OpenZ. */
+	float BottomZ(float ClosedZ, float OpenZ) const;
+	/** True while the shutter is low enough to block player/AI passage. */
+	bool BlocksPassage() const { return OpenFraction < 0.72f; }
+	FString PromptText(const FString& Label = TEXT("shutter door")) const;
+};
+
 namespace AshfallInteractRules
 {
 	/** CameraConfineZone: the chest point (feet + ChestHeight up) inside the box (Unity local space of the zone). */

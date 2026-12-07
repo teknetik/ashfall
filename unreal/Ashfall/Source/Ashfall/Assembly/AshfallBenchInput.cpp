@@ -38,29 +38,41 @@ void UAshfallBenchInput::Build()
 	Map(Context, Navigate, EKeys::W, false, true); Map(Context, Navigate, EKeys::S, true, true);
 	Map(Context, Navigate, EKeys::Up, false, true); Map(Context, Navigate, EKeys::Down, true, true);
 	Map(Context, Navigate, EKeys::Left, true); Map(Context, Navigate, EKeys::Right);
-	Map(Context, Make(TEXT("Next"), T::Boolean), EKeys::Tab);
+	{
+		FEnhancedActionKeyMapping& StickMap = Context->MapKey(Navigate, EKeys::Gamepad_Left2D);
+		UInputModifierDeadZone* Dz = NewObject<UInputModifierDeadZone>(Context);
+		Dz->LowerThreshold = 0.15f;
+		Dz->UpperThreshold = 1.0f;
+		Dz->Type = EDeadZoneType::Radial;
+		StickMap.Modifiers.Add(Dz);
+	}
+	UInputAction* Next = Make(TEXT("Next"), T::Boolean);
+	Map(Context, Next, EKeys::Tab); Map(Context, Next, EKeys::Gamepad_RightShoulder);
 	Map(Context, Make(TEXT("Primary"), T::Boolean), EKeys::LeftMouseButton);
 	UInputAction* PrimaryKey = Make(TEXT("PrimaryKey"), T::Boolean);
-	Map(Context, PrimaryKey, EKeys::SpaceBar); Map(Context, PrimaryKey, EKeys::Enter);
+	Map(Context, PrimaryKey, EKeys::SpaceBar); Map(Context, PrimaryKey, EKeys::Enter); Map(Context, PrimaryKey, EKeys::Gamepad_FaceButton_Bottom);
 	Map(Context, Make(TEXT("Scroll"), T::Axis1D), EKeys::MouseWheelAxis);
 	UInputAction* Rotate = Make(TEXT("Rotate"), T::Axis1D);
-	Map(Context, Rotate, EKeys::Q, true);  // Unity binds Q only (E is Shimmy)
+	Map(Context, Rotate, EKeys::Q, true); Map(Context, Rotate, EKeys::Gamepad_LeftShoulder, true); // Unity binds Q only (E is Shimmy)
 	UInputAction* Flip = Make(TEXT("Flip"), T::Boolean);
-	Map(Context, Flip, EKeys::MiddleMouseButton); Map(Context, Flip, EKeys::R);
-	Map(Context, Make(TEXT("PutBack"), T::Boolean), EKeys::X);
+	Map(Context, Flip, EKeys::MiddleMouseButton); Map(Context, Flip, EKeys::R); Map(Context, Flip, EKeys::Gamepad_FaceButton_Left);
+	UInputAction* PutBack = Make(TEXT("PutBack"), T::Boolean);
+	Map(Context, PutBack, EKeys::X); Map(Context, PutBack, EKeys::Gamepad_FaceButton_Right);
 	Map(Context, Make(TEXT("Look"), T::Boolean), EKeys::RightMouseButton);
 	Map(Context, Make(TEXT("LookKey"), T::Boolean), EKeys::LeftShift);
 	UInputAction* Zoom = Make(TEXT("Zoom"), T::Axis1D);
 	Map(Context, Zoom, EKeys::C, true); Map(Context, Zoom, EKeys::Z);
+	Map(Context, Zoom, EKeys::Gamepad_LeftTrigger, true); Map(Context, Zoom, EKeys::Gamepad_RightTrigger);
 	Map(Context, Make(TEXT("Hint"), T::Boolean), EKeys::H);
 	Map(Context, Make(TEXT("Abandon"), T::Boolean), EKeys::BackSpace);
 	UInputAction* Shimmy = Make(TEXT("Shimmy"), T::Axis1D);
 	Map(Context, Shimmy, EKeys::A, true); Map(Context, Shimmy, EKeys::E); Map(Context, Shimmy, EKeys::D);
 	Map(Context, Make(TEXT("Swivel"), T::Boolean), EKeys::V);
 	// K pins the job's recipe (Unity reads Keyboard.kKey directly; an action here so it can be rebound)
-	Map(Context, Make(TEXT("Pin"), T::Boolean), EKeys::K);
+	UInputAction* Pin = Make(TEXT("Pin"), T::Boolean);
+	Map(Context, Pin, EKeys::K); Map(Context, Pin, EKeys::Gamepad_FaceButton_Top);
 	UInputAction* Reset = Make(TEXT("ResetView"), T::Boolean);
-	Map(Context, Reset, EKeys::G); Map(Context, Reset, EKeys::Home);
+	Map(Context, Reset, EKeys::G); Map(Context, Reset, EKeys::Home); Map(Context, Reset, EKeys::Gamepad_RightThumbstick);
 	(void)Pointer;
 }
 

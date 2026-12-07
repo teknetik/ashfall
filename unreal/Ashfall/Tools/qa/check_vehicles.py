@@ -182,7 +182,7 @@ def main():
         time.sleep(.8)
         capture('mule_seated')
         # ---- drive out, brake, reverse back (measured: speed cap, tyre support, clearance, overlaps)
-        out = drive('w', 6.0)
+        out = drive('w', 4.0)
         speeds = [m['speedMps'] for _, m in out]
         ok(max(speeds) > 2.0, 'W accelerates the Mule', {'max': max(speeds)})
         lim = out[-1][1].get('expedition', {}).get('forwardSpeedLimit', 6)
@@ -196,8 +196,8 @@ def main():
         ok(braked[-1][1]['speedMps'] < .4, 'Space brakes to a stop', {'speed': braked[-1][1]['speedMps']})
         travelled = Q.horiz(start, mule()['position'])
         ok(travelled > 4, 'the Mule left its bay', {'metres': round(travelled, 2)})
-        drive('s', 6.0); drive('space', 3.0)
-        drive(['w', 'a'], 2.5); drive('space', 3.0)
+        drive('s', 4.8); drive('space', 3.0)
+        drive(['w', 'a'], 1.2); drive('space', 3.0)
         fuel = mule().get('expedition', {}).get('fuelMetres')
         ok(fuel is not None and fuel < 240, 'driving uses charge', {'fuelMetres': fuel})
         # ---- step out with E

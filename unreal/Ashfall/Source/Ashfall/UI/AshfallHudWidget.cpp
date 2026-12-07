@@ -1,5 +1,6 @@
 #include "UI/AshfallHudWidget.h"
 
+#include "Assembly/AshfallAssemblyBench.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
@@ -24,18 +25,29 @@
 #include "Game/AshfallSurvivalModel.h"
 #include "Game/AshfallCarryMounts.h"
 #include "Game/AshfallCraftingModel.h"
+#include "Game/AshfallJobBoard.h"
 #include "Game/AshfallNpc.h"
 #include "Game/AshfallWeaponLoadout.h"
 #include "Game/AshfallRadioQueue.h"
 #include "Game/AshfallLatticeModel.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Combat/AshfallBurnSubsystem.h"
+#include "Combat/AshfallCombatData.h"
+#include "Combat/AshfallCombatRules.h"
 #include "Combat/AshfallDroid.h"
 #include "Combat/AshfallHealthComponent.h"
 #include "Combat/AshfallPlayerCombat.h"
+#include "Companion/AshfallPip.h"
 #include "Core/AshfallLandmark.h"
+#include "Interact/AshfallBermsWorldData.h"
+#include "Interact/AshfallInteractActors.h"
+#include "Interact/AshfallInteractHooks.h"
+#include "Loot/AshfallSalvageNode.h"
 #include "Npc/AshfallPerson.h"
 #include "UI/Anchor/AshfallAnchorApp.h"
+#include "Vehicles/AshfallGarageActors.h"
+#include "Vehicles/AshfallVehicle.h"
+#include "Vehicles/AshfallVehicleDirector.h"
 #include "UI/Anchor/AshfallAnchorRules.h"
 #include "Player/AshfallCharacter.h"
 #include "Player/AshfallPlayerController.h"
@@ -77,6 +89,41 @@ namespace AshfallHud
 	{
 		static const TCHAR* Names[] = { TEXT("N"), TEXT("NE"), TEXT("E"), TEXT("SE"), TEXT("S"), TEXT("SW"), TEXT("W"), TEXT("NW") };
 		return Names[((Index % 8) + 8) % 8];
+	}
+
+	FLinearColor ConColour(EAshfallEnemyCon Con)
+	{
+		switch (Con)
+		{
+		case EAshfallEnemyCon::Grey:   return FLinearColor(FColor(0x98, 0xA2, 0xA8)); // harmless
+		case EAshfallEnemyCon::Green:  return FLinearColor(FColor(0x52, 0xD6, 0x7A)); // same level
+		case EAshfallEnemyCon::Orange: return FLinearColor(FColor(0xF5, 0x94, 0x32)); // hard
+		default:                       return FLinearColor(FColor(0xF2, 0x44, 0x3D)); // probably kill you
+		}
+	}
+
+	EAshfallEnemyCon EvaluateDroidCon(const AAshfallDroid* Droid, int32 PlayerLevel, const UAshfallPlayerCombat* CombatComp)
+	{
+		if (!Droid) return EAshfallEnemyCon::Green;
+		float ThreatScore = -1.f;
+		if (CombatComp && Droid->Record.IsValid())
+		{
+			ThreatScore = FAshfallDroidThreat::Estimate(FAshfallDroidProfile::FromRecord(Droid->Record), CombatComp->Profile()).Threat;
+		}
+		return FAshfallDroidThreat::ConFor(Droid->ThreatLevel, PlayerLevel, ThreatScore);
+	}
+
+	void ProgramVisual(const FString& ProgramId, FString& OutIcon, FString& OutLabel)
+	{
+		if (ProgramId == TEXT("nano_aegis")) { OutIcon = TEXT("shield"); OutLabel = TEXT("Shield"); return; }
+		if (ProgramId == TEXT("nano_mend")) { OutIcon = TEXT("regen"); OutLabel = TEXT("Mend"); return; }
+		if (ProgramId == TEXT("nano_snare")) { OutIcon = TEXT("threat"); OutLabel = TEXT("Snare"); return; }
+		if (ProgramId == TEXT("emp_pulse")) { OutIcon = TEXT("energy"); OutLabel = TEXT("EMP"); return; }
+		if (ProgramId == TEXT("nano_overcharge")) { OutIcon = TEXT("critical"); OutLabel = TEXT("Surge"); return; }
+		if (ProgramId == TEXT("nano_repair")) { OutIcon = TEXT("heart"); OutLabel = TEXT("Repair"); return; }
+		if (ProgramId == TEXT("field_scan_ping")) { OutIcon = TEXT("scan"); OutLabel = TEXT("Scan"); return; }
+		OutIcon = TEXT("diagnostics");
+		OutLabel = ProgramId;
 	}
 }
 
@@ -122,7 +169,8 @@ void UAshfallHudWidget::NativeOnInitialized()
 		const UAshfallHudWidget* Self = Weak.Get();
 		if (Self && !Self->PromptKey.IsEmpty())
 		{
-			AshfallDraw::KeyCap(C, Self->PromptKey, FVector2f::ZeroVector, S.Y, WhiteDim(), White(), Larger(10.f));
+			const FString DrawnKey = UAshfallWidgetBase::DisplayKeyCap(Self->PromptKey, UAshfallWidgetBase::IsGamepadActive(Self));
+			AshfallDraw::KeyCap(C, DrawnKey, FVector2f::ZeroVector, S.Y, WhiteDim(), White(), Larger(10.f));
 		}
 	});
 	UHorizontalBoxSlot* CapSlot = PromptRow->AddChildToHorizontalBox(PromptCap);
@@ -224,7 +272,45 @@ void UAshfallHudWidget::NativeOnInitialized()
 	{
 		WokeAt[G] = Now;
 	}
+	PipCaptionHandle = AAshfallPip::OnCaption.AddWeakLambda(this, [this](const FString& Speaker, const FString& Text, float Seconds)
+	{
+		ShowCaption(Speaker, Text, 0);
+		if (!Text.IsEmpty() && Seconds > 0.f && FSlateApplication::IsInitialized())
+		{
+			CaptionUntil = FSlateApplication::Get().GetCurrentTime() + Seconds;
+		}
+	});
+	if (UAshfallWeatherSubsystem* WeatherSub = GetWorld() ? GetWorld()->GetSubsystem<UAshfallWeatherSubsystem>() : nullptr)
+	{
+		BoundWeather = WeatherSub;
+		WeatherAnnouncementHandle = WeatherSub->OnAnnouncement.AddWeakLambda(this, [this](const FString& Speaker, const FString& Text, const FString&)
+		{
+			if (Text.IsEmpty()) return;
+			WeatherRadioSpeaker = Speaker.IsEmpty() ? FString(TEXT("Warden Ossa")) : Speaker;
+			WeatherRadioText = Text;
+			WeatherRadioUntil = (FSlateApplication::IsInitialized() ? FSlateApplication::Get().GetCurrentTime() : 0.0) + 7.0;
+		});
+	}
 	AshfallInterfaceAudio::Play(this, EAshfallCue::LatticeSync);
+}
+
+void UAshfallHudWidget::NativeDestruct()
+{
+	if (PipCaptionHandle.IsValid())
+	{
+		AAshfallPip::OnCaption.Remove(PipCaptionHandle);
+		PipCaptionHandle.Reset();
+	}
+	if (WeatherAnnouncementHandle.IsValid())
+	{
+		if (UAshfallWeatherSubsystem* WeatherSub = BoundWeather.Get())
+		{
+			WeatherSub->OnAnnouncement.Remove(WeatherAnnouncementHandle);
+		}
+		WeatherAnnouncementHandle.Reset();
+	}
+	BoundWeather.Reset();
+	Super::NativeDestruct();
 }
 
 void UAshfallHudWidget::SetLayout(EAshfallHudLayout InLayout)
@@ -272,6 +358,7 @@ void UAshfallHudWidget::ShowCaption(const FString& Speaker, const FString& Text,
 	{
 		bBarkShown = false;
 		BarkAlpha = 0.f; // Hide() cuts instantly (BarkCaptionView)
+		CaptionUntil = 0.0;
 		return;
 	}
 	const bool bNew = !bBarkShown || BarkText->GetText().ToString() != Text;
@@ -286,14 +373,58 @@ void UAshfallHudWidget::ShowCaption(const FString& Speaker, const FString& Text,
 		BarkAlpha = 0.f;
 	}
 	bBarkShown = true;
+	CaptionUntil = 0.0;
+}
+
+float UAshfallHudWidget::ComputeGroupTarget(EAshfallHudLayout InLayout, EGroup Group, bool bAdaptive, bool bAwake, bool bAltHeld, bool bArmed, bool bHasLevel, bool bDriving)
+{
+	const bool bPlay = InLayout == EAshfallHudLayout::Play;
+	const bool bDevice = InLayout == EAshfallHudLayout::Device;
+	const bool bWindow = InLayout == EAshfallHudLayout::Window;
+	switch (InLayout)
+	{
+	case EAshfallHudLayout::Play:
+	case EAshfallHudLayout::Window:
+	case EAshfallHudLayout::Device:
+		switch (Group)
+		{
+		case GFrame:
+		case GCompass:
+		case GStatus:
+		case GMission:
+		case GVitals:
+		case GNeeds:
+			return 1.f;
+		case GHotbar:
+			return (bPlay || bDevice) ? 1.f : 0.f;
+		case GWeapon:
+			return (bPlay && bArmed) ? 1.f : 0.f;
+		case GVehicle:
+			return ((bPlay || bWindow) && bDriving) ? 1.f : 0.f;
+		case GMissionDetail:
+			return (bWindow || bDevice || bAwake) ? 1.f : 0.f;
+		case GCompassDetail:
+			return (bWindow || bAwake) ? 1.f : 0.f;
+		case GHints:
+			return (bPlay && (!bAdaptive || bAltHeld)) ? 1.f : 0.f;
+		case GActions:
+			return (bPlay && bAltHeld) ? 1.f : 0.f;
+		case GLevel:
+			return bHasLevel ? 1.f : 0.f;
+		default:
+			return 0.f;
+		}
+	case EAshfallHudLayout::Station:
+		return Group == GFrame ? 1.f : 0.f;
+	default:
+		return 0.f;
+	}
 }
 
 void UAshfallHudWidget::UpdateGroups(float Dt)
 {
 	const double Now = FSlateApplication::Get().GetCurrentTime();
 	const bool bAdaptive = FAshfallSettings::Get().Mode == EAshfallInterfaceMode::Adaptive;
-	const bool bPlay = Layout == EAshfallHudLayout::Play;
-	const bool bDevice = Layout == EAshfallHudLayout::Device;
 	const bool bWindow = Layout == EAshfallHudLayout::Window;
 	if (bAltHeld || bWindow)
 	{
@@ -301,30 +432,10 @@ void UAshfallHudWidget::UpdateGroups(float Dt)
 	}
 	auto Awake = [&](EGroup G) { return !bAdaptive || Now - WokeAt[G] < AshfallHud::QuietSeconds; };
 	float Target[GCount] = {};
-	switch (Layout)
+	for (int32 G = 0; G < GCount; ++G)
 	{
-	case EAshfallHudLayout::Play:
-	case EAshfallHudLayout::Window:
-	case EAshfallHudLayout::Device:
-		Target[GFrame] = 1.f;
-		Target[GCompass] = 1.f;
-		Target[GHotbar] = bPlay || bDevice ? 1.f : 0.f;
-		Target[GWeapon] = bPlay && Model.bArmed ? 1.f : 0.f;
-		Target[GMissionDetail] = bWindow || bDevice || Awake(GMissionDetail) ? 1.f : 0.f;
-		Target[GCompassDetail] = bWindow || Awake(GCompassDetail) ? 1.f : 0.f;
-		Target[GStatus] = Awake(GStatus) ? 1.f : 0.f;
-		Target[GVitals] = Awake(GVitals) ? 1.f : 0.f;
-		Target[GNeeds] = Awake(GNeeds) ? 1.f : 0.f;
-		Target[GHints] = bPlay && (!bAdaptive || bAltHeld) ? 1.f : 0.f;
-		Target[GActions] = bPlay && bAltHeld ? 1.f : 0.f;
-		Target[GMission] = 1.f;
-		Target[GLevel] = Model.bHasLevel && Awake(GLevel) ? 1.f : 0.f;
-		break;
-	case EAshfallHudLayout::Station:
-		Target[GFrame] = 1.f;
-		break;
-	default:
-		break;
+		const EGroup Group = static_cast<EGroup>(G);
+		Target[G] = ComputeGroupTarget(Layout, Group, bAdaptive, Awake(Group), bAltHeld, Model.bArmed, Model.bHasLevel, Model.bDrivingVehicle);
 	}
 	const bool bReduced = ReducedMotion();
 	for (int32 G = 0; G < GCount; ++G)
@@ -386,8 +497,31 @@ void UAshfallHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 	HitMarkerTimer = FMath::Max(0.f, HitMarkerTimer - InDeltaTime);
 	XpToastTimer = FMath::Max(0.f, XpToastTimer - InDeltaTime);
 	TrackedDroidTimer = FMath::Max(0.f, TrackedDroidTimer - InDeltaTime);
-	if (UAshfallPlayerCombat* CombatComp = PlayerCharacter ? PlayerCharacter->FindComponentByClass<UAshfallPlayerCombat>() : nullptr)
+	bFirstPersonView = PlayerCharacter && PlayerCharacter->IsFirstPerson();
+	bReticleInteract = !Prompt.IsEmpty();
+	bReticleArmed = false;
+	bReticleAiming = false;
+	bReticleHostile = false;
+	OverheadBars.Reset();
+	PrimaryDroid.Reset();
+	SecondaryDroid.Reset();
+	UAshfallPlayerCombat* CombatComp = PlayerCharacter ? PlayerCharacter->FindComponentByClass<UAshfallPlayerCombat>() : nullptr;
+	if (CombatComp)
 	{
+		if (CombatComp->IsArmed() && CombatComp->IsAlive())
+		{
+			bReticleArmed = true;
+			bReticleAiming = CombatComp->IsAiming();
+			ReticleAimBlend = FMath::FInterpTo(ReticleAimBlend, bReticleAiming ? 1.f : 0.f, InDeltaTime, 12.f);
+			const float SpeedNorm = PlayerCharacter ? FMath::Clamp(PlayerCharacter->GetGroundSpeed() / 5.f, 0.f, 1.f) : 0.f;
+			const float SinceShot = World ? FMath::Max(0.f, float(World->GetTimeSeconds()) - CombatComp->LastShotTime) : 1.f;
+			const float RecoilKick = FMath::Clamp(1.f - SinceShot / 0.22f, 0.f, 1.f);
+			ReticleSpread = FMath::Lerp(14.f, 5.f, ReticleAimBlend) + SpeedNorm * (1.f - ReticleAimBlend * 0.6f) * 6.f + RecoilKick * 8.f;
+		}
+		else
+		{
+			ReticleAimBlend = FMath::FInterpTo(ReticleAimBlend, 0.f, InDeltaTime, 12.f);
+		}
 		if (CombatComp->bHasLastHit && CombatComp->LastShotTime > LastSeenShotTime + 1e-4f)
 		{
 			LastSeenShotTime = CombatComp->LastShotTime;
@@ -419,6 +553,7 @@ void UAshfallHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 			const FVector CamFwd = PC->PlayerCameraManager->GetCameraRotation().Vector();
 			AAshfallDroid* BestDroid = nullptr;
 			float BestDist = 4500.f;
+			float BestDot = 0.f;
 			for (TActorIterator<AAshfallDroid> It(World); It; ++It)
 			{
 				AAshfallDroid* Candidate = *It;
@@ -432,9 +567,11 @@ void UAshfallHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 				{
 					continue;
 				}
-				if (FVector::DotProduct(CamFwd, ToDroid / Dist) >= 0.9925f)
+				const float Dot = float(FVector::DotProduct(CamFwd, ToDroid / Dist));
+				if (Dot >= 0.9925f)
 				{
 					BestDist = Dist;
+					BestDot = Dot;
 					BestDroid = Candidate;
 				}
 			}
@@ -442,10 +579,68 @@ void UAshfallHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 			{
 				TrackedDroid = BestDroid;
 				TrackedDroidTimer = 2.2f;
+				bReticleHostile = bReticleArmed && BestDot >= 0.9965f;
 			}
 		}
+		PrimaryDroid = CombatComp->GetPrimaryTarget();
+		SecondaryDroid = CombatComp->GetSecondaryTarget();
 	}
 	ReadModel(InDeltaTime);
+	if (Layout == EAshfallHudLayout::Play && World && PC && PC->PlayerCameraManager)
+	{
+		const int32 PlayerLevel = FMath::Max(1, Model.bHasLevel ? Model.Level : 1);
+		const FVector CamLoc = PC->PlayerCameraManager->GetCameraLocation();
+		const FVector CamFwd = PC->PlayerCameraManager->GetCameraRotation().Vector();
+		const float WorldTime = float(World->GetTimeSeconds());
+		if (PrimaryDroid.IsValid()) PrimaryDroidCon = AshfallHud::EvaluateDroidCon(PrimaryDroid.Get(), PlayerLevel, CombatComp);
+		if (SecondaryDroid.IsValid()) SecondaryDroidCon = AshfallHud::EvaluateDroidCon(SecondaryDroid.Get(), PlayerLevel, CombatComp);
+		if (TrackedDroid.IsValid()) TrackedDroidCon = AshfallHud::EvaluateDroidCon(TrackedDroid.Get(), PlayerLevel, CombatComp);
+		for (TActorIterator<AAshfallDroid> It(World); It; ++It)
+		{
+			AAshfallDroid* Candidate = *It;
+			if (!Candidate || !Candidate->IsAliveDroid() || Candidate->IsHidden() || Candidate->IsParked()) continue;
+			const UAshfallHealthComponent* DH = Candidate->GetHealth();
+			if (!DH || !DH->Alive() || DH->Max() <= 0.f) continue;
+			const bool bIsPri = (Candidate == PrimaryDroid.Get());
+			const bool bIsSec = (Candidate == SecondaryDroid.Get());
+			const FVector HeadWorld = Candidate->GetFeetLocation() + FVector(0.0, 0.0, Candidate->GetOverheadBarHeightCm());
+			const FVector ToHead = HeadWorld - CamLoc;
+			const float DistCm = float(ToHead.Size());
+			const float MaxDistCm = (bIsPri || bIsSec) ? 6000.f : 4500.f;
+			if (DistCm < 30.f || DistCm > MaxDistCm) continue;
+			if (FVector::DotProduct(CamFwd, ToHead / DistCm) <= 0.1f) continue;
+			const bool bRecentlyDamaged = (WorldTime - DH->Health.LastDamageTime()) < 4.f;
+			if (!bIsPri && !bIsSec && !bRecentlyDamaged && !Candidate->WasRecentlyRendered(0.35f)) continue;
+			FVector2D Screen;
+			if (!PC->ProjectWorldLocationToScreen(HeadWorld, Screen, true)) continue;
+			const FVector2f LocalPos = FVector2f(Screen) / FMath::Max(0.01f, GeoScale);
+			if (LocalPos.X < 40.f || LocalPos.X > Width - 40.f || LocalPos.Y < 45.f || LocalPos.Y > Height - 70.f) continue;
+
+			FOverheadEnemyBar Bar;
+			Bar.ScreenPos = LocalPos;
+			Bar.DistanceM = DistCm / 100.f;
+			Bar.Name = (Candidate->GetDisplayName().IsEmpty() ? Candidate->GetDroidId() : Candidate->GetDisplayName()).ToUpper();
+			Bar.Level = FMath::Max(1, Candidate->ThreatLevel);
+			Bar.HpNow = DH->Current();
+			Bar.HpMax = DH->Max();
+			Bar.HealthFrac = FMath::Clamp(Bar.HpNow / Bar.HpMax, 0.f, 1.f);
+			Bar.Con = AshfallHud::EvaluateDroidCon(Candidate, PlayerLevel, CombatComp);
+			Bar.bIsPrimary = bIsPri;
+			Bar.bIsSecondary = bIsSec;
+			Bar.bStunned = Candidate->IsStunned();
+			Bar.StunLeft = Candidate->StunRemaining();
+			Bar.bSnared = Candidate->IsSnared();
+			Bar.SnareLeft = Candidate->SnareRemaining();
+			OverheadBars.Add(MoveTemp(Bar));
+		}
+		OverheadBars.Sort([](const FOverheadEnemyBar& A, const FOverheadEnemyBar& B)
+		{
+			const bool bTargetA = A.bIsPrimary || A.bIsSecondary;
+			const bool bTargetB = B.bIsPrimary || B.bIsSecondary;
+			if (bTargetA != bTargetB) return !bTargetA;
+			return A.DistanceM > B.DistanceM;
+		});
+	}
 	const int32 HourNow = FMath::FloorToInt(Hour);
 	if (HourNow != LastHourShown)
 	{
@@ -453,6 +648,54 @@ void UAshfallHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 		WokeAt[GStatus] = FSlateApplication::Get().GetCurrentTime();
 	}
 	UpdateGroups(InDeltaTime);
+	if (World)
+	{
+		if (!BoundPip.IsValid())
+		{
+			TActorIterator<AAshfallPip> It(World);
+			if (It) { BoundPip = *It; }
+		}
+		const bool bCanRadial = Layout == EAshfallHudLayout::Play && PC && !PC->IsModalOpen() && BoundPip.IsValid() && BoundPip->CanCommand();
+		const bool bWantRadial = bCanRadial && (PC->IsInputKeyDown(EKeys::Z) || PC->IsInputKeyDown(EKeys::MiddleMouseButton) || PC->IsInputKeyDown(EKeys::Gamepad_DPad_Up));
+		if (bWantRadial)
+		{
+			if (!bPipRadialOpen)
+			{
+				bPipRadialOpen = true;
+				PipRadialSector = -1;
+				PipRadialStick = FVector2D::ZeroVector;
+				AshfallInterfaceAudio::Play(this, EAshfallCue::SystemOpen);
+			}
+			const float Rx = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX);
+			const float Ry = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY);
+			if (FMath::Square(Rx) + FMath::Square(Ry) > 0.04f)
+			{
+				PipRadialStick = FVector2D(Rx, Ry);
+			}
+			else
+			{
+				float Mx = 0.f, My = 0.f;
+				PC->GetInputMouseDelta(Mx, My);
+				PipRadialStick = (PipRadialStick + FVector2D(Mx * 0.12f, -My * 0.12f)).GetClampedToMaxSize(1.5f);
+			}
+			PipRadialSector = AshfallPipPolicy::Sector(PipRadialStick);
+		}
+		else if (bPipRadialOpen)
+		{
+			bPipRadialOpen = false;
+			if (bCanRadial && PipRadialSector >= 0)
+			{
+				BoundPip->CommitCommand(PipRadialSector);
+				AshfallInterfaceAudio::Play(this, EAshfallCue::SystemSelect);
+			}
+			else
+			{
+				AshfallInterfaceAudio::Play(this, EAshfallCue::SystemClose);
+			}
+			PipRadialSector = -1;
+			PipRadialStick = FVector2D::ZeroVector;
+		}
+	}
 
 	const bool bReduced = ReducedMotion();
 	const float NoticeIn = Seconds(AshfallTokens::Motion::NoticeIn);
@@ -496,6 +739,11 @@ void UAshfallHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 	}
 
 	// Bark caption: the Lattice look in play, the bench look (amber plate) at a station (Unity unified #bark-caption).
+	if (bBarkShown && CaptionUntil > 0.0 && FSlateApplication::Get().GetCurrentTime() >= CaptionUntil)
+	{
+		bBarkShown = false;
+		CaptionUntil = 0.0;
+	}
 	const bool bBarkOn = bBarkShown && (Layout == EAshfallHudLayout::Play || Layout == EAshfallHudLayout::Station);
 	Fade(BarkAlpha, bBarkOn, NoticeIn, Seconds(AshfallTokens::Motion::PanelFold));
 	if (UWidget* Bark = BarkBox ? BarkBox->GetParent()->GetParent() : nullptr)
@@ -529,16 +777,17 @@ void UAshfallHudWidget::PaintHud(AshfallDraw::FCtx& C, FVector2f S) const
 	else
 	{
 		PaintVitals(C, S);
-		PaintNeeds(C, S);
 	}
 	PaintLevel(C, S);
 	PaintHotbar(C, S);
 	PaintKeyHints(C, S);
 	PaintWeapon(C, S);
+	PaintVehicle(C, S);
 	PaintComms(C, S);
 	PaintRadio(C, S);
 	PaintWorldMark(C, S);
 	PaintCombatFeedback(C, S);
+	PaintPipRadial(C, S);
 }
 
 void UAshfallHudWidget::PaintFalloffs(AshfallDraw::FCtx& C, FVector2f S) const
@@ -753,6 +1002,14 @@ void UAshfallHudWidget::PaintCompass(AshfallDraw::FCtx& C, FVector2f S) const
 		AshfallDraw::Diamond(C, FVector2f(Mx, Top + 14.f), 11.f, WithAlpha(AmberText(), A * (bOff ? 0.75f : 1.f)), false, 1.8f);
 		AshfallDraw::Diamond(C, FVector2f(Mx, Top + 14.f), 4.f, WithAlpha(AmberText(), A), true);
 	}
+	if (Model.bHasPack)
+	{
+		bool bOff = false;
+		const float Mx = Left + AshfallAnchorRules::MarkerX(AshfallAnchorRules::Delta(Heading, Model.PackBearing), Wd, bOff);
+		AshfallDraw::Diamond(C, FVector2f(Mx, Top + 14.f), 12.f, WithAlpha(Halo(), 0.7f * A), true);
+		AshfallDraw::Diamond(C, FVector2f(Mx, Top + 14.f), 9.f, WithAlpha(CyanBright(), A * (bOff ? 0.7f : 1.f)), false, 1.6f);
+		AshfallDraw::Diamond(C, FVector2f(Mx, Top + 14.f), 3.5f, WithAlpha(CyanBright(), A), true);
+	}
 	// Heading readout and the place under it (Ocular.uss .oc-heading top 42, .oc-place top 66, cyan-bright label step).
 	const float D = Alpha[GCompassDetail] * A;
 	if (D > 0.001f)
@@ -795,8 +1052,10 @@ void UAshfallHudWidget::PaintStatus(AshfallDraw::FCtx& C, FVector2f S) const
 	AshfallDraw::Text(Ctx, TEXT("·"), Cap, FVector2f(X, Y1), Grey());
 	X += 10.f;
 	AshfallDraw::Text(Ctx, Model.Signal, Cap, FVector2f(X, Y1), WhiteDim());
-	const int32 H24 = FMath::FloorToInt(Hour) % 24;
-	const int32 Mins = FMath::FloorToInt(FMath::Frac(Hour) * 60.f);
+	const float SafeHour = FMath::IsFinite(Hour) ? FMath::Fmod(FMath::Fmod(Hour, 24.f) + 24.f, 24.f) : 9.f;
+	const int32 TotalMins = FMath::FloorToInt(SafeHour * 60.f) % (24 * 60);
+	const int32 H24 = TotalMins / 60;
+	const int32 Mins = TotalMins % 60;
 	const FString Time = FString::Printf(TEXT("%02d:%02d"), H24, Mins);
 	const float Y2 = P.Y + H * 0.5f + 1.f;
 	X = P.X + 66.f;
@@ -896,54 +1155,91 @@ void UAshfallHudWidget::PaintVitals(AshfallDraw::FCtx& C, FVector2f S) const
 		return;
 	}
 	AshfallDraw::FCtx Ctx(C.Out, C.Layer, C.Geo, C.Opacity * A);
-	const float RowH = LargerText() ? 28.f : 26.f, MeterW = LargerText() ? 124.f : 112.f, MeterH = LargerText() ? 7.f : 6.f, Icon = LargerText() ? 20.f : 18.f;
-	const FVector2f P(62.f, 430.f);
-	const float H = 12.f + 3.f * RowH;
-	const FLinearColor Br = FLinearColor(FColor(140, 230, 236)).CopyWithNewOpacity(0.55f);
-	AshfallDraw::Lines(Ctx, { P + FVector2f(16.f, 0.f), P, P + FVector2f(0.f, 10.f) }, Br, 1.f);
-	AshfallDraw::Lines(Ctx, { P + FVector2f(16.f, H), P + FVector2f(0.f, H), P + FVector2f(0.f, H - 10.f) }, Br, 1.f);
-	const struct { const TCHAR* Icon; float Value; float Low; } Rows[] = {
-		{ TEXT("heart"), Model.Health, 0.35f }, { TEXT("energy"), Model.Nano, 0.15f }, { TEXT("water"), Model.Water, 0.25f } };
-	const FLinearColor Tone = FLinearColor(FColor(0x64, 0xF1, 0xF0));
-	for (int32 I = 0; I < 3; ++I)
-	{
-		const float Y = P.Y + 6.f + I * RowH;
-		AshfallDraw::Icon(Ctx, Rows[I].Icon, FVector2f(P.X + 10.f, Y + (RowH - Icon) * 0.5f), FVector2f(Icon, Icon), CyanBright(), true);
-		const FVector2f M(P.X + 10.f + Icon + 10.f, Y + (RowH - MeterH) * 0.5f);
-		const bool bLow = Rows[I].Value <= Rows[I].Low;
-		AshfallDraw::Rect(Ctx, M - FVector2f(1.f, 1.f), FVector2f(MeterW + 2.f, MeterH + 2.f), WithAlpha(Halo(), 0.6f));
-		AshfallDraw::Rect(Ctx, M, FVector2f(MeterW, MeterH), WithAlpha(CyanFaint(), AshfallTokens::Alpha::Track * 2.f));
-		AshfallDraw::Rect(Ctx, M, FVector2f(MeterW * FMath::Clamp(Rows[I].Value, 0.f, 1.f), MeterH), bLow ? Amber() : Tone);
-	}
-}
+	const bool bLarge = LargerText();
+	const float PadX = 12.f, PadY = 8.f;
+	const float RowH = bLarge ? 28.f : 26.f;
+	const float Icon = bLarge ? 20.f : 18.f;
+	const float IconGap = 10.f;
+	const float MeterH = bLarge ? 7.f : 6.f;
+	const float BaseMeterW = bLarge ? 156.f : 136.f;
+	const float CarryBarW = bLarge ? 52.f : 46.f;
+	const float CarryTextGap = 8.f;
 
-void UAshfallHudWidget::PaintNeeds(AshfallDraw::FCtx& C, FVector2f S) const
-{
-	const float A = Alpha[GNeeds];
-	if (A <= 0.001f)
-	{
-		return;
-	}
-	AshfallDraw::FCtx Ctx(C.Out, C.Layer, C.Geo, C.Opacity * A);
-	const float W = Larger(204.f), RowH = LargerText() ? 30.f : 26.f;
-	const FVector2f P(S.X - 62.f - W, 496.f);
-	const FLinearColor Tone = FLinearColor(FColor(0x64, 0xF1, 0xF0));
-	AshfallDraw::Icon(Ctx, TEXT("food"), FVector2f(P.X, P.Y + (RowH - 18.f) * 0.5f), FVector2f(18.f, 18.f), CyanBright(), true);
-	const FVector2f M(P.X + 28.f, P.Y + (RowH - 6.f) * 0.5f);
-	AshfallDraw::Rect(Ctx, M - FVector2f(1.f, 1.f), FVector2f(114.f, 8.f), WithAlpha(Halo(), 0.6f));
-	AshfallDraw::Rect(Ctx, M, FVector2f(112.f, 6.f), WithAlpha(CyanFaint(), 0.7f));
-	AshfallDraw::Rect(Ctx, M, FVector2f(112.f * FMath::Clamp(Model.Food, 0.f, 1.f), 6.f), Model.Food <= 0.25f ? Amber() : Tone);
+	const FSlateFontInfo DataFont = Font(T::Data);
+	const float CarryFrac = Model.CarryMaxKg > 0.f ? Model.CarryKg / Model.CarryMaxKg : 0.f;
+	FString KgText;
+	FVector2f KgSize = FVector2f::ZeroVector;
 	if (Model.bHasCarry)
 	{
-		const float Y = P.Y + RowH;
-		AshfallDraw::Icon(Ctx, TEXT("carry"), FVector2f(P.X, Y + (RowH - 18.f) * 0.5f), FVector2f(18.f, 18.f), CyanBright(), true);
-		const float F = Model.CarryMaxKg > 0.f ? Model.CarryKg / Model.CarryMaxKg : 0.f;
-		const FVector2f CM(P.X + 28.f, Y + (RowH - 6.f) * 0.5f);
-		AshfallDraw::Rect(Ctx, CM, FVector2f(46.f, 6.f), WithAlpha(CyanFaint(), 0.7f));
-		AshfallDraw::Rect(Ctx, CM, FVector2f(46.f * FMath::Clamp(F, 0.f, 1.f), 6.f), F >= 0.85f ? Amber() : Tone);
-		const FString Kg = FString::Printf(TEXT("%s%.1f / %.1f kg"), F > 1.f ? TEXT("OVER  ") : TEXT(""), Model.CarryKg, Model.CarryMaxKg);
-		AshfallDraw::Text(Ctx, Kg, Font(T::Data), FVector2f(CM.X + 56.f, Y + 6.f), F > 1.f ? AmberText() : White());
+		KgText = FString::Printf(TEXT("%s%.1f / %.1f kg"), CarryFrac > 1.f ? TEXT("OVER ") : TEXT(""), Model.CarryKg, Model.CarryMaxKg);
+		KgSize = AshfallDraw::Measure(KgText, DataFont);
 	}
+
+	const float ContentW = Model.bHasCarry ? FMath::Max(BaseMeterW, CarryBarW + CarryTextGap + KgSize.X) : BaseMeterW;
+	const int32 RowCount = Model.bHasCarry ? 5 : 4;
+	const FVector2f P(62.f, 430.f);
+	const float BoxW = PadX + Icon + IconGap + ContentW + PadX;
+	const float BoxH = PadY * 2.f + RowCount * RowH;
+
+	AshfallDraw::CutFrame(Ctx, P, FVector2f(BoxW, BoxH), FVector4f(10.f, 0.f, 10.f, 0.f),
+		WithAlpha(Backing(), 0.68f), WithAlpha(CyanDim(), 0.45f), 1.f);
+	Ctx.Layer += 1;
+	AshfallDraw::Brackets(Ctx, P, FVector2f(BoxW, BoxH), 10.f, 1.f, WithAlpha(Cyan(), 0.72f));
+
+	const struct { const TCHAR* Icon; float Value; float Low; } Rows[] = {
+		{ TEXT("heart"), Model.Health, 0.35f },
+		{ TEXT("energy"), Model.Nano, 0.15f },
+		{ TEXT("water"), Model.Water, 0.25f },
+		{ TEXT("food"), Model.Food, 0.25f } };
+	const FLinearColor Tone = FLinearColor(FColor(0x64, 0xF1, 0xF0));
+	const float IconX = P.X + PadX;
+	const float ContentX = IconX + Icon + IconGap;
+	for (int32 I = 0; I < 4; ++I)
+	{
+		const float Y = P.Y + PadY + I * RowH;
+		const bool bLow = Rows[I].Value <= Rows[I].Low;
+		AshfallDraw::Icon(Ctx, Rows[I].Icon, FVector2f(IconX, Y + (RowH - Icon) * 0.5f), FVector2f(Icon, Icon), bLow ? Amber() : CyanBright(), true);
+		const FVector2f M(ContentX, Y + (RowH - MeterH) * 0.5f);
+		AshfallDraw::Rect(Ctx, M - FVector2f(1.f, 1.f), FVector2f(ContentW + 2.f, MeterH + 2.f), WithAlpha(Halo(), 0.6f));
+		AshfallDraw::Rect(Ctx, M, FVector2f(ContentW, MeterH), WithAlpha(CyanFaint(), AshfallTokens::Alpha::Track * 2.f));
+		AshfallDraw::Rect(Ctx, M, FVector2f(ContentW * FMath::Clamp(Rows[I].Value, 0.f, 1.f), MeterH), bLow ? Amber() : Tone);
+	}
+	if (Model.bHasCarry)
+	{
+		const float Y = P.Y + PadY + 4.f * RowH;
+		const bool bWarn = CarryFrac >= 0.85f;
+		AshfallDraw::Icon(Ctx, TEXT("carry"), FVector2f(IconX, Y + (RowH - Icon) * 0.5f), FVector2f(Icon, Icon), bWarn ? Amber() : CyanBright(), true);
+		const FVector2f CM(ContentX, Y + (RowH - MeterH) * 0.5f);
+		AshfallDraw::Rect(Ctx, CM - FVector2f(1.f, 1.f), FVector2f(CarryBarW + 2.f, MeterH + 2.f), WithAlpha(Halo(), 0.6f));
+		AshfallDraw::Rect(Ctx, CM, FVector2f(CarryBarW, MeterH), WithAlpha(CyanFaint(), AshfallTokens::Alpha::Track * 2.f));
+		AshfallDraw::Rect(Ctx, CM, FVector2f(CarryBarW * FMath::Clamp(CarryFrac, 0.f, 1.f), MeterH), bWarn ? Amber() : Tone);
+		AshfallDraw::Text(Ctx, KgText, DataFont, FVector2f(CM.X + CarryBarW + CarryTextGap, Y + (RowH - KgSize.Y) * 0.5f), CarryFrac > 1.f ? AmberText() : White());
+	}
+
+	float PillY = P.Y + BoxH + 8.f;
+	auto DrawBuff = [&](const TCHAR* IconName, const FString& Label, float Remaining, float MaxDur, const FLinearColor& AccentCol)
+	{
+		if (Remaining <= 0.05f) return;
+		const float PillH = bLarge ? 22.f : 20.f;
+		const FVector2f PillPos(P.X, PillY);
+		AshfallDraw::CutFrame(Ctx, PillPos, FVector2f(BoxW, PillH), FVector4f(5.f, 0.f, 5.f, 0.f), WithAlpha(Backing(), 0.72f), WithAlpha(AccentCol, 0.75f), 1.f);
+		Ctx.Layer += 1;
+		AshfallDraw::Icon(Ctx, IconName, FVector2f(PillPos.X + 8.f, PillPos.Y + (PillH - 12.f) * 0.5f), FVector2f(12.f, 12.f), AccentCol, true);
+		const FSlateFontInfo Cap = Font(T::Caption);
+		const FString SecText = FString::Printf(TEXT("%.0fs"), FMath::CeilToFloat(Remaining));
+		const FVector2f SecSz = AshfallDraw::Measure(SecText, DataFont);
+		AshfallDraw::Text(Ctx, Label, Cap, FVector2f(PillPos.X + 26.f, PillPos.Y + (PillH - AshfallDraw::Measure(Label, Cap).Y) * 0.5f), AccentCol);
+		AshfallDraw::Text(Ctx, SecText, DataFont, FVector2f(PillPos.X + BoxW - 8.f - SecSz.X, PillPos.Y + (PillH - SecSz.Y) * 0.5f), White());
+		if (MaxDur > 0.f)
+		{
+			AshfallDraw::Rect(Ctx, FVector2f(PillPos.X + 2.f, PillPos.Y + PillH - 2.f), FVector2f((BoxW - 4.f) * FMath::Clamp(Remaining / MaxDur, 0.f, 1.f), 2.f), WithAlpha(AccentCol, 0.85f));
+		}
+		PillY += PillH + 4.f;
+	};
+	DrawBuff(TEXT("shield"), TEXT("SHIELD"), Model.ShieldRemaining, Model.ShieldDuration, Mint());
+	DrawBuff(TEXT("regen"), TEXT("MEND HOT"), Model.HotRemaining, Model.HotDuration, Mint());
+	DrawBuff(TEXT("critical"), TEXT("OVERCHARGE"), Model.OverchargeRemaining, Model.OverchargeDuration, CyanBright());
+	DrawBuff(TEXT("energy"), TEXT("NANOCLOCK"), Model.OverclockRemaining, 10.f, AmberText());
 }
 
 void UAshfallHudWidget::PaintLevel(AshfallDraw::FCtx& C, FVector2f S) const
@@ -989,20 +1285,33 @@ void UAshfallHudWidget::PaintHotbar(AshfallDraw::FCtx& C, FVector2f S) const
 	float X = (S.X - Total) * 0.5f;
 	const float Y = S.Y - 30.f - 70.f;
 	const FSlateFontInfo Key = Font(T::Count);
+	const bool bGamepad = UAshfallWidgetBase::IsGamepadActive(this);
 	for (int32 I = 0; I < 10; ++I)
 	{
 		const FAshfallHudSlot& Cell = Model.Slots[I];
 		const float W = I < 2 ? 82.f : 62.f;
 		const bool bEmpty = Cell.Icon.IsEmpty() && Cell.Kind.IsEmpty();
-		AshfallDraw::CutFrame(Ctx, FVector2f(X, Y), FVector2f(W, 70.f), FVector4f(3.f, 3.f, 3.f, 3.f), Cell.bSelected ? WithAlpha(CyanFaint(), 0.55f) : BgCell(),
-			Cell.bSelected ? CyanBright() : WithAlpha(CyanDim(), 0.9f), Cell.bSelected ? 1.5f : 1.f); Ctx.Layer += 1;
-		const FLinearColor KeyColour = Cell.bSelected ? CyanBright() : (Cell.bUnmounted ? Amber() : (bEmpty ? Grey() : WhiteDim()));
-		AshfallDraw::Text(Ctx, FString::FromInt((I + 1) % 10), Key, FVector2f(X + 7.f, Y + 3.f), KeyColour);
+		const FLinearColor FillCol = Cell.bSelected ? WithAlpha(CyanFaint(), 0.55f) : (Cell.bBuffActive ? WithAlpha(Mint(), 0.22f) : BgCell());
+		const FLinearColor BorderCol = Cell.bSelected ? CyanBright() : (Cell.bBuffActive ? Mint() : (Cell.bProgramOffline ? AmberDim() : WithAlpha(CyanDim(), 0.9f)));
+		AshfallDraw::CutFrame(Ctx, FVector2f(X, Y), FVector2f(W, 70.f), FVector4f(3.f, 3.f, 3.f, 3.f), FillCol, BorderCol, (Cell.bSelected || Cell.bBuffActive) ? 1.5f : 1.f); Ctx.Layer += 1;
+		const FLinearColor KeyColour = Cell.bSelected ? CyanBright() : (Cell.bBuffActive ? Mint() : ((Cell.bUnmounted || Cell.bProgramOffline) ? Amber() : (bEmpty ? Grey() : WhiteDim())));
+		if (bGamepad && I < 2)
+		{
+			AshfallDraw::KeyCap(Ctx, UAshfallWidgetBase::DisplayKeyCap(TEXT("J"), true), FVector2f(X + 5.f, Y + 3.f), 14.f, KeyColour, White(), 8.f);
+		}
+		else if (bGamepad && I == 2)
+		{
+			AshfallDraw::KeyCap(Ctx, TEXT("D↓"), FVector2f(X + 5.f, Y + 3.f), 14.f, KeyColour, White(), 8.f);
+		}
+		else
+		{
+			AshfallDraw::Text(Ctx, FString::FromInt((I + 1) % 10), Key, FVector2f(X + 7.f, Y + 3.f), KeyColour);
+		}
 		if (!bEmpty)
 		{
-			const float ArtW = Cell.bWeapon ? 74.f : 50.f, ArtH = Cell.bNamed ? 32.f : (Cell.bWeapon ? 46.f : 44.f);
-			const FVector2f ArtPos(X + (W - ArtW) * 0.5f, Y + (Cell.bNamed ? 4.f : 16.f));
-			const float Fade = Cell.bUnmounted ? 0.4f : 1.f;
+			const float ArtW = Cell.bWeapon ? 74.f : 50.f, ArtH = (Cell.bNamed || Cell.bProgram) ? 30.f : (Cell.bWeapon ? 46.f : 44.f);
+			const FVector2f ArtPos(X + (W - ArtW) * 0.5f, Y + (Cell.bNamed ? 4.f : (Cell.bProgram ? 14.f : 16.f)));
+			const float Fade = (Cell.bUnmounted || Cell.bProgramOffline) ? 0.4f : 1.f;
 			if (UTexture2D* Tex = UAshfallAnchorApp::ItemPicture(Cell.Icon))
 			{
 				const FBox2f Fit = AshfallAnchorRules::FitRect(FBox2f(ArtPos, ArtPos + FVector2f(ArtW, ArtH)), Cell.Icon == TEXT("rifle-slot-icon") ? 1.f : 1.f);
@@ -1010,8 +1319,17 @@ void UAshfallHudWidget::PaintHotbar(AshfallDraw::FCtx& C, FVector2f S) const
 			}
 			else
 			{
-				const float G = FMath::Min(ArtW, ArtH) * 0.7f;
-				AshfallDraw::Icon(Ctx, Cell.Kind, ArtPos + (FVector2f(ArtW, ArtH) - FVector2f(G, G)) * 0.5f, FVector2f(G, G), WithAlpha(Cyan(), Fade));
+				const float G = Cell.bProgram ? 24.f : FMath::Min(ArtW, ArtH) * 0.7f;
+				const FLinearColor IconCol = Cell.bBuffActive ? WithAlpha(Mint(), Fade) : (Cell.bProgramOffline ? WithAlpha(Amber(), Fade) : WithAlpha(Cyan(), Fade));
+				AshfallDraw::Icon(Ctx, Cell.Kind, ArtPos + (FVector2f(ArtW, ArtH) - FVector2f(G, G)) * 0.5f, FVector2f(G, G), IconCol);
+			}
+			if (Cell.CooldownFrac > 0.001f)
+			{
+				const float CoolH = 70.f * FMath::Clamp(Cell.CooldownFrac, 0.f, 1.f);
+				AshfallDraw::Rect(Ctx, FVector2f(X + 1.f, Y + 70.f - CoolH), FVector2f(W - 2.f, CoolH), WithAlpha(BgPanel(), 0.76f));
+				const FString CdText = Cell.CooldownSec >= 10.f ? FString::Printf(TEXT("%.0f"), Cell.CooldownSec) : FString::Printf(TEXT("%.1f"), Cell.CooldownSec);
+				const FVector2f CdSz = AshfallDraw::Measure(CdText, Key);
+				AshfallDraw::Text(Ctx, CdText, Key, FVector2f(X + (W - CdSz.X) * 0.5f, Y + (70.f - CdSz.Y) * 0.5f), AmberText());
 			}
 			if (Cell.Count >= 0)
 			{
@@ -1020,13 +1338,14 @@ void UAshfallHudWidget::PaintHotbar(AshfallDraw::FCtx& C, FVector2f S) const
 				const FVector2f At = Cell.bNamed ? FVector2f(X + W - 6.f - TS.X, Y + 3.f) : FVector2f(X + W - 6.f - TS.X, Y + 70.f - 3.f - TS.Y);
 				AshfallDraw::Text(Ctx, N, Key, At, Cell.Count == 0 ? Red() : White());
 			}
-			if (Cell.bNamed)
+			if (Cell.bNamed || (Cell.bProgram && !Cell.Name.IsEmpty()))
 			{
 				const FSlateFontInfo Cap = Font(T::Caption);
 				FString N = Cell.Name;
 				while (N.Len() > 3 && AshfallDraw::Measure(N, Cap).X > W - 6.f) { N = N.LeftChop(1); }
 				const FVector2f TS = AshfallDraw::Measure(N, Cap);
-				AshfallDraw::Text(Ctx, N, Cap, FVector2f(X + (W - TS.X) * 0.5f, Y + 70.f - 2.f - TS.Y), WhiteDim());
+				AshfallDraw::Text(Ctx, N, Cap, FVector2f(X + (W - TS.X) * 0.5f, Y + 70.f - 2.f - TS.Y),
+					Cell.bBuffActive ? Mint() : (Cell.bProgramOffline ? AmberText() : WhiteDim()));
 			}
 		}
 		X += W + 4.f;
@@ -1041,12 +1360,32 @@ void UAshfallHudWidget::PaintKeyHints(AshfallDraw::FCtx& C, FVector2f S) const
 	if (A > 0.001f && !Model.bArmed)
 	{
 		AshfallDraw::FCtx Ctx(C.Out, C.Layer, C.Geo, C.Opacity * A);
-		const TArray<TPair<FString, FString>> Hints = { { TEXT("Tab"), TEXT("Anchor") }, { TEXT("J"), TEXT("Journal") }, { TEXT("Esc"), TEXT("Pause") } };
+		const bool bGamepad = UAshfallWidgetBase::IsGamepadActive(this);
+		const TArray<TPair<FString, FString>> Hints = bGamepad
+			? TArray<TPair<FString, FString>>{ { TEXT("Create"), TEXT("Anchor") }, { TEXT("R3"), TEXT("1st Person") }, { TEXT("Options"), TEXT("Pause") } }
+			: TArray<TPair<FString, FString>>{ { TEXT("F1"), TEXT("Self") }, { TEXT("Tab"), TEXT("Anchor") }, { TEXT("N"), TEXT("Lattice") }, { TEXT("J"), TEXT("Journal") }, { TEXT("K"), TEXT("Comms") }, { TEXT("Esc"), TEXT("Pause") } };
 		const float W = HintsWidth(Hints, Larger(10.f), Larger(11.f), Larger(18.f));
 		const FVector2f P(S.X - 68.f - W, S.Y - 118.f - 26.f);
 		AshfallDraw::Texture(Ctx, AshfallDraw::Falloff(AshfallDraw::EFalloff::SoftBacking), P - FVector2f(22.f, 6.f), FVector2f(W + 44.f, 38.f),
 			WithAlpha(Halo(), FMath::Lerp(0.4f, 0.8f, SunVisibility)), AshfallDraw::SoftBackingMargin());
 		PaintHints(Ctx, P + FVector2f(0.f, 4.f), Hints, true, Larger(10.f), Larger(11.f), Larger(18.f));
+	}
+	else if (Layout == EAshfallHudLayout::Play && Model.bArmed && !UAshfallWidgetBase::IsGamepadActive(this))
+	{
+		AshfallDraw::FCtx Ctx(C.Out, C.Layer, C.Geo, C.Opacity);
+		const TArray<TPair<FString, FString>> CombatHints = {
+			{ TEXT("F1"), TEXT("Self") },
+			{ TEXT("Tab"), TEXT("Nano Target") },
+			{ TEXT("Q"), TEXT("Stun") },
+			{ TEXT("G"), TEXT("Snare") },
+			{ TEXT("X"), TEXT("Overcharge") },
+			{ TEXT("I"), TEXT("Anchor") }
+		};
+		const float W = HintsWidth(CombatHints, Larger(10.f), Larger(11.f), Larger(18.f));
+		const FVector2f P(S.X - 68.f - W, S.Y - 118.f - 26.f);
+		AshfallDraw::Texture(Ctx, AshfallDraw::Falloff(AshfallDraw::EFalloff::SoftBacking), P - FVector2f(22.f, 6.f), FVector2f(W + 44.f, 38.f),
+			WithAlpha(Halo(), FMath::Lerp(0.4f, 0.8f, SunVisibility)), AshfallDraw::SoftBackingMargin());
+		PaintHints(Ctx, P + FVector2f(0.f, 4.f), CombatHints, true, Larger(10.f), Larger(11.f), Larger(18.f));
 	}
 	// Left Alt: the credits (Unity #credits, amber-text data step beside the credits icon).
 	const float Act = Alpha[GActions];
@@ -1067,13 +1406,25 @@ void UAshfallHudWidget::PaintKeyHints(AshfallDraw::FCtx& C, FVector2f S) const
 void UAshfallHudWidget::AppendQaState(const TSharedRef<FJsonObject>& Out) const
 {
 	static const TCHAR* Names[GCount] = { TEXT("frame"), TEXT("compass"), TEXT("compassDetail"), TEXT("status"), TEXT("vitals"), TEXT("needs"),
-		TEXT("hotbar"), TEXT("hints"), TEXT("actions"), TEXT("mission"), TEXT("missionDetail"), TEXT("level"), TEXT("weapon") };
+		TEXT("hotbar"), TEXT("hints"), TEXT("actions"), TEXT("mission"), TEXT("missionDetail"), TEXT("level"), TEXT("weapon"), TEXT("vehicle") };
 	TSharedRef<FJsonObject> Groups = MakeShared<FJsonObject>();
 	for (int32 G = 0; G < GCount; ++G)
 	{
 		Groups->SetNumberField(Names[G], Alpha[G]);
 	}
 	Out->SetObjectField(TEXT("groups"), Groups);
+	TSharedRef<FJsonObject> Veh = MakeShared<FJsonObject>();
+	Veh->SetBoolField(TEXT("active"), Model.bDrivingVehicle);
+	Veh->SetStringField(TEXT("name"), Model.VehicleName);
+	Veh->SetNumberField(TEXT("speedMps"), Model.VehicleSpeedMps);
+	Veh->SetNumberField(TEXT("speedKmh"), FMath::RoundToInt(Model.VehicleSpeedMps * 3.6f));
+	Veh->SetNumberField(TEXT("maxSpeedMps"), Model.VehicleMaxSpeedMps);
+	Veh->SetNumberField(TEXT("armourPct"), Model.VehicleArmourPct);
+	Veh->SetNumberField(TEXT("fuelMetres"), Model.VehicleFuelMetres);
+	Veh->SetNumberField(TEXT("fuelCapacity"), Model.VehicleFuelCapacity);
+	Veh->SetNumberField(TEXT("fuelFrac"), Model.VehicleFuelCapacity > 0.f ? FMath::Clamp(Model.VehicleFuelMetres / Model.VehicleFuelCapacity, 0.f, 1.f) : 0.f);
+	Veh->SetNumberField(TEXT("nanoCells"), Model.VehicleNanoCells);
+	Out->SetObjectField(TEXT("vehicleHud"), Veh);
 	TSharedRef<FJsonObject> Dev = MakeShared<FJsonObject>();
 	Dev->SetStringField(TEXT("latticeLine"), Model.LatticeLine);
 	Dev->SetNumberField(TEXT("health"), Model.HealthNow);
@@ -1085,6 +1436,10 @@ void UAshfallHudWidget::AppendQaState(const TSharedRef<FJsonObject>& Out) const
 	Out->SetStringField(TEXT("layout"), LayoutNames[static_cast<int32>(Layout)]);
 	Out->SetNumberField(TEXT("heading"), Heading);
 	Out->SetNumberField(TEXT("sunVisibility"), SunVisibility);
+	const float SafeHour = FMath::IsFinite(Hour) ? FMath::Fmod(FMath::Fmod(Hour, 24.f) + 24.f, 24.f) : 9.f;
+	const int32 TotalMins = FMath::FloorToInt(SafeHour * 60.f) % (24 * 60);
+	Out->SetNumberField(TEXT("hour"), Hour);
+	Out->SetStringField(TEXT("timeText"), FString::Printf(TEXT("%02d:%02d"), TotalMins / 60, TotalMins % 60));
 	Out->SetBoolField(TEXT("barkShown"), bBarkShown);
 	Out->SetNumberField(TEXT("barkAlpha"), BarkAlpha);
 	Out->SetNumberField(TEXT("barkSide"), BarkSide);
@@ -1105,6 +1460,9 @@ void UAshfallHudWidget::AppendQaState(const TSharedRef<FJsonObject>& Out) const
 	Out->SetBoolField(TEXT("targetOnScreen"), bTargetOnScreen);
 	Out->SetBoolField(TEXT("armed"), Model.bArmed);
 	Out->SetNumberField(TEXT("shots"), Model.Shots);
+	Out->SetBoolField(TEXT("selfTargeted"), Model.bSelfTargeted);
+	Out->SetNumberField(TEXT("shieldRemaining"), Model.ShieldRemaining);
+	Out->SetNumberField(TEXT("hotRemaining"), Model.HotRemaining);
 	Out->SetBoolField(TEXT("pointsToSpend"), Model.bPointsToSpend);
 	Out->SetStringField(TEXT("radio"), Model.RadioText);
 	Out->SetNumberField(TEXT("radioAlpha"), RadioAlpha);
@@ -1381,11 +1739,29 @@ void UAshfallHudWidget::ReadModel(float DeltaTime)
 			}
 			else if (!Bar->Program(S).IsEmpty())
 			{
-				Cell.Kind = TEXT("diagnostics");
-				Cell.Name = Bar->Program(S);
+				const FString& ProgramId = Bar->Program(S);
+				const FAshfallLatticeModel* Dev = Core.Device();
+				const FAshfallLatticeModule* Mod = Dev ? Dev->Definition(ProgramId) : nullptr;
+				Cell.bProgram = true;
+				AshfallHud::ProgramVisual(ProgramId, Cell.Kind, Cell.Name);
+				Cell.bProgramOffline = !Dev || !Dev->Online(ProgramId);
+				if (Combat)
+				{
+					Cell.bBuffActive = Combat->IsProgramActive(ProgramId);
+					Cell.CooldownSec = Combat->ProgramCooldownRemaining(ProgramId);
+					Cell.CooldownFrac = Combat->ProgramCooldownFraction(ProgramId);
+				}
+				Model.HotbarLabels[S - 1] = Mod ? Mod->Label : Cell.Name;
+			}
+			else
+			{
+				Model.HotbarLabels[S - 1] = Cell.bWeapon ? FAshfallHotbarModel::WeaponSlot(S).ToUpper() : FString();
 			}
 			Cell.bSelected = Cell.bWeapon && Combat && Combat->IsArmed() && Combat->ActiveSlot() == (S == 1 ? TEXT("primary") : TEXT("secondary"));
-			Model.HotbarLabels[S - 1] = Spec ? Spec->Name : (Cell.bWeapon ? FAshfallHotbarModel::WeaponSlot(S).ToUpper() : FString());
+			if (Spec)
+			{
+				Model.HotbarLabels[S - 1] = Spec->Name;
+			}
 		}
 		for (int32 A = 0; A < 10; ++A)
 		{
@@ -1401,6 +1777,9 @@ void UAshfallHudWidget::ReadModel(float DeltaTime)
 
 	// The drawn weapon (CombatHud.UpdateWeapon).
 	Model.bArmed = false;
+	Model.bUsesAmmo = false;
+	Model.AmmoCount = -1;
+	Model.AmmoLabel.Reset();
 	if (Combat && Combat->IsArmed() && CharacterModel && Core.Crafting())
 	{
 		const FAshfallWeaponStats St = Combat->Stats();
@@ -1412,6 +1791,12 @@ void UAshfallHudWidget::ReadModel(float DeltaTime)
 		Model.NanoNow = Combat->GetNano();
 		Model.NanoMax = St.NanoMax;
 		Model.bAuto = Combat->Automatic();
+		Model.bUsesAmmo = Combat->ActiveWeaponUsesAmmo();
+		if (Model.bUsesAmmo)
+		{
+			Model.AmmoCount = Combat->ActiveAmmoCount();
+			Model.AmmoLabel = FAshfallBermsBallistics::DisplayName(Combat->ActiveAmmo()).ToUpper();
+		}
 		const FName Item = CharacterModel->Equipped(Combat->ActiveSlot());
 		const FAshfallItemSpec* Spec = Core.Shop().Spec(Item);
 		const FAshfallCraftWeapon* W = Core.Crafting()->FindWeapon(Item);
@@ -1433,11 +1818,63 @@ void UAshfallHudWidget::ReadModel(float DeltaTime)
 		Model.NanoNow = Combat->GetNano();
 		Model.NanoMax = Combat->Stats().NanoMax;
 	}
+	Model.bSelfTargeted = Combat && Combat->IsSelfTargeted();
+	Model.ShieldRemaining = Combat ? Combat->ShieldRemaining() : 0.f;
+	Model.ShieldDuration = FAshfallCombatVerbs::ShieldDuration;
+	Model.HotRemaining = Combat ? Combat->HotRemaining() : 0.f;
+	Model.HotDuration = FAshfallCombatVerbs::HotDuration;
+	Model.OverchargeRemaining = Combat ? Combat->OverchargeRemaining() : 0.f;
+	Model.OverchargeDuration = FAshfallCombatVerbs::OverchargeDuration;
+	Model.OverclockRemaining = Combat ? Combat->OverclockRemaining() : 0.f;
+
+	// Driven vehicle telemetry (Yard Mule / Road Hauler).
+	if (const AAshfallVehicle* Driven = AAshfallVehicle::Driven())
+	{
+		const FAshfallVehicleModel& VModel = Driven->Model();
+		const FAshfallVehicleWorld VWorld = Driven->WorldFacts();
+		Model.bDrivingVehicle = true;
+		Model.bVehicleHasFuel = Driven->IsPrimary();
+		Model.VehicleName = Driven->DisplayName.ToUpper();
+		Model.VehicleSpeedMps = Driven->SpeedMps();
+		Model.VehicleMaxSpeedMps = FMath::Max(1.f, VModel.ForwardSpeedLimit());
+		Model.VehicleArmourPct = FMath::Clamp(VModel.Condition(), 0.f, 100.f);
+		Model.VehicleFuelMetres = Driven->IsPrimary() ? FMath::Max(0.f, VModel.FuelMetres()) : 0.f;
+		Model.VehicleFuelCapacity = FMath::Max(1.f, VModel.FuelCapacity());
+		Model.VehicleNanoCells = Core.Shop().Quantity(TEXT("nano_cell"));
+		Model.bVehicleParked = Driven->Parked();
+		Model.bVehicleAutoBrake = VWorld.bAutoBrakeActive;
+	}
+	else
+	{
+		Model.bDrivingVehicle = false;
+		Model.bVehicleHasFuel = false;
+		Model.VehicleName.Reset();
+		Model.VehicleSpeedMps = 0.f;
+		Model.VehicleArmourPct = 100.f;
+		Model.VehicleFuelMetres = 0.f;
+		Model.VehicleFuelCapacity = 240.f;
+		Model.VehicleNanoCells = 0;
+		Model.bVehicleParked = false;
+		Model.bVehicleAutoBrake = false;
+	}
 
 	// Radio caption.
 	FAshfallRadioQueue& Radio = Core.RadioLine();
-	Model.RadioText = Radio.Showing() ? Radio.Text() : FString();
-	Model.RadioSpeaker = Radio.Showing() ? Radio.Speaker() : FString();
+	if (Radio.Showing())
+	{
+		Model.RadioText = Radio.Text();
+		Model.RadioSpeaker = Radio.Speaker();
+	}
+	else if (Now < WeatherRadioUntil && !WeatherRadioText.IsEmpty())
+	{
+		Model.RadioText = WeatherRadioText;
+		Model.RadioSpeaker = WeatherRadioSpeaker;
+	}
+	else
+	{
+		Model.RadioText.Reset();
+		Model.RadioSpeaker.Reset();
+	}
 
 	// Communications feed from the session log (Unity UpdateComms): repeats counted, developer lines left out.
 	if (Core.GetLogRevision() != LastLogRevision)
@@ -1491,8 +1928,7 @@ void UAshfallHudWidget::ReadModel(float DeltaTime)
 			Model.TargetLabel = !Tracked->TargetLabel.IsEmpty() ? Tracked->TargetLabel.ToUpper() : Tracked->Title.ToUpper();
 			const FVector D = TargetCached - Ch->GetFeetLocation();
 			Model.TargetDistance = FVector2D(D.X, D.Y).Size() / 100.f;
-			const FVector DU = FAshfallUnitySpace::DirectionToUnity(D);
-			Model.TargetBearing = R::Bearing(DU.X, DU.Z);
+			Model.TargetBearing = R::Bearing(-D.X, D.Y);
 		}
 	}
 	if (Ch && Now >= NextPlace)
@@ -1521,15 +1957,47 @@ void UAshfallHudWidget::ReadModel(float DeltaTime)
 		}
 		else
 		{
-			TargetScreen = FVector2f(TargetSide < 0 ? 168.f : Width - 168.f, Height * 0.53f);
+			TargetScreen = FVector2f(TargetSide < 0 ? 168.f : Width - 168.f, TargetSide < 0 ? FMath::Max(Height * 0.53f, 640.f) : Height * 0.53f);
+		}
+	}
+	Model.bHasPack = false;
+	bPackOnScreen = false;
+	FVector PackU = FVector::ZeroVector;
+	if (Ch && FAshfallInteractHooks::PackLocationUnity(World, PackU))
+	{
+		Model.bHasPack = true;
+		Model.PackUnreal = FAshfallUnitySpace::PositionToUnreal(PackU);
+		const FVector D = Model.PackUnreal - Ch->GetFeetLocation();
+		Model.PackDistance = FVector2D(D.X, D.Y).Size() / 100.f;
+		Model.PackBearing = R::Bearing(-D.X, D.Y);
+		if (PC)
+		{
+			FVector2D Screen;
+			const bool bProjected = PC->ProjectWorldLocationToScreen(Model.PackUnreal + FVector(0.0, 0.0, 75.0), Screen, true);
+			const FVector2f Local = FVector2f(Screen) / FMath::Max(0.01f, GeoScale);
+			const float Delta = R::Delta(Heading, Model.PackBearing);
+			PackSide = Delta < 0.f ? -1 : 1;
+			if (bProjected && FMath::Abs(Delta) < 80.f && Local.X > 120.f && Local.X < Width - 120.f && Local.Y > 80.f && Local.Y < Height - 120.f)
+			{
+				bPackOnScreen = true;
+				PackScreen = Local;
+			}
+			else
+			{
+				PackScreen = FVector2f(PackSide < 0 ? 168.f : Width - 168.f, PackSide < 0 ? FMath::Max(Height * 0.62f, 725.f) : Height * 0.62f);
+			}
 		}
 	}
 }
 
 bool UAshfallHudWidget::ResolveTarget(const FString& Key, const FVector& UnityAt, FVector& OutUnreal) const
 {
-	const UWorld* World = GetWorld();
-	if (!World || Key.IsEmpty())
+	return ResolveGuidanceTarget(GetWorld(), Key, UnityAt, OutUnreal);
+}
+
+bool UAshfallHudWidget::ResolveGuidanceTarget(const UWorld* World, const FString& Key, const FVector& UnityAt, FVector& OutUnreal)
+{
+	if (Key.IsEmpty())
 	{
 		return false;
 	}
@@ -1537,6 +2005,194 @@ bool UAshfallHudWidget::ResolveTarget(const FString& Key, const FVector& UnityAt
 	{
 		OutUnreal = FAshfallUnitySpace::PositionToUnreal(UnityAt);
 		return true;
+	}
+	if (Key == TEXT("ossa"))
+	{
+		return ResolveGuidanceTarget(World, TEXT("npc:npc_ossa"), UnityAt, OutUnreal);
+	}
+	if (Key == TEXT("scavenger_camp"))
+	{
+		if (World)
+		{
+			for (TActorIterator<AAshfallSalvageNode> It(World); It; ++It)
+			{
+				if (It->LootTableId == TEXT("loot_scavenger_camp"))
+				{
+					OutUnreal = It->GetActorLocation();
+					return true;
+				}
+			}
+		}
+		const FVector DefaultCampUnity(-160.0, -1.16, 35.0);
+		for (const TSharedPtr<FJsonValue>& V : FAshfallCombatData::Get().WorldArray(TEXT("salvageNodes")))
+		{
+			const TSharedPtr<FJsonObject> O = V.IsValid() ? V->AsObject() : nullptr;
+			const TSharedPtr<FJsonObject> Fields = FAshfallCombatData::Obj(O, TEXT("fields"));
+			if (FAshfallCombatData::Str(Fields, TEXT("lootTableId")) == TEXT("loot_scavenger_camp"))
+			{
+				OutUnreal = FAshfallUnitySpace::PositionToUnreal(FAshfallCombatData::Vec3(O, TEXT("position"), DefaultCampUnity));
+				return true;
+			}
+		}
+		OutUnreal = FAshfallUnitySpace::PositionToUnreal(DefaultCampUnity);
+		return true;
+	}
+	if (Key == TEXT("job_terminal"))
+	{
+		if (World)
+		{
+			if (TActorIterator<AAshfallJobTerminal> It(World); It)
+			{
+				OutUnreal = It->GetActorLocation() + FVector(0.f, 0.f, 110.f);
+				return true;
+			}
+		}
+		OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(8.0, 0.25, -13.8));
+		return true;
+	}
+	if (Key.StartsWith(TEXT("job_pickup:")))
+	{
+		const FString JobId = Key.Mid(11);
+		if (World)
+		{
+			for (TActorIterator<AAshfallJobObjectivePickup> It(World); It; ++It)
+			{
+				if (It->JobId == JobId)
+				{
+					OutUnreal = It->GetActorLocation() + FVector(0.f, 0.f, 80.f);
+					return true;
+				}
+			}
+			if (const UAshfallSessionSubsystem* S = UAshfallSessionSubsystem::Get(World); S && S->GetCore().IsReady() && S->GetCore().Jobs())
+			{
+				if (const FAshfallJobDefinition* Def = S->GetCore().Jobs()->Catalog().FindJob(JobId))
+				{
+					OutUnreal = FAshfallUnitySpace::PositionToUnreal(Def->PickupUnityPos) + FVector(0.f, 0.f, 80.f);
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+	if (Key == TEXT("cinder_hounds"))
+	{
+		OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-153.5, -0.24, -21.83));
+		return true;
+	}
+	if (Key == TEXT("bloom_hounds"))
+	{
+		OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-326.17, 2.47, -108.33));
+		return true;
+	}
+	if (Key == TEXT("warden_rescue"))
+	{
+		const FAshfallInteractPose& Pose = FAshfallBermsWorldData::Get().WardenRescue.DistressPost.Pose;
+		if (Pose.bValid)
+		{
+			OutUnreal = Pose.Location();
+			return true;
+		}
+	}
+	if (World && Key == TEXT("garage:kess"))
+	{
+		return ResolveGuidanceTarget(World, TEXT("npc:npc_kess"), UnityAt, OutUnreal);
+	}
+	if (World && Key == TEXT("garage:growers_drop"))
+	{
+		return ResolveGuidanceTarget(World, TEXT("cargo:receiver"), UnityAt, OutUnreal);
+	}
+	if (World && Key == TEXT("garage:bay1"))
+	{
+		if (AAshfallVehicle* Personal = AAshfallVehicle::FindById(World, TEXT("personal_mule")))
+		{
+			OutUnreal = Personal->OriginTransform().GetLocation() + FVector(0.f, 0.f, 130.f);
+			return true;
+		}
+		if (TActorIterator<AAshfallGarageBayTerminal> It(World); It)
+		{
+			OutUnreal = It->GetInteractionLocation();
+			return true;
+		}
+	}
+	if (World && Key == TEXT("garage:bench"))
+	{
+		if (TActorIterator<AAshfallGarageWorkbench> It(World); It)
+		{
+			OutUnreal = It->GetInteractionLocation();
+			return true;
+		}
+	}
+	if (World && (Key.StartsWith(TEXT("cargo:")) || Key == TEXT("mule:motor_post") || Key == TEXT("journey:departure_board")))
+	{
+		for (TActorIterator<AAshfallVehicleDirector> It(World); It; ++It)
+		{
+			const AAshfallVehicleDirector* Dir = *It;
+			const FAshfallCargoMission* Mission = Dir ? Dir->Mission() : nullptr;
+			if (Key == TEXT("cargo:loading"))
+			{
+				for (const AAshfallVehiclePost* Post : Dir->Posts)
+				{
+					if (Post && Post->Kind == EAshfallPostKind::Loading) { OutUnreal = Post->GetActorLocation() + FVector(0.f, 0.f, 90.f); return true; }
+				}
+				if (Dir->Mule) { OutUnreal = Dir->Mule->OriginTransform().GetLocation() + FVector(0.f, 0.f, 120.f); return true; }
+			}
+			else if (Key == TEXT("cargo:vehicle") && Dir->Mule)
+			{
+				OutUnreal = Dir->Mule->OriginTransform().GetLocation() + FVector(0.f, 0.f, 140.f);
+				return true;
+			}
+			else if (Key.StartsWith(TEXT("cargo:source:")))
+			{
+				const int32 Idx = FCString::Atoi(*Key.RightChop(13));
+				if (Dir->Crates.IsValidIndex(Idx) && Dir->Crates[Idx])
+				{
+					OutUnreal = Dir->Crates[Idx]->GetActorLocation() + FVector(0.f, 0.f, 75.f);
+					return true;
+				}
+			}
+			else if (Key == TEXT("cargo:receiver"))
+			{
+				const bool bNeedDrop = Mission && Mission->DeliveredCount() < 3
+					&& (Mission->CarryingCrate() || (Mission->World.VehicleAtReceiver && Mission->World.VehicleAtReceiver()));
+				if (bNeedDrop && Dir->ReceiverSlots.Num() > 0)
+				{
+					for (int32 I = 0; I < Dir->ReceiverSlots.Num(); ++I)
+					{
+						if (!Mission->Progress().Delivered(I))
+						{
+							OutUnreal = Dir->ReceiverSlots[I].GetLocation() + FVector(0.f, 0.f, 95.f);
+							return true;
+						}
+					}
+				}
+				for (const AAshfallVehiclePost* Post : Dir->Posts)
+				{
+					if (Post && Post->Kind == EAshfallPostKind::Receiver) { OutUnreal = Post->GetActorLocation() + FVector(0.f, 0.f, 140.f); return true; }
+				}
+				if (!Dir->ReceiverBay.IsNearlyZero()) { OutUnreal = Dir->ReceiverBay + FVector(0.f, 0.f, 140.f); return true; }
+			}
+			else
+			{
+				const EAshfallPostKind Want = Key == TEXT("cargo:dispatch") ? EAshfallPostKind::Dispatch
+					: (Key == TEXT("mule:motor_post") ? EAshfallPostKind::MuleMotor : EAshfallPostKind::DepartureBoard);
+				for (const AAshfallVehiclePost* Post : Dir->Posts)
+				{
+					if (Post && Post->Kind == Want) { OutUnreal = Post->GetActorLocation() + FVector(0.f, 0.f, 140.f); return true; }
+				}
+			}
+		}
+	}
+	if (World && Key == TEXT("pip:field_seat"))
+	{
+		if (TActorIterator<AAshfallPip> It(World); It)
+		{
+			OutUnreal = It->GetActorLocation() + FVector(0.f, 0.f, 90.f);
+			return true;
+		}
+	}
+	if (!World)
+	{
+		return false;
 	}
 	if (Key.StartsWith(TEXT("npc:")))
 	{
@@ -1559,16 +2215,71 @@ bool UAshfallHudWidget::ResolveTarget(const FString& Key, const FVector& UnityAt
 		}
 		return false;
 	}
+	if (Key == TEXT("dealer"))
+	{
+		for (TActorIterator<AAshfallNpc> It(World); It; ++It)
+		{
+			if (It->NpcId == FName(TEXT("npc_brann")))
+			{
+				OutUnreal = It->GetActorLocation();
+				return true;
+			}
+		}
+		if (const AAshfallLandmark* L = AAshfallLandmark::Find(World, FName(TEXT("salvage_shop"))))
+		{
+			OutUnreal = L->GetActorLocation();
+			return true;
+		}
+		return false;
+	}
+	if (Key == TEXT("fabricator"))
+	{
+		for (TActorIterator<AAshfallAssemblyBench> It(World); It; ++It)
+		{
+			if (It->InstancePath == TEXT("Steady Hands bench"))
+			{
+				OutUnreal = It->GetActorLocation();
+				return true;
+			}
+		}
+		if (const AAshfallLandmark* L = AAshfallLandmark::Find(World, FName(TEXT("salvage_shop"))))
+		{
+			OutUnreal = L->GetActorLocation();
+			return true;
+		}
+		return false;
+	}
 	// Guidance keys the journal writes, then any landmark id (Unity FieldOrders.guidanceTargets are scene points; the
 	// port has the QA landmarks at the same places for the city ones).
 	FString Landmark = Key;
 	if (Key == TEXT("hill")) Landmark = TEXT("hill_tree");
 	else if (Key == TEXT("lattice")) Landmark = TEXT("lattice_jack");
+	else if (Key == TEXT("depot") || Key == TEXT("foreman")) Landmark = TEXT("depot_yard");
+	else if (Key == TEXT("armour_bench") || Key == TEXT("armoury_bench")) Landmark = TEXT("armoury");
+	else if (Key == TEXT("fabrication_bench")) Landmark = TEXT("salvage_shop");
+	else if (Key == TEXT("caravan")) Landmark = TEXT("berms_caravan");
+	else if (Key == TEXT("relay_knoll")) Landmark = TEXT("berms_relay_knoll");
+	else if (Key == TEXT("scrapyard")) Landmark = TEXT("berms_scrapyard");
+	else if (Key == TEXT("fans_camp")) Landmark = TEXT("nextlevel_ironclad_camp");
+	else if (Key == TEXT("reaper_den")) Landmark = TEXT("nextlevel_reaper_den");
+	else if (Key == TEXT("post_relay")) Landmark = TEXT("nextlevel_post_relay");
+	else if (Key == TEXT("aquifer_derrick")) Landmark = TEXT("berms_derrick");
+	else if (Key == TEXT("tube_pylon")) Landmark = TEXT("berms_tube_pylon");
+	else if (Key == TEXT("cinderline")) Landmark = TEXT("bz_cinderline_post");
+	else if (Key == TEXT("bloomworks")) Landmark = TEXT("bz_bloomworks_post");
 	if (const AAshfallLandmark* L = AAshfallLandmark::Find(World, FName(*Landmark)))
 	{
 		OutUnreal = L->GetActorLocation();
 		return true;
 	}
+	if (Key == TEXT("scrapyard")) { OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-275.6, 2.0, -98.57)); return true; }
+	if (Key == TEXT("fans_camp")) { OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-492.0, 5.1, -108.0)); return true; }
+	if (Key == TEXT("reaper_den")) { OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-242.0, 0.13, 142.0)); return true; }
+	if (Key == TEXT("post_relay")) { OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-432.0, 4.14, 22.0)); return true; }
+	if (Key == TEXT("aquifer_derrick")) { OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-302.0, 1.84, 140.0)); return true; }
+	if (Key == TEXT("tube_pylon")) { OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-424.0, 3.19, -96.0)); return true; }
+	if (Key == TEXT("cinderline")) { OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-119.8, 0.0, 6.9)); return true; }
+	if (Key == TEXT("bloomworks")) { OutUnreal = FAshfallUnitySpace::PositionToUnreal(FVector(-313.0, 0.0, -74.3)); return true; }
 	return false;
 }
 
@@ -1661,10 +2372,147 @@ void UAshfallHudWidget::PaintWeapon(AshfallDraw::FCtx& C, FVector2f S) const
 		AshfallDraw::Rect(Ctx, FVector2f(X + I * (SegW + 2.f), P.Y + 60.f), FVector2f(SegW, 6.f), bOn ? (Model.Charge < 0.2f ? Amber() : Cyan()) : WithAlpha(CyanFaint(), 0.7f));
 	}
 	AshfallDraw::Text(Ctx, Model.bAuto ? TEXT("AUTO") : TEXT("SEMI"), Cap, FVector2f(X, P.Y + 70.f), White());
+	if (Model.bUsesAmmo && Model.AmmoCount >= 0)
+	{
+		const FString AmmoStr = FString::Printf(TEXT("%s · %d"), Model.AmmoLabel.IsEmpty() ? TEXT("AMMO") : *Model.AmmoLabel, Model.AmmoCount);
+		AshfallDraw::Text(Ctx, AmmoStr, Cap, FVector2f(X + 46.f, P.Y + 70.f), Model.AmmoCount > 0 ? CyanBright() : AmberText());
+	}
 	if (!Model.Condition.IsEmpty())
 	{
 		const FVector2f CS = AshfallDraw::Measure(Model.Condition, Cap);
 		AshfallDraw::Text(Ctx, Model.Condition, Cap, FVector2f(X + 210.f - CS.X, P.Y + 70.f), Model.ConditionLevel == 2 ? Red() : (Model.ConditionLevel == 1 ? AmberText() : WhiteDim()));
+	}
+}
+
+void UAshfallHudWidget::PaintVehicle(AshfallDraw::FCtx& C, FVector2f S) const
+{
+	const float A = Alpha[GVehicle];
+	if (A <= 0.001f || !Model.bDrivingVehicle)
+	{
+		return;
+	}
+	AshfallDraw::FCtx Ctx(C.Out, C.Layer, C.Geo, C.Opacity * A);
+	const bool bLarge = LargerText();
+	const float W = bLarge ? 400.f : 360.f;
+	const float H = Model.bVehicleHasFuel ? (bLarge ? 156.f : 140.f) : (bLarge ? 124.f : 110.f);
+	const float Bottom = Model.bArmed ? (bLarge ? 286.f : 260.f) : (bLarge ? 170.f : 156.f);
+	const FVector2f P(S.X - 64.f - W, S.Y - Bottom - H);
+
+	const float FuelFrac = Model.bVehicleHasFuel ? FMath::Clamp(Model.VehicleFuelMetres / FMath::Max(1.f, Model.VehicleFuelCapacity), 0.f, 1.f) : 1.f;
+	const bool bFuelCrit = Model.bVehicleHasFuel && (Model.VehicleFuelMetres <= 0.1f || FuelFrac < 0.10f);
+	const bool bFuelLow = Model.bVehicleHasFuel && !bFuelCrit && (Model.VehicleFuelMetres < 25.f || FuelFrac < 0.25f);
+	const bool bArmourCrit = Model.VehicleArmourPct <= 15.f;
+	const bool bArmourWarn = !bArmourCrit && Model.VehicleArmourPct <= 35.f;
+
+	const FLinearColor FrameBorder = (bFuelCrit || bArmourCrit)
+		? Red()
+		: ((bFuelLow || bArmourWarn || Model.bVehicleAutoBrake) ? Amber() : WithAlpha(CyanDim(), 0.78f));
+	const FLinearColor BracketCol = (bFuelCrit || bArmourCrit)
+		? Red()
+		: ((bFuelLow || bArmourWarn) ? AmberText() : Cyan());
+
+	AshfallDraw::CutFrame(Ctx, P, FVector2f(W, H), FVector4f(12.f, 0.f, 12.f, 0.f), BgPanel(), FrameBorder, 1.f);
+	Ctx.Layer += 1;
+	AshfallDraw::Brackets(Ctx, P, FVector2f(W, H), 10.f, 1.f, BracketCol);
+
+	const FSlateFontInfo Lab = Font(T::Label);
+	const FSlateFontInfo Cap = Font(T::Caption);
+	const FSlateFontInfo Data = Font(T::Data);
+	const FSlateFontInfo SpeedFont = FontPx(EFace::NumSemiBold, bLarge ? 27.f : 23.f);
+
+	// Header row: vehicle name + live status badge.
+	AshfallDraw::Text(Ctx, Model.VehicleName, Lab, P + FVector2f(14.f, 9.f), CyanBright());
+	FString StatusStr = TEXT("DRIVE");
+	FLinearColor StatusCol = Mint();
+	if (Model.bVehicleAutoBrake)
+	{
+		StatusStr = TEXT("AEB");
+		StatusCol = Red();
+	}
+	else if (Model.bVehicleHasFuel && Model.VehicleFuelMetres < 25.f)
+	{
+		StatusStr = TEXT("LOW CHARGE · H");
+		StatusCol = AmberText();
+	}
+	else if (Model.bVehicleParked)
+	{
+		StatusStr = TEXT("PARKED");
+		StatusCol = WhiteDim();
+	}
+	const FVector2f StatusSz = AshfallDraw::Measure(StatusStr, Cap);
+	AshfallDraw::Text(Ctx, StatusStr, Cap, FVector2f(P.X + W - 14.f - StatusSz.X, P.Y + 11.f), StatusCol);
+	AshfallDraw::Rect(Ctx, P + FVector2f(14.f, bLarge ? 32.f : 28.f), FVector2f(W - 28.f, 1.f), WithAlpha(CyanDim(), 0.55f));
+
+	// Speed row: numeric km/h readout + 20-segment bar scaled against top speed.
+	const float SpeedY = P.Y + (bLarge ? 38.f : 34.f);
+	const FString SpeedVal = FString::FromInt(FMath::RoundToInt(Model.VehicleSpeedMps * 3.6f));
+	const FVector2f SpeedValSz = AshfallDraw::Measure(SpeedVal, SpeedFont);
+	const FVector2f SpeedCapSz = AshfallDraw::Measure(TEXT("SPEED"), Cap);
+	const FVector2f UnitSz = AshfallDraw::Measure(TEXT("KM/H"), Cap);
+	AshfallDraw::Text(Ctx, TEXT("SPEED"), Cap, FVector2f(P.X + 14.f, SpeedY + (SpeedValSz.Y - SpeedCapSz.Y) * 0.5f), WhiteDim());
+	const float NumX = P.X + (bLarge ? 68.f : 60.f);
+	AshfallDraw::Text(Ctx, SpeedVal, SpeedFont, FVector2f(NumX, SpeedY), White());
+	AshfallDraw::Text(Ctx, TEXT("KM/H"), Cap, FVector2f(NumX + SpeedValSz.X + 5.f, SpeedY + SpeedValSz.Y - UnitSz.Y - 3.f), Grey());
+
+	const float SegBarX = P.X + (bLarge ? 168.f : 152.f);
+	const float SegBarW = (P.X + W - 14.f) - SegBarX;
+	const float SpeedFrac = FMath::Clamp(Model.VehicleSpeedMps / FMath::Max(1.f, Model.VehicleMaxSpeedMps), 0.f, 1.f);
+	const bool bOverLimit = Model.VehicleSpeedMps > Model.VehicleMaxSpeedMps * 1.02f;
+	const int32 Segs = 20;
+	const float SegGap = 2.f;
+	const float SegW = (SegBarW - (Segs - 1) * SegGap) / Segs;
+	const float SegY = SpeedY + (SpeedValSz.Y - 7.f) * 0.5f;
+	for (int32 I = 0; I < Segs; ++I)
+	{
+		const bool bLit = (I + 0.5f) / Segs <= SpeedFrac;
+		const FLinearColor SegCol = bLit
+			? (bOverLimit ? Amber() : (I >= 16 ? CyanBright() : Cyan()))
+			: WithAlpha(CyanFaint(), 0.65f);
+		AshfallDraw::Rect(Ctx, FVector2f(SegBarX + I * (SegW + SegGap), SegY), FVector2f(SegW, 7.f), SegCol);
+	}
+
+	// Armour + Fuel rows with aligned gauge tracks.
+	const FString ArmourStr = FString::Printf(TEXT("%d%%"), FMath::RoundToInt(Model.VehicleArmourPct));
+	const FVector2f ArmourSz = AshfallDraw::Measure(ArmourStr, Data);
+	FString FuelStr;
+	FVector2f FuelSz = FVector2f::ZeroVector;
+	if (Model.bVehicleHasFuel)
+	{
+		FuelStr = FString::Printf(TEXT("%.0f / %.0f m · %d %s"),
+			Model.VehicleFuelMetres, Model.VehicleFuelCapacity, Model.VehicleNanoCells,
+			Model.VehicleNanoCells == 1 ? TEXT("CELL") : TEXT("CELLS"));
+		FuelSz = AshfallDraw::Measure(FuelStr, Data);
+	}
+	const float GaugeX = P.X + (bLarge ? 106.f : 96.f);
+	const float MaxReadoutW = FMath::Max(ArmourSz.X, FuelSz.X);
+	const float GaugeW = FMath::Max(68.f, (P.X + W - 14.f) - GaugeX - MaxReadoutW - 10.f);
+	const float GaugeH = bLarge ? 7.f : 6.f;
+	const float IconSize = bLarge ? 16.f : 14.f;
+	const float RowH = bLarge ? 34.f : 30.f;
+
+	auto DrawGaugeRow = [&](float RowY, const TCHAR* IconName, const TCHAR* LabelText, float Frac, const FString& Readout, const FVector2f& ReadoutSz, const FLinearColor& FillCol, const FLinearColor& TextCol)
+	{
+		AshfallDraw::Icon(Ctx, IconName, FVector2f(P.X + 14.f, RowY + (RowH - IconSize) * 0.5f), FVector2f(IconSize, IconSize), FillCol, true);
+		const FVector2f LblSz = AshfallDraw::Measure(LabelText, Cap);
+		AshfallDraw::Text(Ctx, LabelText, Cap, FVector2f(P.X + 34.f, RowY + (RowH - LblSz.Y) * 0.5f), WhiteDim());
+		const FVector2f TrackPos(GaugeX, RowY + (RowH - GaugeH) * 0.5f);
+		AshfallDraw::Rect(Ctx, TrackPos - FVector2f(1.f, 1.f), FVector2f(GaugeW + 2.f, GaugeH + 2.f), WithAlpha(Halo(), 0.6f));
+		AshfallDraw::Rect(Ctx, TrackPos, FVector2f(GaugeW, GaugeH), WithAlpha(CyanFaint(), AshfallTokens::Alpha::Track * 2.f));
+		AshfallDraw::Rect(Ctx, TrackPos, FVector2f(GaugeW * FMath::Clamp(Frac, 0.f, 1.f), GaugeH), FillCol);
+		AshfallDraw::Text(Ctx, Readout, Data, FVector2f(P.X + W - 14.f - ReadoutSz.X, RowY + (RowH - ReadoutSz.Y) * 0.5f), TextCol);
+	};
+
+	const float ArmourY = P.Y + (bLarge ? 78.f : 70.f);
+	const FLinearColor ArmourCol = bArmourCrit ? Red() : (bArmourWarn ? Amber() : CyanBright());
+	const FLinearColor ArmourTxtCol = bArmourCrit ? Red() : (bArmourWarn ? AmberText() : White());
+	DrawGaugeRow(ArmourY, TEXT("shield"), TEXT("ARMOUR"), Model.VehicleArmourPct / 100.f, ArmourStr, ArmourSz, ArmourCol, ArmourTxtCol);
+
+	if (Model.bVehicleHasFuel)
+	{
+		const float FuelY = ArmourY + RowH;
+		const FLinearColor FuelCol = bFuelCrit ? Red() : (bFuelLow ? Amber() : FLinearColor(FColor(0x64, 0xF1, 0xF0)));
+		const FLinearColor FuelTxtCol = bFuelCrit ? Red() : (bFuelLow ? AmberText() : White());
+		DrawGaugeRow(FuelY, TEXT("cell"), TEXT("FUEL"), FuelFrac, FuelStr, FuelSz, FuelCol, FuelTxtCol);
 	}
 }
 
@@ -1750,29 +2598,50 @@ void UAshfallHudWidget::PaintRadio(AshfallDraw::FCtx& C, FVector2f S) const
 
 void UAshfallHudWidget::PaintWorldMark(AshfallDraw::FCtx& C, FVector2f S) const
 {
-	if (!Model.bHasTarget || (Layout != EAshfallHudLayout::Play && Layout != EAshfallHudLayout::Window))
+	if (Layout != EAshfallHudLayout::Play && Layout != EAshfallHudLayout::Window)
 	{
 		return;
 	}
-	// Ocular.uss .oc-world-mark: the label (amber), the diamond (26), the distance (white); off screen it waits at the
-	// lens edge on the side to turn with a chevron (Unity R17: "SCAVENGER'S CAMP  ◀◆  206 m" at the left edge).
 	const FSlateFontInfo Cap = Font(T::Caption);
 	const FSlateFontInfo Data = Font(T::Data);
-	const FVector2f P = TargetScreen;
-	const FVector2f LS = AshfallDraw::Measure(Model.TargetLabel, Cap);
-	AshfallDraw::Text(C, Model.TargetLabel, Cap, FVector2f(P.X - LS.X * 0.5f, P.Y - 34.f), AmberText());
-	AshfallDraw::Diamond(C, P, 18.f, WithAlpha(Halo(), 0.7f), true);
-	AshfallDraw::Diamond(C, P, 14.f, AmberText(), false, 2.f, true);
-	AshfallDraw::Diamond(C, P, 5.f, AmberText(), true);
-	if (!bTargetOnScreen)
+	if (Model.bHasTarget)
 	{
-		const float Dir = TargetSide < 0 ? -1.f : 1.f;
-		const FVector2f Tip = P + FVector2f(Dir * 20.f, 0.f);
-		AshfallDraw::FillPoly(C, { Tip, Tip + FVector2f(-Dir * 8.f, -6.f), Tip + FVector2f(-Dir * 8.f, 6.f) }, AmberText());
+		// Ocular.uss .oc-world-mark: the label (amber), the diamond (26), the distance (white); off screen it waits at the
+		// lens edge on the side to turn with a chevron (Unity R17: "SCAVENGER'S CAMP  ◀◆  206 m" at the left edge).
+		const FVector2f P = TargetScreen;
+		const FVector2f LS = AshfallDraw::Measure(Model.TargetLabel, Cap);
+		AshfallDraw::Text(C, Model.TargetLabel, Cap, FVector2f(P.X - LS.X * 0.5f, P.Y - 34.f), AmberText());
+		AshfallDraw::Diamond(C, P, 18.f, WithAlpha(Halo(), 0.7f), true);
+		AshfallDraw::Diamond(C, P, 14.f, AmberText(), false, 2.f, true);
+		AshfallDraw::Diamond(C, P, 5.f, AmberText(), true);
+		if (!bTargetOnScreen)
+		{
+			const float Dir = TargetSide < 0 ? -1.f : 1.f;
+			const FVector2f Tip = P + FVector2f(Dir * 20.f, 0.f);
+			AshfallDraw::FillPoly(C, { Tip, Tip + FVector2f(-Dir * 8.f, -6.f), Tip + FVector2f(-Dir * 8.f, 6.f) }, AmberText());
+		}
+		const FString Dist = AshfallAnchorRules::Distance(Model.TargetDistance);
+		const FVector2f DS = AshfallDraw::Measure(Dist, Data);
+		AshfallDraw::Text(C, Dist, Data, FVector2f(P.X - DS.X * 0.5f, P.Y + 14.f), White());
 	}
-	const FString Dist = AshfallAnchorRules::Distance(Model.TargetDistance);
-	const FVector2f DS = AshfallDraw::Measure(Dist, Data);
-	AshfallDraw::Text(C, Dist, Data, FVector2f(P.X - DS.X * 0.5f, P.Y + 14.f), White());
+	if (Model.bHasPack)
+	{
+		const FVector2f P = PackScreen;
+		const FVector2f LS = AshfallDraw::Measure(TEXT("PACK"), Cap);
+		AshfallDraw::Text(C, TEXT("PACK"), Cap, FVector2f(P.X - LS.X * 0.5f, P.Y - 30.f), CyanBright());
+		AshfallDraw::Diamond(C, P, 14.f, WithAlpha(Halo(), 0.7f), true);
+		AshfallDraw::Diamond(C, P, 10.f, CyanBright(), false, 1.8f, true);
+		AshfallDraw::Diamond(C, P, 4.f, CyanBright(), true);
+		if (!bPackOnScreen)
+		{
+			const float Dir = PackSide < 0 ? -1.f : 1.f;
+			const FVector2f Tip = P + FVector2f(Dir * 16.f, 0.f);
+			AshfallDraw::FillPoly(C, { Tip, Tip + FVector2f(-Dir * 7.f, -5.f), Tip + FVector2f(-Dir * 7.f, 5.f) }, CyanBright());
+		}
+		const FString Dist = AshfallAnchorRules::Distance(Model.PackDistance);
+		const FVector2f DS = AshfallDraw::Measure(Dist, Data);
+		AshfallDraw::Text(C, Dist, Data, FVector2f(P.X - DS.X * 0.5f, P.Y + 12.f), White());
+	}
 }
 
 void UAshfallHudWidget::PaintCombatFeedback(AshfallDraw::FCtx& C, FVector2f S) const
@@ -1780,6 +2649,34 @@ void UAshfallHudWidget::PaintCombatFeedback(AshfallDraw::FCtx& C, FVector2f S) c
 	if (Layout != EAshfallHudLayout::Play && Layout != EAshfallHudLayout::Window)
 	{
 		return;
+	}
+	if (Layout == EAshfallHudLayout::Play && (bReticleArmed || bFirstPersonView))
+	{
+		const FVector2f Center = S * 0.5f;
+		const FLinearColor ShadowCol = WithAlpha(Halo(), 0.55f);
+		if (bReticleArmed)
+		{
+			const FLinearColor RetCol = bReticleHostile
+				? FLinearColor(0.98f, 0.42f, 0.24f, 0.94f)
+				: (bReticleAiming ? WithAlpha(CyanBright(), 0.94f) : WithAlpha(White(), 0.88f));
+			const float Gap = FMath::Clamp(ReticleSpread, 4.f, 34.f);
+			const float TickLen = FMath::Lerp(7.5f, 6.f, ReticleAimBlend);
+			const FVector2f Dirs[4] = { {1.f, 0.f}, {-1.f, 0.f}, {0.f, 1.f}, {0.f, -1.f} };
+			for (const FVector2f& D : Dirs)
+			{
+				AshfallDraw::Line(C, Center + D * Gap, Center + D * (Gap + TickLen), ShadowCol, 3.0f, true);
+				AshfallDraw::Line(C, Center + D * Gap, Center + D * (Gap + TickLen), RetCol, 1.6f, true);
+			}
+			AshfallDraw::Rect(C, Center - FVector2f(1.8f, 1.8f), FVector2f(3.6f, 3.6f), ShadowCol);
+			AshfallDraw::Rect(C, Center - FVector2f(1.0f, 1.0f), FVector2f(2.0f, 2.0f), RetCol);
+		}
+		else
+		{
+			const FLinearColor DotCol = bReticleInteract ? WithAlpha(CyanBright(), 0.92f) : WithAlpha(White(), 0.72f);
+			const float R = bReticleInteract ? 2.6f : 2.0f;
+			AshfallDraw::Rect(C, Center - FVector2f(R + 1.f, R + 1.f), FVector2f((R + 1.f) * 2.f, (R + 1.f) * 2.f), ShadowCol);
+			AshfallDraw::Rect(C, Center - FVector2f(R, R), FVector2f(R * 2.f, R * 2.f), DotCol);
+		}
 	}
 	if (Layout == EAshfallHudLayout::Play && HitMarkerTimer > 0.001f && FAshfallSettings::Get().bHitMarkers)
 	{
@@ -1799,25 +2696,159 @@ void UAshfallHudWidget::PaintCombatFeedback(AshfallDraw::FCtx& C, FVector2f S) c
 			}
 		}
 	}
-	if (Layout == EAshfallHudLayout::Play && TrackedDroid.IsValid() && TrackedDroidTimer > 0.001f)
+	if (Layout == EAshfallHudLayout::Play)
 	{
-		const UAshfallHealthComponent* DroidHealth = TrackedDroid->GetHealth();
-		if (DroidHealth && DroidHealth->Alive() && DroidHealth->Max() > 0.f)
+		const FSlateFontInfo Cap = FontPx(EFace::CapsSemiBold, 10.f, 0.5f);
+		for (const FOverheadEnemyBar& Bar : OverheadBars)
 		{
-			const float W = 240.f, H = 34.f;
-			const FVector2f Pos(S.X * 0.5f - W * 0.5f, 82.f);
-			const float Fade = FMath::Clamp(TrackedDroidTimer / 0.4f, 0.f, 1.f);
+			const bool bTargeted = Bar.bIsPrimary || Bar.bIsSecondary;
+			const float W = bTargeted ? 112.f : 84.f;
+			const float H = bTargeted ? 8.f : 6.f;
+			const float DistAlpha = bTargeted ? 1.f : FMath::Clamp(1.f - (Bar.DistanceM - 28.f) / 18.f, 0.45f, 1.f);
+			const FLinearColor ConCol = AshfallHud::ConColour(Bar.Con);
+			const FVector2f TopLeft(Bar.ScreenPos.X - W * 0.5f, Bar.ScreenPos.Y - H * 0.5f);
+			AshfallDraw::FCtx EC(C.Out, C.Layer, C.Geo, C.Opacity * DistAlpha);
+
+			// Dark halo/backing + border + con-colored health fill
+			AshfallDraw::Rect(EC, TopLeft - FVector2f(2.f, 2.f), FVector2f(W + 4.f, H + 4.f), WithAlpha(Halo(), 0.78f));
+			AshfallDraw::Rect(EC, TopLeft, FVector2f(W, H), WithAlpha(BgPanel(), 0.92f));
+			AshfallDraw::Rect(EC, TopLeft + FVector2f(1.f, 1.f), FVector2f(FMath::Max(0.f, (W - 2.f) * Bar.HealthFrac), H - 2.f), ConCol);
+			AshfallDraw::Lines(EC, { TopLeft, TopLeft + FVector2f(W, 0.f), TopLeft + FVector2f(W, H), TopLeft + FVector2f(0.f, H), TopLeft },
+				WithAlpha(bTargeted ? (Bar.bIsSecondary && !Bar.bIsPrimary ? CyanBright() : AmberText()) : ConCol, bTargeted ? 0.95f : 0.75f), bTargeted ? 1.4f : 1.f);
+
+			if (Bar.bIsPrimary)
+			{
+				AshfallDraw::Brackets(EC, TopLeft - FVector2f(4.f, 4.f), FVector2f(W + 8.f, H + 8.f), 5.f, 1.5f, AmberText());
+			}
+			if (Bar.bIsSecondary)
+			{
+				AshfallDraw::Diamond(EC, FVector2f(TopLeft.X - 8.f, TopLeft.Y + H * 0.5f), 5.5f, CyanBright(), true);
+			}
+
+			// Level / name / tag above the bar
+			FString Head = (bTargeted || Bar.DistanceM < 26.f)
+				? FString::Printf(TEXT("LV %d · %s"), Bar.Level, *Bar.Name)
+				: FString::Printf(TEXT("LV %d"), Bar.Level);
+			if (Bar.bIsPrimary && Bar.bIsSecondary) Head = TEXT("[PRI·NANO] ") + Head;
+			else if (Bar.bIsPrimary) Head = TEXT("[PRI] ") + Head;
+			else if (Bar.bIsSecondary) Head = TEXT("[NANO] ") + Head;
+			const FVector2f HS = AshfallDraw::Measure(Head, Cap);
+			AshfallDraw::Text(EC, Head, Cap, FVector2f(Bar.ScreenPos.X - HS.X * 0.5f, TopLeft.Y - HS.Y - 3.f), ConCol);
+
+			// Stun / Snare status badges below the bar
+			if (Bar.bStunned || Bar.bSnared)
+			{
+				TArray<FString> States;
+				if (Bar.bStunned) States.Add(FString::Printf(TEXT("STUN %.1fs"), Bar.StunLeft));
+				if (Bar.bSnared) States.Add(FString::Printf(TEXT("SNARE %.1fs"), Bar.SnareLeft));
+				const FString StatusText = FString::Join(States, TEXT(" · "));
+				const FVector2f SS = AshfallDraw::Measure(StatusText, Cap);
+				AshfallDraw::Text(EC, StatusText, Cap, FVector2f(Bar.ScreenPos.X - SS.X * 0.5f, TopLeft.Y + H + 3.f), Bar.bStunned ? CyanBright() : Mint());
+			}
+		}
+
+		// Top-center Target Frame(s): Primary target (or reticle fallback) and distinct Secondary/Nano target.
+		auto DrawTargetCard = [&](const AAshfallDroid* Droid, EAshfallEnemyCon Con, const FVector2f& Pos, float W, float H, float Fade, const TCHAR* RoleTag, const FLinearColor& AccentCol)
+		{
+			if (!Droid) return;
+			const UAshfallHealthComponent* DroidHealth = Droid->GetHealth();
+			if (!DroidHealth || !DroidHealth->Alive() || DroidHealth->Max() <= 0.f) return;
+			const FLinearColor ConCol = AshfallHud::ConColour(Con);
 			AshfallDraw::FCtx BC(C.Out, C.Layer, C.Geo, C.Opacity * Fade);
-			AshfallDraw::CutFrame(BC, Pos, FVector2f(W, H), FVector4f(8.f, 0.f, 8.f, 0.f), BgPanel(), WithAlpha(Red(), 0.7f), 1.f); BC.Layer += 1;
+			AshfallDraw::CutFrame(BC, Pos, FVector2f(W, H), FVector4f(8.f, 0.f, 8.f, 0.f), BgPanel(), WithAlpha(AccentCol, 0.85f), 1.2f); BC.Layer += 1;
 			const FSlateFontInfo Cap = Font(T::Caption);
-			const FString Label = (TrackedDroid->GetDisplayName().IsEmpty() ? TrackedDroid->GetDroidId() : TrackedDroid->GetDisplayName()).ToUpper();
+			const FString Name = (Droid->GetDisplayName().IsEmpty() ? Droid->GetDroidId() : Droid->GetDisplayName()).ToUpper();
+			const FString Label = RoleTag[0] ? FString::Printf(TEXT("%s · LV %d %s"), RoleTag, FMath::Max(1, Droid->ThreatLevel), *Name)
+				: FString::Printf(TEXT("LV %d %s"), FMath::Max(1, Droid->ThreatLevel), *Name);
 			const FString HpText = FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(DroidHealth->Current()), FMath::CeilToInt(DroidHealth->Max()));
-			AshfallDraw::Text(BC, Label, Cap, Pos + FVector2f(10.f, 5.f), White());
+			AshfallDraw::Text(BC, Label, Cap, Pos + FVector2f(10.f, 5.f), ConCol);
 			const FVector2f HS = AshfallDraw::Measure(HpText, Cap);
 			AshfallDraw::Text(BC, HpText, Cap, Pos + FVector2f(W - 10.f - HS.X, 5.f), WhiteDim());
 			const float Frac = FMath::Clamp(DroidHealth->Current() / DroidHealth->Max(), 0.f, 1.f);
 			AshfallDraw::Rect(BC, Pos + FVector2f(10.f, 22.f), FVector2f(W - 20.f, 5.f), WithAlpha(BgCell(), 0.9f));
-			AshfallDraw::Rect(BC, Pos + FVector2f(10.f, 22.f), FVector2f((W - 20.f) * Frac, 5.f), FLinearColor(0.92f, 0.30f, 0.24f, 1.f));
+			AshfallDraw::Rect(BC, Pos + FVector2f(10.f, 22.f), FVector2f((W - 20.f) * Frac, 5.f), ConCol);
+			if (Droid->IsStunned() || Droid->IsSnared())
+			{
+				TArray<FString> Debuffs;
+				if (Droid->IsStunned()) Debuffs.Add(FString::Printf(TEXT("STUNNED %.1fs"), Droid->StunRemaining()));
+				if (Droid->IsSnared()) Debuffs.Add(FString::Printf(TEXT("SNARED %.1fs"), Droid->SnareRemaining()));
+				AshfallDraw::Text(BC, FString::Join(Debuffs, TEXT(" · ")), Cap, Pos + FVector2f(10.f, H - 14.f), Droid->IsStunned() ? CyanBright() : Mint());
+			}
+		};
+
+		const AAshfallDroid* Pri = PrimaryDroid.Get();
+		const AAshfallDroid* Sec = SecondaryDroid.Get();
+		const bool bHasPri = Pri && Pri->IsAliveDroid();
+		const bool bHasSec = Sec && Sec->IsAliveDroid();
+		const bool bBothDistinct = bHasPri && bHasSec && Pri != Sec;
+		const bool bHasSelf = Model.bSelfTargeted;
+		auto DrawSelfCard = [&](const FVector2f& Pos, float W)
+		{
+			TArray<FString> Buffs;
+			if (Model.ShieldRemaining > 0.05f) Buffs.Add(FString::Printf(TEXT("SHIELD %.0fs"), FMath::CeilToFloat(Model.ShieldRemaining)));
+			if (Model.HotRemaining > 0.05f) Buffs.Add(FString::Printf(TEXT("MEND %.0fs"), FMath::CeilToFloat(Model.HotRemaining)));
+			if (Model.OverchargeRemaining > 0.05f) Buffs.Add(FString::Printf(TEXT("SURGE %.0fs"), FMath::CeilToFloat(Model.OverchargeRemaining)));
+			const float H = Buffs.Num() > 0 ? 48.f : 38.f;
+			AshfallDraw::FCtx BC(C.Out, C.Layer, C.Geo, C.Opacity);
+			AshfallDraw::CutFrame(BC, Pos, FVector2f(W, H), FVector4f(8.f, 0.f, 8.f, 0.f), BgPanel(), WithAlpha(Mint(), 0.9f), 1.3f);
+			BC.Layer += 1;
+			const FSlateFontInfo Cap = Font(T::Caption);
+			AshfallDraw::Text(BC, TEXT("F1 · SELF"), Cap, Pos + FVector2f(10.f, 5.f), Mint());
+			const FString StatText = FString::Printf(TEXT("%d HP · %d NANO"), FMath::CeilToInt(Model.HealthNow), FMath::FloorToInt(Model.NanoNow));
+			const FVector2f SS = AshfallDraw::Measure(StatText, Cap);
+			AshfallDraw::Text(BC, StatText, Cap, Pos + FVector2f(W - 10.f - SS.X, 5.f), WhiteDim());
+			const float BarW = W - 20.f;
+			AshfallDraw::Rect(BC, Pos + FVector2f(10.f, 21.f), FVector2f(BarW, 4.f), WithAlpha(BgCell(), 0.9f));
+			AshfallDraw::Rect(BC, Pos + FVector2f(10.f, 21.f), FVector2f(BarW * FMath::Clamp(Model.Health, 0.f, 1.f), 4.f), Mint());
+			AshfallDraw::Rect(BC, Pos + FVector2f(10.f, 27.f), FVector2f(BarW, 3.f), WithAlpha(BgCell(), 0.9f));
+			AshfallDraw::Rect(BC, Pos + FVector2f(10.f, 27.f), FVector2f(BarW * FMath::Clamp(Model.Nano, 0.f, 1.f), 3.f), CyanBright());
+			if (Buffs.Num() > 0)
+			{
+				AshfallDraw::Text(BC, FString::Join(Buffs, TEXT(" · ")), Cap, Pos + FVector2f(10.f, H - 14.f), Mint());
+			}
+		};
+		if (bHasSelf && bBothDistinct)
+		{
+			const float W = 216.f, H = (Pri->IsStunned() || Pri->IsSnared() || Sec->IsStunned() || Sec->IsSnared()) ? 46.f : 34.f;
+			DrawSelfCard(FVector2f(S.X * 0.5f - W * 1.5f - 8.f, 82.f), W);
+			DrawTargetCard(Pri, PrimaryDroidCon, FVector2f(S.X * 0.5f - W * 0.5f, 82.f), W, H, 1.f, TEXT("PRI"), AmberText());
+			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f + W * 0.5f + 8.f, 82.f), W, H, 1.f, TEXT("TAB·NANO"), CyanBright());
+		}
+		else if (bBothDistinct)
+		{
+			const float W = 236.f, H = (Pri->IsStunned() || Pri->IsSnared() || Sec->IsStunned() || Sec->IsSnared()) ? 46.f : 34.f;
+			DrawTargetCard(Pri, PrimaryDroidCon, FVector2f(S.X * 0.5f - W - 8.f, 82.f), W, H, 1.f, TEXT("PRI"), AmberText());
+			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f + 8.f, 82.f), W, H, 1.f, TEXT("TAB·NANO"), CyanBright());
+		}
+		else if (bHasSelf && (bHasPri || bHasSec))
+		{
+			const float W = 236.f;
+			DrawSelfCard(FVector2f(S.X * 0.5f - W - 8.f, 82.f), W);
+			const AAshfallDroid* Target = bHasPri ? Pri : Sec;
+			const EAshfallEnemyCon Con = bHasPri ? PrimaryDroidCon : SecondaryDroidCon;
+			const float H = (Target->IsStunned() || Target->IsSnared()) ? 46.f : 34.f;
+			const TCHAR* Role = bHasPri ? (bHasSec ? TEXT("PRI·NANO") : TEXT("PRI")) : TEXT("TAB·NANO");
+			DrawTargetCard(Target, Con, FVector2f(S.X * 0.5f + 8.f, 82.f), W, H, 1.f, Role, bHasPri ? AmberText() : CyanBright());
+		}
+		else if (bHasSelf)
+		{
+			DrawSelfCard(FVector2f(S.X * 0.5f - 130.f, 82.f), 260.f);
+		}
+		else if (bHasPri)
+		{
+			const float W = 260.f, H = (Pri->IsStunned() || Pri->IsSnared()) ? 46.f : 34.f;
+			DrawTargetCard(Pri, PrimaryDroidCon, FVector2f(S.X * 0.5f - W * 0.5f, 82.f), W, H, 1.f, bHasSec ? TEXT("PRI·NANO") : TEXT("PRI"), AmberText());
+		}
+		else if (bHasSec)
+		{
+			const float W = 260.f, H = (Sec->IsStunned() || Sec->IsSnared()) ? 46.f : 34.f;
+			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f - W * 0.5f, 82.f), W, H, 1.f, TEXT("TAB·NANO"), CyanBright());
+		}
+		else if (TrackedDroid.IsValid() && TrackedDroidTimer > 0.001f)
+		{
+			const float Fade = FMath::Clamp(TrackedDroidTimer / 0.4f, 0.f, 1.f);
+			const float H = (TrackedDroid->IsStunned() || TrackedDroid->IsSnared()) ? 46.f : 34.f;
+			DrawTargetCard(TrackedDroid.Get(), TrackedDroidCon, FVector2f(S.X * 0.5f - 125.f, 82.f), 250.f, H, Fade, TEXT(""), AshfallHud::ConColour(TrackedDroidCon));
 		}
 	}
 	if (XpToastTimer > 0.001f && !XpToastText.IsEmpty())
@@ -1875,10 +2906,17 @@ void UAshfallHudWidget::PaintDevice(AshfallDraw::FCtx& C, FVector2f S) const
 		AshfallDraw::Icon(Ctx, TEXT("diagnostics"), FVector2f(86.f, 71.f), FVector2f(14.f, 14.f), Cyan(), true);
 		AshfallDraw::Text(Ctx, Model.LatticeLine, Cap, FVector2f(106.f, 72.f), WhiteDim());
 	}
-	// VITALS: a plate with the figure tile, VITALITY and NANO with numbers and four-segment meters (y 385-495).
-	const float Av = 1.f;
+	// Unified left hero stats box: VITALS (figure tile, VITALITY, NANO) and HYDRATION / NUTRITION / CARRY.
+	const float Av = Alpha[GVitals];
+	if (Av <= 0.001f)
+	{
+		return;
+	}
 	AshfallDraw::FCtx Vc(C.Out, C.Layer, C.Geo, C.Opacity * Av);
-	const FVector2f V(64.f, 386.f), VS(436.f, 110.f);
+	const bool bLarge = LargerText();
+	const float NeedRowH = bLarge ? 40.f : 36.f;
+	const float BoxH = 120.f + 3.f * NeedRowH + 10.f;
+	const FVector2f V(64.f, 386.f), VS(436.f, BoxH);
 	AshfallDraw::CutFrame(Vc, V, VS, FVector4f(0.f, 18.f, 0.f, 0.f), WithAlpha(Backing(), 0.55f), WithAlpha(CyanDim(), 0.8f), 1.f); Vc.Layer += 1;
 	AshfallDraw::CutFrame(Vc, V + FVector2f(8.f, 8.f), FVector2f(68.f, 94.f), FVector4f(6.f, 0.f, 6.f, 0.f), BgCell(), WithAlpha(Cyan(), 0.7f), 1.f); Vc.Layer += 1;
 	AshfallDraw::Icon(Vc, TEXT("vitals-figure"), V + FVector2f(16.f, 25.f), FVector2f(52.f, 52.f), CyanBright(), true);
@@ -1904,28 +2942,65 @@ void UAshfallHudWidget::PaintDevice(AshfallDraw::FCtx& C, FVector2f S) const
 			AshfallDraw::Rect(Vc, FVector2f(V.X + 296.f + Sg * 30.f, Y + 6.f), FVector2f(27.f, 6.f), bOn ? Cyan() : WithAlpha(CyanFaint(), 0.7f));
 		}
 	}
-	// Needs: ENERGY / HYDRATION / NUTRITION / CARRY with values and meters, bottom right (x 1460-1865, y 865-1050).
-	const FVector2f N0(S.X - 460.f, S.Y - 215.f), NS(406.f, 186.f);
-	TArray<FVector2f> Plate = { N0 + FVector2f(60.f, 0.f), N0 + FVector2f(NS.X - 30.f, 0.f), N0 + FVector2f(NS.X, 30.f), N0 + FVector2f(NS.X, NS.Y), N0 + FVector2f(0.f, NS.Y) };
-	AshfallDraw::Lines(Vc, Plate, WithAlpha(CyanDim(), 0.8f), 1.2f, false, true);
+	AshfallDraw::Rect(Vc, FVector2f(V.X + 12.f, V.Y + 110.f), FVector2f(VS.X - 24.f, 1.f), WithAlpha(CyanDim(), 0.55f));
+	const float CarryFrac = Model.CarryMaxKg > 0.f ? Model.CarryKg / Model.CarryMaxKg : 0.f;
 	const struct { const TCHAR* Icon; const TCHAR* Name; float F; FString Value; } Needs[] = {
-		{ TEXT("energy"), TEXT("ENERGY"), Model.Nano, FString::Printf(TEXT("%d%%"), FMath::RoundToInt(Model.Nano * 100.f)) },
 		{ TEXT("water"), TEXT("HYDRATION"), Model.Water, FString::Printf(TEXT("%d%%"), FMath::CeilToInt(Model.Water * 100.f)) },
 		{ TEXT("food"), TEXT("NUTRITION"), Model.Food, FString::Printf(TEXT("%d%%"), FMath::CeilToInt(Model.Food * 100.f)) },
-		{ TEXT("carry"), TEXT("CARRY"), Model.CarryMaxKg > 0.f ? Model.CarryKg / Model.CarryMaxKg : 0.f,
-			FString::Printf(TEXT("%s%.1f / %.1f kg"), Model.CarryKg > Model.CarryMaxKg ? TEXT("OVER ") : TEXT(""), Model.CarryKg, Model.CarryMaxKg) } };
-	const FSlateFontInfo NeedFont = FontPx(EFace::CapsSemiBold, 15.f, 0.5f);
-	const FSlateFontInfo ValFont = FontPx(EFace::NumSemiBold, 15.f);
-	for (int32 I = 0; I < 4; ++I)
+		{ TEXT("carry"), TEXT("CARRY"), CarryFrac,
+			FString::Printf(TEXT("%s%.1f / %.1f kg"), CarryFrac > 1.f ? TEXT("OVER ") : TEXT(""), Model.CarryKg, Model.CarryMaxKg) } };
+	const FSlateFontInfo NeedFont = FontPx(EFace::CapsSemiBold, 14.f, 0.5f);
+	const FSlateFontInfo ValFont = FontPx(EFace::NumSemiBold, 14.f);
+	for (int32 I = 0; I < 3; ++I)
 	{
-		const float Y = N0.Y + 18.f + I * 44.f;
-		const bool bWarn = I == 3 ? Needs[I].F > 1.f : Needs[I].F <= 0.25f;
-		AshfallDraw::Icon(Vc, Needs[I].Icon, FVector2f(N0.X + 70.f, Y), FVector2f(16.f, 16.f), bWarn ? Amber() : CyanBright(), true);
-		AshfallDraw::Text(Vc, Needs[I].Name, NeedFont, FVector2f(N0.X + 96.f, Y), bWarn && I == 3 ? AmberText() : White());
+		const float Y = V.Y + 120.f + I * NeedRowH;
+		const bool bWarn = I == 2 ? Needs[I].F >= 0.85f : Needs[I].F <= 0.25f;
+		const bool bOver = I == 2 && Needs[I].F > 1.f;
+		AshfallDraw::Icon(Vc, Needs[I].Icon, FVector2f(V.X + 16.f, Y), FVector2f(16.f, 16.f), bWarn ? Amber() : CyanBright(), true);
+		AshfallDraw::Text(Vc, Needs[I].Name, NeedFont, FVector2f(V.X + 42.f, Y), bOver ? AmberText() : White());
 		const FVector2f VSz = AshfallDraw::Measure(Needs[I].Value, ValFont);
-		AshfallDraw::Text(Vc, Needs[I].Value, ValFont, FVector2f(N0.X + NS.X - 12.f - VSz.X, Y), bWarn ? AmberText() : White());
-		const FVector2f M(N0.X + 96.f, Y + 24.f);
-		AshfallDraw::Rect(Vc, M, FVector2f(NS.X - 108.f, 3.f), WithAlpha(CyanFaint(), 0.8f));
-		AshfallDraw::Rect(Vc, M, FVector2f((NS.X - 108.f) * FMath::Clamp(Needs[I].F, 0.f, 1.f), 3.f), bWarn ? Amber() : Cyan());
+		AshfallDraw::Text(Vc, Needs[I].Value, ValFont, FVector2f(V.X + VS.X - 16.f - VSz.X, Y), bWarn ? AmberText() : White());
+		const FVector2f M(V.X + 42.f, Y + (bLarge ? 23.f : 21.f));
+		AshfallDraw::Rect(Vc, M, FVector2f(VS.X - 58.f, 3.f), WithAlpha(CyanFaint(), 0.8f));
+		AshfallDraw::Rect(Vc, M, FVector2f((VS.X - 58.f) * FMath::Clamp(Needs[I].F, 0.f, 1.f), 3.f), bWarn ? Amber() : Cyan());
 	}
+}
+
+void UAshfallHudWidget::PaintPipRadial(AshfallDraw::FCtx& C, FVector2f Size) const
+{
+	if (!bPipRadialOpen)
+	{
+		return;
+	}
+	const FVector2f Centre = Size * 0.5f;
+	const float R = 148.f;
+	AshfallDraw::CutFrame(C, Centre - FVector2f(76.f, 22.f), FVector2f(152.f, 44.f), FVector4f(8.f, 0.f, 8.f, 0.f),
+		WithAlpha(BgPanel(), 0.92f), PipRadialSector < 0 ? Amber() : Cyan(), LineRegular);
+	C.Layer += 1;
+	const FSlateFontInfo Lab = FontPx(EFace::CapsSemiBold, 11.f, 0.8f, false);
+	const FString Mid = PipRadialSector < 0 ? FString(TEXT("PIP · CANCEL")) : FString(TEXT("PIP ORDER"));
+	const FVector2f MS = AshfallDraw::Measure(Mid, Lab);
+	AshfallDraw::Text(C, Mid, Lab, Centre - MS * 0.5f, PipRadialSector < 0 ? WhiteDim() : CyanBright());
+
+	const TArray<FString> Names = AAshfallPip::RadialNames();
+	const FSlateFontInfo OptFont = FontPx(EFace::TextMedium, 13.f, 0.f, false);
+	for (int32 I = 0; I < Names.Num(); ++I)
+	{
+		// Clockwise from North (0 Assist, 1 Stay, 2 Guard, 3 Attack, 4 Recall, 5 Any ideas?).
+		const float Deg = -90.f + I * 60.f;
+		const float Rad = FMath::DegreesToRadians(Deg);
+		const FVector2f P = Centre + FVector2f(FMath::Cos(Rad), FMath::Sin(Rad)) * R;
+		const bool bSel = PipRadialSector == I;
+		const FVector2f BoxS(126.f, 34.f);
+		AshfallDraw::CutFrame(C, P - BoxS * 0.5f, BoxS, FVector4f(6.f, 0.f, 6.f, 0.f),
+			bSel ? WithAlpha(CyanFaint(), 0.85f) : WithAlpha(BgPanel(), 0.88f),
+			bSel ? CyanBright() : CyanDim(), bSel ? LineFocus : LineRegular);
+		C.Layer += 1;
+		const FString Label = Names[I];
+		const FVector2f TS = AshfallDraw::Measure(Label, OptFont);
+		AshfallDraw::Text(C, Label, OptFont, P - TS * 0.5f, bSel ? White() : WhiteDim());
+	}
+	const TArray<TPair<FString, FString>> Hints = { { TEXT("R"), TEXT("Cancel centre") }, { TEXT("Esc"), TEXT("Release to order") } };
+	const float HW = HintsWidth(Hints, 10.f, 11.f, 18.f);
+	PaintHints(C, Centre + FVector2f(-HW * 0.5f, R + 46.f), Hints, true, 10.f, 11.f, 18.f);
 }

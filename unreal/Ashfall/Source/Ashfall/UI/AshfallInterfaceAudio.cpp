@@ -76,12 +76,6 @@ namespace AshfallInterfaceAudio
 		}
 	}
 
-	const TCHAR* CueName(EAshfallCue Cue)
-	{
-		const int32 I = static_cast<int32>(Cue);
-		return I >= 0 && I < static_cast<int32>(EAshfallCue::Count) ? Specs[I].Name : TEXT("?");
-	}
-
 	void Play(const UObject* WorldContext, EAshfallCue Cue)
 	{
 		EnsureLoaded();

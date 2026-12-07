@@ -18,6 +18,7 @@ struct ASHFALL_API FAshfallFieldSlateCatalog
 {
 	static const TArray<FAshfallFieldSlateEntry>& All();
 	static const FAshfallFieldSlateEntry* Find(const FString& Id);
+	static FString ArchiveFootnote(const FString& Id, bool bHasConflict, bool bHasListening);
 };
 
 struct ASHFALL_API FAshfallBermsSlateDef

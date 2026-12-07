@@ -11,6 +11,8 @@ class UStaticMeshComponent;
 class UPointLightComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
+class UNiagaraComponent;
+class UNiagaraSystem;
 class UStaticMesh;
 
 UCLASS(Transient, NotPlaceable)
@@ -32,13 +34,17 @@ public:
 	static int32 TracersShown;
 	static int32 FlashesShown;
 	static int32 SparksShown;
+	static int32 NiagaraShown;
 
-	/** Shared assets (engine basic shapes and the additive combat FX master). */
+	/** Shared assets (engine basic shapes, additive combat FX master, and Niagara combat systems). */
 	/** The shapes and the additive master are loaded and compiled (FAshfallCombatAssets); nothing is drawn before. */
 	static bool Ready();
 	static UStaticMesh* SphereMesh();
 	static UStaticMesh* CylinderMesh();
 	static UMaterialInterface* AdditiveMaterial();
+	static UNiagaraSystem* MuzzleSystem();
+	static UNiagaraSystem* ImpactSystem();
+	static UNiagaraSystem* BoltRibbonSystem();
 	/** A dynamic instance of the additive master with Color/Intensity set (Color.a ignored). */
 	static UMaterialInstanceDynamic* MakeGlow(UObject* Outer, const FLinearColor& Colour, float Intensity);
 	/** Sets Color/Intensity on a glow instance. */
@@ -49,9 +55,11 @@ public:
 private:
 	static AAshfallCombatFx* Acquire(UWorld* World);
 	void Start(float Seconds, const FLinearColor& Colour, float Intensity);
+	void StartNiagara(UNiagaraSystem* System, float Seconds, const FLinearColor& InColour, float Intensity, float SizeCm, const FVector& EndPoint);
 	void Finish();
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Shape;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UNiagaraComponent> Niagara;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UPointLightComponent> Light;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> Glow;
 	float Age = 0.f, Life = .1f, PeakIntensity = 1.f, PeakLight = 0.f;

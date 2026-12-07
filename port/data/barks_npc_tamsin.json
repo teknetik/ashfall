@@ -10,7 +10,10 @@
       "text": "Mind the step. Always mind the step.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-greet_step.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Back again. Pack holding up?",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-greet_pack.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Twenty years of caravan straps. My shoulders remember every one.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-idle_straps.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "New issue on the shelf. The fab co-op's been busy.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-idle_issue.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Not in here, dear. Holster it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,7 +75,10 @@
       "text": "First run in the Berms done? Your pack will want upgrading.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-ack_primer.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -70,7 +88,10 @@
       "text": "A home of your own. Don't fill the locker with junk.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-ack_home.wav",
       "requires": "flag:home_leased",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -80,8 +101,37 @@
       "text": "Ossa's work again? I'll restock the medkits.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-order_done.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_caravan",
+      "trigger": "Acknowledge",
+      "text": "Heard Daro's cart made the first cistern. Good work.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-ack_caravan.wav",
+      "requires": "flag:freight:first_caravan",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_kell",
+      "trigger": "Acknowledge",
+      "text": "Three Wardens back from the knoll. I'll pack extra dressings.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_tamsin-ack_kell.wav",
+      "requires": "flag:journey:warden_rescue:rifle",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

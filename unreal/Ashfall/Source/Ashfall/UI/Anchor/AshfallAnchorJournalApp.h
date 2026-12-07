@@ -39,6 +39,7 @@ private:
 
 	UPROPERTY(Transient) TObjectPtr<UAshfallAnchorCells> Cells;
 	UPROPERTY(Transient) TObjectPtr<UTextBlock> Briefing;
+	UPROPERTY(Transient) TObjectPtr<class UScrollBox> NotesScroll;
 	UPROPERTY(Transient) TObjectPtr<UTextBlock> Notes;
 	UPROPERTY(Transient) TObjectPtr<class UAshfallButton> TrackButton;
 	UPROPERTY(Transient) TArray<TObjectPtr<class UAshfallButton>> Tabs;

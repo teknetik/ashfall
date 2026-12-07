@@ -54,6 +54,18 @@ void FAshfallAssemblySession::SetPhase(EPhase To)
 	OnPhase.Broadcast(From, To);
 }
 
+const FAshfallAssemblyRecipeData& FAshfallAssemblySession::ActiveRecipe() const
+{
+	if (JobValue) return JobValue->Recipe();
+	if (OpeningRecipe.IsValid() && !bDetached && Crafting && Crafting->OpenTicket()
+		&& Crafting->OpenTicket()->RecipeId == RecipeRef->CraftRecipeId
+		&& FAshfallAssemblyJob::SavedRecipeId(Crafting->AssemblyBlob) == OpeningRecipe->Id)
+	{
+		return *OpeningRecipe;
+	}
+	return *RecipeRef;
+}
+
 FString FAshfallAssemblySession::Blob() const { return bDetached || !Crafting ? DetachedBlob : Crafting->AssemblyBlob; }
 void FAshfallAssemblySession::SetBlob(const FString& Value) { if (bDetached || !Crafting) DetachedBlob = Value; else Crafting->AssemblyBlob = Value; }
 void FAshfallAssemblySession::Note(const FString& Text) { LastNoticeValue = Text; OnNotice.Broadcast(Text); }
@@ -131,6 +143,7 @@ bool FAshfallAssemblySession::Open(bool bAllowDetached)
 	LastHelpCaptionValue.Reset();
 	ReportStage();
 	BrannTakes();
+	if (Phase == EPhase::Working) TutorObserve();
 	return true;
 }
 
@@ -143,10 +156,11 @@ void FAshfallAssemblySession::ReportStage()
 	{
 		// the schematic on the backboard: the stage in hand lit, finished ones ticked
 		const int32 Now = JobValue->StageIndex();
-		for (int32 i = 0; i < Recipe().Stages.Num(); ++i)
+		const FAshfallAssemblyRecipeData& CurRecipe = ActiveRecipe();
+		for (int32 i = 0; i < CurRecipe.Stages.Num(); ++i)
 		{
 			const float V = i < Now ? 1.f : i == Now ? .5f : 0.f;
-			const FString A = Bench->Layout().Schematic + TEXT("_") + Recipe().Stages[i].Id, B = Bench->Layout().Schematic + TEXT(".") + Recipe().Stages[i].Id;
+			const FString A = Bench->Layout().Schematic + TEXT("_") + CurRecipe.Stages[i].Id, B = Bench->Layout().Schematic + TEXT(".") + CurRecipe.Stages[i].Id;
 			if (Bench->HasParam(A)) Bench->SetParam(A, V); else if (Bench->HasParam(B)) Bench->SetParam(B, V);
 		}
 	}
@@ -155,7 +169,7 @@ void FAshfallAssemblySession::ReportStage()
 
 bool FAshfallAssemblySession::StageDue(const FString& StageId) const
 {
-	const int32 I = Recipe().StageIndexOf(StageId);
+	const int32 I = ActiveRecipe().StageIndexOf(StageId);
 	return I < 0 || !JobValue || I <= JobValue->StageIndex();
 }
 
@@ -196,11 +210,12 @@ TArray<FString> FAshfallAssemblySession::WaitingParts() const
 	TArray<FString> Out;
 	const bool bAttached = !bDetached && Crafting;
 	const FAshfallAssemblyTicket* T = bAttached ? Crafting->OpenTicket() : nullptr;
-	const bool bMine = T && T->RecipeId == Recipe().CraftRecipeId;
-	const int32 Reached = JobValue ? JobValue->StageIndex() : bMine ? Recipe().StageIndexOf(Crafting->AssemblyStageId) : -1;
-	for (const FAshfallAssemblyWaitDef& W : Recipe().Waits)
+	const FAshfallAssemblyRecipeData& CurRecipe = ActiveRecipe();
+	const bool bMine = T && T->RecipeId == CurRecipe.CraftRecipeId;
+	const int32 Reached = JobValue ? JobValue->StageIndex() : bMine ? CurRecipe.StageIndexOf(Crafting->AssemblyStageId) : -1;
+	for (const FAshfallAssemblyWaitDef& W : CurRecipe.Waits)
 	{
-		const int32 I = Recipe().StageIndexOf(W.Stage);
+		const int32 I = CurRecipe.StageIndexOf(W.Stage);
 		bool bHide = I >= 0 && Reached < I;
 		if (!bHide && bAttached) bHide = !bMine || T->Waiting.Contains(W.Stage);
 		if (bHide) Out.Append(W.Parts);
@@ -391,6 +406,7 @@ bool FAshfallAssemblySession::Complete(const FAshfallAssemblyActionRef& Ref, flo
 	for (const FString& Id : Prog.Unlocked) if (!WillHelp(Id)) Say(TEXT("step.start:") + Id);
 	if (Prog.bJobDone) { Finish(); return true; }
 	if (!bBrann) BrannTakes();
+	if (Phase == EPhase::Working) TutorObserve();
 	return true;
 }
 
@@ -406,6 +422,7 @@ void FAshfallAssemblySession::RaiseFault(const FAshfallAssemblyActionRef& Ref, c
 	if (!bSaid) Say(TEXT("step.fault:") + Ref.Step->Id);
 	SetBlob(JobValue->ToBlob());
 	OnFaulted.Broadcast(Ref.Step->Id, Kind);
+	if (Phase == EPhase::Working) TutorObserve();
 }
 
 void FAshfallAssemblySession::Finish()
@@ -423,7 +440,7 @@ void FAshfallAssemblySession::HandOver()
 	Result.Score = JobValue->Score();
 	Result.Faults = JobValue->Faults();
 	Result.Seconds = JobValue->Seconds;
-	Result.Byproducts = Recipe().Byproducts;
+	Result.Byproducts = ActiveRecipe().Byproducts;
 	LastResultValue = Result;
 	if (bDetached || !Crafting)
 		Note(FString::Printf(TEXT("Bench job finished (%s, score %.2f). Detached QA job: nothing was granted."), *FAshfallCraftingText::QualityName(Result.Quality), Result.Score));
@@ -431,6 +448,15 @@ void FAshfallAssemblySession::HandOver()
 	{
 		FString Reason;
 		if (!Crafting->CompleteAssembly(&Result, Reason)) Note(TEXT("The bench job is finished, but the part could not be handed over: ") + Reason);
+		else
+		{
+			const FAshfallCraftRecipe* R = Crafting->Recipe(Result.RecipeId);
+			const FString ItemName = FAshfallCraftingText::ItemName(Crafting, R ? R->OutputItemId : FName());
+			const FString QualityName = FAshfallCraftingText::QualityName(Result.Quality);
+			Note(Crafting->LastAssemblyFitted()
+				? FString::Printf(TEXT("Built and fitted %s (%s)."), *ItemName, *QualityName)
+				: FString::Printf(TEXT("Built %s (%s)."), *ItemName, *QualityName));
+		}
 	}
 	SetBlob(FString());
 }

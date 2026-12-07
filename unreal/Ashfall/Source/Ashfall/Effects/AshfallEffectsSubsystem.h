@@ -1,12 +1,13 @@
 // Ambient effects (Unity AmbientLife, CityAtmosphere's drifting dust, WindborneDust, the weather's blowing sand and
-// FireFlicker): sprite clouds at their Unity positions, tinted by the light clock, steam in puffs, the barrel fire's light
-// flickering at night; everything stopped by Reduced Motion. Dust follows the weather. No new lights: the fire lights
-// are Unity's own, placed by the importer and found here by their Unity path tag.
-// Data: atmosphere_effects.json; assets from the importer step `atmosphere`. Notes: port/NOTES-atmosphere.md.
+// FireFlicker): Niagara GPU emitters (with static-mesh sprite cloud fallback) at their Unity positions, tinted by
+// the light clock, steam in puffs, the barrel fire's light flickering at night; everything stopped by Reduced Motion.
+// Dust follows the weather; fires/embers/smoke rise buoyantly with capped wind lean.
+// Data: atmosphere_effects.json; assets from the importer steps `atmosphere` and `niagara`. Notes: port/NOTES-atmosphere.md.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "Effects/AshfallNiagaraTools.h"
 #include "Effects/AshfallSpriteEmitter.h"
 
 #include "AshfallEffectsSubsystem.generated.h"
@@ -16,6 +17,8 @@ class FJsonObject;
 class ULightComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
+class UNiagaraComponent;
+class UNiagaraSystem;
 class UStaticMesh;
 class UStaticMeshComponent;
 class UTexture;
@@ -38,8 +41,12 @@ public:
 	/** Shows or hides every effect (QA cost measurement: dev.effects.enable). Reduced Motion hides them regardless. */
 	void SetEnabled(bool bInEnabled);
 	bool IsEnabled() const { return bEnabled; }
-	/** The stars-and-cirrus dome (Unity WardSkyV2 layers the Unreal sky atmosphere lacks). */
-	void SetSkyEnabled(bool bInEnabled) { bSkyEnabled = bInEnabled; }
+	/** Controls the native VolumetricCloud sky layer on AAshfallDayCycle. */
+	void SetSkyEnabled(bool bInEnabled);
+	bool IsSkyEnabled() const { return bSkyEnabled; }
+	bool IsNativeSkyActive() const;
+	/** Refreshes GPU falling rain layers from current weather conditions (callable immediately even while paused). */
+	void RefreshRainVisuals(float DeltaTime);
 	/** Unity's night-facade wall-lamp cookie as a light function on the 48 cookie spot lights. */
 	void SetCookiesEnabled(bool bInEnabled);
 
@@ -54,11 +61,13 @@ private:
 	{
 		FAshfallSpriteEmitter Emitter;
 		EKind Kind = EKind::AmbientLife;
+		AshfallNiagara::EEmitterRole Role = AshfallNiagara::EEmitterRole::AmbientDust;
 		int32 Group = -1;
 		int32 Slots = 0;
 		float BaseRate = 0.f;
 		float MaxScale = 1.f;
 		float SimTime = 0.f;
+		TWeakObjectPtr<UNiagaraComponent> Niagara;
 		TWeakObjectPtr<UStaticMeshComponent> Component;
 		TWeakObjectPtr<UMaterialInstanceDynamic> Material;
 	};
@@ -85,20 +94,42 @@ private:
 		float Placed = 0.f, UnityIntensity = 1.f;
 	};
 
+	struct FRainLayer
+	{
+		TWeakObjectPtr<UStaticMeshComponent> Component;
+		TWeakObjectPtr<UMaterialInstanceDynamic> Material;
+		float SimTime = 0.f;
+		float WrapSize = 1800.f;
+		float SpawnHeightOffset = 900.f;
+		float SizeMin = 1.5f;
+		float SizeMax = 2.6f;
+		float FallMin = -1850.f;
+		float FallMax = -1450.f;
+		float WindSlant = 0.45f;
+		float OpacityScale = 1.f;
+	};
+
 	void Load();
 	void Spawn(FLive& L);
+	void SpawnRainLayers();
+	UNiagaraSystem* SystemFor(const FLive& L) const;
 	void FindLights();
 	ULightComponent* FindLight(const FString& UnityPath, float& OutPlaced) const;
 	float LampStrength() const;
 	FVector ViewerLocation() const;
 
 	UPROPERTY(Transient) TObjectPtr<AActor> Holder;
-	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMesh>> Meshes;   // 64, 128, 256, 512 quads
+	UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> DustSystem;
+	UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> FlamesSystem;
+	UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> SmokeSystem;
+	UPROPERTY(Transient) TObjectPtr<UNiagaraSystem> EmbersSystem;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMesh>> Meshes;   // 64, 128, 256, 512 quads (fallback)
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> LitMaster;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> AddMaster;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> RainMesh;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> RainLitMaster;
+	UPROPERTY(Transient) TObjectPtr<UTexture> RainTexture;
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<UTexture>> Textures;
-	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> SkyDome;
-	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> SkyMaterial;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> CookieMaterial;
 	TArray<FString> CookieLightPaths;
 	TArray<TWeakObjectPtr<ULightComponent>> CookieLights;
@@ -107,12 +138,13 @@ private:
 	TArray<FLive> Lives;
 	TArray<FGroup> Groups;
 	TArray<FFlicker> Flickers;
+	TArray<FRainLayer> RainLayers;
 	TMap<FString, float> UnityLightIntensity;   // Unity path -> authored intensity (scene light data)
 	bool bEnabled = true;
 	bool bSkyEnabled = true;
-	float SkyTime = 0.f;
 	bool bHidden = false;
 	bool bAssetsMissing = false;
+	bool bUsingNiagara = false;
 	bool bLightsFound = false;
 	float Clock = 0.f;
 	FString LoadError;

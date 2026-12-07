@@ -172,9 +172,14 @@ struct ASHFALL_API FAshfallCombatVerbs
 {
 	static constexpr float DodgeDuration = .22f, DodgeInvulnerableDuration = .18f, DodgeSpeed = 13.5f, DodgeCooldown = 1.4f, DodgeNanoCost = 12.f;
 	static constexpr float ShoveRange = 2.8f, ShoveHalfAngle = 65.f, ShoveKnockback = 2.2f, ShoveStaggerSeconds = .85f, ShoveDamage = 12.f, ShoveCooldown = 1.2f;
-	static constexpr float EmpNanoCost = 30.f, EmpCooldown = 9.f, EmpRadius = 7.5f, EmpStunSeconds = 1.8f, EmpArmourStripFraction = .5f, EmpArmourStripSeconds = 8.f;
+	static constexpr float EmpNanoCost = 30.f, EmpCooldown = 9.f, EmpRadius = 7.5f, EmpCastRange = 32.f, EmpStunSeconds = 1.8f, EmpArmourStripFraction = .5f, EmpArmourStripSeconds = 8.f;
+	static constexpr float SnareNanoCost = 18.f, SnareCooldown = 6.f, SnareRange = 32.f, SnareDuration = 6.f, SnareSpeedScale = 0.35f;
 	static constexpr float OverchargeNanoCost = 25.f, OverchargeCooldown = 12.f, OverchargeDuration = 6.f, OverchargeEyeBonusSeconds = 2.f;
 	static constexpr float OverchargeArmourPenBonus = 6.f, OverchargeFireIntervalScale = .8f, OverchargeDamageScale = 1.2f, EyeOverchargeWeakPointScale = 1.2f;
+	static constexpr float NanoCastRegenDelay = 4.f;
+	static constexpr float ShieldNanoCost = 30.f, ShieldCooldown = 8.f, ShieldDuration = 30.f, ShieldArmourBonus = 25.f, ShieldPhysicalResistBonus = .15f;
+	static constexpr float HotNanoCost = 28.f, HotCooldown = 10.f, HotDuration = 12.f, HotTickInterval = 2.f, HotHealPerTick = 9.f;
+	static constexpr float RepairNanoCost = 35.f, RepairCooldown = 12.f, RepairHealAmount = 35.f;
 
 	/** Unity space: MoveInput x = right, y = forward. */
 	static FVector DodgeDirection(const FVector2D& MoveInput, const FVector& ViewForward);
@@ -188,8 +193,6 @@ struct ASHFALL_API FAshfallCombatVerbs
 class ASHFALL_API FAshfallDodgeState
 {
 public:
-	float ActiveUntil() const { return ActiveUntilValue; }
-	float InvulnerableUntil() const { return InvulnerableUntilValue; }
 	float ReadyAt() const { return ReadyAtValue; }
 	const FVector& Direction() const { return DirectionValue; }
 	bool Active(float Now) const { return Now < ActiveUntilValue; }
@@ -243,6 +246,7 @@ enum class EAshfallDroidKind : uint8 { Walker = 0, Hover = 1, Wheeled = 2 };
 enum class EAshfallDroidAttack : uint8 { Melee = 0, Ranged = 1 };
 enum class EAshfallDroidState : uint8 { Idle, Alert, Chase, Windup, Recover, Stagger, Returning, Dead, Firing, LungeTell, Lunge };
 enum class EAshfallThreatTier : uint8 { Easy, Normal, Danger };
+enum class EAshfallEnemyCon : uint8 { Grey, Green, Orange, Red };
 
 struct ASHFALL_API FAshfallDroidRules
 {
@@ -304,6 +308,7 @@ struct ASHFALL_API FAshfallDroidThreat
 	static constexpr float EasyBelow = .04f, DangerFrom = .25f, LevelStep = 1.5f, DangerExperienceScale = 1.75f;
 	static constexpr float MeleeEngagementRange = 10.f, AimOverheadSeconds = .5f, BoltHitFraction = .7f, DroidHalfWidth = .35f;
 	static EAshfallThreatTier TierFor(float Threat);
+	static EAshfallEnemyCon ConFor(int32 EnemyLevel, int32 PlayerLevel, float Threat = -1.f);
 	static FAshfallThreatEstimate Estimate(const FAshfallDroidProfile& Droid, const FAshfallPlayerProfile& Player);
 	static int32 AwardFor(int32 Experience, EAshfallThreatTier Tier);
 };

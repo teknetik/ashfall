@@ -9,7 +9,7 @@ green again (the importer flips it for Unreal's UV orientation).
 """
 import unreal
 
-from . import look, ue
+from . import ue
 
 COMMON = r"""
 #ifndef WARD_LOOK_COMMON

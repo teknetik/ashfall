@@ -173,6 +173,38 @@ float FAshfallHomeDoorModel::Yaw() const
 	return AshfallInteractRules::LerpAngle(ClosedYaw, OpenYaw, Smooth);
 }
 
+int32 FAshfallShutterDoorModel::Toggle()
+{
+	bWantOpen = !bWantOpen;
+	return bWantOpen ? 1 : -1;
+}
+
+int32 FAshfallShutterDoorModel::Step(float Dt)
+{
+	const float Target = bWantOpen ? 1.f : 0.f;
+	const float Prev = OpenFraction;
+	const float MaxDelta = FMath::Max(0.f, OpenSpeed) * FMath::Max(0.f, Dt);
+	OpenFraction = FMath::Abs(Target - Prev) <= MaxDelta ? Target : Prev + FMath::Sign(Target - Prev) * MaxDelta;
+	if (Prev < 1.f && OpenFraction >= 1.f) return 1;
+	if (Prev > 0.f && OpenFraction <= 0.f) return -1;
+	return 0;
+}
+
+float FAshfallShutterDoorModel::BottomZ(float ClosedZ, float OpenZ) const
+{
+	const float T = FMath::Clamp(OpenFraction, 0.f, 1.f);
+	const float Smooth = 3.f * T * T - 2.f * T * T * T;
+	return FMath::Lerp(ClosedZ, OpenZ, Smooth);
+}
+
+FString FAshfallShutterDoorModel::PromptText(const FString& Label) const
+{
+	const FString UseLabel = Label.IsEmpty() ? FString(TEXT("shutter door")) : Label;
+	return bWantOpen
+		? FString::Printf(TEXT("E · Close %s"), *UseLabel)
+		: FString::Printf(TEXT("E · Open %s"), *UseLabel);
+}
+
 namespace AshfallInteractRules
 {
 	bool InsideBox(const FVector& LocalChest, const FVector& Center, const FVector& Size)

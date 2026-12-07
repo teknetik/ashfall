@@ -45,6 +45,8 @@ public:
 	FString ReadinessObjective() const;
 	/** Upgrade work orders, "Beyond the Yard" and "The Far Signal" (C# AddMissions minus equipment). */
 	void AddMissions(TArray<FAshfallMission>& Missions, bool bAtTrail) const;
+	/** Four-stage Engineering & Logistics mission chain for the personal Bay 1 Mule. */
+	void AddGarageMissions(TArray<FAshfallMission>& Missions, const FAshfallVehicleModel* PersonalMule) const;
 
 private:
 	void Tell(const FString& Text, const FString& Speaker);

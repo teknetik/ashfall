@@ -6,6 +6,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Assembly/AshfallAssemblyBench.h"
 #include "UI/AshfallWidgetBase.h"
 #include "UI/Stations/AshfallStationModels.h"
 #include "AshfallBenchHudWidget.generated.h"
@@ -34,6 +35,8 @@ private:
 	void Bind(AAshfallAssemblyBench* Bench);
 
 	AshfallStations::FBenchHud Hud;
+	FAshfallBenchHudOverlay Overlay;
+	float GeoScale = 1.f;
 	FString CueLine;
 	float Gauge = -1.f;
 	FString CaptionSpeaker, CaptionText;

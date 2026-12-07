@@ -66,7 +66,8 @@ void FAshfallSettings::Load()
 	B(TEXT("LargerText"), bLargerText); I(TEXT("InterfaceScale"), ScalePercent);
 	B(TEXT("MinimapHeadingUp"), bMinimapHeadingUp); I(TEXT("MinimapZoom"), MinimapZoom);
 	bVideoSaved = GConfig->GetInt(S, TEXT("Preset"), Preset, Ini);
-	I(TEXT("RenderScale"), RenderScale); I(TEXT("Shadows"), Shadows); I(TEXT("AntiAliasing"), AntiAliasing); I(TEXT("Textures"), Textures);
+	I(TEXT("RenderScale"), RenderScale); I(TEXT("Shadows"), Shadows); I(TEXT("LumenQuality"), LumenQuality); I(TEXT("EffectsQuality"), EffectsQuality);
+	I(TEXT("AntiAliasing"), AntiAliasing); I(TEXT("Textures"), Textures);
 	B(TEXT("PostProcessing"), bPostProcessing); B(TEXT("VSync"), bVSync); I(TEXT("FrameLimit"), FrameLimit); B(TEXT("Fullscreen"), bFullscreen);
 	I(TEXT("ResolutionX"), Resolution.X); I(TEXT("ResolutionY"), Resolution.Y);
 
@@ -76,6 +77,7 @@ void FAshfallSettings::Load()
 	ScalePercent = SnapScale(ScalePercent, FIntPoint(1920, 1080));
 	MinimapZoom = FMath::Clamp(MinimapZoom, 0, 2);
 	RenderScale = FMath::Clamp(RenderScale, 50, 100); Shadows = FMath::Clamp(Shadows, 0, 3);
+	LumenQuality = FMath::Clamp(LumenQuality, 0, 3); EffectsQuality = FMath::Clamp(EffectsQuality, 0, 3);
 	AntiAliasing = FMath::Clamp(AntiAliasing, 0, 2); Textures = FMath::Clamp(Textures, 0, 2); Preset = FMath::Clamp(Preset, 0, 3);
 }
 
@@ -97,7 +99,8 @@ void FAshfallSettings::Save() const
 	GConfig->SetInt(S, TEXT("InterfaceScale"), ScalePercent, Ini); GConfig->SetBool(S, TEXT("MinimapHeadingUp"), bMinimapHeadingUp, Ini);
 	GConfig->SetInt(S, TEXT("MinimapZoom"), MinimapZoom, Ini);
 	GConfig->SetInt(S, TEXT("Preset"), Preset, Ini); GConfig->SetInt(S, TEXT("RenderScale"), RenderScale, Ini);
-	GConfig->SetInt(S, TEXT("Shadows"), Shadows, Ini); GConfig->SetInt(S, TEXT("AntiAliasing"), AntiAliasing, Ini);
+	GConfig->SetInt(S, TEXT("Shadows"), Shadows, Ini); GConfig->SetInt(S, TEXT("LumenQuality"), LumenQuality, Ini); GConfig->SetInt(S, TEXT("EffectsQuality"), EffectsQuality, Ini);
+	GConfig->SetInt(S, TEXT("AntiAliasing"), AntiAliasing, Ini);
 	GConfig->SetInt(S, TEXT("Textures"), Textures, Ini); GConfig->SetBool(S, TEXT("PostProcessing"), bPostProcessing, Ini);
 	GConfig->SetBool(S, TEXT("VSync"), bVSync, Ini); GConfig->SetInt(S, TEXT("FrameLimit"), FrameLimit, Ini);
 	GConfig->SetBool(S, TEXT("Fullscreen"), bFullscreen, Ini);
@@ -125,16 +128,16 @@ int32 FAshfallSettings::SnapScale(int32 Percent, FIntPoint WindowSize)
 
 bool FAshfallSettings::IsWired(const FString& Row)
 {
-	// Rows with no Unreal effect yet (no bench guidance toggle or minimap in the port).
+	// Rows with no Unreal effect yet (no minimap in the port).
 	static const TSet<FString> Inert = {
-		TEXT("bench-guidance"), TEXT("minimap-orientation"), TEXT("minimap-zoom") };
+		TEXT("minimap-orientation"), TEXT("minimap-zoom") };
 	return !Inert.Contains(Row);
 }
 
 void FAshfallSettings::Apply(UWorld* World) const
 {
-	// Sound: the master volume is the audio device's transient primary volume (Unity AudioListener.volume). Music and
-	// ambience have no mix in the port yet; interface cues read InterfaceVolume() themselves.
+	// Sound: the master volume is the audio device's transient primary volume (Unity AudioListener.volume). Interface
+	// cues read InterfaceVolume() (Effects only, avoiding master^2 double-scaling on top of the device volume).
 	if (World)
 	{
 		if (FAudioDeviceHandle Device = World->GetAudioDevice())
@@ -189,6 +192,9 @@ void FAshfallSettings::ApplyVideo() const
 		User->SetOverallScalabilityLevel(Preset + 1);
 	}
 	User->SetShadowQuality(Shadows);
+	User->SetGlobalIlluminationQuality(LumenQuality);
+	User->SetReflectionQuality(LumenQuality);
+	User->SetVisualEffectQuality(EffectsQuality);
 	User->SetTextureQuality(3 - Textures);
 	User->SetPostProcessingQuality(bPostProcessing ? 3 : 0);
 	User->SetResolutionScaleNormalized((RenderScale - 50) / 50.f);
@@ -201,5 +207,9 @@ void FAshfallSettings::ApplyVideo() const
 	if (IConsoleVariable* Sp = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
 	{
 		Sp->Set(static_cast<float>(RenderScale), ECVF_SetByGameSetting);
+	}
+	if (IConsoleVariable* MaxFps = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
+	{
+		MaxFps->Set(bVSync ? 0.f : static_cast<float>(FrameLimit), ECVF_SetByGameSetting);
 	}
 }

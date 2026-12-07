@@ -6,6 +6,8 @@
 #include "Loot/AshfallLootDrops.h"
 #include "Player/AshfallCharacter.h"
 #include "Components/PointLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallSalvageNode)
@@ -27,6 +29,32 @@ AAshfallSalvageNode::AAshfallSalvageNode()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickInterval = .05f;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	HeapMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeapMesh"));
+	HeapMesh->SetupAttachment(RootComponent);
+	HeapMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	HeapMesh->SetGenerateOverlapEvents(false);
+	HeapMesh->SetCastShadow(true);
+	if (UStaticMesh* CacheMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Ashfall/Ported/Combat/Props/SM_SalvageCache.SM_SalvageCache"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+	{
+		HeapMesh->SetStaticMesh(CacheMesh);
+		HeapMesh->SetRelativeScale3D(FVector(1.35f, 1.35f, 0.72f));
+	}
+	else if (UStaticMesh* CylMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+	{
+		HeapMesh->SetStaticMesh(CylMesh);
+		HeapMesh->SetRelativeScale3D(FVector(1.1f, 1.1f, 0.35f));
+	}
+	MarkerDisc = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MarkerDisc"));
+	MarkerDisc->SetupAttachment(RootComponent);
+	MarkerDisc->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	MarkerDisc->SetGenerateOverlapEvents(false);
+	MarkerDisc->SetCastShadow(false);
+	if (UStaticMesh* RingMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+	{
+		MarkerDisc->SetStaticMesh(RingMesh);
+		MarkerDisc->SetRelativeLocation(FVector(0.f, 0.f, 36.f));
+		MarkerDisc->SetRelativeScale3D(FVector(0.28f, 0.28f, 0.015f));
+	}
 	ReadyLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("ReadyLight"));
 	ReadyLight->SetupAttachment(RootComponent);
 	ReadyLight->SetRelativeLocation(FVector(0, 0, 60));
@@ -143,4 +171,6 @@ void AAshfallSalvageNode::Present()
 {
 	const bool bReady = SearchPtr && SearchPtr->State() == EAshfallSalvageNodeState::Ready;
 	ReadyLight->SetVisibility(bReady);
+	if (MarkerDisc) MarkerDisc->SetVisibility(bReady);
+	if (HeapMesh) HeapMesh->SetRelativeScale3D(bReady ? FVector(1.35f, 1.35f, 0.72f) : FVector(1.25f, 1.25f, 0.52f));
 }

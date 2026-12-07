@@ -47,7 +47,6 @@ public:
 	bool Busy() const { return bBusy; }
 	bool Picking() const { return bPicking; }
 	bool Attached() const { return bAttached; }
-	bool Released() const { return bReleased; }
 	bool ContactWaiting() const { return bContactWaiting; }
 	EAshfallCargoPhase Phase() const { return PhaseValue; }
 	float Normalized() const { return bBusy ? FMath::Clamp(Elapsed / FMath::Max(.01f, Duration), 0.f, 1.f) : 0.f; }
@@ -67,7 +66,6 @@ public:
 	/** C# Cancel: restores the motor (an open modal keeps it blocked). */
 	void Cancel(FAshfallCargoMotor& Motor, bool bPlaying);
 	void SetHolding(bool bHolding) { bHeld = bHolding; if (!bBusy) PhaseValue = bHolding ? EAshfallCargoPhase::Carrying : EAshfallCargoPhase::None; }
-	bool Holding() const { return bHeld; }
 
 	TFunction<void()> OnContact;
 	TFunction<void()> OnComplete;
@@ -168,7 +166,7 @@ public:
 	FAshfallCargoProgress& Progress() { return ProgressValue; }
 	const FAshfallCargoProgress& Progress() const { return ProgressValue; }
 	int32 CarriedIndex() const { return Carried; }
-	bool CarriedFromVehicle() const { return bFromVehicle; }
+	bool CarryingFromVehicle() const { return Carried >= 0 && bFromVehicle; }
 	bool HandlingCargo() const { return World.Handling && World.Handling(); }
 	bool CarryingCrate() const { return Carried >= 0 || HandlingCargo() || (World.RescueInHands && World.RescueInHands()); }
 	int32 LoadedCount() const { return ProgressValue.LoadedCount(); }

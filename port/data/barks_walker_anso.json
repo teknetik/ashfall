@@ -10,7 +10,10 @@
       "text": "Fresh greens at the market. Tell them Anso sent you.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_anso-pass_greens.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Mind the satchel. Lettuce bruises.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_anso-pass_satchel.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Hot one. The beans love it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_anso-pass_beans.wav",
       "requires": "",
-      "hours": [10, 17],
+      "hours": [
+        10,
+        17
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,8 +49,24 @@
       "text": "Whoa. Not near the greenhouses.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_anso-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_water",
+      "trigger": "Passing",
+      "text": "Greenhouse drip line's happier since the court taps held.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_anso-ack_water.wav",
+      "requires": "flag:freight:first_water",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

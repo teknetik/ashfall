@@ -10,7 +10,10 @@
       "text": "Return lane's clear. Keep it that way.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-greet_lane.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Welcome back. Anything following you?",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-greet_back.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Dust on the wind. Could be weather. Could be drones.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-idle_dust.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "Keep the gap clear. It's somebody's way home.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-idle_gap.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Holster it at the wall. Ward rules.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,7 +75,10 @@
       "text": "You made it through. Plates, drone, depot. Not bad.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-ack_primer.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -70,8 +88,50 @@
       "text": "Heard it on the radio. Nice work.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-order_done.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_kell",
+      "trigger": "Acknowledge",
+      "text": "That's Kell's rifle on your sling. Keep it oiled.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-ack_kell.wav",
+      "requires": "flag:journey:warden_rescue:rifle",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_vest",
+      "trigger": "Acknowledge",
+      "text": "Three proof dents. Good work on the range.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-ack_vest.wav",
+      "requires": "flag:vest_proved",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Acknowledge",
+      "text": "Didn't expect to wave a walker through the return lane. Stay sharp.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_rell-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

@@ -199,6 +199,12 @@ FReply SAshfallAnchorCells::OnMouseButtonDown(const FGeometry& MyGeometry, const
 	FReply Reply = FReply::Handled().SetUserFocus(SharedThis(this), EFocusCause::Mouse);
 	if (Hit == INDEX_NONE || !Cells[Hit].bEnabled)
 	{
+		if (Hit == INDEX_NONE && OrbitRect.bIsValid && OrbitRect.IsInside(Local) && OnOrbitDrag)
+		{
+			bOrbiting = true;
+			LastOrbitX = Local.X;
+			return Reply.CaptureMouse(SharedThis(this));
+		}
 		return Reply;
 	}
 	PressId = Cells[Hit].Id;
@@ -221,7 +227,11 @@ FReply SAshfallAnchorCells::OnMouseButtonUp(const FGeometry& MyGeometry, const F
 	{
 		Reply.ReleaseMouseCapture();
 	}
-	if (bDragging)
+	if (bOrbiting)
+	{
+		bOrbiting = false;
+	}
+	else if (bDragging)
 	{
 		const int32 Hit = HitTest(Local);
 		const FString Target = Hit != INDEX_NONE && Cells[Hit].bDropTarget ? Cells[Hit].Id : FString();
@@ -242,11 +252,17 @@ FReply SAshfallAnchorCells::OnMouseButtonUp(const FGeometry& MyGeometry, const F
 
 FReply SAshfallAnchorCells::OnMouseButtonDoubleClick(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
 {
-	const int32 Hit = HitTest(FVector2f(MyGeometry.AbsoluteToLocal(MouseEvent.GetScreenSpacePosition())));
+	const FVector2f Local(MyGeometry.AbsoluteToLocal(MouseEvent.GetScreenSpacePosition()));
+	const int32 Hit = HitTest(Local);
 	if (Hit != INDEX_NONE && Cells[Hit].bEnabled && OnActivate)
 	{
 		TFunction<void(const FString&)> Fn = OnActivate;
 		Fn(Cells[Hit].Id);
+	}
+	else if (Hit == INDEX_NONE && OrbitRect.bIsValid && OrbitRect.IsInside(Local) && OnOrbitReset)
+	{
+		TFunction<void()> Fn = OnOrbitReset;
+		Fn();
 	}
 	return FReply::Handled();
 }
@@ -255,6 +271,17 @@ FReply SAshfallAnchorCells::OnMouseMove(const FGeometry& MyGeometry, const FPoin
 {
 	const FVector2f Local(MyGeometry.AbsoluteToLocal(MouseEvent.GetScreenSpacePosition()));
 	Pointer = Local;
+	if (bOrbiting)
+	{
+		const float DeltaX = Local.X - LastOrbitX;
+		LastOrbitX = Local.X;
+		if (OnOrbitDrag && FMath::Abs(DeltaX) > 0.01f)
+		{
+			TFunction<void(float)> Fn = OnOrbitDrag;
+			Fn(DeltaX);
+		}
+		return FReply::Handled();
+	}
 	const int32 Hit = HitTest(Local);
 	HoverId = Hit != INDEX_NONE ? Cells[Hit].Id : FString();
 	if (bPressed && !bDragging && (Local - PressAt).Size() >= DragThreshold)
@@ -300,6 +327,20 @@ void SAshfallAnchorCells::OnMouseCaptureLost(const FCaptureLostEvent& CaptureLos
 		EndDrag(TEXT("\x01lost"));
 	}
 	bPressed = false;
+	bOrbiting = false;
+}
+
+FCursorReply SAshfallAnchorCells::OnCursorQuery(const FGeometry& MyGeometry, const FPointerEvent& CursorEvent) const
+{
+	if (bOrbiting)
+	{
+		return FCursorReply::Cursor(EMouseCursor::GrabHandClosed);
+	}
+	if (OnOrbitDrag && OrbitRect.bIsValid && OrbitRect.IsInside(Pointer) && HitTest(Pointer) == INDEX_NONE)
+	{
+		return FCursorReply::Cursor(EMouseCursor::GrabHand);
+	}
+	return FCursorReply::Cursor(EMouseCursor::Default);
 }
 
 void SAshfallAnchorCells::EndDrag(const FString& Target)
@@ -449,16 +490,6 @@ SAshfallAnchorCells& UAshfallAnchorCells::Get()
 		TakeWidget();
 	}
 	return *MyCells;
-}
-
-void UAshfallAnchorCells::SetDesired(FVector2D InSize)
-{
-	Size = InSize;
-	if (MyCells.IsValid())
-	{
-		MyCells->Desired = InSize;
-		MyCells->Invalidate(EInvalidateWidgetReason::Layout);
-	}
 }
 
 void UAshfallAnchorCells::Focus(APlayerController* PC)

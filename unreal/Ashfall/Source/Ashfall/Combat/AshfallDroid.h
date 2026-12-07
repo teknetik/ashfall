@@ -9,15 +9,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
 #include "Combat/AshfallCombatRules.h"
+#include "GameFramework/Character.h"
 #include "AshfallDroid.generated.h"
 
 class UAnimSequence;
-class UCapsuleComponent;
 class UMaterialInstanceDynamic;
-class USceneComponent;
-class USkeletalMeshComponent;
 class USoundBase;
 class UStaticMeshComponent;
 class UAshfallDroidAnimInstance;
@@ -27,12 +24,12 @@ class AAshfallDroidEncounter;
 class FJsonObject;
 
 UCLASS(NotPlaceable)
-class ASHFALL_API AAshfallDroid : public AActor
+class ASHFALL_API AAshfallDroid : public ACharacter
 {
 	GENERATED_BODY()
 
 public:
-	AAshfallDroid();
+	AAshfallDroid(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 	/** Reads droids.json / droid-visuals.json / audio.json for this prefab id and builds the mesh, capsule and clips. */
 	bool Configure(const FString& DroidId);
@@ -51,8 +48,6 @@ public:
 	FVector PositionUnity() const { return Pos; }
 	float YawUnity() const { return Yaw; }
 	bool IsFarIdle() const { return bFarIdle; }
-	bool IsWreckSettled() const { return bWreckSettled; }
-	bool IsOrganic() const { return bOrganic; }
 	float EffectiveArmourStrip(float Now) const { return Now < EmpUntil && EmpStripFraction > 0.f ? EmpStripFraction : 0.f; }
 	/** DroidThreat (level, experience, armour) and the profile for the tier rule. */
 	int32 ThreatLevel = 1, ThreatExperience = FAshfallDroidThreat::DefaultExperience;
@@ -74,9 +69,16 @@ public:
 	void ResetToHome(bool bRevive);
 	/** C# JoinFight: the pack calls this droid in. */
 	void JoinFight(float Delay);
-	/** C# ApplyShove / ApplyEmp (Unity-space direction). */
+	/** C# ApplyShove / ApplyEmp (Unity-space direction) + Nano Snare. */
 	void ApplyShove(const FVector& AwayDir, float Knockback, float StaggerFor, float Damage);
 	void ApplyEmp(float StunFor, float StripFraction, float StripSeconds);
+	void ApplySnare(float DurationSeconds, float SpeedScale = 0.35f);
+	bool IsSnared() const;
+	float SnareRemaining() const;
+	bool IsStunned() const;
+	float StunRemaining() const;
+	float EffectiveSpeedScale() const;
+	float GetOverheadBarHeightCm() const;
 	/** Parked by its encounter (hidden, no collision, no thinking; state kept). */
 	void SetParked(bool bParked);
 	bool IsParked() const { return bParkedState; }
@@ -94,6 +96,12 @@ public:
 	static TArray<AAshfallDroid*> ActiveIn(const UWorld* World);
 	static FString StateName(EAshfallDroidState S);
 
+	// ---- StateTree & ACharacter hooks
+	void EvaluateStateTreeBlackboard(float Dt);
+	void StepStateTreeState(EAshfallDroidState ExpectedState, float Dt);
+	bool IsStateTreeRunning() const;
+	FVector GetFeetLocation() const;
+
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
@@ -102,7 +110,6 @@ protected:
 
 private:
 	// ---- behaviour (C# Update and helpers)
-	void Think(float Dt);
 	void Present(float Dt);
 	void SetState(EAshfallDroidState S);
 	bool Hostile() const;
@@ -134,6 +141,7 @@ private:
 	void StartDash();
 	void LungeStep(float Dt);
 	void HoverLunge(float Dt);
+	void WalkerWindupStep(float Dt);
 	void Strike();
 	void Slam();
 	float AttackRate() const;
@@ -155,15 +163,24 @@ private:
 	void Say(USoundBase* Clip, float Volume, bool bEssential);
 	USoundBase* Choose(const TArray<USoundBase*>& Variants, USoundBase* Shared, int32& Last);
 
-	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> Root;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<UCapsuleComponent> Body;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> Mesh;
+	void StopNavMove();
+	void StartStateTreeIfReady();
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UAshfallHealthComponent> HealthComp;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Laser;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<class UAshfallPhysicalHitComponent> PhysicalHitComp;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> GlowMids;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> LaserMid;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> RotorBlurDiscs;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> RotorBlurMid;
 	UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> Clips;
 	UPROPERTY(Transient) TArray<TObjectPtr<USoundBase>> SoundRefs;
+	float CapsuleHalfHeightCm = 90.f;
+	float BlackboardDt = 0.f;
+	bool bFarIdleThrottled = false;
+	bool bNavMoveActive = false;
+	float CrowdStuckTimer = 0.f;
+	float CrowdRetryAt = 0.f;
+	FVector LastNavTarget = FVector::ZeroVector;
 
 	TWeakObjectPtr<UAshfallPlayerCombat> Player;
 	TWeakObjectPtr<AAshfallDroidEncounter> Encounter;
@@ -211,6 +228,7 @@ private:
 	FVector Pos = FVector::ZeroVector, Home = FVector::ZeroVector, Velocity = FVector::ZeroVector, WanderTarget = FVector::ZeroVector;
 	float Yaw = 0.f, HomeYaw = 0.f;
 	float Timer = 0.f, WanderWait = 0.f, Bob = 0.f, Poise = 0.f, WindupNow = .6f, StaggerNow = .25f, EmpUntil = -99.f, EmpStripFraction = 0.f;
+	float SnareUntil = -99.f, SnareSpeedScale = 1.f;
 	float FarClock = 0.f, JoinAt = -1.f, FlankSide = 1.f, StrafeSign = 1.f, StrafeClock = 0.f, PauseFor = 0.f, NextShot = 0.f;
 	float LastStaggerAt = -99.f, Flash = 0.f, RotorSpin = 0.f, GroundY = 0.f, DeadAt = 0.f, LungeReadyAt = -99.f, LungeTravel = 0.f, LungeTravelled = 0.f, LungePose = 0.f;
 	int32 ShotsThisBurst = 0;

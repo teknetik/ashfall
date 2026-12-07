@@ -1,391 +1,400 @@
 {
- "schema": "ashfall-port/data/WorldMap/1",
- "source": "Scripts/Map/WorldMapData.cs + scene landmarks",
- "siteRadius": 55,
- "home": {
-  "x": 28.88,
-  "z": -38.64
- },
- "respawn": {
-  "gate": {
-   "x": -69,
-   "z": -3
+  "schema": "ashfall-port/data/WorldMap/1",
+  "source": "Scripts/Map/WorldMapData.cs + scene landmarks",
+  "siteRadius": 55,
+  "home": {
+    "x": 28.88,
+    "z": -38.64
   },
-  "waystationFlag": "waystation:berms"
- },
- "layers": [
-  {
-   "id": "berms",
-   "file": "WorldMap_berms.png",
-   "xMin": -600.0,
-   "zMin": -260.0,
-   "width": 680.0,
-   "height": 500.0
+  "respawn": {
+    "gate": {
+      "x": -69,
+      "z": -3
+    },
+    "waystationFlag": "waystation:berms"
   },
-  {
-   "id": "city",
-   "file": "WorldMap_city.png",
-   "xMin": -64.0,
-   "zMin": -48.0,
-   "width": 128.0,
-   "height": 96.0
-  }
- ],
- "places": [
-  {
-   "id": "city:hill",
-   "name": "Hill Tree",
-   "kind": "Landmark",
-   "x": 0.8,
-   "z": -0.2,
-   "radius": 0
-  },
-  {
-   "id": "city:lattice_jack",
-   "name": "Lattice Jack",
-   "kind": "Landmark",
-   "x": 0,
-   "z": 35.5,
-   "radius": 0
-  },
-  {
-   "id": "city:vanguard_hall",
-   "name": "Vanguard Hall",
-   "kind": "Landmark",
-   "x": -10,
-   "z": -30,
-   "radius": 0
-  },
-  {
-   "id": "city:basic_general",
-   "name": "Basic General",
-   "kind": "Shop",
-   "x": 8,
-   "z": 16,
-   "radius": 0
-  },
-  {
-   "id": "city:salvage",
-   "name": "Salvage",
-   "kind": "Shop",
-   "x": -19.8,
-   "z": 18,
-   "radius": 0
-  },
-  {
-   "id": "city:robot_repair",
-   "name": "Second Shift Robot Repair",
-   "kind": "Shop",
-   "x": -53.2,
-   "z": -3.9,
-   "radius": 0
-  },
-  {
-   "id": "city:tool_exchange",
-   "name": "Tool Exchange",
-   "kind": "Shop",
-   "x": -19.8,
-   "z": 9,
-   "radius": 0
-  },
-  {
-   "id": "city:air_water",
-   "name": "Air + Water",
-   "kind": "Shop",
-   "x": -19.8,
-   "z": -9,
-   "radius": 0
-  },
-  {
-   "id": "city:relay_works",
-   "name": "Relay Works",
-   "kind": "Shop",
-   "x": -19.8,
-   "z": -18,
-   "radius": 0
-  },
-  {
-   "id": "city:thread_hide",
-   "name": "Thread + Hide",
-   "kind": "Shop",
-   "x": 19.8,
-   "z": 18,
-   "radius": 0
-  },
-  {
-   "id": "city:repairs",
-   "name": "Repairs",
-   "kind": "Shop",
-   "x": 19.8,
-   "z": 9,
-   "radius": 0
-  },
-  {
-   "id": "city:field_supply",
-   "name": "Field Supply",
-   "kind": "Shop",
-   "x": 19.8,
-   "z": -9,
-   "radius": 0
-  },
-  {
-   "id": "city:finery",
-   "name": "Finery",
-   "kind": "Shop",
-   "x": 19.8,
-   "z": -18,
-   "radius": 0
-  },
-  {
-   "id": "city:water_point",
-   "name": "Water ration point",
-   "kind": "Service",
-   "x": 4,
-   "z": -33,
-   "radius": 0
-  },
-  {
-   "id": "city:goods_dock",
-   "name": "Node 07 goods dock",
-   "kind": "Service",
-   "x": 10,
-   "z": 34,
-   "radius": 0
-  },
-  {
-   "id": "city:nanofab",
-   "name": "Nanofab 2",
-   "kind": "Service",
-   "x": 36,
-   "z": -28,
-   "radius": 0
-  },
-  {
-   "id": "city:processing",
-   "name": "Processing 11",
-   "kind": "Service",
-   "x": 36,
-   "z": 33,
-   "radius": 0
-  },
-  {
-   "id": "city:aquifer",
-   "name": "Aquifer 3",
-   "kind": "Service",
-   "x": -35,
-   "z": -30.5,
-   "radius": 0
-  },
-  {
-   "id": "city:hydroponics",
-   "name": "Hydroponics",
-   "kind": "Service",
-   "x": -34,
-   "z": 32.5,
-   "radius": 0
-  },
-  {
-   "id": "city:barred_gates",
-   "name": "East Gate",
-   "kind": "Gate",
-   "x": 51,
-   "z": 6,
-   "radius": 0
-  },
-  {
-   "id": "berms:west_gate",
-   "name": "West Gate",
-   "kind": "Gate",
-   "x": -58,
-   "z": 1,
-   "radius": 0
-  },
-  {
-   "id": "berms:warden_post",
-   "name": "Warden post",
-   "kind": "BermsPlace",
-   "x": -69,
-   "z": -3,
-   "radius": 0
-  },
-  {
-   "id": "berms:range",
-   "name": "Warden training range",
-   "kind": "BermsPlace",
-   "x": -80,
-   "z": 16,
-   "radius": 0
-  },
-  {
-   "id": "site:machine_depot",
-   "name": "Machine depot",
-   "kind": "Site",
-   "x": -80.6,
-   "z": -36.2,
-   "radius": 55,
-   "landmark": "depot_yard"
-  },
-  {
-   "id": "site:relay_knoll",
-   "name": "Relay knoll",
-   "kind": "Site",
-   "x": -312.01,
-   "z": 7.47,
-   "radius": 55,
-   "landmark": "berms_relay_knoll"
-  },
-  {
-   "id": "site:mesa_roost",
-   "name": "Mesa roost",
-   "kind": "Site",
-   "x": -348.66,
-   "z": 81.16,
-   "radius": 55,
-   "landmark": "berms_mesa_roost"
-  },
-  {
-   "id": "site:south_ridge",
-   "name": "South ridge roost",
-   "kind": "Site",
-   "x": -336.56,
-   "z": -166.75,
-   "radius": 55,
-   "landmark": "berms_south_ridge"
-  },
-  {
-   "id": "site:scrapyard",
-   "name": "Wash scrapyard",
-   "kind": "Site",
-   "x": -275.6,
-   "z": -98.57,
-   "radius": 55,
-   "landmark": "berms_scrapyard"
-  },
-  {
-   "id": "site:north_dunes",
-   "name": "North dunes wreck",
-   "kind": "Site",
-   "x": -450.87,
-   "z": 126.48,
-   "radius": 55,
-   "landmark": "berms_north_dunes"
-  },
-  {
-   "id": "site:tube_pylon",
-   "name": "Fallen Tube pylon",
-   "kind": "Site",
-   "x": -406.59,
-   "z": -91.43,
-   "radius": 55,
-   "landmark": "berms_tube_pylon"
-  },
-  {
-   "id": "site:scrapper_camp",
-   "name": "Scrapper camp",
-   "kind": "Site",
-   "x": -190.61,
-   "z": -35.36,
-   "radius": 55,
-   "landmark": "berms_scrapper_camp"
-  },
-  {
-   "id": "site:west_outpost",
-   "name": "West fans outpost",
-   "kind": "Site",
-   "x": -468.03,
-   "z": -22.99,
-   "radius": 55,
-   "landmark": "berms_west_outpost"
-  },
-  {
-   "id": "site:derrick",
-   "name": "Derrick",
-   "kind": "Site",
-   "x": -286.39,
-   "z": 131.04,
-   "radius": 55,
-   "landmark": "berms_derrick"
-  },
-  {
-   "id": "site:caravan",
-   "name": "Caravan wreck",
-   "kind": "Site",
-   "x": -188.92,
-   "z": 65.91,
-   "radius": 55,
-   "landmark": "berms_caravan"
-  },
-  {
-   "id": "site:scrap_heap",
-   "name": "Northgate scrap",
-   "kind": "Site",
-   "x": -75.4,
-   "z": -43,
-   "radius": 55,
-   "landmark": "berms_scrap_heap"
-  },
-  {
-   "id": "site:post_relay",
-   "name": "Post relay",
-   "kind": "Site",
-   "x": -410.04,
-   "z": 20.71,
-   "radius": 55,
-   "landmark": "nextlevel_post_relay"
-  },
-  {
-   "id": "site:reaper_den",
-   "name": "Reaper den",
-   "kind": "Site",
-   "x": -224.58,
-   "z": 128.56,
-   "radius": 55,
-   "landmark": "nextlevel_reaper_den"
-  },
-  {
-   "id": "site:southern_cache",
-   "name": "Southern cache",
-   "kind": "Site",
-   "x": -234.68,
-   "z": -138.43,
-   "radius": 55,
-   "landmark": "nextlevel_southern_cache"
-  },
-  {
-   "id": "site:fans_camp",
-   "name": "Fans camp",
-   "kind": "Site",
-   "x": -510.34,
-   "z": -95.85,
-   "radius": 55,
-   "landmark": "nextlevel_ironclad_camp"
-  },
-  {
-   "id": "waystation:berms",
-   "name": "Warden waystation",
-   "kind": "Waystation",
-   "x": -248.54,
-   "z": 47.63,
-   "radius": 55,
-   "landmark": "berms_waystation"
-  },
-  {
-   "id": "site:cinderline",
-   "name": "The Cinderline",
-   "kind": "Site",
-   "x": -119.8,
-   "z": 6.9,
-   "radius": 55,
-   "landmark": "bz_cinderline_post"
-  },
-  {
-   "id": "site:bloomworks",
-   "name": "The Bloomworks",
-   "kind": "Site",
-   "x": -313,
-   "z": -74.3,
-   "radius": 55,
-   "landmark": "bz_bloomworks_post"
-  }
- ]
+  "layers": [
+    {
+      "id": "berms",
+      "file": "WorldMap_berms.png",
+      "xMin": -600.0,
+      "zMin": -260.0,
+      "width": 680.0,
+      "height": 500.0
+    },
+    {
+      "id": "city",
+      "file": "WorldMap_city.png",
+      "xMin": -64.0,
+      "zMin": -48.0,
+      "width": 128.0,
+      "height": 96.0
+    }
+  ],
+  "places": [
+    {
+      "id": "city:hill",
+      "name": "Hill Tree",
+      "kind": "Landmark",
+      "x": 0.8,
+      "z": -0.2,
+      "radius": 0
+    },
+    {
+      "id": "city:lattice_jack",
+      "name": "Lattice Jack",
+      "kind": "Landmark",
+      "x": 0,
+      "z": 35.5,
+      "radius": 0
+    },
+    {
+      "id": "city:vanguard_hall",
+      "name": "Vanguard Hall",
+      "kind": "Landmark",
+      "x": -10,
+      "z": -30,
+      "radius": 0
+    },
+    {
+      "id": "city:basic_general",
+      "name": "Basic General",
+      "kind": "Shop",
+      "x": 8,
+      "z": 16,
+      "radius": 0
+    },
+    {
+      "id": "city:salvage",
+      "name": "Salvage",
+      "kind": "Shop",
+      "x": -19.8,
+      "z": 18,
+      "radius": 0
+    },
+    {
+      "id": "city:robot_repair",
+      "name": "Second Shift Robot Repair",
+      "kind": "Shop",
+      "x": -53.2,
+      "z": -3.9,
+      "radius": 0
+    },
+    {
+      "id": "city:tool_exchange",
+      "name": "Tool Exchange",
+      "kind": "Shop",
+      "x": -19.8,
+      "z": 9,
+      "radius": 0
+    },
+    {
+      "id": "city:air_water",
+      "name": "Air + Water",
+      "kind": "Shop",
+      "x": -19.8,
+      "z": -9,
+      "radius": 0
+    },
+    {
+      "id": "city:relay_works",
+      "name": "Relay Works",
+      "kind": "Shop",
+      "x": -19.8,
+      "z": -18,
+      "radius": 0
+    },
+    {
+      "id": "city:thread_hide",
+      "name": "Thread + Hide",
+      "kind": "Shop",
+      "x": 19.8,
+      "z": 18,
+      "radius": 0
+    },
+    {
+      "id": "city:repairs",
+      "name": "Repairs",
+      "kind": "Shop",
+      "x": 19.8,
+      "z": 9,
+      "radius": 0
+    },
+    {
+      "id": "city:field_supply",
+      "name": "Field Supply",
+      "kind": "Shop",
+      "x": 19.8,
+      "z": -9,
+      "radius": 0
+    },
+    {
+      "id": "city:finery",
+      "name": "Finery",
+      "kind": "Shop",
+      "x": 19.8,
+      "z": -18,
+      "radius": 0
+    },
+    {
+      "id": "city:water_point",
+      "name": "Water ration point",
+      "kind": "Service",
+      "x": 4,
+      "z": -33,
+      "radius": 0
+    },
+    {
+      "id": "city:goods_dock",
+      "name": "Node 07 goods dock",
+      "kind": "Service",
+      "x": 10,
+      "z": 34,
+      "radius": 0
+    },
+    {
+      "id": "city:nanofab",
+      "name": "Nanofab 2",
+      "kind": "Service",
+      "x": 36,
+      "z": -28,
+      "radius": 0
+    },
+    {
+      "id": "city:processing",
+      "name": "Processing 11",
+      "kind": "Service",
+      "x": 36,
+      "z": 33,
+      "radius": 0
+    },
+    {
+      "id": "city:aquifer",
+      "name": "Aquifer 3",
+      "kind": "Service",
+      "x": -35,
+      "z": -30.5,
+      "radius": 0
+    },
+    {
+      "id": "city:hydroponics",
+      "name": "Hydroponics",
+      "kind": "Service",
+      "x": -34,
+      "z": 32.5,
+      "radius": 0
+    },
+    {
+      "id": "city:barred_gates",
+      "name": "East Gate",
+      "kind": "Gate",
+      "x": 51,
+      "z": 6,
+      "radius": 0
+    },
+    {
+      "id": "berms:west_gate",
+      "name": "West Gate",
+      "kind": "Gate",
+      "x": -58,
+      "z": 1,
+      "radius": 0
+    },
+    {
+      "id": "berms:warden_post",
+      "name": "Warden post",
+      "kind": "BermsPlace",
+      "x": -69,
+      "z": -3,
+      "radius": 0
+    },
+    {
+      "id": "berms:range",
+      "name": "Warden training range",
+      "kind": "BermsPlace",
+      "x": -80,
+      "z": 16,
+      "radius": 0
+    },
+    {
+      "id": "site:machine_depot",
+      "name": "Machine depot",
+      "kind": "Site",
+      "x": -80.6,
+      "z": -36.2,
+      "radius": 55,
+      "landmark": "depot_yard"
+    },
+    {
+      "id": "site:relay_knoll",
+      "name": "Relay knoll",
+      "kind": "Site",
+      "x": -312.01,
+      "z": 7.47,
+      "radius": 55,
+      "landmark": "berms_relay_knoll"
+    },
+    {
+      "id": "site:mesa_roost",
+      "name": "Mesa roost",
+      "kind": "Site",
+      "x": -348.66,
+      "z": 81.16,
+      "radius": 55,
+      "landmark": "berms_mesa_roost"
+    },
+    {
+      "id": "site:south_ridge",
+      "name": "South ridge roost",
+      "kind": "Site",
+      "x": -336.56,
+      "z": -166.75,
+      "radius": 55,
+      "landmark": "berms_south_ridge"
+    },
+    {
+      "id": "site:scrapyard",
+      "name": "Wash scrapyard",
+      "kind": "Site",
+      "x": -275.6,
+      "z": -98.57,
+      "radius": 55,
+      "landmark": "berms_scrapyard"
+    },
+    {
+      "id": "site:north_dunes",
+      "name": "North dunes wreck",
+      "kind": "Site",
+      "x": -450.87,
+      "z": 126.48,
+      "radius": 55,
+      "landmark": "berms_north_dunes"
+    },
+    {
+      "id": "site:tube_pylon",
+      "name": "Fallen Tube pylon",
+      "kind": "Site",
+      "x": -406.59,
+      "z": -91.43,
+      "radius": 55,
+      "landmark": "berms_tube_pylon"
+    },
+    {
+      "id": "site:scrapper_camp",
+      "name": "Scrapper camp",
+      "kind": "Site",
+      "x": -190.61,
+      "z": -35.36,
+      "radius": 55,
+      "landmark": "berms_scrapper_camp"
+    },
+    {
+      "id": "site:west_outpost",
+      "name": "West fans outpost",
+      "kind": "Site",
+      "x": -468.03,
+      "z": -22.99,
+      "radius": 55,
+      "landmark": "berms_west_outpost"
+    },
+    {
+      "id": "site:derrick",
+      "name": "Derrick",
+      "kind": "Site",
+      "x": -286.39,
+      "z": 131.04,
+      "radius": 55,
+      "landmark": "berms_derrick"
+    },
+    {
+      "id": "site:caravan",
+      "name": "Caravan wreck",
+      "kind": "Site",
+      "x": -188.92,
+      "z": 65.91,
+      "radius": 55,
+      "landmark": "berms_caravan"
+    },
+    {
+      "id": "site:scrap_heap",
+      "name": "Northgate scrap",
+      "kind": "Site",
+      "x": -75.4,
+      "z": -43,
+      "radius": 55,
+      "landmark": "berms_scrap_heap"
+    },
+    {
+      "id": "site:post_relay",
+      "name": "Post relay",
+      "kind": "Site",
+      "x": -410.04,
+      "z": 20.71,
+      "radius": 55,
+      "landmark": "nextlevel_post_relay"
+    },
+    {
+      "id": "site:reaper_den",
+      "name": "Reaper den",
+      "kind": "Site",
+      "x": -224.58,
+      "z": 128.56,
+      "radius": 55,
+      "landmark": "nextlevel_reaper_den"
+    },
+    {
+      "id": "site:southern_cache",
+      "name": "Southern cache",
+      "kind": "Site",
+      "x": -234.68,
+      "z": -138.43,
+      "radius": 55,
+      "landmark": "nextlevel_southern_cache"
+    },
+    {
+      "id": "site:fans_camp",
+      "name": "Fans camp",
+      "kind": "Site",
+      "x": -510.34,
+      "z": -95.85,
+      "radius": 55,
+      "landmark": "nextlevel_ironclad_camp"
+    },
+    {
+      "id": "waystation:berms",
+      "name": "Warden waystation",
+      "kind": "Waystation",
+      "x": -248.54,
+      "z": 47.63,
+      "radius": 55,
+      "landmark": "berms_waystation"
+    },
+    {
+      "id": "site:cinderline",
+      "name": "The Cinderline",
+      "kind": "Site",
+      "x": -119.8,
+      "z": 6.9,
+      "radius": 55,
+      "landmark": "bz_cinderline_post"
+    },
+    {
+      "id": "site:bloomworks",
+      "name": "The Bloomworks",
+      "kind": "Site",
+      "x": -313,
+      "z": -74.3,
+      "radius": 55,
+      "landmark": "bz_bloomworks_post"
+    },
+    {
+      "id": "ward:east_gate_garage",
+      "name": "East Gate Garage \u00b7 Engineering",
+      "kind": "Workshop",
+      "x": 66.0,
+      "z": -10.0,
+      "radius": 24,
+      "landmark": "garage_bay1"
+    }
+  ]
 }

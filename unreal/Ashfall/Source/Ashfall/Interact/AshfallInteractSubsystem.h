@@ -17,6 +17,7 @@ class AAshfallLatticeTerminal;
 class AAshfallPhotoCamera;
 class FJsonObject;
 class UAshfallSessionSubsystem;
+class UStaticMeshComponent;
 
 UCLASS()
 class ASHFALL_API UAshfallInteractSubsystem : public UTickableWorldSubsystem
@@ -50,6 +51,7 @@ public:
 
 	// ---- Pack set-down (Unity PackDrop)
 	bool IsPackDown() const { return bPackDown; }
+	const FVector& PackGroundLocation() const { return PackGround; }
 	bool PackInReach() const;
 	float PackDistance() const;
 	/** G in play: set the pack down or pick it up (as Unity Update). */
@@ -77,12 +79,16 @@ private:
 	AAshfallCharacter* Player() const;
 	void SpawnMissingActors();
 	void BindHooks();
+	void BindJobBoardCallbacks();
 	void UnbindHooks();
 	void ApplyContinueWake();
 	void Notify(const FString& Text, const FString& Speaker) const;
 	void Cue(const TCHAR* Name) const;
 	void WrapCapacity();
 	void ClearPack();
+	void SyncWornPack();
+	void EnsureBunkHook();
+	void SyncJobPickups();
 	bool PlayerOutside() const;
 	bool PlayerAlive() const;
 	bool PackWorn() const;
@@ -91,12 +97,15 @@ private:
 	bool bBegun = false;
 	bool bWakeChecked = false;
 	bool bPackDown = false;
+	bool bBunkHookBound = false;
 	FVector PackGround = FVector::ZeroVector;   // Unreal cm
 	float SavedWalk = 0.f, SavedRun = 0.f;
 	TWeakObjectPtr<AAshfallDroppedPack> DroppedPack;
+	TWeakObjectPtr<UStaticMeshComponent> WornPackMesh;
 	const void* WrappedCharacter = nullptr;
 	TFunction<FString(const TMap<FName, int32>&)> InnerCapacity;
 	TWeakObjectPtr<AAshfallPhotoCamera> PhotoCamera;
-	FDelegateHandle QaHandle, SnapshotHandle, SavedHandle;
+	FDelegateHandle QaHandle, SnapshotHandle, SavedHandle, JobsChangedHandle, JobAcceptedHandle, CoreChangedHandle;
+	const class FAshfallJobBoardModel* BoundJobBoard = nullptr;
 	uint64 PhotoClosedFrame = 0;
 };

@@ -128,6 +128,7 @@ def main():
         cmd('dev.item.grant', itemId='water_flask', quantity=2)
         cmd('dev.item.grant', itemId='field_helmet', quantity=1)
         cmd('dev.item.grant', itemId='rifle_sling', quantity=1)
+        cmd('dev.item.grant', itemId='scrap_pistol', quantity=1)
         cmd('dev.survival.set', water=40)
         time.sleep(1.0)
 
@@ -183,22 +184,22 @@ def main():
         ok('AnchorRaise' in lay.get('cues', []) and 'AnchorProjectOn' in lay.get('cues', []), 'raise and project cues', lay.get('cues', [])[-6:])
         ok(hud(lay).get('layout') == 'device', 'the HUD keeps to the edges (Device layout)', hud(lay).get('layout'))
         g = hud(lay).get('groups', {}); dv = hud(lay).get('device', {})
-        ok(g.get('vitals', 0) > .5 and g.get('needs', 0) > .5, 'Device layout: VITALS top left and ENERGY / HYDRATION / NUTRITION / CARRY bottom right stay up', g)
+        ok(g.get('vitals', 0) > .5 and g.get('needs', 0) > .5, 'Device layout: unified hero stats box stays visible', g)
         ok('NCU' in dv.get('latticeLine', '') and dv.get('healthMax', 0) > 0 and dv.get('nanoMax', 0) > 0, 'the Lattice NCU line and the Vitality / Nano numbers are read', dv)
         ok(snap()['cursor']['lockState'] == 'None', 'the cursor is free while the Anchor is up', snap()['cursor'])
         no_leak('Anchor')
         panel100 = el(lay, 'anchor-panel')
         cap('a01-inventory')
 
-        # ---- Ctrl+arrows walk the bar through all nine apps
+        # ---- Ctrl+arrows walk the bar through all seven apps
         seen = []
-        for _ in range(8):
+        for _ in range(6):
             chord('Control_L', 'Right'); seen.append(anchor().get('app'))
-        ok(seen == ['equipment', 'implants', 'stats', 'craft', 'map', 'journal', 'lattice', 'slate'], 'Ctrl+Right walks all nine apps in bar order', seen)
+        ok(seen == ['stats', 'craft', 'map', 'journal', 'lattice', 'slate'], 'Ctrl+Right walks all seven apps in bar order', seen)
         chord('Control_L', 'Left')
         ok(anchor().get('app') == 'lattice', 'Ctrl+Left walks back', anchor().get('app'))
         lay = ui()
-        ok(anchor(lay).get('switches', 0) >= 9 and 'AnchorApp' in lay.get('cues', []), 'each switch plays the app cue', {'switches': anchor(lay).get('switches'), 'cues': lay.get('cues', [])[-10:]})
+        ok(anchor(lay).get('switches', 0) >= 7 and 'AnchorApp' in lay.get('cues', []), 'each switch plays the app cue', {'switches': anchor(lay).get('switches'), 'cues': lay.get('cues', [])[-10:]})
         click_element('lattice-app-inventory'); time.sleep(.6)
         ok(anchor().get('app') == 'inventory', 'a click on the bar entry opens it', anchor().get('app'))
         hints = anchor().get('hints', [])
@@ -253,34 +254,55 @@ def main():
         ok(water0 is not None and water1 is not None and water1 > water0, 'key 7 drinks the flask from the hotbar (water rises)', {'before': water0, 'after': water1, 'hud slot 7': h.get('hotbarSlots', [{}] * 10)[6]})
         ok(h.get('comms'), 'the communications feed shows the session lines', h.get('comms'))
 
-        # ---- Equipment: take the helmet off on ARMOUR & KIT
+        # ---- Unified Equipment & Implants stage tabs on the Inventory screen
         tap('Tab', settle=1.0)
-        click_element('lattice-app-equipment'); time.sleep(.6)
         lay = ui()
-        ok(anchor(lay).get('app') == 'equipment' and visible('slot-sling', lay) and anchor(lay).get('hologramFigure'), 'Equipment shows the body map and hologram figure with the sling slot', {'page': app_state(lay).get('page'), 'hologramFigure': anchor(lay).get('hologramFigure')})
-        click_element('slot-sling'); time.sleep(.4)
+        ok(anchor(lay).get('app') == 'inventory' and app_state(lay).get('stageTab') == 'equipment' and visible('pack-worn-sling', lay) and anchor(lay).get('hologramFigure'),
+           'Unified Inventory opens on Equipment tab with hologram figure and sling slot', {'stageTab': app_state(lay).get('stageTab'), 'hologramFigure': anchor(lay).get('hologramFigure')})
+        ok(app_state(lay).get('preview3dActive') and app_state(lay).get('preview3dReady'),
+           'Equipment tab mounts a live 3D character preview studio', {k: app_state(lay).get(k) for k in ('preview3dActive', 'preview3dReady', 'previewYawDeg', 'previewEquipmentSig')})
+        # Equip scrap pistol in secondary so we verify both weapon stats AND that no weapon is overlaid on the 3D hologram
+        lay = ui(); p_cand = el(lay, 'inv-scrap_pistol')
+        if p_cand:
+            double_click(p_cand); time.sleep(.5)
+        ok(app_state().get('worn', {}).get('secondary') == 'scrap_pistol', 'double-click equips scrap_pistol into secondary', app_state().get('worn'))
+        sig0 = app_state().get('previewEquipmentSig')
+        click_element('pack-worn-sling'); time.sleep(.4)
         ok(app_state().get('slot') == 'sling', 'clicking the sling box selects it', app_state().get('slot'))
         cap('a04-equipment-armour')
-        click_element('slot-remove'); time.sleep(.6)
+        click_element('details-action-unequip'); time.sleep(.6)
         ok(app_state().get('worn', {}).get('sling') in ('None', '', None), 'TAKE OFF returns the sling to the pack', app_state().get('worn'))
-        lay = ui(); cand = el(lay, 'cand-rifle_sling')
-        ok(cand and cand['visible'], 'the BACKPACK column lists the carried sling', cand and cand['bounds'])
+        sig1 = app_state().get('previewEquipmentSig')
+        ok(sig1 and sig1 != sig0, '3D preview equipment signature updates when unequipping the sling', {'before': sig0, 'after': sig1})
+        lay = ui(); cand = el(lay, 'inv-rifle_sling')
+        ok(cand and cand['visible'], 'the BACKPACK pane lists the carried sling', cand and cand['bounds'])
         if cand:
             click_at(*centre(cand)); time.sleep(.5)
-        ok(app_state().get('worn', {}).get('sling') in ('None', '', None), 'a click in the backpack column only selects', app_state().get('worn'))
-        click_element('slot-equip-selected'); time.sleep(.6)
-        ok(app_state().get('worn', {}).get('sling') == 'rifle_sling', 'EQUIP SELECTED wears the picked sling again', app_state().get('worn'))
-        click_element('character-tab-secondary'); time.sleep(.5)
-        ok(app_state().get('page') == 'secondary', 'the SECONDARY page by its chip', app_state().get('page'))
+        ok(app_state().get('worn', {}).get('sling') in ('None', '', None), 'a click in the backpack pane only selects', app_state().get('worn'))
+        click_element('details-action-equip'); time.sleep(.6)
+        ok(app_state().get('worn', {}).get('sling') == 'rifle_sling', 'EQUIP wears the picked sling again', app_state().get('worn'))
+        ok(app_state().get('previewEquipmentSig') == sig0, '3D preview equipment signature restores when equipping the sling again', {'want': sig0, 'got': app_state().get('previewEquipmentSig')})
+        yaw0 = app_state().get('previewYawDeg', 0.0)
+        click_element('equip-rotate-right'); time.sleep(.4)
+        click_element('equip-rotate-right'); time.sleep(.5)
+        yaw1 = app_state().get('previewYawDeg', 0.0)
+        ok(abs(yaw1 - yaw0) > 10.0, 'rotating the 3D figure changes previewYawDeg', {'before': yaw0, 'after': yaw1})
+        cap('a04b-equipment-rotated')
+        click_element('equip-rotate-reset'); time.sleep(.5)
+        click_element('pack-worn-secondary'); time.sleep(.4)
         cap('a05-equipment-secondary')
 
-        # ---- Implants (eye slot after the head)
-        click_element('lattice-app-implants'); time.sleep(.6)
+        # ---- Implants stage tab (eye slot beside the head + hue-blue X-ray)
+        click_element('stage-tab-implants'); time.sleep(.6)
         lay = ui()
-        ok(anchor(lay).get('app') == 'implants' and visible('slot-implant_eye', lay) and visible('slot-implant_head', lay), 'Implants shows the eye slot beside the head')
+        ok(app_state(lay).get('stageTab') == 'implants' and visible('slot-implant_eye', lay) and visible('slot-implant_head', lay),
+           'Implants tab shows the eye slot beside the head')
+        ok(app_state(lay).get('xrayLoaded'), 'Implants tab loads the hue-blue X-ray texture', app_state(lay).get('xrayLoaded'))
+        ok(not app_state(lay).get('preview3dActive'), 'Implants tab throttles 3D preview captures off', app_state(lay).get('preview3dActive'))
         mp = app_state(lay).get('map', [])
         ok(len(mp) >= 9, 'one box per implant slot with its dot', len(mp))
         cap('a06-implants')
+        click_element('stage-tab-equipment'); time.sleep(.5)
 
         # ---- Stats: spend an attribute point
         cmd('dev.ui.xp', amount=100); time.sleep(.6)

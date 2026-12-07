@@ -41,7 +41,6 @@ public:
 	explicit FAshfallRouteFollower(const FAshfallDriveRoute& InRoute) : Route(InRoute) {}
 	/** Position/forward in Unity x/z; speed m/s; fuel metres. Advances to the next waypoint on arrival. */
 	FAshfallRouteDecision Step(const FVector2D& Position, const FVector2D& Forward, float SpeedMps, float FuelMetres);
-	int32 NextIndex() const { return Next; }
 	bool Finished() const { return Next >= Route.Waypoints.Num(); }
 
 	/** C# drive_to for one target. */

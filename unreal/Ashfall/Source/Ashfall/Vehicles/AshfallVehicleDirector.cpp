@@ -1,14 +1,21 @@
 #include "Vehicles/AshfallVehicleDirector.h"
 
+#include "Combat/AshfallDroid.h"
+#include "Companion/AshfallPip.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/AshfallUnitySpace.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "Game/AshfallFieldOrders.h"
+#include "Game/AshfallJson.h"
 #include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -17,16 +24,14 @@
 #include "Player/AshfallCharacter.h"
 #include "Sound/SoundBase.h"
 #include "Components/CapsuleComponent.h"
+#include "UI/Stations/AshfallStations.h"
 #include "Vehicles/AshfallBodyPose.h"
 #include "Vehicles/AshfallCargoApproach.h"
+#include "Vehicles/AshfallGarageActors.h"
 
 namespace
 {
 	const TCHAR* OwnerKey = TEXT("vehicles");
-	TArray<TSharedPtr<FJsonValue>> Vec(const FVector& V)
-	{
-		return { MakeShared<FJsonValueNumber>(V.X), MakeShared<FJsonValueNumber>(V.Y), MakeShared<FJsonValueNumber>(V.Z) };
-	}
 }
 
 // ------------------------------------------------------------------ post
@@ -37,7 +42,10 @@ AAshfallVehiclePost::AAshfallVehiclePost()
 }
 
 FText AAshfallVehiclePost::GetInteractionPrompt() const { return Director ? FText::FromString(Director->PostPrompt(*this)) : FText::GetEmpty(); }
-float AAshfallVehiclePost::GetInteractionRadius() const { return Director && Director->PostEnabled(*this) ? Range : 0.f; }
+FVector AAshfallVehiclePost::GetInteractionLocation() const { return Director ? Director->PostInteractionLocation(*this) : GetActorLocation(); }
+float AAshfallVehiclePost::GetInteractionRadius() const { return Director ? Director->PostInteractionRadius(*this) : 0.f; }
+int32 AAshfallVehiclePost::GetInteractionPriority() const { return Director ? Director->PostInteractionPriority(*this) : 0; }
+bool AAshfallVehiclePost::RequiresFacingForInteraction() const { return Director ? Director->PostRequiresFacing(*this) : true; }
 void AAshfallVehiclePost::Interact(AAshfallCharacter*) { if (Director) Director->UsePost(*this); }
 
 // ------------------------------------------------------------------ crate
@@ -72,6 +80,12 @@ void AAshfallCargoCrate::OnConstruction(const FTransform& Transform)
 	}
 }
 
+void AAshfallCargoCrate::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	if (PartComponents.Num() == 0) OnConstruction(GetActorTransform());
+}
+
 void AAshfallCargoCrate::SetCollision(bool bOn) { Box->SetCollisionEnabled(bOn ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision); }
 
 FText AAshfallCargoCrate::GetInteractionPrompt() const
@@ -91,6 +105,7 @@ void AAshfallCargoCrate::Interact(AAshfallCharacter*) { if (Director && Director
 AAshfallVehicleDirector::AAshfallVehicleDirector()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickGroup = TG_PostPhysics;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
@@ -164,7 +179,12 @@ void AAshfallVehicleDirector::BeginPlay()
 			: Point == TEXT("receiver") ? EAshfallPostKind::Receiver : EAshfallPostKind::Cancel;
 		const AAshfallVehiclePost* Post = PostOf(Kind);
 		if (Kind == EAshfallPostKind::Loading && !Post && Mule) return PlayerNear(Mule->OriginTransform().GetLocation(), CargoHandlingRange);
-		return Post && PlayerNear(Post->GetActorLocation(), Kind == EAshfallPostKind::Receiver ? Post->Range / 100.f : CargoHandlingRange);
+		if (Kind == EAshfallPostKind::Receiver)
+		{
+			if (Post && PlayerNear(Post->GetActorLocation(), FMath::Max(Post->Range / 100.f, 4.0f))) return true;
+			return ReceiverSlots.Num() > 0 && PlayerNear(ReceiverSlotsCentroid(false), 5.8f);
+		}
+		return Post && PlayerNear(Post->GetActorLocation(), CargoHandlingRange);
 	};
 	M.World.PlayerGrounded = [this]() { const AAshfallCharacter* P = Player(); return P && P->IsGrounded(); };
 	M.World.BeginPickup = [this](int32 I, bool bFromVehicle) { return BeginMotion(I, true, bFromVehicle, nullptr); };
@@ -220,6 +240,33 @@ void AAshfallVehicleDirector::BeginPlay()
 		Hauler->CargoBlocks = [this]() { return MissionValue && MissionValue->CarryingCrate(); };
 		HaulerChanged = Hauler->Model().Changed.AddLambda([C]() { C->MarkDirty(); });
 	}
+	if (!PersonalMule) PersonalMule = AAshfallVehicle::FindById(GetWorld(), TEXT("personal_mule"));
+	if (PersonalMule)
+	{
+		PersonalMule->CargoBlocks = [this]() { return MissionValue && MissionValue->CarryingCrate(); };
+		PersonalMuleChanged = PersonalMule->Model().Changed.AddLambda([C]() { C->MarkDirty(); });
+		GarageBay1Center = PersonalMule->OriginTransform().GetLocation();
+	}
+	SpawnModularPartPointsFor(PersonalMule, true);
+	SpawnModularPartPointsFor(Mule, false);
+	AAshfallVehicle::GlobalVehiclePulse = [this](AAshfallVehicle* SourceVehicle, const FVector& OriginUe, const FVector& ForwardUe, float RangeCm, float Damage, float StunSeconds)
+	{
+		const UWorld* W = GetWorld();
+		if (!W || !SourceVehicle) return;
+		const FVector Fwd2D = ForwardUe.GetSafeNormal2D();
+		for (AAshfallDroid* Droid : AAshfallDroid::ActiveIn(W))
+		{
+			if (!Droid || !Droid->IsAliveDroid() || Droid->IsParked()) continue;
+			const FVector ToDroid = Droid->GetActorLocation() - OriginUe;
+			const float DistCm = ToDroid.Size();
+			if (DistCm > RangeCm) continue;
+			const FVector Dir2D = ToDroid.GetSafeNormal2D();
+			if (!Fwd2D.IsNearlyZero() && !Dir2D.IsNearlyZero() && FVector::DotProduct(Fwd2D, Dir2D) < 0.45f) continue;
+			const FVector AwayUnity = FAshfallUnitySpace::DirectionToUnity(Dir2D.IsNearlyZero() ? Fwd2D : Dir2D);
+			Droid->ApplyEmp(StunSeconds, 0.25f, StunSeconds);
+			Droid->ApplyShove(AwayUnity, 1.8f, 0.45f, Damage);
+		}
+	};
 	// Save sections (C# WardSaveData.yardMule and .vehicles): hand-held cargo restores to its durable seat first.
 	C->RegisterSaveSection(TEXT("yardMule"), {
 		[this]() -> TSharedPtr<FJsonValue> { return Mule ? MakeShared<FJsonValueObject>(Mule->Model().Capture(Mule->UnityPosition(), Mule->UnityYaw()).ToJson()) : TSharedPtr<FJsonValue>(); },
@@ -231,6 +278,15 @@ void AAshfallVehicleDirector::BeginPlay()
 			const TSharedPtr<FJsonObject>* O = nullptr;
 			if (V.IsValid() && V->TryGetObject(O) && O) { const FAshfallVehicleState S = FAshfallVehicleState::FromJson(*O); Mule->RestoreState(&S); }
 			else Mule->RestoreState(nullptr);
+		} });
+	C->RegisterSaveSection(TEXT("personalMule"), {
+		[this]() -> TSharedPtr<FJsonValue> { return PersonalMule ? MakeShared<FJsonValueObject>(PersonalMule->Model().Capture(PersonalMule->UnityPosition(), PersonalMule->UnityYaw()).ToJson()) : TSharedPtr<FJsonValue>(); },
+		[this](const TSharedPtr<FJsonValue>& V)
+		{
+			if (!PersonalMule) return;
+			const TSharedPtr<FJsonObject>* O = nullptr;
+			if (V.IsValid() && V->TryGetObject(O) && O) { const FAshfallVehicleState S = FAshfallVehicleState::FromJson(*O); PersonalMule->RestoreState(&S); }
+			else PersonalMule->RestoreState(nullptr);
 		} });
 	C->RegisterSaveSection(TEXT("vehicles"), {
 		[this]() -> TSharedPtr<FJsonValue>
@@ -256,6 +312,7 @@ void AAshfallVehicleDirector::BeginPlay()
 		{
 			if (TOptional<FAshfallMission> W = WorkshopValue->BuildWindingMission()) Missions.Add(MoveTemp(*W));
 			WorkshopValue->AddMissions(Missions, C->HasFlag(TEXT("journey:western_trail_seen")));
+			WorkshopValue->AddGarageMissions(Missions, PersonalMule ? &PersonalMule->Model() : nullptr);
 		}
 	});
 	C->SnapshotContributors.Add(OwnerKey, [this](const TSharedRef<FJsonObject>& Session) { Session->SetObjectField(TEXT("vehicles"), NativeSnapshot()); });
@@ -282,6 +339,7 @@ void AAshfallVehicleDirector::EndPlay(const EEndPlayReason::Type Reason)
 	if (FAshfallSessionCore* C = Core())
 	{
 		C->UnregisterSaveSection(TEXT("yardMule"));
+		C->UnregisterSaveSection(TEXT("personalMule"));
 		C->UnregisterSaveSection(TEXT("vehicles"));
 		C->UnregisterMissionSource(OwnerKey);
 		C->SnapshotContributors.Remove(OwnerKey);
@@ -290,7 +348,98 @@ void AAshfallVehicleDirector::EndPlay(const EEndPlayReason::Type Reason)
 	}
 	if (Mule) Mule->Model().Changed.Remove(MuleChanged);
 	if (Hauler) Hauler->Model().Changed.Remove(HaulerChanged);
+	if (PersonalMule) PersonalMule->Model().Changed.Remove(PersonalMuleChanged);
+	AAshfallVehicle::GlobalVehiclePulse = nullptr;
+	for (AAshfallMulePartPoint* Pt : SpawnedPartPoints) if (Pt) Pt->Destroy();
+	SpawnedPartPoints.Reset();
 	Super::EndPlay(Reason);
+}
+
+void AAshfallVehicleDirector::SpawnModularPartPointsFor(AAshfallVehicle* Vehicle, bool bFullSet)
+{
+	UWorld* W = GetWorld();
+	if (!W || !Vehicle) return;
+	struct FPointDef
+	{
+		EAshfallMulePartPointKind Kind;
+		FVector LocalOffset;
+		float RangeCm;
+	};
+	static const FPointDef FullDefs[] = {
+		{ EAshfallMulePartPointKind::HoodEngine, FVector(0.f, 145.f, 90.f), 175.f },
+		{ EAshfallMulePartPointKind::NanoCellTray, FVector(0.f, -145.f, 75.f), 175.f },
+		{ EAshfallMulePartPointKind::WheelFL, FVector(72.f, 102.f, 35.f), 165.f },
+		{ EAshfallMulePartPointKind::WheelFR, FVector(-72.f, 102.f, 35.f), 165.f },
+		{ EAshfallMulePartPointKind::WheelRL, FVector(72.f, -102.f, 35.f), 165.f },
+		{ EAshfallMulePartPointKind::WheelRR, FVector(-72.f, -102.f, 35.f), 165.f },
+		{ EAshfallMulePartPointKind::BedFrame, FVector(0.f, -70.f, 95.f), 185.f },
+		{ EAshfallMulePartPointKind::PipHardpoint, FVector(0.f, -44.f, 118.f), 175.f },
+	};
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	for (const FPointDef& Def : FullDefs)
+	{
+		if (!bFullSet && Def.Kind != EAshfallMulePartPointKind::PipHardpoint) continue;
+		const FVector WorldPos = Vehicle->OriginTransform().TransformPosition(Def.LocalOffset);
+		if (AAshfallMulePartPoint* Pt = W->SpawnActor<AAshfallMulePartPoint>(WorldPos, FRotator::ZeroRotator, Params))
+		{
+			Pt->Vehicle = Vehicle;
+			Pt->Kind = Def.Kind;
+			Pt->LocalOffset = Def.LocalOffset;
+			Pt->RangeCm = Def.RangeCm;
+			SpawnedPartPoints.Add(Pt);
+		}
+	}
+}
+
+void AAshfallVehicleDirector::UpdateGarageProgression(float Dt)
+{
+	FAshfallSessionCore* C = Core();
+	if (!C || !PersonalMule) return;
+	const FAshfallVehicleModel& Mod = PersonalMule->Model();
+	if (!Mod.IsOwned() || !Mod.IsRoadworthy())
+	{
+		bHasPersonalDrivePos = false;
+		return;
+	}
+	const FVector Pos = PersonalMule->OriginTransform().GetLocation();
+	if (PersonalMule->IsOccupied())
+	{
+		if (bHasPersonalDrivePos)
+		{
+			const float StepMeters = FVector::Dist2D(Pos, PersonalMuleLastDrivePos) / 100.f;
+			if (StepMeters > 0.f && StepMeters < 15.f) PersonalMuleDrivenMeters += StepMeters;
+		}
+		PersonalMuleLastDrivePos = Pos;
+		bHasPersonalDrivePos = true;
+	}
+	else
+	{
+		bHasPersonalDrivePos = false;
+	}
+	if (!C->HasFlag(TEXT("garage:test_drive_done")) && PersonalMuleDrivenMeters >= 25.f)
+	{
+		C->SetFlag(TEXT("garage:test_drive_done"));
+		C->Notify(TEXT("Mule roadworthy shakedown drive logged. Ready for outfitting and the Growers run."), TEXT("Ward Engineering"));
+		if (C->Hooks.Cue) C->Hooks.Cue(TEXT("trade"));
+	}
+	if (C->HasFlag(TEXT("garage:test_drive_done")) && !C->HasFlag(TEXT("garage:shakedown_reached_growers"))
+		&& !ReceiverBay.IsNearlyZero() && FVector::Dist2D(Pos, ReceiverBay) <= 1200.f)
+	{
+		C->SetFlag(TEXT("garage:shakedown_reached_growers"));
+		C->Notify(TEXT("Growers drop logged. Return to Bay 1 to complete shakedown."), TEXT("Ward Engineering"));
+	}
+	if (C->HasFlag(TEXT("garage:shakedown_reached_growers")) && !C->HasFlag(TEXT("garage:operational"))
+		&& PersonalMule->Parked() && FVector::Dist2D(Pos, GarageBay1Center) <= 600.f)
+	{
+		C->SetFlag(TEXT("garage:operational"));
+		FString Msg;
+		C->Shop().TryApply({}, 85, Msg);
+		C->Shop().Grant(TEXT("nano_cell"), 3, 0, Msg);
+		C->MarkDirty();
+		C->Notify(TEXT("East Gate Shakedown complete! Earned 85 credits and 3 nano cells."), TEXT("Kess"));
+		if (C->Hooks.Cue) C->Hooks.Cue(TEXT("trade"));
+	}
 }
 
 namespace
@@ -310,10 +459,12 @@ namespace
 			if (Vehicle) Q.AddIgnoredActor(Vehicle);
 			FHitResult Hit;
 			if (!World->LineTraceSingleByObjectType(Hit, From, From - FVector(0, 0, 120), FCollisionObjectQueryParams(ECC_WorldStatic), Q) || Hit.ImpactNormal.Z <= .85f) return false;
-			Out = FAshfallUnitySpace::PositionToUnity(Hit.ImpactPoint) + FVector(0, .015f, 0);
-			if (FMath::Abs(Out.Y - FromY) > .3f) return false;
-			const FVector Centre = FAshfallUnitySpace::PositionToUnreal(Out) + FVector(0, 0, Half + 33.f * .5f);
-			return !World->OverlapBlockingTestByChannel(Centre, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(Radius, Half - 16.5f), Params);
+			const FVector FeetUnreal = Hit.ImpactPoint + FVector(0.f, 0.f, 1.5f);
+			if (FMath::Abs(FeetUnreal.Z - FromY * 100.f) > 30.f) return false;
+			const FVector Centre = FeetUnreal + FVector(0.f, 0.f, Half + 33.f * .5f);
+			if (World->OverlapBlockingTestByChannel(Centre, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(Radius, Half - 16.5f), Params)) return false;
+			Out = FAshfallUnitySpace::PositionToUnity(FeetUnreal);
+			return true;
 		}
 		virtual bool Blocked(const FVector& A, const FVector& B, bool& bVehicle) const override
 		{
@@ -327,12 +478,14 @@ namespace
 		}
 		virtual bool Supported(const FVector& A, const FVector& B) const override
 		{
-			const float D = FVector::Distance(A, B);
+			const FVector FromUnreal = FAshfallUnitySpace::PositionToUnreal(A) + FVector(0.f, 0.f, 50.f);
+			const FVector ToUnreal = FAshfallUnitySpace::PositionToUnreal(B) + FVector(0.f, 0.f, 50.f);
+			const float DistCm = FVector::Distance(FromUnreal, ToUnreal);
 			FCollisionQueryParams Q = Params;
 			if (Vehicle) Q.AddIgnoredActor(Vehicle);
-			for (float T = .25f; T < D; T += .25f)
+			for (float T = 25.f; T < DistCm; T += 25.f)
 			{
-				const FVector P = FAshfallUnitySpace::PositionToUnreal(FMath::Lerp(A, B, T / D) + FVector(0, .5f, 0));
+				const FVector P = FMath::Lerp(FromUnreal, ToUnreal, T / DistCm);
 				FHitResult Hit;
 				if (!World->LineTraceSingleByObjectType(Hit, P, P - FVector(0, 0, 90), FCollisionObjectQueryParams(ECC_WorldStatic), Q) || Hit.ImpactNormal.Z <= .8f) return false;
 			}
@@ -404,7 +557,7 @@ bool AAshfallVehicleDirector::BeginMotion(int32 Index, bool bPick, bool bBed, TF
 	MotionCommit = MoveTemp(Commit);
 	MotionTo = Target;
 	MotionRole = bPick ? FName(bBed ? TEXT("unload_bed") : TEXT("pickup_low")) : FName(bBed ? TEXT("load_bed") : TEXT("place_low"));
-	MotionDuration = AshfallBodyPose::Length(MotionRole, bPick ? PickupSeconds : PlaceSeconds);
+	MotionDuration = AshfallBodyPose::LengthFor(P, MotionRole, bPick ? PickupSeconds : PlaceSeconds);
 	Crates[Index]->SetCollision(false);
 	const bool bWalk = ApproachPath.Num() > 1 || FVector::Dist2D(ApproachPath.Last(), P->GetFeetLocation()) > 8.f;
 	if (!bWalk) StartMotionNow();
@@ -431,7 +584,7 @@ void AAshfallVehicleDirector::StartMotionNow()
 		MotionCrate = -1;
 		SeatCrates();
 	};
-	const bool bAuthored = AshfallBodyPose::Clip(MotionRole) != nullptr;
+	const bool bAuthored = AshfallBodyPose::ClipFor(P, MotionRole) != nullptr;
 	MotionValue.MaxContactError = bMotionToBed ? .38f : .08f;
 	MotionValue.Begin(bPick, MotionDuration, bAuthored, FMath::RadiansToDegrees(FMath::Atan2(Face.Y, Face.X)), MotorState);
 	P->SetActorRotation(FRotator(0, FMath::RadiansToDegrees(FMath::Atan2(Face.Y, Face.X)), 0));
@@ -473,29 +626,39 @@ void AAshfallVehicleDirector::UpdateBodyPose()
 {
 	AAshfallCharacter* P = Player();
 	if (!P || !MissionValue) return;
+	// While walking up to pick up a crate, keep normal empty-handed locomotion instead of snapping to carry_box.
+	if (ApproachPath.Num() > 0 && bMotionPick)
+	{
+		if (!AAshfallVehicle::Driven()) AshfallBodyPose::Clear(P);
+		return;
+	}
 	auto Smooth = [](float A, float B, float X) { return FMath::SmoothStep(A, B, X); };
 	FAshfallBodyPoseRequest R;
 	const FRotator Yaw(0, P->GetActorRotation().Yaw, 0);
 	const FVector Feet = P->GetFeetLocation();
-	// C# CargoCarryPose elbow poles (-.65, 1, .05) / (.65, 1, .05) in the body frame.
-	R.LeftPole = Feet + Yaw.RotateVector(FVector(5, -65, 100));
-	R.RightPole = Feet + Yaw.RotateVector(FVector(5, 65, 100));
 	const int32 Held = MotionValue.Busy() ? MotionCrate : MissionValue->CarriedIndex();
 	if (MotionValue.Busy() && Crates.IsValidIndex(MotionCrate))
 	{
 		const float T = MotionValue.Normalized();
+		const float PoleZ = bMotionToBed ? 88.f : 65.f;
+		R.LeftPole = Feet + Yaw.RotateVector(FVector(-28.f, -42.f, PoleZ));
+		R.RightPole = Feet + Yaw.RotateVector(FVector(-28.f, 42.f, PoleZ));
 		R.Role = MotionRole;
 		R.Time = T * MotionDuration;
 		R.Weight = 1.f;
+		R.bUpperBodyOnly = false;
 		GripsOf(Crates[MotionCrate], R.LeftHand, R.RightHand);
-		R.HandWeight = MotionValue.ContactWaiting() ? 1.f : bMotionPick ? Smooth(.06f, MotionValue.PickupContact, T) : 1.f - Smooth(MotionValue.PlacementRelease, 1.f, T);
+		R.HandWeight = MotionValue.ContactWaiting() ? 1.f : bMotionPick ? (T >= MotionValue.PickupContact ? 1.f : Smooth(.12f, MotionValue.PickupContact, T)) : 1.f - Smooth(MotionValue.PlacementRelease, 1.f, T);
 	}
 	else if (Held >= 0 && Crates.IsValidIndex(Held) && Crates[Held])
 	{
 		HoldClock += GetWorld()->GetDeltaSeconds();
+		R.LeftPole = Feet + Yaw.RotateVector(FVector(-30.f, -38.f, 92.f));
+		R.RightPole = Feet + Yaw.RotateVector(FVector(-30.f, 38.f, 92.f));
 		R.Role = TEXT("carry_box");
-		R.Time = FMath::Fmod(HoldClock, AshfallBodyPose::Length(R.Role, 1.6f));
-		R.Weight = .65f; // over the locomotion: the legs keep walking (C# upper-body carry loop)
+		R.Time = FMath::Fmod(HoldClock, AshfallBodyPose::LengthFor(P, R.Role, 1.6f));
+		R.Weight = 1.f;
+		R.bUpperBodyOnly = true; // layered over spine_01+ so the legs walk naturally with Motion Matching
 		GripsOf(Crates[Held], R.LeftHand, R.RightHand);
 		R.HandWeight = 1.f;
 	}
@@ -540,7 +703,7 @@ void AAshfallVehicleDirector::Tick(float Dt)
 		FAshfallContactSample Sample;
 		float L = -1, Rr = -1;
 		int32 Version = 0;
-		if (AshfallBodyPose::Clip(MotionRole) && AshfallBodyPose::HandErrors(Player(), L, Rr, Version))
+		if (AshfallBodyPose::ClipFor(Player(), MotionRole) && AshfallBodyPose::HandErrors(Player(), L, Rr, Version))
 		{
 			Sample.bReady = true;
 			Sample.Weight = 1.f;
@@ -561,9 +724,10 @@ void AAshfallVehicleDirector::Tick(float Dt)
 			Crates[MotionCrate]->SetActorTransform(X);
 		}
 	}
-	else if (MissionValue->CarriedIndex() >= 0 && Crates.IsValidIndex(MissionValue->CarriedIndex()) && MotionCrate < 0)
+	else if (MissionValue->CarriedIndex() >= 0 && Crates.IsValidIndex(MissionValue->CarriedIndex()) && (MotionCrate < 0 || (ApproachPath.Num() > 0 && !bMotionPick)))
 		Crates[MissionValue->CarriedIndex()]->SetActorTransform(CarryTransform());
 	UpdateBodyPose();
+	UpdateReceiverDropIndicators(Dt);
 	// Loaded crates and the loading post ride the Mule.
 	if (Mule)
 	{
@@ -576,6 +740,14 @@ void AAshfallVehicleDirector::Tick(float Dt)
 			if (I != MotionCrate && Crates[I] && MissionValue->Seat(I) == EAshfallCrateSeat::Cargo && CargoSocketsLocal.IsValidIndex(I))
 				Crates[I]->SetActorTransform(CargoSocketsLocal[I] * Mule->OriginTransform());
 	}
+	for (AAshfallMulePartPoint* Pt : SpawnedPartPoints)
+	{
+		if (Pt && Pt->Vehicle.IsValid())
+		{
+			Pt->SetActorLocation(Pt->GetInteractionLocation());
+		}
+	}
+	UpdateGarageProgression(Dt);
 	// Dispatch voice: audio only under its own caption.
 	const FAshfallMissionVoice::FAudio A = MissionValue->Voice.Update(VoiceAudio && VoiceAudio->IsPlaying());
 	if (VoiceAudio)
@@ -623,6 +795,156 @@ bool AAshfallVehicleDirector::PostEnabled(const AAshfallVehiclePost& Post) const
 	case EAshfallPostKind::Receiver: return M->ReceiverEnabled();
 	case EAshfallPostKind::Cancel: return M->CancelEnabled();
 	default: return true;
+	}
+}
+
+FVector AAshfallVehicleDirector::ReceiverSlotsCentroid(bool bUnfilledOnly) const
+{
+	if (ReceiverSlots.Num() == 0) return PostOf(EAshfallPostKind::Receiver) ? PostOf(EAshfallPostKind::Receiver)->GetActorLocation() : ReceiverBay;
+	FVector Sum = FVector::ZeroVector;
+	int32 Count = 0;
+	for (int32 I = 0; I < ReceiverSlots.Num(); ++I)
+	{
+		if (bUnfilledOnly && MissionValue && MissionValue->Progress().Delivered(I)) continue;
+		Sum += ReceiverSlots[I].GetLocation();
+		++Count;
+	}
+	if (Count > 0) return Sum / float(Count);
+	for (const FTransform& T : ReceiverSlots) Sum += T.GetLocation();
+	return Sum / float(ReceiverSlots.Num());
+}
+
+FVector AAshfallVehicleDirector::PostInteractionLocation(const AAshfallVehiclePost& Post) const
+{
+	if (Post.Kind == EAshfallPostKind::Receiver && MissionValue && MissionValue->CarryingFromVehicle() && ReceiverSlots.Num() > 0)
+	{
+		return ReceiverSlotsCentroid(true);
+	}
+	return Post.GetActorLocation();
+}
+
+float AAshfallVehicleDirector::PostInteractionRadius(const AAshfallVehiclePost& Post) const
+{
+	if (!PostEnabled(Post)) return 0.f;
+	if (Post.Kind == EAshfallPostKind::Receiver && MissionValue && MissionValue->CarryingFromVehicle())
+	{
+		return FMath::Max(Post.Range, 550.f);
+	}
+	if (Post.Kind == EAshfallPostKind::Loading && MissionValue && MissionValue->LoadingEnabled())
+	{
+		return FMath::Max(Post.Range, 360.f);
+	}
+	return Post.Range;
+}
+
+int32 AAshfallVehicleDirector::PostInteractionPriority(const AAshfallVehiclePost& Post) const
+{
+	if (Post.Kind == EAshfallPostKind::Receiver && MissionValue && MissionValue->CarryingFromVehicle()) return 200;
+	if (Post.Kind == EAshfallPostKind::Loading && MissionValue && MissionValue->LoadingEnabled()) return 200;
+	return 0;
+}
+
+bool AAshfallVehicleDirector::PostRequiresFacing(const AAshfallVehiclePost& Post) const
+{
+	if (Post.Kind == EAshfallPostKind::Receiver && MissionValue && MissionValue->CarryingFromVehicle()) return false;
+	if (Post.Kind == EAshfallPostKind::Loading && MissionValue && MissionValue->LoadingEnabled()) return false;
+	return true;
+}
+
+void AAshfallVehicleDirector::UpdateReceiverDropIndicators(float Dt)
+{
+	if (!MissionValue || ReceiverSlots.Num() == 0 || !GetWorld()) return;
+	if (!bDropIndicatorsBuilt)
+	{
+		bDropIndicatorsBuilt = true;
+		UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"), nullptr, LOAD_Quiet | LOAD_NoWarn);
+		UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ashfall/Materials/M_WardStandard_Translucent.M_WardStandard_Translucent"), nullptr, LOAD_Quiet | LOAD_NoWarn);
+		if (Cube && BaseMat)
+		{
+			for (int32 I = 0; I < ReceiverSlots.Num(); ++I)
+			{
+				const FTransform& Slot = ReceiverSlots[I];
+				const FRotator YawRot(0.f, Slot.Rotator().Yaw, 0.f);
+
+				UMaterialInstanceDynamic* PadMid = UMaterialInstanceDynamic::Create(BaseMat, this);
+				PadMid->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(1.0f, 0.68f, 0.16f, 0.45f));
+				PadMid->SetVectorParameterValue(TEXT("EmissiveColor"), FLinearColor(1.0f, 0.62f, 0.12f, 1.0f));
+				PadMid->SetScalarParameterValue(TEXT("EmissiveScale"), 2.2f);
+				UStaticMeshComponent* Pad = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+				Pad->SetStaticMesh(Cube);
+				Pad->SetMaterial(0, PadMid);
+				Pad->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Pad->SetCastShadow(false);
+				Pad->SetCanEverAffectNavigation(false);
+				Pad->SetWorldLocationAndRotation(Slot.GetLocation() + FVector(0.f, 0.f, 1.5f), YawRot);
+				Pad->SetWorldScale3D(FVector(0.62f, 0.62f, 0.03f));
+				Pad->SetVisibility(false);
+				Pad->RegisterComponent();
+				ReceiverDropPads.Add(Pad);
+				ReceiverDropPadMids.Add(PadMid);
+
+				UMaterialInstanceDynamic* GhostMid = UMaterialInstanceDynamic::Create(BaseMat, this);
+				GhostMid->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(1.0f, 0.72f, 0.22f, 0.16f));
+				GhostMid->SetVectorParameterValue(TEXT("EmissiveColor"), FLinearColor(1.0f, 0.62f, 0.12f, 1.0f));
+				GhostMid->SetScalarParameterValue(TEXT("EmissiveScale"), 1.6f);
+				UStaticMeshComponent* Ghost = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+				Ghost->SetStaticMesh(Cube);
+				Ghost->SetMaterial(0, GhostMid);
+				Ghost->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Ghost->SetCastShadow(false);
+				Ghost->SetCanEverAffectNavigation(false);
+				Ghost->SetWorldLocationAndRotation(Slot.GetLocation() + FVector(0.f, 0.f, 24.f), YawRot);
+				Ghost->SetWorldScale3D(FVector(0.54f, 0.54f, 0.46f));
+				Ghost->SetVisibility(false);
+				Ghost->RegisterComponent();
+				ReceiverDropGhosts.Add(Ghost);
+				ReceiverDropGhostMids.Add(GhostMid);
+			}
+			ReceiverDropLight = NewObject<UPointLightComponent>(this, NAME_None, RF_Transient);
+			ReceiverDropLight->SetLightColor(FLinearColor(1.0f, 0.68f, 0.22f));
+			ReceiverDropLight->SetAttenuationRadius(340.f);
+			ReceiverDropLight->SetIntensity(2400.f);
+			ReceiverDropLight->SetCastShadows(false);
+			ReceiverDropLight->SetWorldLocation(ReceiverSlotsCentroid(false) + FVector(0.f, 0.f, 165.f));
+			ReceiverDropLight->SetVisibility(false);
+			ReceiverDropLight->RegisterComponent();
+		}
+	}
+
+	const FAshfallCargoProgress& P = MissionValue->Progress();
+	const bool bShowZone = P.Active() && !P.ReadyToPay()
+		&& (P.AllLoaded() || P.DeliveredCount() > 0 || MissionValue->CarryingFromVehicle());
+	const bool bCarryingForDrop = MissionValue->CarryingFromVehicle();
+	DropPulseClock += FMath::Max(0.f, Dt);
+	const float Wave = 0.5f + 0.5f * FMath::Sin(DropPulseClock * 3.6f);
+	const float PadAlpha = bCarryingForDrop ? FMath::Lerp(0.42f, 0.65f, Wave) : 0.34f;
+	const float GhostAlpha = bCarryingForDrop ? FMath::Lerp(0.14f, 0.28f, Wave) : 0.12f;
+	const float PadEmissive = bCarryingForDrop ? FMath::Lerp(2.2f, 3.8f, Wave) : 1.6f;
+	const float GhostEmissive = bCarryingForDrop ? FMath::Lerp(1.6f, 3.0f, Wave) : 1.1f;
+
+	for (int32 I = 0; I < ReceiverDropPads.Num(); ++I)
+	{
+		const bool bVisible = bShowZone && !P.Delivered(I);
+		if (ReceiverDropPads[I]) ReceiverDropPads[I]->SetVisibility(bVisible);
+		if (ReceiverDropGhosts.IsValidIndex(I) && ReceiverDropGhosts[I]) ReceiverDropGhosts[I]->SetVisibility(bVisible);
+		if (bVisible && ReceiverDropPadMids.IsValidIndex(I) && ReceiverDropPadMids[I])
+		{
+			ReceiverDropPadMids[I]->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(1.0f, 0.68f, 0.16f, PadAlpha));
+			ReceiverDropPadMids[I]->SetScalarParameterValue(TEXT("EmissiveScale"), PadEmissive);
+		}
+		if (bVisible && ReceiverDropGhostMids.IsValidIndex(I) && ReceiverDropGhostMids[I])
+		{
+			ReceiverDropGhostMids[I]->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(1.0f, 0.72f, 0.22f, GhostAlpha));
+			ReceiverDropGhostMids[I]->SetScalarParameterValue(TEXT("EmissiveScale"), GhostEmissive);
+		}
+	}
+	if (ReceiverDropLight)
+	{
+		ReceiverDropLight->SetVisibility(bShowZone);
+		if (bShowZone)
+		{
+			ReceiverDropLight->SetIntensity(bCarryingForDrop ? FMath::Lerp(2200.f, 3400.f, Wave) : 1600.f);
+		}
 	}
 }
 
@@ -683,8 +1005,28 @@ TSharedRef<FJsonObject> AAshfallVehicleDirector::NativeSnapshot() const
 	TArray<TSharedPtr<FJsonValue>> All;
 	if (Mule) { J->SetObjectField(TEXT("vehicle"), Mule->NativeSnapshot()); All.Add(MakeShared<FJsonValueObject>(Mule->NativeSnapshot())); }
 	if (Hauler) All.Add(MakeShared<FJsonValueObject>(Hauler->NativeSnapshot()));
+	if (PersonalMule)
+	{
+		const TSharedRef<FJsonObject> PS = PersonalMule->NativeSnapshot();
+		J->SetObjectField(TEXT("personalMule"), PS);
+		All.Add(MakeShared<FJsonValueObject>(PS));
+	}
 	J->SetArrayField(TEXT("vehicles"), All);
 	J->SetStringField(TEXT("drivenId"), AAshfallVehicle::Driven() ? AAshfallVehicle::Driven()->VehicleId : FString());
+	if (const FAshfallSessionCore* C = Core())
+	{
+		TSharedRef<FJsonObject> G = MakeShared<FJsonObject>();
+		const FAshfallVehicleModel* PM = PersonalMule ? &PersonalMule->Model() : nullptr;
+		G->SetBoolField(TEXT("owned"), PM ? PM->IsOwned() : false);
+		G->SetBoolField(TEXT("roadworthy"), PM ? PM->IsRoadworthy() : false);
+		G->SetNumberField(TEXT("drivenMeters"), PersonalMuleDrivenMeters);
+		G->SetBoolField(TEXT("testDriveDone"), C->HasFlag(TEXT("garage:test_drive_done")));
+		G->SetBoolField(TEXT("shakedownReachedGrowers"), C->HasFlag(TEXT("garage:shakedown_reached_growers")));
+		G->SetBoolField(TEXT("operational"), C->HasFlag(TEXT("garage:operational")));
+		G->SetNumberField(TEXT("upgradeCount"), PM ? PM->Modular().UpgradeCount() : 0);
+		G->SetArrayField(TEXT("bay1Center"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::PositionToUnity(GarageBay1Center)));
+		J->SetObjectField(TEXT("garage"), G);
+	}
 	if (const FAshfallCargoMission* M = MissionValue.Get())
 	{
 		TSharedRef<FJsonObject> Mi = MakeShared<FJsonObject>();
@@ -705,7 +1047,7 @@ TSharedRef<FJsonObject> AAshfallVehicleDirector::NativeSnapshot() const
 			if (!Crates[I]) continue;
 			TSharedRef<FJsonObject> Cr = MakeShared<FJsonObject>();
 			Cr->SetNumberField(TEXT("index"), I);
-			Cr->SetArrayField(TEXT("position"), Vec(FAshfallUnitySpace::PositionToUnity(Crates[I]->GetActorLocation())));
+			Cr->SetArrayField(TEXT("position"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::PositionToUnity(Crates[I]->GetActorLocation())));
 			Cr->SetBoolField(TEXT("onVehicle"), M->Seat(I) == EAshfallCrateSeat::Cargo);
 			Cr->SetBoolField(TEXT("delivered"), M->Seat(I) == EAshfallCrateSeat::Receiver);
 			Cr->SetBoolField(TEXT("interactive"), M->CrateInteractive(I));
@@ -717,7 +1059,7 @@ TSharedRef<FJsonObject> AAshfallVehicleDirector::NativeSnapshot() const
 			if (const AAshfallVehiclePost* P = PostOf(Kind))
 			{
 				TSharedRef<FJsonObject> Pj = MakeShared<FJsonObject>();
-				Pj->SetArrayField(TEXT("position"), Vec(FAshfallUnitySpace::PositionToUnity(P->GetActorLocation())));
+				Pj->SetArrayField(TEXT("position"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::PositionToUnity(P->GetActorLocation())));
 				Pj->SetStringField(TEXT("prompt"), PostPrompt(*P));
 				Pj->SetBoolField(TEXT("interactive"), PostEnabled(*P));
 				Mi->SetObjectField(Name, Pj);
@@ -748,7 +1090,24 @@ TSharedRef<FJsonObject> AAshfallVehicleDirector::NativeSnapshot() const
 
 bool AAshfallVehicleDirector::HandleCommand(const FString& Name, const TSharedPtr<FJsonObject>& Args, FString& OutError)
 {
-	if (!Name.StartsWith(TEXT("dev.vehicle."))) return false;
+	if (!Name.StartsWith(TEXT("dev.vehicle.")) && !Name.StartsWith(TEXT("dev.garage."))) return false;
+	if (Name == TEXT("dev.garage.open_bay"))
+	{
+		FString Id = TEXT("personal_mule");
+		FString SlotStr = TEXT("wheel_fl");
+		if (Args.IsValid()) { Args->TryGetStringField(TEXT("vehicle"), Id); Args->TryGetStringField(TEXT("slot"), SlotStr); }
+		AAshfallVehicle* Target = AAshfallVehicle::FindById(GetWorld(), Id);
+		if (!Target) Target = PersonalMule.Get();
+		if (!Target) { OutError = TEXT("unknown_vehicle: ") + Id; return true; }
+		const TOptional<EAshfallMuleSlot> OptSlot = FAshfallMuleModularState::SlotFromId(SlotStr);
+		if (UAshfallStations* Stations = UAshfallStations::Get(this))
+		{
+			Stations->OpenGarageBay(Target, OptSlot.Get(EAshfallMuleSlot::WheelFL));
+			return true;
+		}
+		OutError = TEXT("stations_unavailable");
+		return true;
+	}
 	// "id" is the mailbox command id, so the vehicle is named by "vehicle".
 	FString Id = TEXT("yard_mule");
 	if (Args.IsValid()) Args->TryGetStringField(TEXT("vehicle"), Id);
@@ -777,6 +1136,60 @@ bool AAshfallVehicleDirector::HandleCommand(const FString& Name, const TSharedPt
 		if (!Args.IsValid() || !Args->TryGetArrayField(TEXT("position"), P) || !P || P->Num() != 3) { OutError = TEXT("bad_args: position [x,y,z] (Unity metres)"); return true; }
 		Args->TryGetNumberField(TEXT("yaw"), Yaw);
 		V->SetUnityPose(FVector((*P)[0]->AsNumber(), (*P)[1]->AsNumber(), (*P)[2]->AsNumber()), float(Yaw));
+		return true;
+	}
+	if (Name == TEXT("dev.vehicle.buy_starter"))
+	{
+		AAshfallVehicle* Target = PersonalMule ? PersonalMule.Get() : V;
+		Target->Model().SetOwned(true);
+		if (FAshfallSessionCore* C = Core())
+		{
+			C->SetFlag(TEXT("garage:mule_owned"));
+			if (C->Journal()) C->Journal()->Track(TEXT("garage:roadworthy"));
+		}
+		return true;
+	}
+	if (Name == TEXT("dev.vehicle.install_part"))
+	{
+		FString SlotStr, ItemStr, VariantStr;
+		if (!Args.IsValid() || !Args->TryGetStringField(TEXT("slot"), SlotStr)) { OutError = TEXT("bad_args: slot"); return true; }
+		const TOptional<EAshfallMuleSlot> OptSlot = FAshfallMuleModularState::SlotFromId(SlotStr);
+		if (!OptSlot.IsSet()) { OutError = TEXT("unknown_slot: ") + SlotStr; return true; }
+		Args->TryGetStringField(TEXT("item"), ItemStr);
+		Args->TryGetStringField(TEXT("variant"), VariantStr);
+		FString Msg;
+		const bool bOk = !ItemStr.IsEmpty()
+			? V->Model().TryInstallItem(*OptSlot, FName(*ItemStr), Msg)
+			: V->Model().TryInstallPart(*OptSlot, FName(*VariantStr), Msg);
+		if (!bOk) OutError = TEXT("refused: ") + Msg;
+		return true;
+	}
+	if (Name == TEXT("dev.vehicle.remove_part"))
+	{
+		FString SlotStr;
+		if (!Args.IsValid() || !Args->TryGetStringField(TEXT("slot"), SlotStr)) { OutError = TEXT("bad_args: slot"); return true; }
+		const TOptional<EAshfallMuleSlot> OptSlot = FAshfallMuleModularState::SlotFromId(SlotStr);
+		if (!OptSlot.IsSet()) { OutError = TEXT("unknown_slot: ") + SlotStr; return true; }
+		FString Msg;
+		if (!V->Model().TryRemovePart(*OptSlot, Msg)) OutError = TEXT("refused: ") + Msg;
+		return true;
+	}
+	if (Name == TEXT("dev.vehicle.toggle_hood")) { V->Model().ToggleHood(); return true; }
+	if (Name == TEXT("dev.vehicle.toggle_cassette")) { V->Model().ToggleCassette(); return true; }
+	if (Name == TEXT("dev.vehicle.park_bay"))
+	{
+		if (PersonalMule) { FString Msg; PersonalMule->TryRecover(Msg); }
+		else { FString Msg; V->TryRecover(Msg); }
+		return true;
+	}
+	if (Name == TEXT("dev.vehicle.mount_pip") || Name == TEXT("dev.vehicle.unmount_pip"))
+	{
+		AAshfallPip* Pip = nullptr;
+		if (TActorIterator<AAshfallPip> It(GetWorld()); It) { Pip = *It; }
+		if (!Pip) { OutError = TEXT("pip_not_found"); return true; }
+		FString Msg;
+		const bool bOk = (Name == TEXT("dev.vehicle.mount_pip")) ? Pip->TryMountOnVehicle(V, Msg) : Pip->TryUnmountFromVehicle(Msg);
+		if (!bOk) OutError = TEXT("refused: ") + Msg;
 		return true;
 	}
 	OutError = TEXT("unknown_command: ") + Name;

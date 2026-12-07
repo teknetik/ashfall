@@ -199,14 +199,17 @@ void SAshfallButton::OnMouseLeave(const FPointerEvent& MouseEvent)
 FReply SAshfallButton::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
 {
 	const FKey Key = InKeyEvent.GetKey();
-	if (OnAdjust && (Key == EKeys::Left || Key == EKeys::Right))
+	if (OnAdjust && (Key == EKeys::Left || Key == EKeys::Right
+		|| Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_DPad_Right
+		|| Key == EKeys::Gamepad_LeftStick_Left || Key == EKeys::Gamepad_LeftStick_Right))
 	{
-		if (OnAdjust(Key == EKeys::Left ? -1 : 1))
+		const int32 Dir = (Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_LeftStick_Left) ? -1 : 1;
+		if (OnAdjust(Dir))
 		{
 			return FReply::Handled();
 		}
 	}
-	if (Key == EKeys::Enter || Key == EKeys::SpaceBar || Key == EKeys::Virtual_Accept)
+	if (Key == EKeys::Enter || Key == EKeys::SpaceBar || Key == EKeys::Virtual_Accept || Key == EKeys::Gamepad_FaceButton_Bottom)
 	{
 		if (!InKeyEvent.IsRepeat())
 		{
@@ -269,6 +272,16 @@ void UAshfallButton::Focus(APlayerController* Owner)
 	else
 	{
 		SetKeyboardFocus();
+	}
+}
+
+void UAshfallButton::SetLook(FAshfallButtonLookFn InLook)
+{
+	Look = MoveTemp(InLook);
+	if (MyButton.IsValid())
+	{
+		MyButton->Look = Look;
+		MyButton->Invalidate(EInvalidateWidgetReason::Paint);
 	}
 }
 

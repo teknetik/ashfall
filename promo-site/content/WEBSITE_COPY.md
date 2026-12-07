@@ -388,7 +388,7 @@ corporate weapon recipes `[PLANNED]` · Schematics and reverse engineering `[PLA
 
 **Title:** Machines that remember
 
-**Standfirst:** They were built to work. Nobody ever told them to stop.
+**Standfirst:** They were built to work. Nobody ever told them to stop — and the ones still running learned how to fight.
 
 Beyond Ward's walls, Tir's machine population lives on in pieces. Old industrial robots gather in small,
 disconnected groups around ruined plants, power sources and maintenance yards. They look feral. Some guard work
@@ -396,14 +396,23 @@ sites that closed generations ago. Some defend territories that mean nothing to 
 performing jobs whose purpose disappeared long before anyone now alive was born. They repair one another where they
 can, strip the broken for parts, and attack whatever they read as a threat.
 
+Generations of scavengers and Warden patrols stripped the passive work-bots down to scrap long ago. The clusters still
+operating out in the wastes are the ones that adapted. Automated repair cradles and depot bays patch damaged frames
+with whatever gets dragged back to the yard — bolting salvaged Warden rifle receivers, targeting optics and overdriven
+cutters onto old industrial chassis, or falling back on cached corporate security blueprints when standard parts run
+out. As local scrap dried up, their perimeter and reclamation routines drifted outward. To a corrupted depot loop, a
+human caravan or lone scavenger isn't just a recurring fault to be cleared — it's walking, pre-refined salvage. Beyond
+the close walls, many machines no longer wait for you to stumble onto a factory floor: armed gunners hold ridge lines,
+drones raid camps after dark, and hunter strains stalk the freight trails and burn zones.
+
 Different populations kept different habits. Mining machines still defend mineral seams. Transport systems guard
 roads that go nowhere. Security units enforce the rules of governments and companies that no longer exist.
 Factories keep filling orders for customers who died centuries ago. Maintenance crews endlessly repair
 infrastructure nobody uses. They are not one robot army with one plan. They are what's left — and every population
 carries a little of the history of what happened to Tir.
 
-Wardens call them feral machines. Whether that's genuine adaptation or centuries of corrupted code is an old
-argument in Ward's bars.
+Wardens still call them feral machines. Whether they're genuinely evolving or just industrial optimisation gone lethal is
+an old argument in Ward's bars — right up until a runner doesn't come back.
 
 Then, one day, out in the Berms, one of them stops.
 
@@ -435,7 +444,7 @@ signal encounters and the wider machine story `[PLANNED]`.
 
 > src: CN L456–464, L486–516 (first signal), L522–532 (hesitate/watch/follow), L546–562 (fragment behaviours —
 > used as flavour only, without stating the network survives); CP L65–67 (feral clusters, "debated"); AG §3
-> (depot elite). Spoiler cut-off per DESIGN §9 / inventory §5.
+> (depot elite); LORE (Feral Machines & Machine Drift, 6 Dec 2026). Spoiler cut-off per DESIGN §9 / inventory §5.
 
 ---
 
@@ -695,7 +704,8 @@ droids and the Wardens on its walls. Street food beside collapsed factories; nan
 A broad ring of broken wasteland between the oasis and the deep desert, and the game's early survival and combat
 region. Half-buried processing plants, collapsed storage yards, rusted conveyor lines, shattered service roads and
 abandoned machine depots break through the sand — some picked clean for generations, some still too dangerous to
-explore. Feral machines hold small territories around old power and maintenance sites. Native wildlife looks
+explore. Feral machines hold territories around old power and maintenance sites — and further out, adapted gunners,
+night-raiding drones and hunter strains actively stalk the freight trails and burn zones. Native wildlife looks
 almost familiar — lean pack hunters like dogs, long-eared burrowers like rabbits, venomous sand-serpents under warm
 scrap — but evolved entirely apart from Earth life, with toxins and habits to match. Raiders hide beyond the Warden
 patrol routes and ambush scavengers and Karaveen caravans on the old industrial roads; experienced Karaveen rarely

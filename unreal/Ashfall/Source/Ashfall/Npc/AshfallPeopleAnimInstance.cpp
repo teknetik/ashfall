@@ -22,12 +22,14 @@ void UAshfallPeopleAnimInstance::SetClips(UAnimSequence* Idle, UAnimSequence* Wa
 	Layers.Reset();
 	bStarted = false;
 	bPreviousGait = false;
+	LastUpdateWorldTime = -1.f;
+	bWasRenderedLastUpdate = false;
 	Current = EAshfallMotionClip::Idle;
 }
 
-void UAshfallPeopleAnimInstance::SetMotion(float InSpeed, bool bInRunning, bool bInTalking)
+void UAshfallPeopleAnimInstance::SetMotion(float InSpeed, bool bInRunning, bool bInTalking, float InTravelledMetres)
 {
-	Speed = InSpeed; bRunning = bInRunning; bTalking = bInTalking;
+	Speed = InSpeed; bRunning = bInRunning; bTalking = bInTalking; TravelledMetres = InTravelledMetres;
 }
 
 UAnimSequence* UAshfallPeopleAnimInstance::SequenceFor(EAshfallMotionClip Clip) const
@@ -83,24 +85,73 @@ void UAshfallPeopleAnimInstance::Play(EAshfallMotionClip Clip, float Rate, bool 
 	bPreviousGait = bGait;
 }
 
-void UAshfallPeopleAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
+void UAshfallPeopleAnimInstance::StepAnimation(float DeltaSeconds, float WorldTimeSeconds, bool bRendered)
 {
-	Super::NativeUpdateAnimation(DeltaSeconds);
 	const float Dt = FMath::Max(0.f, DeltaSeconds);
-	if (!bStarted && IdleClip)
-	{
-		bStarted = true;
-		Layers.Reset();
-		FAshfallClipLayer& L = Layers.AddDefaulted_GetRef();
-		L.Sequence = IdleClip; L.Weight = 1.f; L.Target = 1.f; L.Rate = IdleRate; L.Clip = EAshfallMotionClip::Idle;
-		L.Time = FMath::Frac(IdlePhase) * IdleClip->GetPlayLength();
-		Current = EAshfallMotionClip::Idle;
-	}
 	// Unity ActorAnimation.SetMotion
 	const bool bMoving = Speed > .05f;
 	const EAshfallMotionClip Want = bTalking ? EAshfallMotionClip::Talk : bMoving ? (bRunning ? EAshfallMotionClip::Run : EAshfallMotionClip::Walk) : EAshfallMotionClip::Idle;
-	const float Rate = bTalking || !bMoving ? IdleRate : Speed / FMath::Max(.01f, bRunning ? RunStrideSpeed : WalkStrideSpeed);
-	if (bStarted) { Play(Want, Rate, !bTalking && bMoving); }
+	const float Stride = FMath::Max(.01f, bRunning ? RunStrideSpeed : WalkStrideSpeed);
+	const float Rate = bTalking || !bMoving ? IdleRate : Speed / Stride;
+
+	const float Gap = (LastUpdateWorldTime >= 0.f && WorldTimeSeconds >= 0.f) ? (WorldTimeSeconds - LastUpdateWorldTime) : 0.f;
+	const bool bTickGap = Gap > FMath::Max(Dt * 2.f, .08f);
+	const bool bJustEnteredView = bStarted && !bWasRenderedLastUpdate && bRendered;
+	const bool bResumedOffscreen = bStarted && (bTickGap || bJustEnteredView);
+
+	auto SnapTo = [&](EAshfallMotionClip Clip, float ClipRate, float Phase)
+	{
+		UAnimSequence* Seq = SequenceFor(Clip);
+		if (!Seq) { return; }
+		Layers.Reset();
+		FAshfallClipLayer& L = Layers.AddDefaulted_GetRef();
+		L.Sequence = Seq; L.Weight = 1.f; L.Target = 1.f; L.Rate = ClipRate; L.Clip = Clip;
+		L.Time = FMath::Frac(Phase) * Seq->GetPlayLength();
+		Current = Clip;
+		bPreviousGait = !bTalking && bMoving;
+	};
+
+	if (!bStarted && IdleClip)
+	{
+		bStarted = true;
+		if (bMoving && !bTalking)
+		{
+			const float Phase = TravelledMetres >= 0.f ? FMath::Frac(TravelledMetres / Stride) : 0.f;
+			SnapTo(Want, Rate, Phase);
+		}
+		else
+		{
+			SnapTo(bTalking ? EAshfallMotionClip::Talk : EAshfallMotionClip::Idle, IdleRate, IdlePhase);
+		}
+	}
+	else if (bStarted && bResumedOffscreen)
+	{
+		// Mesh resumed ticking after OnlyTickPoseWhenRendered paused it offscreen: snap immediately to active gait
+		// and pre-advance phase from Travelled / Stride so we never glide in idle during the 0.15 s blend window.
+		if (bMoving && !bTalking)
+		{
+			float Phase = 0.f;
+			if (TravelledMetres >= 0.f)
+			{
+				Phase = FMath::Frac(TravelledMetres / Stride);
+			}
+			else if (UAnimSequence* Seq = SequenceFor(Want))
+			{
+				const float Len = FMath::Max(.001f, Seq->GetPlayLength());
+				const FAshfallClipLayer* Existing = Layers.FindByPredicate([Want](const FAshfallClipLayer& L) { return L.Clip == Want; });
+				Phase = FMath::Frac(((Existing ? Existing->Time : 0.f) + Rate * FMath::Max(0.f, Gap)) / Len);
+			}
+			SnapTo(Want, Rate, Phase);
+		}
+		else if (Want != Current)
+		{
+			SnapTo(Want, Rate, Want == EAshfallMotionClip::Idle ? IdlePhase : 0.f);
+		}
+	}
+	else if (bStarted)
+	{
+		Play(Want, Rate, !bTalking && bMoving);
+	}
 
 	const float Fade = BlendSeconds > 1e-3f ? Dt / BlendSeconds : 1.f;
 	for (int32 I = Layers.Num() - 1; I >= 0; --I)
@@ -123,12 +174,25 @@ void UAshfallPeopleAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	else if (Current == EAshfallMotionClip::Run && RunClip && Seq == RunClip && RunClip != WalkClip) { State = 2; }
 	else if ((Current == EAshfallMotionClip::Walk || Current == EAshfallMotionClip::Run) && WalkClip && Seq == WalkClip && WalkClip != IdleClip) { State = 1; }
 	const FAshfallArmPoseProfile& Wanted = Arms.ForState(State);
-	if (!bProfileStarted) { CurrentProfile = Wanted; bProfileStarted = true; }
+	if (!bProfileStarted || bResumedOffscreen) { CurrentProfile = Wanted; bProfileStarted = true; }
 	else
 	{
 		const float K = 1.f - FMath::Exp(-Dt * 3.f / FMath::Max(.01f, Arms.BlendSeconds));
 		FAshfallArmPoseProfile::Lerp(CurrentProfile, Wanted, K, CurrentProfile);
 	}
+
+	LastUpdateWorldTime = WorldTimeSeconds;
+	bWasRenderedLastUpdate = bRendered;
+}
+
+void UAshfallPeopleAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
+{
+	Super::NativeUpdateAnimation(DeltaSeconds);
+	const UWorld* World = GetWorld();
+	const float WorldTime = World ? float(World->GetTimeSeconds()) : -1.f;
+	const USkeletalMeshComponent* Mesh = GetSkelMeshComponent();
+	const bool bRendered = Mesh ? Mesh->WasRecentlyRendered(.2f) : true;
+	StepAnimation(DeltaSeconds, WorldTime, bRendered);
 
 	FAshfallPeopleAnimProxy& Proxy = GetProxyOnGameThread<FAshfallPeopleAnimProxy>();
 	Proxy.Layers = Layers;
@@ -138,7 +202,7 @@ void UAshfallPeopleAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Proxy.bFingers = Arms.bFingers;
 	Proxy.Gaze = Gaze;
 	Proxy.Body = BodyOverride;
-	if (const USkeletalMeshComponent* Mesh = GetSkelMeshComponent())
+	if (Mesh)
 	{
 		Proxy.MeshScale = float(Mesh->GetComponentScale().X);
 	}

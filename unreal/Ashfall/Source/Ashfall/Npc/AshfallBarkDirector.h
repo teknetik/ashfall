@@ -16,7 +16,7 @@
 class AAshfallPerson;
 class FJsonObject;
 
-enum class EAshfallBarkTrigger : uint8 { Greeting, Idle, Weapon, Acknowledge, OrderDone, Passing };
+enum class EAshfallBarkTrigger : uint8 { Greeting, Idle, Weapon, Acknowledge, OrderDone, Passing, Bump };
 
 struct FAshfallBarkLine
 {
@@ -79,6 +79,10 @@ public:
 	int32 Count = 0;
 	FString CaptionText, CaptionSpeaker;
 	bool bCaptionShown = false;
+	/** Fires an immediate casual non-aggressive "Hey!" bump reaction bark (works for all NPCs, even without a bark set). */
+	bool TriggerBumpBark(AAshfallPerson* Person);
+	/** Stops any active bark voice and caption (e.g. when a radio voice line begins). */
+	void CancelActiveBark() { Cancel(); }
 	void QaReset();
 	void AppendQaSnapshot(const TSharedRef<FJsonObject>& Snapshot) const;
 
@@ -123,6 +127,9 @@ private:
 	bool bActiveVoiced = false;
 	float NextScan = 0.f;
 	float GlobalReadyAt = 0.f;
+	float BumpGlobalReadyAt = 0.f;
+	TWeakObjectPtr<AAshfallPerson> ActiveBumpPerson;
+	FAshfallBarkLine BumpLineScratch;
 	TMap<FString, float> ReadyAt;
 	TMap<FString, TArray<FString>> Recent;
 	bool bWasModal = true;

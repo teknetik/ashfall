@@ -10,7 +10,10 @@
       "text": "Morning! Flasks are fresh sealed today.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-greet_morning.wav",
       "requires": "",
-      "hours": [5, 11],
+      "hours": [
+        5,
+        11
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Afternoon. Counter's open if you need anything.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-greet_day.wav",
       "requires": "",
-      "hours": [11, 18],
+      "hours": [
+        11,
+        18
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Evening, love. Still open, just about.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-greet_evening.wav",
       "requires": "",
-      "hours": [18, 2],
+      "hours": [
+        18,
+        2
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "There you are. Need a top-up?",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-greet_any.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Now, where did I put the spare seals?",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-idle_seals.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,7 +75,10 @@
       "text": "Hydroponics still owes me two crates of greens.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-idle_greens.wav",
       "requires": "",
-      "hours": [6, 20],
+      "hours": [
+        6,
+        20
+      ],
       "once": false,
       "weight": 1
     },
@@ -70,7 +88,10 @@
       "text": "Quiet tonight. I like it quiet.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-idle_quiet.wav",
       "requires": "",
-      "hours": [20, 5],
+      "hours": [
+        20,
+        5
+      ],
       "once": false,
       "weight": 1
     },
@@ -80,7 +101,10 @@
       "text": "Not near my counter, please. Holster it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -90,7 +114,10 @@
       "text": "Heard you came back from the Berms in one piece. Good.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-ack_primer.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -100,7 +127,10 @@
       "text": "Linn says you've taken the container on the south wall. Welcome home.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-ack_home.wav",
       "requires": "flag:home_leased",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -110,8 +140,37 @@
       "text": "Word is Ossa's pleased with you. That's rare.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-order_done.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_water",
+      "trigger": "Acknowledge",
+      "text": "Queue at the ration court finally cleared. Everyone's breathing easier.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-ack_water.wav",
+      "requires": "flag:freight:first_water",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Acknowledge",
+      "text": "Oh! It's polite for a machine, isn't it?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_mira-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

@@ -82,8 +82,6 @@ public:
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Ashfall")
 	void RebuildColliders();
 
-	int32 GetBuiltComponentCount() const { return Generated.Num(); }
-
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void PostInitializeComponents() override;
 

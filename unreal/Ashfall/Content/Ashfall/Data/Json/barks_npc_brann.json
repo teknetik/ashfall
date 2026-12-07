@@ -10,7 +10,10 @@
       "text": "Door's open. Bring me something heavy.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-greet_heavy.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Back again? Bench is free.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-greet_bench.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Half of this was a drone last week.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-idle_drone.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "Hoist sticks. Always the hoist.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-idle_hoist.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Easy. Holster that in my shop.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,7 +75,10 @@
       "text": "Survived Ossa's primer, huh? Now you're useful.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-ack_primer.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -70,7 +88,10 @@
       "text": "Got a locker now? Fill it with scrap. Sell me the rest.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-ack_home.wav",
       "requires": "flag:home_leased",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -80,8 +101,50 @@
       "text": "Another order closed. Ossa will run you ragged.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-order_done.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_foreman",
+      "trigger": "Acknowledge",
+      "text": "Foreman's core opened half a shelf of Mark II work. Come see the bench.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-ack_foreman.wav",
+      "requires": "flag:freight:foreman_reviewed",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Acknowledge",
+      "text": "That walker's got clean bearings. Keep it away from my scrap bin.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_conflict",
+      "trigger": "Acknowledge",
+      "text": "Hear the rail out west threw a fit at your wrist? Weird times.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_brann-ack_conflict.wav",
+      "requires": "flag:freight:conflict",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

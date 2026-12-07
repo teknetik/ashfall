@@ -11,6 +11,7 @@
 #include "AshfallFootstepComponent.generated.h"
 
 class ACharacter;
+enum EPhysicalSurface : int;
 
 UCLASS(ClassGroup = (Ashfall))
 class ASHFALL_API UAshfallFootstepComponent : public UActorComponent
@@ -22,7 +23,10 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	/** The surface under the player now (Unity FootstepAudio.Surface()). */
+	/** Maps UE PhysicalSurface (SurfaceType1..5) to EAshfallFootSurface; returns false for SurfaceType_Default/unmapped. */
+	static bool SurfaceFromPhysicalSurface(EPhysicalSurface PhysicalSurface, EAshfallFootSurface& OutSurface);
+
+	/** The surface under the player now: Hit.PhysMaterial->SurfaceType first, with fallback to SurfaceFromBoxes/SurfaceAtPath. */
 	EAshfallFootSurface SurfaceUnderfoot(FString* OutHitPath = nullptr) const;
 
 	int32 StepCount = 0;

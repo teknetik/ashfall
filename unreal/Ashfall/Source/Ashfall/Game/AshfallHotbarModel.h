@@ -32,6 +32,8 @@ public:
 	static constexpr int32 FirstItemSlot = 3;
 	/** A new game (and a save from before the configurable hotbar) starts with a medkit on 3 and a nano cell on 4. */
 	static const TArray<TPair<int32, FName>>& Defaults();
+	/** Starter Lattice nanoprograms bound by default on slots 8, 9, and 0 (10). */
+	static const TArray<TPair<int32, FString>>& DefaultPrograms();
 
 	/** Usable: whether an item may sit on the hotbar (unset accepts any non-None id). KnownProgram: unset refuses programs. */
 	explicit FAshfallHotbarModel(TFunction<bool(FName)> InUsable = nullptr, TFunction<bool(const FString&)> InKnownProgram = nullptr);

@@ -31,7 +31,6 @@ struct ASHFALL_API FAshfallUnitySpace
 
 	/** Rotation of something that faces (camera, light, character): object conversion plus the +90 local yaw. */
 	static FQuat FacingRotationToUnreal(const FQuat& UnityRotation);
-	static FQuat FacingRotationToUnity(const FQuat& UnrealRotation);
 
 	/** Facing yaw in degrees: Unity yaw 0 (+Z) is Unreal yaw 90 (+Y). */
 	static float YawToUnreal(float UnityYaw);

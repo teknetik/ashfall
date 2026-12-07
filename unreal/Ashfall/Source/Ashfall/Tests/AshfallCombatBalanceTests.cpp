@@ -325,7 +325,7 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBalSavedPrefabs, "Ashfall.C
 		const FAshfallThreatEstimate E = FAshfallDroidThreat::Estimate(FAshfallDroidProfile::FromRecord(Record), Starter);
 		AddInfo(FString::Printf(TEXT("L1 pistol vs %s: %s"), N, *E.ToString()));
 		const FString Why = FString::Printf(TEXT("%s for the starting colonist with the scrap pistol: %s"), N, *E.ToString());
-		if (FCString::Strcmp(N, TEXT("FeralGunnerDroid")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Danger);
+		if (FCString::Strcmp(N, TEXT("FeralGunnerDroid")) == 0 || FCString::Strcmp(N, TEXT("FeralWorkerDroid")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Danger);
 		else if (FCString::Strcmp(N, TEXT("FeralLancerDrone")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Normal || E.Tier == EAshfallThreatTier::Danger);
 		else TestTrue(Why, E.Tier == EAshfallThreatTier::Normal);
 	}
@@ -345,7 +345,7 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBalSavedPrefabs, "Ashfall.C
 		const FAshfallThreatEstimate E = FAshfallDroidThreat::Estimate(FAshfallDroidProfile::FromRecord(Record), Strong);
 		AddInfo(FString::Printf(TEXT("L3 rifle+carrier vs %s: %s"), N, *E.ToString()));
 		const FString Why = FString::Printf(TEXT("%s for the level-3 rifle colonist in a plate carrier: %s"), N, *E.ToString());
-		if (FCString::Strcmp(N, TEXT("FeralGunnerDroid")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Easy || E.Tier == EAshfallThreatTier::Normal);
+		if (FCString::Strcmp(N, TEXT("FeralGunnerDroid")) == 0 || FCString::Strcmp(N, TEXT("FeralWorkerDroid")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Easy || E.Tier == EAshfallThreatTier::Normal);
 		else TestTrue(Why, E.Tier == EAshfallThreatTier::Easy);
 	}
 	return true;
@@ -698,6 +698,41 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatV2Reform, "Ashfall.Combat.G
 	TestTrue(TEXT("reforms"), FAshfallEncounterRules::ShouldReform(240, 300, true, 45, 45));
 	TestFalse(TEXT("respawn off"), FAshfallEncounterRules::ShouldReform(0, 999, true, 999, 0));
 	TestTrue(TEXT("away 0 keeps the old rule"), FAshfallEncounterRules::ShouldReform(120, 121, true, .01f, 0));
+	return true;
+}
+
+ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_EnemyConAndSnare, "Ashfall.Combat.CombatBalance.EnemyConColorsAndSnareConstants")
+{
+	TestTrue(TEXT("grey when 2+ levels below"), FAshfallDroidThreat::ConFor(1, 3) == EAshfallEnemyCon::Grey);
+	TestTrue(TEXT("grey when 1 level below and trivial threat"), FAshfallDroidThreat::ConFor(2, 3, 0.01f) == EAshfallEnemyCon::Grey);
+	TestTrue(TEXT("green at same level"), FAshfallDroidThreat::ConFor(2, 2, 0.1f) == EAshfallEnemyCon::Green);
+	TestTrue(TEXT("orange at +1 level"), FAshfallDroidThreat::ConFor(2, 1, 0.15f) == EAshfallEnemyCon::Orange);
+	TestTrue(TEXT("red at +2 levels"), FAshfallDroidThreat::ConFor(3, 1, 0.2f) == EAshfallEnemyCon::Red);
+	TestTrue(TEXT("snare slows and lasts"), FAshfallCombatVerbs::SnareDuration > 0.f && FAshfallCombatVerbs::SnareSpeedScale > 0.f && FAshfallCombatVerbs::SnareSpeedScale < 1.f);
+	return true;
+}
+
+ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBermsWorkerBruiserBalance, "Ashfall.Combat.BermsCombatProgression.WorkerBruiserStatsAndUnchangedGunner")
+{
+	const TSharedPtr<FJsonObject> Worker = BalPrefab(TEXT("FeralWorkerDroid"));
+	if (!TestTrue(TEXT("FeralWorkerDroid exported"), Worker.IsValid())) return false;
+	const TSharedPtr<FJsonObject> WorkerHealth = AshfallJson::GetObject(Worker, TEXT("health"));
+	const TSharedPtr<FJsonObject> WorkerDroid = AshfallJson::GetObject(Worker, TEXT("feralDroid"));
+	const double WorkerChase = AshfallJson::GetNumber(WorkerDroid, TEXT("chaseSpeed"));
+	TestTrue(TEXT("worker health >= 320"), AshfallJson::GetNumber(WorkerHealth, TEXT("max")) >= 320.0);
+	TestTrue(TEXT("worker armour >= 4"), AshfallJson::GetNumber(WorkerDroid, TEXT("armour")) >= 4.0);
+	TestTrue(TEXT("worker stagger threshold >= 80"), AshfallJson::GetNumber(WorkerDroid, TEXT("staggerThreshold")) >= 80.0);
+	TestTrue(TEXT("worker chase speed >= 4.6"), WorkerChase >= 4.6);
+	TestTrue(TEXT("worker strike damage >= 30"), AshfallJson::GetNumber(WorkerDroid, TEXT("strikeDamage")) >= 30.0);
+	TestTrue(TEXT("snared worker slower than aim-walk"), WorkerChase * FAshfallCombatVerbs::SnareSpeedScale < 2.1);
+
+	const TSharedPtr<FJsonObject> Gunner = BalPrefab(TEXT("FeralGunnerDroid"));
+	if (!TestTrue(TEXT("FeralGunnerDroid exported"), Gunner.IsValid())) return false;
+	const TSharedPtr<FJsonObject> GunnerHealth = AshfallJson::GetObject(Gunner, TEXT("health"));
+	const TSharedPtr<FJsonObject> GunnerDroid = AshfallJson::GetObject(Gunner, TEXT("feralDroid"));
+	TestTrue(TEXT("gunner health unchanged at 150"), BalNear(AshfallJson::GetNumber(GunnerHealth, TEXT("max")), 150.0, 1e-3));
+	TestTrue(TEXT("gunner bolt unchanged at 17"), BalNear(AshfallJson::GetNumber(GunnerDroid, TEXT("boltDamage")), 17.0, 1e-3));
+	TestTrue(TEXT("GunnerBoltDamage constant unchanged at 17"), BalNear(FAshfallBermsBallistics::GunnerBoltDamage, 17.f, 1e-4));
 	return true;
 }
 

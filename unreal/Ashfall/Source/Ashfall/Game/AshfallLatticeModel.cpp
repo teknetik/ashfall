@@ -8,6 +8,9 @@ const TCHAR* FAshfallLatticeModel::EmpPulse = TEXT("emp_pulse");
 const TCHAR* FAshfallLatticeModel::NanoOvercharge = TEXT("nano_overcharge");
 const TCHAR* FAshfallLatticeModel::FieldScan = TEXT("field_scan_ping");
 const TCHAR* FAshfallLatticeModel::NanoRepair = TEXT("nano_repair");
+const TCHAR* FAshfallLatticeModel::NanoAegis = TEXT("nano_aegis");
+const TCHAR* FAshfallLatticeModel::NanoMend = TEXT("nano_mend");
+const TCHAR* FAshfallLatticeModel::NanoSnare = TEXT("nano_snare");
 
 namespace AshfallLattice
 {
@@ -407,8 +410,9 @@ void FAshfallLatticeModel::Restore(const FAshfallLatticeState* State, bool bCont
 	{
 		if (Module.Starter)
 		{
+			const bool bNewStarter = bLegacy || !State->UnlockedModules.Contains(Module.Id);
 			InstalledSet.Add(Module.Id);
-			if (bLegacy)
+			if (bNewStarter)
 			{
 				(Module.Kind == EAshfallLatticeModuleKind::Program ? ProgramSet : EnabledSet).Add(Module.Id);
 			}

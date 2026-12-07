@@ -95,6 +95,7 @@ struct ASHFALL_API FAshfallDialogueNode
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") FString Text;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") FString Voice;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") FSoftObjectPath VoiceAsset;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") FString Mood;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") TArray<FAshfallDialogueChoice> Choices;
 };
 

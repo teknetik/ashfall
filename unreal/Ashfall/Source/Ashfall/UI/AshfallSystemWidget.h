@@ -16,7 +16,7 @@ class UTextBlock;
 class UVerticalBox;
 class UTexture2D;
 
-enum class EAshfallSystemPage : uint8 { None, Menu, ConfirmNew, Pause, Settings, Credits };
+enum class EAshfallSystemPage : uint8 { None, Menu, ConfirmNew, Pause, Settings, Credits, Developer };
 
 UCLASS()
 class ASHFALL_API UAshfallSystemWidget : public UAshfallWidgetBase
@@ -32,6 +32,8 @@ public:
 	/** Called by the subsystem: Start / Continue / Resume / Quit. */
 	TFunction<void(bool /*bContinue*/)> OnStartGame;
 	TFunction<void()> OnResume;
+	/** Fired when the Developer panel closes back to gameplay (e.g. opened via F9). */
+	TFunction<void()> OnDeveloperClosed;
 	/** A Larger Text change needs the screens rebuilt (the subsystem does it). */
 	TFunction<void()> OnRebuildRequested;
 	/** Continue is offered only when a save exists (session hook; see NOTES-interface.md). */
@@ -53,12 +55,14 @@ private:
 	void BuildPause(UCanvasPanel* Root);
 	void BuildSettings(UCanvasPanel* Root);
 	void BuildCredits(UCanvasPanel* Root);
+	void BuildDeveloper(UCanvasPanel* Root);
 	void BuildConfirm(UCanvasPanel* Root);
 	UAshfallButton* AddCommand(UVerticalBox* Column, const FString& Label, const FString& QaName, TFunction<void()> OnClick, float Height, const FSlateFontInfo& Font);
 	void FillSettingsRows(UVerticalBox* Body);
+	void FillDevRows(UVerticalBox* Body);
 	void SettingChanged(bool bNeedsRebuild = false);
 	/** Choice rows open a list under the row (Unity DropdownField popup): Up/Down choose, Enter confirms, Esc closes. */
-	void OpenPopup(UAshfallButton* Row, const FString& RowName, const TArray<FString>& Choices, int32 Current, TFunction<void(int32)> Choose);
+	void OpenPopup(UAshfallButton* Row, const FString& RowName, const TArray<FString>& Choices, int32 Current, TFunction<void(int32)> Choose, float PopupX = 312.f);
 	void ClosePopup(bool bRefocusRow);
 	/** Video: Apply tries the draft for 15 s (keep or revert), as Unity GameSettings. */
 	void ApplyVideoPreview();
@@ -67,10 +71,6 @@ private:
 	void DiscardVideo();
 	static AshfallStations::FVideoValues VideoOf(const struct FAshfallSettings& S);
 	static void SetVideo(struct FAshfallSettings& S, const AshfallStations::FVideoValues& V);
-public:
-	/** QA: the video preview state for uiSnapshot. */
-	const AshfallStations::FAshfallVideoPreview& GetVideoPreview() const { return VideoPreview; }
-	bool IsPopupOpen() const { return PopupRoot != nullptr; }
 private:
 	AshfallStations::FAshfallVideoPreview VideoPreview;
 	bool bVideoEditing = false;
@@ -84,7 +84,9 @@ private:
 	EAshfallSystemPage Page = EAshfallSystemPage::None;
 	EAshfallSystemPage SettingsReturn = EAshfallSystemPage::Menu;
 	int32 SettingsTab = 0;
+	int32 DevTab = 0;
 	bool bBuildPending = false;
+	bool bLastDualSenseConnected = false;
 	float OpenAlpha = 0.f;
 	double OpenedAt = 0.0;
 	TWeakObjectPtr<UAshfallButton> DefaultFocus;

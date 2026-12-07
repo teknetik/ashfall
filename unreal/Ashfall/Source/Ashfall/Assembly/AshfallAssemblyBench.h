@@ -18,6 +18,23 @@
 class UCameraComponent;
 class USceneComponent;
 
+struct FAshfallBenchOverlayMarker
+{
+	bool bValid = false;
+	FVector2D Screen = FVector2D::ZeroVector;
+	FString Label;
+	bool bPulse = false;
+};
+
+struct FAshfallBenchHudOverlay
+{
+	FAshfallBenchOverlayMarker Source;
+	FAshfallBenchOverlayMarker Target;
+	FAshfallBenchOverlayMarker Focus;
+	bool bCarrying = false;
+	bool bHintPulse = false;
+};
+
 UCLASS()
 class ASHFALL_API AAshfallAssemblyBench : public AActor, public IAshfallInteractable
 {
@@ -58,9 +75,9 @@ public:
 	float Gauge() const { return GaugeValue; }
 	const FString& HeldPart() const { return HeldPartId; }
 	const FString& HeldTool() const { return HeldToolId; }
-	const FString& ShotNow() const { return Shot; }
 	bool DevShot(const FString& Name);
 	TSharedRef<FJsonObject> QaSnapshot() const;
+	FAshfallBenchHudOverlay GetHudOverlay() const;
 
 	/** Screen position (pixels, y down) of a Unity bench-space point through the current view; false when behind. */
 	bool ToScreen(const FVector& BenchUnity, FVector2D& Out) const;
@@ -79,6 +96,8 @@ private:
 	bool IsMainBench() const { return InstancePath == TEXT("Steady Hands bench") || InstancePath.EndsWith(TEXT("Armour bench (vest)")); }
 	void RedrawSharedTables();
 	FMatrix PartPose(const FString& PartId, int32 Depth = 0) const;
+	FMatrix SeatPose(const FString& PartId, int32 Depth = 0) const;
+	FVector SeatTargetPoint(const FString& PartId, const FString& Target) const;
 	FMatrix MarkerPose(const FString& MarkerId) const;
 	FTransform ToWorld(const FMatrix& BenchUnity) const;
 	FVector PointOf(const FMatrix& M) const { return FVector(M.M[0][3], M.M[1][3], M.M[2][3]); }
@@ -129,6 +148,8 @@ private:
 	TWeakObjectPtr<AActor> ViewBefore;
 	FString Cue;
 	float GaugeValue = -1.f;
+	float CarryPlaneZ = 0.f;
+	double HintPulseUntil = 0.0;
 
 	// ---- the hand (Unity SeatVerb): a carried part on a critically damped spring above the bench, turned by the wheel
 	// and Q/E, flipped by R, drawn into its place when close and square, pulled in over approach + pull-in seconds
@@ -136,31 +157,23 @@ private:
 	ECarry Carry = ECarry::None;
 	FAshfallAssemblyActionRef CarryRef;
 	FVector CarryPos = FVector::ZeroVector, CarryVel = FVector::ZeroVector;
-	FMatrix CarryBase = FMatrix::Identity;
-	float CarryYaw = 0.f, PullT = 0.f, ApproachFor = .09f, CarryPrecision = 1.f;
-	bool bCarryFlipped = false, bCarryMoved = false;
-	FVector CarryFrom = FVector::ZeroVector;
-	FMatrix PullFrom = FMatrix::Identity, PullTo = FMatrix::Identity;
+	float CarryYaw = 0.f;
+	bool bCarryFlipped = false;
 	TMap<FString, float> Springs;
 	float CarryLift = .085f, YawPerNotch = 15.f, YawPerSecond = 150.f, PullInSeconds = .075f, ApproachSeconds = .09f, SnapMargin = .07f;
-	void StartCarry(const FAshfallAssemblyActionRef& Ref);
-	void TickCarry(float Dt, const FAshfallBenchInputFrame& In);
-	bool TargetPose(const FString& PartId, const FString& Target, FMatrix& OutPose) const;
-	bool PointerOnSurface(const FVector2D& Screen, float Lift, FVector& OutBench) const;
-	FMatrix SurfaceFrame() const;
 
 	// ---- the view (Unity AssemblyCameraRig): look round (right mouse / Shift + arrows), zoom (Z/C, the wheel with an
 	// empty hand), side-step (A/E), G back to the shot; the vise on its swivel (V)
 	float OrbitYawNow = 0.f, OrbitPitchNow = 0.f, ZoomNow = 0.f, ShimmyNow = 0.f, ViseYaw = 0.f;
 	float OrbitYawMax = 25.f, OrbitPitchMax = 12.f, OrbitPerPixel = .14f, OrbitPerSecond = 45.f, ZoomPerNotch = .14f, ZoomPerSecond = .9f,
 		CloseDistance = .34f, ShimmyReach = .5f, ShimmySpeed = .65f;
-	FVector2D LastNavigate = FVector2D::ZeroVector;
-	void MoveFocus(const FVector2D& Direction);
 
 	// ---- mechanisms driven by their clips (vise jaw, latches, the press lever); renderer components by object path
 	TMap<FString, TWeakObjectPtr<USceneComponent>> PathComponents;
 	TMap<FString, const FAshfallBenchRendererDef*> RendererDefs;
 	TMap<FString, FString> RendererOwner;
+	TMap<FString, bool> PrevClampStates;
+	TMap<FString, float> DrawnParamValues;
 	void DrawMechanisms();
 	FMatrix Delta(const FAshfallBenchClipTrack& T, float Value, float Length) const;
 	bool bDataLoaded = false;

@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 export const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const ORIGIN = 'https://ashfall.teknetik.co';
+const ORIGIN = 'https://ashfall.teknetik.co';
 export const HOST = 'ashfall.teknetik.co';
 
 /** Random disposable credentials; never printed. */
@@ -31,7 +31,7 @@ export async function freePort() {
 }
 
 /** Self-signed cert for the canonical host so Secure cookies work end-to-end over real TLS. */
-export function makeCert(dir) {
+function makeCert(dir) {
   const key = path.join(dir, 'key.pem');
   const cert = path.join(dir, 'cert.pem');
   execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-keyout', key, '-out', cert, '-days', '2',

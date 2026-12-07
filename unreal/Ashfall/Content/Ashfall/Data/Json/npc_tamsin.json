@@ -5,9 +5,18 @@
   "displayName": "Tamsin",
   "role": "Field Supply",
   "entries": [
-    {"node": "medrun_pickup", "requires": "errand:order_med_run:Pickup"},
-    {"node": "medrun_wait", "requires": "errand:order_med_run:Deliver, carry:field_supply_crate"},
-    {"node": "first_visit", "requires": "!flag:tamsin_met"}
+    {
+      "node": "medrun_pickup",
+      "requires": "errand:order_med_run:Pickup"
+    },
+    {
+      "node": "medrun_wait",
+      "requires": "errand:order_med_run:Deliver, carry:field_supply_crate"
+    },
+    {
+      "node": "first_visit",
+      "requires": "!flag:tamsin_met"
+    }
   ],
   "nodes": [
     {
@@ -16,8 +25,22 @@
       "text": "Ossa's runner? Good. Crate's packed: dressings, sealant, two spare kits she'll pretend she didn't ask for. Mind the weight on the stairs. And come back when you've a pack that needs filling.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-medrun_pickup.wav",
       "choices": [
-        {"id": "shop", "label": "Show me the stock first.", "next": "", "action": "shop", "requires": "", "setFlag": "tamsin_met"},
-        {"id": "close", "label": "I'll get it to her.", "next": "", "action": "close", "requires": "", "setFlag": "tamsin_met"}
+        {
+          "id": "shop",
+          "label": "Show me the stock first.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": "tamsin_met"
+        },
+        {
+          "id": "close",
+          "label": "I'll get it to her.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": "tamsin_met"
+        }
       ]
     },
     {
@@ -26,8 +49,22 @@
       "text": "That crate won't walk itself out to the gate. Ossa's waiting.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-medrun_wait.wav",
       "choices": [
-        {"id": "shop", "label": "Show me the stock.", "next": "", "action": "shop", "requires": "", "setFlag": "tamsin_met"},
-        {"id": "close", "label": "On my way.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "shop",
+          "label": "Show me the stock.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": "tamsin_met"
+        },
+        {
+          "id": "close",
+          "label": "On my way.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -36,9 +73,30 @@
       "text": "Mind the step. Tamsin, Field Supply. Twenty years outfitting Karaveen caravans before my knees voted to stay in Ward. Packs on the wall, medkits and nano cells under the counter, and the magazine shelf by the window. Fabricators swear by it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-first_visit.wav",
       "choices": [
-        {"id": "shop", "label": "Show me the stock.", "next": "", "action": "shop", "requires": "", "setFlag": "tamsin_met"},
-        {"id": "magazines", "label": "What's on the magazine shelf?", "next": "magazines", "action": "", "requires": "", "setFlag": "tamsin_met"},
-        {"id": "close", "label": "Another time.", "next": "", "action": "close", "requires": "", "setFlag": "tamsin_met"}
+        {
+          "id": "shop",
+          "label": "Show me the stock.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": "tamsin_met"
+        },
+        {
+          "id": "magazines",
+          "label": "What's on the magazine shelf?",
+          "next": "magazines",
+          "action": "",
+          "requires": "",
+          "setFlag": "tamsin_met"
+        },
+        {
+          "id": "close",
+          "label": "Another time.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": "tamsin_met"
+        }
       ]
     },
     {
@@ -47,9 +105,38 @@
       "text": "Back again. New issues on the shelf, fresh cells under the counter. What are we carrying today?",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-greeting.wav",
       "choices": [
-        {"id": "shop", "label": "Let me see the stock.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "packs", "label": "Which pack should I carry?", "next": "packs", "action": "", "requires": "", "setFlag": ""},
-        {"id": "supplies", "label": "Medkits and nano cells?", "next": "supplies", "action": "", "requires": "", "setFlag": ""}
+        {
+          "id": "shop",
+          "label": "Let me see the stock.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "packs",
+          "label": "Which pack should I carry?",
+          "next": "packs",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "supplies",
+          "label": "Medkits and nano cells?",
+          "next": "supplies",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "stories",
+          "label": "Ask about Sera and the caravans.",
+          "next": "tamsin_stories",
+          "action": "",
+          "requires": "primer",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -58,9 +145,30 @@
       "text": "Digital issues from the fab co-op and the Karaveen freight houses. Download one to your slate and Brann's bench in Salvage can make what's inside. Rucksacks, frame packs, pouches, hip belts, even armour liners. Cheaper than buying, if you can scavenge the webbing.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-magazines.wav",
       "choices": [
-        {"id": "shop", "label": "Show me the shelf.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "packs", "label": "And the packs?", "next": "packs", "action": "", "requires": "", "setFlag": ""},
-        {"id": "close", "label": "Later.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "shop",
+          "label": "Show me the shelf.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "packs",
+          "label": "And the packs?",
+          "next": "packs",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Later.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -69,9 +177,30 @@
       "text": "Weight's the real limit, not room. A frame pack puts the load on your hips, so you carry more, not just stuff more in. The low tech ones you can patch yourself. The mid-tier rigs want fab alloy and servos. Every pack has sockets for pouches, and the frames take a belt or a lifter.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-packs.wav",
       "choices": [
-        {"id": "shop", "label": "Show me the packs.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "supplies", "label": "Medkits and nano cells?", "next": "supplies", "action": "", "requires": "", "setFlag": ""},
-        {"id": "close", "label": "Thanks, Tamsin.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "shop",
+          "label": "Show me the packs.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "supplies",
+          "label": "Medkits and nano cells?",
+          "next": "supplies",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Thanks, Tamsin.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -80,9 +209,118 @@
       "text": "Medkits patch you up mid-fight; keep a few on your hotbar. The trauma kit closes worse wounds. A nano cell refills your weapon and overclocks the regulator, so the charge keeps coming back while you fire. The surge pack runs hotter and longer.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-supplies.wav",
       "choices": [
-        {"id": "shop", "label": "I'll take some.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "magazines", "label": "Tell me about the magazines.", "next": "magazines", "action": "", "requires": "", "setFlag": ""},
-        {"id": "close", "label": "Good to know.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "shop",
+          "label": "I'll take some.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "magazines",
+          "label": "Tell me about the magazines.",
+          "next": "magazines",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Good to know.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "tamsin_stories",
+      "title": "Road talk",
+      "text": "Twenty years outfitting haulers teaches you to read people by what they pack. What are you looking for?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-tamsin_stories.wav",
+      "choices": [
+        {
+          "id": "sera",
+          "label": "Did you outfit Sera Venn before she left?",
+          "next": "tamsin_sera",
+          "action": "",
+          "requires": "flag:freight:page",
+          "setFlag": ""
+        },
+        {
+          "id": "divide",
+          "label": "How do Wardens and Karaveen get along?",
+          "next": "tamsin_divide",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "freight",
+          "label": "The first pump seals went out.",
+          "next": "tamsin_seals",
+          "action": "",
+          "requires": "flag:freight:first_caravan",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back to the counter.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "tamsin_sera",
+      "title": "Sera's last pack",
+      "text": "Three weeks back. She traded two good flasks for extra copper wire and a charcoal rubbing of an old rail spur. Said there was a machine walking a pattern nobody had logged. I gave her two extra bandages anyway.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-tamsin_sera.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "tamsin_stories",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "tamsin_divide",
+      "title": "Wall and road",
+      "text": "Wardens think a wall keeps the world out. Karaveen think a wall just turns an oasis into a slow grave if the roads die. Truth sits somewhere in the dust between Ossa's gate and Nadje's stall.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-tamsin_divide.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "tamsin_stories",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "tamsin_seals",
+      "title": "South cisterns",
+      "text": "Daro told me the cart's pump held all the way to the first cistern. Half the small wells out south don't have a Tube node within fifty kilometres—you kept that road breathing.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_tamsin-tamsin_seals.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "tamsin_stories",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     }
   ],
@@ -92,10 +330,14 @@
     "supplies": true,
     "parts": false,
     "salvage": false,
-    "stockTags": ["field_supply"],
+    "stockTags": [
+      "field_supply"
+    ],
     "excludeTags": [],
     "magazines": true,
-    "buysMade": ["made:pack"]
+    "buysMade": [
+      "made:pack"
+    ]
   },
   "firstVisitGift": "",
   "firstVisitGiftCount": 1

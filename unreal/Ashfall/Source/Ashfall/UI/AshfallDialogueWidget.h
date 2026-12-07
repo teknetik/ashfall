@@ -13,6 +13,7 @@
 class UTextBlock;
 class UVerticalBox;
 class USizeBox;
+class UTexture2D;
 
 UCLASS()
 class ASHFALL_API UAshfallDialogueWidget : public UAshfallWidgetBase
@@ -52,7 +53,11 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UTextBlock> NoticeText;
 	UPROPERTY(Transient) TObjectPtr<UAshfallPaint> NoticeIcon;
 	UPROPERTY(Transient) TObjectPtr<UAshfallButton> CloseButton;
+	UPROPERTY(Transient) TObjectPtr<UAshfallPaint> PortraitBox;
+	UPROPERTY(Transient) TObjectPtr<UTexture2D> DoctorPortrait;
 	UPROPERTY(Transient) TArray<TObjectPtr<UAshfallButton>> Choices;
+
+	float CommsAnimSeconds = 0.f;
 
 	bool bRefreshPending = false;
 	bool bFocusPending = false;

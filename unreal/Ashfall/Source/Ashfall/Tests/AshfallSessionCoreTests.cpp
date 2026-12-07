@@ -247,6 +247,29 @@ bool FAshfallRadioQueueStale::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallRadioQueueVoiceSerialization, "Ashfall.Radio.VoicesSerializeByClipDuration", AshfallTests::Flags)
+bool FAshfallRadioQueueVoiceSerialization::RunTest(const FString& Parameters)
+{
+	FAshfallRadioQueue Radio;
+	Radio.VoiceDuration = [](const FString& Clip) -> float
+	{
+		return Clip == TEXT("clip_one.wav") ? 9.0f : 4.0f;
+	};
+	TestTrue(TEXT("first line shows immediately"), Radio.Say(TEXT("First line."), TEXT("Warden Ossa"), 0.f, TEXT("tag1"), true, TEXT("clip_one.wav")));
+	const uint64 Seq1 = Radio.Sequence();
+	TestEqualSensitive(TEXT("first voice clip"), Radio.VoiceClip(), FString(TEXT("clip_one.wav")));
+	TestFalse(TEXT("second line queues behind first"), Radio.Say(TEXT("Second line."), TEXT("Warden Ossa"), 0.6f, TEXT("tag2"), false, TEXT("clip_two.wav")));
+	TestEqual(TEXT("holds past default 5s while 9s clip plays"), Radio.Tick(6.0f, true), false);
+	TestEqualSensitive(TEXT("still on first clip"), Radio.VoiceClip(), FString(TEXT("clip_one.wav")));
+	TestEqual(TEXT("sequence unchanged"), Radio.Sequence(), Seq1);
+	TestTrue(TEXT("finishes after clip duration + 0.6s padding"), Radio.Tick(4.0f, true));
+	TestFalse(TEXT("in 0.6s gap before second line"), Radio.Showing());
+	TestTrue(TEXT("gap finishes and second line shows"), Radio.Tick(0.7f, true));
+	TestTrue(TEXT("sequence incremented"), Radio.Sequence() > Seq1);
+	TestEqualSensitive(TEXT("second voice clip active"), Radio.VoiceClip(), FString(TEXT("clip_two.wav")));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallStashLockerMoves, "Ashfall.Stash.LockerMovesAreAtomicAndRespectPackLimits", AshfallTests::Flags)
 bool FAshfallStashLockerMoves::RunTest(const FString& Parameters)
 {

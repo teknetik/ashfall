@@ -5,8 +5,14 @@
   "displayName": "Mira",
   "role": "Basic General",
   "entries": [
-    {"node": "manifest_take", "requires": "errand:errand_dock_manifest:Deliver, carry:dock_manifest"},
-    {"node": "mira_no_armour", "requires": "order:order_nothing_off_the_shelf, !flag:mira_armour_told"}
+    {
+      "node": "manifest_take",
+      "requires": "errand:errand_dock_manifest:Deliver, carry:dock_manifest"
+    },
+    {
+      "node": "mira_no_armour",
+      "requires": "order:order_nothing_off_the_shelf, !flag:mira_armour_told"
+    }
   ],
   "nodes": [
     {
@@ -15,8 +21,22 @@
       "text": "Pell's slate? Let me see what the Tube coughed up this week. Seed stock, filter cloth... good, I can price the flasks before the haulers do.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-manifest_take.wav",
       "choices": [
-        {"id": "shop", "label": "Show me what you have.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "close", "label": "Glad to help.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "shop",
+          "label": "Show me what you have.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Glad to help.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -25,8 +45,30 @@
       "text": "Welcome to Basic General. Fresh seals on the flasks, checked packs in the medkits. I can buy that scrap coil if you need a few credits.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-greeting.wav",
       "choices": [
-        {"id": "browse", "label": "Show me your stock.", "next": "", "action": "shop", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "Just looking. Thanks, Mira.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "browse",
+          "label": "Show me your stock.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "city",
+          "label": "How is Ward holding up?",
+          "next": "mira_city",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Just looking. Thanks, Mira.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -35,8 +77,110 @@
       "text": "Armour? Not from me. I sell things you can bring back if they don't work.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-mira_no_armour.wav",
       "choices": [
-        {"id": "browse", "label": "Show me your stock, then.", "next": "", "action": "shop", "requires": "", "setFlag": "mira_armour_told"},
-        {"id": "leave", "label": "Fair enough.", "next": "", "action": "close", "requires": "", "setFlag": "mira_armour_told"}
+        {
+          "id": "browse",
+          "label": "Show me your stock, then.",
+          "next": "",
+          "action": "shop",
+          "requires": "",
+          "setFlag": "mira_armour_told"
+        },
+        {
+          "id": "leave",
+          "label": "Fair enough.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": "mira_armour_told"
+        }
+      ]
+    },
+    {
+      "id": "mira_city",
+      "title": "Market avenue",
+      "text": "Hydroponics gives us greens, the Tubes drop odd crates at Node 07, and somehow we make a town out of it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-mira_city.wav",
+      "choices": [
+        {
+          "id": "water",
+          "label": "Hear the ration court's running easier?",
+          "next": "mira_water",
+          "action": "",
+          "requires": "flag:freight:first_water",
+          "setFlag": ""
+        },
+        {
+          "id": "home",
+          "label": "Took the lease on the south container.",
+          "next": "mira_home",
+          "action": "",
+          "requires": "flag:home_leased",
+          "setFlag": ""
+        },
+        {
+          "id": "infirmary",
+          "label": "What do people say about the infirmary?",
+          "next": "mira_infirmary",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back to the counter.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "mira_water",
+      "title": "Shorter queues",
+      "text": "Thank goodness for it. Half the avenue was waiting half the morning with empty jugs. Oren looked ten years younger when that tap hissed back on.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-mira_water.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "mira_city",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "mira_home",
+      "title": "South wall neighbour",
+      "text": "Linn told me. It's a decent tin box once you sweep the grit out. Need extra flasks for the locker, you know where my counter is.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-mira_home.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "mira_city",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "mira_infirmary",
+      "title": "Dr. Lee",
+      "text": "Sharp, tireless, and kinder than she lets on. Dr. Lee keeps to her clean bays and only comes down for tea and sealant, though nobody in Ward quite understands half the pre-Fall tech she pulled you back with.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_mira-mira_infirmary.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "mira_city",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     }
   ],
@@ -47,7 +191,10 @@
     "parts": true,
     "salvage": true,
     "stockTags": [],
-    "excludeTags": ["field_supply_only", "provisions_only"],
+    "excludeTags": [
+      "field_supply_only",
+      "provisions_only"
+    ],
     "magazines": false,
     "buysMade": []
   },

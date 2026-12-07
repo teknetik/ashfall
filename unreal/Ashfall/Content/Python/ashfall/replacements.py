@@ -171,12 +171,14 @@ def run(ctx, opts, scene=None):
         if on and a["config"].get("collision") == "replacement":
             entry["collision"] = _swap_collision(ctx, scene, a, sm)
         hidden = 0
-        if on:
-            keys = {paths.mesh_path(k) for k in a["sourceMeshKeys"]}
-            for c in isms:
-                m = c.get_editor_property("static_mesh")
-                if m is not None and paths.object_path_to_package(m.get_path_name()) in keys:
-                    c.set_visibility(False); c.set_hidden_in_game(True); hidden += 1
+        keys = {paths.mesh_path(k) for k in a["sourceMeshKeys"]}
+        for c in isms:
+            m = c.get_editor_property("static_mesh")
+            if m is not None and paths.object_path_to_package(m.get_path_name()) in keys:
+                c.set_visibility(not on)
+                c.set_hidden_in_game(on)
+                if on:
+                    hidden += 1
         entry["originalComponentsHidden"] = hidden
         eye, target = _review_camera(a)
         cam = ue.spawn(unreal.CameraActor, "cam_repl_" + a["id"], tags=("replacements", "cam_repl_" + a["id"]), folder=FOLDER)

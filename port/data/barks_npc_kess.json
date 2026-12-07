@@ -1,0 +1,86 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "EastGateGarage/barks_npc_kess",
+  "speakerId": "npc_kess",
+  "displayName": "Kess",
+  "lines": [
+    {
+      "id": "greet_bay",
+      "trigger": "Greeting",
+      "text": "Mind the arc floor—Bay One's lift is hot.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_kess-greet_bay.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "greet_owned",
+      "trigger": "Greeting",
+      "text": "Torque specs are chalked on the pillar if you're swapping hubs.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_kess-greet_owned.wav",
+      "requires": "flag:garage:mule_owned",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_crane",
+      "trigger": "Idle",
+      "text": "Someone tell Bay Three to cycle the nano-cell rack before noon.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_kess-idle_crane.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "idle_welder",
+      "trigger": "Idle",
+      "text": "Every chassis coming off the outer berm eats two wheel bearings a week.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_kess-idle_welder.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Point that iron somewhere without pressurized nano-cassettes.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_kess-weapon.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_operational",
+      "trigger": "Acknowledge",
+      "text": "Clean shakedown run. That Mule pulls steadier than half the fleet.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_kess-ack_operational.wav",
+      "requires": "flag:garage:operational",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 #include "Audio/AshfallFootstepComponent.h"
 
 #include "Audio/AshfallAudioSubsystem.h"
+#include "Audio/AshfallMetaSoundBuilder.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -8,8 +9,10 @@
 #include "Core/AshfallUnitySpace.h"
 #include "Engine/World.h"
 #include "Game/AshfallSessionSubsystem.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Player/AshfallCharacter.h"
 #include "Sound/SoundBase.h"
+#include "Sound/SoundWave.h"
 
 UAshfallFootstepComponent::UAshfallFootstepComponent()
 {
@@ -17,6 +20,30 @@ UAshfallFootstepComponent::UAshfallFootstepComponent()
 	// After the character has moved and its pose is evaluated for this frame.
 	PrimaryComponentTick.TickGroup = TG_PostUpdateWork;
 	Random.Initialize(int32(FPlatformTime::Cycles() & 0x7fffffff));
+}
+
+bool UAshfallFootstepComponent::SurfaceFromPhysicalSurface(EPhysicalSurface PhysicalSurface, EAshfallFootSurface& OutSurface)
+{
+	switch (PhysicalSurface)
+	{
+	case SurfaceType1: // Stone
+		OutSurface = EAshfallFootSurface::Stone;
+		return true;
+	case SurfaceType2: // Sand
+		OutSurface = EAshfallFootSurface::Sand;
+		return true;
+	case SurfaceType3: // Metal
+		OutSurface = EAshfallFootSurface::Metal;
+		return true;
+	case SurfaceType4: // Wood
+		OutSurface = EAshfallFootSurface::Wood;
+		return true;
+	case SurfaceType5: // Dirt -> Gravel footsteps
+		OutSurface = EAshfallFootSurface::Gravel;
+		return true;
+	default:
+		return false;
+	}
 }
 
 EAshfallFootSurface UAshfallFootstepComponent::SurfaceUnderfoot(FString* OutHitPath) const
@@ -30,10 +57,22 @@ EAshfallFootSurface UAshfallFootstepComponent::SurfaceUnderfoot(FString* OutHitP
 	// Unity: a ray from 0.4 m above the feet, 1.2 m down, triggers ignored.
 	FHitResult Hit;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallFootstep), false, Character);
+	Params.bReturnPhysicalMaterial = true;
 	if (!GetWorld()->LineTraceSingleByChannel(Hit, Feet + FVector(0, 0, 40), Feet - FVector(0, 0, 80), ECC_Visibility, Params))
 	{
 		return M.DefaultSurface;
 	}
+
+	if (const UPhysicalMaterial* PhysMat = Hit.PhysMaterial.Get())
+	{
+		EAshfallFootSurface PhysSurface = M.DefaultSurface;
+		if (SurfaceFromPhysicalSurface(PhysMat->SurfaceType, PhysSurface))
+		{
+			if (OutHitPath) *OutHitPath = FString::Printf(TEXT("PhysMat:%s"), *PhysMat->GetName());
+			return PhysSurface;
+		}
+	}
+
 	const FVector UnityPoint = FAshfallUnitySpace::PositionToUnity(Hit.ImpactPoint);
 	const AActor* HitActor = Hit.GetActor();
 	if (!HitActor) return M.DefaultSurface;
@@ -128,7 +167,12 @@ void UAshfallFootstepComponent::Play(EAshfallFootSurface Surface, int32 Gait, fl
 	LastLevel = Level;
 	if (USoundBase* Sound = Audio->LoadSound(Clip))
 	{
-		// The Unity source is 2D at its own volume (0.55); PlayOneShot scales by the step level.
-		Audio->PlayOneShot2D(Sound, EAshfallAudioGroup::Effects, M.SourceVolume * Level, Pitch);
+		TArray<USoundWave*> Waves;
+		if (USoundWave* Wave = Cast<USoundWave>(Sound))
+		{
+			Waves.Add(Wave);
+		}
+		// Plays MSS_Footstep when loaded (with Wave + Pitch/Volume params), or falls back to SoundWave directly.
+		Audio->PlayMetaSound2D(EAshfallMetaSoundKind::Footstep, Sound, EAshfallAudioGroup::Effects, M.SourceVolume * Level, Pitch, Waves);
 	}
 }

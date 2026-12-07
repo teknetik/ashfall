@@ -32,7 +32,7 @@ public:
 	TSet<FKey> Down;
 	FVector2D Look = FVector2D::ZeroVector;
 	float Wheel = 0.f;
-	bool bReset = false, bCapture = false;
+	bool bReset = false, bCapture = false, bToggleOrbit = false;
 	bool Held(const FKey& K) const { return Down.Contains(K); }
 
 	virtual void Tick(const float DeltaTime, FSlateApplication& SlateApp, TSharedRef<ICursor> Cursor) override {}
@@ -40,7 +40,9 @@ public:
 	{
 		const FKey K = E.GetKey();
 		Down.Add(K);
-		if (K == EKeys::R && !E.IsRepeat()) bReset = true;
+		if ((K == EKeys::R || K == EKeys::Gamepad_RightThumbstick) && !E.IsRepeat()) bReset = true;
+		if ((K == EKeys::O || K == EKeys::Gamepad_FaceButton_Left) && !E.IsRepeat()) bToggleOrbit = true;
+		if (K == EKeys::Gamepad_FaceButton_Bottom && !E.IsRepeat()) { bCapture = true; return true; }
 		// Space rises (Unity Photo/Rise); the panel's Submit is Enter only, so the panel must not see it.
 		return K == EKeys::SpaceBar;
 	}
@@ -173,6 +175,9 @@ void AAshfallPhotoCamera::Begin(UAshfallPhotoWidget* InWidget)
 	if (UAshfallPhotoWidget* W = Widget.Get()) W->SetUserFocus(PC);
 
 	Input = MakeShared<FAshfallPhotoInput>();
+	bCursorReleased = false;
+	bOrbitMode = false;
+	OrbitDistance = 320.f;
 	if (FSlateApplication::IsInitialized()) FSlateApplication::Get().RegisterInputPreProcessor(Input);
 	UE_LOG(LogAshfallPhoto, Log, TEXT("Photo camera on at %s (fov %.1f vertical)."), *StartPositionUnity.ToString(), StartFovVertical);
 }
@@ -181,6 +186,8 @@ void AAshfallPhotoCamera::End()
 {
 	if (!bActive) return;
 	bActive = false;
+	bCursorReleased = false;
+	bOrbitMode = false;
 	if (Input.IsValid() && FSlateApplication::IsInitialized()) FSlateApplication::Get().UnregisterInputPreProcessor(Input);
 	Input.Reset();
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
@@ -234,6 +241,43 @@ void AAshfallPhotoCamera::Tick(float DeltaSeconds)
 	const float Dt = FMath::Min(float(FApp::GetDeltaTime()), .1f);
 	if (Input.IsValid())
 	{
+		if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
+		{
+			const bool bWantFree = Input->Held(EKeys::LeftAlt);
+			if (bWantFree != bCursorReleased)
+			{
+				bCursorReleased = bWantFree;
+				PC->SetShowMouseCursor(bWantFree);
+				if (bWantFree)
+				{
+					FInputModeGameAndUI FreeMode;
+					FreeMode.SetHideCursorDuringCapture(false);
+					PC->SetInputMode(FreeMode);
+				}
+				else
+				{
+					FInputModeGameOnly LockMode;
+					LockMode.SetConsumeCaptureMouseDown(false);
+					PC->SetInputMode(LockMode);
+					if (UAshfallPhotoWidget* W = Widget.Get()) W->SetUserFocus(PC);
+				}
+			}
+		}
+		if (Input->bToggleOrbit)
+		{
+			Input->bToggleOrbit = false;
+			bOrbitMode = !bOrbitMode;
+			const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+			const AAshfallCharacter* Player = PC ? Cast<AAshfallCharacter>(PC->GetPawn()) : nullptr;
+			const FVector Anchor = Player ? Player->GetFeetLocation() + FVector(0, 0, 150) : StartLocation;
+			OrbitDistance = FMath::Clamp(float(FVector::Dist(GetActorLocation(), Anchor)), 120.f, MaxDistance * 100.f);
+			if (UAshfallPhotoWidget* W = Widget.Get())
+			{
+				W->Status = bOrbitMode
+					? TEXT("Orbit mode (O for free-fly). Hold Left Alt for cursor.")
+					: TEXT("Free-fly mode (O for orbit). Hold Left Alt for cursor.");
+			}
+		}
 		if (Input->bReset) { Input->bReset = false; ResetView(); }
 		if (FMath::Abs(Input->Wheel) > .01f && Widget.IsValid())
 		{
@@ -272,6 +316,37 @@ void AAshfallPhotoCamera::Fly(float Dt)
 		bFast = Input->Held(EKeys::LeftShift);
 		bSlow = Input->Held(EKeys::LeftControl);
 	}
+	if (PC)
+	{
+		auto Stick2D = [PC](const FKey& XKey, const FKey& YKey)
+		{
+			const FVector2D S(PC->GetInputAnalogKeyState(XKey), PC->GetInputAnalogKeyState(YKey));
+			const float Mag = static_cast<float>(S.Size());
+			return Mag > 0.15f ? S / FMath::Max(1.f, Mag) : FVector2D::ZeroVector;
+		};
+		const FVector2D L = Stick2D(EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY);
+		if (!L.IsZero()) Move = (Move + L).GetClampedToMaxSize(1.0);
+		const FVector2D R = Stick2D(EKeys::Gamepad_RightX, EKeys::Gamepad_RightY);
+		if (!R.IsZero())
+		{
+			const float SensScale = Player ? Player->SensitivityScale : 1.f;
+			const bool bInvert = Player && Player->bInvertY;
+			Yaw += float(R.X) * 140.f * SensScale * Dt;
+			Pitch = FMath::Clamp(Pitch + float(R.Y) * 100.f * SensScale * (bInvert ? -1.f : 1.f) * Dt, -89.f, 89.f);
+		}
+		const float TrigVert = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) - PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis);
+		if (FMath::Abs(TrigVert) > 0.05f) Vertical = FMath::Clamp(Vertical + TrigVert, -1.f, 1.f);
+		if (PC->IsInputKeyDown(EKeys::Gamepad_LeftThumbstick)) bFast = true;
+		if (Widget.IsValid())
+		{
+			const float ZoomDir = (PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder) ? 1.f : 0.f) - (PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder) ? 1.f : 0.f);
+			if (ZoomDir != 0.f)
+			{
+				AshfallStations::FAshfallPhotoControls& C = Widget->Controls;
+				C.FieldOfView = FMath::Clamp(C.FieldOfView + ZoomDir * 40.f * Dt, AshfallStations::FAshfallPhotoControls::MinFieldOfView, AshfallStations::FAshfallPhotoControls::MaxFieldOfView);
+			}
+		}
+	}
 	if (QaSeconds > 0.f)
 	{
 		Move = QaMoveValue;
@@ -279,13 +354,30 @@ void AAshfallPhotoCamera::Fly(float Dt)
 		QaSeconds -= Dt;
 	}
 	const float Speed = AshfallPhotoFlight::Speed(MoveSpeed, bFast, bSlow, FastMultiplier, SlowMultiplier);
-	const FVector StepUnity = AshfallPhotoFlight::Displacement(FAshfallUnitySpace::YawToUnity(Yaw), -Pitch, Move, Vertical, Speed, Dt);
 	FVector Position = GetActorLocation();
-	if (StepUnity.SizeSquared() > 1e-10)
+	if (bOrbitMode)
 	{
-		const FVector Step = FAshfallUnitySpace::DirectionToUnreal(StepUnity) * 100.0;
 		const FVector Anchor = Player ? Player->GetFeetLocation() + FVector(0, 0, 150) : StartLocation;
-		Position = Sweep(Position, AshfallPhotoFlight::ClampToAnchor(Anchor, Position + Step, MaxDistance * 100.f));
+		OrbitDistance = FMath::Clamp(OrbitDistance - float(Move.Y) * Speed * 100.f * Dt, 120.f, MaxDistance * 100.f);
+		Yaw += float(Move.X) * 65.f * Dt;
+		Pitch = FMath::Clamp(Pitch - Vertical * 45.f * Dt, -85.f, 85.f);
+		const FVector Desired = Anchor - FRotator(Pitch, Yaw, 0.f).Vector() * OrbitDistance;
+		Position = Sweep(Anchor, Desired);
+	}
+	else
+	{
+		const FRotationMatrix ViewBasis(FRotator(Pitch, Yaw, 0.f));
+		FVector Dir = ViewBasis.GetUnitAxis(EAxis::Y) * Move.X + ViewBasis.GetUnitAxis(EAxis::X) * Move.Y + FVector::UpVector * Vertical;
+		if (Dir.SizeSquared() > 1.0)
+		{
+			Dir = Dir.GetSafeNormal();
+		}
+		const FVector Step = Dir * (Speed * 100.f * FMath::Max(0.f, Dt));
+		if (Step.SizeSquared() > 1e-6)
+		{
+			const FVector Anchor = Player ? Player->GetFeetLocation() + FVector(0, 0, 150) : StartLocation;
+			Position = Sweep(Position, AshfallPhotoFlight::ClampToAnchor(Anchor, Position + Step, MaxDistance * 100.f));
+		}
 	}
 	const float Roll = Widget.IsValid() ? Widget->Controls.Roll : 0.f;
 	SetActorLocationAndRotation(Position, FRotator(Pitch, Yaw, Roll));

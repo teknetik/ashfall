@@ -144,7 +144,7 @@ public:
 
 	bool HasFocus() const;
 	void Focus(APlayerController* Owner);
-	TSharedPtr<SAshfallButton> GetSlateButton() const { return MyButton; }
+	void SetLook(FAshfallButtonLookFn InLook);
 
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;

@@ -69,6 +69,9 @@ public:
 	static const TCHAR* NanoOvercharge;
 	static const TCHAR* FieldScan;
 	static const TCHAR* NanoRepair;
+	static const TCHAR* NanoAegis;
+	static const TCHAR* NanoMend;
+	static const TCHAR* NanoSnare;
 
 	/** Capacity from Character's latticeCapacity; follows Character.Changed until destroyed. Character and Pack may be null. */
 	FAshfallLatticeModel(FAshfallCharacterModel* InCharacter, FAshfallShopModel* InPack, const FAshfallLatticeCatalog& Catalog);

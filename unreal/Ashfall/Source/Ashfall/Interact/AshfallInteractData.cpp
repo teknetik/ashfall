@@ -2,6 +2,7 @@
 
 #include "Core/AshfallUnitySpace.h"
 #include "Dom/JsonObject.h"
+#include "Game/AshfallJson.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -9,44 +10,19 @@
 
 namespace
 {
-	TSharedPtr<FJsonObject> Obj(const TSharedPtr<FJsonObject>& O, const TCHAR* Key)
-	{
-		const TSharedPtr<FJsonObject>* Out = nullptr;
-		return O.IsValid() && O->TryGetObjectField(Key, Out) && Out ? *Out : nullptr;
-	}
-
-	FVector Vec(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, const FVector& Default = FVector::ZeroVector)
-	{
-		const TArray<TSharedPtr<FJsonValue>>* A = nullptr;
-		if (!O.IsValid() || !O->TryGetArrayField(Key, A) || !A || A->Num() < 3) return Default;
-		return FVector((*A)[0]->AsNumber(), (*A)[1]->AsNumber(), (*A)[2]->AsNumber());
-	}
-
-	float Num(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, float Default)
-	{
-		double V = Default;
-		return O.IsValid() && O->TryGetNumberField(Key, V) ? float(V) : Default;
-	}
-
-	FString Str(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, const FString& Default = FString())
-	{
-		FString V;
-		return O.IsValid() && O->TryGetStringField(Key, V) ? V : Default;
-	}
-
 	FAshfallInteractPose Pose(const TSharedPtr<FJsonObject>& O)
 	{
 		FAshfallInteractPose P;
 		if (!O.IsValid()) return P;
 		const TArray<TSharedPtr<FJsonValue>>* R = nullptr;
 		P.bValid = true;
-		P.Position = Vec(O, TEXT("position"));
+		P.Position = AshfallJson::GetVector3(O, TEXT("position"));
 		if (O->TryGetArrayField(TEXT("rotation"), R) && R && R->Num() == 4)
 		{
 			P.Rotation = FQuat((*R)[0]->AsNumber(), (*R)[1]->AsNumber(), (*R)[2]->AsNumber(), (*R)[3]->AsNumber());
 		}
-		P.Yaw = Num(O, TEXT("yaw"), 0.f);
-		P.Path = Str(O, TEXT("path"));
+		P.Yaw = AshfallJson::GetFloat(O, TEXT("yaw"), 0.f);
+		P.Path = AshfallJson::GetString(O, TEXT("path"));
 		return P;
 	}
 
@@ -54,9 +30,9 @@ namespace
 	{
 		FAshfallInteractPoint P;
 		P.Pose = Pose(O);
-		const TSharedPtr<FJsonObject> F = Obj(O, TEXT("fields"));
-		P.Prompt = Str(F, TEXT("prompt"), DefaultPrompt);
-		P.Range = Num(F, TEXT("range"), DefaultRange);
+		const TSharedPtr<FJsonObject> F = AshfallJson::GetObject(O, TEXT("fields"));
+		P.Prompt = AshfallJson::GetString(F, TEXT("prompt"), DefaultPrompt);
+		P.Range = AshfallJson::GetFloat(F, TEXT("range"), DefaultRange);
 		return P;
 	}
 
@@ -104,44 +80,44 @@ bool FAshfallInteractData::LoadString(const FString& Json)
 		Error = TEXT("interact.json is not valid JSON");
 		return false;
 	}
-	const TSharedPtr<FJsonObject> Session = Obj(Root, TEXT("session"));
-	LatticePoint = Pose(Obj(Session, TEXT("latticePoint")));
-	LatticeRange = Num(Session, TEXT("latticeRange"), LatticeRange);
-	InteractionRange = Num(Session, TEXT("interactionRange"), InteractionRange);
+	const TSharedPtr<FJsonObject> Session = AshfallJson::GetObject(Root, TEXT("session"));
+	LatticePoint = Pose(AshfallJson::GetObject(Session, TEXT("latticePoint")));
+	LatticeRange = AshfallJson::GetFloat(Session, TEXT("latticeRange"), LatticeRange);
+	InteractionRange = AshfallJson::GetFloat(Session, TEXT("interactionRange"), InteractionRange);
 
-	const TSharedPtr<FJsonObject> Home = Obj(Root, TEXT("home"));
+	const TSharedPtr<FJsonObject> Home = AshfallJson::GetObject(Root, TEXT("home"));
 	const TArray<TSharedPtr<FJsonValue>>* Homes = nullptr;
 	if (Home.IsValid() && Home->TryGetArrayField(TEXT("homes"), Homes) && Homes && Homes->Num() > 0)
 	{
 		const TSharedPtr<FJsonObject> H = (*Homes)[0]->AsObject();
-		HomeRoot = Pose(Obj(H, TEXT("transform")));
-		Locker = Point(Obj(H, TEXT("locker")), TEXT("E · Open the locker"), 1.6f);
-		Bunk = Point(Obj(H, TEXT("bunk")), TEXT("E · Rest on the bunk"), 1.6f);
-		LockerPoint = Pose(Obj(H, TEXT("lockerPoint")));
-		WakePoint = Pose(Obj(H, TEXT("wakePoint")));
-		const TSharedPtr<FJsonObject> F = Obj(H, TEXT("fields"));
-		LeasePrice = int32(Num(F, TEXT("leasePrice"), float(LeasePrice)));
-		LockerSlots = int32(Num(F, TEXT("lockerSlots"), float(LockerSlots)));
+		HomeRoot = Pose(AshfallJson::GetObject(H, TEXT("transform")));
+		Locker = Point(AshfallJson::GetObject(H, TEXT("locker")), TEXT("E · Open the locker"), 1.6f);
+		Bunk = Point(AshfallJson::GetObject(H, TEXT("bunk")), TEXT("E · Rest on the bunk"), 1.6f);
+		LockerPoint = Pose(AshfallJson::GetObject(H, TEXT("lockerPoint")));
+		WakePoint = Pose(AshfallJson::GetObject(H, TEXT("wakePoint")));
+		const TSharedPtr<FJsonObject> F = AshfallJson::GetObject(H, TEXT("fields"));
+		LeasePrice = int32(AshfallJson::GetFloat(F, TEXT("leasePrice"), float(LeasePrice)));
+		LockerSlots = int32(AshfallJson::GetFloat(F, TEXT("lockerSlots"), float(LockerSlots)));
 	}
 	const TArray<TSharedPtr<FJsonValue>>* Doors = nullptr;
 	if (Home.IsValid() && Home->TryGetArrayField(TEXT("doors"), Doors) && Doors && Doors->Num() > 0)
 	{
 		const TSharedPtr<FJsonObject> D = (*Doors)[0]->AsObject();
-		Door = Pose(Obj(D, TEXT("transform")));
-		Leaf = Pose(Obj(D, TEXT("leaf")));
-		DoorLocked = Point(Obj(D, TEXT("lockedPrompt")), TEXT("E · Locked door"), 2.f);
-		const TSharedPtr<FJsonObject> F = Obj(D, TEXT("fields"));
-		ClosedYaw = Num(F, TEXT("closedYaw"), ClosedYaw);
-		OpenYaw = Num(F, TEXT("openYaw"), OpenYaw);
-		DegreesPerSecond = Num(F, TEXT("degreesPerSecond"), DegreesPerSecond);
-		OpenDistance = Num(F, TEXT("openDistance"), OpenDistance);
-		LockedNotice = Str(F, TEXT("lockedNotice"), LockedNotice);
+		Door = Pose(AshfallJson::GetObject(D, TEXT("transform")));
+		Leaf = Pose(AshfallJson::GetObject(D, TEXT("leaf")));
+		DoorLocked = Point(AshfallJson::GetObject(D, TEXT("lockedPrompt")), TEXT("E · Locked door"), 2.f);
+		const TSharedPtr<FJsonObject> F = AshfallJson::GetObject(D, TEXT("fields"));
+		ClosedYaw = AshfallJson::GetFloat(F, TEXT("closedYaw"), ClosedYaw);
+		OpenYaw = AshfallJson::GetFloat(F, TEXT("openYaw"), OpenYaw);
+		DegreesPerSecond = AshfallJson::GetFloat(F, TEXT("degreesPerSecond"), DegreesPerSecond);
+		OpenDistance = AshfallJson::GetFloat(F, TEXT("openDistance"), OpenDistance);
+		LockedNotice = AshfallJson::GetString(F, TEXT("lockedNotice"), LockedNotice);
 		const TArray<TSharedPtr<FJsonValue>>* Rs = nullptr;
 		if (D->TryGetArrayField(TEXT("leafRenderers"), Rs) && Rs && Rs->Num() > 0)
 		{
 			const TSharedPtr<FJsonObject> R = (*Rs)[0]->AsObject();
-			LeafRoot = Str(R, TEXT("root"));
-			LeafMesh = Str(R, TEXT("mesh"));
+			LeafRoot = AshfallJson::GetString(R, TEXT("root"));
+			LeafMesh = AshfallJson::GetString(R, TEXT("mesh"));
 			LeafMatrix = UnityMatrix(R, TEXT("matrix"));
 			const TArray<TSharedPtr<FJsonValue>>* Ms = nullptr;
 			if (R->TryGetArrayField(TEXT("materials"), Ms) && Ms) for (const TSharedPtr<FJsonValue>& M : *Ms) LeafMaterials.Add(M->AsString());
@@ -150,35 +126,35 @@ bool FAshfallInteractData::LoadString(const FString& Json)
 		if (D->TryGetArrayField(TEXT("leafColliders"), Cs) && Cs && Cs->Num() > 0)
 		{
 			const TSharedPtr<FJsonObject> C = (*Cs)[0]->AsObject();
-			LeafColliderCenter = Vec(C, TEXT("center"));
-			LeafColliderSize = Vec(C, TEXT("size"));
+			LeafColliderCenter = AshfallJson::GetVector3(C, TEXT("center"));
+			LeafColliderSize = AshfallJson::GetVector3(C, TEXT("size"));
 		}
 	}
 	const TArray<TSharedPtr<FJsonValue>>* Zones = nullptr;
 	if (Home.IsValid() && Home->TryGetArrayField(TEXT("confineZones"), Zones) && Zones && Zones->Num() > 0)
 	{
 		const TSharedPtr<FJsonObject> Z = (*Zones)[0]->AsObject();
-		Zone = Pose(Obj(Z, TEXT("transform")));
-		ZoneCenter = Vec(Z, TEXT("center"), ZoneCenter);
-		ZoneSize = Vec(Z, TEXT("size"), ZoneSize);
-		ChestHeight = Num(Z, TEXT("chestHeight"), ChestHeight);
+		Zone = Pose(AshfallJson::GetObject(Z, TEXT("transform")));
+		ZoneCenter = AshfallJson::GetVector3(Z, TEXT("center"), ZoneCenter);
+		ZoneSize = AshfallJson::GetVector3(Z, TEXT("size"), ZoneSize);
+		ChestHeight = AshfallJson::GetFloat(Z, TEXT("chestHeight"), ChestHeight);
 	}
 
-	const TSharedPtr<FJsonObject> Pack = Obj(Root, TEXT("packDrop"));
-	PackReach = Num(Pack, TEXT("reach"), PackReach);
-	PackSpeedBonus = Num(Pack, TEXT("speedBonus"), PackSpeedBonus);
-	PackSteadyScale = Num(Pack, TEXT("steadyScale"), PackSteadyScale);
+	const TSharedPtr<FJsonObject> Pack = AshfallJson::GetObject(Root, TEXT("packDrop"));
+	PackReach = AshfallJson::GetFloat(Pack, TEXT("reach"), PackReach);
+	PackSpeedBonus = AshfallJson::GetFloat(Pack, TEXT("speedBonus"), PackSpeedBonus);
+	PackSteadyScale = AshfallJson::GetFloat(Pack, TEXT("steadyScale"), PackSteadyScale);
 
-	const TSharedPtr<FJsonObject> Photo = Obj(Root, TEXT("photo"));
-	PhotoMoveSpeed = Num(Photo, TEXT("moveSpeed"), PhotoMoveSpeed);
-	PhotoFast = Num(Photo, TEXT("fastMultiplier"), PhotoFast);
-	PhotoSlow = Num(Photo, TEXT("slowMultiplier"), PhotoSlow);
-	PhotoMaxDistance = Num(Photo, TEXT("maxDistance"), PhotoMaxDistance);
-	PhotoCollisionRadius = Num(Photo, TEXT("collisionRadius"), PhotoCollisionRadius);
-	PhotoZoomStep = Num(Photo, TEXT("zoomStep"), PhotoZoomStep);
-	PhotoDefaultAperture = Num(Photo, TEXT("defaultAperture"), PhotoDefaultAperture);
-	PhotoSupersample = int32(Num(Photo, TEXT("supersample"), float(PhotoSupersample)));
-	PhotoFolderName = Str(Photo, TEXT("folderName"), PhotoFolderName);
+	const TSharedPtr<FJsonObject> Photo = AshfallJson::GetObject(Root, TEXT("photo"));
+	PhotoMoveSpeed = AshfallJson::GetFloat(Photo, TEXT("moveSpeed"), PhotoMoveSpeed);
+	PhotoFast = AshfallJson::GetFloat(Photo, TEXT("fastMultiplier"), PhotoFast);
+	PhotoSlow = AshfallJson::GetFloat(Photo, TEXT("slowMultiplier"), PhotoSlow);
+	PhotoMaxDistance = AshfallJson::GetFloat(Photo, TEXT("maxDistance"), PhotoMaxDistance);
+	PhotoCollisionRadius = AshfallJson::GetFloat(Photo, TEXT("collisionRadius"), PhotoCollisionRadius);
+	PhotoZoomStep = AshfallJson::GetFloat(Photo, TEXT("zoomStep"), PhotoZoomStep);
+	PhotoDefaultAperture = AshfallJson::GetFloat(Photo, TEXT("defaultAperture"), PhotoDefaultAperture);
+	PhotoSupersample = int32(AshfallJson::GetFloat(Photo, TEXT("supersample"), float(PhotoSupersample)));
+	PhotoFolderName = AshfallJson::GetString(Photo, TEXT("folderName"), PhotoFolderName);
 
 	const TArray<TSharedPtr<FJsonValue>>* Ts = nullptr;
 	if (Root->TryGetArrayField(TEXT("terminals"), Ts) && Ts)
@@ -187,14 +163,14 @@ bool FAshfallInteractData::LoadString(const FString& Json)
 		{
 			const TSharedPtr<FJsonObject> T = V->AsObject();
 			FAshfallInteractTerminal Out;
-			Out.Pose = Pose(Obj(T, TEXT("transform")));
-			Out.Pose.Path = Str(T, TEXT("path"));
-			Out.Wake = Pose(Obj(T, TEXT("wakePoint")));
-			const TSharedPtr<FJsonObject> F = Obj(T, TEXT("fields"));
-			Out.TerminalId = Str(F, TEXT("terminalId"), TEXT("berms_mid"));
-			Out.DisplayName = Str(F, TEXT("displayName"), TEXT("Waystation Lattice Relay"));
-			Out.RequiredKeyId = Str(F, TEXT("requiredKeyId"), TEXT("berms_relay_key"));
-			Out.bConsumeKeyOnUnlock = Num(F, TEXT("consumeKeyOnUnlock"), 0.f) != 0.f;
+			Out.Pose = Pose(AshfallJson::GetObject(T, TEXT("transform")));
+			Out.Pose.Path = AshfallJson::GetString(T, TEXT("path"));
+			Out.Wake = Pose(AshfallJson::GetObject(T, TEXT("wakePoint")));
+			const TSharedPtr<FJsonObject> F = AshfallJson::GetObject(T, TEXT("fields"));
+			Out.TerminalId = AshfallJson::GetString(F, TEXT("terminalId"), TEXT("berms_mid"));
+			Out.DisplayName = AshfallJson::GetString(F, TEXT("displayName"), TEXT("Waystation Lattice Relay"));
+			Out.RequiredKeyId = AshfallJson::GetString(F, TEXT("requiredKeyId"), TEXT("berms_relay_key"));
+			Out.bConsumeKeyOnUnlock = AshfallJson::GetFloat(F, TEXT("consumeKeyOnUnlock"), 0.f) != 0.f;
 			Terminals.Add(Out);
 		}
 	}
@@ -205,14 +181,14 @@ bool FAshfallInteractData::LoadString(const FString& Json)
 		{
 			const TSharedPtr<FJsonObject> S = V->AsObject();
 			FAshfallInteractStation Out;
-			Out.Path = Str(S, TEXT("path"));
-			Out.StationId = Str(S, TEXT("stationId"));
-			Out.Title = Str(S, TEXT("title"));
-			Out.Subtitle = Str(S, TEXT("subtitle"));
+			Out.Path = AshfallJson::GetString(S, TEXT("path"));
+			Out.StationId = AshfallJson::GetString(S, TEXT("stationId"));
+			Out.Title = AshfallJson::GetString(S, TEXT("title"));
+			Out.Subtitle = AshfallJson::GetString(S, TEXT("subtitle"));
 			bool bActive = true;
 			S->TryGetBoolField(TEXT("active"), bActive);
 			Out.bActive = bActive;
-			Out.Pose = Pose(Obj(S, TEXT("transform")));
+			Out.Pose = Pose(AshfallJson::GetObject(S, TEXT("transform")));
 			Stations.Add(Out);
 		}
 	}

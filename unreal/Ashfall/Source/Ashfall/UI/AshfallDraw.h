@@ -44,9 +44,13 @@ namespace AshfallDraw
 	ASHFALL_API void Wordmark(FCtx& C, FVector2f Pos, FVector2f Size, const FLinearColor& Color, const FLinearColor& Accent);
 	/** A texture stretched over the box, or nine-sliced with Margin (fractions of the texture, as FSlateBrush). */
 	ASHFALL_API void Texture(FCtx& C, UTexture2D* Texture, FVector2f Pos, FVector2f Size, const FLinearColor& Color, const FMargin& NineSlice = FMargin(0.f));
+	/** A preconfigured FSlateBrush (e.g. a MaterialInstanceDynamic UI brush) drawn over the box. */
+	ASHFALL_API void Brush(FCtx& C, const struct FSlateBrush& InBrush, FVector2f Pos, FVector2f Size, const FLinearColor& Color = FLinearColor::White);
 	/** Text at Pos (top-left of its line box). */
 	ASHFALL_API void Text(FCtx& C, const FString& Text, const FSlateFontInfo& Font, FVector2f Pos, const FLinearColor& Color);
 	ASHFALL_API FVector2f Measure(const FString& Text, const FSlateFontInfo& Font);
+	/** Trims Text with an ellipsis so its measured width fits within MaxWidth. */
+	ASHFALL_API FString Ellipsize(const FString& Text, const FSlateFontInfo& Font, float MaxWidth);
 	/** Horizontal gradient band (stops as (fraction, colour)). */
 	ASHFALL_API void HGradient(FCtx& C, FVector2f Pos, FVector2f Size, const TArray<TPair<float, FLinearColor>>& Stops);
 	/** Unity KeyCap: outlined box (radius ignored) with the key in the caps face; returns its width. */

@@ -11,6 +11,7 @@
 #include "Game/AshfallCraftingCatalog.h"
 #include "Game/AshfallFieldOrderSet.h"
 #include "Game/AshfallGameTypes.h"
+#include "Game/AshfallJobBoard.h"
 #include "Game/AshfallLatticeModel.h"
 #include "Game/AshfallQuestConditions.h"
 #include "Game/AshfallRadioQueue.h"
@@ -45,6 +46,8 @@ struct FAshfallSessionHooks
 	TFunction<float(float Nano, float OverclockSeconds, float OverclockRegen)> Recharge;
 	/** Hotbar 1/2: draw or holster the weapon of that slot ("primary"/"sidearm"). */
 	TFunction<void(const FString& WeaponSlot)> ToggleDraw;
+	/** Run an online Lattice nanoprogram from the hotbar. Returns true if cast succeeded. */
+	TFunction<bool(const FString& ProgramId)> RunProgram;
 	/** The day clock: current hour and set it (the bunk). */
 	TFunction<float()> GetHour;
 	TFunction<void(float Hour)> SetHour;
@@ -52,6 +55,8 @@ struct FAshfallSessionHooks
 	TFunction<void(const FString& Cue)> Cue;
 	/** Colonist display name by NPC id (notices). */
 	TFunction<FString(const FString& NpcId)> NpcName;
+	/** Play a field-order radio voice clip (Unity asset path) after Delay seconds. */
+	TFunction<void(const FString& /*Clip*/, float /*Delay*/)> PlayOrderVoice;
 };
 
 class ASHFALL_API FAshfallSessionCore
@@ -95,8 +100,10 @@ public:
 	FAshfallStashModel& Stash() const { return *StashModel; }
 	FAshfallSurvivalModel* Survival() const { return SurvivalModel.Get(); }
 	FAshfallFieldOrders* Orders() const { return OrdersModel.Get(); }
+	FAshfallJobBoardModel* Jobs() const { return JobBoardModel.Get(); }
 	FAshfallQuestJournal* Journal() const { return JournalModel.Get(); }
 	FAshfallRadioQueue& RadioLine() { return Radio; }
+	const FAshfallRadioQueue& RadioLine() const { return Radio; }
 	const IAshfallQuestState& QuestState() const { return Quest; }
 	/** Back loadout: which weapons and hotbar items have a mount (rebuilt after the loadout or hotbar changes). */
 	const FAshfallCarryReport& Carry();
@@ -115,7 +122,7 @@ public:
 
 	// ---- Notices, radio and log (C# Notify, Radio, Record)
 	void Notify(const FString& Text, const FString& Speaker = TEXT("System"));
-	void RadioSay(const FString& Text, const FString& Speaker, float GapBefore = 0.f, const FString& Tag = FString(), bool bUrgent = false);
+	void RadioSay(const FString& Text, const FString& Speaker, float GapBefore = 0.f, const FString& Tag = FString(), bool bUrgent = false, const FString& VoiceClip = FString());
 	void Record(const FString& Text, const FString& Speaker = TEXT("System"));
 	const FString& GetNotice() const { return Notice; }
 	const TArray<FString>& GetLog() const { return Log; }
@@ -132,6 +139,8 @@ public:
 	bool bBoughtFlask = false;
 	bool bSoldScrap = false;
 	bool bLinked = false;
+	static bool IsAtHillTree(const FVector& PlayerFeetCm);
+	bool MarkHillVisited();
 	TSet<FString> Spoken;
 	FString SelectedDestination;
 	FString LastDiscovery;
@@ -154,6 +163,8 @@ public:
 	void UseHotbar(int32 Slot);
 	/** C# AssignHotbar with the carry-mount check. */
 	bool AssignHotbar(int32 Slot, FName ItemId);
+	/** Assign an installed Lattice nanoprogram to hotbar slot 3-0. */
+	bool AssignHotbarProgram(int32 Slot, const FString& ProgramId);
 	/** Food or water bought onto the first free item slot; returns " On hotbar N." or "". */
 	FString PlaceProvisionOnHotbar(FName Id);
 	/** Discard Count units (clamped to what is carried). Refused for a locked item, with a notice. */
@@ -280,6 +291,7 @@ private:
 	TSharedPtr<const FAshfallCraftingCatalog> CraftingData;
 	TSharedPtr<const FAshfallFieldOrderSet> OrderData;
 	FAshfallLatticeCatalog LatticeData;
+	FAshfallJobBoardCatalog JobBoardData;
 
 	FAshfallShopModel Pack;
 	TUniquePtr<FAshfallCharacterModel> CharacterModel;
@@ -292,6 +304,7 @@ private:
 	TUniquePtr<FAshfallStashModel> StashModel;
 	TUniquePtr<FAshfallSurvivalModel> SurvivalModel;
 	TUniquePtr<FAshfallFieldOrders> OrdersModel;
+	TUniquePtr<FAshfallJobBoardModel> JobBoardModel;
 	TUniquePtr<FAshfallQuestJournal> JournalModel;
 	TUniquePtr<FAshfallCarryReport> CarryCache;
 	FAshfallRadioQueue Radio;

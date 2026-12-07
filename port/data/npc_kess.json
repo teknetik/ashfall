@@ -1,0 +1,253 @@
+{
+  "schema": "ashfall-port/data/NpcDefinition/1",
+  "source": "EastGateGarage/npc_kess",
+  "id": "npc_kess",
+  "displayName": "Kess",
+  "role": "Lead Mechanic · Ward Engineering & Logistics",
+  "entries": [
+    {
+      "node": "operational_followup",
+      "requires": "flag:garage:operational"
+    },
+    {
+      "node": "outfitting_followup",
+      "requires": "flag:garage:test_drive_done"
+    },
+    {
+      "node": "rebuild_followup",
+      "requires": "flag:garage:mule_owned"
+    },
+    {
+      "node": "greeting",
+      "requires": ""
+    }
+  ],
+  "nodes": [
+    {
+      "id": "greeting",
+      "title": "Bay 1 Foreman",
+      "text": "Keep your boots clear of the welding arc. I'm Kess, running Ward Engineering and Logistics. You need parts, bench time, or a Mule off its jack stands, you're in the right bay.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_kess-greeting.wav",
+      "choices": [
+        {
+          "id": "buy_starter",
+          "label": "Claim the Bay 1 rundown starter Mule chassis (2,725 credits).",
+          "next": "starter_bought",
+          "action": "buy_starter_mule",
+          "requires": "!flag:garage:mule_owned",
+          "setFlag": "garage:kess_met"
+        },
+        {
+          "id": "ask_yard",
+          "label": "What kind of work does this yard handle?",
+          "next": "yard_overview",
+          "action": "",
+          "requires": "",
+          "setFlag": "garage:kess_met"
+        },
+        {
+          "id": "shop",
+          "label": "Show me your Mule parts and hardware stock.",
+          "next": "greeting",
+          "action": "shop",
+          "requires": "",
+          "setFlag": "garage:kess_met"
+        },
+        {
+          "id": "close",
+          "label": "Carry on, Kess.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": "garage:kess_met"
+        }
+      ]
+    },
+    {
+      "id": "yard_overview",
+      "title": "Ward Engineering & Logistics",
+      "text": "Karaveen freight runs through East Gate dock behind us, while Bays One through Three strip and rebuild utility Mules from salvaged shells. That stripped unit on stands in Bay One can be yours for two thousand seven hundred twenty-five credits—steep, sure, but work the courtyard Job Terminals for a few Berms runs and you'll own your own hauler.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_kess-yard_overview.wav",
+      "choices": [
+        {
+          "id": "buy_starter_from_overview",
+          "label": "Deal. Sign over the Bay 1 Mule for 2,725 credits.",
+          "next": "starter_bought",
+          "action": "buy_starter_mule",
+          "requires": "!flag:garage:mule_owned",
+          "setFlag": "garage:kess_met"
+        },
+        {
+          "id": "shop_from_overview",
+          "label": "Let me see the parts counter.",
+          "next": "yard_overview",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "starter_bought",
+      "title": "Bay 1 Transfer Logged",
+      "text": "Keys and chassis registry are transferred to your Anchor. Bay One's Mule is missing two wheels, its nose controller is fused, and the nano-cell tray is empty. Pull components off the shelf or fabricate spares on the Bay Three workbench, bolt it together, then run a twenty-five-meter shakedown.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_kess-starter_bought.wav",
+      "choices": [
+        {
+          "id": "shop_parts_now",
+          "label": "Browse Mule parts now.",
+          "next": "rebuild_followup",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Headed to Bay 1.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "rebuild_followup",
+      "title": "Bay 1 Rebuild Checklist",
+      "text": "Need a wrench check on your Bay One Mule? Prop the hood open directly or pull the rear nano-cell cassette on its slide rails, fit all four hubs and a fresh controller, and roll it out past the East Gate bollard for twenty-five meters to clear diagnostics.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_kess-rebuild_followup.wav",
+      "choices": [
+        {
+          "id": "shop",
+          "label": "Browse Mule parts & modules.",
+          "next": "rebuild_followup",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "pip_tip",
+          "label": "Can Pip ride along on this chassis?",
+          "next": "pip_advice",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Back to work.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "outfitting_followup",
+      "title": "Outfitting & Growers Shakedown",
+      "text": "Good shakedown telemetry. Now turn that rolling frame into a Berms rig—bolt on a flatbed, seating, or heavy rack, weld salvage armor onto the sills, wire a rollbar pulse emitter or Pip docking cradle at the Bay One terminal, then run out to Growers Receiving and park back inside Bay One.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_kess-outfitting_followup.wav",
+      "choices": [
+        {
+          "id": "shop",
+          "label": "Open parts counter.",
+          "next": "outfitting_followup",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "pip_tip",
+          "label": "Tell me about the Pip docking bracket.",
+          "next": "pip_advice",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "On the road.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "pip_advice",
+      "title": "Rollbar Companion Hardpoint",
+      "text": "Bolt a Pip Latch Cradle to the rollbar bulkheads and Pip can lock straight into the frame bus instead of bouncing loose in cargo. While mounted, Pip keeps its sensors hot and fires EMP pulses at anything feral near your fenders.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_kess-pip_advice.wav",
+      "choices": [
+        {
+          "id": "shop",
+          "label": "Check parts inventory.",
+          "next": "rebuild_followup",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Got it.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "operational_followup",
+      "title": "Fleet Certified",
+      "text": "Your Bay One Mule passed full Growers shakedown without dropping a single volt. Keep swapping beds, traction tires, armor, and cassettes anytime at the Bay One terminal—you know where my wrenches live.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_kess-operational_followup.wav",
+      "choices": [
+        {
+          "id": "shop",
+          "label": "Trade Mule parts & salvage.",
+          "next": "operational_followup",
+          "action": "shop",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "See you around the bays.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    }
+  ],
+  "shop": {
+    "title": "Ward Engineering Parts Counter",
+    "subtitle": "Kess · Modular Mule hardware & salvage",
+    "supplies": true,
+    "parts": false,
+    "salvage": true,
+    "stockTags": [
+      "garage_parts",
+      "mule_part"
+    ],
+    "excludeTags": [],
+    "magazines": false,
+    "buysMade": [
+      "made:component"
+    ]
+  },
+  "firstVisitGift": "",
+  "firstVisitGiftCount": 0
+}

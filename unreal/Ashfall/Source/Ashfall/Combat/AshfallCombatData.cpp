@@ -188,6 +188,14 @@ FQuat FAshfallCombatData::Quat(const TSharedPtr<FJsonObject>& O, const TCHAR* Fi
 	return AshfallCombatDataLocal::Numbers(O, Field, N) && N.Num() >= 4 ? FQuat(N[0], N[1], N[2], N[3]) : Default;
 }
 
+FTransform FAshfallCombatData::UnityLocalToUnreal(const TSharedPtr<FJsonObject>& O)
+{
+	const FVector P = Vec3(O, TEXT("position"));
+	const FQuat Q = Quat(O, TEXT("rotation"));
+	const FVector S = Vec3(O, TEXT("scale"), FVector::OneVector);
+	return FTransform(FAshfallUnitySpace::RotationToUnreal(Q), FAshfallUnitySpace::PositionToUnreal(P), S);
+}
+
 TArray<FString> FAshfallCombatData::Strings(const TSharedPtr<FJsonObject>& O, const TCHAR* Field)
 {
 	TArray<FString> Out;

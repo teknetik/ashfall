@@ -57,6 +57,16 @@ const TArray<TPair<int32, FName>>& FAshfallHotbarModel::Defaults()
 	return Values;
 }
 
+const TArray<TPair<int32, FString>>& FAshfallHotbarModel::DefaultPrograms()
+{
+	static const TArray<TPair<int32, FString>> Values = {
+		TPair<int32, FString>(8, FString(TEXT("nano_aegis"))),
+		TPair<int32, FString>(9, FString(TEXT("nano_mend"))),
+		TPair<int32, FString>(10, FString(TEXT("nano_snare")))
+	};
+	return Values;
+}
+
 FAshfallHotbarModel::FAshfallHotbarModel(TFunction<bool(FName)> InUsable, TFunction<bool(const FString&)> InKnownProgram)
 	: Usable(MoveTemp(InUsable)), KnownProgram(MoveTemp(InKnownProgram))
 {
@@ -238,6 +248,13 @@ void FAshfallHotbarModel::ResetToDefaults()
 		if (CanHold(D.Value))
 		{
 			Entries[D.Key] = AshfallHotbar::Create(D.Key, D.Value, FString(), EAshfallHotbarBindingKind::Item);
+		}
+	}
+	for (const TPair<int32, FString>& P : DefaultPrograms())
+	{
+		if (IsItemSlot(P.Key) && !Occupied(P.Key) && CanHoldProgram(P.Value))
+		{
+			Entries[P.Key] = AshfallHotbar::Create(P.Key, NAME_None, P.Value, EAshfallHotbarBindingKind::Program);
 		}
 	}
 	Changed.Broadcast();

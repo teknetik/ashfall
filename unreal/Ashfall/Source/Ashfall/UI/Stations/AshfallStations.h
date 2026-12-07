@@ -15,7 +15,9 @@
 class APlayerController;
 class UAshfallBenchHudWidget;
 class UAshfallFabricatorWidget;
+class UAshfallGarageModalWidget;
 class UAshfallGridWidget;
+class UAshfallJobTerminalWidget;
 class UAshfallKnockdownWidget;
 class UAshfallLockerWidget;
 class UAshfallLootWidget;
@@ -47,6 +49,8 @@ public:
 	/** Which page is up (interact area: the photo camera follows the photo page). */
 	bool IsPhotoOpen() const { return bPhotoOpen; }
 	bool IsGridOpen() const { return bGridOpen; }
+	bool IsGarageOpen() const { return bGarageOpen; }
+	bool IsJobTerminalOpen() const { return bJobTerminalOpen; }
 	bool HidesHud() const;
 	/** Esc from the controller: closes a page; true when used. */
 	bool HandleCancel();
@@ -55,11 +59,19 @@ public:
 	bool OpenLoot(const FString& Source, FAshfallSalvageContents* Contents, TFunction<int32(FName, int32, FString&)> TakeHook, TFunction<int32()> TakeAllHook,
 		TSharedPtr<FAshfallSalvageContents> Owned = nullptr);
 	bool OpenFabricator(const FString& StationId, const FString& Title, const FString& Subtitle);
+	bool OpenGarageBay(class AAshfallVehicle* Vehicle, uint8 InitialSlot = 0);
+	template <typename EnumType>
+	bool OpenGarageBay(class AAshfallVehicle* Vehicle, EnumType InitialSlot) { return OpenGarageBay(Vehicle, static_cast<uint8>(InitialSlot)); }
+	void CloseGarageBay();
+	bool OpenJobTerminal(const FString& TerminalId = TEXT("job_terminal_01"), const FString& TerminalLabel = TEXT("Job Terminal 01"));
+	void CloseJobTerminal();
 	bool OpenGrid();
 	void CloseGrid();
 	bool OpenPhoto();
 	void ClosePhoto();
 	void ShowKnockdown(const AshfallStations::FKnockdown& Down);
+	/** Wires the bunk screen-projection callback for the Rest station bracket. */
+	void SetBunkOnScreen(TFunction<bool(FVector2D& OutMin, FVector2D& OutMax)> Fn);
 
 	// ---- QA
 	void AppendQaElements(TArray<TSharedPtr<FJsonValue>>& Out) const;
@@ -75,6 +87,8 @@ private:
 	TArray<UAshfallWidgetBase*> Screens() const;
 	void ApplyInput();
 	bool bGridOpen = false;
+	bool bGarageOpen = false;
+	bool bJobTerminalOpen = false;
 	bool bPhotoOpen = false;
 	bool bPausedForPhoto = false;
 	TWeakObjectPtr<APlayerController> Owner;
@@ -83,6 +97,8 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAshfallLockerWidget> Locker;
 	UPROPERTY(Transient) TObjectPtr<UAshfallRestWidget> RestScreen;
 	UPROPERTY(Transient) TObjectPtr<UAshfallFabricatorWidget> Fabricator;
+	UPROPERTY(Transient) TObjectPtr<UAshfallGarageModalWidget> GarageBay;
+	UPROPERTY(Transient) TObjectPtr<UAshfallJobTerminalWidget> JobTerminal;
 	UPROPERTY(Transient) TObjectPtr<UAshfallGridWidget> Grid;
 	UPROPERTY(Transient) TObjectPtr<UAshfallBenchHudWidget> BenchHud;
 	UPROPERTY(Transient) TObjectPtr<UAshfallKnockdownWidget> Knockdown;

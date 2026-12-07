@@ -19,14 +19,20 @@ struct ASHFALL_API FAshfallBodyPoseRequest
 	FVector LeftHand = FVector::ZeroVector, RightHand = FVector::ZeroVector;
 	FVector LeftPole = FVector::ZeroVector, RightPole = FVector::ZeroVector;
 	float HandWeight = 0.f;
+	/** When true, blend the clip over the upper body only so lower-body locomotion keeps walking. */
+	bool bUpperBodyOnly = false;
 };
 
 namespace AshfallBodyPose
 {
 	/** The colonist clip of a role (/Game/Ashfall/Ported/Characters/colonist/A_colonist_<role>), cached; null when not imported. */
 	ASHFALL_API UAnimSequence* Clip(FName Role);
+	/** Resolves the clip matching Character's skeleton (MetaHuman / Mannequin / Colonist). */
+	ASHFALL_API UAnimSequence* ClipFor(ACharacter* Character, FName Role);
 	/** Length of a role's clip (seconds), or Fallback when it is not imported. */
 	ASHFALL_API float Length(FName Role, float Fallback);
+	/** Length of a role's clip on Character's skeleton (seconds), or Fallback when not imported. */
+	ASHFALL_API float LengthFor(ACharacter* Character, FName Role, float Fallback);
 	/** True when the character's animation instance took the request. */
 	ASHFALL_API bool Apply(ACharacter* Character, const FAshfallBodyPoseRequest& Request);
 	ASHFALL_API void Clear(ACharacter* Character);

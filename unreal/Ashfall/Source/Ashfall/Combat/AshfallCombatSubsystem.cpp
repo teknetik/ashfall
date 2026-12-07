@@ -11,6 +11,7 @@
 #include "Combat/AshfallPlayerCombat.h"
 #include "Core/AshfallUnitySpace.h"
 #include "Game/AshfallFieldOrders.h"
+#include "Game/AshfallJson.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Loot/AshfallLootDrops.h"
 #include "Loot/AshfallSalvageCache.h"
@@ -25,12 +26,6 @@
 
 namespace AshfallCombatSubsystemLocal
 {
-	TArray<TSharedPtr<FJsonValue>> Vec(const FVector& V)
-	{
-		return { MakeShared<FJsonValueNumber>(FMath::RoundToDouble(V.X * 1000.0) / 1000.0), MakeShared<FJsonValueNumber>(FMath::RoundToDouble(V.Y * 1000.0) / 1000.0),
-			MakeShared<FJsonValueNumber>(FMath::RoundToDouble(V.Z * 1000.0) / 1000.0) };
-	}
-
 	template <typename T>
 	T* SpawnPlaced(UWorld* World, const TSharedPtr<FJsonObject>& Record, bool bFacing = true)
 	{
@@ -201,6 +196,7 @@ void UAshfallCombatSubsystem::BindHooks()
 	H.HasNanoWeapon = [Weak]() { const UAshfallPlayerCombat* P = Weak.Get(); return P && P->HasPistol(); };
 	H.Recharge = [Weak](float Nano, float Seconds, float Bonus) { UAshfallPlayerCombat* P = Weak.Get(); return P ? P->Recharge(Nano, Seconds, Bonus) : 0.f; };
 	H.ToggleDraw = [Weak](const FString& Slot) { if (UAshfallPlayerCombat* P = Weak.Get()) P->ToggleDraw(Slot); };
+	H.RunProgram = [Weak](const FString& ProgramId) { UAshfallPlayerCombat* P = Weak.Get(); return P && P->TryRunLatticeProgram(ProgramId); };
 	if (FAshfallFieldOrders* Orders = C->Orders())
 	{
 		TWeakObjectPtr<UAshfallCombatSubsystem> Self = this;
@@ -231,7 +227,7 @@ void UAshfallCombatSubsystem::UnbindHooks()
 	if (Session)
 	{
 		FAshfallSessionHooks& H = Session->GetCore().Hooks;
-		H.Health = nullptr; H.Heal = nullptr; H.RestoreHealth = nullptr; H.HasNanoWeapon = nullptr; H.Recharge = nullptr; H.ToggleDraw = nullptr;
+		H.Health = nullptr; H.Heal = nullptr; H.RestoreHealth = nullptr; H.HasNanoWeapon = nullptr; H.Recharge = nullptr; H.ToggleDraw = nullptr; H.RunProgram = nullptr;
 		if (FAshfallFieldOrders* Orders = Session->GetCore().Orders())
 		{
 			Orders->Hooks.ActivateEncounter = nullptr; Orders->Hooks.EncounterSpawned = nullptr; Orders->Hooks.EncounterLeaderEngaged = nullptr;
@@ -437,7 +433,19 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 		O->SetNumberField(TEXT("dodges"), P->Dodges);
 		O->SetNumberField(TEXT("shoves"), P->Shoves);
 		O->SetNumberField(TEXT("empPulses"), P->EmpPulses);
+		O->SetNumberField(TEXT("snares"), P->Snares);
 		O->SetNumberField(TEXT("overcharges"), P->Overcharges);
+		O->SetNumberField(TEXT("shieldsCast"), P->ShieldsCast);
+		O->SetNumberField(TEXT("hotsCast"), P->HotsCast);
+		O->SetBoolField(TEXT("selfTargeted"), P->IsSelfTargeted());
+		O->SetBoolField(TEXT("shieldActive"), P->ShieldRemaining() > 0.f);
+		O->SetNumberField(TEXT("shieldRemaining"), P->ShieldRemaining());
+		O->SetBoolField(TEXT("hotActive"), P->HotRemaining() > 0.f);
+		O->SetNumberField(TEXT("hotRemaining"), P->HotRemaining());
+		const AAshfallDroid* Pri = P->GetPrimaryTarget();
+		const AAshfallDroid* Sec = P->GetSecondaryTarget();
+		O->SetStringField(TEXT("primaryTarget"), Pri ? (Pri->GetDisplayName().IsEmpty() ? Pri->GetDroidId() : Pri->GetDisplayName()) : FString());
+		O->SetStringField(TEXT("secondaryTarget"), Sec ? (Sec->GetDisplayName().IsEmpty() ? Sec->GetDroidId() : Sec->GetDisplayName()) : FString());
 		if (const UAshfallFirstPersonViewModel* Fp = P->GetFirstPersonViewModel())
 		{
 			O->SetBoolField(TEXT("fpViewVisible"), Fp->IsVisible());
@@ -459,7 +467,7 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 		O->SetNumberField(TEXT("downs"), P->Downs);
 		O->SetNumberField(TEXT("blockedInputs"), P->BlockedInputs);
 		O->SetNumberField(TEXT("lastCone"), P->LastCone);
-		O->SetArrayField(TEXT("lastShotEnd"), Vec(P->LastShotEnd));
+		O->SetArrayField(TEXT("lastShotEnd"), AshfallJson::MakeVector3Array(P->LastShotEnd, 3));
 		O->SetStringField(TEXT("lastShotActor"), P->LastShotActor);
 		O->SetNumberField(TEXT("shotIgnores"), UAshfallPlayerCombat::ShotIgnores().Num());
 		O->SetStringField(TEXT("lastKillTier"), P->LastKillTier == EAshfallThreatTier::Easy ? TEXT("Easy") : P->LastKillTier == EAshfallThreatTier::Danger ? TEXT("Danger") : TEXT("Normal"));
@@ -467,7 +475,7 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 		{
 			const TSharedRef<FJsonObject> H = MakeShared<FJsonObject>();
 			H->SetStringField(TEXT("target"), P->LastHit.Target);
-			H->SetArrayField(TEXT("point"), Vec(P->LastHit.Point));
+			H->SetArrayField(TEXT("point"), AshfallJson::MakeVector3Array(P->LastHit.Point, 3));
 			H->SetNumberField(TEXT("dealt"), P->LastHit.Dealt);
 			H->SetBoolField(TEXT("critical"), P->LastHit.bCritical);
 			H->SetBoolField(TEXT("weakPoint"), P->LastHit.bWeakPoint);
@@ -483,7 +491,7 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 	Primer->SetNumberField(TEXT("targetsDown"), TargetsDown());
 	Primer->SetNumberField(TEXT("targetsTotal"), TargetsTotal());
 	Primer->SetBoolField(TEXT("lockerUsable"), Locker.IsValid() && !Locker->IsHidden());
-	if (Locker.IsValid()) Primer->SetArrayField(TEXT("locker"), Vec(FAshfallUnitySpace::PositionToUnity(Locker->GetActorLocation())));
+	if (Locker.IsValid()) Primer->SetArrayField(TEXT("locker"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::PositionToUnity(Locker->GetActorLocation()), 3));
 	O->SetObjectField(TEXT("primer"), Primer);
 
 	TArray<TSharedPtr<FJsonValue>> Droids;
@@ -494,9 +502,9 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 		J->SetStringField(TEXT("name"), D->GetName());
 		J->SetStringField(TEXT("state"), AAshfallDroid::StateName(D->GetState()));
 		J->SetNumberField(TEXT("health"), D->GetHealth() ? D->GetHealth()->Current() : 0.f);
-		J->SetArrayField(TEXT("position"), Vec(D->PositionUnity()));
-		J->SetArrayField(TEXT("aim"), Vec(D->GetHealth() ? D->GetHealth()->AimPointUnity() : D->PositionUnity()));
-		J->SetArrayField(TEXT("weakPoint"), Vec(D->WeakPointCentre()));
+		J->SetArrayField(TEXT("position"), AshfallJson::MakeVector3Array(D->PositionUnity(), 3));
+		J->SetArrayField(TEXT("aim"), AshfallJson::MakeVector3Array(D->GetHealth() ? D->GetHealth()->AimPointUnity() : D->PositionUnity(), 3));
+		J->SetArrayField(TEXT("weakPoint"), AshfallJson::MakeVector3Array(D->WeakPointCentre(), 3));
 		J->SetBoolField(TEXT("farIdle"), D->IsFarIdle());
 		J->SetNumberField(TEXT("boltsFired"), D->BoltsFired);
 		J->SetNumberField(TEXT("voices"), D->VoicesPlayed);
@@ -523,7 +531,7 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 		const TSharedRef<FJsonObject> J = MakeShared<FJsonObject>();
 		J->SetStringField(TEXT("source"), Ca->Source());
 		J->SetNumberField(TEXT("stacks"), Ca->Contents() ? Ca->Contents()->Stacks().Num() : 0);
-		J->SetArrayField(TEXT("position"), Vec(Ca->PositionUnity()));
+		J->SetArrayField(TEXT("position"), AshfallJson::MakeVector3Array(Ca->PositionUnity(), 3));
 		J->SetNumberField(TEXT("rarity"), int32(Ca->Rarity()));
 		J->SetBoolField(TEXT("recovery"), Ca->NeverExpires());
 		Caches.Add(MakeShared<FJsonValueObject>(J));
@@ -534,7 +542,7 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 	{
 		const TSharedRef<FJsonObject> J = MakeShared<FJsonObject>();
 		J->SetBoolField(TEXT("down"), T->IsDown());
-		J->SetArrayField(TEXT("aim"), Vec(T->GetHealth()->AimPointUnity()));
+		J->SetArrayField(TEXT("aim"), AshfallJson::MakeVector3Array(T->GetHealth()->AimPointUnity(), 3));
 		Plates.Add(MakeShared<FJsonValueObject>(J));
 	}
 	O->SetArrayField(TEXT("plates"), Plates);
@@ -544,8 +552,8 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 		const TSharedRef<FJsonObject> J = MakeShared<FJsonObject>();
 		J->SetStringField(TEXT("id"), W->StationId);
 		J->SetBoolField(TEXT("found"), W->Found());
-		J->SetArrayField(TEXT("position"), Vec(W->PositionUnity()));
-		J->SetArrayField(TEXT("respawn"), Vec(W->RespawnUnity));
+		J->SetArrayField(TEXT("position"), AshfallJson::MakeVector3Array(W->PositionUnity(), 3));
+		J->SetArrayField(TEXT("respawn"), AshfallJson::MakeVector3Array(W->RespawnUnity, 3));
 		J->SetNumberField(TEXT("checks"), W->Checks);
 		J->SetNumberField(TEXT("lastDistance"), W->LastDistance);
 		Stations.Add(MakeShared<FJsonValueObject>(J));
@@ -612,6 +620,14 @@ void UAshfallCombatSubsystem::HandleQa(const FString& Name, const TSharedPtr<FJs
 		return;
 	}
 	if (Op == TEXT("fire")) { P->bQaFire = true; return; }
+	if (Op == TEXT("targetSelf")) { P->SelectSelfTarget(); return; }
+	if (Op == TEXT("runProgram"))
+	{
+		FString ProgramId;
+		if (Args.IsValid()) Args->TryGetStringField(TEXT("programId"), ProgramId);
+		P->TryRunLatticeProgram(ProgramId);
+		return;
+	}
 	if (Op == TEXT("health"))
 	{
 		double V = 100;

@@ -1,16 +1,22 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Camera/PlayerCameraManager.h"
 #include "GameFramework/Character.h"
 #include "UObject/SoftObjectPtr.h"
 #include "AshfallCharacter.generated.h"
 
 class UAnimSequence;
 class UCameraComponent;
+class UCineCameraComponent;
 class USkeletalMesh;
 class USpringArmComponent;
 class UAshfallConversationCamera;
+class UAshfallOutfitPresetData;
 class UAshfallPeopleAnimInstance;
+class UAshfallPersonAnimInstance;
+class UAshfallWardrobeComponent;
+class FAshfallCharacterModel;
 
 /** The interaction target changed (null when nothing is in reach). */
 DECLARE_MULTICAST_DELEGATE_OneParam(FAshfallInteractionTargetChanged, AActor* /*NewTarget*/);
@@ -93,6 +99,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
 	float RecoverySpeed = 7.f;
 
+	/** Spring arm position lag speed in third person (0 disables). Disabled automatically in first person and Reduced Motion. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
+	float CameraLagSpeed = 14.f;
+
+	/** Spring arm rotation lag speed in third person (0 disables). Disabled automatically in first person and Reduced Motion. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
+	float CameraRotationLagSpeed = 24.f;
+
+	/** Maximum spring arm position lag distance in cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
+	float CameraLagMaxDistance = 35.f;
+
+	/** CharacterMovement yaw turn rate (deg/s) for native OrientRotationToMovement and UseControllerDesiredRotation. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Movement")
+	float RotationRateYaw = 540.f;
+
 	/** FollowCamera pitch clamp +-80 degrees */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
 	float PitchLimit = 80.f;
@@ -108,6 +130,22 @@ public:
 	/** GameSettings.Controls.invertY */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
 	bool bInvertY = false;
+
+	/** Gamepad right-stick yaw rate at full deflection (deg/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
+	float GamepadLookRateYaw = 160.f;
+
+	/** Gamepad right-stick pitch rate at full deflection (deg/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
+	float GamepadLookRatePitch = 115.f;
+
+	/** Gamepad look rate multiplier while aiming down sights. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
+	float GamepadAimLookScale = 0.5f;
+
+	/** Gamepad right-stick response curve exponent. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
+	float GamepadLookExponent = 1.6f;
 
 	/** Main Camera vertical field of view 50 degrees; converted to Unreal's horizontal FOV at 16:9. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Camera")
@@ -145,6 +183,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Animation")
 	TSoftObjectPtr<USkeletalMesh> CharacterMesh;
 
+	/** Compiled AnimBlueprint class (ABP_AshfallPlayer) backing the player mesh. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Animation")
+	TSoftClassPtr<UAnimInstance> PlayerAnimBlueprint;
+
+	/** Optional modular player outfit preset (DA_Outfit_Player); falls back safely to legacy SK_colonist when absent. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Wardrobe")
+	TSoftObjectPtr<UAshfallOutfitPresetData> ModularOutfitPreset;
+
+	/** Compiled AnimBlueprint class (ABP_AshfallPlayerMannequin) backing the modular SKEL_AshfallHumanoid player. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Wardrobe")
+	TSoftClassPtr<UAnimInstance> ModularPlayerAnimBlueprint;
+
+	/** When true, SetupAppearance prefers DA_Outfit_Player + ABP_AshfallPlayerMannequin when imported. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Wardrobe")
+	bool bUseModularCharacter = true;
+
 	/** Fallback clips, played in single-node mode when the Mesh component has no AnimClass. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Animation")
 	TSoftObjectPtr<UAnimSequence> IdleAnimation;
@@ -180,7 +234,9 @@ public:
 
 	void SetMoveInput(const FVector2D& Value);
 	void AddLookInput(const FVector2D& MouseDelta);
+	void AddGamepadLookInput(const FVector2D& Stick, float DeltaTime);
 	void AddZoomInput(float WheelNotches);
+	void ToggleFirstPerson();
 	void SetRunHeld(bool bHeld);
 	void RequestJump();
 	/** Unity PlayerMotor.Blocked: stops movement, jump and interaction (modal windows). */
@@ -192,6 +248,7 @@ public:
 	 */
 	void ApplyMovementInput(float DeltaSeconds);
 	bool IsInputBlocked() const { return bInputBlocked; }
+	FVector2D GetMoveInput() const { return MoveInput; }
 
 	// ---- Interaction ----
 
@@ -267,29 +324,73 @@ public:
 	void SetCombatAim(bool bInAiming, bool bInArmed, bool bInDodging = false);
 	float GetAimBlend() const { return AimBlend; }
 
+	/** Blends the owning player controller's view target via SetViewTargetWithBlend (instant when Reduced Motion is active). */
+	UFUNCTION(BlueprintCallable, Category = "Ashfall|Camera")
+	void BlendViewTo(AActor* NewViewTarget, float BlendTime = 0.3f, EViewTargetBlendFunction BlendFunc = VTBlend_Cubic, float BlendExp = 2.0f, bool bLockOutgoing = false);
+
+	/** Blends the owning player controller back to this character's follow camera. */
+	UFUNCTION(BlueprintCallable, Category = "Ashfall|Camera")
+	void BlendToFollowCamera(float BlendTime = 0.3f, EViewTargetBlendFunction BlendFunc = VTBlend_Cubic, float BlendExp = 2.0f);
+
+	UFUNCTION(BlueprintPure, Category = "Ashfall|Camera")
+	bool IsBlendingViewTarget() const;
+
+	UFUNCTION(BlueprintPure, Category = "Ashfall|Camera")
+	float GetViewTargetBlendAlpha() const;
+
 	USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	UAshfallConversationCamera* GetConversationCamera() const { return ConversationCamera; }
+	UCineCameraComponent* GetConversationCineCamera() const { return ConversationCineCamera; }
+	UFUNCTION(BlueprintPure, Category = "Ashfall|Wardrobe")
+	UAshfallWardrobeComponent* GetWardrobe() const { return Wardrobe; }
+	UFUNCTION(BlueprintPure, Category = "Ashfall|Wardrobe")
+	bool IsUsingModularCharacter() const { return bModularCharacterActive; }
+	/** Syncs Wardrobe visual slots against the active session's FAshfallCharacterModel. */
+	UFUNCTION(BlueprintCallable, Category = "Ashfall|Wardrobe")
+	bool SyncWardrobeFromSession();
+	/** Binds Wardrobe visual equipment syncing directly to a character model (used by BeginPlay and automation tests). */
+	void BindCharacterModelEquipmentSync(FAshfallCharacterModel* Model);
+	/** Hides or shows the player body and all modular wardrobe slot meshes (keeping shadows when hidden). */
+	void SetBodyHidden(bool bHide);
+	/** Updates body visibility for close/first-person camera, conversation camera, and cinematics. */
+	void UpdateBodyVisibility();
+	/** Scripted cinematic locomotion target (world feet in Unreal cm); overrides player move input while active. */
+	void SetCinematicMoveTarget(const FVector& WorldFeetTargetUe, float WalkSpeedCms = 220.f);
+	void ClearCinematicMoveTarget();
+	bool HasReachedCinematicMoveTarget(float ToleranceCm = 35.f) const;
+	/** Scripted cinematic facing target (world location in Unreal cm); turns the hero toward this point once stopped. */
+	void SetCinematicFaceTarget(const FVector& WorldLocationUe);
+	void ClearCinematicFaceTarget();
 	/** The people animation instance driving the body (null in single-node fallback). */
 	UAshfallPeopleAnimInstance* GetPeopleAnim() const { return PeopleAnim.Get(); }
 	/** Plays the clips in single-node mode instead of the people animation runtime (A/B, diagnosis). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Animation")
 	bool bSingleNodeAnimation = false;
 	virtual void CalcCamera(float DeltaTime, struct FMinimalViewInfo& OutResult) override;
+	virtual void BecomeViewTarget(APlayerController* PC) override;
+	virtual void EndViewTarget(APlayerController* PC) override;
 	UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
 	void ApplyMovementSettings();
+	void ApplyPendingLook();
+	void UpdateRotationMode();
 	void UpdateMovement(float DeltaSeconds);
 	bool bMovementInputApplied = false;
 	void UpdateCamera(float DeltaSeconds);
+	void SnapCameraBoomLag();
+	void RefreshCameraDistance();
 	void UpdateInteraction(float DeltaSeconds);
 	void UpdateFallbackAnimation();
 	void SetupAppearance();
-	void SetBodyHidden(bool bHide);
+	bool TrySetupModularAppearance(UClass*& OutDesiredAnimClass, bool& OutUsingUE5Clips);
+	void BindSessionEquipmentSync();
+	void UnbindEquipmentSync();
 	bool IsFollowCameraTheView() const;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall|Camera", meta = (AllowPrivateAccess = "true"))
@@ -300,7 +401,18 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall|Camera", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UAshfallConversationCamera> ConversationCamera;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall|Camera", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UCineCameraComponent> ConversationCineCamera;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall|Wardrobe", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UAshfallWardrobeComponent> Wardrobe;
+	bool bModularCharacterActive = false;
+	FAshfallCharacterModel* BoundCharacterModel = nullptr;
+	FDelegateHandle CharacterModelChangedHandle;
+	FDelegateHandle SessionCoreChangedHandle;
 	TWeakObjectPtr<UAshfallPeopleAnimInstance> PeopleAnim;
+	TWeakObjectPtr<UAshfallPersonAnimInstance> PersonAnim;
 	UPROPERTY(Transient)
 	TObjectPtr<UAnimSequence> LoadedIdle;
 	UPROPERTY(Transient)
@@ -324,6 +436,7 @@ private:
 
 	float ViewYaw = -90.f;
 	float ViewPitch = 17.f;
+	float ThirdPersonBoom = 420.f;
 	bool bCameraConfined = false;
 	bool bWasCameraConfined = false;
 	float ConfinedBoom = 0.f;
@@ -331,6 +444,11 @@ private:
 	bool bCombatAiming = false, bCombatArmed = false, bCombatDodging = false;
 	float AimBlend = 0.f, KineticFov = 0.f;
 	float AimBoom = 210.f, AimShoulder = 55.f, AimVerticalFieldOfView = 48.f, AimBlendSpeed = 10.f, SprintFovKick = 3.5f, DodgeFovKick = 5.5f;
+	bool bHasCinematicMoveTarget = false;
+	FVector CinematicMoveTargetUe = FVector::ZeroVector;
+	float CinematicWalkSpeedCms = 220.f;
+	bool bHasCinematicFaceTarget = false;
+	FVector CinematicFaceTargetUe = FVector::ZeroVector;
 	FVector SpawnFeetLocation = FVector::ZeroVector;
 	FRotator SpawnRotation = FRotator::ZeroRotator;
 };

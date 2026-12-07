@@ -1,25 +1,35 @@
 #include "Companion/AshfallPip.h"
 
+#include "AI/AshfallCrowdAIController.h"
+#include "AI/AshfallStateTreeTasks.h"
 #include "Companion/AshfallPipBrainClient.h"
 
 #include "Components/AudioComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/AshfallUnitySpace.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/World.h"
+#include "Game/AshfallDataLoader.h"
+#include "Game/AshfallJson.h"
 #include "Game/AshfallLatticeModel.h"
+#include "Weather/AshfallWeatherModel.h"
 #include "Game/AshfallQuestJournal.h"
 #include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Game/AshfallStashModel.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Navigation/CrowdFollowingComponent.h"
 #include "Player/AshfallCharacter.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Sound/SoundBase.h"
+#include "StateTree.h"
 #include "Vehicles/AshfallCargoProgress.h"
 #include "Vehicles/AshfallVehicleDirector.h"
 
@@ -29,13 +39,12 @@ TMulticastDelegate<void(const FString&, const FString&, float)> AAshfallPip::OnC
 
 namespace
 {
+	constexpr float PipCapsuleRadiusCm = 24.f;
+	constexpr float PipCapsuleHalfHeightCm = 46.f;
+	const TCHAR* PipStateTreePath = TEXT("/Game/Ashfall/AI/ST_PipCompanion.ST_PipCompanion");
 	const TCHAR* OwnerKey = TEXT("pip");
 	const TCHAR* BrushItem = TEXT("pip_contact_brush");
 	const TCHAR* SpindleItem = TEXT("pip_knee_spindle");
-	TArray<TSharedPtr<FJsonValue>> Vec(const FVector& V)
-	{
-		return { MakeShared<FJsonValueNumber>(V.X), MakeShared<FJsonValueNumber>(V.Y), MakeShared<FJsonValueNumber>(V.Z) };
-	}
 
 	/** IAshfallPipWorld over real traces (Unity metres in, Unreal queries inside). */
 	struct FTraceWorld : public IAshfallPipWorld
@@ -76,11 +85,108 @@ void AAshfallPipPost::Interact(AAshfallCharacter*) { if (Pip) Pip->UsePost(Kind)
 
 // ------------------------------------------------------------------ actor
 
-AAshfallPip::AAshfallPip()
+AAshfallPip::AAshfallPip(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
 {
 	PrimaryActorTick.bCanEverTick = true;
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	RootComponent->SetMobility(EComponentMobility::Movable);
+	AIControllerClass = AAshfallCrowdAIController::StaticClass();
+	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationYaw = false;
+	bUseControllerRotationRoll = false;
+
+	UCapsuleComponent* Capsule = GetCapsuleComponent();
+	Capsule->InitCapsuleSize(PipCapsuleRadiusCm, PipCapsuleHalfHeightCm);
+	Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Capsule->SetCollisionObjectType(ECC_Pawn);
+	Capsule->SetCollisionResponseToAllChannels(ECR_Block);
+	Capsule->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	Capsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+	Capsule->SetCanEverAffectNavigation(false);
+	Capsule->SetMobility(EComponentMobility::Movable);
+
+	if (USkeletalMeshComponent* CharacterMesh = GetMesh())
+	{
+		CharacterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		CharacterMesh->SetHiddenInGame(true);
+	}
+
+	VisualRoot = CreateDefaultSubobject<USceneComponent>(TEXT("VisualRoot"));
+	VisualRoot->SetupAttachment(Capsule);
+	VisualRoot->SetRelativeLocation(FVector(0.f, 0.f, -PipCapsuleHalfHeightCm));
+	VisualRoot->SetMobility(EComponentMobility::Movable);
+
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->bOrientRotationToMovement = false;
+		Move->bUseControllerDesiredRotation = false;
+		Move->MaxStepHeight = 35.f;
+		Move->SetWalkableFloorAngle(46.f);
+		Move->MaxWalkSpeed = 690.f;
+		Move->MaxAcceleration = 2800.f;
+		Move->BrakingDecelerationWalking = 2400.f;
+		Move->bUseRVOAvoidance = false;
+		Move->SetMovementMode(MOVE_None);
+	}
+}
+
+FVector AAshfallPip::GetFeetLocation() const
+{
+	return GetActorLocation() - FVector(0.f, 0.f, PipCapsuleHalfHeightCm);
+}
+
+void AAshfallPip::SetFeetLocation(const FVector& FeetUnreal)
+{
+	SetActorLocation(FeetUnreal + FVector(0.f, 0.f, PipCapsuleHalfHeightCm));
+}
+
+void AAshfallPip::SetFeetTransform(const FTransform& FeetTf)
+{
+	FTransform T = FeetTf;
+	T.SetLocation(FeetTf.GetLocation() - FeetTf.GetRotation().RotateVector(FVector(0.f, 0.f, -PipCapsuleHalfHeightCm)));
+	SetActorTransform(T);
+}
+
+void AAshfallPip::SetDockedMode(bool bDocked)
+{
+	bDockedCollisionMode = bDocked;
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		Capsule->SetCollisionEnabled(bDocked ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+	}
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		if (bDocked)
+		{
+			Move->StopMovementImmediately();
+			if (Move->MovementMode != MOVE_None) { Move->SetMovementMode(MOVE_None); }
+		}
+		else if (Move->MovementMode != MOVE_Walking)
+		{
+			Move->SetMovementMode(MOVE_Walking);
+		}
+	}
+	if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController()))
+	{
+		if (bDocked)
+		{
+			AI->StopMovement();
+			bCrowdMoveActive = false;
+			CrowdStuck = 0.f;
+			CrowdRetryAt = 0.f;
+		}
+		if (UCrowdFollowingComponent* Crowd = AI->GetCrowdFollowingComponent())
+		{
+			Crowd->SetCrowdSimulationState(bDocked ? ECrowdSimulationState::Disabled : ECrowdSimulationState::Enabled);
+		}
+	}
+}
+
+bool AAshfallPip::IsStateTreeActive() const
+{
+	const AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController());
+	return AI && AI->IsStateTreeRunning();
 }
 
 FAshfallSessionCore* AAshfallPip::Core() const
@@ -116,7 +222,7 @@ bool AAshfallPip::Working() const
 	return Available() && S && !S->IsModalOpen();
 }
 
-TArray<FString> AAshfallPip::RadialNames() { return { TEXT("Assist"), TEXT("Stay"), TEXT("Guard"), TEXT("Attack"), TEXT("Recall"), TEXT("Any ideas?") }; }
+TArray<FString> AAshfallPip::RadialNames() { return { TEXT("Assist"), TEXT("Stay"), TEXT("Guard"), TEXT("Attack"), TEXT("Recall"), TEXT("Any ideas?"), TEXT("Mount / Dismount Mule") }; }
 
 void AAshfallPip::OnConstruction(const FTransform& Transform)
 {
@@ -130,11 +236,12 @@ void AAshfallPip::BuildModel()
 	for (UStaticMeshComponent* C : Struts) if (C) C->DestroyComponent();
 	for (TPair<FName, TObjectPtr<USceneComponent>>& J : JointComponents) if (J.Value) J.Value->DestroyComponent();
 	PartComponents.Reset(); Struts.Reset(); JointComponents.Reset();
+	USceneComponent* ModelRoot = VisualRoot ? VisualRoot.Get() : RootComponent.Get();
 	for (const FAshfallPipJoint& J : Joints)
 	{
 		USceneComponent* S = NewObject<USceneComponent>(this, NAME_None, RF_Transient);
 		TObjectPtr<USceneComponent>* Parent = J.Parent.IsNone() ? nullptr : JointComponents.Find(J.Parent);
-		S->SetupAttachment(Parent ? Parent->Get() : RootComponent.Get());
+		S->SetupAttachment(Parent ? Parent->Get() : ModelRoot);
 		S->SetRelativeTransform(J.Rest);
 		S->RegisterComponent();
 		JointComponents.Add(J.Name, S);
@@ -148,7 +255,7 @@ void AAshfallPip::BuildModel()
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetMobility(EComponentMobility::Movable);
 		TObjectPtr<USceneComponent>* J = P.Pivot.IsNone() ? nullptr : JointComponents.Find(P.Pivot);
-		C->SetupAttachment(J ? J->Get() : RootComponent.Get());
+		C->SetupAttachment(J ? J->Get() : ModelRoot);
 		C->SetRelativeTransform(P.Relative);
 		C->RegisterComponent();
 		PartComponents.Add(C);
@@ -184,6 +291,19 @@ void AAshfallPip::BuildModel()
 void AAshfallPip::BeginPlay()
 {
 	Super::BeginPlay();
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		if (GetRootComponent() != Capsule)
+		{
+			Capsule->SetWorldTransform(GetActorTransform());
+			SetRootComponent(Capsule);
+		}
+		if (VisualRoot && VisualRoot->GetAttachParent() != Capsule)
+		{
+			VisualRoot->AttachToComponent(Capsule, FAttachmentTransformRules::KeepRelativeTransform);
+			VisualRoot->SetRelativeLocation(FVector(0.f, 0.f, -PipCapsuleHalfHeightCm));
+		}
+	}
 	FString Json;
 	if (FFileHelper::LoadFileToString(Json, *FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Ashfall/Data/Json/pip_companion.json"))))
 	{
@@ -200,19 +320,50 @@ void AAshfallPip::BeginPlay()
 	}
 	if (FFileHelper::LoadFileToString(Json, *FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Ashfall/Data/Json/Pip/lines.json")))) Lines.LoadJson(Json);
 	Speaker = NewObject<UAudioComponent>(this, NAME_None, RF_Transient);
-	Speaker->SetupAttachment(RootComponent);
+	Speaker->SetupAttachment(VisualRoot ? VisualRoot.Get() : RootComponent.Get());
 	Speaker->bAutoActivate = false;
 	Speaker->RegisterComponent();
-	CompanionValue.Restore(nullptr, FAshfallUnitySpace::PositionToUnity(GetActorLocation()));
+	if (FMath::Abs(GetActorLocation().Z - FieldSeat.GetLocation().Z) < 25.f)
+	{
+		SetActorLocation(GetActorLocation() + FVector(0.f, 0.f, PipCapsuleHalfHeightCm));
+	}
+	CompanionValue.Restore(nullptr, FAshfallUnitySpace::PositionToUnity(GetFeetLocation()));
 	if (FAshfallSessionCore* C = Core())
 	{
 		C->RegisterSaveSection(OwnerKey, {
-			[this]() -> TSharedPtr<FJsonValue> { return MakeShared<FJsonValueObject>(CompanionValue.Capture().ToJson()); },
+			[this]() -> TSharedPtr<FJsonValue>
+			{
+				TSharedRef<FJsonObject> Obj = CompanionValue.Capture().ToJson();
+				Obj->SetBoolField(TEXT("mountedOnHardpoint"), bMountedOnHardpoint);
+				Obj->SetStringField(TEXT("mountedVehicleId"), MountedVehicle.IsValid() ? MountedVehicle->VehicleId : PendingMountedVehicleId);
+				return MakeShared<FJsonValueObject>(Obj);
+			},
 			[this](const TSharedPtr<FJsonValue>& V)
 			{
+				bMountedOnHardpoint = false;
+				MountedVehicle.Reset();
+				PendingMountedVehicleId.Reset();
 				const TSharedPtr<FJsonObject>* O = nullptr;
-				if (V.IsValid() && V->TryGetObject(O) && O) { const FAshfallPipState S = FAshfallPipState::FromJson(*O); CompanionValue.Restore(&S, FAshfallUnitySpace::PositionToUnity(GetActorLocation())); }
-				else CompanionValue.Restore(nullptr, FAshfallUnitySpace::PositionToUnity(GetActorLocation()));
+				if (V.IsValid() && V->TryGetObject(O) && O)
+				{
+					const FAshfallPipState S = FAshfallPipState::FromJson(*O);
+					CompanionValue.Restore(&S, FAshfallUnitySpace::PositionToUnity(GetFeetLocation()));
+					(*O)->TryGetBoolField(TEXT("mountedOnHardpoint"), bMountedOnHardpoint);
+					(*O)->TryGetStringField(TEXT("mountedVehicleId"), PendingMountedVehicleId);
+					if (bMountedOnHardpoint && !PendingMountedVehicleId.IsEmpty())
+					{
+						if (AAshfallVehicle* Found = AAshfallVehicle::FindById(GetWorld(), PendingMountedVehicleId))
+						{
+							if (Found->Model().HasPipBracket() && Found->Model().IsOwned())
+							{
+								MountedVehicle = Found;
+								PendingMountedVehicleId.Reset();
+							}
+							else bMountedOnHardpoint = false;
+						}
+					}
+				}
+				else CompanionValue.Restore(nullptr, FAshfallUnitySpace::PositionToUnity(GetFeetLocation()));
 				Enemy.Reset();
 			} });
 		C->RegisterMissionSource(OwnerKey, [this](TArray<FAshfallMission>& M) { AddMissions(M); });
@@ -223,7 +374,7 @@ void AAshfallPip::BeginPlay()
 			if (Name == TEXT("dev.pip.command"))
 			{
 				double Sel = -1;
-				if (!Args.IsValid() || !Args->TryGetNumberField(TEXT("selection"), Sel)) { OutError = TEXT("bad_args: selection 0-5"); return true; }
+				if (!Args.IsValid() || !Args->TryGetNumberField(TEXT("selection"), Sel)) { OutError = TEXT("bad_args: selection 0-6"); return true; }
 				if (!CanCommand()) { OutError = TEXT("refused: not commandable"); return true; }
 				CommitCommand(int32(Sel));
 				return true;
@@ -253,6 +404,14 @@ void AAshfallPip::BeginPlay()
 		Director->RescueBedMass = [this]() { return BedMass(); };
 		Director->RescueInHands = []() { return false; };
 	}
+	if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController()))
+	{
+		AI->ConfigureCrowdAgent(2.0f, 220.f, 1, 0x7FFFFFFF);
+		if (UStateTree* PipTree = LoadObject<UStateTree>(nullptr, PipStateTreePath, nullptr, LOAD_NoWarn | LOAD_Quiet))
+		{
+			AI->StartStateTreeAsset(PipTree);
+		}
+	}
 }
 
 void AAshfallPip::EndPlay(const EEndPlayReason::Type Reason)
@@ -278,9 +437,88 @@ void AAshfallPip::Say(const FString& Group, bool bInterrupt)
 	if (!L) return;
 	LastLocalAt = Now;
 	++LocalCount;
-	// Audio path rule (contract section 5): Resources/PipVoice/<id> -> /Game/Ashfall/Ported/Audio/_Other/Resources/PipVoice/<id>.
+	// Audio path rule (contract section 5): Resources/PipVoice/<id> -> /Game/Ashfall/Ported/Audio/_Other/Resources/PipVoice/<id>,
+	// falling back to ElevenLabs/PipLore/<id> for authored lore observations.
 	const FString Asset = TEXT("/Game/Ashfall/Ported/Audio/_Other/Resources/PipVoice/") + L->Id + TEXT(".") + L->Id;
-	SayText(L->Text, LoadObject<USoundBase>(nullptr, *Asset, nullptr, LOAD_Quiet | LOAD_NoWarn));
+	USoundBase* Sound = LoadObject<USoundBase>(nullptr, *Asset, nullptr, LOAD_Quiet | LOAD_NoWarn);
+	if (!Sound && L->Resource.StartsWith(TEXT("Assets/")))
+	{
+		const FSoftObjectPath AltPath = FAshfallDataLoader::AudioAssetPath(L->Resource);
+		if (!AltPath.IsNull()) Sound = Cast<USoundBase>(AltPath.TryLoad());
+	}
+	if (!Sound)
+	{
+		const FString LoreAsset = TEXT("/Game/Ashfall/Ported/Audio/ElevenLabs/PipLore/") + L->Id + TEXT(".") + L->Id;
+		Sound = LoadObject<USoundBase>(nullptr, *LoreAsset, nullptr, LOAD_Quiet | LOAD_NoWarn);
+	}
+	SayText(L->Text, Sound);
+}
+
+const TArray<AAshfallPip::FAshfallPipLoreCue>& AAshfallPip::LoreCues()
+{
+	static const TArray<FAshfallPipLoreCue> Cues = {
+		{ TEXT("hill_tree"),       TEXT("lore_hill_tree"),       FVector(0.0, 0.0, 0.0),      10.f, nullptr,                       false },
+		{ TEXT("node_07"),         TEXT("lore_node_07"),         FVector(12.3, 0.0, 30.95),   12.f, nullptr,                       false },
+		{ TEXT("west_gate"),       TEXT("lore_west_gate"),       FVector(-63.0, 0.0, -2.0),   10.f, nullptr,                       false },
+		{ TEXT("brann_salvage"),   TEXT("lore_brann_salvage"),   FVector(-20.65, 0.5, 15.7),  9.f,  nullptr,                       false },
+		{ TEXT("torr_repairs"),    TEXT("lore_torr_repairs"),    FVector(24.25, 0.5, 8.4),    9.f,  nullptr,                       false },
+		{ TEXT("ration_court"),    TEXT("lore_ration_court"),    FVector(20.4, 0.0, -38.95),  10.f, nullptr,                       false },
+		{ TEXT("machine_depot"),   TEXT("lore_machine_depot"),   FVector(-120.0, 0.0, -15.0), 22.f, nullptr,                       false },
+		{ TEXT("foreman_cradle"),  TEXT("lore_foreman_cradle"),  FVector(-140.0, 0.0, -25.0), 18.f, TEXT("freight:foreman_reviewed"), false },
+		{ TEXT("tube_branch_09"),  TEXT("lore_tube_branch_09"),  FVector(-218.0, -1.0, 44.0), 16.f, nullptr,                       false },
+		{ TEXT("relay_outpost"),   TEXT("lore_relay_outpost"),   FVector(-326.0, 0.5, 42.0),  18.f, nullptr,                       false },
+		{ TEXT("caravan_ambush"),  TEXT("lore_caravan_ambush"),  FVector(-135.0, 0.0, -28.0), 16.f, nullptr,                       false },
+		{ TEXT("cinderline"),      TEXT("lore_cinderline"),      FVector(-190.0, 0.0, -55.0), 22.f, nullptr,                       false },
+		{ TEXT("bloomworks"),      TEXT("lore_bloomworks"),      FVector(-240.0, 0.0, 15.0),  22.f, nullptr,                       false },
+		{ TEXT("conflict"),        TEXT("lore_conflict"),        FVector::ZeroVector,         0.f,  TEXT("freight:conflict"),        false },
+		{ TEXT("listening"),       TEXT("lore_listening"),       FVector::ZeroVector,         0.f,  TEXT("freight:listening"),       false },
+		{ TEXT("dust_storm"),      TEXT("lore_dust_storm"),      FVector::ZeroVector,         0.f,  nullptr,                       true  }
+	};
+	return Cues;
+}
+
+bool AAshfallPip::CheckLoreObservation(float Now)
+{
+	FAshfallSessionCore* C = Core();
+	AAshfallCharacter* P = Player();
+	if (!C || !P || !Working() || Enemy.IsSet() || CompanionValue.Chatter() <= 0 || AAshfallVehicle::Driven())
+	{
+		return false;
+	}
+	if (Now < SpeakingUntil || Now - LastLoreAt < 45.f)
+	{
+		return false;
+	}
+	const TArray<FAshfallPipLoreCue>& Cues = LoreCues();
+	static const TArray<FVector> CuePositionsUe = [&Cues]()
+	{
+		TArray<FVector> Out;
+		Out.Reserve(Cues.Num());
+		for (const FAshfallPipLoreCue& Cue : Cues) Out.Add(FAshfallUnitySpace::PositionToUnreal(Cue.UnityPos));
+		return Out;
+	}();
+	const FVector PlayerFeetUe = P->GetFeetLocation();
+	const bool bStorm = FAshfallWeatherConditions::Visibility() < 0.75f;
+	for (int32 I = 0; I < Cues.Num(); ++I)
+	{
+		const FAshfallPipLoreCue& Cue = Cues[I];
+		const FString Flag = FString(TEXT("pip:lore:")) + Cue.Id;
+		if (C->HasFlag(Flag)) continue;
+		if (Cue.RequiredFlag && !C->HasFlag(Cue.RequiredFlag)) continue;
+		if (Cue.bRequireStorm && !bStorm) continue;
+		if (Cue.RadiusMetres > 0.f)
+		{
+			if (FVector::Dist2D(PlayerFeetUe, CuePositionsUe[I]) > Cue.RadiusMetres * 100.f) continue;
+		}
+		if (Lines.Pick(Cue.Group, [](int32 N) { return FMath::RandRange(0, N - 1); }))
+		{
+			C->SetFlag(Flag);
+			LastLoreAt = Now;
+			Say(Cue.Group, false);
+			return true;
+		}
+	}
+	return false;
 }
 
 void AAshfallPip::SayText(const FString& Text, USoundBase* Sound)
@@ -306,9 +544,68 @@ namespace
 	}
 }
 
+bool AAshfallPip::IsMountedOn(const AAshfallVehicle* Vehicle) const
+{
+	return bMountedOnHardpoint && Vehicle && MountedVehicle.Get() == Vehicle;
+}
+
+bool AAshfallPip::TryMountOnVehicle(AAshfallVehicle* Vehicle, FString& OutMessage)
+{
+	if (!Available())
+	{
+		OutMessage = TEXT("Pip is not linked to the Lattice yet.");
+		return false;
+	}
+	if (!Vehicle || !Vehicle->Model().IsOwned())
+	{
+		OutMessage = TEXT("You must own the Mule before mounting Pip.");
+		return false;
+	}
+	if (!Vehicle->Model().HasPipBracket())
+	{
+		OutMessage = TEXT("Install a Pip Latch Cradle on the Mule rollbar first.");
+		return false;
+	}
+	MountedVehicle = Vehicle;
+	PendingMountedVehicleId.Reset();
+	bMountedOnHardpoint = true;
+	CompanionValue.Bump();
+	Say(TEXT("dock"), true);
+	if (FAshfallSessionCore* C = Core()) C->MarkDirty();
+	OutMessage = FString::Printf(TEXT("Pip docked to %s's hardpoint."), *Vehicle->DisplayName);
+	return true;
+}
+
+bool AAshfallPip::TryUnmountFromVehicle(FString& OutMessage)
+{
+	if (!bMountedOnHardpoint && !MountedVehicle.IsValid())
+	{
+		OutMessage = TEXT("Pip is not currently mounted on a Mule hardpoint.");
+		return false;
+	}
+	AAshfallVehicle* Prev = MountedVehicle.Get();
+	MountedVehicle.Reset();
+	PendingMountedVehicleId.Reset();
+	bMountedOnHardpoint = false;
+	SetDockedMode(false);
+	if (Prev)
+	{
+		SetFeetLocation(Prev->OriginTransform().TransformPosition(Prev->LeftExit));
+	}
+	else if (const AAshfallCharacter* P = Player())
+	{
+		SetFeetLocation(P->GetFeetLocation() + P->GetActorRightVector() * 85.f);
+	}
+	CompanionValue.Bump();
+	Say(TEXT("recall"), true);
+	if (FAshfallSessionCore* C = Core()) C->MarkDirty();
+	OutMessage = TEXT("Pip unmounted from Mule hardpoint.");
+	return true;
+}
+
 void AAshfallPip::CommitCommand(int32 Selection, const TOptional<FVector>& GuardPoint, const FString& EnemyName)
 {
-	const FVector Here = FAshfallUnitySpace::PositionToUnity(GetActorLocation());
+	const FVector Here = FAshfallUnitySpace::PositionToUnity(GetFeetLocation());
 	FString Group;
 	switch (Selection)
 	{
@@ -346,6 +643,34 @@ void AAshfallPip::CommitCommand(int32 Selection, const TOptional<FVector>& Guard
 					});
 				if (!bStarted) LocalHint();
 			}
+		}
+		break;
+	case 6:
+		if (CanCommand())
+		{
+			FString Msg;
+			if (bMountedOnHardpoint)
+			{
+				TryUnmountFromVehicle(Msg);
+			}
+			else
+			{
+				AAshfallVehicle* Best = nullptr;
+				float BestDist = 1200.f;
+				const FVector RefLoc = Player() ? Player()->GetFeetLocation() : GetFeetLocation();
+				for (const TCHAR* Id : { TEXT("personal_mule"), TEXT("yard_mule") })
+				{
+					AAshfallVehicle* Cand = AAshfallVehicle::FindById(GetWorld(), Id);
+					if (Cand && Cand->Model().IsOwned() && Cand->Model().HasPipBracket())
+					{
+						const float D = FVector::Dist(RefLoc, Cand->OriginTransform().GetLocation());
+						if (D <= BestDist) { BestDist = D; Best = Cand; }
+					}
+				}
+				if (Best) TryMountOnVehicle(Best, Msg);
+				else Msg = TEXT("No owned Mule with a Pip docking bracket within 12 m.");
+			}
+			if (FAshfallSessionCore* C = Core(); C && !Msg.IsEmpty()) C->Notify(Msg, TEXT("Pip"));
 		}
 		break;
 	default: break;
@@ -394,14 +719,43 @@ void AAshfallPip::SenseThreats()
 	if (CompanionValue.Chatter() > 0 && Best->Name != LastThreat && Now >= NextThreatVoice) { Say(TEXT("threat"), true); LastThreat = Best->Name; NextThreatVoice = Now + 18; }
 }
 
-// ------------------------------------------------------------------ tick: dock, walk, pose
+// ------------------------------------------------------------------ tick: dock, walk, pose (driven by ST_PipCompanion or fallback)
 
-void AAshfallPip::Tick(float Dt)
+EAshfallPipAiState AAshfallPip::ResolveStateTreeState() const
 {
-	Super::Tick(Dt);
+	const bool bLinked = Available();
+	AAshfallVehicle* Driven = AAshfallVehicle::Driven();
+	const bool bOnHardpoint = bLinked && bMountedOnHardpoint && MountedVehicle.IsValid();
+	const bool bRide = bLinked && Driven && CompanionValue.RidesWithPlayer();
+	if (!bLinked || bRide || bOnHardpoint) { return EAshfallPipAiState::Seated; }
+	if (CompanionValue.Order() == EAshfallPipOrder::Attack || Enemy.IsSet()) { return EAshfallPipAiState::Attack; }
+	switch (CompanionValue.Order())
+	{
+	case EAshfallPipOrder::Guard: return EAshfallPipAiState::Guard;
+	case EAshfallPipOrder::Stay: return EAshfallPipAiState::Stay;
+	default: return EAshfallPipAiState::Assist;
+	}
+}
+
+void AAshfallPip::EvaluateStateTreeSensors(float Dt)
+{
 	FAshfallSessionCore* C = Core();
 	AAshfallCharacter* P = Player();
 	if (!C || !C->bStarted || !P) return;
+	if (bMountedOnHardpoint && !MountedVehicle.IsValid() && !PendingMountedVehicleId.IsEmpty())
+	{
+		if (AAshfallVehicle* Found = AAshfallVehicle::FindById(GetWorld(), PendingMountedVehicleId))
+		{
+			if (Found->Model().HasPipBracket() && Found->Model().IsOwned()) MountedVehicle = Found;
+			else bMountedOnHardpoint = false;
+			PendingMountedVehicleId.Reset();
+		}
+	}
+	if (bMountedOnHardpoint && MountedVehicle.IsValid() && !MountedVehicle->Model().HasPipBracket())
+	{
+		FString Ignored;
+		TryUnmountFromVehicle(Ignored);
+	}
 	const UAshfallSessionSubsystem* S = UAshfallSessionSubsystem::Get(this);
 	if (S && S->IsModalOpen()) return;
 	const float Now = GetWorld()->GetTimeSeconds();
@@ -415,7 +769,9 @@ void AAshfallPip::Tick(float Dt)
 	}
 	const bool bLinked = Available();
 	AAshfallVehicle* Driven = AAshfallVehicle::Driven();
-	const bool bRide = bLinked && Driven && CompanionValue.RidesWithPlayer();
+	const bool bOnHardpoint = bLinked && bMountedOnHardpoint && MountedVehicle.IsValid();
+	const bool bLegacyRide = bLinked && Driven && CompanionValue.RidesWithPlayer() && !bOnHardpoint;
+	const bool bRide = bLegacyRide || (bOnHardpoint && Driven != nullptr);
 	if (bRide != bWasRiding)
 	{
 		CompanionValue.Bump();
@@ -423,89 +779,245 @@ void AAshfallPip::Tick(float Dt)
 		if (bRide) Say(TEXT("dock"), true);
 		bWasRiding = bRide;
 	}
-	if (!bLinked || bRide)
-	{
-		// Seated: on the shop stand, the field seat, the Mule bed (the third cargo socket) or riding.
-		FTransform Seat = DurableSeat();
-		if (bRide && Driven && Director && Driven->IsPrimary() && Director->CargoSocketsLocal.IsValidIndex(2)) Seat = Director->CargoSocketsLocal[2] * Driven->OriginTransform();
-		else if (OnBed() && Director && Director->Mule && Director->CargoSocketsLocal.IsValidIndex(2)) Seat = Director->CargoSocketsLocal[2] * Director->Mule->OriginTransform();
-		SetActorTransform(Seat);
-		GaitSpeed = 0; Phase = 0; Path.Reset();
-		Pose(bRide || !Has(Repaired), Dt, bRide);
-		return;
-	}
+	if (!bLinked || bLegacyRide) return;
 	if (!bWasAvailable) { bWasAvailable = true; }
 	if (Now >= NextSense) { NextSense = Now + .2f; SenseThreats(); }
-	if (Enemy && Pulse && Now >= NextPulse && FVector::Dist(FAshfallUnitySpace::PositionToUnity(GetActorLocation()), Enemy->Position) <= PulseRange)
+	CheckLoreObservation(Now);
+	if (Enemy && Pulse && Now >= NextPulse && FVector::Dist(FAshfallUnitySpace::PositionToUnity(GetFeetLocation()), Enemy->Position) <= PulseRange)
 	{
 		NextPulse = Now + PulseCooldown;
 		++Pulses;
 		Pulse(*Enemy, PulseDamage, StunSeconds);
 	}
+}
+
+void AAshfallPip::StepStateTreeState(EAshfallPipAiState State, float Dt)
+{
+	FAshfallSessionCore* C = Core();
+	AAshfallCharacter* P = Player();
+	if (!C || !C->bStarted || !P)
+	{
+		SetDockedMode(true);
+		return;
+	}
+	const UAshfallSessionSubsystem* S = UAshfallSessionSubsystem::Get(this);
+	if (S && S->IsModalOpen())
+	{
+		if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController())) { AI->StopMovement(); }
+		if (UCharacterMovementComponent* Move = GetCharacterMovement()) { Move->StopMovementImmediately(); }
+		bCrowdMoveActive = false;
+		return;
+	}
+	if (State == EAshfallPipAiState::Seated)
+	{
+		AAshfallVehicle* Driven = AAshfallVehicle::Driven();
+		const bool bOnHardpoint = Available() && bMountedOnHardpoint && MountedVehicle.IsValid();
+		const bool bRide = Available() && Driven && CompanionValue.RidesWithPlayer();
+		SetDockedMode(true);
+		// Seated: on hardpoint bracket, the shop stand, the field seat, the Mule bed or riding.
+		FTransform Seat = DurableSeat();
+		if (bOnHardpoint) Seat = MountedVehicle->GetPipMountWorldTransform();
+		else if (bRide && Driven && Driven->Model().HasPipBracket()) Seat = Driven->GetPipMountWorldTransform();
+		else if (bRide && Driven && Director && Driven->IsPrimary() && Director->CargoSocketsLocal.IsValidIndex(2)) Seat = Director->CargoSocketsLocal[2] * Driven->OriginTransform();
+		else if (OnBed() && Director && Director->Mule && Director->CargoSocketsLocal.IsValidIndex(2)) Seat = Director->CargoSocketsLocal[2] * Director->Mule->OriginTransform();
+		SetFeetTransform(Seat);
+		GaitSpeed = 0; Phase = 0; Path.Reset();
+		Pose(bOnHardpoint ? false : (bRide || !Has(Repaired)), Dt, bOnHardpoint || bRide);
+		return;
+	}
+	if (bDockedCollisionMode)
+	{
+		SetDockedMode(false);
+	}
 	Walk(Dt);
 	Pose(false, Dt, false);
+}
+
+void AAshfallPip::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	if (!IsStateTreeActive())
+	{
+		EvaluateStateTreeSensors(Dt);
+		StepStateTreeState(ResolveStateTreeState(), Dt);
+	}
 }
 
 void AAshfallPip::Walk(float Dt)
 {
 	AAshfallCharacter* P = Player();
-	FTraceWorld World;
-	World.World = GetWorld();
-	World.Params = FCollisionQueryParams(SCENE_QUERY_STAT(AshfallPip), false, this);
-	World.Params.AddIgnoredActor(P);
-	const FVector Here = FAshfallUnitySpace::PositionToUnity(GetActorLocation());
+	const FVector HereUe = GetFeetLocation();
+	const FVector PlayerFeetUe = P->GetFeetLocation();
 	// Formation slot: .86 m right and .78 m behind the player (Unity heading = the visual's facing).
 	const FRotator Yaw(0, P->GetActorRotation().Yaw, 0);
-	const FVector Slot = P->GetFeetLocation() + Yaw.RotateVector(FVector(-78, 86, 0));
-	const FVector EnemyAt = Enemy ? Enemy->Position : FVector::ZeroVector;
-	FVector Target = CompanionValue.MovementTarget(FAshfallUnitySpace::PositionToUnity(Slot), Here, Enemy ? &EnemyAt : nullptr, nullptr, PulseRange);
-	FVector Delta = Target - Here; Delta.Y = 0;
-	float Walked = 0;
-	FVector Look = FAshfallUnitySpace::PositionToUnity(P->GetFeetLocation()) - Here;
+	const FVector SlotUe = PlayerFeetUe + Yaw.RotateVector(FVector(-78, 86, 0));
+
+	FVector GoalWorld = SlotUe;
+	TOptional<FVector> TargetUnityCache;
+	auto GetHereUnity = [&]() { return FAshfallUnitySpace::PositionToUnity(HereUe); };
+	auto GetTargetUnity = [&]() -> const FVector&
+	{
+		if (!TargetUnityCache.IsSet())
+		{
+			const FVector EnemyAt = Enemy ? Enemy->Position : FVector::ZeroVector;
+			TargetUnityCache = CompanionValue.MovementTarget(FAshfallUnitySpace::PositionToUnity(SlotUe), GetHereUnity(), Enemy ? &EnemyAt : nullptr, nullptr, PulseRange);
+		}
+		return TargetUnityCache.GetValue();
+	};
+
+	const bool bFollowSlot = !(CompanionValue.HasEnemy() && Enemy)
+		&& CompanionValue.Order() != EAshfallPipOrder::Stay
+		&& CompanionValue.Order() != EAshfallPipOrder::Guard
+		&& !CompanionValue.InspectPoint.IsSet();
+	if (!bFollowSlot)
+	{
+		GoalWorld = FAshfallUnitySpace::PositionToUnreal(GetTargetUnity());
+	}
+
+	FVector DeltaUe = GoalWorld - HereUe;
+	DeltaUe.Z = 0.0;
+	const double DeltaSq2DCm = DeltaUe.SizeSquared();
+	float WalkedCm = 0.f;
+	FVector LookUe = PlayerFeetUe - HereUe;
 	// Far behind and out of view while assisting: catch up to the slot (C# catchUp).
 	bool bOutOfView = true;
 	if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		FVector2D Screen;
-		bOutOfView = !PC->ProjectWorldLocationToScreen(GetActorLocation() + FVector(0, 0, 60), Screen, false);
+		bOutOfView = !PC->ProjectWorldLocationToScreen(GetActorLocation() + FVector(0, 0, 14), Screen, false);
 		int32 W = 0, H = 0; PC->GetViewportSize(W, H);
 		bOutOfView |= Screen.X < -.1f * W || Screen.X > 1.1f * W || Screen.Y < -.1f * H || Screen.Y > 1.1f * H;
 	}
-	FVector Arrival;
-	if (Delta.SizeSquared() > 225.f && CompanionValue.Order() == EAshfallPipOrder::Assist && bOutOfView && World.Floor(Target, Arrival) && !World.Occupied(Arrival))
+	if (DeltaSq2DCm > 2250000.0 && CompanionValue.Order() == EAshfallPipOrder::Assist && bOutOfView)
 	{
-		SetActorLocation(FAshfallUnitySpace::PositionToUnreal(Arrival));
-		Path.Reset(); GaitSpeed = 0;
-		return;
+		FTraceWorld World;
+		World.World = GetWorld();
+		World.Params = FCollisionQueryParams(SCENE_QUERY_STAT(AshfallPip), false, this);
+		World.Params.AddIgnoredActor(P);
+		FVector Arrival;
+		if (World.Floor(GetTargetUnity(), Arrival) && !World.Occupied(Arrival))
+		{
+			if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController())) { AI->StopMovement(); }
+			bCrowdMoveActive = false;
+			SetFeetLocation(FAshfallUnitySpace::PositionToUnreal(Arrival));
+			Path.Reset(); GaitSpeed = 0;
+			return;
+		}
 	}
 	const float Now = GetWorld()->GetTimeSeconds();
-	if (Delta.SizeSquared() > .000225f)
+	bool bUsedCrowdMove = false;
+	if (DeltaSq2DCm > 225.0)
 	{
-		if (Path.Num() && (Target - PathTarget).SizeSquared() > 4) Path.Reset();
-		if (Path.Num() && (Path[0] - Here).SizeSquared() < .12f) Path.RemoveAt(0);
-		const FVector Toward1 = Here + (Target - Here).GetSafeNormal() * FMath::Min(1.f, float((Target - Here).Size()));
-		if (!Path.Num() && Now >= NextPath && !AshfallPipNavigation::Segment(World, Here, Toward1))
+		if (Now >= CrowdRetryAt)
 		{
-			AshfallPipNavigation::FindPath(World, Here, Target, Path);
-			PathTarget = Target;
-			NextPath = Now + 1.5f;
+			if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController()))
+			{
+				FVector StartProj = FVector::ZeroVector;
+				FVector GoalProj = FVector::ZeroVector;
+				if (AI->ProjectToNavMesh(GetActorLocation(), StartProj, FVector(120.f, 120.f, 200.f))
+					&& AI->ProjectToNavMesh(GoalWorld, GoalProj, FVector(150.f, 150.f, 220.f)))
+				{
+					const float PaceCm = FMath::Clamp(float(DeltaUe.Size()) * 6.f, 120.f, 690.f);
+					if (UCharacterMovementComponent* Move = GetCharacterMovement())
+					{
+						Move->MaxWalkSpeed = PaceCm;
+					}
+					const bool bNeedsIssue = !bCrowdMoveActive
+						|| AI->GetMoveStatus() == EPathFollowingStatus::Idle
+						|| FVector::DistSquared(LastCrowdGoal, GoalProj) > 900.f;
+					if (bNeedsIssue)
+					{
+						const EPathFollowingRequestResult::Type Req = AI->MoveToLocationCrowd(GoalProj, 15.f, false, true, false);
+						if (Req == EPathFollowingRequestResult::RequestSuccessful)
+						{
+							LastCrowdGoal = GoalProj;
+							bCrowdMoveActive = true;
+							bUsedCrowdMove = true;
+						}
+						else if (Req == EPathFollowingRequestResult::AlreadyAtGoal && DeltaSq2DCm <= 2500.0)
+						{
+							bCrowdMoveActive = false;
+							bUsedCrowdMove = true;
+						}
+						else
+						{
+							bCrowdMoveActive = false;
+						}
+					}
+					else
+					{
+						bUsedCrowdMove = true;
+					}
+					if (bUsedCrowdMove)
+					{
+						const float VelHorizCm = float(GetVelocity().Size2D());
+						CrowdStuck = (VelHorizCm < 5.f && bCrowdMoveActive && DeltaSq2DCm > 2500.0) ? CrowdStuck + Dt : 0.f;
+						if (CrowdStuck > 0.45f)
+						{
+							// Fall back to AshfallPipNavigation if DetourCrowd/CharacterMovement stalls on a bench edge or collider lip.
+							AI->StopMovement();
+							bCrowdMoveActive = false;
+							bUsedCrowdMove = false;
+							CrowdStuck = 0.f;
+							CrowdRetryAt = Now + 2.0f;
+						}
+						else
+						{
+							WalkedCm = VelHorizCm * Dt;
+							if (VelHorizCm > 15.f)
+							{
+								LookUe = GetVelocity();
+							}
+							else
+							{
+								LookUe = GoalWorld - HereUe;
+							}
+							Stuck = VelHorizCm < 5.f && bCrowdMoveActive ? Stuck + Dt : 0.f;
+						}
+					}
+				}
+			}
 		}
-		const FVector Destination = Path.Num() ? Path[0] : Target;
-		FVector Toward = Destination - Here; Toward.Y = 0;
-		const float Pace = FMath::Min(6.f * 1.15f, Delta.Size() * 6.f);
-		const FVector Dir = Toward.GetSafeNormal();
-		Look = Dir;
-		const FVector Fwd = FAshfallUnitySpace::DirectionToUnity(GetActorRotation().Vector());
-		const float Alignment = FMath::Clamp(float(FVector::DotProduct(Fwd, Dir)), 0.f, 1.f);
-		const float Step = FMath::Min(float(Toward.Size()), Dt * Pace * FMath::Max(Alignment, .25f));
-		FVector Next = Here + Dir * Step, Ground;
-		if (Step > 0 && AshfallPipNavigation::Segment(World, Here, Next) && World.Floor(Next, Ground))
+		if (!bUsedCrowdMove)
 		{
-			SetActorLocation(FAshfallUnitySpace::PositionToUnreal(Ground));
-			Walked = FVector::Dist2D(FVector(Ground.X, Ground.Z, 0), FVector(Here.X, Here.Z, 0));
+			if (bCrowdMoveActive)
+			{
+				if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController())) { AI->StopMovement(); }
+				bCrowdMoveActive = false;
+			}
+			FTraceWorld World;
+			World.World = GetWorld();
+			World.Params = FCollisionQueryParams(SCENE_QUERY_STAT(AshfallPip), false, this);
+			World.Params.AddIgnoredActor(P);
+			const FVector Here = GetHereUnity();
+			const FVector Target = GetTargetUnity();
+			if (Path.Num() && (Target - PathTarget).SizeSquared() > 4) Path.Reset();
+			if (Path.Num() && (Path[0] - Here).SizeSquared() < .12f) Path.RemoveAt(0);
+			const FVector Toward1 = Here + (Target - Here).GetSafeNormal() * FMath::Min(1.f, float((Target - Here).Size()));
+			if (!Path.Num() && Now >= NextPath && !AshfallPipNavigation::Segment(World, Here, Toward1))
+			{
+				AshfallPipNavigation::FindPath(World, Here, Target, Path);
+				PathTarget = Target;
+				NextPath = Now + 1.5f;
+			}
+			const FVector Destination = Path.Num() ? Path[0] : Target;
+			FVector Toward = Destination - Here; Toward.Y = 0;
+			const float Pace = FMath::Min(6.f * 1.15f, float(DeltaUe.Size() * 0.01) * 6.f);
+			const FVector Dir = Toward.GetSafeNormal();
+			const FVector DirUe = FAshfallUnitySpace::DirectionToUnreal(Dir);
+			LookUe = DirUe * 100.f;
+			const float Alignment = FMath::Clamp(float(FVector::DotProduct(GetActorForwardVector(), DirUe)), 0.f, 1.f);
+			const float Step = FMath::Min(float(Toward.Size()), Dt * Pace * FMath::Max(Alignment, .25f));
+			FVector Next = Here + Dir * Step, Ground;
+			if (Step > 0 && AshfallPipNavigation::Segment(World, Here, Next) && World.Floor(Next, Ground))
+			{
+				const FVector GroundUe = FAshfallUnitySpace::PositionToUnreal(Ground);
+				SetFeetLocation(GroundUe);
+				WalkedCm = float(FVector::Dist2D(GroundUe, HereUe));
+			}
+			else if (Step > 0 && Path.Num()) { Path.Reset(); NextPath = Now + .25f; }
+			Stuck = WalkedCm < .01f ? Stuck + Dt : 0;
 		}
-		else if (Step > 0 && Path.Num()) { Path.Reset(); NextPath = Now + .25f; }
-		Stuck = Walked < .0001f ? Stuck + Dt : 0;
 		if (Stuck > 4 && Now >= BlockedCallAt)
 		{
 			Enemy.Reset();
@@ -515,18 +1027,24 @@ void AAshfallPip::Walk(float Dt)
 			BlockedCallAt = Now + 25;
 		}
 	}
-	Look.Y = 0;
-	if (Look.SizeSquared() > .001f)
+	else if (bCrowdMoveActive)
 	{
-		const float TurnRate = FMath::Lerp(195.f, 560.f, FMath::Clamp(Walked / FMath::Max(.001f, Dt * 4), 0.f, 1.f));
+		if (AAshfallCrowdAIController* AI = Cast<AAshfallCrowdAIController>(GetController())) { AI->StopMovement(); }
+		bCrowdMoveActive = false;
+	}
+	LookUe.Z = 0;
+	if (LookUe.SizeSquared() > 10.f)
+	{
+		const float TurnRate = FMath::Lerp(195.f, 560.f, FMath::Clamp(WalkedCm / FMath::Max(0.1f, Dt * 400.f), 0.f, 1.f));
 		// Unity faces +Z; the Pip actor follows the Unity forward (Unreal local +Y) as the vehicle does.
-		const FQuat Want = FAshfallUnitySpace::RotationToUnreal(FQuat::FindBetweenNormals(FVector(0, 0, 1), Look.GetSafeNormal()));
+		const FQuat Want = FQuat::FindBetweenNormals(FVector(0, 1, 0), LookUe.GetSafeNormal());
 		SetActorRotation(FMath::QInterpConstantTo(GetActorQuat(), Want, Dt, FMath::DegreesToRadians(TurnRate)));
 	}
 	if (Dt > 0)
 	{
-		GaitSpeed = FMath::FInterpConstantTo(GaitSpeed, Walked / Dt, Dt, 28.f);
-		Phase = FMath::Fmod(Phase + Walked / FMath::Max(.025f, AshfallPipGait::CycleLength(GaitSpeed)), 1.f);
+		const float WalkedM = WalkedCm * 0.01f;
+		GaitSpeed = FMath::FInterpConstantTo(GaitSpeed, WalkedM / Dt, Dt, 28.f);
+		Phase = FMath::Fmod(Phase + WalkedM / FMath::Max(.025f, AshfallPipGait::CycleLength(GaitSpeed)), 1.f);
 	}
 }
 
@@ -612,7 +1130,7 @@ bool AAshfallPip::StageMule(bool bField)
 	return true;
 }
 
-FVector AAshfallPip::PostLocation(EAshfallPipPostKind Kind) const { return Kind == EAshfallPipPostKind::Tray ? GetActorLocation() : FVector::ZeroVector; }
+FVector AAshfallPip::PostLocation(EAshfallPipPostKind Kind) const { return Kind == EAshfallPipPostKind::Tray ? GetFeetLocation() : FVector::ZeroVector; }
 
 bool AAshfallPip::PostEnabled(EAshfallPipPostKind Kind) const
 {
@@ -655,7 +1173,14 @@ void AAshfallPip::UsePost(EAshfallPipPostKind Kind)
 	{
 	case EAshfallPipPostKind::Tray:
 		if (!(Has(Dispatched) || Has(Heard))) return;
-		if (!Has(Met)) { Record(Heard); Record(Met); C->RadioSay(FirstAnswer, TEXT("Pip · maintenance walker")); return; }
+		if (!Has(Met))
+		{
+			Record(Heard);
+			Record(Met);
+			C->RadioSay(FirstAnswer, TEXT("Pip · maintenance walker"));
+			C->Notify(TEXT("Lattice Comms: Press [K] to radio Dr. Lee and tell her you found Pip."), TEXT("DR. LEE"));
+			return;
+		}
 		if (!Has(Brush)) { Tell(TEXT("The loose copper braid runs into a charred brush holder. There's a match on the old feeder reel.")); return; }
 		if (!Has(Stable))
 		{
@@ -775,8 +1300,8 @@ TSharedRef<FJsonObject> AAshfallPip::NativeSnapshot() const
 		J->SetBoolField(FString(F).RightChop(10), Has(F));
 	J->SetBoolField(TEXT("available"), Available());
 	J->SetStringField(TEXT("order"), AshfallPipOrderName(CompanionValue.Order()));
-	J->SetArrayField(TEXT("anchor"), Vec(CompanionValue.Anchor()));
-	J->SetArrayField(TEXT("position"), Vec(FAshfallUnitySpace::PositionToUnity(GetActorLocation())));
+	J->SetArrayField(TEXT("anchor"), AshfallJson::MakeVector3Array(CompanionValue.Anchor()));
+	J->SetArrayField(TEXT("position"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::PositionToUnity(GetFeetLocation())));
 	J->SetStringField(TEXT("task"), CompanionValue.Task());
 	J->SetNumberField(TEXT("chatter"), CompanionValue.Chatter());
 	J->SetNumberField(TEXT("pulses"), Pulses);
@@ -785,10 +1310,12 @@ TSharedRef<FJsonObject> AAshfallPip::NativeSnapshot() const
 	J->SetNumberField(TEXT("rightKneeDegrees"), RightKnee);
 	J->SetNumberField(TEXT("gaitSpeed"), GaitSpeed);
 	J->SetBoolField(TEXT("riding"), bWasRiding);
+	J->SetBoolField(TEXT("mountedOnHardpoint"), bMountedOnHardpoint);
+	J->SetStringField(TEXT("mountedVehicleId"), MountedVehicle.IsValid() ? MountedVehicle->VehicleId : PendingMountedVehicleId);
 	J->SetStringField(TEXT("speech"), LastText);
 	J->SetNumberField(TEXT("localVoice"), LocalCount);
 	J->SetBoolField(TEXT("liveHelper"), Brain.IsValid());
 	J->SetBoolField(TEXT("liveHelperEnabled"), FAshfallPipBrainClient::Enabled());
-	if (const AAshfallCharacter* P = Player()) J->SetNumberField(TEXT("playerDistance"), FVector::Dist(P->GetFeetLocation(), GetActorLocation()) / 100.f);
+	if (const AAshfallCharacter* P = Player()) J->SetNumberField(TEXT("playerDistance"), FVector::Dist(P->GetFeetLocation(), GetFeetLocation()) / 100.f);
 	return J;
 }

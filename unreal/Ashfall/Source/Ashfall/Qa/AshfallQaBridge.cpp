@@ -53,6 +53,8 @@
 #include "UnrealEngine.h"
 #include "World/AshfallTimeSubsystem.h"
 #include "Camera/AshfallConversationCamera.h"
+#include "Characters/AshfallMetaHumanFaceAnimInstance.h"
+#include "Characters/AshfallWardrobeComponent.h"
 #include "Npc/AshfallBarkDirector.h"
 #include "Npc/AshfallPeopleAnimInstance.h"
 #include "Npc/AshfallPeopleSubsystem.h"
@@ -1072,9 +1074,24 @@ void FAshfallQaBridge::WriteSnapshot()
 			C->SetNumberField(TEXT("side"), Conv->GetSide());
 			C->SetNumberField(TEXT("shotFraction"), Conv->GetShotFraction());
 			C->SetNumberField(TEXT("focusDistance"), Conv->GetFocusDistance());
+			C->SetNumberField(TEXT("focalLengthMm"), Conv->GetCurrentFocalLengthMm());
+			C->SetNumberField(TEXT("aperture"), Conv->GetCurrentAperture());
+			C->SetBoolField(TEXT("cineOpticsActive"), Conv->IsCineOpticsActive());
 			const FVector Head = Conv->GetSubjectHeadUnity();
 			C->SetArrayField(TEXT("subjectHead"), { MakeShared<FJsonValueNumber>(Head.X), MakeShared<FJsonValueNumber>(Head.Y), MakeShared<FJsonValueNumber>(Head.Z) });
 			const AAshfallPerson* SubjectPerson = Cast<AAshfallPerson>(Conv->GetSubject());
+			bool bRigLogicActive = false;
+			if (SubjectPerson && SubjectPerson->GetWardrobe())
+			{
+				if (const USkeletalMeshComponent* FaceComp = SubjectPerson->GetWardrobe()->GetFaceMeshComponent())
+				{
+					if (const UAshfallMetaHumanFaceAnimInstance* FaceAnim = Cast<UAshfallMetaHumanFaceAnimInstance>(FaceComp->GetAnimInstance()))
+					{
+						bRigLogicActive = FaceAnim->IsRigLogicActive();
+					}
+				}
+			}
+			C->SetBoolField(TEXT("rigLogicActive"), bRigLogicActive);
 			C->SetStringField(TEXT("subject"), SubjectPerson ? SubjectPerson->PersonId : (Conv->GetSubject() ? Conv->GetSubject()->GetName() : FString()));
 			Root->SetObjectField(TEXT("conversationCamera"), C);
 		}

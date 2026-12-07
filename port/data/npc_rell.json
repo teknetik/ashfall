@@ -9,21 +9,169 @@
     {
       "id": "greeting",
       "title": "Checkpoint sentry",
-      "text": "Rell. I'm watching the return lane. Check in with Ossa at the post down the ramp, collect your pistol from the marked locker under the canopy, then try the range across the lane. Keep this gap clear; it is your way back to Ward.",
+      "text": "Rell. Watching the return lane. Check in with Ossa down the ramp, collect your sidearm from the locker under the canopy, and keep this gap clear—it's somebody's way back inside the walls.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_rell-greeting.wav",
       "choices": [
-        {"id": "safe", "label": "What if the machines chase me?", "next": "safe", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "I'll speak to Ossa.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "safe",
+          "label": "What if the machines chase me?",
+          "next": "safe",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "watch",
+          "label": "How long have you held this post?",
+          "next": "rell_watch",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "news",
+          "label": "Ask about Kell and the Berms.",
+          "next": "rell_news",
+          "action": "",
+          "requires": "primer",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Keep the lane clear.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "safe",
       "title": "Berms patrol",
-      "text": "Don't linger in reach of their clamps. The feral machines signal before they strike. Break contact toward the checkpoint if you need time to recover. Weapons are holstered automatically when you cross back inside Ward.",
+      "text": "Don't linger in reach of their clamps. Feral units signal before a heavy strike—break contact toward the checkpoint if you need room to breathe. Arms stay holstered inside the walls.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_rell-safe.wav",
       "choices": [
-        {"id": "back", "label": "Where do I start?", "next": "greeting", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "Keep the lane clear. Got it.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "back",
+          "label": "Where do I start?",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Keep the lane clear. Got it.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "rell_watch",
+      "title": "The return lane",
+      "text": "Four years on the West ramp. Kell trained me on this sightline—used to say a sentry's job isn't shooting first, it's making sure whoever walks out has a clear door back.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_rell-rell_watch.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "rell_news",
+      "title": "Checkpoint talk",
+      "text": "Quiet watch today, mostly. What's on your mind?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_rell-rell_news.wav",
+      "choices": [
+        {
+          "id": "kell",
+          "label": "Hale told me to pass word about Kell.",
+          "next": "rell_kell",
+          "action": "",
+          "requires": "flag:journey:warden_rescue:rifle",
+          "setFlag": ""
+        },
+        {
+          "id": "vest",
+          "label": "Got the field vest proved on the range.",
+          "next": "rell_vest",
+          "action": "",
+          "requires": "flag:vest_proved",
+          "setFlag": ""
+        },
+        {
+          "id": "pip",
+          "label": "Pip's running on my Lattice now.",
+          "next": "rell_pip",
+          "action": "",
+          "requires": "flag:robot:pip:trusted",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "rell_kell",
+      "title": "Kell's rifle",
+      "text": "Corv already told me on the short band. Kell wouldn't want that rifle hung over a wall—he'd want it out past the waystation dropping gunners. Look after it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_rell-rell_kell.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "rell_news",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "rell_vest",
+      "title": "Proved plate",
+      "text": "Saw the smoke from the post. Good work—most folks flinch on the third shot.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_rell-rell_vest.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "rell_news",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "rell_pip",
+      "title": "Steady walker",
+      "text": "Never thought I'd wave a maintenance walker through the return lane without drawing. Stay sharp with it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_rell-rell_pip.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "rell_news",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     }
   ],

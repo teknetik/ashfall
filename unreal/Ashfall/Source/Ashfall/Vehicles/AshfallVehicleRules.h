@@ -7,6 +7,69 @@
 #include "Dom/JsonObject.h"
 #include "Game/AshfallCharacterCatalog.h"
 
+/** Modular component slots on Karaveen Yard Mules (personal customizable Mule + Pip hardpoint). */
+enum class EAshfallMuleSlot : uint8
+{
+	WheelFL = 0,
+	WheelFR,
+	WheelRL,
+	WheelRR,
+	Engine,
+	PowerCell,
+	Bed,
+	Armor,
+	WeaponMount,
+	LuggageRack,
+	PipMount,
+	Count
+};
+
+/** Durable modular configuration and physical hatch states for a Yard Mule. */
+struct ASHFALL_API FAshfallMuleModularState
+{
+	/** Canonical credit price to purchase the Bay 1 starter Yard Mule chassis from Kess. */
+	static constexpr int32 StarterMulePrice = 2725;
+
+	bool bUseModular = false;
+	bool bOwned = true;
+	FName Wheels[4] = { TEXT("stock"), TEXT("stock"), TEXT("stock"), TEXT("stock") };
+	FName Engine = TEXT("stock");
+	FName PowerCell = TEXT("standard");
+	FName Bed = TEXT("flatbed");
+	FName Armor = TEXT("none");
+	FName WeaponMount = TEXT("none");
+	FName LuggageRack = TEXT("none");
+	FName PipMount = TEXT("none");
+	bool bHoodOpen = false;
+	bool bCassetteExtracted = false;
+	bool bTailgateOpen = false;
+
+	static FAshfallMuleModularState DefaultPersonalStarter();
+	static FAshfallMuleModularState DefaultYardLoaner();
+
+	bool HasWheel(int32 Index) const;
+	int32 WheelCountInstalled() const;
+	int32 AllTerrainWheelCount() const;
+	bool IsRoadworthy() const;
+	FString MissingRoadworthySummary() const;
+	int32 UpgradeCount() const;
+
+	FName GetSlot(EAshfallMuleSlot Slot) const;
+	void SetSlot(EAshfallMuleSlot Slot, FName Variant);
+
+	static FName SlotId(EAshfallMuleSlot Slot);
+	static FString SlotDisplayName(EAshfallMuleSlot Slot);
+	static FString VariantDisplayName(EAshfallMuleSlot Slot, FName Variant);
+	static TOptional<EAshfallMuleSlot> SlotFromId(const FString& Id);
+	static FName ItemIdForPart(EAshfallMuleSlot Slot, FName Variant);
+	static bool VariantForItem(EAshfallMuleSlot Slot, FName ItemId, FName& OutVariant);
+	static TArray<FName> CandidateItemsForSlot(EAshfallMuleSlot Slot);
+	static bool IsRemovableVariant(EAshfallMuleSlot Slot, FName Variant);
+
+	TSharedRef<FJsonObject> ToJson() const;
+	static FAshfallMuleModularState FromJson(const TSharedPtr<FJsonObject>& Object);
+};
+
 /** C# YardMuleState (WardSaveData.yardMule and vehicles[].state). Field defaults are the C# initialisers. */
 struct ASHFALL_API FAshfallVehicleState
 {
@@ -22,6 +85,7 @@ struct ASHFALL_API FAshfallVehicleState
 	bool bHandlingUpgraded = false;
 	bool bRangeUpgraded = false;
 	bool bSpeedUpgraded = false;
+	TOptional<FAshfallMuleModularState> Modular;
 
 	TSharedRef<FJsonObject> ToJson() const;
 	/** Missing fields keep the C# defaults (JsonUtility). Null object = default record. Non-finite numbers are kept (validated later). */

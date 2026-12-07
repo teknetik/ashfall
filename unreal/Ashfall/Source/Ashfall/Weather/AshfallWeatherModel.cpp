@@ -1,5 +1,6 @@
 #include "Weather/AshfallWeatherModel.h"
 
+#include "Core/AshfallMath.h"
 #include "Game/AshfallJson.h"
 
 FAshfallWeatherConditions::FState FAshfallWeatherConditions::State;
@@ -17,19 +18,6 @@ namespace
 	{
 		T = FMath::Clamp(T, 0.f, 1.f);
 		return A + (B - A) * T;
-	}
-
-	float SmoothStep01(float From, float To, float T)
-	{
-		// Mathf.SmoothStep(from, to, t)
-		T = FMath::Clamp(T, 0.f, 1.f);
-		T = -2.f * T * T * T + 3.f * T * T;
-		return To * T + From * (1.f - T);
-	}
-
-	float InverseLerp(float A, float B, float V)
-	{
-		return A != B ? FMath::Clamp((V - A) / (B - A), 0.f, 1.f) : 0.f;
 	}
 
 	EAshfallWeatherKind KindFromName(const FString& S)
@@ -325,7 +313,7 @@ float FAshfallWeatherRules::Noise01(float X, float Y)
 float FAshfallWeatherRules::GustEnvelope(float T, float Seed)
 {
 	const float Raw = Noise01(T, Seed) * .7f + Noise01(T * 3.1f + 17.f, Seed + 7.f) * .3f;
-	return SmoothStep01(0.f, 1.f, InverseLerp(.42f, .82f, Raw));
+	return AshfallMath::SmoothStep01(AshfallMath::InverseLerp(.42f, .82f, Raw));
 }
 
 float FAshfallWeatherRules::WindAmplitude(const FAshfallWeatherMix& M, float Envelope)
@@ -363,7 +351,15 @@ FString FAshfallWeatherRules::Name(EAshfallWeatherKind Kind)
 
 // ---------------------------------------------------------------------------------------------------------- conditions
 
-void FAshfallWeatherConditions::Publish(EAshfallWeatherKind Kind, float InVisibility, const FVector& InWind, float Strength, float Rate, float Dust)
+void FAshfallWeatherConditions::Publish(
+	EAshfallWeatherKind Kind,
+	float InVisibility,
+	const FVector& InWind,
+	float Strength,
+	float Rate,
+	float Dust,
+	float Rain,
+	float InCloudCoverageOverride)
 {
 	State.bActive = true;
 	State.Kind = Kind;
@@ -372,6 +368,8 @@ void FAshfallWeatherConditions::Publish(EAshfallWeatherKind Kind, float InVisibi
 	State.WindStrength = FMath::Max(0.f, Strength);
 	State.WindRate = FMath::Max(0.f, Rate);
 	State.DustEmission = FMath::Max(0.f, Dust);
+	State.RainStrength = FMath::Clamp(Rain, 0.f, 1.f);
+	State.CloudCoverageOverride = InCloudCoverageOverride >= 0.f ? FMath::Clamp(InCloudCoverageOverride, 0.f, 1.f) : -1.f;
 }
 
 void FAshfallWeatherConditions::Clear()

@@ -1,7 +1,7 @@
 // First-person raised left forearm + Anchor wrist device rig (Unity LatticeWristVisuals): attaches to the active
-// player camera, smoothly raises/lowers with the workspace, illuminates the wrist housing with cyan emitter glow,
-// and projects the live emitter tip to viewport coordinates so PaintBeam tethers the tilted holographic projection
-// directly to the device.
+// player camera, smoothly raises/lowers with the workspace, drives a real MetaHuman left forearm & hand (with safe
+// fallback sleeve/glove), illuminates the wrist housing with dual cyan emitter/rim lights, and projects the live
+// emitter tip to viewport coordinates so PaintBeam tethers the tilted holographic projection directly to the device.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -10,8 +10,10 @@
 
 class AAshfallCharacter;
 class APlayerController;
+class UAnimSequence;
 class UPointLightComponent;
 class USceneComponent;
+class USkeletalMeshComponent;
 class UStaticMeshComponent;
 
 UCLASS()
@@ -25,7 +27,6 @@ public:
 	void Setup(AAshfallCharacter* InCharacter);
 	void SetOpen(bool bInOpen);
 
-	bool IsWristOpen() const { return bWantOpen; }
 	bool IsVisible() const { return bVisible; }
 	bool HasDeviceMesh() const { return bDeviceMeshLoaded; }
 	float GetRaiseBlend() const { return RaiseBlend; }
@@ -42,6 +43,8 @@ protected:
 
 private:
 	void EnsureVisuals();
+	void EnsureMetaHumanArm();
+	void UpdateMetaHumanArmPose(float TimeNow);
 	void DestroyVisuals();
 
 	TWeakObjectPtr<AAshfallCharacter> Character;
@@ -51,8 +54,15 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> GloveMesh;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> DeviceMesh;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> EmitterStripMesh;
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> EmitterHaloMesh;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> EmitterAnchor;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> EmitterLight;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> HardwareRimLight;
+
+	UPROPERTY(Transient) TObjectPtr<USceneComponent> FpArmRoot;
+	UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> FpArmBodyMesh;
+	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> FpArmOutfitMeshes;
+	UPROPERTY(Transient) TObjectPtr<UAnimSequence> CachedIdleClip;
 
 	bool bWantOpen = false;
 	bool bVisible = false;

@@ -10,7 +10,7 @@
       "id": "greeting",
       "title": "Karaveen porter",
       "text": "I'm with the Karaveen. I haul the loads that have to go where the Tube doesn't.",
-      "voice": null,
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_freight_daro-greeting.wav",
       "choices": [
         {
           "id": "freight_remaining",
@@ -26,24 +26,73 @@
           "next": "freight_karaveen",
           "action": "",
           "requires": "flag:freight:seals, !flag:freight:caravan",
-          "setFlag": "freight:caravan"
+          "setFlag": ""
         },
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "daro_thanks",
+          "label": "How's the south road holding?",
+          "next": "daro_thanks",
+          "action": "",
+          "requires": "flag:freight:first_caravan",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "freight_karaveen",
       "title": "Karaveen caravan porter",
       "text": "The south road doesn't have a Tube. Our cart carries a pump to draw from the way cisterns, but it's leaking at the shaft. A set of seals gets us and the load moving.",
-      "voice": null,
-      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_freight_daro-freight_karaveen.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     },
     {
       "id": "freight_remaining",
       "title": "Karaveen caravan porter",
-      "text": "We've held the cart at Node 07. Let Pell know if the next lot comes through. The cisterns on the road won't fill the pump by themselves.",
-      "voice": null,
-      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "text": "Ward always drinks before the road does—I get it. We've held the cart at Node 07. Tell Pell when the second lot clears so the cisterns out south don't crack dry.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_freight_daro-freight_remaining.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "daro_thanks",
+      "title": "Cisterns full",
+      "text": "Shaft held pressure clean to the first cistern and back. You kept two outposts on the map this week, friend.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_freight_daro-daro_thanks.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Safe roads, Daro.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     }
   ],
   "shop": {

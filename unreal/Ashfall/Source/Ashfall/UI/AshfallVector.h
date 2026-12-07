@@ -55,4 +55,14 @@ namespace AshfallVector
 
 	/** A transient white texture from an alpha buffer (used by the procedural falloffs too). */
 	ASHFALL_API UTexture2D* MakeAlphaTexture(const TArray<uint8>& Alpha, int32 W, int32 H, bool bBilinear = true);
+
+	/** Sanitized asset stem for a vector icon name (non-alphanumeric characters replaced with '_'). */
+	ASHFALL_API FString SanitizeAssetName(const FString& Name);
+	/** Pre-baked UI UTexture2D loaded from /Game/Ashfall/UI/Icons/ (no runtime SVG parsing or rasterization). */
+	ASHFALL_API UTexture2D* BakedIcon(const FString& Name, bool bHalo = false, float StrokePx = 1.5f);
+	/** Pre-baked ASHFALL wordmark UTexture2D loaded from /Game/Ashfall/UI/Icons/. */
+	ASHFALL_API UTexture2D* BakedWordmark(bool bAccent = false);
+	/** Diagnostics counters incremented when legacy runtime SVG JSON loading or CPU rasterization runs. */
+	ASHFALL_API int32 RuntimeRasterizeCount();
+	ASHFALL_API int32 RuntimeJsonLoadCount();
 }

@@ -2,19 +2,294 @@
 
 #include "Blueprint/SlateBlueprintLibrary.h"
 #include "Blueprint/WidgetTree.h"
+#include "CommonInputSubsystem.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/OverlaySlot.h"
 #include "Components/TextBlock.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "Engine/Engine.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/Texture2D.h"
+#include "Engine/World.h"
+#include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Game/AshfallSessionSubsystem.h"
+#include "HAL/PlatformTime.h"
+#include "Misc/FileHelper.h"
 #include "UI/AshfallInterfaceAudio.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallWidgetBase)
 
 using namespace AshfallStyle;
+
+TOptional<bool> UAshfallWidgetBase::TestGamepadOverride;
+TOptional<bool> UAshfallWidgetBase::TestPlayStationOverride;
+TOptional<bool> UAshfallWidgetBase::TestDualSenseOverride;
+
+namespace AshfallUiInput
+{
+	class FInputDeviceTracker : public IInputProcessor
+	{
+	public:
+		bool bGamepad = UAshfallWidgetBase::IsGamepadConnected();
+		double LastGamepadTime = 0.0;
+		virtual void Tick(const float, FSlateApplication&, TSharedRef<ICursor>) override {}
+		virtual bool HandleKeyDownEvent(FSlateApplication&, const FKeyEvent& E) override
+		{
+			if (E.GetKey().IsGamepadKey())
+			{
+				bGamepad = true;
+				LastGamepadTime = FPlatformTime::Seconds();
+			}
+			else if (!E.GetKey().IsMouseButton())
+			{
+				bGamepad = false;
+			}
+			return false;
+		}
+		virtual bool HandleAnalogInputEvent(FSlateApplication&, const FAnalogInputEvent& E) override
+		{
+			if (E.GetKey().IsGamepadKey() && FMath::Abs(E.GetAnalogValue()) > 0.25f)
+			{
+				bGamepad = true;
+				LastGamepadTime = FPlatformTime::Seconds();
+			}
+			return false;
+		}
+		virtual bool HandleMouseMoveEvent(FSlateApplication&, const FPointerEvent& E) override
+		{
+			if (FPlatformTime::Seconds() - LastGamepadTime > 2.0 && E.GetCursorDelta().SizeSquared() > 144.0)
+			{
+				bGamepad = false;
+			}
+			return false;
+		}
+		virtual bool HandleMouseButtonDownEvent(FSlateApplication&, const FPointerEvent&) override
+		{
+			bGamepad = false;
+			return false;
+		}
+		virtual const TCHAR* GetDebugName() const override { return TEXT("AshfallInputDeviceTracker"); }
+	};
+
+	FInputDeviceTracker& Tracker()
+	{
+		static TSharedPtr<FInputDeviceTracker> Instance;
+		if (!Instance.IsValid())
+		{
+			Instance = MakeShared<FInputDeviceTracker>();
+			if (FSlateApplication::IsInitialized())
+			{
+				FSlateApplication::Get().RegisterInputPreProcessor(Instance);
+			}
+		}
+		return *Instance;
+	}
+}
+
+void UAshfallWidgetBase::EnsureGamepadTracker()
+{
+	(void)AshfallUiInput::Tracker();
+}
+
+bool UAshfallWidgetBase::IsGamepadConnected()
+{
+	if (TestGamepadOverride.IsSet())
+	{
+		return false;
+	}
+#if PLATFORM_LINUX
+	static double LastCheckTime = -10.0;
+	static bool bCachedConnected = false;
+	const double Now = FPlatformTime::Seconds();
+	if (Now - LastCheckTime >= 2.0)
+	{
+		LastCheckTime = Now;
+		bCachedConnected = false;
+		FString Devices;
+		if (FFileHelper::LoadFileToString(Devices, TEXT("/proc/bus/input/devices")))
+		{
+			if (Devices.Contains(TEXT("Vendor=054c"), ESearchCase::IgnoreCase)
+				|| Devices.Contains(TEXT("DualSense"), ESearchCase::IgnoreCase)
+				|| Devices.Contains(TEXT("DualShock"), ESearchCase::IgnoreCase)
+				|| Devices.Contains(TEXT("PS5"), ESearchCase::IgnoreCase)
+				|| Devices.Contains(TEXT("Vendor=045e"), ESearchCase::IgnoreCase)
+				|| Devices.Contains(TEXT("Xbox"), ESearchCase::IgnoreCase))
+			{
+				bCachedConnected = true;
+			}
+			else
+			{
+				TArray<FString> Blocks;
+				Devices.ParseIntoArray(Blocks, TEXT("\n\n"));
+				for (const FString& Block : Blocks)
+				{
+					if (Block.Contains(TEXT("uhid"), ESearchCase::IgnoreCase)
+						&& Block.Contains(TEXT("js"), ESearchCase::IgnoreCase)
+						&& Block.Contains(TEXT("EV=20000b"), ESearchCase::IgnoreCase))
+					{
+						bCachedConnected = true;
+						break;
+					}
+				}
+			}
+		}
+	}
+	return bCachedConnected;
+#else
+	return false;
+#endif
+}
+
+bool UAshfallWidgetBase::IsGamepadActive(const UObject* WorldContext)
+{
+	if (TestGamepadOverride.IsSet())
+	{
+		return *TestGamepadOverride;
+	}
+	const bool bTracked = AshfallUiInput::Tracker().bGamepad;
+	const UWorld* World = GEngine && WorldContext ? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull) : nullptr;
+	if (const APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr)
+	{
+		if (ULocalPlayer* LP = PC->GetLocalPlayer())
+		{
+			if (UCommonInputSubsystem* CIS = UCommonInputSubsystem::Get(LP))
+			{
+				const ECommonInputType Want = bTracked ? ECommonInputType::Gamepad : ECommonInputType::MouseAndKeyboard;
+				if (CIS->GetCurrentInputType() != Want)
+				{
+					CIS->SetCurrentInputType(Want);
+				}
+				return CIS->GetCurrentInputType() == ECommonInputType::Gamepad;
+			}
+		}
+	}
+	return bTracked;
+}
+
+bool UAshfallWidgetBase::IsPlayStationGamepad()
+{
+	if (TestPlayStationOverride.IsSet())
+	{
+		return *TestPlayStationOverride;
+	}
+	if (TestGamepadOverride.IsSet())
+	{
+		return false;
+	}
+#if PLATFORM_LINUX
+	static double LastCheckTime = -10.0;
+	static bool bCachedPlayStation = false;
+	const double Now = FPlatformTime::Seconds();
+	if (Now - LastCheckTime >= 2.0)
+	{
+		LastCheckTime = Now;
+		FString Devices;
+		if (FFileHelper::LoadFileToString(Devices, TEXT("/proc/bus/input/devices")))
+		{
+			bCachedPlayStation = Devices.Contains(TEXT("Vendor=054c"), ESearchCase::IgnoreCase)
+				|| Devices.Contains(TEXT("DualSense"), ESearchCase::IgnoreCase)
+				|| Devices.Contains(TEXT("DualShock"), ESearchCase::IgnoreCase)
+				|| Devices.Contains(TEXT("PS5"), ESearchCase::IgnoreCase);
+		}
+		else
+		{
+			bCachedPlayStation = false;
+		}
+	}
+	return bCachedPlayStation;
+#else
+	return false;
+#endif
+}
+
+bool UAshfallWidgetBase::IsDualSenseConnected()
+{
+	if (TestDualSenseOverride.IsSet())
+	{
+		return *TestDualSenseOverride;
+	}
+	if (TestGamepadOverride.IsSet())
+	{
+		return false;
+	}
+#if PLATFORM_LINUX
+	static double LastCheckTime = -10.0;
+	static bool bCachedDualSense = false;
+	const double Now = FPlatformTime::Seconds();
+	if (Now - LastCheckTime >= 2.0)
+	{
+		LastCheckTime = Now;
+		bCachedDualSense = false;
+		FString Devices;
+		if (FFileHelper::LoadFileToString(Devices, TEXT("/proc/bus/input/devices")))
+		{
+			TArray<FString> Blocks;
+			Devices.ParseIntoArray(Blocks, TEXT("\n\n"));
+			for (const FString& Block : Blocks)
+			{
+				if (Block.Contains(TEXT("DualSense"), ESearchCase::IgnoreCase)
+					|| (Block.Contains(TEXT("Vendor=054c"), ESearchCase::IgnoreCase)
+						&& (Block.Contains(TEXT("Product=0ce6"), ESearchCase::IgnoreCase)
+							|| Block.Contains(TEXT("Product=0df2"), ESearchCase::IgnoreCase)
+							|| Block.Contains(TEXT("PS5"), ESearchCase::IgnoreCase)
+							|| Block.Contains(TEXT("Wireless Controller"), ESearchCase::IgnoreCase))))
+				{
+					bCachedDualSense = true;
+					break;
+				}
+			}
+		}
+	}
+	return bCachedDualSense;
+#else
+	return false;
+#endif
+}
+
+FString UAshfallWidgetBase::DisplayKeyCap(const FString& KbmCap, bool bGamepad)
+{
+	if (!bGamepad || KbmCap.IsEmpty())
+	{
+		return KbmCap;
+	}
+	if (IsPlayStationGamepad())
+	{
+		if (KbmCap == TEXT("Enter") || KbmCap == TEXT("Space") || KbmCap == TEXT("mouse-left")) { return TEXT("×"); }
+		if (KbmCap == TEXT("Esc") || KbmCap == TEXT("Escape")) { return TEXT("○"); }
+		if (KbmCap == TEXT("Backspace")) { return TEXT("Hold ○"); }
+		if (KbmCap == TEXT("R") || KbmCap == TEXT("K") || KbmCap == TEXT("F") || KbmCap == TEXT("E")) { return TEXT("□"); }
+		if (KbmCap == TEXT("Tab")) { return TEXT("Create"); }
+		if (KbmCap == TEXT("J") || KbmCap == TEXT("L") || KbmCap == TEXT("I") || KbmCap == TEXT("O")) { return TEXT("△"); }
+		if (KbmCap == TEXT("Q") || KbmCap == TEXT("[") || KbmCap == TEXT("Ctrl ←")) { return TEXT("L1"); }
+		if (KbmCap == TEXT("]") || KbmCap == TEXT("Ctrl →")) { return TEXT("R1"); }
+		if (KbmCap == TEXT("Alt") || KbmCap == TEXT("Left Alt") || KbmCap == TEXT("Shift")) { return TEXT("L2"); }
+		if (KbmCap == TEXT("F12") || KbmCap == TEXT("Ctrl")) { return TEXT("R2"); }
+		if (KbmCap == TEXT("↑ ↓") || KbmCap == TEXT("← →") || KbmCap == TEXT("↑") || KbmCap == TEXT("↓") || KbmCap == TEXT("←") || KbmCap == TEXT("→")) { return TEXT("D-Pad"); }
+		if (KbmCap == TEXT("A E")) { return TEXT("L"); }
+		if (KbmCap == TEXT("V")) { return TEXT("R3"); }
+		if (KbmCap == TEXT("G")) { return TEXT("D-Right"); }
+		if (KbmCap == TEXT("H")) { return TEXT("△"); }
+		return KbmCap;
+	}
+	if (KbmCap == TEXT("Enter") || KbmCap == TEXT("Space") || KbmCap == TEXT("mouse-left")) { return TEXT("A"); }
+	if (KbmCap == TEXT("Esc") || KbmCap == TEXT("Escape")) { return TEXT("B"); }
+	if (KbmCap == TEXT("Backspace")) { return TEXT("Hold B"); }
+	if (KbmCap == TEXT("R") || KbmCap == TEXT("K") || KbmCap == TEXT("F") || KbmCap == TEXT("E")) { return TEXT("X"); }
+	if (KbmCap == TEXT("Tab") || KbmCap == TEXT("J") || KbmCap == TEXT("L") || KbmCap == TEXT("I") || KbmCap == TEXT("O")) { return TEXT("Y"); }
+	if (KbmCap == TEXT("Q") || KbmCap == TEXT("[") || KbmCap == TEXT("Ctrl ←")) { return TEXT("LB"); }
+	if (KbmCap == TEXT("]") || KbmCap == TEXT("Ctrl →")) { return TEXT("RB"); }
+	if (KbmCap == TEXT("Alt") || KbmCap == TEXT("Left Alt") || KbmCap == TEXT("Shift")) { return TEXT("LT"); }
+	if (KbmCap == TEXT("F12") || KbmCap == TEXT("Ctrl")) { return TEXT("RT"); }
+	if (KbmCap == TEXT("↑ ↓") || KbmCap == TEXT("← →") || KbmCap == TEXT("↑") || KbmCap == TEXT("↓") || KbmCap == TEXT("←") || KbmCap == TEXT("→")) { return TEXT("D-Pad"); }
+	if (KbmCap == TEXT("A E")) { return TEXT("LS"); }
+	if (KbmCap == TEXT("V")) { return TEXT("RS"); }
+	if (KbmCap == TEXT("G")) { return TEXT("LS Click"); }
+	if (KbmCap == TEXT("H")) { return TEXT("View"); }
+	return KbmCap;
+}
 
 UAshfallSessionSubsystem* UAshfallWidgetBase::GetSession() const
 {
@@ -61,12 +336,15 @@ UAshfallPaint* UAshfallWidgetBase::MakeIcon(const FString& Icon, float Size, con
 float UAshfallWidgetBase::HintsWidth(const TArray<TPair<FString, FString>>& Hints, float GlyphPx, float WordPx, float CapHeight)
 {
 	const FSlateFontInfo Word = AshfallFonts::Make(EFace::TextRegular, WordPx);
+	const bool bGamepad = IsGamepadActive();
 	float X = 0.f;
 	for (int32 I = 0; I < Hints.Num(); ++I)
 	{
 		if (I > 0) { X += 24.f; }
+		const FString Translated = DisplayKeyCap(Hints[I].Key, bGamepad);
 		TArray<FString> Caps;
-		Hints[I].Key.ParseIntoArray(Caps, TEXT(" "));
+		if (bGamepad && Translated != Hints[I].Key) { Caps.Add(Translated); }
+		else { Translated.ParseIntoArray(Caps, TEXT(" ")); }
 		for (const FString& Cap : Caps) { X += AshfallDraw::KeyCapWidth(Cap, CapHeight, GlyphPx) + 4.f; }
 		X += 4.f + AshfallDraw::Measure(Hints[I].Value, Word).X;
 	}
@@ -76,12 +354,15 @@ float UAshfallWidgetBase::HintsWidth(const TArray<TPair<FString, FString>>& Hint
 void UAshfallWidgetBase::PaintHints(AshfallDraw::FCtx& C, FVector2f Pos, const TArray<TPair<FString, FString>>& Hints, bool bOverScene, float GlyphPx, float WordPx, float CapHeight)
 {
 	const FSlateFontInfo Word = AshfallFonts::Make(EFace::TextRegular, WordPx, 0.f, HaloPx, HaloOutline());
+	const bool bGamepad = IsGamepadActive();
 	float X = Pos.X;
 	for (int32 I = 0; I < Hints.Num(); ++I)
 	{
 		if (I > 0) { X += 24.f; }
+		const FString Translated = DisplayKeyCap(Hints[I].Key, bGamepad);
 		TArray<FString> Caps;
-		Hints[I].Key.ParseIntoArray(Caps, TEXT(" "));
+		if (bGamepad && Translated != Hints[I].Key) { Caps.Add(Translated); }
+		else { Translated.ParseIntoArray(Caps, TEXT(" ")); }
 		for (const FString& Cap : Caps)
 		{
 			X += AshfallDraw::KeyCap(C, Cap, FVector2f(X, Pos.Y), CapHeight, WhiteDim(), White(), GlyphPx) + 4.f;
@@ -95,7 +376,7 @@ void UAshfallWidgetBase::PaintHints(AshfallDraw::FCtx& C, FVector2f Pos, const T
 
 UAshfallPaint* UAshfallWidgetBase::MakeHints(const TArray<TPair<FString, FString>>& Hints, bool bOverScene, float GlyphPx, float WordPx, float CapHeight)
 {
-	const float W = HintsWidth(Hints, Larger(GlyphPx), Larger(WordPx), Larger(CapHeight));
+	const float W = HintsWidth(Hints, Larger(GlyphPx), Larger(WordPx), Larger(CapHeight)) + 24.f;
 	const float H = Larger(CapHeight);
 	return MakePaint(FVector2D(W, H), [Hints, bOverScene, GlyphPx, WordPx, CapHeight](AshfallDraw::FCtx& C, FVector2f)
 	{
@@ -229,7 +510,8 @@ FAshfallButtonLookFn UAshfallWidgetBase::LookFor(EAshfallLook Look, const FStrin
 				AshfallDraw::Rect(C, FVector2f(-13.f, (S.Y - 14.f) * 0.5f), FVector2f(3.f, 14.f), WithAlpha(CyanBright(), F));
 			}
 			const FLinearColor CapOutline = F > 0.5f ? White() : (St.bHovered ? Cyan() : WhiteDim());
-			X += AshfallDraw::KeyCap(C, KeyCapText, FVector2f(X, (S.Y - CapH) * 0.5f), CapH, CapOutline, White(), Glyph) + 8.f;
+			const FString DrawnCap = UAshfallWidgetBase::DisplayKeyCap(KeyCapText, UAshfallWidgetBase::IsGamepadActive());
+			X += AshfallDraw::KeyCap(C, DrawnCap, FVector2f(X, (S.Y - CapH) * 0.5f), CapH, CapOutline, White(), Glyph) + 8.f;
 			AshfallDraw::Text(C, Label, InFont, FVector2f(X, (S.Y - TS.Y) * 0.5f), (F > 0.5f || St.bHovered) ? White() : WhiteDim());
 			break;
 		}
@@ -267,30 +549,6 @@ UAshfallButton* UAshfallWidgetBase::MakeTextButton(const FString& Label, const F
 			{
 				Self->Cue(EAshfallCue::SystemMove);
 			}
-			Self->RememberFocus(WeakButton.Get());
-		}
-	};
-	return Button;
-}
-
-UAshfallButton* UAshfallWidgetBase::MakeContentButton(UWidget* Content, EAshfallLook Look, TFunction<void()> OnClick, const FMargin& InPadding, FVector2D MinSize)
-{
-	UAshfallButton* Button = WidgetTree->ConstructWidget<UAshfallButton>(UAshfallButton::StaticClass());
-	Button->Padding = InPadding;
-	Button->MinSize = MinSize;
-	Button->OnClicked = MoveTemp(OnClick);
-	Button->Look = LookFor(Look, FString(), Font(AshfallTokens::Type::Body), FString(), FString());
-	if (Content)
-	{
-		Content->SetVisibility(ESlateVisibility::HitTestInvisible);
-		Button->SetContent(Content);
-	}
-	TWeakObjectPtr<UAshfallWidgetBase> WeakThis(this);
-	TWeakObjectPtr<UAshfallButton> WeakButton(Button);
-	Button->OnFocused = [WeakThis, WeakButton]()
-	{
-		if (UAshfallWidgetBase* Self = WeakThis.Get())
-		{
 			Self->RememberFocus(WeakButton.Get());
 		}
 	};
@@ -438,5 +696,65 @@ void UAshfallWidgetBase::AppendQaElements(TArray<TSharedPtr<FJsonValue>>& OutEle
 			MakeShared<FJsonValueNumber>(Size.X), MakeShared<FJsonValueNumber>(Size.Y) };
 		Element->SetArrayField(TEXT("bounds"), Bounds);
 		OutElements.Add(MakeShared<FJsonValueObject>(Element));
+	}
+}
+
+void UAshfallWidgetBase::PaintHoloPortrait(AshfallDraw::FCtx& C, FVector2f Size, UTexture2D* Portrait, const FString& Tag, float PhaseSeconds, float VoiceActivity)
+{
+	if (Size.X <= 4.f || Size.Y <= 4.f)
+	{
+		return;
+	}
+	// Outer dark holo backing & chamfered frame on Layer
+	AshfallDraw::CutFrame(C, FVector2f::ZeroVector, Size, FVector4f(10.f, 4.f, 10.f, 4.f), BgPanelDeep(), WithAlpha(Cyan(), 0.85f), 1.5f, true);
+
+	// Bump Slate layers explicitly so the portrait and HUD chrome always sort cleanly over CutFrame's FillPoly
+	AshfallDraw::FCtx ImgCtx(C.Out, C.Layer + 2, C.Geo, C.Opacity);
+	AshfallDraw::FCtx HudCtx(C.Out, C.Layer + 3, C.Geo, C.Opacity);
+	AshfallDraw::Brackets(HudCtx, FVector2f(4.f, 4.f), Size - FVector2f(8.f, 8.f), 10.f, 1.5f, WithAlpha(CyanBright(), 0.95f), false);
+
+	// Top status strip
+	AshfallDraw::Diamond(HudCtx, FVector2f(14.f, 12.f), 6.f, CyanBright(), true);
+	AshfallDraw::Text(HudCtx, Tag, FontPx(EFace::CapsSemiBold, 9.5f, 1.0f), FVector2f(22.f, 6.f), CyanBright());
+
+	// Interior square portrait image
+	const float Pad = 8.f;
+	const float Top = 22.f;
+	const float ImgSize = FMath::Max(16.f, FMath::Min(Size.X - Pad * 2.f, Size.Y - Top - 18.f));
+	const FVector2f ImgPos((Size.X - ImgSize) * 0.5f, Top);
+	if (Portrait)
+	{
+		AshfallDraw::Texture(ImgCtx, Portrait, ImgPos, FVector2f(ImgSize, ImgSize), FLinearColor(0.96f, 0.99f, 1.0f, 1.0f));
+	}
+	else
+	{
+		AshfallDraw::Rect(ImgCtx, ImgPos, FVector2f(ImgSize, ImgSize), WithAlpha(CyanDim(), 0.25f));
+	}
+	AshfallDraw::Lines(HudCtx, {
+		ImgPos,
+		ImgPos + FVector2f(ImgSize, 0.f),
+		ImgPos + FVector2f(ImgSize, ImgSize),
+		ImgPos + FVector2f(0.f, ImgSize)
+	}, WithAlpha(Cyan(), 0.45f), 1.f, true, false);
+
+	// Subtle horizontal holographic scanlines over portrait region
+	for (float Y = ImgPos.Y + 3.f; Y < ImgPos.Y + ImgSize - 2.f; Y += 6.f)
+	{
+		AshfallDraw::Rect(HudCtx, FVector2f(ImgPos.X, Y), FVector2f(ImgSize, 1.f), WithAlpha(Cyan(), 0.045f));
+	}
+
+	// Bottom animated carrier / voice waveform bars
+	const int32 BarCount = 14;
+	const float BarAreaW = ImgSize - 8.f;
+	const float Step = BarAreaW / float(BarCount);
+	const float BaseY = Size.Y - 12.f;
+	const float Active = FMath::Clamp(VoiceActivity, 0.f, 1.f);
+	for (int32 I = 0; I < BarCount; ++I)
+	{
+		const float Wave = 0.5f + 0.5f * FMath::Sin(PhaseSeconds * 9.5f + float(I) * 0.85f);
+		const float H = 2.f + (1.5f + 5.5f * Wave) * Active;
+		const float X = ImgPos.X + 4.f + float(I) * Step;
+		AshfallDraw::Rect(HudCtx, FVector2f(X, BaseY - H), FVector2f(FMath::Max(2.f, Step - 2.f), H),
+			WithAlpha(Active > 0.1f ? CyanBright() : Cyan(), 0.35f + 0.55f * Active));
 	}
 }

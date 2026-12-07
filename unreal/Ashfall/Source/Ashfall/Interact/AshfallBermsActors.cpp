@@ -1,24 +1,30 @@
 #include "Interact/AshfallBermsActors.h"
 
+#include "Camera/AshfallCinematicSubsystem.h"
 #include "Combat/AshfallDroidEncounter.h"
 #include "Combat/AshfallHealthComponent.h"
 #include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Core/AshfallUnitySpace.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallFieldOrderProgress.h"
 #include "Game/AshfallFieldOrders.h"
+#include "Game/AshfallLatticeModel.h"
 #include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Game/AshfallShopModel.h"
 #include "Game/AshfallStashModel.h"
 #include "Interact/AshfallBermsWorldData.h"
+#include "Kismet/GameplayStatics.h"
 #include "Loot/AshfallLootDrops.h"
 #include "Player/AshfallCharacter.h"
 #include "UI/Anchor/AshfallAnchorDeviceApps.h"
 #include "UI/AshfallInterfaceAudio.h"
+#include "UI/AshfallUiSubsystem.h"
 
 namespace AshfallBermsActorsLocal
 {
@@ -113,6 +119,14 @@ void AAshfallFieldDataSlate::Interact(AAshfallCharacter* Instigator)
 		? FString::Printf(TEXT("Data slate logged: %s (%s). "), *Entry->Title, *Entry->Author)
 		: FString::Printf(TEXT("%s: "), *Entry->Title);
 	Core.Notify(Prefix + Entry->Body + CipherNote, TEXT("Ward Notes"));
+	if (UAshfallUiSubsystem* Ui = UAshfallUiSubsystem::Get(GetWorld()))
+	{
+		const FString Footnote = FAshfallFieldSlateCatalog::ArchiveFootnote(
+			Entry->Id,
+			Core.HasFlag(TEXT("freight:conflict")),
+			Core.HasFlag(TEXT("freight:listening")));
+		Ui->OpenSlateDocument(Entry->Title, Entry->Author, Entry->LocationHint, Entry->Body, Entry->CipherCode, Footnote);
+	}
 	Cue(EAshfallCue::Trade);
 	RefreshPrompt();
 }
@@ -198,6 +212,13 @@ AAshfallLockedSalvageCache::AAshfallLockedSalvageCache()
 	PadlockHitVolume->SetCollisionResponseToAllChannels(ECR_Ignore);
 	PadlockHitVolume->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 
+	PadlockMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PadlockMesh"));
+	PadlockMesh->SetupAttachment(RootComponent);
+	PadlockMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PadlockMesh->SetGenerateOverlapEvents(false);
+	PadlockMesh->SetCastShadow(true);
+	PadlockMesh->SetVisibility(false);
+
 	PadlockHealth = CreateDefaultSubobject<UAshfallHealthComponent>(TEXT("PadlockHealth"));
 	PadlockHealth->bAimTarget = false;
 	PadlockHealth->AimOffsetUnity = FVector(0.0, 0.5, 0.0);
@@ -222,6 +243,27 @@ void AAshfallLockedSalvageCache::ConfigureLock()
 	if (PadlockHitVolume)
 	{
 		PadlockHitVolume->SetCollisionEnabled(bNeedPadlock ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+	}
+	if (PadlockMesh)
+	{
+		if (bNeedPadlock && !PadlockMesh->GetStaticMesh())
+		{
+			if (UStaticMesh* Sm = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Ashfall/Ported/RodinPrimitives/rusted_padlock/SM_rusted_padlock.SM_rusted_padlock"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+			{
+				PadlockMesh->SetStaticMesh(Sm);
+				const FBox Box = Sm->GetBoundingBox();
+				const FVector Size = Box.GetSize();
+				const float HeightCm = FMath::Max(1.f, static_cast<float>(Size.Z));
+				const float Scale = 22.f / HeightCm;
+				const float YawDeg = (Size.X > Size.Y) ? 90.f : 0.f;
+				const FRotator RelRot(0.f, YawDeg, 0.f);
+				const FVector RotCenter = RelRot.RotateVector(Box.GetCenter() * Scale);
+				PadlockMesh->SetRelativeRotation(RelRot);
+				PadlockMesh->SetRelativeScale3D(FVector(Scale));
+				PadlockMesh->SetRelativeLocation(FVector(46.5f, 0.f, 46.f) - RotCenter);
+			}
+		}
+		PadlockMesh->SetVisibility(bNeedPadlock && PadlockMesh->GetStaticMesh() != nullptr);
 	}
 	if (PadlockHealth)
 	{
@@ -279,6 +321,7 @@ void AAshfallLockedSalvageCache::OnPadlockBroken()
 		S->GetCore().Notify(FString::Printf(TEXT("%s padlock shot off. Press E to loot."), *DisplayName), TEXT("Salvage"));
 	}
 	if (PadlockHitVolume) PadlockHitVolume->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (PadlockMesh) PadlockMesh->SetVisibility(false);
 	if (PadlockHealth) PadlockHealth->bAimTarget = false;
 	Cue(EAshfallCue::Trade);
 	RefreshPrompt();
@@ -475,7 +518,17 @@ void AAshfallFreightPoint::Interact(AAshfallCharacter* Instigator)
 	{
 	case 0:
 		C.SetFlag(NotebookFlag);
-		C.Notify(TEXT("Third night at the cairn. Two strokes for the leaning spar, one for the notch in the wash. The worker walks where its shadow crosses the old loading rail. Pell's books might still have the consignment. Check the sketch in J → Ward Notes."), TEXT("Scavenger's notebook"));
+		C.Notify(TEXT("Sera Venn's last page: Third night at the cairn. Two strokes for the leaning spar, one for the notch in the wash. The worker walks where its shadow crosses the old loading rail. Pell's books might still have the consignment. Check J → Ward Notes."), TEXT("Sera Venn's notebook"));
+		if (UAshfallUiSubsystem* Ui = UAshfallUiSubsystem::Get(GetWorld()))
+		{
+			Ui->OpenSlateDocument(
+				TEXT("Sera Venn · Last Page"),
+				TEXT("Sera Venn (Scavenger)"),
+				TEXT("Outer Berms · abandoned camp"),
+				TEXT("Third night watching from the cairn. Two pencil strokes for the leaning spar, one for the notch in the dry wash. The same worker walks where its shadow crosses the old loading rail—carrying freight on a shift nobody ordered.\n\nIf I don't make it back before the dust settles, check Pell's tally books at Node 07 for the mark beside this sketch."),
+				FString(),
+				TEXT("WARD NOTES · FREIGHT INVESTIGATION TRAIL OPENED"));
+		}
 		break;
 	case 1:
 		C.SetFlag(SketchFlag);
@@ -483,10 +536,21 @@ void AAshfallFreightPoint::Interact(AAshfallCharacter* Instigator)
 		break;
 	case 2:
 	case 3:
+	{
+		const bool bFirstConflict = !C.HasFlag(ConflictFlag);
 		C.SetFlag(ConflictFlag);
+		if (C.Device()) C.Device()->Discover(TEXT("signal:identity_conflict"));
 		C.Notify(TEXT("IDENTITY CONFLICT. Consignment accepted. Receiver name rejected. Awaiting acknowledgement. The worker logged a loose sidearm as return freight and took it to the depot while its old shift was still running. Manual release at the seal box."),
 			Action == 2 ? TEXT("Freight worker") : TEXT("Loading rail"));
+		if (bFirstConflict)
+		{
+			if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()))
+			{
+				Cine->StartSequence(TEXT("identity_conflict"), false, FAshfallUnitySpace::PositionToUnity(GetActorLocation()));
+			}
+		}
 		break;
+	}
 	case 4:
 		if (C.HasFlag(SealsFlag))
 		{
@@ -657,6 +721,19 @@ void AAshfallWardenRescuePoint::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	using namespace AshfallBermsActorsLocal;
 	UAshfallSessionSubsystem* S = Session();
+	if (S && S->GetCore().HasFlag(RescueAccepted) && RescueRole == EWardenRescueRole::Warden && WardenIndex == 0 && !S->GetCore().HasFlag(TEXT("cine:rescue_arrival")))
+	{
+		if (const APawn* P = UGameplayStatics::GetPlayerPawn(GetWorld(), 0))
+		{
+			if (FVector::Dist2D(P->GetActorLocation(), GetActorLocation()) <= 2600.f)
+			{
+				if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()); Cine && !Cine->IsActive())
+				{
+					Cine->StartSequence(TEXT("warden_rescue_arrival"), false, FAshfallUnitySpace::PositionToUnity(GetActorLocation()));
+				}
+			}
+		}
+	}
 	if (S && S->GetCore().HasFlag(RescueAccepted) && !S->GetCore().HasFlag(RescueCleared))
 	{
 		if (const AAshfallDroidEncounter* Enc = FindEncounter(AttackersPath); Enc && Enc->Cleared())
@@ -670,6 +747,10 @@ void AAshfallWardenRescuePoint::Tick(float DeltaSeconds)
 		{
 			S->GetCore().SetFlag(RescueWave2Cleared);
 			S->GetCore().Notify(TEXT("Relay outpost held. The surviving Wardens salute you \u2014 Kell's rifle is yours for the road."), TEXT("Warden outpost"));
+			if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()); Cine && !Cine->IsActive())
+			{
+				Cine->StartSequence(TEXT("warden_rescue_salute"), false, FAshfallUnitySpace::PositionToUnity(GetActorLocation()));
+			}
 		}
 	}
 	RefreshState();
@@ -755,6 +836,14 @@ void AAshfallWardenRescuePoint::Interact(AAshfallCharacter* Instigator)
 			{
 				C.Notify(FString::Printf(TEXT("%s checked and safe · %d/3."), *WardenName, AidedCount), TEXT("Warden outpost"));
 			}
+			if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()); Cine && !Cine->IsActive())
+			{
+				static const TCHAR* WardenSeqs[] = { TEXT("warden_rescue_hale"), TEXT("warden_rescue_maren"), TEXT("warden_rescue_corv") };
+				if (WardenIndex >= 0 && WardenIndex < 3)
+				{
+					Cine->StartSequence(WardenSeqs[WardenIndex], false, FAshfallUnitySpace::PositionToUnity(GetActorLocation()));
+				}
+			}
 		}
 		else if (bComplete)
 		{
@@ -790,6 +879,10 @@ void AAshfallWardenRescuePoint::Interact(AAshfallCharacter* Instigator)
 			C.SetFlag(RescueWave2Started);
 			W2->Activate();
 			C.Notify(FString::Printf(TEXT("Kell's patrol rifle is yours (%d rounds, %d cr). Second wave incoming!"), RewardRounds, RewardCredits), TEXT("Warden outpost"));
+			if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()); Cine && !Cine->IsActive())
+			{
+				Cine->StartSequence(TEXT("warden_rescue_rifle"), false, FAshfallUnitySpace::PositionToUnity(GetActorLocation()));
+			}
 		}
 		else
 		{

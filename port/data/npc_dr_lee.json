@@ -1,0 +1,532 @@
+{
+  "schema": "ashfall-port/data/NpcDefinition/1",
+  "source": "Assets/AthenHill/Data/npc_dr_lee.asset",
+  "id": "npc_dr_lee",
+  "displayName": "Dr. Lee",
+  "role": "Ward Nano-Infirmary · Chief Scientist",
+  "entries": [
+    {
+      "node": "entry_conflict",
+      "requires": "flag:freight:conflict, !flag:dr_lee:conflict_debriefed"
+    },
+    {
+      "node": "entry_pip_ping",
+      "requires": "flag:robot:pip:met, !flag:dr_lee:pip_reported"
+    },
+    {
+      "node": "again",
+      "requires": "flag:dr_lee:met"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "entry_conflict",
+      "title": "Crimson telemetry spike",
+      "text": "Thank goodness you picked up! Half my Infirmary gauges slammed red thirty seconds ago—the same pre-Fall carrier burst that hit when you woke, only ten times louder. Catch your breath first, then tell me what that terminal threw at your eye.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-entry_conflict.wav",
+      "choices": [
+        {
+          "id": "debrief_now",
+          "label": "The terminal flagged me as an unresolved receiver.",
+          "next": "identity_debrief",
+          "action": "",
+          "requires": "",
+          "setFlag": "dr_lee:conflict_debriefed"
+        },
+        {
+          "id": "im_okay",
+          "label": "I'm fine—it shook me, that's all. Let's check other notes.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": "dr_lee:conflict_debriefed"
+        },
+        {
+          "id": "close",
+          "label": "Still clearing the dust. I'll call right back.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": "dr_lee:met"
+        }
+      ]
+    },
+    {
+      "id": "entry_pip_ping",
+      "title": "Infirmary frequency match",
+      "text": "Wait—don't drop the channel! Your telemetry just spiked in a clean two-note harmonic I haven't heard since you woke on my med bed. You're standing next to that machine from the crash, aren't you?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-entry_pip_ping.wav",
+      "choices": [
+        {
+          "id": "found_him",
+          "label": "I found the bot, Dr. Lee. Its name is Pip.",
+          "next": "found_pip",
+          "action": "",
+          "requires": "",
+          "setFlag": "dr_lee:pip_reported"
+        },
+        {
+          "id": "tell_later",
+          "label": "Hold that thought—I wanted to ask something else first.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": "dr_lee:met"
+        },
+        {
+          "id": "close",
+          "label": "Keeping an eye on the dunes first. Back soon.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": "dr_lee:met"
+        }
+      ]
+    },
+    {
+      "id": "greeting",
+      "title": "Triage Bay 02",
+      "text": "Good to see you upright. Whether you're standing right here in Nanofab Two or pinging me on the Anchor frequency, your neural link is holding steady. How are the new optics and implants settling in?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-greeting.wav",
+      "choices": [
+        {
+          "id": "pip_found",
+          "label": "Dr. Lee—I found the maintenance bot that pinged us. His name is Pip.",
+          "next": "found_pip",
+          "action": "",
+          "requires": "flag:robot:pip:met",
+          "setFlag": "dr_lee:pip_reported"
+        },
+        {
+          "id": "pip_early",
+          "label": "Did you get a better trace on that bot ping from the Infirmary?",
+          "next": "pip_trace_early",
+          "action": "",
+          "requires": "!flag:robot:pip:met",
+          "setFlag": "dr_lee:met"
+        },
+        {
+          "id": "mystery",
+          "label": "How did this implant even accept me when nothing else could?",
+          "next": "implant_mystery",
+          "action": "",
+          "requires": "",
+          "setFlag": "dr_lee:met"
+        },
+        {
+          "id": "close",
+          "label": "Just testing the link out in the sun. Talk soon.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": "dr_lee:met"
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "title": "Nano-Infirmary · Open Channel",
+      "text": "Infirmary line's open—just calibrating the nanofab sutures. Having you out there mapping Tir's buried grid beats staring at dead diagnostics all day. What's on your scope?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-again.wav",
+      "choices": [
+        {
+          "id": "pip_found",
+          "label": "Dr. Lee—I found that maintenance bot. His name is Pip.",
+          "next": "found_pip",
+          "action": "",
+          "requires": "flag:robot:pip:met",
+          "setFlag": "dr_lee:pip_reported"
+        },
+        {
+          "id": "pip_early",
+          "label": "Anything more on the western bot handshake?",
+          "next": "pip_trace_early",
+          "action": "",
+          "requires": "!flag:robot:pip:met",
+          "setFlag": ""
+        },
+        {
+          "id": "field_notes",
+          "label": "Compare field notes from the desert.",
+          "next": "field_hub",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Nothing urgent—keep the lamp lit. Out.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "pip_trace_early",
+      "title": "Two notes in the western sand",
+      "text": "Faintest two-tone carrier loop drifting in from somewhere past West Gate, out along the old industrial feeder lines. Most pre-Fall walkers either burned out or went feral decades ago—that one practically whispered hello when your wrist woke up. If you spot anything moving gently out there, tell me right away.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-pip_trace_early.wav",
+      "choices": [
+        {
+          "id": "mystery",
+          "label": "Ask about the implant and how we're solving this.",
+          "next": "implant_mystery",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Ask about something else.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "found_pip",
+      "title": "The walker named Pip",
+      "text": "Pip! Ha—even a maintenance chassis gets a proper name once someone listens back. Hold on, I'm overlaying Pip's carrier telemetry against the packet that woke Nanofab Two... There! Look at the waveform symmetry—it didn't lock onto your Anchor by accident. It waited for your specific Lattice key.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-found_pip.wav",
+      "choices": [
+        {
+          "id": "why_pip",
+          "label": "Why would a desert walker trust me instead of rushing me like the rest?",
+          "next": "pip_resonance",
+          "action": "",
+          "requires": "",
+          "setFlag": "dr_lee:pip_reported"
+        },
+        {
+          "id": "trusted",
+          "label": "We synced properly back in Ward—Pip's sharing my Lattice now.",
+          "next": "pip_trusted_bond",
+          "action": "",
+          "requires": "flag:robot:pip:trusted",
+          "setFlag": "dr_lee:pip_reported"
+        },
+        {
+          "id": "back",
+          "label": "Let's check other field notes.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": "dr_lee:pip_reported"
+        }
+      ]
+    },
+    {
+      "id": "pip_resonance",
+      "title": "Signal in the static",
+      "text": "That's the million-credit question. Every feral drone in the Berms runs corrupt tactical loops—noise biting noise. But Pip's memory lattice held onto one clean pre-Fall protocol: wait for a verified Anchor bearer. Either somebody left Pip waiting out there on purpose, or that implant in your head carries an older clearance than Ward realizes.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-pip_resonance.wav",
+      "choices": [
+        {
+          "id": "ward_life",
+          "label": "Ossa looked half ready to bolt Pip to the wall when we reached the gate.",
+          "next": "pip_ward_life",
+          "action": "",
+          "requires": "flag:cine:pip_gate",
+          "setFlag": ""
+        },
+        {
+          "id": "implant_link",
+          "label": "What kind of clearance could that salvaged Lattice actually carry?",
+          "next": "implant_why_me",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "pip_trusted_bond",
+      "title": "Trusted node online",
+      "text": "Wait—you allocated an entire capacity slot on your own Anchor just for a stray walker? That explains why my power graph looks completely balanced instead of bleeding static! Whatever Pip is carrying in that copper chassis, having him by your side out there beats walking Tir's dust alone.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-pip_trusted_bond.wav",
+      "choices": [
+        {
+          "id": "why_pip",
+          "label": "Think other intact machines out here might remember that protocol?",
+          "next": "pip_resonance",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "pip_ward_life",
+      "title": "Between Ward and the dust",
+      "text": "Bless Ossa's iron heart—she guards everyone behind those masonry blocks, even if she sees half a threat in every servo. Truth is, seeing a working pre-Fall machine obey someone calmly at West Gate probably terrified half the Watch. Let Ossa grumble; I'll vouch for Pip to Linn myself if anyone raises trouble.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-pip_ward_life.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Appreciate that, Dr. Lee. Back.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "implant_mystery",
+      "title": "Why the Lattice answered",
+      "text": "I sat with that chassis in a locked drawer for two years watching it fry every test bench in Ward. No living cortex should sync cleanly to damaged pre-Fall optical silk without rejection tremor. With you, the waveform went calm inside four heartbeats—almost like the hardware was waiting for the right key instead of forcing one.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-implant_mystery.wav",
+      "choices": [
+        {
+          "id": "why_me",
+          "label": "Do you think there was something in the crash wreckage before the haulers found me?",
+          "next": "implant_why_me",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "your_risk",
+          "label": "Why risk using pre-Fall hardware on a stranger from the dunes?",
+          "next": "implant_lee_risk",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Ask about something else.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "implant_why_me",
+      "title": "The unanswered wreck",
+      "text": "That's what keeps me up past second tea. The Karaveen haulers only salvaged half your transit pod before a dust shear buried the cockpit—no manifest, no corp transponder, just your bruised ribs and a scorched optic casing. Every machine you touch out there gives us another puzzle piece. Keep logging, and we'll piece your history together without guessing.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-implant_why_me.wav",
+      "choices": [
+        {
+          "id": "your_risk",
+          "label": "Still—thank you for taking that bet on me.",
+          "next": "implant_lee_risk",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "implant_lee_risk",
+      "title": "More than a clinic ledger",
+      "text": "Honestly? Half of Ward is content patching yesterday's rust until the wells dry out. When they brought you into my bay, all I saw was one impossible chance to save a life AND hear what Tir's buried network is still trying to say. We're partners in this—you walk the sand, I keep your signal steady.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-implant_lee_risk.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Glad to have you in my corner, Dr. Lee.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "field_hub",
+      "title": "Field telemetry & debriefs",
+      "text": "Alright, I've got the diagnostics slate open in front of me. Which trail reading do you want to pull up together?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-field_hub.wav",
+      "choices": [
+        {
+          "id": "conflict",
+          "label": "The crimson 'unresolved receiver' fault at the freight terminal.",
+          "next": "identity_debrief",
+          "action": "",
+          "requires": "flag:freight:conflict",
+          "setFlag": ""
+        },
+        {
+          "id": "warden",
+          "label": "The Warden ambush at the relay outpost.",
+          "next": "warden_rescue_debrief",
+          "action": "",
+          "requires": "flag:cine:rescue_salute",
+          "setFlag": ""
+        },
+        {
+          "id": "berms",
+          "label": "Conditions beyond West Gate and the desert archive.",
+          "next": "berms_report",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Go back to main topics.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "berms_report",
+      "title": "Reading the Outer Berms",
+      "text": "Your thermal loop jumps three degrees the second you cross West Gate, even through linen. Nobody in Ward admits how far the old aquifers and trunk lines actually stretch beneath that sand. Whenever you inspect an old slate or listening box out there, my receiver catches the echo—there's still a shadow of a grid breathing down below.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-berms_report.wav",
+      "choices": [
+        {
+          "id": "slates",
+          "label": "I read those fragments from Sera Venn's notebook.",
+          "next": "slates_debrief",
+          "action": "",
+          "requires": "flag:freight:page",
+          "setFlag": ""
+        },
+        {
+          "id": "listening",
+          "label": "There was a strange unattributed reply on the aquifer trunk.",
+          "next": "listening_debrief",
+          "action": "",
+          "requires": "flag:freight:listening",
+          "setFlag": ""
+        },
+        {
+          "id": "implant",
+          "label": "Could that underground grid tie back to my implant?",
+          "next": "implant_mystery",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "field_hub",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "identity_debrief",
+      "title": "Unresolved receiver",
+      "text": "Listen closely—that terminal didn't reject you. Look at the intake cross-reference I cached: 'unresolved receiver' means the old freight trunk recognized an active pre-Fall bearer slot on your Anchor... it just expected a person from eighty years ago to sign the packet. The network isn't hunting you—it's waiting for a response you haven't figured out how to give yet.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-identity_debrief.wav",
+      "choices": [
+        {
+          "id": "listening",
+          "label": "And something answered back on the listening box too.",
+          "next": "listening_debrief",
+          "action": "",
+          "requires": "flag:freight:listening",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "That gives me a lot to think about. Back.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "warden_rescue_debrief",
+      "title": "After the relay firefight",
+      "text": "You had my heart in my throat when those assault droids closed on the relay barricade—your cortisol telemetry went off the dial. Three Wardens walked back alive because you stepped into machine fire nobody asked you to face. Just... try not to spend every spare med cell out there, alright? I'd rather talk over tea than weld your ribs twice.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-warden_rescue_debrief.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Deal. I'll watch my cover, Dr. Lee.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "listening_debrief",
+      "title": "Shadow on the aquifer trunk",
+      "text": "Torr swore for years the deep trunk carried nothing but wind noise. Whatever echoed back at your wrist down there isn't a Ward repeater and it isn't a Karaveen beacon—it's running an obsolete handshake nobody alive remembers coding. Stay sharp around old relays until we learn whether it's a remnant caretaker or an alarm.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-listening_debrief.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "We'll trace it carefully. Back.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "slates_debrief",
+      "title": "Sera Venn's margins",
+      "text": "Sera Venn's handwriting turns up in half the Infirmary archives from before the second cistern dry-out. Everyone thought she walked west chasing ghost signals. Reading her field margin notes through your Anchor feels less like scavenging scrap and more like finishing a conversation she never got to send.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_dr_lee-slates_debrief.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "again",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    }
+  ],
+  "shop": {
+    "title": "",
+    "subtitle": "",
+    "supplies": false,
+    "parts": false,
+    "salvage": false,
+    "stockTags": [],
+    "excludeTags": [],
+    "items": []
+  },
+  "workbench": "",
+  "firstVisitGift": "",
+  "firstVisitGiftCount": 0
+}

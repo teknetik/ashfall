@@ -1,8 +1,9 @@
-// Loot window (Unity LootPanel, boards/trade loot-*): a Lattice overlay column at the right over a soft backing, the
-// cache's heading and counts, one tile per stack (rarest first), the item card of the focused or hovered stack, the
-// field pack readout, the selection line, Take all (R), Take 1, Take stack, Inventory (I), the key hints and the way
-// out. Click takes the stack, Ctrl-click or Enter takes one; an emptied cache closes the window. The takes go through
-// AshfallStations::FAshfallLootWindow (the world's cache hooks when combat sets them).
+// Loot window (Unity LootPanel, boards/trade loot-*): a compact Lattice overlay column at the right over a soft
+// backing, the cache's heading and counts, smaller tiles per stack (rarest first), the item card of the focused or
+// clicked stack, the field pack readout, the selection line, Take all (R), Transfer (T), Take 1, Pack (I), the key
+// hints and the way out. Click inspects an item without transferring it; T transfers the selected stack (Ctrl+T
+// takes one); an emptied cache closes the window. The takes go through AshfallStations::FAshfallLootWindow (the
+// world's cache hooks when combat sets them).
 #pragma once
 
 #include "CoreMinimal.h"

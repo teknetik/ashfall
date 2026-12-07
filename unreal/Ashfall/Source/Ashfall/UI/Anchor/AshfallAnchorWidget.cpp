@@ -1,6 +1,7 @@
 #include "UI/Anchor/AshfallAnchorWidget.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Combat/AshfallPlayerCombat.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/SizeBox.h"
@@ -24,6 +25,7 @@
 #include "UI/Anchor/AshfallAnchorJournalApp.h"
 #include "UI/Anchor/AshfallAnchorDeviceApps.h"
 #include "UI/Anchor/AshfallAnchorWristRig.h"
+#include "UI/AshfallUiSubsystem.h"
 #include "World/AshfallTimeSubsystem.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallAnchorWidget)
@@ -33,10 +35,10 @@ namespace R = AshfallAnchorRules;
 
 namespace AshfallAnchor
 {
-	// SHOT-v2 at 1080p: the workspace spans x 885-1775, y 87-658 (890 x 571 for the 870 x 563 panel).
-	constexpr float ShotScale = 890.f / 870.f, ShotCentreX = 1330.f, ShotTop = 87.f;
-	constexpr float HeaderTop = 5.f, BarTop = 41.f, BarH = 56.f, NoticeTop = 98.f, BodyTop = 118.f, FooterTop = 526.f, FooterH = 33.f;
-	constexpr float FooterLeft = 0.356f * 870.f;
+	// At 1080p: the 1080 x 620 workspace panel sits cleanly right-of-centre above the wrist emitter.
+	constexpr float ShotScale = 1.0f, ShotCentreX = 1270.f, ShotTop = 78.f;
+	constexpr float HeaderTop = 5.f, BarTop = 41.f, BarH = 56.f, NoticeTop = 98.f, BodyTop = 118.f, FooterTop = 583.f, FooterH = 33.f;
+	constexpr float FooterLeft = 280.f;
 	constexpr float NoticeSeconds = 6.f;
 	const FLinearColor PanelBacking() { return FLinearColor(FColor(0x10, 0x28, 0x32)); }
 
@@ -69,8 +71,10 @@ namespace AshfallAnchor
 					X += 3.f;
 				}
 			}
-			const FString& K = H.Keys[I];
-			if (K.StartsWith(TEXT("mouse-")))
+			const bool bGamepad = UAshfallWidgetBase::IsGamepadActive();
+			const FString& RawK = H.Keys[I];
+			const FString K = UAshfallWidgetBase::DisplayKeyCap(RawK, bGamepad);
+			if (!bGamepad && RawK.StartsWith(TEXT("mouse-")))
 			{
 				if (C) AshfallDraw::Icon(*C, K, FVector2f(X, Pos.Y), FVector2f(CapH, CapH), White());
 				X += CapH;
@@ -93,11 +97,6 @@ namespace AshfallAnchor
 	}
 }
 
-void UAshfallAnchorWidget::RegisterApp(EAshfallAnchorApp App, TSubclassOf<UAshfallAnchorApp> Class)
-{
-	AshfallAnchor::Registry().Add(App, Class);
-}
-
 EAshfallModal UAshfallAnchorWidget::ModalOf(EAshfallAnchorApp App)
 {
 	switch (App)
@@ -116,11 +115,9 @@ void UAshfallAnchorWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 	SetIsFocusable(true);
-	// All nine apps; another area can replace one with RegisterApp.
+	// All seven apps; another area can replace one with RegisterApp.
 	TMap<EAshfallAnchorApp, TSubclassOf<UAshfallAnchorApp>>& Reg = AshfallAnchor::Registry();
 	if (!Reg.Contains(EAshfallAnchorApp::Inventory)) Reg.Add(EAshfallAnchorApp::Inventory, UAshfallAnchorInventoryApp::StaticClass());
-	if (!Reg.Contains(EAshfallAnchorApp::Equipment)) Reg.Add(EAshfallAnchorApp::Equipment, UAshfallAnchorEquipmentApp::StaticClass());
-	if (!Reg.Contains(EAshfallAnchorApp::Implants)) Reg.Add(EAshfallAnchorApp::Implants, UAshfallAnchorImplantsApp::StaticClass());
 	if (!Reg.Contains(EAshfallAnchorApp::Stats)) Reg.Add(EAshfallAnchorApp::Stats, UAshfallAnchorStatsApp::StaticClass());
 	if (!Reg.Contains(EAshfallAnchorApp::Journal)) Reg.Add(EAshfallAnchorApp::Journal, UAshfallAnchorJournalApp::StaticClass());
 	if (!Reg.Contains(EAshfallAnchorApp::Craft)) Reg.Add(EAshfallAnchorApp::Craft, UAshfallAnchorCraftApp::StaticClass());
@@ -171,11 +168,12 @@ void UAshfallAnchorWidget::BuildPanel()
 		}
 	}));
 
-	// Application bar: nine equal entries across 16 .. 854.
-	const float BarW = PanelW - 32.f, EntryW = BarW / 9.f;
-	for (int32 I = 0; I < 9; ++I)
+	// Application bar: seven equal entries across 16 .. PanelW - 16.
+	const TArray<EAshfallAnchorApp>& BarApps = R::Bar();
+	const float BarW = PanelW - 32.f, EntryW = BarW / float(BarApps.Num());
+	for (int32 I = 0; I < BarApps.Num(); ++I)
 	{
-		const EAshfallAnchorApp App = static_cast<EAshfallAnchorApp>(I);
+		const EAshfallAnchorApp App = BarApps[I];
 		UAshfallButton* B = WidgetTree->ConstructWidget<UAshfallButton>(UAshfallButton::StaticClass());
 		B->MinSize = FVector2D(EntryW - 2.f, BarH - 6.f);
 		B->OnClicked = [Weak, App]() { if (Weak.IsValid()) Weak->OpenApp(App); };
@@ -188,11 +186,13 @@ void UAshfallAnchorWidget::BuildPanel()
 			const bool bIcons = Self && Self->bBarIcons;
 			if (bActive)
 			{
-				AshfallDraw::CutFrame(C, FVector2f(1.f, 1.f), S - FVector2f(2.f, 2.f), FVector4f(6.f, 0.f, 6.f, 0.f), WithAlpha(CyanFaint(), 0.65f), Cyan(), 1.5f); C.Layer += 1;
+				AshfallDraw::CutFrame(C, FVector2f(1.f, 1.f), S - FVector2f(2.f, 2.f), FVector4f(6.f, 0.f, 6.f, 0.f), WithAlpha(CyanFaint(), 0.72f), Cyan(), 1.5f); C.Layer += 1;
+				AshfallDraw::Rect(C, FVector2f(8.f, S.Y - 3.f), FVector2f(S.X - 16.f, 2.f), CyanBright());
+				AshfallDraw::Rect(C, FVector2f(12.f, S.Y - 8.f), FVector2f(S.X - 24.f, 6.f), WithAlpha(Cyan(), 0.16f));
 			}
 			else if (St.HoverAlpha > 0.01f)
 			{
-				AshfallDraw::CutFrame(C, FVector2f(1.f, 1.f), S - FVector2f(2.f, 2.f), FVector4f(6.f, 0.f, 6.f, 0.f), FLinearColor::Transparent, WithAlpha(CyanDim(), 0.8f * St.HoverAlpha), 1.f); C.Layer += 1;
+				AshfallDraw::CutFrame(C, FVector2f(1.f, 1.f), S - FVector2f(2.f, 2.f), FVector4f(6.f, 0.f, 6.f, 0.f), WithAlpha(CyanFaint(), 0.25f * St.HoverAlpha), WithAlpha(CyanDim(), 0.85f * St.HoverAlpha), 1.f); C.Layer += 1;
 			}
 			if (St.FocusAlpha > 0.01f)
 			{
@@ -258,7 +258,7 @@ void UAshfallAnchorWidget::BuildPanel()
 		S->SetAutoSize(false);
 		S->SetSize(FVector2D(UAshfallAnchorApp::BodyW, UAshfallAnchorApp::BodyH));
 	}
-	Apps.SetNum(9);
+	Apps.SetNum(static_cast<int32>(EAshfallAnchorApp::Count));
 	for (const TPair<EAshfallAnchorApp, TSubclassOf<UAshfallAnchorApp>>& Entry : Registry())
 	{
 		if (!Entry.Value)
@@ -324,6 +324,10 @@ void UAshfallAnchorWidget::NativeConstruct()
 
 void UAshfallAnchorWidget::NativeDestruct()
 {
+	if (UAshfallAnchorApp* A = AppWidget(Current))
+	{
+		A->OnAppHidden();
+	}
 	if (UAshfallAnchorWristRig* Rig = EnsureWristRig(false))
 	{
 		Rig->SetOpen(false);
@@ -357,7 +361,7 @@ bool UAshfallAnchorWidget::Usable(EAshfallAnchorApp App) const
 	{
 		return false;
 	}
-	if ((App == EAshfallAnchorApp::Equipment || App == EAshfallAnchorApp::Implants || App == EAshfallAnchorApp::Stats) && !S->GetCore().Character())
+	if (App == EAshfallAnchorApp::Stats && !S->GetCore().Character())
 	{
 		return false;
 	}
@@ -447,6 +451,10 @@ void UAshfallAnchorWidget::ApplyModal(EAshfallModal Modal)
 	}
 	else if (bOpen)
 	{
+		if (UAshfallAnchorApp* A = AppWidget(Current))
+		{
+			A->OnAppHidden();
+		}
 		bOpen = false;
 		if (UAshfallAnchorWristRig* Rig = EnsureWristRig(false))
 		{
@@ -462,6 +470,13 @@ void UAshfallAnchorWidget::ApplyModal(EAshfallModal Modal)
 void UAshfallAnchorWidget::ShowApp(EAshfallAnchorApp App, bool bFocus)
 {
 	const bool bChanged = App != Current;
+	if (bChanged)
+	{
+		if (UAshfallAnchorApp* Prev = AppWidget(Current))
+		{
+			Prev->OnAppHidden();
+		}
+	}
 	Current = App;
 	if (R::IsPackPage(App))
 	{
@@ -653,10 +668,12 @@ void UAshfallAnchorWidget::NativeTick(const FGeometry& G, float Dt)
 	{
 		Widest = FMath::Max(Widest, AshfallDraw::Measure(R::Label(App).ToUpper(), FontPx(EFace::CapsSemiBold, 12.f, 0.f, false)).X);
 	}
-	bBarIcons = R::BarNeedsIcons(Widest, PanelW - 32.f, 9, 8.f);
-	for (int32 I = 0; I < BarButtons.Num(); ++I)
+	const TArray<EAshfallAnchorApp>& BarApps = R::Bar();
+	bBarIcons = R::BarNeedsIcons(Widest, PanelW - 32.f, BarApps.Num(), 8.f);
+	for (int32 I = 0; I < BarButtons.Num() && I < BarApps.Num(); ++I)
 	{
-		BarButtons[I]->SetIsEnabled(Usable(static_cast<EAshfallAnchorApp>(I)) || static_cast<EAshfallAnchorApp>(I) == Current);
+		const EAshfallAnchorApp App = BarApps[I];
+		BarButtons[I]->SetIsEnabled(Usable(App) || App == Current);
 	}
 	// Notice line fade.
 	const double Now = FSlateApplication::Get().GetCurrentTime();
@@ -689,7 +706,8 @@ void UAshfallAnchorWidget::NativeTick(const FGeometry& G, float Dt)
 		}
 	}
 	RefreshHints();
-	KeepFocus(BarButtons.IsValidIndex(static_cast<int32>(Current)) ? BarButtons[static_cast<int32>(Current)].Get() : CloseBox.Get());
+	const int32 CurBarIdx = BarApps.IndexOfByKey(Current);
+	KeepFocus(BarButtons.IsValidIndex(CurBarIdx) ? BarButtons[CurBarIdx].Get() : CloseBox.Get());
 }
 
 void UAshfallAnchorWidget::PaintBeam(AshfallDraw::FCtx& C, FVector2f S) const
@@ -698,10 +716,23 @@ void UAshfallAnchorWidget::PaintBeam(AshfallDraw::FCtx& C, FVector2f S) const
 	{
 		return;
 	}
-	// The beam: holographic light cone rising from the wrist device's live emitter nozzle into the panel's bottom-left
-	// projector cut (concept 1: the cut is over the left 244 units). Falls back to below-frame base in UI-only tests.
 	const float K = PanelScale;
-	const FVector2f Cut0 = PanelPos + FVector2f(18.f, PanelH - 4.f) * K, Cut1 = PanelPos + FVector2f(244.f, PanelH - 4.f) * K;
+	const float A = Unfold;
+	const double Now = FSlateApplication::Get().GetCurrentTime();
+	const bool bReduced = ReducedMotion();
+
+	// Feathered dark atmospheric halo behind the projected slate so cyan holography stays legible against sunlit sand.
+	if (UTexture2D* Soft = AshfallDraw::FalloffMatched(AshfallDraw::EFalloff::SoftBacking, 0.42f * A))
+	{
+		const FVector2f HaloPad(28.f * K, 22.f * K);
+		AshfallDraw::Texture(C, Soft, PanelPos - HaloPad, FVector2f(PanelW, PanelH) * K + HaloPad * 2.f,
+			FLinearColor::White, AshfallDraw::SoftBackingMargin());
+		C.Layer += 1;
+	}
+
+	// Holographic light cone rising from the wrist device's live emitter nozzle into the panel's bottom-left cut.
+	const FVector2f Cut0 = PanelPos + FVector2f(18.f, PanelH - 4.f) * K;
+	const FVector2f Cut1 = PanelPos + FVector2f(244.f, PanelH - 4.f) * K;
 	const FVector2f CutMid = (Cut0 + Cut1) * 0.5f;
 	FVector2f Base = FVector2f(PanelPos.X + 128.f * K, S.Y - 24.f);
 	bool bHaveLiveEmitter = false;
@@ -720,54 +751,111 @@ void UAshfallAnchorWidget::PaintBeam(AshfallDraw::FCtx& C, FVector2f S) const
 			}
 		}
 	}
-	const float Half = (bHaveLiveEmitter ? 18.f : 34.f) * K;
-	const float A = Unfold;
-	constexpr int32 Bands = 8;
+
+	const float Half = (bHaveLiveEmitter ? 16.f : 32.f) * K;
+	const float OuterHalf = Half * 1.85f;
+	const FVector2f OuterCut0 = Cut0 - FVector2f(18.f * K, 0.f);
+	const FVector2f OuterCut1 = Cut1 + FVector2f(26.f * K, 0.f);
+
+	// 24-band volumetric fan: wide soft outer veil + concentrated bright inner core.
+	constexpr int32 Bands = 24;
 	for (int32 I = 0; I < Bands; ++I)
 	{
 		const float T0 = float(I) / Bands, T1 = float(I + 1) / Bands;
-		auto At = [&](float T, bool bRight)
+		const float Tm = (T0 + T1) * 0.5f;
+		auto AtOuter = [&](float T, bool bRight)
 		{
-			const FVector2f Top = bRight ? Cut1 : Cut0;
-			const FVector2f Bottom = Base + FVector2f(bRight ? Half : -Half, 0.f);
-			return FMath::Lerp(Top, Bottom, T);
+			return FMath::Lerp(bRight ? OuterCut1 : OuterCut0, Base + FVector2f(bRight ? OuterHalf : -OuterHalf, 0.f), T);
 		};
-		const float Alpha = (0.28f - 0.14f * ((T0 + T1) * 0.5f)) * A;
-		AshfallDraw::FillPoly(C, { At(T0, false), At(T0, true), At(T1, true), At(T1, false) }, WithAlpha(Cyan(), Alpha));
+		auto AtInner = [&](float T, bool bRight)
+		{
+			return FMath::Lerp(bRight ? Cut1 : Cut0, Base + FVector2f(bRight ? Half * 0.72f : -Half * 0.72f, 0.f), T);
+		};
+		const float OuterAlpha = (0.10f + 0.14f * Tm * Tm) * A;
+		const float InnerAlpha = (0.14f + 0.22f * FMath::Pow(Tm, 1.4f)) * A;
+		AshfallDraw::FillPoly(C, { AtOuter(T0, false), AtOuter(T0, true), AtOuter(T1, true), AtOuter(T1, false) }, WithAlpha(CyanDim(), OuterAlpha));
+		AshfallDraw::FillPoly(C, { AtInner(T0, false), AtInner(T0, true), AtInner(T1, true), AtInner(T1, false) }, WithAlpha(Cyan(), InnerAlpha));
 	}
-	AshfallDraw::Line(C, Base - FVector2f(Half, 0.f), Cut0, WithAlpha(CyanBright(), 0.52f * A), 1.4f);
-	AshfallDraw::Line(C, Base, CutMid, WithAlpha(Cyan(), 0.28f * A), 1.2f);
-	AshfallDraw::Line(C, Base + FVector2f(Half, 0.f), Cut1, WithAlpha(CyanBright(), 0.45f * A), 1.4f);
+
+	// 7 luminous projection ray streaks fanning from the emitter lens to the panel aperture.
+	for (int32 R = 0; R < 7; ++R)
+	{
+		const float U = float(R) / 6.f;
+		const FVector2f TopPt = FMath::Lerp(Cut0, Cut1, U);
+		const FVector2f BotPt = Base + FVector2f((U - 0.5f) * 2.f * Half, 0.f);
+		const float EdgeFade = 1.f - FMath::Abs(U - 0.5f) * 1.15f;
+		const float StreakPulse = bReduced ? 1.f : (0.78f + 0.22f * FMath::Sin(float(Now * 2.4) + R * 1.1f));
+		const float RayAlpha = (R == 0 || R == 6 ? 0.44f : 0.26f * EdgeFade) * StreakPulse * A;
+		AshfallDraw::Line(C, BotPt, TopPt, WithAlpha(R == 3 ? CyanBright() : Cyan(), RayAlpha), (R == 3 || R == 0 || R == 6) ? 1.4f : 1.0f);
+	}
+
+	// 18 rising holographic dust/data motes drifting smoothly along the beam.
+	if (!bReduced)
+	{
+		for (int32 M = 0; M < 18; ++M)
+		{
+			const float Seed = float(M) * 0.6180339f;
+			const float Life = FMath::Frac(float(Now * (0.28 + 0.14 * FMath::Frac(Seed * 3.1f))) + Seed);
+			const float U = FMath::Frac(Seed * 7.37f);
+			const FVector2f TopPt = FMath::Lerp(Cut0 + FVector2f(8.f * K, 0.f), Cut1 - FVector2f(8.f * K, 0.f), U);
+			const FVector2f BotPt = Base + FVector2f((U - 0.5f) * 1.6f * Half, 0.f);
+			const FVector2f MotePos = FMath::Lerp(BotPt, TopPt, Life) + FVector2f(FMath::Sin(float(Now * 2.0) + M) * 3.f * K, 0.f);
+			const float Fade = FMath::Sin(Life * PI) * A;
+			AshfallDraw::Diamond(C, MotePos, (2.4f + 1.8f * FMath::Frac(Seed * 5.f)) * K, WithAlpha(CyanBright(), 0.72f * Fade), true);
+		}
+	}
+
+	// Multi-layered emitter origin flare + anamorphic lens streak.
 	if (bHaveLiveEmitter)
 	{
-		AshfallDraw::Diamond(C, Base, 9.f * K, WithAlpha(CyanBright(), 0.78f * A), true);
-		AshfallDraw::Diamond(C, Base, 15.f * K, WithAlpha(Cyan(), 0.35f * A), false, 1.2f);
+		AshfallDraw::Diamond(C, Base, 22.f * K, WithAlpha(Cyan(), 0.24f * A), true);
+		AshfallDraw::Diamond(C, Base, 13.f * K, WithAlpha(CyanBright(), 0.48f * A), false, 1.3f);
+		AshfallDraw::Diamond(C, Base, 8.f * K, WithAlpha(CyanBright(), 0.92f * A), true);
+		AshfallDraw::Line(C, Base - FVector2f(22.f * K, 0.f), Base + FVector2f(22.f * K, 0.f), WithAlpha(CyanBright(), 0.55f * A), 1.4f);
 	}
-	AshfallDraw::Line(C, Cut0, Cut1, WithAlpha(CyanBright(), 0.90f * A), 2.2f);
+	AshfallDraw::Line(C, Cut0, Cut1, WithAlpha(CyanBright(), 0.95f * A), 2.4f);
+	AshfallDraw::Line(C, CutMid - FVector2f(95.f * K, 1.5f * K), CutMid + FVector2f(95.f * K, -1.5f * K), WithAlpha(White(), 0.55f * A), 1.2f);
 }
 
 void UAshfallAnchorWidget::PaintFrame(AshfallDraw::FCtx& C, FVector2f S) const
 {
 	using namespace AshfallAnchor;
 	const double Now = FSlateApplication::Get().GetCurrentTime();
-	const float Pulse = ReducedMotion() ? 0.f : FMath::Clamp(1.f - float(Now - SwitchedAt) / 0.35f, 0.f, 1.f);
-	// The surface: backing #102832, subtle holographic scanlines, edge glow, cut corners.
+	const bool bReduced = ReducedMotion();
+	const float Pulse = bReduced ? 0.f : FMath::Clamp(1.f - float(Now - SwitchedAt) / 0.35f, 0.f, 1.f);
+	const float OpenSweep = bReduced ? 0.f : FMath::Clamp(1.f - float(Now - OpenedAt) / 0.45f, 0.f, 1.f);
+
+	// Frosted holographic slate backing (#0E2630 at 0.88) + subtle cyan caustic glow rising from bottom-left projector cut.
 	const TArray<FVector2f> Outline = AshfallDraw::CutRect(FVector2f(1.f, 1.f), S - FVector2f(2.f, 2.f), 22.f, 0.f, 22.f, 0.f);
-	AshfallDraw::CutFrame(C, FVector2f(1.f, 1.f), S - FVector2f(2.f, 2.f), FVector4f(22.f, 0.f, 22.f, 0.f), WithAlpha(PanelBacking(), 0.86f), FLinearColor::Transparent, 0.f); C.Layer += 1;
-	// Holographic projection depth lines across the slate plane.
-	for (int32 I = 0; I < 14; ++I)
+	AshfallDraw::CutFrame(C, FVector2f(1.f, 1.f), S - FVector2f(2.f, 2.f), FVector4f(22.f, 0.f, 22.f, 0.f), WithAlpha(PanelBacking(), 0.88f), FLinearColor::Transparent, 0.f); C.Layer += 1;
+	AshfallDraw::HGradient(C, FVector2f(14.f, S.Y - 120.f), FVector2f(S.X - 28.f, 114.f),
+		{ { 0.f, WithAlpha(Cyan(), 0.0f) }, { 0.72f, WithAlpha(Cyan(), 0.04f) }, { 1.f, WithAlpha(Cyan(), 0.14f) } });
+
+	// Fine holographic scanlines + depth grid lines across the slate plane.
+	const int32 ScanLines = FMath::CeilToInt((S.Y - 40.f) / 19.f);
+	for (int32 I = 0; I < ScanLines; ++I)
 	{
-		const float LineY = 44.f + float(I) * 36.f;
-		AshfallDraw::Rect(C, FVector2f(14.f, LineY), FVector2f(S.X - 28.f, 1.f), WithAlpha(Cyan(), 0.045f));
+		const float LineY = 22.f + float(I) * 19.f;
+		AshfallDraw::Rect(C, FVector2f(14.f, LineY), FVector2f(S.X - 28.f, 1.f), WithAlpha(Cyan(), (I % 2 == 0) ? 0.048f : 0.020f));
 	}
-	AshfallDraw::Lines(C, Outline, WithAlpha(Cyan(), 0.22f + 0.3f * Pulse), 6.f, true);
-	AshfallDraw::Lines(C, Outline, WithAlpha(CyanBright(), 0.88f), 1.5f, true);
-	AshfallDraw::Lines(C, AshfallDraw::CutRect(FVector2f(7.f, 7.f), S - FVector2f(14.f, 14.f), 18.f, 0.f, 18.f, 0.f), WithAlpha(CyanDim(), 0.35f), 1.f, true);
-	// Header rule and bar band.
-	AshfallDraw::Rect(C, FVector2f(16.f, 38.f), FVector2f(S.X - 32.f, 1.f), WithAlpha(CyanDim(), 0.6f));
-	AshfallDraw::CutFrame(C, FVector2f(16.f, BarTop), FVector2f(S.X - 32.f, BarH), FVector4f(8.f, 0.f, 8.f, 0.f), BgPanel(), WithAlpha(CyanDim(), 0.5f), 1.f); C.Layer += 1;
-	// Footer band.
-	AshfallDraw::CutFrame(C, FVector2f(FooterLeft, FooterTop), FVector2f(S.X - 16.f - FooterLeft, FooterH), FVector4f(10.f, 0.f, 0.f, 0.f), BgPanel(), WithAlpha(CyanDim(), 0.5f), 1.f); C.Layer += 1;
+	// Animated holographic scan sweep on open/app switch.
+	if (!bReduced && (Pulse > 0.01f || OpenSweep > 0.01f))
+	{
+		const float T = OpenSweep > 0.01f ? (1.f - OpenSweep) : (1.f - Pulse);
+		const float SweepY = FMath::Lerp(S.Y - 30.f, 16.f, T);
+		AshfallDraw::Rect(C, FVector2f(16.f, SweepY), FVector2f(S.X - 32.f, 3.f), WithAlpha(CyanBright(), 0.34f * FMath::Max(Pulse, OpenSweep)));
+	}
+
+	// Glowing cyan outer bezel + inner hairline + corner registration brackets.
+	AshfallDraw::Lines(C, Outline, WithAlpha(Cyan(), 0.24f + 0.32f * Pulse), 6.5f, true);
+	AshfallDraw::Lines(C, Outline, WithAlpha(CyanBright(), 0.90f), 1.6f, true);
+	AshfallDraw::Lines(C, AshfallDraw::CutRect(FVector2f(7.f, 7.f), S - FVector2f(14.f, 14.f), 18.f, 0.f, 18.f, 0.f), WithAlpha(CyanDim(), 0.38f), 1.f, true);
+	AshfallDraw::Brackets(C, FVector2f(8.f, 8.f), S - FVector2f(16.f, 16.f), 14.f, 1.4f, WithAlpha(CyanBright(), 0.55f));
+
+	// Header rule, app bar band, and footer band.
+	AshfallDraw::Rect(C, FVector2f(16.f, 38.f), FVector2f(S.X - 32.f, 1.f), WithAlpha(CyanDim(), 0.68f));
+	AshfallDraw::CutFrame(C, FVector2f(16.f, BarTop), FVector2f(S.X - 32.f, BarH), FVector4f(8.f, 0.f, 8.f, 0.f), BgPanel(), WithAlpha(CyanDim(), 0.55f), 1.f); C.Layer += 1;
+	AshfallDraw::CutFrame(C, FVector2f(FooterLeft, FooterTop), FVector2f(S.X - 16.f - FooterLeft, FooterH), FVector4f(10.f, 0.f, 0.f, 0.f), BgPanel(), WithAlpha(CyanDim(), 0.55f), 1.f); C.Layer += 1;
 }
 
 void UAshfallAnchorWidget::PaintHeader(AshfallDraw::FCtx& C, FVector2f S) const
@@ -795,11 +883,26 @@ void UAshfallAnchorWidget::PaintHeader(AshfallDraw::FCtx& C, FVector2f S) const
 	X += AshfallDraw::Measure(TEXT("//"), Brand).X + 8.f;
 	AshfallDraw::Text(C, TEXT("ANCHOR"), Brand, FVector2f(X, Y + 6.f), Cyan());
 	X += AshfallDraw::Measure(TEXT("ANCHOR"), Brand).X + 8.f;
-	AshfallDraw::Text(C, R::Label(Current).ToUpper(), Name, FVector2f(X, Y + 4.f), White());
-	// Telemetry at the right, before the close box.
+	const FString AppTitle = R::Label(Current).ToUpper();
+	AshfallDraw::Text(C, AppTitle, Name, FVector2f(X, Y + 4.f), White());
+	const float TitleEnd = X + AshfallDraw::Measure(AppTitle, Name).X + 16.f;
+
+	// Telemetry at the right, before the close box, with pulsing status LED; compacts under Larger Text if needed.
 	const FSlateFontInfo Tel = FontPx(EFace::CapsMedium, 12.f, 0.3f, false);
-	const FVector2f TS = AshfallDraw::Measure(Telemetry, Tel);
-	AshfallDraw::Text(C, Telemetry, Tel, FVector2f(S.X - 16.f - 32.f - 14.f - TS.X, Y + 9.f), WhiteDim());
+	const float TelRight = S.X - 16.f - 32.f - 14.f;
+	FString ShownTel = Telemetry;
+	if (TelRight - AshfallDraw::Measure(ShownTel, Tel).X - 16.f < TitleEnd)
+	{
+		ShownTel.ReplaceInline(TEXT("LINK NOMINAL  ·  "), TEXT(""));
+	}
+	const FVector2f TS = AshfallDraw::Measure(ShownTel, Tel);
+	const float TelX = TelRight - TS.X;
+	if (TelX - 14.f >= TitleEnd)
+	{
+		const float LedPulse = ReducedMotion() ? 1.f : (0.55f + 0.45f * FMath::Sin(float(FSlateApplication::Get().GetCurrentTime() * 3.2)));
+		AshfallDraw::Diamond(C, FVector2f(TelX - 10.f, Y + 16.f), 6.f, WithAlpha(Mint(), LedPulse), true);
+		AshfallDraw::Text(C, ShownTel, Tel, FVector2f(TelX, Y + 9.f), WhiteDim());
+	}
 }
 
 void UAshfallAnchorWidget::PaintFooter(AshfallDraw::FCtx& C, FVector2f S) const
@@ -869,14 +972,15 @@ FReply UAshfallAnchorWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent
 	{
 		return Super::NativeOnKeyDown(G, K);
 	}
-	if (Key == EKeys::Escape)
+	if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right || Key == EKeys::Gamepad_Special_Left)
 	{
 		CloseWorkspace();
 		return FReply::Handled();
 	}
-	if (K.IsControlDown() && (Key == EKeys::Left || Key == EKeys::Right))
+	if ((K.IsControlDown() && (Key == EKeys::Left || Key == EKeys::Right))
+		|| Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder)
 	{
-		Step(Key == EKeys::Left ? -1 : 1);
+		Step((Key == EKeys::Left || Key == EKeys::Gamepad_LeftShoulder) ? -1 : 1);
 		return FReply::Handled();
 	}
 	if (Key == EKeys::Tab && !K.IsControlDown() && !K.IsAltDown())
@@ -888,9 +992,14 @@ FReply UAshfallAnchorWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent
 		}
 		return Super::NativeOnKeyDown(G, K);   // Unity: inside Journal and the device apps Tab moves focus
 	}
-	// Each device key toggles its own application (J, M, F1, L), as Unity's GameSession; typing in a search field wins.
+	// Each device key toggles its own application (J, M, N, L), as Unity's GameSession; typing in a search field wins.
 	const TSharedPtr<SWidget> Typed = FSlateApplication::Get().GetKeyboardFocusedWidget();
 	const bool bTyping = Typed.IsValid() && (Typed->GetType() == FName(TEXT("SEditableText")) || Typed->GetType() == FName(TEXT("SMultiLineEditableText")));
+	if (Key == EKeys::I && !K.IsControlDown() && !K.IsAltDown() && !bTyping)
+	{
+		CloseWorkspace();
+		return FReply::Handled();
+	}
 	for (const EAshfallAnchorApp App : { EAshfallAnchorApp::Journal, EAshfallAnchorApp::Map, EAshfallAnchorApp::Diagnostics, EAshfallAnchorApp::Assistant })
 	{
 		const FString Want = R::Key(App);
@@ -901,14 +1010,19 @@ FReply UAshfallAnchorWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent
 		}
 	}
 	// Bar keyboard: Left / Right along the bar while it has focus, Down into the app.
-	for (int32 I = 0; I < BarButtons.Num(); ++I)
+	const TArray<EAshfallAnchorApp>& BarApps = R::Bar();
+	for (int32 I = 0; I < BarButtons.Num() && I < BarApps.Num(); ++I)
 	{
 		if (BarButtons[I]->HasFocus())
 		{
 			if (Key == EKeys::Left || Key == EKeys::Right)
 			{
-				const EAshfallAnchorApp Next = R::Step(static_cast<EAshfallAnchorApp>(I), Key == EKeys::Left ? -1 : 1, [this](EAshfallAnchorApp A) { return Usable(A); });
-				BarButtons[static_cast<int32>(Next)]->Focus(GetOwningPlayer());
+				const EAshfallAnchorApp Next = R::Step(BarApps[I], Key == EKeys::Left ? -1 : 1, [this](EAshfallAnchorApp A) { return Usable(A); });
+				const int32 NextIdx = BarApps.IndexOfByKey(Next);
+				if (BarButtons.IsValidIndex(NextIdx))
+				{
+					BarButtons[NextIdx]->Focus(GetOwningPlayer());
+				}
 				return FReply::Handled();
 			}
 			if (Key == EKeys::Down)
@@ -949,15 +1063,22 @@ void UAshfallAnchorWidget::BindPlayInput()
 	};
 	PlayContext = NewObject<UInputMappingContext>(this, TEXT("IMC_Anchor"), RF_Transient);
 	TabAction = Make(TEXT("IA_Anchor"));
+	InventoryAction = Make(TEXT("IA_AnchorInventory"));
 	JournalAction = Make(TEXT("IA_Journal"));
 	PlayContext->MapKey(TabAction, EKeys::Tab);
+	PlayContext->MapKey(InventoryAction, EKeys::I);
+	PlayContext->MapKey(InventoryAction, EKeys::Gamepad_Special_Left);
 	PlayContext->MapKey(JournalAction, EKeys::J);
+	CommsAction = Make(TEXT("IA_Comms"));
+	PlayContext->MapKey(CommsAction, EKeys::K);
 	MapAction = Make(TEXT("IA_Map"));
 	DiagnosticsAction = Make(TEXT("IA_Diagnostics"));
 	SlateAction = Make(TEXT("IA_Slate"));
+	SelfTargetAction = Make(TEXT("IA_SelfTarget"));
 	PlayContext->MapKey(MapAction, EKeys::M);
-	PlayContext->MapKey(DiagnosticsAction, EKeys::F1);
+	PlayContext->MapKey(DiagnosticsAction, EKeys::N);
 	PlayContext->MapKey(SlateAction, EKeys::L);
+	PlayContext->MapKey(SelfTargetAction, EKeys::F1);
 	// Hotbar 7, 8, 9, 0 (1-6 already reach the session through the controller's number keys and the combat area).
 	const FKey Keys[] = { EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
 	for (int32 I = 0; I < 4; ++I)
@@ -968,10 +1089,13 @@ void UAshfallAnchorWidget::BindPlayInput()
 	}
 	PlayInput = NewObject<UEnhancedInputComponent>(PC, TEXT("AnchorPlayInput"), RF_Transient);
 	PlayInput->BindAction(TabAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnTabAction);
+	PlayInput->BindAction(InventoryAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnInventoryAction);
 	PlayInput->BindAction(JournalAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnJournalAction);
+	PlayInput->BindAction(CommsAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnCommsAction);
 	PlayInput->BindAction(MapAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnDeviceAction, int32(EAshfallModal::Map));
 	PlayInput->BindAction(DiagnosticsAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnDeviceAction, int32(EAshfallModal::Lattice));
 	PlayInput->BindAction(SlateAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnDeviceAction, int32(EAshfallModal::Slate));
+	PlayInput->BindAction(SelfTargetAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnSelfTargetAction);
 	for (int32 I = 0; I < HotbarActions.Num(); ++I)
 	{
 		PlayInput->BindAction(HotbarActions[I].Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnHotbarAction, I < 3 ? 7 + I : 10);
@@ -997,6 +1121,7 @@ void UAshfallAnchorWidget::UnbindPlayInput()
 	}
 	PlayInput = nullptr;
 	PlayContext = nullptr;
+	SelfTargetAction = nullptr;
 	HotbarActions.Reset();
 }
 
@@ -1007,7 +1132,29 @@ void UAshfallAnchorWidget::OnTabAction(const FInputActionValue& V)
 	{
 		return;
 	}
-	// Unity: Tab opens the Inventory state (last pack page) from play, or closes it.
+	// While armed in play, Tab cycles the secondary nano target instead of opening the Anchor.
+	if (S->GetModal() == EAshfallModal::None)
+	{
+		if (UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(GetWorld()); Combat && Combat->IsArmed())
+		{
+			Combat->CycleSecondaryTarget();
+			return;
+		}
+	}
+	// Otherwise: Tab opens the Inventory state (last pack page) from play, or closes it.
+	if (S->GetModal() == EAshfallModal::None || S->GetModal() == EAshfallModal::Inventory)
+	{
+		S->TogglePersonalWindow(EAshfallModal::Inventory);
+	}
+}
+
+void UAshfallAnchorWidget::OnInventoryAction(const FInputActionValue& V)
+{
+	UAshfallSessionSubsystem* S = GetSession();
+	if (!S || !S->GetCore().IsReady())
+	{
+		return;
+	}
 	if (S->GetModal() == EAshfallModal::None || S->GetModal() == EAshfallModal::Inventory)
 	{
 		S->TogglePersonalWindow(EAshfallModal::Inventory);
@@ -1020,6 +1167,18 @@ void UAshfallAnchorWidget::OnJournalAction(const FInputActionValue& V)
 	if (S && S->GetCore().IsReady() && (S->GetModal() == EAshfallModal::None || S->GetModal() == EAshfallModal::Journal))
 	{
 		S->TogglePersonalWindow(EAshfallModal::Journal);
+	}
+}
+
+void UAshfallAnchorWidget::OnCommsAction(const FInputActionValue& V)
+{
+	if (bOpen)
+	{
+		return;
+	}
+	if (UAshfallUiSubsystem* Ui = UAshfallUiSubsystem::Get(GetWorld()))
+	{
+		Ui->ToggleLatticeComms();
 	}
 }
 
@@ -1041,6 +1200,19 @@ void UAshfallAnchorWidget::OnHotbarAction(const FInputActionValue& V, int32 Slot
 	}
 }
 
+void UAshfallAnchorWidget::OnSelfTargetAction(const FInputActionValue& V)
+{
+	UAshfallSessionSubsystem* S = GetSession();
+	if (!S || !S->GetCore().IsReady() || S->GetModal() != EAshfallModal::None)
+	{
+		return;
+	}
+	if (UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(GetWorld()))
+	{
+		Combat->SelectSelfTarget();
+	}
+}
+
 // ---------------------------------------------------------------- QA
 
 void UAshfallAnchorWidget::HandleQaCommand(const FString& Name, const TSharedPtr<FJsonObject>& Args, bool& bHandled, FString& OutError)
@@ -1055,14 +1227,32 @@ void UAshfallAnchorWidget::HandleQaCommand(const FString& Name, const TSharedPtr
 	{
 		FString Id;
 		EAshfallAnchorApp App = EAshfallAnchorApp::Inventory;
-		if (Args.IsValid() && Args->TryGetStringField(TEXT("app"), Id) && !R::TryParse(Id, App))
+		bool bRouteToEquipment = false;
+		bool bRouteToImplants = false;
+		if (Args.IsValid() && Args->TryGetStringField(TEXT("app"), Id))
 		{
-			OutError = FString::Printf(TEXT("bad_app: no Anchor application '%s'"), *Id);
-			return;
+			bRouteToEquipment = Id.Equals(TEXT("equipment"), ESearchCase::IgnoreCase) || Id.Equals(TEXT("lattice-app-equipment"), ESearchCase::IgnoreCase);
+			bRouteToImplants = Id.Equals(TEXT("implants"), ESearchCase::IgnoreCase) || Id.Equals(TEXT("lattice-app-implants"), ESearchCase::IgnoreCase);
+			if (bRouteToEquipment || bRouteToImplants)
+			{
+				App = EAshfallAnchorApp::Inventory;
+			}
+			else if (!R::TryParse(Id, App))
+			{
+				OutError = FString::Printf(TEXT("bad_app: no Anchor application '%s'"), *Id);
+				return;
+			}
 		}
 		if (!OpenApp(App))
 		{
 			OutError = FString::Printf(TEXT("refused: %s cannot open now"), *R::Label(App));
+		}
+		else if (bRouteToEquipment || bRouteToImplants)
+		{
+			if (UAshfallAnchorInventoryApp* Inv = Cast<UAshfallAnchorInventoryApp>(AppWidget(EAshfallAnchorApp::Inventory)))
+			{
+				Inv->SetStageTab(bRouteToImplants ? EAshfallInventoryStageTab::Implants : EAshfallInventoryStageTab::Equipment);
+			}
 		}
 		return;
 	}
@@ -1096,7 +1286,7 @@ void UAshfallAnchorWidget::AppendQaState(const TSharedRef<FJsonObject>& Out) con
 	Out->SetNumberField(TEXT("unfold"), Unfold);
 	Out->SetNumberField(TEXT("panelScale"), PanelScale);
 	Out->SetNumberField(TEXT("panelTiltDeg"), PanelTiltDeg());
-	Out->SetBoolField(TEXT("hologramFigure"), Current == EAshfallAnchorApp::Equipment || Current == EAshfallAnchorApp::Implants);
+	Out->SetBoolField(TEXT("hologramFigure"), Current == EAshfallAnchorApp::Inventory);
 	const UAshfallAnchorWristRig* Rig = EnsureWristRig(false);
 	Out->SetBoolField(TEXT("wristVisible"), Rig && Rig->IsVisible());
 	Out->SetNumberField(TEXT("wristRaise"), Rig ? Rig->GetRaiseBlend() : 0.f);

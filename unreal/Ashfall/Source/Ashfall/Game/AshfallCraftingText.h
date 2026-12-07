@@ -35,7 +35,6 @@ struct ASHFALL_API FAshfallCraftingText
 	static FString Reason(const FString& Code, const FAshfallCraftingModel* Model, const FAshfallCraftRecipe* Recipe = nullptr, FName ItemId = NAME_None);
 	static FString QualityName(EAshfallCraftQuality Q);
 	static FString WithQuality(const FAshfallCraftingModel* Model, FName ItemId, EAshfallCraftQuality Q, bool bAlways = false);
-	static FString FittedName(const FAshfallCraftingModel* Model, const FAshfallWeaponLoadout* Loadout, const FString& Slot);
 	/** "Schematic discovered: Charge Cell Core." / "Schematics discovered: A, B." / empty. */
 	static FString Discovered(const TArray<const FAshfallCraftRecipe*>& Recipes);
 	static FString FormatStat(const FAshfallStatLabel* Label, float Value);

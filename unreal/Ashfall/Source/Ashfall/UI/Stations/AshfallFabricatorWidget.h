@@ -30,6 +30,7 @@ public:
 	bool Fabricate();
 	bool CancelCraft();
 	bool TogglePin();
+	bool FitMod();
 	/** The modal closed: a running craft stops (leaving the bench). */
 	void LeftBench();
 
@@ -57,6 +58,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAshfallButton> FabricateButton;
 	UPROPERTY(Transient) TObjectPtr<UAshfallButton> ByHandButton;
 	UPROPERTY(Transient) TObjectPtr<UAshfallButton> PinButton;
+	UPROPERTY(Transient) TObjectPtr<UAshfallButton> FitButton;
 	UPROPERTY(Transient) TObjectPtr<UAshfallButton> CancelButton;
 	UPROPERTY(Transient) TObjectPtr<UAshfallButton> CloseButton;
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<UAshfallButton>> Rows;

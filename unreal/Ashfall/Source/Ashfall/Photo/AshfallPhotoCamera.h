@@ -72,6 +72,9 @@ private:
 	TArray<TPair<TWeakObjectPtr<class UPrimitiveComponent>, bool>> ColonistHidden;   // component, was hidden
 	bool bActive = false;
 	bool bColonistShown = true;
+	bool bCursorReleased = false;
+	bool bOrbitMode = false;
+	float OrbitDistance = 320.f;
 	float Yaw = 0.f, Pitch = 0.f;           // Unreal control rotation (degrees)
 	FVector StartLocation = FVector::ZeroVector;
 	FRotator StartRotation = FRotator::ZeroRotator;

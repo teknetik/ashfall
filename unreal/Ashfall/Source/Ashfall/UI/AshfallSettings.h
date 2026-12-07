@@ -16,7 +16,7 @@ struct ASHFALL_API FAshfallSettings
 	// Sound (0..1)
 	float Master = 1.f;
 	bool bMuted = false;
-	float Music = 0.5f;
+	float Music = 0.25f;
 	float Ambience = 1.f;
 	float Effects = 1.f;
 	bool bReducedMotion = false;
@@ -41,8 +41,10 @@ struct ASHFALL_API FAshfallSettings
 	FIntPoint Resolution = FIntPoint(0, 0);   // 0 = keep the current
 	bool bFullscreen = false;
 	int32 Preset = 2;             // 0 Low, 1 Medium, 2 High, 3 Custom
-	int32 RenderScale = 100;      // 50..100
+	int32 RenderScale = 100;      // 50..100 (TSR r.ScreenPercentage)
 	int32 Shadows = 3;            // 0..3
+	int32 LumenQuality = 2;       // 0..3 (GI & Reflections scalability)
+	int32 EffectsQuality = 2;     // 0..3 (Visual Effects scalability)
 	int32 AntiAliasing = 2;       // 0 Off, 1 FXAA (stands in for SMAA), 2 Temporal (TSR), 3 MSAA (not offered by the deferred renderer)
 	int32 Textures = 0;           // 0 Full, 1 Half, 2 Quarter
 	bool bPostProcessing = true;
@@ -63,8 +65,8 @@ struct ASHFALL_API FAshfallSettings
 	void Apply(UWorld* World) const;
 	/** Video only (Apply calls it); separate so the preview can revert. */
 	void ApplyVideo() const;
-	/** Effective interface effects volume (master x effects, 0 when muted). */
-	float InterfaceVolume() const { return bMuted ? 0.f : Master * Effects; }
+	/** Effective interface effects volume (effects only; the audio device already applies Master). */
+	float InterfaceVolume() const { return bMuted ? 0.f : Effects; }
 	/** Snaps a percentage to the allowed Interface Scale values, at least 100 on windows smaller than 1500 x 900. */
 	static int32 SnapScale(int32 Percent, FIntPoint WindowSize);
 

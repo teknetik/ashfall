@@ -1,21 +1,30 @@
 #include "UI/AshfallUiSubsystem.h"
 
 #include "Blueprint/UserWidget.h"
+#include "Camera/AshfallCinematicSubsystem.h"
+#include "Core/AshfallUnitySpace.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Game/AshfallGameLog.h"
 #include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
 #include "Player/AshfallPlayerController.h"
 #include "TimerManager.h"
+#include "UI/AshfallDebugInspectorWidget.h"
 #include "UI/AshfallDialogueWidget.h"
+#include "UI/AshfallDiegeticPanel.h"
 #include "UI/AshfallHudWidget.h"
 #include "UI/AshfallSystemWidget.h"
 #include "Core/AshfallCommandLine.h"
 #include "Kismet/GameplayStatics.h"
 #include "UI/AshfallTradeWidget.h"
+#include "UI/AshfallCinematicWidget.h"
+#include "UI/AshfallSlateReaderWidget.h"
 #include "UI/Anchor/AshfallAnchorWidget.h"
 #include "Npc/AshfallBarkDirector.h"
 #include "UI/AshfallInterfaceAudio.h"
@@ -24,6 +33,67 @@
 #include "UI/Stations/AshfallStations.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallUiSubsystem)
+
+namespace
+{
+	class FAshfallDebugInspectorInputProcessor : public IInputProcessor
+	{
+	public:
+		explicit FAshfallDebugInspectorInputProcessor(UAshfallUiSubsystem* InOwner)
+			: Owner(InOwner)
+		{
+		}
+
+		virtual void Tick(const float DeltaTime, FSlateApplication& SlateApp, TSharedRef<ICursor> Cursor) override {}
+
+		virtual bool HandleKeyDownEvent(FSlateApplication& SlateApp, const FKeyEvent& InKeyEvent) override
+		{
+			if (InKeyEvent.IsRepeat())
+			{
+				return false;
+			}
+			UAshfallUiSubsystem* Sub = Owner.Get();
+			if (!Sub)
+			{
+				return false;
+			}
+			const FKey Key = InKeyEvent.GetKey();
+			if (Key == EKeys::Tilde && !InKeyEvent.IsControlDown() && !InKeyEvent.IsAltDown())
+			{
+				if (TSharedPtr<SWidget> Focused = SlateApp.GetKeyboardFocusedWidget())
+				{
+					const FName FocusedType = Focused->GetType();
+					if (FocusedType == TEXT("SEditableText") || FocusedType == TEXT("SMultiLineEditableText"))
+					{
+						return false;
+					}
+				}
+				Sub->ToggleDeveloperMenu();
+				return true;
+			}
+			if (Key != EKeys::F8)
+			{
+				return false;
+			}
+			if (InKeyEvent.IsShiftDown())
+			{
+				Sub->DumpDebugInspectorSnapshot();
+				return true;
+			}
+			if (!InKeyEvent.IsControlDown() && !InKeyEvent.IsAltDown())
+			{
+				Sub->ToggleDebugInspector();
+				return true;
+			}
+			return false;
+		}
+
+		virtual const TCHAR* GetDebugName() const override { return TEXT("AshfallDebugInspectorInput"); }
+
+	private:
+		TWeakObjectPtr<UAshfallUiSubsystem> Owner;
+	};
+}
 
 UAshfallUiSubsystem* UAshfallUiSubsystem::Get(const UObject* WorldContext)
 {
@@ -72,6 +142,13 @@ void UAshfallUiSubsystem::TryCreateWidgets()
 	{
 		NumberKeyHandle = AshfallPC->OnNumberKeyPressed.AddUObject(this, &UAshfallUiSubsystem::HandleNumberKey);
 		CancelHandle = AshfallPC->OnCancelPressed.AddUObject(this, &UAshfallUiSubsystem::HandleCancel);
+		DevToggleHandle = AshfallPC->OnDeveloperTogglePressed.AddUObject(this, &UAshfallUiSubsystem::ToggleDeveloperMenu);
+	}
+
+	if (!DebugInspectorInput.IsValid() && FSlateApplication::IsInitialized())
+	{
+		DebugInspectorInput = MakeShared<FAshfallDebugInspectorInputProcessor>(this);
+		FSlateApplication::Get().RegisterInputPreProcessor(DebugInspectorInput);
 	}
 
 	CreateScreens(PC);
@@ -112,6 +189,49 @@ void UAshfallUiSubsystem::TryCreateWidgets()
 		UGameplayStatics::SetGamePaused(World, true);
 		ApplyInputBlock();
 	}
+	RefreshDiegeticHudState();
+
+	if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(World))
+	{
+		TWeakObjectPtr<UAshfallUiSubsystem> WeakUi(this);
+		CineStartHandle = Cine->OnSequenceStarted.AddLambda([WeakUi](const FString&)
+		{
+			if (UAshfallUiSubsystem* Self = WeakUi.Get())
+			{
+				if (Self->CinematicWidget) Self->CinematicWidget->SyncFromSubsystem();
+				Self->ApplyInputBlock();
+				Self->UpdateHudLayout();
+			}
+		});
+		CineEndHandle = Cine->OnSequenceFinished.AddLambda([WeakUi](const FString&)
+		{
+			if (UAshfallUiSubsystem* Self = WeakUi.Get())
+			{
+				if (Self->CinematicWidget) Self->CinematicWidget->SyncFromSubsystem();
+				Self->ApplyInputBlock();
+				Self->UpdateHudLayout();
+				if (Self->Hud) Self->Hud->WakeAll();
+			}
+		});
+		if (FAshfallCommandLine::HasSwitch(TEXT("athen-cinematics")) && FAshfallCommandLine::HasSwitch(TEXT("athen-new-game"))
+			&& !FAshfallCommandLine::HasSwitch(TEXT("athen-menu"))
+			&& SessionSubsystem && !SessionSubsystem->GetCore().HasFlag(TEXT("intro:complete")))
+		{
+			if (World)
+			{
+				World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda([WeakUi]()
+				{
+					if (UAshfallUiSubsystem* Self = WeakUi.Get())
+					{
+						if (UAshfallCinematicSubsystem* C = UAshfallCinematicSubsystem::Get(Self->GetWorld()))
+						{
+							C->StartSequence(TEXT("intro_crash_awakening"));
+						}
+					}
+				}));
+			}
+		}
+	}
 }
 
 void UAshfallUiSubsystem::Deinitialize()
@@ -137,11 +257,28 @@ void UAshfallUiSubsystem::Deinitialize()
 	{
 		AshfallPC->OnNumberKeyPressed.Remove(NumberKeyHandle);
 		AshfallPC->OnCancelPressed.Remove(CancelHandle);
+		AshfallPC->OnDeveloperTogglePressed.Remove(DevToggleHandle);
 	}
 	if (Stations)
 	{
 		Stations->Remove();
 	}
+	if (DiegeticHudPanel)
+	{
+		DiegeticHudPanel->SetWrappedContent(nullptr);
+		DiegeticHudPanel->RemoveFromParent();
+		DiegeticHudPanel = nullptr;
+	}
+	if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()))
+	{
+		Cine->OnSequenceStarted.Remove(CineStartHandle);
+		Cine->OnSequenceFinished.Remove(CineEndHandle);
+	}
+	if (DebugInspectorInput.IsValid() && FSlateApplication::IsInitialized())
+	{
+		FSlateApplication::Get().UnregisterInputPreProcessor(DebugInspectorInput);
+	}
+	DebugInspectorInput.Reset();
 	Session.Reset();
 	OwningPlayer.Reset();
 	Super::Deinitialize();
@@ -166,7 +303,7 @@ void UAshfallUiSubsystem::ApplyModal(EAshfallModal Modal)
 	{
 		System->Open(EAshfallSystemPage::Pause);
 	}
-	else if (Modal != EAshfallModal::Paused && (Page == EAshfallSystemPage::Pause || ((Page == EAshfallSystemPage::Settings || Page == EAshfallSystemPage::Credits) && System->GetSettingsReturn() == EAshfallSystemPage::Pause)))
+	else if (Modal != EAshfallModal::Paused && (Page == EAshfallSystemPage::Pause || ((Page == EAshfallSystemPage::Settings || Page == EAshfallSystemPage::Credits || Page == EAshfallSystemPage::Developer) && System->GetSettingsReturn() == EAshfallSystemPage::Pause)))
 	{
 		System->Open(EAshfallSystemPage::None);
 	}
@@ -184,9 +321,14 @@ void UAshfallUiSubsystem::ApplyModal(EAshfallModal Modal)
 	// (conversation) with the terminal click.
 	// The Anchor (Inventory, Journal, Map) plays its own raise / project / app cues.
 	const auto Personal = [](EAshfallModal M) { return M == EAshfallModal::Inventory || M == EAshfallModal::Journal || M == EAshfallModal::Map || M == EAshfallModal::Lattice || M == EAshfallModal::Slate; };
+	const bool bAnchorWasOpen = Anchor && Anchor->IsOpen();
 	if (Anchor)
 	{
 		Anchor->ApplyModal(Modal);
+	}
+	if (!bAnchorWasOpen && Anchor && Anchor->IsOpen())
+	{
+		TriggerDiegeticGlitch(0.35f, 0.20f);
 	}
 	if (Modal != LastModal && (Personal(Modal) || Personal(LastModal)))
 	{
@@ -247,6 +389,10 @@ void UAshfallUiSubsystem::HandleNotice(const FString& Text, const FString& Speak
 	{
 		return;
 	}
+	if (!Text.IsEmpty() && !Text.StartsWith(TEXT("Dev:")) && !Text.StartsWith(TEXT("dev.")) && !Text.StartsWith(TEXT("survival ")))
+	{
+		TriggerDiegeticGlitch(0.28f, 0.18f);
+	}
 	const UAshfallSessionSubsystem* SessionSubsystem = Session.Get();
 	if (Stations && Stations->ShowNotice(Text))
 	{
@@ -282,18 +428,39 @@ void UAshfallUiSubsystem::HandleTradeFinished(bool bSucceeded)
 void UAshfallUiSubsystem::CreateScreens(APlayerController* PC)
 {
 	Hud = CreateWidget<UAshfallHudWidget>(PC, UAshfallHudWidget::StaticClass(), TEXT("AshfallHud"));
+	DiegeticHudPanel = CreateWidget<UAshfallDiegeticPanel>(PC, UAshfallDiegeticPanel::StaticClass(), TEXT("AshfallDiegeticHudPanel"));
 	Dialogue = CreateWidget<UAshfallDialogueWidget>(PC, UAshfallDialogueWidget::StaticClass(), TEXT("AshfallDialogue"));
 	TradeScreen = CreateWidget<UAshfallTradeWidget>(PC, UAshfallTradeWidget::StaticClass(), TEXT("AshfallTrade"));
 	System = CreateWidget<UAshfallSystemWidget>(PC, UAshfallSystemWidget::StaticClass(), TEXT("AshfallSystem"));
 	Anchor = CreateWidget<UAshfallAnchorWidget>(PC, UAshfallAnchorWidget::StaticClass(), TEXT("AshfallAnchor"));
-	Hud->AddToViewport(0);
+	SlateReader = CreateWidget<UAshfallSlateReaderWidget>(PC, UAshfallSlateReaderWidget::StaticClass(), TEXT("AshfallSlateReader"));
+	CinematicWidget = CreateWidget<UAshfallCinematicWidget>(PC, UAshfallCinematicWidget::StaticClass(), TEXT("AshfallCinematic"));
+	DebugInspector = CreateWidget<UAshfallDebugInspectorWidget>(PC, UAshfallDebugInspectorWidget::StaticClass(), TEXT("AshfallDebugInspector"));
+	if (DiegeticHudPanel)
+	{
+		DiegeticHudPanel->SetBaseParameters(DefaultDiegeticScanlineOpacity, DefaultDiegeticVignetteStrength, DefaultDiegeticTintAlpha);
+		DiegeticHudPanel->SetWrappedContent(Hud);
+		RefreshDiegeticHudState();
+		DiegeticHudPanel->AddToViewport(0);
+	}
+	else
+	{
+		Hud->AddToViewport(0);
+	}
 	Dialogue->AddToViewport(10);
 	TradeScreen->AddToViewport(20);
 	System->AddToViewport(30);
 	Anchor->AddToViewport(15);
+	SlateReader->AddToViewport(35);
+	CinematicWidget->AddToViewport(40);
+	DebugInspector->AddToViewport(100);
+	DebugInspector->SetTraceDistanceCm(DebugInspectorTraceDistanceCm);
+	DebugInspector->SetInspectorEnabled(bDebugInspectorEnabled);
 	Dialogue->SetVisibility(ESlateVisibility::Collapsed);
 	TradeScreen->SetVisibility(ESlateVisibility::Collapsed);
 	System->SetVisibility(ESlateVisibility::Collapsed);
+	SlateReader->SetVisibility(ESlateVisibility::Collapsed);
+	CinematicWidget->SetVisibility(ESlateVisibility::Collapsed);
 	if (!Stations)
 	{
 		Stations = NewObject<UAshfallStations>(this);
@@ -308,11 +475,27 @@ void UAshfallUiSubsystem::CreateScreens(APlayerController* PC)
 		bool bAny = false;
 		if (Screen == TEXT("trade") || Screen == TEXT("all")) { Self->TradeScreen->SetRenderOpacity(bVisible ? 1.f : 0.f); bAny = true; }
 		if (Screen == TEXT("dialogue") || Screen == TEXT("all")) { Self->Dialogue->SetRenderOpacity(bVisible ? 1.f : 0.f); bAny = true; }
-		if (Screen == TEXT("hud") || Screen == TEXT("all")) { Self->Hud->SetVisibility(V); bAny = true; }
+		if (Screen == TEXT("hud") || Screen == TEXT("all"))
+		{
+			Self->Hud->SetVisibility(V);
+			if (Self->DiegeticHudPanel)
+			{
+				Self->DiegeticHudPanel->SetVisibility(bVisible ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+			}
+			bAny = true;
+		}
 		return bAny;
 	};
 	System->OnStartGame = [Weak](bool bContinue) { if (Weak.IsValid()) { Weak->StartGame(bContinue); } };
 	System->OnResume = [Weak]() { if (Weak.IsValid() && Weak->Session.IsValid()) { Weak->Session->CloseModal(); } };
+	System->OnDeveloperClosed = [Weak]()
+	{
+		if (UAshfallUiSubsystem* Self = Weak.Get())
+		{
+			Self->ApplyInputBlock();
+			Self->UpdateHudLayout();
+		}
+	};
 	System->OnRebuildRequested = [Weak]() { if (Weak.IsValid()) { Weak->bRecreatePending = true; Weak->RecreateScreens(); } };
 }
 
@@ -329,7 +512,13 @@ void UAshfallUiSubsystem::RecreateScreens()
 	const EAshfallSystemPage Return = System->GetSettingsReturn();
 	const int32 Tab = System->GetSettingsTab();
 	const bool bHasSave = System->bHasSave;
-	for (UAshfallWidgetBase* Screen : TArray<UAshfallWidgetBase*>{ Hud, Dialogue, TradeScreen, System, Anchor })
+	if (DiegeticHudPanel)
+	{
+		DiegeticHudPanel->SetWrappedContent(nullptr);
+		DiegeticHudPanel->RemoveFromParent();
+		DiegeticHudPanel = nullptr;
+	}
+	for (UAshfallWidgetBase* Screen : TArray<UAshfallWidgetBase*>{ Hud, Dialogue, TradeScreen, System, Anchor, SlateReader, CinematicWidget, DebugInspector })
 	{
 		if (Screen)
 		{
@@ -339,6 +528,11 @@ void UAshfallUiSubsystem::RecreateScreens()
 	if (Stations)
 	{
 		Stations->Remove();
+	}
+	if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()))
+	{
+		Cine->OnSequenceStarted.Remove(CineStartHandle);
+		Cine->OnSequenceFinished.Remove(CineEndHandle);
 	}
 	CreateScreens(PC);
 	System->bHasSave = bHasSave;
@@ -357,6 +551,7 @@ void UAshfallUiSubsystem::RecreateScreens()
 		Hud->SetLayout(EAshfallHudLayout::Hidden);
 	}
 	ApplyInputBlock();
+	RefreshDiegeticHudState();
 }
 
 void UAshfallUiSubsystem::StartGame(bool bContinue)
@@ -381,6 +576,16 @@ void UAshfallUiSubsystem::StartGame(bool bContinue)
 	System->Open(EAshfallSystemPage::None);
 	AshfallInterfaceAudio::Play(Hud, EAshfallCue::SystemClose);
 	UGameplayStatics::SetGamePaused(GetWorld(), false);
+	if (!bContinue)
+	{
+		if (UAshfallSessionSubsystem* SessionSubsystem = Session.Get(); SessionSubsystem && !SessionSubsystem->GetCore().HasFlag(TEXT("intro:complete")))
+		{
+			if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()))
+			{
+				Cine->StartSequence(TEXT("intro_crash_awakening"));
+			}
+		}
+	}
 	ApplyInputBlock();
 	UpdateHudLayout();
 	if (Hud)
@@ -389,13 +594,29 @@ void UAshfallUiSubsystem::StartGame(bool bContinue)
 	}
 }
 
+void UAshfallUiSubsystem::OpenSlateDocument(const FString& Title, const FString& Author, const FString& Location, const FString& Body, const FString& CipherCode, const FString& ArchiveFootnote)
+{
+	if (UAshfallCinematicSubsystem::ShouldBypassForQa() || !SlateReader)
+	{
+		return;
+	}
+	SlateReader->OpenDocument(Title, Author, Location, Body, CipherCode, ArchiveFootnote);
+	if (SlateReader->IsOpen())
+	{
+		TriggerDiegeticGlitch(0.35f, 0.20f);
+	}
+}
+
 void UAshfallUiSubsystem::ApplyInputBlock()
 {
 	const bool bSession = Session.IsValid() && Session->GetModal() != EAshfallModal::None;
 	const bool bSystem = System && System->GetPage() != EAshfallSystemPage::None;
+	const UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld());
+	const bool bCine = Cine && Cine->IsActive();
+	const bool bSlate = SlateReader && SlateReader->IsOpen();
 	if (AAshfallPlayerController* AshfallPC = Cast<AAshfallPlayerController>(OwningPlayer.Get()))
 	{
-		AshfallPC->SetModalOpen(bSession || bSystem);
+		AshfallPC->SetModalOpen(bSession || bSystem || bCine || bSlate);
 	}
 	// A stations page (Lattice Jack grid, photo mode) blocks gameplay like a modal.
 	if (Stations && Stations->IsPageOpen())
@@ -405,11 +626,19 @@ void UAshfallUiSubsystem::ApplyInputBlock()
 			PagePC->SetModalOpen(true);
 		}
 	}
-	if (bSystem && System)
+	if (bCine && CinematicWidget)
+	{
+		CinematicWidget->SetUserFocus(OwningPlayer.Get());
+	}
+	else if (bSlate && SlateReader)
+	{
+		SlateReader->SetUserFocus(OwningPlayer.Get());
+	}
+	else if (bSystem && System)
 	{
 		System->SetUserFocus(OwningPlayer.Get());
 	}
-	if (Hud && bSystem && !bSession)
+	if (Hud && ((bSystem && !bSession) || bCine || bSlate))
 	{
 		Hud->SetLayout(EAshfallHudLayout::Hidden);
 	}
@@ -425,8 +654,19 @@ void UAshfallUiSubsystem::HandleCaption(const FString& Speaker, const FString& T
 
 void UAshfallUiSubsystem::UpdateHudLayout()
 {
+	RefreshDiegeticHudState();
 	if (!Hud || !Session.IsValid())
 	{
+		return;
+	}
+	if (const UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()); Cine && Cine->IsActive())
+	{
+		Hud->SetLayout(EAshfallHudLayout::Hidden);
+		return;
+	}
+	if (SlateReader && SlateReader->IsOpen())
+	{
+		Hud->SetLayout(EAshfallHudLayout::Hidden);
 		return;
 	}
 	if (System && System->GetPage() != EAshfallSystemPage::None && Session->GetModal() == EAshfallModal::None)
@@ -470,6 +710,16 @@ bool UAshfallUiSubsystem::SelectChoiceByNumber(int32 Number)
 
 void UAshfallUiSubsystem::HandleCancel()
 {
+	if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()); Cine && Cine->IsActive())
+	{
+		Cine->SkipSequence();
+		return;
+	}
+	if (SlateReader && SlateReader->IsOpen())
+	{
+		SlateReader->CloseDocument();
+		return;
+	}
 	if (System && System->GetPage() != EAshfallSystemPage::None)
 	{
 		if (System->Back() || System->GetPage() == EAshfallSystemPage::Menu)
@@ -487,8 +737,266 @@ void UAshfallUiSubsystem::HandleCancel()
 	}
 }
 
+void UAshfallUiSubsystem::ToggleDeveloperMenu()
+{
+	if (!System)
+	{
+		return;
+	}
+	const EAshfallSystemPage Page = System->GetPage();
+	if (Page == EAshfallSystemPage::Developer)
+	{
+		System->Back();
+		return;
+	}
+	if (Page == EAshfallSystemPage::Pause)
+	{
+		System->SetSettingsReturn(EAshfallSystemPage::Pause);
+		System->Open(EAshfallSystemPage::Developer);
+		ApplyInputBlock();
+		UpdateHudLayout();
+		return;
+	}
+	const bool bSessionClear = !Session.IsValid() || Session->GetModal() == EAshfallModal::None;
+	const bool bStationsClear = !Stations || !Stations->IsPageOpen();
+	if (Page == EAshfallSystemPage::None && bSessionClear && bStationsClear)
+	{
+		System->SetSettingsReturn(EAshfallSystemPage::None);
+		System->Open(EAshfallSystemPage::Developer);
+		ApplyInputBlock();
+		UpdateHudLayout();
+	}
+}
+
+bool UAshfallUiSubsystem::ToggleLatticeComms()
+{
+	UAshfallSessionSubsystem* S = Session.Get();
+	const UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld());
+	if (!S || (Cine && Cine->IsActive()))
+	{
+		return false;
+	}
+	if (S->IsRemoteConversation())
+	{
+		AshfallInterfaceAudio::Play(this, EAshfallCue::SystemClose);
+		S->CloseModal();
+		return true;
+	}
+	if (S->GetModal() != EAshfallModal::None || !S->GetCore().IsReady())
+	{
+		return false;
+	}
+	AshfallInterfaceAudio::Play(this, EAshfallCue::LatticeSync);
+	return S->StartRemoteConversation(FName(TEXT("npc_dr_lee")));
+}
+
+void UAshfallUiSubsystem::SetDebugInspectorOpen(bool bOpen)
+{
+	bDebugInspectorEnabled = bOpen;
+	if (DebugInspector)
+	{
+		DebugInspector->SetInspectorEnabled(bOpen);
+	}
+}
+
+void UAshfallUiSubsystem::ToggleDebugInspector()
+{
+	SetDebugInspectorOpen(!bDebugInspectorEnabled);
+}
+
+void UAshfallUiSubsystem::SetDebugInspectorTraceDistanceCm(float DistanceCm)
+{
+	DebugInspectorTraceDistanceCm = FMath::Clamp(DistanceCm, FAshfallDebugInspectorState::MinTraceDistanceCm, FAshfallDebugInspectorState::MaxTraceDistanceCm);
+	if (DebugInspector)
+	{
+		DebugInspector->SetTraceDistanceCm(DebugInspectorTraceDistanceCm);
+	}
+}
+
+bool UAshfallUiSubsystem::DumpDebugInspectorSnapshot(FString* OutSavedPath)
+{
+	FString SavedPath;
+	const bool bOk = UAshfallDebugInspectorWidget::DumpSnapshotToFile(GetWorld(), OwningPlayer.Get(), DebugInspectorTraceDistanceCm, &SavedPath);
+	if (bOk)
+	{
+		if (DebugInspector)
+		{
+			DebugInspector->NotifySnapshotSaved(SavedPath);
+		}
+		if (OutSavedPath)
+		{
+			*OutSavedPath = SavedPath;
+		}
+	}
+	return bOk;
+}
+
+float UAshfallUiSubsystem::ComputeEffectiveDiegeticIntensity(bool bEnabled, float ConfiguredIntensity, bool bStartMenu, bool bReducedMotion)
+{
+	if (!bEnabled || bStartMenu || bReducedMotion)
+	{
+		return 0.f;
+	}
+	return FMath::Clamp(ConfiguredIntensity, 0.f, 1.f);
+}
+
+bool UAshfallUiSubsystem::IsStartMenuOpen() const
+{
+	if (Session.IsValid() && Session->GetModal() == EAshfallModal::MainMenu)
+	{
+		return true;
+	}
+	if (!System)
+	{
+		return false;
+	}
+	const EAshfallSystemPage Page = System->GetPage();
+	return Page == EAshfallSystemPage::Menu
+		|| Page == EAshfallSystemPage::ConfirmNew
+		|| (Page != EAshfallSystemPage::None && System->GetSettingsReturn() == EAshfallSystemPage::Menu);
+}
+
+void UAshfallUiSubsystem::RefreshDiegeticHudState()
+{
+	if (!DiegeticHudPanel)
+	{
+		return;
+	}
+	const float EffectiveIntensity = ComputeEffectiveDiegeticIntensity(
+		bDiegeticHudEnabled,
+		DiegeticHudIntensity,
+		IsStartMenuOpen(),
+		FAshfallSettings::Get().bReducedMotion);
+	DiegeticHudPanel->SetDiegeticIntensity(EffectiveIntensity);
+	if (EffectiveIntensity <= KINDA_SMALL_NUMBER)
+	{
+		DiegeticHudPanel->SetGlitchPulse(0.f, 0.f);
+	}
+}
+
+void UAshfallUiSubsystem::SetDiegeticHudEnabled(bool bEnabled)
+{
+	bDiegeticHudEnabled = bEnabled;
+	RefreshDiegeticHudState();
+}
+
+void UAshfallUiSubsystem::SetDiegeticHudIntensity(float InIntensity)
+{
+	DiegeticHudIntensity = FMath::Clamp(InIntensity, 0.f, 1.f);
+	RefreshDiegeticHudState();
+}
+
+float UAshfallUiSubsystem::GetEffectiveDiegeticHudIntensity() const
+{
+	if (DiegeticHudPanel)
+	{
+		return DiegeticHudPanel->GetConfig().Intensity;
+	}
+	return ComputeEffectiveDiegeticIntensity(
+		bDiegeticHudEnabled,
+		DiegeticHudIntensity,
+		IsStartMenuOpen(),
+		FAshfallSettings::Get().bReducedMotion);
+}
+
+void UAshfallUiSubsystem::TriggerDiegeticGlitch(float Amount, float DurationSeconds)
+{
+	if (!DiegeticHudPanel)
+	{
+		return;
+	}
+	if (!bDiegeticHudEnabled || FAshfallSettings::Get().bReducedMotion || IsStartMenuOpen())
+	{
+		DiegeticHudPanel->SetGlitchPulse(0.f, 0.f);
+		return;
+	}
+	if (DiegeticHudPanel->GetConfig().Intensity <= KINDA_SMALL_NUMBER)
+	{
+		return;
+	}
+	DiegeticHudPanel->SetGlitchPulse(Amount, DurationSeconds);
+}
+
+void UAshfallUiSubsystem::SetDiegeticHudPanelForTesting(UAshfallDiegeticPanel* InPanel)
+{
+	DiegeticHudPanel = InPanel;
+	RefreshDiegeticHudState();
+}
+
 void UAshfallUiSubsystem::HandleQaExtension(const FString& Name, const TSharedPtr<FJsonObject>& Args, bool& bHandled, FString& OutError)
 {
+	if (!bHandled && Name == TEXT("ui.cinematic.play"))
+	{
+		bHandled = true;
+		FString SeqId;
+		if (!Args.IsValid() || ((!Args->TryGetStringField(TEXT("sequence"), SeqId) && !Args->TryGetStringField(TEXT("id"), SeqId)) || SeqId.IsEmpty()))
+		{
+			OutError = TEXT("invalid_args: missing sequence");
+			return;
+		}
+		UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld());
+		if (!Cine)
+		{
+			OutError = TEXT("unavailable: no cinematic subsystem");
+			return;
+		}
+		FVector AnchorUnity = FVector::ZeroVector;
+		if (const APawn* Pawn = OwningPlayer.IsValid() ? OwningPlayer->GetPawn() : nullptr)
+		{
+			AnchorUnity = FAshfallUnitySpace::PositionToUnity(Pawn->GetActorLocation());
+		}
+		if (!Cine->StartSequence(SeqId, true, AnchorUnity))
+		{
+			OutError = TEXT("unavailable: unknown or already active sequence");
+		}
+		return;
+	}
+	if (!bHandled && Name == TEXT("ui.cinematic.advance"))
+	{
+		bHandled = true;
+		UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld());
+		if (!Cine || !Cine->AdvanceBeat())
+		{
+			OutError = TEXT("unavailable: no active cinematic");
+		}
+		return;
+	}
+	if (!bHandled && Name == TEXT("ui.cinematic.skip"))
+	{
+		bHandled = true;
+		if (UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()))
+		{
+			Cine->SkipSequence();
+		}
+		return;
+	}
+	if (!bHandled && Name == TEXT("ui.slate.close"))
+	{
+		bHandled = true;
+		if (SlateReader) SlateReader->CloseDocument();
+		return;
+	}
+	if (!bHandled && Name == TEXT("ui.comms.open"))
+	{
+		bHandled = true;
+		UAshfallSessionSubsystem* S = Session.Get();
+		FString StartNode;
+		if (Args.IsValid()) Args->TryGetStringField(TEXT("node"), StartNode);
+		if (!S || !S->StartRemoteConversation(FName(TEXT("npc_dr_lee")), StartNode))
+		{
+			OutError = TEXT("unavailable: cannot open Lattice comms right now");
+		}
+		return;
+	}
+	if (!bHandled && Name == TEXT("ui.comms.close"))
+	{
+		bHandled = true;
+		if (UAshfallSessionSubsystem* S = Session.Get(); S && S->IsRemoteConversation())
+		{
+			S->CloseModal();
+		}
+		return;
+	}
 	if (!bHandled && Name.StartsWith(TEXT("ui.")) && Stations)
 	{
 		bHandled = Stations->HandleQaCommand(Name, Args, OutError);
@@ -498,7 +1006,7 @@ void UAshfallUiSubsystem::HandleQaExtension(const FString& Name, const TSharedPt
 void UAshfallUiSubsystem::AppendQaLayout(const TSharedRef<FJsonObject>& Layout) const
 {
 	TArray<TSharedPtr<FJsonValue>> Elements;
-	const UAshfallWidgetBase* Screens[] = { System, Dialogue, TradeScreen, Hud };
+	const UAshfallWidgetBase* Screens[] = { System, Dialogue, TradeScreen, Hud, SlateReader, CinematicWidget };
 	for (const UAshfallWidgetBase* Screen : Screens)
 	{
 		if (Screen)
@@ -545,6 +1053,11 @@ void UAshfallUiSubsystem::AppendQaLayout(const TSharedRef<FJsonObject>& Layout) 
 		Hud->AppendQaState(HudState);
 		Layout->SetObjectField(TEXT("hud"), HudState);
 	}
+	if (const UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld()))
+	{
+		Cine->AppendQaSnapshot(Layout);
+	}
+	Layout->SetBoolField(TEXT("slateReaderOpen"), SlateReader && SlateReader->IsOpen());
 	const FAshfallSettings& S = FAshfallSettings::Get();
 	TSharedRef<FJsonObject> Settings = MakeShared<FJsonObject>();
 	Settings->SetNumberField(TEXT("master"), S.Master);

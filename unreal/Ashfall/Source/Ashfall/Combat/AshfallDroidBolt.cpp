@@ -137,11 +137,14 @@ void AAshfallDroidBolt::Tick(float DeltaSeconds)
 	const FVector Step = Velocity * DeltaSeconds;
 	const double Len = Step.Size();
 	if (Len < 1e-5) return;
-	const FVector From = Pos, Dir = Step / Len;
+	const FVector From = Pos;
+	const FVector FromUe = GetActorLocation();
+	const FVector StepUe = GetActorForwardVector() * (Len * FAshfallUnitySpace::MetresToCm);
+	const FVector ToUe = FromUe + StepUe;
 	// Solid world first, so a bolt cannot clip through cover to hit a player standing just behind it.
 	FHitResult Hit;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallDroidBolt), false, this);
-	const bool bWorld = World->SweepSingleByObjectType(Hit, FAshfallUnitySpace::PositionToUnreal(From), FAshfallUnitySpace::PositionToUnreal(From + Step),
+	const bool bWorld = World->SweepSingleByObjectType(Hit, FromUe, ToUe,
 		FQuat::Identity, FCollisionObjectQueryParams(ECC_WorldStatic), FCollisionShape::MakeSphere(5.f), Params) && !Hit.bStartPenetrating;
 	const FVector SegmentEnd = bWorld ? FAshfallUnitySpace::PositionToUnity(Hit.Location) : From + Step;
 	UAshfallPlayerCombat* Player = Target.Get();
@@ -161,7 +164,7 @@ void AAshfallDroidBolt::Tick(float DeltaSeconds)
 				USoundBase* C = FlybyClips[I];
 				if (FAshfallVoiceLimiter::Droids().TryAcquire(float(World->GetTimeSeconds()), int32(GetTypeHash(C)), FAshfallCombatSound::Length(C), true))
 				{
-					FAshfallCombatSound::PlayAt(this, C, FAshfallUnitySpace::PositionToUnreal(Pos), FlybyVolume, 1.f, 1.f, 20.f);
+					FAshfallCombatSound::PlayAt(this, C, FromUe, FlybyVolume, 1.f, 1.f, 20.f);
 					++Flybys;
 				}
 			}
@@ -170,12 +173,12 @@ void AAshfallDroidBolt::Tick(float DeltaSeconds)
 	if (bWorld)
 	{
 		Pos = SegmentEnd;
-		Burst(SegmentEnd, FAshfallUnitySpace::DirectionToUnity(Hit.ImpactNormal), false);
+		Burst(Hit.Location, Hit.ImpactNormal, false);
 		return;
 	}
 	Pos = From + Step;
 	Travelled += float(Len);
-	ApplyTransform();
+	SetActorLocation(ToUe);
 	if (Travelled >= MaxDistance) Recycle();
 }
 
@@ -183,27 +186,28 @@ void AAshfallDroidBolt::HitPlayer(const FVector& At)
 {
 	if (UAshfallPlayerCombat* Player = Target.Get()) { Player->TakeRangedBallisticHit(Damage, Origin); ++PlayerHits; }
 	Pos = At;
-	Burst(At, -Velocity.GetSafeNormal(), true);
+	Burst(FAshfallUnitySpace::PositionToUnreal(At), -GetActorForwardVector(), true);
 }
 
-void AAshfallDroidBolt::Burst(const FVector& At, const FVector& Normal, bool bDirectHit)
+void AAshfallDroidBolt::Burst(const FVector& AtUe, const FVector& NormalUe, bool bDirectHit)
 {
 	bFlying = false;
 	UWorld* World = GetWorld();
 	UAshfallPlayerCombat* Player = Target.Get();
 	if (!bDirectHit && Player && !Player->DodgeInvulnerable() && SplashRadius > 0.f && SplashDamage > 0.f && Player->IsAlive())
 	{
-		const FVector Chest = Player->FeetUnity() + FVector(0, .9, 0);
-		const float Splash = FAshfallDroidBoltRules::SplashDamageAt(float(FVector::Dist(At, Chest)), SplashRadius, SplashDamage);
+		const FVector ChestUe = FAshfallUnitySpace::PositionToUnreal(Player->FeetUnity()) + FVector(0.0, 0.0, 90.0);
+		const float DistMetres = float(FVector::Dist(AtUe, ChestUe) / FAshfallUnitySpace::MetresToCm);
+		const float Splash = FAshfallDroidBoltRules::SplashDamageAt(DistMetres, SplashRadius, SplashDamage);
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallBoltSplash), false, this);
-		if (Splash > 0.f && World && !World->LineTraceTestByObjectType(FAshfallUnitySpace::PositionToUnreal(At + Normal * .1), FAshfallUnitySpace::PositionToUnreal(Chest), FCollisionObjectQueryParams(ECC_WorldStatic), Params))
+		if (Splash > 0.f && World && !World->LineTraceTestByObjectType(AtUe + NormalUe * 10.0, ChestUe, FCollisionObjectQueryParams(ECC_WorldStatic), Params))
 			Player->TakeHit(Splash, Origin);
 	}
 	Core->SetVisibility(false, true);
 	const bool bReduced = FAshfallSettings::Get().bReducedMotion;
-	const FVector AtUe = FAshfallUnitySpace::PositionToUnreal(At + Normal * .05);
-	AAshfallCombatFx::Flash(World, AtUe, Colour * .5f, SplashRadius > 0.f ? 80.f : 45.f, .1f);
-	AAshfallCombatFx::Sparks(World, AtUe, FAshfallUnitySpace::DirectionToUnreal(Normal), Colour * .7f, bReduced ? 3 : 8);
+	const FVector FxAtUe = AtUe + NormalUe * 5.0;
+	AAshfallCombatFx::Flash(World, FxAtUe, Colour * .5f, SplashRadius > 0.f ? 80.f : 45.f, .1f);
+	AAshfallCombatFx::Sparks(World, FxAtUe, NormalUe, Colour * .7f, bReduced ? 3 : 8);
 	if (ImpactClips.Num() > 0 && World)
 	{
 		const int32 I = FAshfallCombatAudio::PickIndex(ImpactClips.Num(), LastImpact, FMath::FRand(), FMath::FRand());
@@ -213,12 +217,12 @@ void AAshfallDroidBolt::Burst(const FVector& At, const FVector& Normal, bool bDi
 			USoundBase* C = ImpactClips[I];
 			if (FAshfallVoiceLimiter::Droids().TryAcquire(float(World->GetTimeSeconds()), int32(GetTypeHash(C)), FAshfallCombatSound::Length(C), false))
 			{
-				FAshfallCombatSound::PlayAt(this, C, AtUe, ImpactVolume, 1.f, 2.f, 40.f);
+				FAshfallCombatSound::PlayAt(this, C, FxAtUe, ImpactVolume, 1.f, 2.f, 40.f);
 				++Impacts;
 			}
 		}
 	}
-	SetActorLocation(AtUe);
+	SetActorLocation(FxAtUe);
 	RecycleAt = World ? float(World->GetTimeSeconds()) + .9f : 0.f;
 }
 

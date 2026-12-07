@@ -1,6 +1,7 @@
 #include "Npc/AshfallBarkDirector.h"
 
 #include "Ashfall.h"
+#include "Core/AshfallMath.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -45,8 +46,8 @@ bool FAshfallBarkSet::Load(const FString& Path, FAshfallBarkSet& Out, FString& O
 		FAshfallBarkLine& L = Out.Lines.AddDefaulted_GetRef();
 		O->TryGetStringField(TEXT("id"), L.Id);
 		FString Trigger; O->TryGetStringField(TEXT("trigger"), Trigger);
-		static const TCHAR* Names[] = { TEXT("Greeting"), TEXT("Idle"), TEXT("Weapon"), TEXT("Acknowledge"), TEXT("OrderDone"), TEXT("Passing") };
-		for (int32 I = 0; I < 6; ++I) { if (Trigger == Names[I]) { L.Trigger = EAshfallBarkTrigger(I); } }
+		static const TCHAR* Names[] = { TEXT("Greeting"), TEXT("Idle"), TEXT("Weapon"), TEXT("Acknowledge"), TEXT("OrderDone"), TEXT("Passing"), TEXT("Bump") };
+		for (int32 I = 0; I < 7; ++I) { if (Trigger == Names[I]) { L.Trigger = EAshfallBarkTrigger(I); } }
 		O->TryGetStringField(TEXT("text"), L.Text);
 		FString Voice;
 		if (O->TryGetStringField(TEXT("voice"), Voice) && !Voice.IsEmpty()) { L.Voice = FAshfallDataLoader::AudioAssetPath(Voice); }
@@ -63,7 +64,7 @@ bool FAshfallBarkSet::Load(const FString& Path, FAshfallBarkSet& Out, FString& O
 
 namespace
 {
-	float Repeat(float T, float Length) { return T - FMath::FloorToFloat(T / Length) * Length; }
+	using AshfallMath::Repeat;
 	int32 Words(const FString& Text)
 	{
 		TArray<FString> Parts; Text.ParseIntoArrayWS(Parts); return Parts.Num();
@@ -72,8 +73,8 @@ namespace
 
 const TCHAR* FAshfallBarkRules::TriggerName(EAshfallBarkTrigger T)
 {
-	static const TCHAR* Names[] = { TEXT("Greeting"), TEXT("Idle"), TEXT("Weapon"), TEXT("Acknowledge"), TEXT("OrderDone"), TEXT("Passing") };
-	return Names[int32(T)];
+	static const TCHAR* Names[] = { TEXT("Greeting"), TEXT("Idle"), TEXT("Weapon"), TEXT("Acknowledge"), TEXT("OrderDone"), TEXT("Passing"), TEXT("Bump") };
+	return Names[FMath::Clamp(int32(T), 0, 6)];
 }
 
 bool FAshfallBarkRules::InHours(const FVector2D& Hours, float Hour)
@@ -263,6 +264,32 @@ void UAshfallBarkDirector::Tick(float DeltaTime)
 
 void UAshfallBarkDirector::TickActive(bool bPlay, bool bPaused)
 {
+	AAshfallPerson* BumpP = ActiveBumpPerson.Get();
+	if (BumpP)
+	{
+		if (!bPlay || BumpP->IsHidden())
+		{
+			Cancel();
+			return;
+		}
+		CaptionLeft -= GetWorld()->GetDeltaSeconds();
+		if (CaptionLeft <= 0.f)
+		{
+			Finish();
+			return;
+		}
+		if (!bCaptionShown && bCaptionsEnabled)
+		{
+			FSpeaker Temp;
+			Temp.Person = BumpP;
+			CaptionText = BumpLineScratch.Text;
+			CaptionSpeaker = BumpP->GetDisplayName();
+			OnCaption.Broadcast(CaptionSpeaker, CaptionText, SpeakerSide(Temp));
+			bCaptionShown = true;
+		}
+		BumpP->bBarking = CaptionLeft > 0.f;
+		return;
+	}
 	if (!Speakers.IsValidIndex(Active)) { Finish(); return; }
 	FSpeaker& S = Speakers[Active];
 	AAshfallPerson* P = S.Person.Get();
@@ -292,6 +319,8 @@ void UAshfallBarkDirector::TickActive(bool bPlay, bool bPaused)
 
 void UAshfallBarkDirector::Finish()
 {
+	if (AAshfallPerson* BumpP = ActiveBumpPerson.Get()) { BumpP->bBarking = false; }
+	ActiveBumpPerson.Reset();
 	if (Speakers.IsValidIndex(Active)) { if (AAshfallPerson* P = Speakers[Active].Person.Get()) { P->bBarking = false; } }
 	if (bCaptionShown) { OnCaption.Broadcast(FString(), FString(), 0); }
 	bCaptionShown = false; Active = INDEX_NONE; ActiveLine = nullptr;
@@ -299,12 +328,94 @@ void UAshfallBarkDirector::Finish()
 
 void UAshfallBarkDirector::Cancel()
 {
+	if (AAshfallPerson* BumpP = ActiveBumpPerson.Get()) { BumpP->StopBark(); }
 	if (Speakers.IsValidIndex(Active)) { if (AAshfallPerson* P = Speakers[Active].Person.Get()) { P->StopBark(); } }
 	Finish();
 }
 
+bool UAshfallBarkDirector::TriggerBumpBark(AAshfallPerson* Person)
+{
+	UWorld* World = GetWorld();
+	if (!World || !Person || Person->IsHidden() || Person->IsInConversation())
+	{
+		return false;
+	}
+	const UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this);
+	if (Session && (Session->IsModalOpen() || Session->IsRadioVoiceActive()))
+	{
+		return false;
+	}
+	const float Now = World->GetTimeSeconds();
+	if (Now < BumpGlobalReadyAt)
+	{
+		return false;
+	}
+	if (Active != INDEX_NONE || ActiveBumpPerson.IsValid())
+	{
+		Cancel();
+	}
+
+	static const TCHAR* CasualBumpLines[] = {
+		TEXT("Hey! Watch where you're going."),
+		TEXT("Whoa—easy there!"),
+		TEXT("Hey! Plenty of street, friend."),
+		TEXT("Careful now!"),
+		TEXT("Oof—mind your step."),
+		TEXT("Hey! Take it easy.")
+	};
+	const int32 PickIdx = Rng.RandHelper(UE_ARRAY_COUNT(CasualBumpLines));
+	BumpLineScratch = FAshfallBarkLine();
+	BumpLineScratch.Id = FString::Printf(TEXT("bump_%d"), PickIdx);
+	BumpLineScratch.Trigger = EAshfallBarkTrigger::Bump;
+	BumpLineScratch.Text = CasualBumpLines[PickIdx];
+
+	Active = INDEX_NONE;
+	ActiveBumpPerson = Person;
+	ActiveLine = &BumpLineScratch;
+	bActiveVoiced = false;
+	bCaptionShown = false;
+	CaptionLeft = 1.9f;
+	BumpGlobalReadyAt = Now + 1.5f;
+	GlobalReadyAt = FMath::Max(GlobalReadyAt, Now + 2.5f);
+	Person->bBarking = true;
+	Person->NotifyBarkLine(BumpLineScratch.Id, BumpLineScratch.Text, int32(EAshfallBarkTrigger::Bump));
+
+	FString SpeakerId = Person->PersonId;
+	if (!Person->BarkSetId.IsNone())
+	{
+		if (const TSharedPtr<FAshfallBarkSet>* Set = Sets.Find(Person->BarkSetId))
+		{
+			if (Set && (*Set).IsValid() && !(*Set)->DisplayName.IsEmpty() && Person->DisplayNameFromBarks.IsEmpty())
+			{
+				Person->DisplayNameFromBarks = (*Set)->DisplayName;
+			}
+		}
+	}
+	LastSpeaker = Person->GetDisplayName();
+	LastSpeakerId = SpeakerId;
+	LastLineId = BumpLineScratch.Id;
+	LastText = BumpLineScratch.Text;
+	LastTrigger = FAshfallBarkRules::TriggerName(EAshfallBarkTrigger::Bump);
+	bLastVoiced = false;
+	LastTime = Now;
+	++Count;
+
+	if (bCaptionsEnabled)
+	{
+		FSpeaker Temp;
+		Temp.Person = Person;
+		CaptionText = BumpLineScratch.Text;
+		CaptionSpeaker = LastSpeaker;
+		OnCaption.Broadcast(CaptionSpeaker, CaptionText, SpeakerSide(Temp));
+		bCaptionShown = true;
+	}
+	return true;
+}
+
 void UAshfallBarkDirector::Scan(float Now)
 {
+	const UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this);
+	if (Session && Session->IsRadioVoiceActive()) { return; }
 	const APawn* Pawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
 	if (!Pawn) { return; }
 	const FVector Player = Pawn->GetActorLocation() - FVector(0, 0, 90);   // feet
@@ -384,6 +495,7 @@ void UAshfallBarkDirector::Speak(FSpeaker& S, const FAshfallBarkLine& Line, EAsh
 	if (Trigger == EAshfallBarkTrigger::Acknowledge || Trigger == EAshfallBarkTrigger::OrderDone) { Hold(Id, EAshfallBarkTrigger::Greeting, Now + GreetingCooldown); }
 	if (Line.bOnce) { if (UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this)) { Session->SetFlag(FAshfallBarkRules::OnceFlag(Id, Line.Id)); } }
 	P->bBarking = true;
+	P->NotifyBarkLine(Line.Id, Line.Text, int32(Trigger));
 	LastSpeaker = P->GetDisplayName(); LastSpeakerId = Id; LastLineId = Line.Id; LastText = Line.Text;
 	LastTrigger = FAshfallBarkRules::TriggerName(Trigger); bLastVoiced = Clip != nullptr; LastTime = Now; ++Count;
 }

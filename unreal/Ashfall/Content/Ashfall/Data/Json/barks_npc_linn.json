@@ -10,7 +10,10 @@
       "text": "Sit a while. The shade's free.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-greet_shade.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Evening. Best light on the hill, this.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-greet_evening.wav",
       "requires": "",
-      "hours": [17, 21],
+      "hours": [
+        17,
+        21
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "You can hear the whole market from up here.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-idle_market.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "This tree was old when I was young.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-idle_tree.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Listen. You can hear the aquifer pumps at night.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-idle_pumps.wav",
       "requires": "",
-      "hours": [21, 5],
+      "hours": [
+        21,
+        5
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,7 +75,10 @@
       "text": "Not on the hill, please. Put it away.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -70,7 +88,10 @@
       "text": "You came back from the Berms. I'm glad.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-ack_primer.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -80,7 +101,10 @@
       "text": "How's the container? Keep the window shut against the dust.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-ack_home.wav",
       "requires": "flag:home_leased",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -90,8 +114,63 @@
       "text": "The Wardens talk about you now. Don't let it go to your head.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-order_done.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_vest",
+      "trigger": "Acknowledge",
+      "text": "Three dents on that vest. You fit Ward better every day.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-ack_vest.wav",
+      "requires": "flag:vest_proved",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Acknowledge",
+      "text": "A loyal machine at your heel. Haven't seen that in forty years.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_water",
+      "trigger": "Acknowledge",
+      "text": "Oren's taps are singing again. Good work.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-ack_water.wav",
+      "requires": "flag:freight:first_water",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_kell",
+      "trigger": "Acknowledge",
+      "text": "You brought three Wardens home from the ridge. The hill won't forget.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_linn-ack_kell.wav",
+      "requires": "flag:journey:warden_rescue:rifle",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

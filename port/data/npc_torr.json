@@ -3,46 +3,132 @@
   "source": "Assets/AthenHill/Data/npc_torr.asset",
   "id": "npc_torr",
   "displayName": "Torr",
-  "role": "Local fixer",
+  "role": "Armourer",
   "entries": [
-    {"node": "torr_proved", "requires": "flag:vest_proved"},
-    {"node": "proof_repair", "requires": "order:order_nothing_off_the_shelf, stage:Repair"},
-    {"node": "proof_send", "requires": "order:order_nothing_off_the_shelf, stage:Prove"},
-    {"node": "torr_ready", "requires": "order:order_nothing_off_the_shelf, stage:Fabricate"},
-    {"node": "torr_ready", "requires": "order:order_nothing_off_the_shelf, stage:Report"},
-    {"node": "torr_first", "requires": "order:order_nothing_off_the_shelf, !flag:torr_met"},
-    {"node": "torr_missing", "requires": "order:order_nothing_off_the_shelf, stage:Gather"}
+    {
+      "node": "torr_proved",
+      "requires": "flag:vest_proved"
+    },
+    {
+      "node": "proof_repair",
+      "requires": "order:order_nothing_off_the_shelf, stage:Repair"
+    },
+    {
+      "node": "proof_send",
+      "requires": "order:order_nothing_off_the_shelf, stage:Prove"
+    },
+    {
+      "node": "torr_ready",
+      "requires": "order:order_nothing_off_the_shelf, stage:Fabricate"
+    },
+    {
+      "node": "torr_ready",
+      "requires": "order:order_nothing_off_the_shelf, stage:Report"
+    },
+    {
+      "node": "torr_first",
+      "requires": "order:order_nothing_off_the_shelf, !flag:torr_met"
+    },
+    {
+      "node": "torr_missing",
+      "requires": "order:order_nothing_off_the_shelf, stage:Gather"
+    }
   ],
   "nodes": [
     {
       "id": "greeting",
-      "title": "Local fixer",
-      "text": "The city looks quiet from the hill. Down here, every cracked terminal has someone waiting on a spare part.",
+      "title": "Armourer",
+      "text": "Glad you made it out of the crash alive. I'm sure you're keen to get back out there and figure out what happened. You'll need proper armour for that, and I can help.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-greeting.wav",
       "choices": [
-        {"id": "terminals", "label": "What is the slab in the court for?", "next": "slab", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "I will leave you to it.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "terminals",
+          "label": "What kind of armour can you help me make?",
+          "next": "slab",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "anchor_new",
+          "label": "A worker flagged my wrist unit: IDENTITY CONFLICT.",
+          "next": "anchor_inspect",
+          "action": "",
+          "requires": "flag:freight:conflict, !flag:torr_anchor_seen",
+          "setFlag": "torr_anchor_seen"
+        },
+        {
+          "id": "findings",
+          "label": "Show Torr what you've uncovered.",
+          "next": "torr_findings",
+          "action": "",
+          "requires": "flag:torr_anchor_seen",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "I'll leave you to it.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "slab",
-      "title": "Local fixer",
-      "text": "It used to match shifts with maintenance crews. Today we leave notes for each other. Ask around the hill before you trust a blank screen.",
+      "title": "Armourer",
+      "text": "Wardens don't trust off-the-shelf vests. Bring me scrap plates off the machines, harnesses from the wrecks, webbing and rivets—I'll show you how to press and stitch armour that actually stops a bolt.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-slab.wav",
       "choices": [
-        {"id": "back", "label": "About the city...", "next": "greeting", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "I will remember that.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "back",
+          "label": "About the crash and armour...",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "I will remember that.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "torr_first",
       "title": "Armourer",
-      "text": "If you're here to buy armour, the door's behind you. If you're here to make it, shut up and pick up that plate.",
+      "text": "Glad you made it out of that crash in one piece. If you're heading back out into the Berms to find what brought you down, off-the-shelf junk won't save you. Pick up that plate—I'll help you build real armour.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_first.wav",
       "choices": [
-        {"id": "buy", "label": "I want to buy armour.", "next": "torr_why_not_sell", "action": "", "requires": "", "setFlag": "torr_met"},
-        {"id": "show", "label": "Show me.", "next": "torr_why", "action": "", "requires": "", "setFlag": "torr_met"},
-        {"id": "leave", "label": "Not now.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "buy",
+          "label": "I want to buy armour.",
+          "next": "torr_why_not_sell",
+          "action": "",
+          "requires": "",
+          "setFlag": "torr_met"
+        },
+        {
+          "id": "show",
+          "label": "Show me.",
+          "next": "torr_why",
+          "action": "",
+          "requires": "",
+          "setFlag": "torr_met"
+        },
+        {
+          "id": "leave",
+          "label": "Not now.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -51,8 +137,22 @@
       "text": "I sold a vest once. It came back for repair. The buyer didn't.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_why_not_sell.wav",
       "choices": [
-        {"id": "show", "label": "Then show me how.", "next": "torr_why", "action": "", "requires": "", "setFlag": "torr_met"},
-        {"id": "leave", "label": "Not now.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "show",
+          "label": "Then show me how.",
+          "next": "torr_why",
+          "action": "",
+          "requires": "",
+          "setFlag": "torr_met"
+        },
+        {
+          "id": "leave",
+          "label": "Not now.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -60,14 +160,32 @@
       "title": "Armourer",
       "text": "Turn it over. Small hole in, big hole out. Whoever wore that paid good credits for it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_why.wav",
-      "choices": [{"id": "need", "label": "What do I need?", "next": "torr_brief", "action": "", "requires": "", "setFlag": "torr_met"}]
+      "choices": [
+        {
+          "id": "need",
+          "label": "What do I need?",
+          "next": "torr_brief",
+          "action": "",
+          "requires": "",
+          "setFlag": "torr_met"
+        }
+      ]
     },
     {
       "id": "torr_brief",
       "title": "Armourer",
       "text": "Three plates off the machines. Two harnesses out of the wrecks. Webbing, rivets. And don't get shot fetching them. You've nothing on.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_brief.wav",
-      "choices": [{"id": "leave", "label": "I'll be back with them.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "choices": [
+        {
+          "id": "leave",
+          "label": "I'll be back with them.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     },
     {
       "id": "torr_missing",
@@ -75,8 +193,22 @@
       "text": "That's not a vest yet. That's shopping.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_missing.wav",
       "choices": [
-        {"id": "brief", "label": "Remind me what you need.", "next": "torr_brief", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "I'll keep looking.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "brief",
+          "label": "Remind me what you need.",
+          "next": "torr_brief",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "I'll keep looking.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -85,8 +217,22 @@
       "text": "That'll do. Press two alloy plates, then wash your hands. Grease won't hold a stitch.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_ready.wav",
       "choices": [
-        {"id": "bench", "label": "Let's build it.", "next": "", "action": "fabricator", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "Not yet.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "bench",
+          "label": "Let's build it.",
+          "next": "",
+          "action": "fabricator",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Not yet.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -94,7 +240,16 @@
       "title": "Armourer",
       "text": "Now hang it on Ossa's post and shoot it. If you won't, you've no business wearing it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-proof_send.wav",
-      "choices": [{"id": "leave", "label": "On my way.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "choices": [
+        {
+          "id": "leave",
+          "label": "On my way.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     },
     {
       "id": "proof_repair",
@@ -102,8 +257,22 @@
       "text": "One plate, not the whole vest. Sit down. Everybody's first one cracks.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-proof_repair.wav",
       "choices": [
-        {"id": "bench", "label": "Show me the plate.", "next": "", "action": "fabricator", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "Later.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "bench",
+          "label": "Show me the plate.",
+          "next": "",
+          "action": "fabricator",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "Later.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -112,8 +281,206 @@
       "text": "There's a peg on that stand with your vest's shape on it. There are five more.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_proved.wav",
       "choices": [
-        {"id": "slab", "label": "What is the slab in the court for?", "next": "slab", "action": "", "requires": "", "setFlag": ""},
-        {"id": "leave", "label": "I'll be back.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "slab",
+          "label": "Tell me again about building armour.",
+          "next": "slab",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "anchor_new",
+          "label": "A worker flagged my wrist unit: IDENTITY CONFLICT.",
+          "next": "anchor_inspect",
+          "action": "",
+          "requires": "flag:freight:conflict, !flag:torr_anchor_seen",
+          "setFlag": "torr_anchor_seen"
+        },
+        {
+          "id": "findings",
+          "label": "Show Torr what you've uncovered.",
+          "next": "torr_findings",
+          "action": "",
+          "requires": "flag:torr_anchor_seen",
+          "setFlag": ""
+        },
+        {
+          "id": "leave",
+          "label": "I'll be back.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "anchor_inspect",
+      "title": "The Anchor under the lamp",
+      "text": "Hold your wrist up. Closer to the bench lamp... Thought so. That casing isn't Ward nanofab. Where did the infirmary pull it from?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-anchor_inspect.wav",
+      "choices": [
+        {
+          "id": "cautious",
+          "label": "They wired it in after the crash. I didn't choose it.",
+          "next": "anchor_reply_crash",
+          "action": "",
+          "requires": "",
+          "setFlag": "stance:cautious"
+        },
+        {
+          "id": "curious",
+          "label": "A freight worker read it as a receiver, then attacked.",
+          "next": "anchor_reply_worker",
+          "action": "",
+          "requires": "",
+          "setFlag": "stance:curious"
+        },
+        {
+          "id": "sympathy",
+          "label": "It wasn't broken. It was waiting for a counter-sign.",
+          "next": "anchor_reply_sign",
+          "action": "",
+          "requires": "",
+          "setFlag": "stance:machine_sympathy"
+        }
+      ]
+    },
+    {
+      "id": "anchor_reply_crash",
+      "title": "Pre-Fall casing",
+      "text": "No one ever chooses what keeps them breathing. Just know what's strapped to your arm: that stamp belongs to pre-Fall planetary logistics, not some street tinker's box. Don't wave it at dark terminals after sundown.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-anchor_reply_crash.wav",
+      "choices": [
+        {
+          "id": "ok",
+          "label": "Good to know, Torr.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "anchor_reply_worker",
+      "title": "Three-hundred-year shift",
+      "text": "Of course it did. You walked into its loading lane wearing an old receiver stamp and gave no handoff code. To a machine still running a three-hundred-year shift, you looked like either a supervisor or a thief.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-anchor_reply_worker.wav",
+      "choices": [
+        {
+          "id": "ok",
+          "label": "That makes unsettling sense.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "anchor_reply_sign",
+      "title": "Waiting for an answer",
+      "text": "Careful thinking like that. Once you start wondering what the old machines are waiting for, it gets harder to pull the trigger when they corner you. Keep your plates tight first; ask questions behind cover.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-anchor_reply_sign.wav",
+      "choices": [
+        {
+          "id": "ok",
+          "label": "I'll keep my guard up.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "torr_findings",
+      "title": "Recovered telemetry",
+      "text": "Between dead terminals and Berms salvage, you've been busy. What did you pull off the wire?",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_findings.wav",
+      "choices": [
+        {
+          "id": "listen",
+          "label": "A Waystation pulse answered without a station ID.",
+          "next": "torr_listening",
+          "action": "",
+          "requires": "flag:freight:listening",
+          "setFlag": ""
+        },
+        {
+          "id": "aquifer",
+          "label": "The north derrick's pump loop is still clearing 'obstructions'.",
+          "next": "torr_aquifer",
+          "action": "",
+          "requires": "flag:slate:slate_aquifer_loop",
+          "setFlag": ""
+        },
+        {
+          "id": "pip",
+          "label": "Recognise the blue witness marks on Pip's knee?",
+          "next": "torr_pip",
+          "action": "",
+          "requires": "flag:robot:pip:trusted",
+          "setFlag": ""
+        },
+        {
+          "id": "back",
+          "label": "Never mind for now.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "torr_listening",
+      "title": "No station signature",
+      "text": "No station signature... Then something deeper down the trunk answered your wrist before the local relay timed out. Share that trace with Dr. Lee on your Lattice link if you want, just watch what wakes when you knock.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_listening.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "torr_findings",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "torr_aquifer",
+      "title": "Directive 4412-B",
+      "text": "Same rotten logic that buried half the outer ring. Nobody ever sent the stand-down code when the ships stopped, so the pumps keep calling living people 'conveyor debris'. Keep wide of the north derrick.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_aquifer.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "torr_findings",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "torr_pip",
+      "title": "Twin blue witness marks",
+      "text": "Old Tool Exchange precision stock. Haven't seen a clean maintenance walker keep its balance inside Ward since the second rebuild. Don't let Brann strip it for parts when you're not looking.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_torr-torr_pip.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back.",
+          "next": "torr_findings",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     }
   ],

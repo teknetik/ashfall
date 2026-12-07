@@ -1,6 +1,7 @@
 // Implementation of AshfallBurnRules.h (Unity Scripts/BurnZones/BurnRules.cs and the death decision of Expedition.cs).
 #include "Combat/AshfallBurnRules.h"
 
+#include "Core/AshfallMath.h"
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallCraftingCatalog.h"
 #include "Game/AshfallCraftingModel.h"
@@ -9,13 +10,10 @@
 
 namespace
 {
-	float Clamp01(float V) { return FMath::Clamp(V, 0.f, 1.f); }
-	/** Mathf.Lerp (t clamped). */
-	float Lerp(float A, float B, float T) { return A + (B - A) * Clamp01(T); }
-	/** Mathf.InverseLerp. */
-	float InverseLerp(float A, float B, float V) { return A != B ? Clamp01((V - A) / (B - A)) : 0.f; }
-	/** Mathf.Repeat. */
-	float Repeat(float T, float Length) { return FMath::Clamp(T - FMath::FloorToFloat(T / Length) * Length, 0.f, Length); }
+	using AshfallMath::Clamp01;
+	using AshfallMath::InverseLerp;
+	using AshfallMath::Repeat;
+	inline float Lerp(float A, float B, float T) { return AshfallMath::LerpClamped(A, B, T); }
 }
 
 // ------------------------------------------------------------------------------------------------ BurnMath

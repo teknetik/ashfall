@@ -147,6 +147,31 @@ bool FAshfallAudioPlaylist::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallAudioCombatPlaylist, "Ashfall.Audio.CombatPlaylistDefinesVariedShortTracksAndTransitions", AshfallTests::Flags)
+bool FAshfallAudioCombatPlaylist::RunTest(const FString&)
+{
+	const TSharedPtr<FJsonObject> Root = Data(*this, TEXT("atmosphere_audio.json"));
+	if (!Root) return false;
+	const TSharedPtr<FJsonObject> City = AshfallJson::GetObject(Root, TEXT("cityAudio"));
+	const TArray<FString> Combat = AshfallJson::GetStringArray(City, TEXT("combatPlaylist"));
+	TestTrue(TEXT("at least 5 combat tracks"), Combat.Num() >= 5);
+	TSet<FString> Unique;
+	for (const FString& P : Combat)
+	{
+		TestFalse(TEXT("non-empty combat entry"), P.IsEmpty());
+		TestTrue(P + TEXT(" is wav"), P.EndsWith(TEXT(".wav"), ESearchCase::IgnoreCase));
+		Unique.Add(P);
+	}
+	TestEqual(TEXT("combat tracks are unique"), Unique.Num(), Combat.Num());
+	const float FadeIn = AshfallJson::GetNumber(City, TEXT("combatFadeInSeconds"), -1.f);
+	const float FadeOut = AshfallJson::GetNumber(City, TEXT("combatFadeOutSeconds"), -1.f);
+	const float Cooldown = AshfallJson::GetNumber(City, TEXT("combatCooldownSeconds"), -1.f);
+	TestTrue(TEXT("combatFadeInSeconds > 0"), FadeIn > 0.f && FadeIn <= 3.f);
+	TestTrue(TEXT("combatFadeOutSeconds > 0"), FadeOut > 0.f);
+	TestTrue(TEXT("combatCooldownSeconds > 0"), Cooldown > 0.f);
+	return true;
+}
+
 // ------------------------------------------------------------------------------------------------ WorldAtmospherePolishTests
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallAudioDuck, "Ashfall.Audio.CityAudioMixDucksForDialogueMenusAndTravel", AshfallTests::Flags)

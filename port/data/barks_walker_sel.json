@@ -10,7 +10,10 @@
       "text": "Fab's running warm today. Keep clear of the vents.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_sel-pass_vents.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Mind the wand. It's calibrated.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_sel-pass_wand.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Goods node's humming. Shipment due.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_sel-pass_node.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,8 +49,24 @@
       "text": "Put that away before a Warden sees it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_sel-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_foreman",
+      "trigger": "Passing",
+      "text": "Power draw out west dropped after that foreman went down.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/walker_sel-ack_foreman.wav",
+      "requires": "flag:freight:foreman_reviewed",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

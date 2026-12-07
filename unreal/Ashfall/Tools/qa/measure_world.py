@@ -8,7 +8,7 @@ figure. Positioning only (view, timeSet, timePause, cvar); no input.
 Run: ue_native_check.sh NAME unreal/Ashfall/Tools/qa/measure_world.py BUILD    (packaged; or ue_game.sh for uncooked)
 Writes measure.json and results.md into $ATHEN_OUT.
 """
-import json, os, shutil, signal, statistics, subprocess, sys, time
+import json, os, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

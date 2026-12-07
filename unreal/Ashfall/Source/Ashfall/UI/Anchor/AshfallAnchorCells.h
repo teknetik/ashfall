@@ -64,12 +64,15 @@ public:
 	TFunction<void(const FString& /*From*/, const FString& /*To*/)> OnDrop;
 	TFunction<void(const FString&)> OnDragStart;
 	TFunction<bool(const FString& /*Focused id*/, const FKeyEvent&)> OnKey;
+	/** Optional turntable orbit drag area (used for 3D character/weapon preview when no cell is under pointer). */
+	FBox2f OrbitRect = FBox2f(ForceInit);
+	TFunction<void(float /*DeltaX*/)> OnOrbitDrag;
+	TFunction<void()> OnOrbitReset;
 
 	/** Focus a cell by id (keyboard focus must already be on the widget for it to show). */
 	void FocusCell(const FString& Id);
 	const FString& GetFocusedCell() const { return FocusId; }
 	bool IsDragging() const { return bDragging; }
-	const FString& DraggedId() const { return DragId; }
 	/** Where a cell is drawn now (scroll applied), local units; false when not found or scrolled out of view. */
 	bool DrawnRect(const FString& Id, FBox2f& Out) const;
 	void ScrollToShow(const FString& Id);
@@ -88,7 +91,7 @@ public:
 	virtual FReply OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent) override;
 	virtual void OnFocusLost(const FFocusEvent& InFocusEvent) override;
 	virtual void OnMouseCaptureLost(const FCaptureLostEvent& CaptureLostEvent) override;
-	virtual FCursorReply OnCursorQuery(const FGeometry& MyGeometry, const FPointerEvent& CursorEvent) const override { return FCursorReply::Cursor(EMouseCursor::Default); }
+	virtual FCursorReply OnCursorQuery(const FGeometry& MyGeometry, const FPointerEvent& CursorEvent) const override;
 
 private:
 	int32 HitTest(FVector2f Local) const;
@@ -97,7 +100,8 @@ private:
 	void SetFocusId(const FString& Id);
 	FString HoverId, FocusId, PressId, DragId;
 	FVector2f PressAt = FVector2f::ZeroVector, Pointer = FVector2f::ZeroVector;
-	bool bPressed = false, bDragging = false, bHasFocus = false;
+	bool bPressed = false, bDragging = false, bHasFocus = false, bOrbiting = false;
+	float LastOrbitX = 0.f;
 };
 
 UCLASS()
@@ -109,7 +113,6 @@ public:
 	/** The Slate side (valid after the widget is built: create it, add it to a panel, then configure). */
 	SAshfallAnchorCells& Get();
 	TSharedPtr<SAshfallAnchorCells> GetSlate() const { return MyCells; }
-	void SetDesired(FVector2D Size);
 	/** QA elements for every drawn cell as "<Prefix><id>" (viewport pixels), plus selection and focus. */
 	void AppendQa(UWidget* Owner, const FString& Prefix, TArray<TSharedPtr<class FJsonValue>>& Out) const;
 	void Focus(APlayerController* PC);

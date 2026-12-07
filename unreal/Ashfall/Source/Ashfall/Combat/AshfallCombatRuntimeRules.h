@@ -49,6 +49,8 @@ struct ASHFALL_API FAshfallDroidSteering
 	static FVector SeparationPush(const FVector& Self, float SelfSeparation, const TArray<TPair<FVector, float>>& Others, float FlankSide);
 	/** C# Strike: the blow lands when the player is within attackRange + 0.6 and less than 75 degrees off the facing. */
 	static bool StrikeReaches(const FVector& Droid, const FVector& Forward, const FVector& Player, float AttackRange);
+	/** Horizontal step displacement (Unity metres) for a melee walker stepping into a windup swing; stops at MinStandoff. */
+	static FVector WalkerWindupStep(const FVector& Droid, const FVector& Player, float ChaseSpeed, float Dt, float MinStandoff = .95f);
 	/** C# RangedManoeuvre's goal and speed (OutFacePlayer: keep facing the player). */
 	static FVector RangedGoal(const FVector& Droid, const FVector& Player, bool bClear, float StrafeSign, float FlankSide,
 		float RetreatRange, float PreferredRange, float ChaseSpeed, float StrafeSpeed, bool bHover, bool bHasStrafe,

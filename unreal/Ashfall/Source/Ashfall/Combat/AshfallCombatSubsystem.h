@@ -32,8 +32,6 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
 
-	UAshfallPlayerCombat* GetPlayerCombat() const { return PlayerCombat.Get(); }
-
 	// ---- primer (C# BermsTutorial)
 	EAshfallBermsStep Step() const { return PrimerStep; }
 	int32 TargetsDown() const;

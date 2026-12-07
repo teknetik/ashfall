@@ -19,11 +19,11 @@ void UAshfallTimeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	}
 	else
 	{
-		// Clock still runs on the Unity defaults (40 min day, 17:00, paused); the day cycle has nothing to apply.
+		// Clock still runs on defaults (40 min day, 09:00, unpaused); the day cycle has nothing to apply.
 		UE_LOG(LogAshfallGame, Warning, TEXT("Day/night profile not loaded (%s); the clock uses defaults."), *Error);
 		Profile.RealMinutesPerCycle = 40.f;
-		Profile.DefaultHour = 17.f;
-		Profile.bStartPaused = true;
+		Profile.DefaultHour = 9.f;
+		Profile.bStartPaused = false;
 		bProfileValid = false;
 		ResetToAuthoredDefault();
 	}

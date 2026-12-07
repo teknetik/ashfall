@@ -17,9 +17,7 @@ records (see port/NOTES-benches.md, "Data I need exported").
 """
 import argparse
 import glob
-import hashlib
 import json
-import math
 import os
 import re
 import sys

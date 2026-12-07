@@ -8,13 +8,12 @@
 #include "Game/AshfallJson.h"
 #include "Game/AshfallShopModel.h"
 #include "Game/AshfallStashModel.h"
-#define ASHFALL_CRAFTING_HAS_STASH 1
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 
 namespace AshfallCrafting
 {
-	bool Same(const FString& A, const FString& B) { return A.Equals(B, ESearchCase::CaseSensitive); }
+	using AshfallJson::Same;
 	bool OrdinalLess(const FString& A, const FString& B) { return A.Compare(B, ESearchCase::CaseSensitive) < 0; }
 }
 using AshfallCrafting::Same;
@@ -95,21 +94,15 @@ TArray<FAshfallWeaponLoadout*> FAshfallCraftingModel::Loadouts() const
 
 int32 FAshfallCraftingModel::ReserveQuantity(FName Id) const
 {
-#if ASHFALL_CRAFTING_HAS_STASH
 	return Reserve ? Reserve->Quantity(Id) : 0;
-#else
-	return 0;
-#endif
 }
 
 void FAshfallCraftingModel::ReserveConsume(FName Id, int32 Count)
 {
-#if ASHFALL_CRAFTING_HAS_STASH
 	if (Reserve)
 	{
 		Reserve->Consume(Id, Count);
 	}
-#endif
 }
 
 bool FAshfallCraftingModel::ReserveActive() const

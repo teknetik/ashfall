@@ -246,3 +246,106 @@ void FAshfallMuleWorkshop::AddMissions(TArray<FAshfallMission>& Missions, bool b
 		Missions.Add(MoveTemp(Lead));
 	}
 }
+
+void FAshfallMuleWorkshop::AddGarageMissions(TArray<FAshfallMission>& Missions, const FAshfallVehicleModel* PersonalMule) const
+{
+	const bool bMetKess = Session.HasFlag(TEXT("garage:kess_met"));
+	const bool bOwned = Session.HasFlag(TEXT("garage:mule_owned")) || (PersonalMule && PersonalMule->IsOwned());
+	const bool bTestDrive = Session.HasFlag(TEXT("garage:test_drive_done"));
+	const bool bGrowersReached = Session.HasFlag(TEXT("garage:shakedown_reached_growers"));
+	const bool bOperational = Session.HasFlag(TEXT("garage:operational"));
+
+	auto AssignCurrent = [](FAshfallMission& M, const FString& TargetKey, const FString& TargetLabel, const FString& CompleteObj)
+	{
+		for (FAshfallMissionStep& S : M.Steps)
+		{
+			if (!S.bDone)
+			{
+				S.bCurrent = true;
+				M.Objective = S.Text;
+				M.TargetKey = TargetKey;
+				M.TargetLabel = TargetLabel;
+				return;
+			}
+		}
+		M.Status = EAshfallMissionStatus::Complete;
+		M.Objective = CompleteObj;
+	};
+
+	{
+		FAshfallMission Intro;
+		Intro.Id = TEXT("garage:intro");
+		Intro.Title = TEXT("Grease and Salvage");
+		Intro.Giver = TEXT("Kess · Ward Engineering");
+		Intro.Area = TEXT("East Gate Garage");
+		Intro.Summary = TEXT("Kess is clearing space in Bay 1. Talk to her about claiming a stripped Karaveen Yard Mule chassis for rebuild.");
+		Intro.Reward = TEXT("Bay 1 starter Yard Mule chassis access");
+		Intro.Step(TEXT("Speak with Kess in the East Gate garage courtyard."), bMetKess || bOwned);
+		Intro.Step(TEXT("Purchase the rundown Bay 1 starter Mule from Kess (2,725 credits)."), bOwned);
+		AssignCurrent(Intro, (bMetKess || bOwned) ? TEXT("garage:bay1") : TEXT("garage:kess"), TEXT("EAST GATE GARAGE"), TEXT("Claimed the Bay 1 starter Yard Mule."));
+		if (!bMetKess && !bOwned) Intro.TargetKey = TEXT("garage:kess");
+		Missions.Add(MoveTemp(Intro));
+	}
+
+	if (!bOwned) return;
+
+	const FAshfallMuleModularState* Mod = PersonalMule ? &PersonalMule->Modular() : nullptr;
+	const bool bFourWheels = Mod && Mod->WheelCountInstalled() == 4;
+	const bool bEngineFit = Mod && Mod->Engine != TEXT("none") && Mod->Engine != TEXT("burned");
+	const bool bPowerFit = Mod && Mod->PowerCell != TEXT("none");
+
+	{
+		FAshfallMission Road;
+		Road.Id = TEXT("garage:roadworthy");
+		Road.Title = TEXT("Four Wheels and a Pulse");
+		Road.Giver = TEXT("Kess · Ward Engineering");
+		Road.Area = TEXT("East Gate Garage · Bay 1");
+		Road.Summary = TEXT("Get your Bay 1 Mule off its jack stands: fit four road wheels, a working drive controller under the hood, and a seated nano-cell cassette.");
+		Road.Reward = TEXT("Roadworthy personal Yard Mule");
+		Road.Step(TEXT("Fit all four wheels on the Bay 1 Mule."), bFourWheels);
+		Road.Step(TEXT("Open the hood and fit a working drive controller."), bEngineFit);
+		Road.Step(TEXT("Slide open the rear tray and seat a nano-cell power cassette."), bPowerFit);
+		Road.Step(TEXT("Take the rebuilt Mule out for a 25 m shakedown drive."), bTestDrive);
+		const FString StepKey = (bFourWheels && bEngineFit && bPowerFit) ? TEXT("garage:bay1") : TEXT("garage:bench");
+		const FString StepLabel = (bFourWheels && bEngineFit && bPowerFit) ? TEXT("BAY 1 MULE") : TEXT("ENGINEERING BENCH");
+		AssignCurrent(Road, StepKey, StepLabel, TEXT("Personal Mule rebuilt and road-tested."));
+		Missions.Add(MoveTemp(Road));
+	}
+
+	if (!bTestDrive) return;
+
+	const bool bHasBed = Mod && Mod->Bed != TEXT("none");
+	const bool bHasUtility = Mod && (Mod->Armor != TEXT("none") || Mod->WeaponMount != TEXT("none") || Mod->LuggageRack != TEXT("none"));
+	const bool bHasPipMount = Mod && Mod->PipMount == TEXT("pip_bracket");
+
+	{
+		FAshfallMission Fit;
+		Fit.Id = TEXT("garage:outfitting");
+		Fit.Title = TEXT("Built for the Berms");
+		Fit.Giver = TEXT("Kess · Ward Engineering");
+		Fit.Area = TEXT("East Gate Garage");
+		Fit.Summary = TEXT("Outfit your personal Mule at the Bay 1 assembly terminal and fabrication bench with beds, plating, racks, weapons, and Pip's docking cradle.");
+		Fit.Reward = TEXT("Heavy Berms utility configuration & Pip hardpoint");
+		Fit.Step(TEXT("Fit a cargo bed, passenger seating, or heavy rack module."), bHasBed);
+		Fit.Step(TEXT("Install at least one utility kit (armor plating, pintle pulse mount, or luggage rack)."), bHasUtility);
+		Fit.Step(TEXT("Fit a Pip docking bracket on the rollbar hardpoint."), bHasPipMount);
+		AssignCurrent(Fit, TEXT("garage:bay1"), TEXT("BAY 1 ASSEMBLY"), TEXT("Mule outfitted for Berms exploration and Pip support."));
+		Missions.Add(MoveTemp(Fit));
+	}
+
+	{
+		FAshfallMission Run;
+		Run.Id = TEXT("garage:shakedown");
+		Run.Title = TEXT("East Gate Shakedown Run");
+		Run.Giver = TEXT("Kess · Ward Engineering");
+		Run.Area = TEXT("East Gate → Growers Depot");
+		Run.Summary = TEXT("Prove the personal Mule's range and suspension on a loop out to Growers Receiving and back into Bay 1.");
+		Run.Reward = TEXT("85 credits, 3 nano cells, fully operational personal Mule");
+		Run.Step(TEXT("Drive your personal Mule out to Growers Receiving."), bGrowersReached || bOperational);
+		Run.Step(TEXT("Return and park your personal Mule in Bay 1 at East Gate."), bOperational);
+		AssignCurrent(Run, (bGrowersReached || bOperational) ? TEXT("garage:bay1") : TEXT("garage:growers_drop"),
+			(bGrowersReached || bOperational) ? TEXT("EAST GATE BAY 1") : TEXT("GROWERS RECEIVING"),
+			TEXT("Personal Mule cleared for full Berms operations."));
+		Missions.Add(MoveTemp(Run));
+	}
+}

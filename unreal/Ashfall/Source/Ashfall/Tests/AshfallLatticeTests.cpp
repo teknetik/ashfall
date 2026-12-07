@@ -212,4 +212,57 @@ bool FAshfallLatticeCatalogFixture::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallLatticeStarterNanoprograms, "Ashfall.Lattice.StarterNanoprogramsAndHotbarDefaults", AshfallTests::Flags)
+bool FAshfallLatticeStarterNanoprograms::RunTest(const FString& Parameters)
+{
+	FAshfallLatticeCatalog Catalog;
+	FString Error;
+	if (!TestTrue(*FString::Printf(TEXT("runtime lattice catalog (%s)"), *Error),
+		FAshfallLatticeCatalog::LoadFile(AshfallTests::PortData(TEXT("lattice_catalog.json")), Catalog, Error)))
+	{
+		return false;
+	}
+	for (const FString& Id : { FAshfallLatticeModel::NanoAegis, FAshfallLatticeModel::NanoMend, FAshfallLatticeModel::NanoSnare })
+	{
+		const FAshfallLatticeModule* M = Catalog.Modules.FindByPredicate([&Id](const FAshfallLatticeModule& X) { return X.Id == Id; });
+		if (!TestNotNull(*Id, M))
+		{
+			return false;
+		}
+		TestTrue(TEXT("starter flag"), M->Starter);
+		TestEqual(TEXT("program kind"), M->Kind, EAshfallLatticeModuleKind::Program);
+		TestEqual(TEXT("1 NCU"), M->CapacityCost, 1);
+	}
+
+	FAshfallLatticeModel Device(Catalog.Modules, nullptr, []() { return 6; });
+	TestTrue(TEXT("emp online"), Device.Online(FAshfallLatticeModel::EmpPulse));
+	TestTrue(TEXT("overcharge online"), Device.Online(FAshfallLatticeModel::NanoOvercharge));
+	TestTrue(TEXT("shield online"), Device.Online(FAshfallLatticeModel::NanoAegis));
+	TestTrue(TEXT("mend online"), Device.Online(FAshfallLatticeModel::NanoMend));
+	TestTrue(TEXT("snare online"), Device.Online(FAshfallLatticeModel::NanoSnare));
+	TestEqual(TEXT("5 / 6 NCU used"), Device.CapacityUsed(), 5);
+
+	FAshfallHotbarModel Bar(nullptr, [&Device](const FString& Id) { return Device.Installed(Id); });
+	Bar.ResetToDefaults();
+	TestEqual(TEXT("slot 8 shield"), Bar.Program(8), FAshfallLatticeModel::NanoAegis);
+	TestEqual(TEXT("slot 9 mend"), Bar.Program(9), FAshfallLatticeModel::NanoMend);
+	TestEqual(TEXT("slot 10 snare"), Bar.Program(10), FAshfallLatticeModel::NanoSnare);
+	TestFalse(TEXT("slot 5 empty"), Bar.Occupied(5));
+	TestFalse(TEXT("slot 6 empty"), Bar.Occupied(6));
+	TestFalse(TEXT("slot 7 empty"), Bar.Occupied(7));
+
+	// Existing save that already unlocked emp_pulse (explicitly unloaded) and nano_overcharge (loaded),
+	// without the newly added starter programs in UnlockedModules.
+	FAshfallLatticeState Legacy;
+	Legacy.UnlockedModules = { FAshfallLatticeModel::EmpPulse, FAshfallLatticeModel::NanoOvercharge };
+	Legacy.LoadedPrograms = { FAshfallLatticeModel::NanoOvercharge };
+	Device.Restore(&Legacy, true);
+	TestFalse(TEXT("emp stayed unloaded"), Device.Online(FAshfallLatticeModel::EmpPulse));
+	TestTrue(TEXT("overcharge stayed loaded"), Device.Online(FAshfallLatticeModel::NanoOvercharge));
+	TestTrue(TEXT("new starter shield auto-enabled"), Device.Online(FAshfallLatticeModel::NanoAegis));
+	TestTrue(TEXT("new starter mend auto-enabled"), Device.Online(FAshfallLatticeModel::NanoMend));
+	TestTrue(TEXT("new starter snare auto-enabled"), Device.Online(FAshfallLatticeModel::NanoSnare));
+	return true;
+}
+
 #endif

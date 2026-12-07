@@ -10,15 +10,17 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "AI/AshfallSmartObjectBridge.h"
+#include "GameFramework/Character.h"
 #include "Npc/AshfallArmPose.h"
+#include "Npc/AshfallExpressiveGesture.h"
 #include "AshfallPerson.generated.h"
 
 class UAnimSequence;
 class UAudioComponent;
-class UCapsuleComponent;
 class USkeletalMeshComponent;
 class UAshfallPeopleAnimInstance;
+class UAshfallWardrobeComponent;
 class FJsonObject;
 struct FAshfallResidentNetwork;
 
@@ -41,12 +43,14 @@ struct FAshfallWalkerStop
 };
 
 UCLASS()
-class ASHFALL_API AAshfallPerson : public AActor
+class ASHFALL_API AAshfallPerson : public ACharacter
 {
 	GENERATED_BODY()
 
 public:
-	AAshfallPerson();
+	AAshfallPerson(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
+	virtual void PostInitProperties() override;
+	virtual void PostLoad() override;
 
 	/** people.json id (npc_mira, resident_1008, npc_walker_01 ...). */
 	// A string, not an FName: FNames keep whichever casing entered the name table first, so in a cooked build
@@ -80,11 +84,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall", meta = (Units = "cm"))
 	float HeadHeight = 155.f;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall")
-	TObjectPtr<USceneComponent> Root;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall")
-	TObjectPtr<USkeletalMeshComponent> Mesh;
+	/** Non-UPROPERTY alias to ACharacter::GetMesh() so legacy P->Mesh call sites work without touching unowned files. */
+	USkeletalMeshComponent* Mesh = nullptr;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall")
 	TObjectPtr<UAudioComponent> Voice;
@@ -93,9 +94,17 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall")
 	TObjectPtr<UAudioComponent> BarkVoice;
 
-	/** Body blocker for pawns only (not the camera), so the player stops beside people instead of inside them. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall")
-	TObjectPtr<UCapsuleComponent> Body;
+	/** Modular mannequin wardrobe slots, skin masking, and optional crowd SkeletalMerging. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall|Wardrobe")
+	TObjectPtr<UAshfallWardrobeComponent> Wardrobe;
+
+	UAshfallWardrobeComponent* GetWardrobe() const { return Wardrobe; }
+
+	/** Supplies an explicit modular_outfits entry/document override (for tests or runtime overrides). */
+	void SetModularConfigOverride(const TSharedPtr<FJsonObject>& InEntry, const TSharedPtr<FJsonObject>& InRootDoc = nullptr);
+
+	/** Feet position in Unreal world coordinates (capsule bottom). */
+	FVector GetFeetLocation() const;
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -140,8 +149,30 @@ public:
 	/** The dialogue voice (AAshfallNpc). */
 	void StopVoice();
 	bool IsVoicePlaying() const;
+	bool IsTalkingMotion() const { return bTalkingMotion; }
 	/** Set by the bark director while a bark is up: the talk clip runs and the gaze holds. */
 	bool bBarking = false;
+	/** Overrides gaze target location in UE world space (cm) during scripted cinematics. */
+	void SetLookAtTargetOverride(const FVector& WorldLocationUe);
+	void ClearLookAtTargetOverride();
+	bool HasLookAtTargetOverride() const { return bHasLookAtTargetOverride; }
+	FVector GetLookAtTargetOverride() const { return LookAtTargetOverride; }
+	/** Plays a procedural right-hand beckoning wave during scripted cinematics. */
+	void SetCinematicBeckon(bool bActive);
+	void NotifyDialogueLine(const FString& NodeId, const FString& Text, const FString& ExplicitMood = FString());
+	void NotifyBarkLine(const FString& LineId, const FString& Text, int32 BarkTriggerInt);
+	void UpdateSpeechAudioEnvelope(float Envelope01);
+	FString GetExpressiveMoodName() const;
+	FString GetExpressiveStanceName() const;
+	FString GetExpressiveGestureName() const;
+	static void ComputeBeckonHandPose(
+		const FVector& FeetWorld,
+		const FVector& ForwardWorld,
+		const FVector& RightWorld,
+		float ElapsedSeconds,
+		FVector& OutHandWorld,
+		FVector& OutPoleWorld,
+		float& OutWeight);
 	/** A walker standing at one of its stops (barks allow idle remarks then). */
 	virtual bool IsTalkingColonist() const { return false; }
 	/** In conversation with the player (AAshfallNpc). */
@@ -153,6 +184,41 @@ public:
 	static TArray<TWeakObjectPtr<AAshfallPerson>>& ActiveRoutines();
 	/** QA (peopleFreeze): hold every person where they are, still playing the clip they had (side-by-side captures). */
 	static bool bFreezeBehaviour;
+	/** Global speed multiplier for walking/routine NPCs (tunable from Developer Menu). */
+	static float GlobalWalkSpeedScale;
+	/** Enables casual GTA-style "Hey!" + gentle knockback when the moving player bumps an NPC. */
+	static bool bBumpReactionsEnabled;
+
+	/** Pure check for player-into-NPC bump trigger (distance, vertical delta, player speed & approach dot). */
+	static bool ShouldTriggerPlayerBump(
+		const FVector& NpcLocationUe,
+		const FVector& PlayerLocationUe,
+		const FVector& PlayerVelocityUe,
+		float MaxDistCm = 72.f,
+		float MinPlayerSpeedCms = 90.f);
+
+	/** Reads live bump state for animation recoil and QA checks. */
+	float GetBumpRecoilAlpha() const { return BumpRecoilAlpha; }
+	bool IsBumped() const { return BumpTimer > 0.f; }
+	float GetBumpCooldown() const { return BumpCooldown; }
+	/** Triggers a non-aggressive bump reaction directly (also used by automation tests). */
+	void TriggerPlayerBump(const FVector& PlayerLocationUe, bool bAllowDisplacement = true);
+	/** Pure perpendicular evade direction away from an approaching vehicle centerline (unit 2D UE vector). */
+	static FVector ComputeVehicleEvadeDirection(const FVector& NpcLocationUe, const FVector& VehicleLocationUe, const FVector& VehicleForwardUe);
+	/** Steps briskly out of a moving vehicle's path (ignored for Static / conversing / frozen NPCs). */
+	bool EvadeVehicle(const FVector& VehicleLocationUe, const FVector& VehicleForwardUe, float VehicleHalfWidthCm);
+	bool IsYieldingToVehicle() const { return VehicleYieldTimer > 0.f; }
+
+	/** Unity AmbientWalker.AmbientPacing: dust fronts hurry pace from Visibility < 0.75 (not WindStrength). */
+	static void ComputeAmbientPacing(float Visibility, float SunVisibility, float& OutSpeedScale, float& OutStopScale);
+	/** Scales routine step speed down on sharp turns so the mesh rotates before striding sideways. */
+	static float ComputeRoutineCornerTurnScale(float YawErrorDeg);
+	/** Target speed for RoutineWalk combining arrival ease, cornering turn scale, and obstacle braking. */
+	static float ComputeRoutineTargetSpeed(float BaseSpeed, float DistToTarget, bool bFinalWaypoint, float YawErrorDeg, float ClearDist, float BrakeDist);
+	/** True when Talk clip should override locomotion (always in conversation, else only when nearly stationary). */
+	static bool ShouldPlayTalkClip(bool bInConversation, bool bInTalkingMotion, bool bInBarking, float SpeedMps);
+	/** Maps character skeleton/id to compiled ABP_AshfallPerson{_meshy_hero,_meshy_ward,_rodin_hyper3d} class path. */
+	static FString ResolveFamilyAnimBlueprintPath(FName InCharacterId, const class USkeletalMesh* MeshAsset);
 
 protected:
 	/** Turns the visual toward a world point while talking (Unity NpcAgent.faceSpeaker turns the body, not the root). */
@@ -162,8 +228,14 @@ protected:
 private:
 	void SetupAnimation();
 	bool ApplyVariantJson(const FJsonObject& V);
+	bool ApplyModularVariant();
+	bool ResolveModularConfig(TSharedPtr<FJsonObject>& OutEntry, TSharedPtr<FJsonObject>& OutRoot) const;
+	void SaveOriginalStateIfNeeded();
 	void RestoreOriginal();
 	TSharedPtr<FJsonObject> VariantsJson;
+	TSharedPtr<FJsonObject> ModularConfigOverride;
+	TSharedPtr<FJsonObject> ModularRootOverride;
+	FString ActiveModularAnimBlueprintPath;
 	FName ActiveVariant = TEXT("original");
 	bool bOriginalSaved = false;
 	// Keeps the original mesh alive while a variant is shown (FOriginal is not reflected, so GC cannot see it).
@@ -180,7 +252,10 @@ private:
 	} Original;
 	void UpdateWalker(float Dt);
 	void UpdateRoutine(float Dt);
+	bool UpdateSmartSlotApproach(float Dt);
 	void UpdateLookAt(float Dt);
+	void UpdateBumpReaction(float Dt);
+	void UpdateVehicleYield(float Dt);
 	void ApplyTransform();
 	void UpdateGround();
 
@@ -194,6 +269,9 @@ private:
 	bool bReactToTime = true;
 	float Distance = 0.f, Total = 0.f;
 	int32 LastWaypoint = -1;
+	int32 WalkerWaypointCursor = -1;
+	bool bWalkerNavActive = false;
+	FVector WalkerNavTargetUe = FVector::ZeroVector;
 	const FAshfallWalkerStop* CurrentStop = nullptr;
 	float StopSecondsLeft = 0.f;
 
@@ -202,26 +280,39 @@ private:
 	void ChooseDestination();
 	void Arrive();
 	void RoutineWalk(float Dt);
+	bool IsDirectionClear(const FVector& UnityDir, float ProbeDist, AAshfallPerson*& OutPeer, float& OutClearDist) const;
+	bool IsUnrealDirectionClear(const FVector& DirUe, float ProbeDistCm, AAshfallPerson*& OutPeer, float& OutClearDistCm) const;
 	void Face(const FVector& Target, float Dt);
+	void FaceUnreal(const FVector& TargetUe, float Dt);
 	float Range(float A, float B);
 	const FAshfallResidentNetwork* Network = nullptr;
 	FString HomeZone;
 	int32 Identity = 0;
 	bool bChild = false, bStayInHomeZone = false;
-	float RoutineSpeed = 1.35f, Radius = .28f, Height = 1.8f;
+	float RoutineSpeed = 1.35f, RoutineCurrentSpeed = 0.f, Radius = .28f, Height = 1.8f;
+	float GiveWaySide = 0.f, GiveWayCooldown = 0.f;
 	FVector2D PauseSeconds = FVector2D(12, 38);
 	FRandomStream Random;
 	TArray<int32> Path;
 	int32 Next = 0, CurrentNode = -1, Goal = -1, LastGoal = -1, PreviousGoal = -1;
 	float Remaining = 0.f, ActivityElapsed = 0.f, PlaySeconds = 0.f, StuckSeconds = 0.f, ReplanAfter = 0.f;
-	bool bPlaying = false, bRoutineReady = false;
+	bool bPlaying = false, bRoutineReady = false, bNavMoveActive = false;
+	float NavWalkTimer = 0.f;
+	int32 ConsecutiveNavStalls = 0;
+	bool bWalkingToSmartSlot = false;
+	bool bApproachingSmartSlot = false;
+	float SmartSlotApproachSeconds = 0.f;
+	FVector SmartSlotGoalUe = FVector::ZeroVector;
 	TWeakObjectPtr<AAshfallPerson> Partner;
+	FAshfallSmartSlotLease SmartSlotLease;
 	FString LastActivity;
 	int32 CompletedJourneys = 0, CompletedActivities = 0;
 	float YieldSeconds = 0.f;
 
 	// look-at (Unity ActorLookAt)
 	bool bLookAt = false;
+	bool bHasLookAtTargetOverride = false;
+	FVector LookAtTargetOverride = FVector::ZeroVector;
 	float FocusRadius = 4.f, MaxYaw = 45.f, MaxPitch = 15.f, RestWeight = .7f, FocusWeight = .9f, NeckShare = .35f, SettleSeconds = .55f;
 	FVector2D GlanceInterval = FVector2D(10, 20);
 	float GlanceYaw = 28.f, GlanceHold = 2.4f, LookActiveDistance = 40.f;
@@ -252,4 +343,29 @@ private:
 	float Travelled = 0.f;
 	FQuat BaseMeshRotation = FQuat::Identity;
 	bool bMeshBaseKnown = false;
+	float TorsoClearanceCm = 0.f;
+
+	// bump reaction
+	float BumpTimer = 0.f;
+	float BumpPushLeft = 0.f;
+	float BumpCooldown = 0.f;
+	float BumpRecoilAlpha = 0.f;
+	FVector BumpPushDirUe = FVector::ForwardVector;
+	FVector BumpLookTargetUe = FVector::ZeroVector;
+
+	// vehicle yield
+	float VehicleYieldTimer = 0.f;
+	FVector VehicleYieldDirUe = FVector::ZeroVector;
+	FVector VehicleYieldLookUe = FVector::ZeroVector;
+
+	// scripted beckon
+	bool bCinematicBeckoning = false;
+	float CinematicBeckonElapsed = 0.f;
+
+	// expressive gestures & stances
+	FAshfallExpressiveGestureState ExpressiveState;
+	FAshfallExpressivePoseOutput LastExpressivePose;
+	float SpeechAudioEnvelope = 0.f;
+	float SpeechAudioEnvelopeFreshTimer = 0.f;
+	bool bSpeechAudioEnvelopeActive = false;
 };

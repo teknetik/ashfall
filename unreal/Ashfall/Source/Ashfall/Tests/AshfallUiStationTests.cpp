@@ -330,4 +330,23 @@ bool FAshfallUiStationBenchHud::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallUiStationCounterNanoBar, "Ashfall.Ui.StationCounterNanoBar", AshfallTests::Flags)
+bool FAshfallUiStationCounterNanoBar::RunTest(const FString& Parameters)
+{
+	FAshfallItemSpec Spec = Item(TEXT("nanostim"), TEXT("Nanostim"), 5, 2, { TEXT("consumable"), TEXT("nano") }, 20, 0.15f);
+	FAshfallConsumableSpec Cons;
+	Cons.ItemId = TEXT("nanostim");
+	Cons.RestoreNano = 60.f;
+	Cons.OverclockSeconds = 10.f;
+	Cons.OverclockRegen = 0.4f;
+	const TArray<FStatBar> Bars = CounterBars(Spec, &Cons, 0, false);
+	const FStatBar* NanoBar = Bars.FindByPredicate([](const FStatBar& B) { return B.Label == TEXT("NANO"); });
+	if (!TestNotNull(TEXT("NANO bar emitted"), NanoBar))
+	{
+		return false;
+	}
+	TestEqualSensitive(TEXT("+60 value"), NanoBar->Value, FString(TEXT("+60")));
+	return true;
+}
+
 #endif

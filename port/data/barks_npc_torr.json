@@ -7,50 +7,65 @@
     {
       "id": "greet_part",
       "trigger": "Greeting",
-      "text": "Hey. Got a spare part for me? No? Worth asking.",
+      "text": "Glad you're still in one piece. Need a plate pressed?",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-greet_part.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
     {
       "id": "greet_again",
       "trigger": "Greeting",
-      "text": "You again. Good. Something's always broken.",
+      "text": "Back at the armoury. Good—let's keep the bolts out of your ribs.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-greet_again.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
     {
       "id": "idle_boards",
       "trigger": "Idle",
-      "text": "Three terminals, two spare boards. Somebody's waiting.",
+      "text": "Three vests on the rack, two rivets left. Never enough plate.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-idle_boards.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
     {
       "id": "idle_slab",
       "trigger": "Idle",
-      "text": "If the slab says nothing, ask a person.",
+      "text": "Good stitching holds a vest together when a bolt tries to open it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-idle_slab.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
     {
       "id": "idle_night",
       "trigger": "Idle",
-      "text": "Screens act up after dark. Always have.",
+      "text": "Check your straps before dark. Machines hit harder when you can't see them.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-idle_night.wav",
       "requires": "",
-      "hours": [20, 5],
+      "hours": [
+        20,
+        5
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,17 +75,23 @@
       "text": "Whoa. Wardens see that in here, you'll lose it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
     {
       "id": "ack_primer",
       "trigger": "Acknowledge",
-      "text": "Back from the Berms? Bring me anything with a circuit board.",
+      "text": "Back from the Berms? Bring me machine plates and webbing when you're ready for real armour.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-ack_primer.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -80,7 +101,10 @@
       "text": "Got yourself a roof, I hear. Keep that locker shut.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-ack_home.wav",
       "requires": "flag:home_leased",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -90,8 +114,50 @@
       "text": "Another one of Ossa's orders done? Not bad.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-order_done.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_vest",
+      "trigger": "Acknowledge",
+      "text": "Left the dents in, did you? Good. Tells people you know how to take a hit.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-ack_vest.wav",
+      "requires": "flag:vest_proved",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_conflict",
+      "trigger": "Acknowledge",
+      "text": "Come talk when you have a minute. That wrist stamp needs a lamp on it.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-ack_conflict.wav",
+      "requires": "flag:freight:conflict",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Acknowledge",
+      "text": "Twin blue witness marks on that walker's knee. Clean fit.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_torr-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

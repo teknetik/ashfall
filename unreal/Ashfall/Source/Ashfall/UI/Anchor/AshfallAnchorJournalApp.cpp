@@ -3,6 +3,7 @@
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/ScrollBox.h"
 #include "Components/TextBlock.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -78,10 +79,14 @@ void UAshfallAnchorJournalApp::NativeOnInitialized()
 	Briefing->SetWrapTextAt(BodyW - DetailX - 24.f);
 	Place(Canvas, Briefing, FVector2D(DetailX + 12.0, Top + 66.0), FVector2D(BodyW - DetailX - 20.f, 80.0));
 	NameForQa(Briefing, TEXT("journal-briefing"));
+	NotesScroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
+	NotesScroll->SetScrollBarVisibility(ESlateVisibility::Collapsed);
+	Place(Canvas, NotesScroll, FVector2D(12.0, Top + 10.0), FVector2D(BodyW - 24.f, BodyH - Top - 18.f));
 	Notes = MakeText(FString(), FontPx(EFace::TextRegular, 14.f, 0.f, false), White());
-	Notes->SetWrapTextAt(BodyW - 24.f);
-	Place(Canvas, Notes, FVector2D(12.0, Top + 12.0), FVector2D(BodyW - 24.f, BodyH - Top - 16.f));
-	Notes->SetVisibility(ESlateVisibility::Collapsed);
+	Notes->SetAutoWrapText(true);
+	Notes->SetWrapTextAt(BodyW - 36.f);
+	NotesScroll->AddChild(Notes);
+	NotesScroll->SetVisibility(ESlateVisibility::Collapsed);
 	NameForQa(Notes, TEXT("journal-notes"));
 	NameForQa(Cells, TEXT("journal-list"));
 }
@@ -143,7 +148,7 @@ void UAshfallAnchorJournalApp::Refresh()
 	SAshfallAnchorCells& S = Cells->Get();
 	S.Cells.Reset();
 	const bool bMissions = Tab == 0;
-	Notes->SetVisibility(bMissions ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	if (NotesScroll) NotesScroll->SetVisibility(bMissions ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
 	Briefing->SetVisibility(bMissions ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	TrackButton->SetVisibility(bMissions ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	if (!bMissions)
@@ -151,6 +156,7 @@ void UAshfallAnchorJournalApp::Refresh()
 		TArray<FString> Lines = C->GetLog();
 		Algo::Reverse(Lines);
 		Notes->SetText(FText::FromString(Lines.Num() > 0 ? FString::Join(Lines, TEXT("\n")) : FString(TEXT("Nothing noted yet."))));
+		if (NotesScroll) NotesScroll->ScrollToStart();
 		S.Selected.Reset();
 		return;
 	}
@@ -286,19 +292,41 @@ void UAshfallAnchorJournalApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) const
 		AshfallDraw::Text(C, St.Text, Step, FVector2f(P.X + 22.f, Y), St.bDone ? WhiteDim() : White());
 		Y += 22.f;
 	}
-	if (M->IsActive() && !M->Objective.IsEmpty() && Y < BodyH - 40.f)
+	if (M->IsActive() && !M->Objective.IsEmpty() && Y < BodyH - 42.f)
 	{
 		AshfallDraw::Diamond(C, FVector2f(P.X + 5.f, Y + 7.f), 9.f, Amber(), true);
 		AshfallDraw::Text(C, TEXT("NOW"), Small, FVector2f(P.X + 14.f, Y), AmberText());
 		TArray<FAshfallMissionLine> Lines;
 		int32 More = 0;
 		const FString First = R::SplitMission(M->Objective, Lines, More);
-		AshfallDraw::Text(C, First, Step, FVector2f(P.X, Y + 16.f), White());
-		Y += 36.f;
+		TArray<FString> Words;
+		First.ParseIntoArray(Words, TEXT(" "));
+		FString Line;
+		float NowY = Y + 16.f;
+		const float MaxW = Size.X - P.X - 16.f;
+		for (const FString& Wd : Words)
+		{
+			const FString Try = Line.IsEmpty() ? Wd : Line + TEXT(" ") + Wd;
+			if (!Line.IsEmpty() && AshfallDraw::Measure(Try, Step).X > MaxW)
+			{
+				AshfallDraw::Text(C, Line, Step, FVector2f(P.X, NowY), White());
+				NowY += 18.f;
+				Line = Wd;
+				if (NowY > BodyH - 22.f) break;
+			}
+			else Line = Try;
+		}
+		if (!Line.IsEmpty() && NowY <= BodyH - 22.f)
+		{
+			AshfallDraw::Text(C, Line, Step, FVector2f(P.X, NowY), White());
+			NowY += 20.f;
+		}
+		Y = NowY;
 	}
 	if (!M->Reward.IsEmpty() && Y < BodyH - 18.f)
 	{
-		AshfallDraw::Text(C, TEXT("REWARD  ") + M->Reward, FontPx(EFace::TextRegular, 13.f, 0.f, false), FVector2f(P.X, Y), Mint());
+		const FSlateFontInfo RF = FontPx(EFace::TextRegular, 13.f, 0.f, false);
+		AshfallDraw::Text(C, AshfallDraw::Ellipsize(TEXT("REWARD  ") + M->Reward, RF, Size.X - P.X - 16.f), RF, FVector2f(P.X, Y), Mint());
 	}
 }
 
@@ -322,8 +350,11 @@ void UAshfallAnchorJournalApp::PaintRow(AshfallDraw::FCtx& C, const FAshfallCell
 	{
 		AshfallDraw::Diamond(C, Rc.Min + FVector2f(14.f, Rc.GetSize().Y * 0.5f), 9.f, M->IsActive() ? Cyan() : Grey(), false, 1.2f);
 	}
-	AshfallDraw::Text(C, M->Title, FontPx(EFace::TextMedium, 14.f, 0.f, false), Rc.Min + FVector2f(28.f, 3.f), M->IsActive() ? White() : WhiteDim());
-	AshfallDraw::Text(C, M->Giver.ToUpper(), FontPx(EFace::CapsMedium, 11.f, 0.3f, false), Rc.Min + FVector2f(28.f, 22.f), bTracked ? AmberText() : WhiteDim());
+	const float MaxTitleW = Rc.GetSize().X - 36.f;
+	const FSlateFontInfo TF = FontPx(EFace::TextMedium, 14.f, 0.f, false);
+	const FSlateFontInfo GF = FontPx(EFace::CapsMedium, 11.f, 0.3f, false);
+	AshfallDraw::Text(C, AshfallDraw::Ellipsize(M->Title, TF, MaxTitleW), TF, Rc.Min + FVector2f(28.f, 3.f), M->IsActive() ? White() : WhiteDim());
+	AshfallDraw::Text(C, AshfallDraw::Ellipsize(M->Giver.ToUpper(), GF, MaxTitleW), GF, Rc.Min + FVector2f(28.f, 22.f), bTracked ? AmberText() : WhiteDim());
 }
 
 void UAshfallAnchorJournalApp::FocusContent()

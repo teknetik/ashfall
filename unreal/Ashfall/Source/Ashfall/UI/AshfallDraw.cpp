@@ -129,56 +129,57 @@ namespace AshfallDraw
 		Lines(C, { FVector2f(A.X + L, B.Y), FVector2f(A.X, B.Y), FVector2f(A.X, B.Y - L) }, Color, W, false, bHalo);
 	}
 
-	static void DrawArt(FCtx& C, const FString& Key, const FAshfallVectorArt& Art, FVector2f Pos, FVector2f Size, const FLinearColor& Color, bool bHalo, float StrokePx, int32 AccentMode)
+	static void DrawBakedFitted(FCtx& C, UTexture2D* Tex, FVector2f Pos, FVector2f Size, const FLinearColor& Color, int32 LayerOffset = 0, float RefAspect = 0.f)
+	{
+		if (!Tex || Color.A * C.Opacity <= 0.001f || Size.X <= 0.f || Size.Y <= 0.f)
+		{
+			return;
+		}
+		const float TexW = RefAspect > 0.f ? RefAspect : static_cast<float>(FMath::Max(1, Tex->GetSizeX()));
+		const float TexH = RefAspect > 0.f ? 1.f : static_cast<float>(FMath::Max(1, Tex->GetSizeY()));
+		const float Fit = FMath::Min(Size.X / TexW, Size.Y / TexH);
+		const FVector2f Fitted(TexW * Fit, TexH * Fit);
+		const FVector2f Offset = (Size - Fitted) * 0.5f;
+		const float Scale = C.Scale();
+		// Snap the fitted box to whole device pixels so pre-baked texels align crisply.
+		const FIntPoint Px(FMath::Max(1, FMath::RoundToInt(Fitted.X * Scale)), FMath::Max(1, FMath::RoundToInt(Fitted.Y * Scale)));
+		const FVector2f LocalSize(Px.X / Scale, Px.Y / Scale);
+
+		FSlateBrush Brush;
+		Brush.SetResourceObject(Tex);
+		Brush.ImageSize = FVector2D(Px.X, Px.Y);
+		Brush.DrawAs = ESlateBrushDrawType::Image;
+		FSlateDrawElement::MakeBox(C.Out, C.Layer + LayerOffset, C.Geo.ToPaintGeometry(FVector2D(LocalSize), FSlateLayoutTransform(FVector2D(Pos + Offset))), &Brush,
+			ESlateDrawEffect::None, C.Tint(Color));
+	}
+
+	void Icon(FCtx& C, const FString& Name, FVector2f Pos, FVector2f Size, const FLinearColor& Color, bool bHalo, float StrokePx)
 	{
 		if (Color.A * C.Opacity <= 0.001f || Size.X <= 0.f || Size.Y <= 0.f)
 		{
 			return;
 		}
-		const float Scale = C.Scale();
-		// Rasterise at the device size; snap the box to whole device pixels so texels land on pixels.
-		const FIntPoint Px(FMath::Max(1, FMath::RoundToInt(Size.X * Scale)), FMath::Max(1, FMath::RoundToInt(Size.Y * Scale)));
-		const FVector2f LocalSize(Px.X / Scale, Px.Y / Scale);
-		auto Draw = [&](UTexture2D* Tex, const FLinearColor& Tint, int32 LayerOffset)
-		{
-			if (!Tex)
-			{
-				return;
-			}
-			FSlateBrush Brush;
-			Brush.SetResourceObject(Tex);
-			Brush.ImageSize = FVector2D(Px.X, Px.Y);
-			Brush.DrawAs = ESlateBrushDrawType::Image;
-			FSlateDrawElement::MakeBox(C.Out, C.Layer + LayerOffset, C.Geo.ToPaintGeometry(FVector2D(LocalSize), FSlateLayoutTransform(FVector2D(Pos))), &Brush,
-				ESlateDrawEffect::None, C.Tint(Tint));
-		};
-		const float Stroke = StrokePx * Scale;
 		if (bHalo)
 		{
-			Draw(AshfallVector::Texture(Key, Art, Px, Stroke, true, AccentMode), HaloColor(Color.A), 0);
+			DrawBakedFitted(C, AshfallVector::BakedIcon(Name, true, StrokePx), Pos, Size, HaloColor(Color.A), 0, 1.f);
 		}
-		Draw(AshfallVector::Texture(Key, Art, Px, Stroke, false, AccentMode), Color, bHalo ? 1 : 0);
-	}
-
-	void Icon(FCtx& C, const FString& Name, FVector2f Pos, FVector2f Size, const FLinearColor& Color, bool bHalo, float StrokePx)
-	{
-		if (const FAshfallVectorArt* Art = AshfallVector::Icon(Name))
-		{
-			DrawArt(C, TEXT("icon:") + Name, *Art, Pos, Size, Color, bHalo, StrokePx, 0);
-		}
+		DrawBakedFitted(C, AshfallVector::BakedIcon(Name, false, StrokePx), Pos, Size, Color, bHalo ? 1 : 0, 1.f);
 	}
 
 	void Wordmark(FCtx& C, FVector2f Pos, FVector2f Size, const FLinearColor& Color, const FLinearColor& Accent)
 	{
-		if (const FAshfallVectorArt* Art = AshfallVector::Wordmark())
+		constexpr float WordmarkViewW = 324.56f;
+		constexpr float WordmarkViewH = 36.f;
+		if (Size.X <= 0.f || Size.Y <= 0.f)
 		{
-			const float Fit = FMath::Min(Size.X / Art->ViewBox.X, Size.Y / Art->ViewBox.Y);
-			const bool bSmall = Art->ViewBox.Y * Fit * C.Scale() < 24.f;
-			DrawArt(C, TEXT("wordmark"), *Art, Pos, Size, Color, false, 1.5f, 1);
-			if (!bSmall)
-			{
-				DrawArt(C, TEXT("wordmark"), *Art, Pos, Size, Accent, false, 1.5f, 2);
-			}
+			return;
+		}
+		const float Fit = FMath::Min(Size.X / WordmarkViewW, Size.Y / WordmarkViewH);
+		const bool bSmall = WordmarkViewH * Fit * C.Scale() < 24.f;
+		DrawBakedFitted(C, AshfallVector::BakedWordmark(false), Pos, Size, Color, 0, WordmarkViewW / WordmarkViewH);
+		if (!bSmall)
+		{
+			DrawBakedFitted(C, AshfallVector::BakedWordmark(true), Pos, Size, Accent, 0, WordmarkViewW / WordmarkViewH);
 		}
 	}
 
@@ -197,6 +198,15 @@ namespace AshfallDraw
 		FSlateDrawElement::MakeBox(C.Out, C.Layer, C.Geo.ToPaintGeometry(FVector2D(Size), FSlateLayoutTransform(FVector2D(Pos))), &Brush, ESlateDrawEffect::None, C.Tint(Color));
 	}
 
+	void Brush(FCtx& C, const FSlateBrush& InBrush, FVector2f Pos, FVector2f Size, const FLinearColor& Color)
+	{
+		if (Color.A * C.Opacity <= 0.001f || Size.X <= 0.f || Size.Y <= 0.f)
+		{
+			return;
+		}
+		FSlateDrawElement::MakeBox(C.Out, C.Layer, C.Geo.ToPaintGeometry(FVector2D(Size), FSlateLayoutTransform(FVector2D(Pos))), &InBrush, ESlateDrawEffect::None, C.Tint(Color));
+	}
+
 	FVector2f Measure(const FString& Str, const FSlateFontInfo& Font)
 	{
 		if (!FSlateApplication::IsInitialized())
@@ -204,6 +214,24 @@ namespace AshfallDraw
 			return FVector2f::ZeroVector;
 		}
 		return FVector2f(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Str, Font));
+	}
+
+	FString Ellipsize(const FString& Text, const FSlateFontInfo& Font, float MaxWidth)
+	{
+		if (Text.IsEmpty() || MaxWidth <= 0.f || !FSlateApplication::IsInitialized())
+		{
+			return Text;
+		}
+		if (Measure(Text, Font).X <= MaxWidth)
+		{
+			return Text;
+		}
+		FString Trimmed = Text;
+		while (Trimmed.Len() > 1 && Measure(Trimmed + TEXT("…"), Font).X > MaxWidth)
+		{
+			Trimmed.LeftChopInline(1, EAllowShrinking::No);
+		}
+		return Trimmed + TEXT("…");
 	}
 
 	void Text(FCtx& C, const FString& Str, const FSlateFontInfo& Font, FVector2f Pos, const FLinearColor& Color)
@@ -228,9 +256,58 @@ namespace AshfallDraw
 		FSlateDrawElement::MakeGradient(C.Out, C.Layer, C.Geo.ToPaintGeometry(FVector2D(Size), FSlateLayoutTransform(FVector2D(Pos))), G, Orient_Vertical);
 	}
 
+	static bool IsPlayStationSymbol(const FString& Key)
+	{
+		return Key == TEXT("×") || Key == TEXT("○") || Key == TEXT("□") || Key == TEXT("△");
+	}
+
+	static void DrawPlayStationSymbol(FCtx& C, const FString& Key, FVector2f Center, float Radius, const FLinearColor& Color, float Stroke)
+	{
+		if (Key == TEXT("×"))
+		{
+			const float D = Radius * 0.88f;
+			Line(C, Center + FVector2f(-D, -D), Center + FVector2f(D, D), Color, Stroke, true);
+			Line(C, Center + FVector2f(-D, D), Center + FVector2f(D, -D), Color, Stroke, true);
+		}
+		else if (Key == TEXT("○"))
+		{
+			TArray<FVector2f> Ring;
+			constexpr int32 Steps = 16;
+			Ring.Reserve(Steps);
+			for (int32 I = 0; I < Steps; ++I)
+			{
+				const float Ang = UE_TWO_PI * static_cast<float>(I) / static_cast<float>(Steps);
+				Ring.Add(Center + FVector2f(FMath::Cos(Ang) * Radius, FMath::Sin(Ang) * Radius));
+			}
+			Lines(C, Ring, Color, Stroke, true, true);
+		}
+		else if (Key == TEXT("□"))
+		{
+			const float D = Radius * 0.85f;
+			Lines(C, { Center + FVector2f(-D, -D), Center + FVector2f(D, -D), Center + FVector2f(D, D), Center + FVector2f(-D, D) }, Color, Stroke, true, true);
+		}
+		else if (Key == TEXT("△"))
+		{
+			Lines(C, {
+				Center + FVector2f(0.f, -Radius),
+				Center + FVector2f(Radius * 0.92f, Radius * 0.82f),
+				Center + FVector2f(-Radius * 0.92f, Radius * 0.82f)
+			}, Color, Stroke, true, true);
+		}
+	}
+
 	float KeyCapWidth(const FString& Key, float Height, float GlyphPx)
 	{
+		if (IsPlayStationSymbol(Key))
+		{
+			return Height;
+		}
 		const FSlateFontInfo Font = AshfallFonts::Make(AshfallTokens::Type::EFace::CapsSemiBold, GlyphPx);
+		if (Key == TEXT("Hold ○"))
+		{
+			const float Pad = FMath::Max(4.f, Height * 0.23f);
+			return Measure(TEXT("Hold "), Font).X + Height * 0.56f + 2.f * Pad;
+		}
 		return FMath::Max(Height, Measure(Key, Font).X + 2.f * FMath::Max(4.f, Height * 0.23f));
 	}
 
@@ -240,6 +317,22 @@ namespace AshfallDraw
 		const float W = KeyCapWidth(Key, Height, GlyphPx);
 		const float L = AshfallTokens::Size::KeycapLine;
 		Lines(C, CutRect(Pos + FVector2f(L * 0.5f, L * 0.5f), FVector2f(W - L, Height - L), 1.f, 1.f, 1.f, 1.f), Outline, L, true);
+		if (IsPlayStationSymbol(Key))
+		{
+			const float R = FMath::Clamp(GlyphPx * 0.42f, 3.2f, Height * 0.30f);
+			DrawPlayStationSymbol(C, Key, Pos + FVector2f(W * 0.5f, Height * 0.5f), R, Glyph, FMath::Max(1.3f, L));
+			return W;
+		}
+		if (Key == TEXT("Hold ○"))
+		{
+			const FVector2f HoldSize = Measure(TEXT("Hold "), Font);
+			const float R = FMath::Clamp(GlyphPx * 0.40f, 3.0f, Height * 0.28f);
+			const float TotalW = HoldSize.X + R * 2.f;
+			const float StartX = Pos.X + (W - TotalW) * 0.5f;
+			Text(C, TEXT("Hold "), Font, FVector2f(StartX, Pos.Y + (Height - HoldSize.Y) * 0.5f), Glyph);
+			DrawPlayStationSymbol(C, TEXT("○"), FVector2f(StartX + HoldSize.X + R, Pos.Y + Height * 0.5f), R, Glyph, FMath::Max(1.3f, L));
+			return W;
+		}
 		const FVector2f TS = Measure(Key, Font);
 		Text(C, Key, Font, Pos + FVector2f((W - TS.X) * 0.5f, (Height - TS.Y) * 0.5f), Glyph);
 		return W;

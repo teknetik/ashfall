@@ -126,11 +126,6 @@ def delete(path):
     return True
 
 
-def make_dir(path):
-    paths.assert_writable(path + "/")
-    return assets().make_directory(path)
-
-
 def list_assets(folder, recursive=True):
     return list(assets().list_assets(folder, recursive, False)) if assets().does_directory_exist(folder) else []
 

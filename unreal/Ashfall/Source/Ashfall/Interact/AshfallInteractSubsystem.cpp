@@ -1,8 +1,13 @@
 #include "Interact/AshfallInteractSubsystem.h"
 
+#include "Blueprint/WidgetLayoutLibrary.h"
+#include "Camera/AshfallCinematicSubsystem.h"
+#include "Characters/AshfallWardrobeComponent.h"
 #include "Combat/AshfallCombatPlaces.h"
 #include "Combat/AshfallDroid.h"
+#include "Combat/AshfallDroidEncounter.h"
 #include "Combat/AshfallPlayerCombat.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/AshfallUnitySpace.h"
 #include "Dom/JsonObject.h"
@@ -13,6 +18,8 @@
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallFieldOrderProgress.h"
 #include "Game/AshfallFieldOrders.h"
+#include "Game/AshfallJobBoard.h"
+#include "Game/AshfallQuestJournal.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Interact/AshfallBermsActors.h"
 #include "Interact/AshfallBermsWorldData.h"
@@ -51,6 +58,14 @@ bool FAshfallInteractHooks::PackDown(const UObject* WorldContext)
 {
 	const UAshfallInteractSubsystem* I = UAshfallInteractSubsystem::Get(WorldContext);
 	return I && I->IsPackDown();
+}
+
+bool FAshfallInteractHooks::PackLocationUnity(const UObject* WorldContext, FVector& OutUnity)
+{
+	const UAshfallInteractSubsystem* I = UAshfallInteractSubsystem::Get(WorldContext);
+	if (!I || !I->IsPackDown()) return false;
+	OutUnity = FAshfallUnitySpace::PositionToUnity(I->PackGroundLocation());
+	return true;
 }
 
 namespace
@@ -100,6 +115,12 @@ void UAshfallInteractSubsystem::Deinitialize()
 {
 	UnbindHooks();
 	ClearPack();
+	if (WornPackMesh.IsValid())
+	{
+		WornPackMesh->DestroyComponent();
+		WornPackMesh.Reset();
+	}
+	bBunkHookBound = false;
 	Super::Deinitialize();
 }
 
@@ -144,6 +165,7 @@ void UAshfallInteractSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		PhotoCamera = Cam;
 	}
 	BindHooks();
+	SyncJobPickups();
 	bBegun = true;
 }
 
@@ -210,6 +232,28 @@ void UAshfallInteractSubsystem::SpawnMissingActors()
 		{
 			A->OriginUnity = D.Zone.Position; A->RotationUnity = D.Zone.Rotation;
 			A->CenterUnity = D.ZoneCenter; A->SizeUnity = D.ZoneSize; A->ChestHeight = D.ChestHeight;
+		}
+	}
+	if (!First<AAshfallJobTerminal>(World))
+	{
+		struct FJobTerminalPlacement { const TCHAR* Id; const TCHAR* Label; FVector UnityPos; };
+		static const FJobTerminalPlacement Placements[] = {
+			{ TEXT("job_terminal_01"), TEXT("Job Terminal 01"), FVector(10.0, 0.25, -13.55) },
+			{ TEXT("job_terminal_02"), TEXT("Job Terminal 02"), FVector(8.0, 0.25, -13.55) },
+			{ TEXT("job_terminal_03"), TEXT("Job Terminal 03"), FVector(6.0, 0.25, -13.55) },
+		};
+		for (const FJobTerminalPlacement& JT : Placements)
+		{
+			if (AAshfallJobTerminal* Term = World->SpawnActor<AAshfallJobTerminal>(
+				AAshfallJobTerminal::StaticClass(),
+				FTransform(FRotator(0.f, FAshfallUnitySpace::YawToUnreal(0.f), 0.f), FAshfallUnitySpace::PositionToUnreal(JT.UnityPos)),
+				P))
+			{
+				Term->TerminalId = JT.Id;
+				Term->TerminalLabel = JT.Label;
+				Term->UnityPath = FString::Printf(TEXT("Courtyard/Job Terminals/%s"), JT.Label);
+				++SpawnedFallback;
+			}
 		}
 	}
 	if (SpawnedFallback > 0)
@@ -403,7 +447,52 @@ void UAshfallInteractSubsystem::BindHooks()
 				Weak->LastWake = TEXT("bunk (rest)");
 			}
 		});
+		CoreChangedHandle = S->GetCore().Changed.AddLambda([Weak]()
+		{
+			if (Weak.IsValid()) Weak->SyncJobPickups();
+		});
+		BindJobBoardCallbacks();
 	}
+}
+
+void UAshfallInteractSubsystem::BindJobBoardCallbacks()
+{
+	UAshfallSessionSubsystem* S = Session();
+	if (!S || !S->GetCore().IsReady()) return;
+	FAshfallJobBoardModel* Jobs = S->GetCore().Jobs();
+	if (!Jobs || Jobs == BoundJobBoard) return;
+	BoundJobBoard = Jobs;
+	TWeakObjectPtr<UAshfallInteractSubsystem> Weak(this);
+	JobsChangedHandle = Jobs->Changed.AddLambda([Weak]()
+	{
+		if (Weak.IsValid()) Weak->SyncJobPickups();
+	});
+	JobAcceptedHandle = Jobs->JobAccepted.AddLambda([Weak](const FAshfallJobDefinition& Def)
+	{
+		if (!Weak.IsValid()) return;
+		UAshfallSessionSubsystem* Sub = Weak->Session();
+		if (Sub && Sub->GetCore().Journal())
+		{
+			Sub->GetCore().RebuildJournal();
+			Sub->GetCore().Journal()->Track(TEXT("job:") + Def.Id);
+		}
+		if (!Def.EncounterHintFragment.IsEmpty())
+		{
+			if (AAshfallDroidEncounter* Enc = AAshfallDroidEncounter::FindByPath(Weak->GetWorld(), Def.EncounterHintFragment))
+			{
+				if (Enc->Cleared())
+				{
+					const AAshfallCharacter* Pl = Weak->Player();
+					const float DistCm = Pl ? FVector::Dist(Pl->GetFeetLocation(), Enc->GetActorLocation()) : 100000.f;
+					if (DistCm >= 5000.f)
+					{
+						Enc->ReformNow();
+					}
+				}
+			}
+		}
+		Weak->SyncJobPickups();
+	});
 }
 
 void UAshfallInteractSubsystem::UnbindHooks()
@@ -418,6 +507,12 @@ void UAshfallInteractSubsystem::UnbindHooks()
 		S->QaCommandExtensions.Remove(QaHandle);
 		S->QaSnapshotExtensions.Remove(SnapshotHandle);
 		S->GetCore().Saved.Remove(SavedHandle);
+		S->GetCore().Changed.Remove(CoreChangedHandle);
+		if (FAshfallJobBoardModel* Jobs = S->GetCore().Jobs(); Jobs && Jobs == BoundJobBoard)
+		{
+			Jobs->Changed.Remove(JobsChangedHandle);
+			Jobs->JobAccepted.Remove(JobAcceptedHandle);
+		}
 		if (WrappedCharacter && InnerCapacity)
 		{
 			S->GetCore().Shop().CapacityFailure = InnerCapacity;
@@ -425,6 +520,7 @@ void UAshfallInteractSubsystem::UnbindHooks()
 	}
 	WrappedCharacter = nullptr;
 	InnerCapacity = nullptr;
+	BoundJobBoard = nullptr;
 	FAshfallCarryMounts::SlotSetDown = nullptr;
 }
 
@@ -698,6 +794,7 @@ bool UAshfallInteractSubsystem::SetPackDown()
 	DroppedPack = Pack;
 	PackGround = At;
 	bPackDown = true;
+	SyncWornPack();
 	SavedWalk = P->WalkSpeed;
 	SavedRun = P->RunSpeed;
 	P->WalkSpeed = SavedWalk * Data().PackSpeedBonus;
@@ -735,6 +832,110 @@ void UAshfallInteractSubsystem::ClearPack()
 	{
 		if (S->GetCore().Character()) S->GetCore().Character()->NotifyInventoryReplaced();
 	}
+	SyncWornPack();
+}
+
+void UAshfallInteractSubsystem::SyncWornPack()
+{
+	AAshfallCharacter* P = Player();
+	USkeletalMeshComponent* Body = P ? P->GetMesh() : nullptr;
+	if (!P || !Body || !Body->GetSkeletalMeshAsset()) return;
+	const bool bHasModularBackGear = P->IsUsingModularCharacter()
+		&& P->GetWardrobe()
+		&& P->GetWardrobe()->GetEquippedItem(EAshfallClothingSlot::BackGear) != nullptr;
+	if (!WornPackMesh.IsValid() && PackWorn() && !bHasModularBackGear)
+	{
+		if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, PackMesh, nullptr, LOAD_NoWarn | LOAD_Quiet))
+		{
+			UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(P, NAME_None, RF_Transient);
+			Comp->SetStaticMesh(M);
+			if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, PackMaterial, nullptr, LOAD_NoWarn | LOAD_Quiet))
+			{
+				Comp->SetMaterial(0, Mat);
+			}
+			Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Comp->SetGenerateOverlapEvents(false);
+			Comp->SetCastShadow(true);
+			Comp->SetCastHiddenShadow(true);
+			const FName Bone = Body->GetBoneIndex(TEXT("Spine")) != INDEX_NONE ? FName(TEXT("Spine"))
+				: (Body->GetBoneIndex(TEXT("Spine01")) != INDEX_NONE ? FName(TEXT("Spine01"))
+				: (Body->GetBoneIndex(TEXT("spine_04")) != INDEX_NONE ? FName(TEXT("spine_04"))
+				: (Body->GetBoneIndex(TEXT("spine_03")) != INDEX_NONE ? FName(TEXT("spine_03"))
+				: (Body->GetBoneIndex(TEXT("spine_02")) != INDEX_NONE ? FName(TEXT("spine_02")) : NAME_None))));
+			const FVector Anchor = Bone.IsNone() ? P->GetFeetLocation() + FVector(0.0, 0.0, 118.0) : Body->GetSocketLocation(Bone);
+			const FTransform WorldXform(P->GetActorRotation() + FRotator(0.f, 180.f, 0.f), Anchor - P->GetActorForwardVector() * 19.0 + FVector(0.0, 0.0, -5.0));
+			Comp->SetWorldTransform(WorldXform);
+			Comp->AttachToComponent(Body, FAttachmentTransformRules::KeepWorldTransform, Bone);
+			Comp->RegisterComponent();
+			WornPackMesh = Comp;
+		}
+	}
+	if (WornPackMesh.IsValid())
+	{
+		const UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(GetWorld());
+		const bool bCineThirdPerson = Cine && Cine->IsActive() && !Cine->HidesPlayerBody();
+		const bool bShow = !bHasModularBackGear && PackWorn() && !bPackDown && !P->IsBodyHidden()
+			&& (!P->IsFirstPerson() || bCineThirdPerson || (PhotoCamera.IsValid() && PhotoCamera->IsActive()));
+		if (WornPackMesh->IsVisible() != bShow) WornPackMesh->SetVisibility(bShow);
+	}
+	if (bHasModularBackGear)
+	{
+		if (USkeletalMeshComponent* BackComp = P->GetWardrobe()->GetSlotComponent(EAshfallClothingSlot::BackGear))
+		{
+			const bool bHideModularPack = bPackDown || P->IsBodyHidden();
+			if ((BackComp->bHiddenInGame != 0) != bHideModularPack)
+			{
+				BackComp->SetHiddenInGame(bHideModularPack);
+				BackComp->SetVisibility(!bHideModularPack, false);
+			}
+		}
+	}
+}
+
+void UAshfallInteractSubsystem::EnsureBunkHook()
+{
+	if (bBunkHookBound) return;
+	UAshfallStations* St = UAshfallStations::Get(GetWorld());
+	if (!St) return;
+	bBunkHookBound = true;
+	TWeakObjectPtr<UAshfallInteractSubsystem> Weak(this);
+	St->SetBunkOnScreen([Weak](FVector2D& OutMin, FVector2D& OutMax) -> bool
+	{
+		const UAshfallInteractSubsystem* Self = Weak.Get();
+		UWorld* World = Self ? Self->GetWorld() : nullptr;
+		const AAshfallHomeBunk* Bunk = World ? First<AAshfallHomeBunk>(World) : nullptr;
+		const APlayerController* PC = World ? UGameplayStatics::GetPlayerController(World, 0) : nullptr;
+		if (!Bunk || !PC || !Bunk->IsUsable()) return false;
+		const float Scale = FMath::Max(0.01f, UWidgetLayoutLibrary::GetViewportScale(World));
+		const FVector Origin = Bunk->GetActorLocation();
+		const FVector Ext(50.0, 90.0, 42.0);
+		FVector2D Min(TNumericLimits<float>::Max(), TNumericLimits<float>::Max());
+		FVector2D Max(TNumericLimits<float>::Lowest(), TNumericLimits<float>::Lowest());
+		int32 Hits = 0;
+		for (int32 Ix : { -1, 1 })
+		{
+			for (int32 Iy : { -1, 1 })
+			{
+				for (int32 Iz : { -1, 1 })
+				{
+					FVector2D Screen;
+					if (PC->ProjectWorldLocationToScreen(Origin + FVector(Ix * Ext.X, Iy * Ext.Y, Iz * Ext.Z), Screen, true))
+					{
+						const FVector2D Local = Screen / Scale;
+						Min.X = FMath::Min(Min.X, Local.X);
+						Min.Y = FMath::Min(Min.Y, Local.Y);
+						Max.X = FMath::Max(Max.X, Local.X);
+						Max.Y = FMath::Max(Max.Y, Local.Y);
+						++Hits;
+					}
+				}
+			}
+		}
+		if (Hits == 0) return false;
+		OutMin = Min;
+		OutMax = Max;
+		return true;
+	});
 }
 
 // ---------------------------------------------------------------------------------------------------- photo
@@ -754,10 +955,12 @@ void UAshfallInteractSubsystem::Tick(float DeltaTime)
 	if (!P) return;
 	ApplyContinueWake();
 	WrapCapacity();
+	EnsureBunkHook();
 
 	// Pack: back inside the walls without it, the Wardens bring it in; no pack worn any more clears it.
 	if (bPackDown && !PlayerOutside()) PickUpPack(TEXT("A Warden carried your pack in from the Berms. It's back on your shoulders."));
 	else if (bPackDown && !PackWorn()) ClearPack();
+	SyncWornPack();
 
 	// Photo camera follows the photo page.
 	UAshfallStations* St = UAshfallStations::Get(GetWorld());
@@ -783,7 +986,7 @@ void UAshfallInteractSubsystem::Tick(float DeltaTime)
 	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	if (PC && InPlay())
 	{
-		if (PC->WasInputKeyJustPressed(EKeys::G)) PressPackKey();
+		if (PC->WasInputKeyJustPressed(EKeys::G) || PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)) PressPackKey();
 		if (PC->WasInputKeyJustPressed(EKeys::P) && GFrameCounter - PhotoClosedFrame > 2) OpenPhoto();
 	}
 }
@@ -916,6 +1119,72 @@ void UAshfallInteractSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Sn
 	Berms->SetNumberField(TEXT("cachesLooted"), CachesLooted);
 	Berms->SetNumberField(TEXT("mapDiscovered"), FAshfallWorldMap::Get().Found.Num());
 	Out->SetObjectField(TEXT("bermsWorld"), Berms);
+
+	int32 JobTerms = 0, JobPickups = 0;
+	if (World)
+	{
+		for (TActorIterator<AAshfallJobTerminal> It(World); It; ++It) ++JobTerms;
+		for (TActorIterator<AAshfallJobObjectivePickup> It(World); It; ++It) ++JobPickups;
+	}
+	Out->SetNumberField(TEXT("jobTerminals"), JobTerms);
+	Out->SetNumberField(TEXT("jobPickups"), JobPickups);
+}
+
+void UAshfallInteractSubsystem::SyncJobPickups()
+{
+	UWorld* World = GetWorld();
+	UAshfallSessionSubsystem* S = Session();
+	if (!World || !S || !S->GetCore().IsReady() || !S->GetCore().Jobs()) return;
+	BindJobBoardCallbacks();
+	const FAshfallSessionCore& Core = S->GetCore();
+	const FAshfallJobBoardModel* Jobs = Core.Jobs();
+
+	TMap<FString, AAshfallJobObjectivePickup*> Existing;
+	for (TActorIterator<AAshfallJobObjectivePickup> It(World); It; ++It)
+	{
+		if (IsValid(*It)) Existing.Add(It->JobId, *It);
+	}
+
+	TSet<FString> Wanted;
+	for (const FAshfallActiveJobState& State : Jobs->ActiveJobs())
+	{
+		const FAshfallJobDefinition* Def = Jobs->Catalog().FindJob(State.Id);
+		if (!Def || Def->Kind != EAshfallJobKind::AreaRetrieve || Def->RequiredItemId.IsNone()) continue;
+		const int32 Have = Core.Shop().Quantity(Def->RequiredItemId);
+		if (State.bPickupCollected || Have >= Def->RequiredItemCount) continue;
+		Wanted.Add(Def->Id);
+		if (Existing.Contains(Def->Id)) continue;
+
+		FVector GroundUnity = Def->PickupUnityPos;
+		FHitResult Hit;
+		const FVector Top = FAshfallUnitySpace::PositionToUnreal(Def->PickupUnityPos + FVector(0.0, 4.0, 0.0));
+		const FVector Bot = FAshfallUnitySpace::PositionToUnreal(Def->PickupUnityPos - FVector(0.0, 6.0, 0.0));
+		if (World->LineTraceSingleByObjectType(Hit, Top, Bot, FCollisionObjectQueryParams(ECC_WorldStatic)))
+		{
+			GroundUnity = FAshfallUnitySpace::PositionToUnity(Hit.ImpactPoint);
+		}
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		Params.ObjectFlags |= RF_Transient;
+		if (AAshfallJobObjectivePickup* Pickup = World->SpawnActor<AAshfallJobObjectivePickup>(
+			AAshfallJobObjectivePickup::StaticClass(),
+			FTransform(FRotator::ZeroRotator, FAshfallUnitySpace::PositionToUnreal(GroundUnity)),
+			Params))
+		{
+			const FAshfallItemSpec* Spec = Core.Shop().Spec(Def->RequiredItemId);
+			Pickup->JobId = Def->Id;
+			Pickup->ItemId = Def->RequiredItemId;
+			Pickup->ItemDisplayName = Spec && !Spec->Name.IsEmpty() ? Spec->Name : Def->RequiredItemId.ToString();
+		}
+	}
+
+	for (TPair<FString, AAshfallJobObjectivePickup*>& Pair : Existing)
+	{
+		if (!Wanted.Contains(Pair.Key) && IsValid(Pair.Value))
+		{
+			Pair.Value->Destroy();
+		}
+	}
 }
 
 bool UAshfallInteractSubsystem::HandleCommand(const FString& Name, const TSharedPtr<FJsonObject>& Args, FString& OutError)

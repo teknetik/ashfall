@@ -34,7 +34,6 @@ public:
 	virtual TStatId GetStatId() const override;
 
 	EAshfallWeatherKind GetState() const { return Schedule ? Schedule->Current : EAshfallWeatherKind::Calm; }
-	const FAshfallWeatherMix& GetMix() const { return Mix; }
 	float GetAmplitude() const { return Amplitude; }
 	/** Blowing-sand level for the effects (0 off, 1 a front's peak); 0 under Reduced Motion or before the start. */
 	float GetSandLevel() const;
@@ -42,13 +41,33 @@ public:
 	FVector GetWindDirection() const;
 	float GetBaseWindSpeed() const { return BaseWindSpeed; }
 	FLinearColor GetSandTint() const { return SandTint; }
-	float GetSandRate() const { return SandRate; }
-	float GetSandUpwind() const { return SandUpwind; }
-	bool IsReducedMotion() const { return bReduced; }
 
 	/** Dev bridge: "calm", "breezy", "gusting", "buildup", "peak", "clearing" hold; "front" runs a whole front. */
 	bool DevSet(const FString& Name, bool bSnap, FString& OutError);
 	void ResetToCalm(bool bSnap);
+	bool IsHeld() const { return Schedule && Schedule->bHeld; }
+	bool IsForcedRun() const { return Schedule && Schedule->bForcedRun; }
+	void ResumeSchedule();
+
+	void SetCloudCoverageOverride(float Coverage01);
+	void ClearCloudCoverageOverride();
+	bool HasCloudCoverageOverride() const { return CloudCoverageOverride >= 0.f; }
+	float GetCloudCoverageOverride() const { return CloudCoverageOverride; }
+	float GetEffectiveCloudCoverage() const;
+
+	void SetRainStrength(float Strength01);
+	float GetRainStrength() const { return RainStrength; }
+
+	void SetWindStrengthOverride(float Strength);
+	void ClearWindStrengthOverride();
+	bool HasWindStrengthOverride() const { return WindStrengthOverride >= 0.f; }
+	float GetWindStrengthOverride() const { return WindStrengthOverride; }
+	float GetEffectiveWindStrength() const { return HasWindStrengthOverride() ? WindStrengthOverride : Amplitude; }
+
+	bool HasAnyDevOverride() const { return HasCloudCoverageOverride() || RainStrength > 0.001f || HasWindStrengthOverride() || IsHeld() || IsForcedRun(); }
+	void ClearDevOverrides();
+	/** Immediately publishes weather conditions, updates sky/clouds/fog/wind MPC, and refreshes rain layers (even when paused). */
+	void ApplyNow();
 
 	/** Unity WeatherDirector.QaSnapshot keys plus the look actually applied. */
 	void AppendQaSnapshot(const TSharedRef<FJsonObject>& Root) const;
@@ -91,6 +110,9 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> FrontComponent;
 
 	float GustTime = 0.f, GustSeed = 0.f, Amplitude = 1.f, Envelope = 0.f;
+	float CloudCoverageOverride = -1.f;
+	float RainStrength = 0.f;
+	float WindStrengthOverride = -1.f;
 	bool bStarted = false, bInstant = false, bReduced = false, bLoaded = false;
 	FString PendingFrontTag;
 	int32 Announcements = 0;

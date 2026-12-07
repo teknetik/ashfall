@@ -108,15 +108,10 @@ namespace AshfallTokens
 	}
 	namespace Glow
 	{
-		inline FLinearColor TextCyan() { return FLinearColor(FColor(0x8C, 0xE6, 0xEC)).CopyWithNewOpacity(0.48f); }
 		constexpr float TextCyanBlur = 6.0f;
-		inline FLinearColor TextWhite() { return FLinearColor(FColor(0xCF, 0xFB, 0xFF)).CopyWithNewOpacity(0.38f); }
 		constexpr float TextWhiteBlur = 6.0f;
-		inline FLinearColor TextAmber() { return FLinearColor(FColor(0xF2, 0xAA, 0x45)).CopyWithNewOpacity(0.48f); }
 		constexpr float TextAmberBlur = 6.0f;
-		inline FLinearColor TextMint() { return FLinearColor(FColor(0x6C, 0xD9, 0xBF)).CopyWithNewOpacity(0.45f); }
 		constexpr float TextMintBlur = 6.0f;
-		inline FLinearColor TextFocus() { return FLinearColor(FColor(0xCF, 0xFB, 0xFF)).CopyWithNewOpacity(0.6f); }
 		constexpr float TextFocusBlur = 8.0f;
 		inline FLinearColor Halo() { return FLinearColor(FColor(0x02, 0x08, 0x09)).CopyWithNewOpacity(0.85f); }
 		constexpr float HaloBlur = 3.0f;

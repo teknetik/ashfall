@@ -1,8 +1,10 @@
 #include "Vehicles/AshfallCargoApproach.h"
 
+#include "Core/AshfallMath.h"
+
 namespace
 {
-	FVector Flat(FVector V) { V.Y = 0; return V; }
+	inline FVector Flat(const FVector& V) { return AshfallMath::FlatUnity(V); }
 
 	/** Unity Quaternion.Euler(0, deg, 0) * v. */
 	FVector Yaw(const FVector& V, float Degrees)

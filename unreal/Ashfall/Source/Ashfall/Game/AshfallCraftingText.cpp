@@ -1,6 +1,7 @@
 #include "Game/AshfallCraftingText.h"
 
 #include "Game/AshfallCraftingModel.h"
+#include "Game/AshfallJson.h"
 #include "Game/AshfallWeaponLoadout.h"
 
 const TCHAR* FAshfallCraftingText::WorkbenchName = TEXT("Salvage workbench");
@@ -12,7 +13,7 @@ namespace AshfallText
 	static const TCHAR* Times = TEXT("×");
 	static const TCHAR* Dot = TEXT(" · ");
 
-	static bool Same(const FString& A, const FString& B) { return A.Equals(B, ESearchCase::CaseSensitive); }
+	using AshfallJson::Same;
 
 	/** Float to its shortest round-trip decimal (C# formats the float, not its double widening). */
 	static double Decimal(float Value)
@@ -391,17 +392,6 @@ FString FAshfallCraftingText::QualityName(EAshfallCraftQuality Q)
 FString FAshfallCraftingText::WithQuality(const FAshfallCraftingModel* Model, FName ItemId, EAshfallCraftQuality Q, bool bAlways)
 {
 	return ItemName(Model, ItemId) + (bAlways || Q != EAshfallCraftQuality::Standard ? AshfallText::Dot + QualityName(Q) : FString());
-}
-
-FString FAshfallCraftingText::FittedName(const FAshfallCraftingModel* Model, const FAshfallWeaponLoadout* Loadout, const FString& Slot)
-{
-	const FName Item = Loadout ? Loadout->Fitted(Slot) : NAME_None;
-	if (Item.IsNone() || !Model)
-	{
-		return FString();
-	}
-	const bool bHands = Model->Data().Recipes.ContainsByPredicate([Item](const FAshfallCraftRecipe& R) { return R.OutputItemId == Item && !R.Assembly.IsEmpty(); });
-	return WithQuality(Model, Item, Loadout->Quality(Slot), bHands);
 }
 
 FString FAshfallCraftingText::Discovered(const TArray<const FAshfallCraftRecipe*>& Recipes)

@@ -66,6 +66,7 @@ void AAshfallNpc::BeginPlay()
 void AAshfallNpc::Speak(const FAshfallDialogueNode& Node)
 {
 	StopSpeaking();
+	NotifyDialogueLine(Node.Id, Node.Text, Node.Mood);
 	if (Node.VoiceAsset.IsNull())
 	{
 		return;
@@ -101,11 +102,20 @@ void AAshfallNpc::Tick(float DeltaSeconds)
 	{
 		return;
 	}
-	// Unity NpcAgent: turn the visual about world up toward the player while talking, back to its authored facing after.
+	// Unity NpcAgent: turn the visual about world up toward the player (or cinematic look target) while talking, back after.
 	float Target = 0.f;
-	if (bTalking)
+	if (bTalking || HasLookAtTargetOverride())
 	{
-		if (const APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0))
+		if (HasLookAtTargetOverride())
+		{
+			FVector ToTarget = GetLookAtTargetOverride() - GetActorLocation();
+			ToTarget.Z = 0.f;
+			if (ToTarget.SizeSquared() > 25.f)
+			{
+				Target = FMath::FindDeltaAngleDegrees(float(GetActorRotation().Yaw) + VisualForwardYaw, float(ToTarget.Rotation().Yaw));
+			}
+		}
+		else if (const APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0))
 		{
 			FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
 			ToPlayer.Z = 0.f;

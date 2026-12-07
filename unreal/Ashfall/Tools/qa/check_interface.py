@@ -54,10 +54,6 @@ def press(k, settle=.35):
     tap(k, settle=settle)
 
 
-def shift_tab():
-    L.focus(); key('Shift_L', True); time.sleep(.05); key('Tab', True); time.sleep(.06); key('Tab', False); key('Shift_L', False); time.sleep(.35)
-
-
 def main():
     for n in ['command.json', 'ack.json', 'snapshot.json', 'ui-layout.json']:
         (OUT / n).unlink(missing_ok=True)
@@ -168,7 +164,8 @@ def main():
         cap('i07-hud-day')
         cmd('timeSet', hour=20.5); time.sleep(1.5); cap('i08-hud-night'); cmd('timeSet', hour=13)
         time.sleep(7.5); h = hud()
-        ok(h['groups']['status'] < .05 and h['groups']['vitals'] < .05, 'Adaptive HUD: status and vitals fade after six quiet seconds', h['groups'])
+        ok(h['groups']['status'] > .99 and h['groups']['compassDetail'] < .05 and h['groups']['vitals'] > .99 and h['groups']['needs'] > .99 and h['groups']['level'] > .99,
+           'Adaptive HUD: status and hero stats stay visible while compass detail fades after six quiet seconds', h['groups'])
         L.focus(); key('Alt_L', True); time.sleep(.6); h = hud(); key('Alt_L', False)
         ok(h['groups']['status'] > .9 and h['groups']['actions'] > .9 and h['altHeld'], 'Left Alt wakes the HUD and shows the credits row', h['groups'])
         time.sleep(.3)

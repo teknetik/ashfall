@@ -51,8 +51,6 @@ class ASHFALL_API UAshfallDroidAnimInstance : public UAnimInstance
 public:
 	/** Unity FeralDroid.Play: (re)starts Sequence with a crossfade unless it is already playing; bRestart replays it from 0. */
 	void Play(UAnimSequence* Sequence, float Rate, bool bLoop, bool bRestart = false, float BlendSeconds = .12f);
-	/** Changes the rate of the current clip without restarting it. */
-	void SetRate(float Rate);
 	UAnimSequence* Current() const { return Layers.Num() > 0 ? Layers.Last().Sequence : nullptr; }
 	float CurrentTime() const { return Layers.Num() > 0 ? Layers.Last().Time : 0.f; }
 	/** Extra bone spins (rotors, wheel); replaced every frame by the owner. */

@@ -5,6 +5,7 @@
 #include "Core/AshfallUnitySpace.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
+#include "Game/AshfallJson.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Npc/AshfallPeopleAnimInstance.h"
@@ -163,12 +164,6 @@ TSharedPtr<FJsonObject> UAshfallPeopleSubsystem::PlayerEntry()
 	return Document && Document->TryGetObjectField(TEXT("player"), P) ? *P : nullptr;
 }
 
-int32 UAshfallPeopleSubsystem::NumEntries()
-{
-	EnsureLoaded();
-	return Entries.Num();
-}
-
 const FAshfallResidentNetwork* UAshfallPeopleSubsystem::GetNetwork(const FString& Name)
 {
 	if (Name.IsEmpty()) { return nullptr; }
@@ -191,19 +186,12 @@ void UAshfallPeopleSubsystem::Unregister(AAshfallPerson* Person) { People.Remove
 
 namespace
 {
-	TArray<TSharedPtr<FJsonValue>> Vec(const FVector& V, int32 Digits = 3)
-	{
-		const double S = FMath::Pow(10.0, Digits);
-		return { MakeShared<FJsonValueNumber>(FMath::RoundToDouble(V.X * S) / S), MakeShared<FJsonValueNumber>(FMath::RoundToDouble(V.Y * S) / S),
-			MakeShared<FJsonValueNumber>(FMath::RoundToDouble(V.Z * S) / S) };
-	}
-
 	TSharedRef<FJsonObject> PersonJson(const AAshfallPerson* P, bool bFull)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetStringField(TEXT("id"), P->PersonId);
 		O->SetStringField(TEXT("kind"), P->GetKind());
-		O->SetArrayField(TEXT("position"), Vec(P->GetUnityPosition()));
+		O->SetArrayField(TEXT("position"), AshfallJson::MakeVector3Array(P->GetUnityPosition(), 3));
 		O->SetNumberField(TEXT("yaw"), FMath::RoundToDouble(P->GetUnityYaw() * 10.0) / 10.0);
 		O->SetNumberField(TEXT("speed"), FMath::RoundToDouble(P->GetMotionSpeed() * 1000.0) / 1000.0);
 		O->SetBoolField(TEXT("visible"), !P->IsHidden() && P->Mesh && P->Mesh->GetSkeletalMeshAsset() != nullptr);
@@ -234,10 +222,13 @@ namespace
 			O->SetStringField(TEXT("groundActor"), P->GetGroundActor());
 			O->SetNumberField(TEXT("groundSnapCm"), P->GetGroundSnapCm());
 			O->SetNumberField(TEXT("travelled"), P->GetTravelled());
-			O->SetArrayField(TEXT("head"), Vec(FAshfallUnitySpace::PositionToUnity(P->GetHeadLocation())));
+			O->SetArrayField(TEXT("head"), AshfallJson::MakeVector3Array(FAshfallUnitySpace::PositionToUnity(P->GetHeadLocation()), 3));
 			O->SetBoolField(TEXT("rendered"), P->Mesh && P->Mesh->WasRecentlyRendered(0.5f));
 			O->SetStringField(TEXT("mesh"), P->Mesh && P->Mesh->GetSkeletalMeshAsset() ? P->Mesh->GetSkeletalMeshAsset()->GetName() : FString());
 			O->SetNumberField(TEXT("meshScale"), P->Mesh ? P->Mesh->GetComponentScale().X : 0.0);
+			O->SetStringField(TEXT("expressiveMood"), P->GetExpressiveMoodName());
+			O->SetStringField(TEXT("expressiveStance"), P->GetExpressiveStanceName());
+			O->SetStringField(TEXT("expressiveGesture"), P->GetExpressiveGestureName());
 		}
 		return O;
 	}

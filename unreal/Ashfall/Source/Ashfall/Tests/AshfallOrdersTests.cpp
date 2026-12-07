@@ -6,6 +6,18 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Engine/World.h"
+#include "Game/AshfallLootBook.h"
+#include "Game/AshfallQuestJournal.h"
+#include "Game/AshfallSessionCore.h"
+#include "Game/AshfallSessionSubsystem.h"
+#include "HAL/FileManager.h"
+#include "Loot/AshfallLootDrops.h"
+#include "Misc/Guid.h"
+#include "Tests/AutomationCommon.h"
+#include "TimerManager.h"
+#include "UI/AshfallUiSubsystem.h"
+
 using namespace AshfallOrdersTests;
 
 #define ORDERS_TEST(Name) \
@@ -1246,6 +1258,116 @@ ORDERS_TEST(DriverBeginsGrantsStartItemsPaysOnceAndAnswersQuestState)
 	Other.Tick(true, 3.f, TOptional<FVector>());
 	TestEqual(TEXT("no lines after a load"), Lines, 0);
 	TestEqualSensitive(TEXT("camp"), FAshfallOrdersQuestState::CurrentOrderId(&Other), FString(TEXT("order_scavenger_camp")));
+	return true;
+}
+
+ORDERS_TEST(LootCollectCompletesScavengerCamp)
+{
+	const FString SaveDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("AshfallTests"), FGuid::NewGuid().ToString());
+	IFileManager::Get().MakeDirectory(*SaveDir, true);
+	FTestWorldWrapper Wrapper;
+	bool bOk = TestTrue(TEXT("CreateTestWorld"), Wrapper.CreateTestWorld(EWorldType::Game));
+	if (bOk)
+	{
+		UWorld* World = Wrapper.GetTestWorld();
+		UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(World);
+		bOk &= TestNotNull(TEXT("session subsystem"), Session);
+		if (Session)
+		{
+			FAshfallSessionCore& Core = Session->GetCore();
+			Core.SaveDirectory = SaveDir;
+			Core.NewSession(1729);
+			Core.SetBermsStep(TEXT("Complete"));
+			FAshfallFieldOrderState State;
+			State.Index = 1;
+			State.Id = TEXT("order_scavenger_camp");
+			State.Completed = TArray<FString>{ TEXT("order_steady_hands") };
+			Core.Orders()->Progress().Restore(&State);
+			Core.Orders()->Evaluate();
+			Core.Tick(0.016f, true, false, true, TOptional<FVector>());
+		}
+		if (UAshfallUiSubsystem* Ui = World->GetSubsystem<UAshfallUiSubsystem>())
+		{
+			World->GetTimerManager().ClearAllTimersForObject(Ui);
+		}
+		bOk &= TestTrue(TEXT("BeginPlayInTestWorld"), Wrapper.BeginPlayInTestWorld());
+		if (UAshfallUiSubsystem* Ui = World->GetSubsystem<UAshfallUiSubsystem>())
+		{
+			World->GetTimerManager().ClearAllTimersForObject(Ui);
+		}
+
+		if (Session)
+		{
+			FAshfallSessionCore& Core = Session->GetCore();
+			bOk &= TestEqualSensitive(TEXT("on order_scavenger_camp"), FAshfallOrdersQuestState::CurrentOrderId(Core.Orders()), FString(TEXT("order_scavenger_camp")));
+
+			FAshfallSalvageContents Contents({ FAshfallItemStack(FName(TEXT("scavenger_notes")), 1) });
+			const FAshfallLootPickup Pickup = FAshfallLootDrops::Collect(World, Contents, TEXT("Scavenger's bedroll"), FVector(-160.0, -1.16, 35.0));
+			bOk &= TestEqual(TEXT("scavenger_notes picked up"), Pickup.Taken.Num(), 1);
+			bOk &= TestEqual(TEXT("scavenger_notes in pack"), Core.Shop().Quantity(FName(TEXT("scavenger_notes"))), 1);
+
+			// Next core tick evaluates dirty orders without any manual Orders()->MarkDirty() call.
+			Core.Tick(0.016f, true, false, true, TOptional<FVector>());
+			bOk &= TestTrue(TEXT("order_scavenger_camp completed"), Core.Orders()->Progress().Completed(TEXT("order_scavenger_camp")));
+			bOk &= TestEqualSensitive(TEXT("advanced to order_keep_charge"), FAshfallOrdersQuestState::CurrentOrderId(Core.Orders()), FString(TEXT("order_keep_charge")));
+			if (Core.Journal())
+			{
+				bOk &= TestEqualSensitive(TEXT("journal immediately tracks order_keep_charge"), Core.Journal()->TrackedId(), FString(TEXT("order:order_keep_charge")));
+			}
+		}
+
+		Wrapper.DestroyTestWorld(false);
+	}
+	IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+	return bOk;
+}
+
+ORDERS_TEST(SteadyHandsRangeVoicesSerializeWithoutOverlap)
+{
+	FOrderRun Run;
+	FAshfallFieldOrders Driver(Run.O().DataShared(), Run.M(), Run.P());
+	TArray<FString> QueuedClips;
+	TArray<FString> StandaloneClips;
+	Driver.Hooks.RadioVoiced = [&QueuedClips](const FString&, const FString&, float, const FString&, bool, const FString& Clip)
+	{
+		if (!Clip.IsEmpty()) QueuedClips.Add(Clip);
+	};
+	Driver.Hooks.Voice = [&StandaloneClips](const FString& Clip, float)
+	{
+		StandaloneClips.Add(Clip);
+	};
+
+	Driver.Tick(true, 0.f, TOptional<FVector>());
+	Driver.OnTalked(TEXT("npc_brann"));
+	Give(*this, Run.P(), { { N(TEXT("droid_servo_damaged")), 1 }, { N(TEXT("scrap_alloy")), 2 }, { N(TEXT("nanite_residue")), 2 } });
+	Run.RunCraft(*this, GripRecipe);
+	Driver.OnBenchBuilt(GripRecipe);
+	Run.Fit(TEXT("grip_stabilised_pistol"));
+
+	const FAshfallFieldOrder* Steady = Driver.Progress().Current();
+	TestNotNull(TEXT("on steady hands"), Steady);
+	if (!Steady) return false;
+	const FVector FiringPos = Steady->TestFireAt;
+	Driver.Tick(true, 1.f, FiringPos);
+	QueuedClips.Reset();
+	StandaloneClips.Reset();
+
+	const FVector TightDir(0.f, 0.f, 1.f);
+	for (int32 Shot = 0; Shot < Steady->TestFireShots; ++Shot)
+	{
+		Driver.OnShot(TightDir, FiringPos, 2.f + Shot * 0.3f);
+	}
+	Driver.Tick(true, 3.f, FiringPos);
+
+	TestEqual(TEXT("zero standalone unserialized voice calls"), StandaloneClips.Num(), 0);
+	TestEqual(TEXT("all four range-completion clips queued in order"), QueuedClips.Num(), 4);
+	if (QueuedClips.Num() == 4)
+	{
+		TestTrue(TEXT("1st is tight group line"), QueuedClips[0].Contains(TEXT("range_tight")));
+		TestTrue(TEXT("2nd is order complete line"), QueuedClips[1].Contains(TEXT("range_done")));
+		TestTrue(TEXT("3rd is scavenger camp start"), QueuedClips[2].Contains(TEXT("order_scavenger_camp-start")));
+		TestTrue(TEXT("4th is med run errand start"), QueuedClips[3].Contains(TEXT("order_med_run-start")));
+	}
 	return true;
 }
 

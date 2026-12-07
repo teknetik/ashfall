@@ -255,7 +255,7 @@ void UAshfallLockerWidget::Rebuild()
 		ForgetQaNames(TEXT("stash-locker-"));
 		const int32 PackSlots = Session->GetCore().Character() ? Session->GetCore().Character()->PackSlotCapacity() : 25;
 		FillGrid(PackGrid, Pack, false, FMath::Max(25, FMath::Min(PackSlots, 60)));
-		FillGrid(LockerGrid, Stored, true, FMath::Min(Stash.GetSlotCapacity(), 30));
+		FillGrid(LockerGrid, Stored, true, FMath::Min(Stash.GetSlotCapacity(), 40));
 		bFocusPending = true;
 	}
 	LockerCounts->SetText(FText::FromString(FString::Printf(TEXT("%d / %d STACKS     %d items"), Stash.SlotsUsed(), Stash.GetSlotCapacity(), Stash.TotalItems())));
@@ -336,6 +336,13 @@ void UAshfallLockerWidget::RebuildCard()
 	Fact(TEXT("Weight"), FString::Printf(TEXT("%.2f kg each"), Spec->WeightKg));
 	Fact(TEXT("Stack"), Spec->MaxStack > 0 ? FString::Printf(TEXT("up to %d"), Spec->MaxStack) : FString(TEXT("no limit")));
 	Fact(TEXT("Sells for"), FString::Printf(TEXT("%d cr"), Spec->SellPrice));
+	const FString Uses = AshfallStations::KnownUsesLine(Selected, Session->GetCore().Crafting(), Session->GetCore().Orders(), Spec, Session->GetCore().Jobs());
+	if (!Uses.IsEmpty())
+	{
+		UTextBlock* UsesText = MakeText(Uses, FontPx(EFace::TextMedium, 11.f), Cyan(), true);
+		UsesText->SetWrapTextAt(AshfallLocker::CardW - 32.f);
+		Card->AddChildToVerticalBox(UsesText)->SetPadding(FMargin(0.f, 8.f, 0.f, 0.f));
+	}
 	UTextBlock* Description = MakeText(Spec->Description, Font(T::Body), WhiteDim());
 	Description->SetWrapTextAt(AshfallLocker::CardW - 32.f);
 	Card->AddChildToVerticalBox(Description)->SetPadding(FMargin(0.f, 12.f, 0.f, 0.f));
@@ -398,13 +405,19 @@ int32 UAshfallLockerWidget::StoreAll(bool bSalvageOnly)
 
 FReply UAshfallLockerWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
-	if (InKeyEvent.GetKey() == EKeys::L && !Selected.IsNone())
+	const FKey Key = InKeyEvent.GetKey();
+	if ((Key == EKeys::L || Key == EKeys::Gamepad_FaceButton_Top) && !Selected.IsNone())
 	{
 		if (UAshfallSessionSubsystem* Session = GetSession())
 		{
 			Session->ToggleLock(Selected);
 			Refresh();
 		}
+		return FReply::Handled();
+	}
+	if (Key == EKeys::Gamepad_FaceButton_Left && !Selected.IsNone())
+	{
+		Move(false, !bSelectedInLocker);
 		return FReply::Handled();
 	}
 	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);

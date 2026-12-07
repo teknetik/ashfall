@@ -52,11 +52,9 @@ public:
 	/** people.json "player" block (arm-pose profiles of the player), or null. */
 	TSharedPtr<FJsonObject> PlayerEntry();
 	const FAshfallResidentNetwork* GetNetwork(const FString& Name);
-	int32 NumEntries();
 
 	void Register(AAshfallPerson* Person);
 	void Unregister(AAshfallPerson* Person);
-	const TArray<TWeakObjectPtr<AAshfallPerson>>& GetPeople() const { return People; }
 
 	// QA (development builds; the bridge calls these)
 	void AppendQaSnapshot(const TSharedRef<FJsonObject>& Snapshot) const;

@@ -216,24 +216,6 @@ bool FAshfallAssemblyJob::CanReopenSeat(const FString& PartId, const FString& Pl
 	return false;
 }
 
-bool FAshfallAssemblyJob::ReopenSeat(const FString& PartId, const FString& PlaceId)
-{
-	if (!CanReopenSeat(PartId, PlaceId)) return false;
-	for (FRun& R : Order)
-	{
-		if (R.State != EState::Active) continue;
-		for (const FAshfallAssemblyActionDef& A : R.Def->Actions)
-		{
-			if (!ReopenableSeat(R, A, PartId, PlaceId)) continue;
-			R.Done.Remove(A.Key);
-			if (R.Done.Num() == 0) R.State = EState::Available;
-			Refresh();
-			return true;
-		}
-	}
-	return false;
-}
-
 void FAshfallAssemblyJob::Settle(FRun& R, FAshfallAssemblyProgress& Result)
 {
 	if (R.Done.Num() < R.Def->Actions.Num()) { if (R.State != EState::Done) R.State = EState::Active; return; }

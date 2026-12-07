@@ -1,11 +1,13 @@
 #include "Camera/AshfallConversationCamera.h"
 
 #include "Camera/CameraTypes.h"
+#include "CineCameraComponent.h"
 #include "Core/AshfallUnitySpace.h"
 #include "Engine/World.h"
 #include "Game/AshfallNpc.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "GameFramework/Pawn.h"
+#include "UI/AshfallSettings.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallConversationCamera)
 
@@ -14,8 +16,10 @@
 namespace
 {
 	FVector FlatU(FVector V, const FVector& Fallback) { V.Y = 0; return V.SizeSquared() > 1e-8 ? V.GetUnsafeNormal() : Fallback; }
+	FVector FlatUe(FVector V, const FVector& Fallback) { V.Z = 0.0; return V.SizeSquared() > 1e-4 ? V.GetUnsafeNormal() : Fallback; }
 	const FVector UUp(0, 1, 0);
 	const FVector UForward(0, 0, 1);
+	const FVector UeForwardFallback(0, 1, 0);
 	float SmoothDamp1(float Current, float Target, float& Velocity, float SmoothTime, float Dt)
 	{
 		if (Dt <= 0.f) { return Current; }
@@ -29,18 +33,53 @@ namespace
 		if ((Target - Current > 0.f) == (Out > Target)) { Out = Target; Velocity = (Out - Target) / Dt; }
 		return Out;
 	}
+
+	float ChooseSideUnreal(const FVector& PlayerHeadCm, const FVector& NpcHeadCm, const FVector& CurrentCameraCm)
+	{
+		const FVector D = FlatUe(NpcHeadCm - PlayerHeadCm, UeForwardFallback);
+		const FVector Right = FVector::CrossProduct(FVector::UpVector, D);
+		return FVector::DotProduct(CurrentCameraCm - PlayerHeadCm, Right) >= 0.0 ? 1.f : -1.f;
+	}
+
+	FQuat AimUnreal(const FVector& FromCm, const FVector& TargetCm, const FVector2D& Viewport, float VerticalFov, float Aspect)
+	{
+		FVector W = TargetCm - FromCm;
+		if (W.SizeSquared() < 1e-4) { return FQuat::Identity; }
+		W.Normalize();
+		const float Tv = FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(VerticalFov, 1.f, 179.f) * .5f));
+		const float Th = Tv * FMath::Max(.01f, Aspect);
+		const FVector T = FVector(1.0, (Viewport.X * 2.0 - 1.0) * Th, (Viewport.Y * 2.0 - 1.0) * Tv).GetSafeNormal();
+		const float R = FMath::Sqrt(float(T.Z * T.Z + T.X * T.X));
+		const float Phi = FMath::Atan2(float(T.X), float(T.Z));
+		const float X = FMath::Acos(FMath::Clamp(float(W.Z) / FMath::Max(1e-6f, R), -1.f, 1.f)) - Phi;
+		const float Vz = float(T.Z) * FMath::Sin(X) + float(T.X) * FMath::Cos(X);
+		const float YawDeg = FMath::RadiansToDegrees(FMath::Atan2(float(W.Y), float(W.X)) - FMath::Atan2(float(T.Y), Vz));
+		return FRotator(-FMath::RadiansToDegrees(X), YawDeg, 0.0).Quaternion();
+	}
+}
+
+FAshfallConversationFraming::FPose FAshfallConversationFraming::SolveUnreal(const FVector& PlayerHeadCm, const FVector& NpcHeadCm, float Side, const FShot& Shot, float Aspect)
+{
+	FVector FlatV = NpcHeadCm - PlayerHeadCm;
+	FlatV.Z = 0.0;
+	const float DepthCm = FMath::Max(float(FlatV.Size()), Shot.MinDepth * 100.f);
+	const FVector D = FlatUe(FlatV, UeForwardFallback);
+	const FVector Right = FVector::CrossProduct(FVector::UpVector, D);
+	Side = Side < 0.f ? -1.f : 1.f;
+	const float Th = FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(Shot.FieldOfView, 1.f, 179.f) * .5f)) * FMath::Max(.01f, Aspect);
+	const float ShoulderCm = ShoulderOffset(
+		Shot.Back * 100.f, DepthCm, Shot.NpcViewport.X * 2 - 1, Shot.PlayerViewportX * 2 - 1, Th, Shot.MaxShoulder * 100.f);
+	FPose Pose;
+	Pose.Position = PlayerHeadCm + FVector::UpVector * (Shot.Height * 100.f) - D * (Shot.Back * 100.f) + Right * (Side * ShoulderCm);
+	const FVector2D Viewport(Side > 0 ? Shot.NpcViewport.X : 1 - Shot.NpcViewport.X, Shot.NpcViewport.Y);
+	Pose.Rotation = AimUnreal(Pose.Position, NpcHeadCm, Viewport, Shot.FieldOfView, Aspect);
+	Pose.Shoulder = ShoulderCm;
+	return Pose;
 }
 
 FQuat FAshfallConversationFraming::UnityEuler(float X, float Y)
 {
 	return FQuat(FVector(0, 1, 0), FMath::DegreesToRadians(Y)) * FQuat(FVector(1, 0, 0), FMath::DegreesToRadians(X));
-}
-
-float FAshfallConversationFraming::ChooseSide(const FVector& PlayerHead, const FVector& NpcHead, const FVector& CurrentCamera)
-{
-	const FVector D = FlatU(NpcHead - PlayerHead, UForward);
-	const FVector Right = FVector::CrossProduct(UUp, D);   // Unity Vector3.Cross is the same formula
-	return FVector::DotProduct(CurrentCamera - PlayerHead, Right) >= 0.0 ? 1.f : -1.f;
 }
 
 float FAshfallConversationFraming::Separation(float S, float Back, float Depth) { return FMath::Atan(S / Back) - FMath::Atan(S / (Back + Depth)); }
@@ -119,6 +158,13 @@ float FAshfallConversationFraming::StepWeight(float Weight, bool bOn, float Delt
 
 float FAshfallConversationFraming::Ease(float W) { W = FMath::Clamp(W, 0.f, 1.f); return W * W * (3 - 2 * W); }
 
+float FAshfallConversationFraming::FocalLengthFromVerticalFovMm(float VerticalFovDeg, float SensorHeightMm)
+{
+	const float ClampedFov = FMath::Clamp(VerticalFovDeg, 5.f, 170.f);
+	const float TanHalfV = FMath::Tan(FMath::DegreesToRadians(ClampedFov * 0.5f));
+	return FMath::Max(1.f, SensorHeightMm) / (2.f * FMath::Max(1e-4f, TanHalfV));
+}
+
 // ---- component -------------------------------------------------------------------------------------------------------
 
 UAshfallConversationCamera::UAshfallConversationCamera()
@@ -126,49 +172,68 @@ UAshfallConversationCamera::UAshfallConversationCamera()
 	PrimaryComponentTick.bCanEverTick = false;
 }
 
-FVector UAshfallConversationCamera::HeadPosition() const
+void UAshfallConversationCamera::SetCineCamera(UCineCameraComponent* InCineCamera)
 {
-	if (const AAshfallPerson* Person = Cast<AAshfallPerson>(Subject.Get())) { return FAshfallUnitySpace::PositionToUnity(Person->GetHeadLocation()); }
-	if (const AActor* A = Subject.Get()) { return FAshfallUnitySpace::PositionToUnity(A->GetActorLocation()) + UUp * NpcHeadFallback; }
-	return SmoothedHead;
+	CineCamera = InCineCamera;
+	if (UCineCameraComponent* Cine = CineCamera.Get())
+	{
+		Cine->Filmback.SensorWidth = SensorWidthMm;
+		Cine->Filmback.SensorHeight = SensorHeightMm;
+		Cine->LensSettings.MinFocalLength = 18.f;
+		Cine->LensSettings.MaxFocalLength = 135.f;
+		Cine->LensSettings.MinFStop = 1.4f;
+		Cine->LensSettings.MaxFStop = 22.f;
+		Cine->LensSettings.DiaphragmBladeCount = DiaphragmBladeCount;
+		Cine->FocusSettings.FocusMethod = ECameraFocusMethod::Manual;
+		Cine->SetActive(false);
+	}
 }
 
-FVector UAshfallConversationCamera::Sweep(const FVector& Pivot, const FVector& Desired, float& OutDistance) const
+FVector UAshfallConversationCamera::HeadPosition() const
 {
-	const FVector Offset = Desired - Pivot; const float Length = float(Offset.Size());
-	float Hit = -1.f;
-	if (Length > 1e-4f && GetWorld())
+	if (const AAshfallPerson* Person = Cast<AAshfallPerson>(Subject.Get())) { return Person->GetHeadLocation(); }
+	if (const AActor* A = Subject.Get()) { return A->GetActorLocation() + FVector(0.0, 0.0, NpcHeadFallback * 100.f); }
+	return FAshfallUnitySpace::PositionToUnreal(SmoothedHead);
+}
+
+FVector UAshfallConversationCamera::Sweep(const FVector& PivotCm, const FVector& DesiredCm, float& OutDistanceCm) const
+{
+	const FVector Offset = DesiredCm - PivotCm; const float LengthCm = float(Offset.Size());
+	float HitCm = -1.f;
+	if (LengthCm > 1e-2f && GetWorld())
 	{
-		const FVector From = FAshfallUnitySpace::PositionToUnreal(Pivot), To = FAshfallUnitySpace::PositionToUnreal(Desired);
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallConversationSweep), false, GetOwner());
 		if (AActor* S = Subject.Get()) { Params.AddIgnoredActor(S); }
 		FCollisionResponseParams Responses;
 		Responses.CollisionResponse.SetAllChannels(ECR_Overlap);
 		TArray<FHitResult> Hits;
-		GetWorld()->SweepMultiByChannel(Hits, From, To, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(SweepRadius * 100.f), Params, Responses);
+		GetWorld()->SweepMultiByChannel(Hits, PivotCm, DesiredCm, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(SweepRadius * 100.f), Params, Responses);
 		for (const FHitResult& H : Hits)
 		{
-			if (!H.bStartPenetrating && !Cast<AAshfallPerson>(H.GetActor())) { Hit = float(H.Distance) / 100.f; break; }
+			if (!H.bStartPenetrating && !Cast<AAshfallPerson>(H.GetActor())) { HitCm = float(H.Distance); break; }
 		}
 	}
-	return FAshfallConversationFraming::PullIn(Pivot, Desired, Hit, WallMargin, OutDistance);
+	return FAshfallConversationFraming::PullIn(PivotCm, DesiredCm, HitCm, WallMargin * 100.f, OutDistanceCm);
 }
 
-void UAshfallConversationCamera::Begin(AActor* Npc, const FVector& PlayerFeet, const FVector& CameraPosition, bool bFirstPersonView)
+void UAshfallConversationCamera::Begin(AActor* Npc, const FVector& PlayerFeetCm, const FVector& CameraPositionCm, bool bFirstPersonView)
 {
 	Subject = Npc; HeadVelocity = FVector::ZeroVector;
-	SmoothedHead = HeadPosition();
+	const FVector HeadUnreal = HeadPosition();
+	SmoothedHead = FAshfallUnitySpace::PositionToUnity(HeadUnreal);
+	SmoothedFocusDistance = float(FVector::Dist(CameraPositionCm, HeadUnreal)) / 100.f;
+	FocusVelocity = 0.f;
 	bFirstPerson = bFirstPersonView;
-	const FVector Pivot = PlayerFeet + UUp * PlayerHeadHeight;
-	Side = FAshfallConversationFraming::ChooseSide(Pivot, SmoothedHead, CameraPosition);
+	const FVector PivotCm = PlayerFeetCm + FVector(0.0, 0.0, PlayerHeadHeight * 100.f);
+	Side = ChooseSideUnreal(PivotCm, HeadUnreal, CameraPositionCm);
 	if (!bFirstPerson)
 	{
 		auto Clearance = [&](float S)
 		{
-			const FAshfallConversationFraming::FPose Pose = FAshfallConversationFraming::Solve(Pivot, SmoothedHead, S, Shot, Aspect);
-			const float Full = float(FVector::Dist(Pivot, Pose.Position)); float Clear = 0.f;
-			Sweep(Pivot, Pose.Position, Clear);
-			return Full > 1e-4f ? Clear / Full : 1.f;
+			const FAshfallConversationFraming::FPose Pose = FAshfallConversationFraming::SolveUnreal(PivotCm, HeadUnreal, S, Shot, Aspect);
+			const float FullCm = float(FVector::Dist(PivotCm, Pose.Position)); float ClearCm = 0.f;
+			Sweep(PivotCm, Pose.Position, ClearCm);
+			return FullCm > 1e-2f ? ClearCm / FullCm : 1.f;
 		};
 		const float Near = Clearance(Side), Far = Clearance(-Side);
 		if (Near < .7f && Far > Near + .1f) { Side = -Side; }
@@ -178,30 +243,39 @@ void UAshfallConversationCamera::Begin(AActor* Npc, const FVector& PlayerFeet, c
 void UAshfallConversationCamera::Suspend()
 {
 	Weight = 0.f; Subject = nullptr; bEyeFallback = false; TalkYaw.Reset();
+	FocusVelocity = 0.f;
+	CurrentAperture = 22.f;
 }
 
-FAshfallConversationFraming::FPose UAshfallConversationCamera::ShoulderPose(const FVector& Pivot, const FVector& NpcHead, bool& bOutFallback)
+void UAshfallConversationCamera::ResetFraming()
 {
-	FAshfallConversationFraming::FPose Pose = FAshfallConversationFraming::Solve(Pivot, NpcHead, Side, Shot, Aspect);
-	const float Full = float(FVector::Dist(Pivot, Pose.Position));
-	float Clear = 0.f;
-	Pose.Position = Sweep(Pivot, Pose.Position, Clear);
-	ShotFraction = Full > 1e-4f ? Clear / Full : 1.f;
-	bOutFallback = FAshfallConversationFraming::TooTight(Clear, Full, MinClearance, MinShotFraction) || FAshfallConversationFraming::TooClose(Pivot, NpcHead, MinSeparation)
-		|| FVector::Dist(Pose.Position, NpcHead) < NpcClearance;
+	Suspend();
+}
+
+FAshfallConversationFraming::FPose UAshfallConversationCamera::ShoulderPose(const FVector& PivotCm, const FVector& NpcHeadCm, bool& bOutFallback)
+{
+	FAshfallConversationFraming::FPose Pose = FAshfallConversationFraming::SolveUnreal(PivotCm, NpcHeadCm, Side, Shot, Aspect);
+	const float FullCm = float(FVector::Dist(PivotCm, Pose.Position));
+	float ClearCm = 0.f;
+	Pose.Position = Sweep(PivotCm, Pose.Position, ClearCm);
+	ShotFraction = FullCm > 1e-2f ? ClearCm / FullCm : 1.f;
+	bOutFallback = FAshfallConversationFraming::TooTight(ClearCm, FullCm, MinClearance * 100.f, MinShotFraction)
+		|| FVector::DistSquared2D(PivotCm, NpcHeadCm) < FMath::Square(MinSeparation * 100.f)
+		|| FVector::Dist(Pose.Position, NpcHeadCm) < NpcClearance * 100.f;
 	if (!bOutFallback)
 	{
-		Pose.Rotation = FAshfallConversationFraming::Aim(Pose.Position, NpcHead, FVector2D(Side > 0 ? Shot.NpcViewport.X : 1 - Shot.NpcViewport.X, Shot.NpcViewport.Y), Shot.FieldOfView, Aspect);
+		Pose.Rotation = AimUnreal(Pose.Position, NpcHeadCm, FVector2D(Side > 0 ? Shot.NpcViewport.X : 1 - Shot.NpcViewport.X, Shot.NpcViewport.Y), Shot.FieldOfView, Aspect);
 		return Pose;
 	}
 	// Too tight for a shoulder shot: the player's eye line, NPC centred, stepped back to EyeLineDistance from the NPC.
-	FVector Eye = Pivot + UUp * .07f;
-	FVector Away = Eye - NpcHead; Away.Y = 0;
-	const float Gap = float(Away.Size());
-	if (Gap < EyeLineDistance && Gap > 1e-3f) { float Unused; Eye = Sweep(Pivot, Eye + Away / Gap * (EyeLineDistance - Gap), Unused); }
+	FVector Eye = PivotCm + FVector(0.0, 0.0, 7.0);
+	FVector Away = Eye - NpcHeadCm; Away.Z = 0.0;
+	const float GapCm = float(Away.Size());
+	const float EyeDistCm = EyeLineDistance * 100.f;
+	if (GapCm < EyeDistCm && GapCm > .1f) { float Unused; Eye = Sweep(PivotCm, Eye + Away / GapCm * (EyeDistCm - GapCm), Unused); }
 	FAshfallConversationFraming::FPose Out;
 	Out.Position = Eye;
-	Out.Rotation = FAshfallConversationFraming::Aim(Eye, NpcHead, FVector2D(.5f, .55f), Shot.FieldOfView, Aspect);
+	Out.Rotation = AimUnreal(Eye, NpcHeadCm, FVector2D(.5f, .55f), Shot.FieldOfView, Aspect);
 	return Out;
 }
 
@@ -210,10 +284,13 @@ float UAshfallConversationCamera::Compose(float Dt, const FVector& PlayerFeetUnr
 	const UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(this);
 	AActor* Npc = Session ? Cast<AActor>(Session->GetActiveNpc()) : nullptr;
 	const bool bWanted = bFramingEnabled && Npc && Session && (Session->GetModal() == EAshfallModal::Dialogue || Session->GetModal() == EAshfallModal::Shop);
+	if (!bWanted && Weight <= 0.f)
+	{
+		if (Subject.IsValid() || TalkYaw.IsSet()) { Suspend(); }
+		return 0.f;
+	}
 	Aspect = View.AspectRatio > .1f ? View.AspectRatio : 16.f / 9.f;
-	const FVector PlayerFeet = FAshfallUnitySpace::PositionToUnity(PlayerFeetUnreal);
-	const FVector CameraPos = FAshfallUnitySpace::PositionToUnity(View.Location);
-	if (bWanted && Subject.Get() != Npc) { Begin(Npc, PlayerFeet, CameraPos, bFirstPersonView); }
+	if (bWanted && Subject.Get() != Npc) { Begin(Npc, PlayerFeetUnreal, View.Location, bFirstPersonView); }
 	// The colonist turns to face the NPC while framing (Unity PlayerMotor.TalkYaw), so the shot shows the back of the head.
 	TalkYaw.Reset();
 	if (bWanted && Subject.IsValid() && !bFirstPerson)
@@ -221,44 +298,101 @@ float UAshfallConversationCamera::Compose(float Dt, const FVector& PlayerFeetUnr
 		const FVector To = Subject->GetActorLocation() - PlayerFeetUnreal;
 		if (To.SizeSquared2D() > 25.0) { TalkYaw = float(To.Rotation().Yaw); }
 	}
-	Weight = FAshfallConversationFraming::StepWeight(Weight, bWanted, Dt, BlendSeconds, false);
+	Weight = FAshfallConversationFraming::StepWeight(Weight, bWanted, Dt, BlendSeconds, FAshfallSettings::Get().bReducedMotion);
 	if (Weight <= 0.f || !Subject.IsValid()) { Suspend(); return 0.f; }
-	const FVector HeadNow = HeadPosition();
-	if (HeadSmoothing <= 0.f) { SmoothedHead = HeadNow; }
+	const FVector HeadNowUnreal = HeadPosition();
+	FVector SmoothedHeadUnreal = HeadNowUnreal;
+	if (HeadSmoothing <= 0.f)
+	{
+		SmoothedHead = FAshfallUnitySpace::PositionToUnity(HeadNowUnreal);
+	}
 	else
 	{
+		const FVector HeadNow = FAshfallUnitySpace::PositionToUnity(HeadNowUnreal);
 		float Vy = float(HeadVelocity.Y), Vz = float(HeadVelocity.Z), Vx = float(HeadVelocity.X);
 		SmoothedHead.X = SmoothDamp1(float(SmoothedHead.X), float(HeadNow.X), Vx, HeadSmoothing, Dt);
 		SmoothedHead.Y = SmoothDamp1(float(SmoothedHead.Y), float(HeadNow.Y), Vy, HeadSmoothing, Dt);
 		SmoothedHead.Z = SmoothDamp1(float(SmoothedHead.Z), float(HeadNow.Z), Vz, HeadSmoothing, Dt);
 		HeadVelocity = FVector(Vx, Vy, Vz);
+		SmoothedHeadUnreal = FAshfallUnitySpace::PositionToUnreal(SmoothedHead);
 	}
 	const float E = FAshfallConversationFraming::Ease(Weight);
-	FVector Position = CameraPos;
+	FVector PositionCm = View.Location;
+	float CurrentVerticalFov = 0.f;
 	if (!bFirstPerson)
 	{
-		const FVector Pivot = PlayerFeet + UUp * PlayerHeadHeight;
-		const FAshfallConversationFraming::FPose ShotPose = ShoulderPose(Pivot, SmoothedHead, bEyeFallback);
-		const FVector Blended = FMath::Lerp(CameraPos, ShotPose.Position, E);
+		const FVector PivotCm = PlayerFeetUnreal + FVector(0.0, 0.0, PlayerHeadHeight * 100.f);
+		const FAshfallConversationFraming::FPose ShotPose = ShoulderPose(PivotCm, SmoothedHeadUnreal, bEyeFallback);
+		const FVector BlendedCm = FMath::Lerp(View.Location, ShotPose.Position, E);
 		float Unused;
-		Position = Sweep(Pivot, Blended, Unused);
-		const FQuat GameRot = FAshfallUnitySpace::FacingRotationToUnity(View.Rotation.Quaternion());
-		const FQuat Rot = FQuat::Slerp(GameRot, ShotPose.Rotation, E);
-		View.Location = FAshfallUnitySpace::PositionToUnreal(Position);
-		View.Rotation = FAshfallUnitySpace::FacingRotationToUnreal(Rot).Rotator();
+		PositionCm = Sweep(PivotCm, BlendedCm, Unused);
+		const FQuat Rot = FQuat::Slerp(View.Rotation.Quaternion(), ShotPose.Rotation, E);
+		View.Location = PositionCm;
+		View.Rotation = Rot.Rotator();
 		View.Rotation.Roll = 0.0;
 		const float GameVertical = FAshfallUnitySpace::HorizontalToVerticalFov(View.FOV, Aspect);
-		View.FOV = FAshfallUnitySpace::VerticalToHorizontalFov(FMath::Lerp(GameVertical, Shot.FieldOfView, E), Aspect);
+		CurrentVerticalFov = FMath::Lerp(GameVertical, Shot.FieldOfView, E);
+		View.FOV = FAshfallUnitySpace::VerticalToHorizontalFov(CurrentVerticalFov, Aspect);
 	}
-	FocusDistance = float(FVector::Dist(Position, SmoothedHead));
+	else
+	{
+		CurrentVerticalFov = FAshfallUnitySpace::HorizontalToVerticalFov(View.FOV, Aspect);
+	}
+	FocusDistance = float(FVector::Dist(PositionCm, SmoothedHeadUnreal)) / 100.f;
+	if (SmoothedFocusDistance <= 0.01f || FocusTrackingSmoothTime <= 0.f)
+	{
+		SmoothedFocusDistance = FocusDistance;
+	}
+	else
+	{
+		SmoothedFocusDistance = SmoothDamp1(SmoothedFocusDistance, FocusDistance, FocusVelocity, FocusTrackingSmoothTime, Dt);
+	}
+
+	CurrentFocalLengthMm = FAshfallConversationFraming::FocalLengthFromVerticalFovMm(CurrentVerticalFov, SensorHeightMm);
+	CurrentAperture = FMath::Lerp(22.f, Aperture, E);
+
 	if (bDepthOfField)
 	{
-		// Blend through the aperture (f/32 is nearly sharp) with the focus already on the NPC.
+		if (bUseCineOptics)
+		{
+			if (UCineCameraComponent* Cine = CineCamera.Get())
+			{
+				Cine->Filmback.SensorWidth = SensorWidthMm;
+				Cine->Filmback.SensorHeight = SensorHeightMm;
+				Cine->LensSettings.DiaphragmBladeCount = DiaphragmBladeCount;
+				Cine->FocusSettings.FocusMethod = ECameraFocusMethod::Manual;
+				Cine->FocusSettings.ManualFocusDistance = SmoothedFocusDistance * 100.f;
+				Cine->SetCurrentFocalLength(CurrentFocalLengthMm);
+				Cine->SetCurrentAperture(CurrentAperture);
+				Cine->SetWorldLocationAndRotation(View.Location, View.Rotation);
+
+				FMinimalViewInfo CineView;
+				Cine->GetCameraView(Dt, CineView);
+				View.PostProcessSettings.bOverride_DepthOfFieldFocalDistance = true;
+				View.PostProcessSettings.DepthOfFieldFocalDistance = CineView.PostProcessSettings.DepthOfFieldFocalDistance;
+				View.PostProcessSettings.bOverride_DepthOfFieldFstop = true;
+				View.PostProcessSettings.DepthOfFieldFstop = CineView.PostProcessSettings.DepthOfFieldFstop;
+				View.PostProcessSettings.bOverride_DepthOfFieldSensorWidth = true;
+				View.PostProcessSettings.DepthOfFieldSensorWidth = CineView.PostProcessSettings.DepthOfFieldSensorWidth;
+				View.PostProcessSettings.bOverride_DepthOfFieldBladeCount = true;
+				View.PostProcessSettings.DepthOfFieldBladeCount = DiaphragmBladeCount;
+				View.PostProcessSettings.bOverride_VignetteIntensity = true;
+				View.PostProcessSettings.VignetteIntensity = 0.25f + 0.16f * E;
+				View.PostProcessBlendWeight = FMath::Max(View.PostProcessBlendWeight, E);
+				return E;
+			}
+		}
+
+		// Fallback when no UCineCameraComponent is attached (e.g., standalone unit tests).
 		View.PostProcessSettings.bOverride_DepthOfFieldFocalDistance = true;
-		View.PostProcessSettings.DepthOfFieldFocalDistance = FocusDistance * 100.f;
+		View.PostProcessSettings.DepthOfFieldFocalDistance = SmoothedFocusDistance * 100.f;
 		View.PostProcessSettings.bOverride_DepthOfFieldFstop = true;
-		View.PostProcessSettings.DepthOfFieldFstop = FMath::Lerp(32.f, Aperture, E);
-		View.PostProcessBlendWeight = 1.f;
+		View.PostProcessSettings.DepthOfFieldFstop = CurrentAperture;
+		View.PostProcessSettings.bOverride_DepthOfFieldSensorWidth = true;
+		View.PostProcessSettings.DepthOfFieldSensorWidth = SensorWidthMm;
+		View.PostProcessSettings.bOverride_DepthOfFieldBladeCount = true;
+		View.PostProcessSettings.DepthOfFieldBladeCount = DiaphragmBladeCount;
+		View.PostProcessBlendWeight = FMath::Max(View.PostProcessBlendWeight, E);
 	}
 	return E;
 }

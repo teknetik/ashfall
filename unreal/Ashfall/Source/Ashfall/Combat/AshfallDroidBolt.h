@@ -28,7 +28,6 @@ public:
 	static int32 Flybys, Impacts, PlayerHits, Launched;
 	static int32 InFlight(const UWorld* World);
 
-	bool IsFlying() const { return bFlying; }
 	FVector PositionUnity() const { return Pos; }
 	virtual void Tick(float DeltaSeconds) override;
 

@@ -8,6 +8,7 @@
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Dom/JsonObject.h"
+#include "Effects/AshfallEffectsSubsystem.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Game/AshfallJson.h"
@@ -164,7 +165,86 @@ void UAshfallWeatherSubsystem::ResetToCalm(bool bSnap)
 	Schedule = MakeUnique<FAshfallWeatherSchedule>(Settings, NewSeed());
 	GustTime = 0.f;
 	PendingFrontTag.Reset();
+	ClearDevOverrides();
 	bInstant = bSnap;
+}
+
+void UAshfallWeatherSubsystem::ResumeSchedule()
+{
+	if (Schedule)
+	{
+		Schedule->Resume();
+	}
+}
+
+void UAshfallWeatherSubsystem::SetCloudCoverageOverride(float Coverage01)
+{
+	CloudCoverageOverride = FMath::Clamp(Coverage01, 0.f, 1.f);
+}
+
+void UAshfallWeatherSubsystem::ClearCloudCoverageOverride()
+{
+	CloudCoverageOverride = -1.f;
+}
+
+float UAshfallWeatherSubsystem::GetEffectiveCloudCoverage() const
+{
+	float Coverage = 0.34f;
+	float StormFront = 0.f;
+	AAshfallDayCycle::ComputeEffectiveCloudParams(
+		FAshfallWeatherRules::Visibility(Mix),
+		Mix.Dust,
+		CloudCoverageOverride,
+		RainStrength,
+		Coverage,
+		StormFront);
+	return Coverage;
+}
+
+void UAshfallWeatherSubsystem::SetRainStrength(float Strength01)
+{
+	RainStrength = FMath::Clamp(Strength01, 0.f, 1.f);
+}
+
+void UAshfallWeatherSubsystem::SetWindStrengthOverride(float Strength)
+{
+	WindStrengthOverride = FMath::Clamp(Strength, 0.f, 5.f);
+}
+
+void UAshfallWeatherSubsystem::ClearWindStrengthOverride()
+{
+	WindStrengthOverride = -1.f;
+}
+
+void UAshfallWeatherSubsystem::ClearDevOverrides()
+{
+	CloudCoverageOverride = -1.f;
+	RainStrength = 0.f;
+	WindStrengthOverride = -1.f;
+}
+
+void UAshfallWeatherSubsystem::ApplyNow()
+{
+	if (!Schedule)
+	{
+		Schedule = MakeUnique<FAshfallWeatherSchedule>(Settings, NewSeed());
+	}
+	if (bInstant)
+	{
+		Mix = Settings.For(Schedule->Current).Mix;
+		bInstant = false;
+	}
+	Amplitude = HasWindStrengthOverride() ? WindStrengthOverride : FAshfallWeatherRules::WindAmplitude(Mix, Envelope);
+	Publish();
+	ApplyLook();
+	if (AAshfallDayCycle* Cycle = DayCycle())
+	{
+		Cycle->WriteWeatherParameters();
+	}
+	if (UAshfallEffectsSubsystem* Effects = UAshfallEffectsSubsystem::Get(this))
+	{
+		Effects->RefreshRainVisuals(0.f);
+	}
 }
 
 bool UAshfallWeatherSubsystem::DevSet(const FString& Name, bool bSnap, FString& OutError)
@@ -248,7 +328,7 @@ void UAshfallWeatherSubsystem::Tick(float DeltaTime)
 	}
 	GustTime += Dt;
 	Envelope = bReduced ? 0.f : FAshfallWeatherRules::GustEnvelope(GustTime * GustFrequency, GustSeed);
-	Amplitude = FAshfallWeatherRules::WindAmplitude(Mix, Envelope);
+	Amplitude = HasWindStrengthOverride() ? WindStrengthOverride : FAshfallWeatherRules::WindAmplitude(Mix, Envelope);
 	Publish();
 	ApplyLook();
 	DriveAudio(Dt);
@@ -257,8 +337,15 @@ void UAshfallWeatherSubsystem::Tick(float DeltaTime)
 void UAshfallWeatherSubsystem::Publish()
 {
 	const FVector Dir = GetWindDirection();
-	FAshfallWeatherConditions::Publish(Schedule ? Schedule->Current : EAshfallWeatherKind::Calm, FAshfallWeatherRules::Visibility(Mix),
-		Dir * BaseWindSpeed * Amplitude, Amplitude, Mix.WindRate, Mix.Dust);
+	FAshfallWeatherConditions::Publish(
+		Schedule ? Schedule->Current : EAshfallWeatherKind::Calm,
+		FAshfallWeatherRules::Visibility(Mix),
+		Dir * BaseWindSpeed * Amplitude,
+		Amplitude,
+		Mix.WindRate,
+		Mix.Dust,
+		RainStrength,
+		CloudCoverageOverride);
 }
 
 void UAshfallWeatherSubsystem::ApplyLook()
@@ -268,7 +355,7 @@ void UAshfallWeatherSubsystem::ApplyLook()
 
 	// Wind for the foliage and cloth shaders (MPC_Ward.Wind: Unreal direction, w = strength). Reduced Motion holds
 	// the authored pose: Unity froze the wind clock and zeroed the boost.
-	const float Strength = bReduced ? 0.f : Amplitude * (1.f + Mix.Gust * ShaderGustShare * Envelope);
+	const float Strength = bReduced ? 0.f : (HasWindStrengthOverride() ? WindStrengthOverride : Amplitude * (1.f + Mix.Gust * ShaderGustShare * Envelope));
 	Cycle->WindStrength = Strength;
 	if (!bCollectionChecked)
 	{
@@ -294,20 +381,26 @@ void UAshfallWeatherSubsystem::ApplyLook()
 		BaseMie = Cycle->SkyAtmosphere ? Cycle->SkyAtmosphere->MieScatteringScale : 1.f;
 		BaseSkyFactor = Cycle->SkyAtmosphere ? Cycle->SkyAtmosphere->SkyLuminanceFactor : FLinearColor::White;
 	}
-	const bool bActive = Mix.LightDifference(FAshfallWeatherMix::Neutral()) > .002f;
+	const bool bActive = Mix.LightDifference(FAshfallWeatherMix::Neutral()) > .002f || RainStrength > .002f;
 	if (!bActive)
 	{
 		if (bLookApplied) RestoreLook();
 		return;
 	}
 	const FAshfallDayNightFrame F = FAshfallWeatherLighting::Apply(Clock, Mix, Look);
+	const float Rain = FMath::Clamp(RainStrength, 0.f, 1.f);
 	const float SunWeight = FMath::Clamp(Clock.SunVisibility, 0.f, 1.f);
 	if (Cycle->Sun)
 	{
-		Cycle->Sun->SetIntensity(F.KeyIntensity * SunWeight * Cycle->SunLuxPerUnityUnit);
+		const float ExtraSunDim = FMath::Clamp(Rain * 0.45f - Mix.SunDim, 0.f, 0.7f);
+		Cycle->Sun->SetIntensity(F.KeyIntensity * (1.f - ExtraSunDim) * SunWeight * Cycle->SunLuxPerUnityUnit);
 		Cycle->Sun->SetLightColor(F.KeyColor, true);
 		// Unity dims the sky's sun disc by sunDiscDim at full dust (sunVisibility).
-		const float Disc = Clock.SunVisibility > 1e-3f ? FMath::Clamp(F.SunVisibility / Clock.SunVisibility, 0.f, 1.f) : 1.f;
+		float Disc = Clock.SunVisibility > 1e-3f ? FMath::Clamp(F.SunVisibility / Clock.SunVisibility, 0.f, 1.f) : 1.f;
+		if (Rain > 0.f)
+		{
+			Disc = FMath::Min(Disc, 1.f - Rain * 0.65f);
+		}
 		Cycle->Sun->SetAtmosphereSunDiskColorScale(FLinearColor(Disc, Disc, Disc, 1.f));
 	}
 	if (Cycle->Moon)
@@ -317,14 +410,22 @@ void UAshfallWeatherSubsystem::ApplyLook()
 	}
 	if (Cycle->SkyLight)
 	{
-		Cycle->SkyLight->SetIntensity(BaseSkyLight * (1.f + Look.FillLift * FMath::Clamp(Mix.SunDim, 0.f, 1.f)));
+		float SkyIntensity = BaseSkyLight * (1.f + Look.FillLift * FMath::Clamp(Mix.SunDim, 0.f, 1.f));
+		if (Rain > 0.f && Mix.SunDim <= 0.001f)
+		{
+			SkyIntensity *= (1.f - Rain * 0.12f);
+		}
+		Cycle->SkyLight->SetIntensity(SkyIntensity);
 	}
+	const float EffectiveHaze = FMath::Max(FMath::Max(1.f, Mix.Haze), 1.f + Rain * 0.9f);
 	if (Cycle->HeightFog)
 	{
 		// Unity divides the fog start/end distances by haze; exponential fog density times haze closes in the same way.
-		AppliedFogDensity = Cycle->FogDensity * FMath::Max(1.f, Mix.Haze);
+		AppliedFogDensity = Cycle->FogDensity * EffectiveHaze;
 		Cycle->HeightFog->SetFogDensity(AppliedFogDensity);
-		Cycle->HeightFog->SetFogInscatteringColor(F.FogColor * Cycle->FogColorScale);
+		const FLinearColor RainMist(0.62f, 0.68f, 0.75f, 1.f);
+		const FLinearColor FogColor = FMath::Lerp(F.FogColor * Cycle->FogColorScale, RainMist, Rain * 0.55f);
+		Cycle->HeightFog->SetFogInscatteringColor(FogColor);
 	}
 	if (Cycle->SkyAtmosphere)
 	{
@@ -332,7 +433,7 @@ void UAshfallWeatherSubsystem::ApplyLook()
 		const float Veil = Look.SkyVeil * FMath::Clamp(Mix.Warmth, 0.f, 1.f);
 		const FLinearColor Tint = FMath::Lerp(FLinearColor::White, Normalised(Look.FogTint * Clock.FogColor), Veil * .6f);
 		Cycle->SkyAtmosphere->SetSkyLuminanceFactor(BaseSkyFactor * Tint);
-		Cycle->SkyAtmosphere->SetMieScatteringScale(BaseMie * FMath::Pow(FMath::Max(1.f, Mix.Haze), 1.5f));
+		Cycle->SkyAtmosphere->SetMieScatteringScale(BaseMie * FMath::Pow(EffectiveHaze, 1.5f));
 	}
 	bLookApplied = true;
 }
@@ -425,6 +526,24 @@ TSharedRef<FJsonObject> UAshfallWeatherSubsystem::DevState() const
 	O->SetNumberField(TEXT("sand"), Mix.Sand);
 	O->SetNumberField(TEXT("sunDim"), Mix.SunDim);
 	O->SetNumberField(TEXT("warmth"), Mix.Warmth);
+	O->SetNumberField(TEXT("rain"), RainStrength);
+	O->SetNumberField(TEXT("cloudCoverage"), GetEffectiveCloudCoverage());
+	if (HasCloudCoverageOverride())
+	{
+		O->SetNumberField(TEXT("cloudCoverageOverride"), CloudCoverageOverride);
+	}
+	else
+	{
+		O->SetBoolField(TEXT("cloudCoverageOverride"), false);
+	}
+	if (HasWindStrengthOverride())
+	{
+		O->SetNumberField(TEXT("windStrengthOverride"), WindStrengthOverride);
+	}
+	else
+	{
+		O->SetBoolField(TEXT("windStrengthOverride"), false);
+	}
 	O->SetBoolField(TEXT("reducedMotion"), bReduced);
 	O->SetBoolField(TEXT("lookApplied"), bLookApplied);
 	O->SetNumberField(TEXT("fogDensity"), bLookApplied ? AppliedFogDensity : (CachedDayCycle.IsValid() ? CachedDayCycle->FogDensity : 0.f));
@@ -462,6 +581,24 @@ void UAshfallWeatherSubsystem::AppendQaSnapshot(const TSharedRef<FJsonObject>& R
 	O->SetNumberField(TEXT("visibility"), FAshfallWeatherConditions::Visibility());
 	O->SetNumberField(TEXT("sand"), Mix.Sand);
 	O->SetNumberField(TEXT("haze"), Mix.Haze);
+	O->SetNumberField(TEXT("rain"), RainStrength);
+	O->SetNumberField(TEXT("cloudCoverage"), GetEffectiveCloudCoverage());
+	if (HasCloudCoverageOverride())
+	{
+		O->SetNumberField(TEXT("cloudCoverageOverride"), CloudCoverageOverride);
+	}
+	else
+	{
+		O->SetBoolField(TEXT("cloudCoverageOverride"), false);
+	}
+	if (HasWindStrengthOverride())
+	{
+		O->SetNumberField(TEXT("windStrengthOverride"), WindStrengthOverride);
+	}
+	else
+	{
+		O->SetBoolField(TEXT("windStrengthOverride"), false);
+	}
 	O->SetBoolField(TEXT("frontAllowed"), FrontAllowed());
 	O->SetBoolField(TEXT("grace"), Schedule && Schedule->InGrace());
 	O->SetBoolField(TEXT("lookApplied"), bLookApplied);
@@ -492,10 +629,77 @@ bool UAshfallWeatherSubsystem::HandleQaCommand(const FString& Action, const TSha
 	if (Action == TEXT("dev.weather.reset"))
 	{
 		ResetToCalm(bInstantArg);
+		ApplyNow();
 		return true;
 	}
 	FString State;
-	if (Command.IsValid()) Command->TryGetStringField(TEXT("state"), State);
-	DevSet(State, bInstantArg, OutError);
+	bool bHasOverrideArg = false;
+	if (Command.IsValid())
+	{
+		Command->TryGetStringField(TEXT("state"), State);
+		if (Command->HasField(TEXT("cloudCoverage")))
+		{
+			bHasOverrideArg = true;
+			double Val = 0.0;
+			FString Str;
+			if (Command->TryGetStringField(TEXT("cloudCoverage"), Str) && Str.Equals(TEXT("auto"), ESearchCase::IgnoreCase))
+			{
+				ClearCloudCoverageOverride();
+			}
+			else if (Command->TryGetNumberField(TEXT("cloudCoverage"), Val) && FMath::IsFinite(Val))
+			{
+				SetCloudCoverageOverride(static_cast<float>(Val));
+			}
+			else
+			{
+				OutError = TEXT("invalid_argument: cloudCoverage must be a number in [0, 1] or \"auto\".");
+				return true;
+			}
+		}
+		if (Command->HasField(TEXT("rain")))
+		{
+			bHasOverrideArg = true;
+			double Val = 0.0;
+			if (Command->TryGetNumberField(TEXT("rain"), Val) && FMath::IsFinite(Val))
+			{
+				SetRainStrength(static_cast<float>(Val));
+			}
+			else
+			{
+				OutError = TEXT("invalid_argument: rain must be a number in [0, 1].");
+				return true;
+			}
+		}
+		if (Command->HasField(TEXT("windStrength")))
+		{
+			bHasOverrideArg = true;
+			double Val = 0.0;
+			FString Str;
+			if (Command->TryGetStringField(TEXT("windStrength"), Str) && Str.Equals(TEXT("auto"), ESearchCase::IgnoreCase))
+			{
+				ClearWindStrengthOverride();
+			}
+			else if (Command->TryGetNumberField(TEXT("windStrength"), Val) && FMath::IsFinite(Val))
+			{
+				SetWindStrengthOverride(static_cast<float>(Val));
+			}
+			else
+			{
+				OutError = TEXT("invalid_argument: windStrength must be a number in [0, 5] or \"auto\".");
+				return true;
+			}
+		}
+	}
+	if (!State.IsEmpty() || !bHasOverrideArg)
+	{
+		if (!DevSet(State, bInstantArg, OutError))
+		{
+			return true;
+		}
+	}
+	if (bInstantArg || bHasOverrideArg)
+	{
+		ApplyNow();
+	}
 	return true;
 }

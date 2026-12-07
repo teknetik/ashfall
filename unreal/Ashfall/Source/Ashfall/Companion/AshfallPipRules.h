@@ -114,7 +114,6 @@ public:
 	/** C# Command; returns the speech group to say ("" = refused). bCanCommand: Working and not driving. */
 	FString Command(bool bCanCommand, EAshfallPipOrder NewOrder, const FVector& Point, const FString& InEnemy = FString(), bool bCanAttack = false);
 	FString Recall(bool bCanCommand);
-	void SetChatter(int32 Value) { ChatterValue = FMath::Clamp(Value, 0, 2); }
 	void SetEnemy(const FString& Name) { EnemyName = Name; if (!Name.IsEmpty()) InspectPoint.Reset(); }
 	/** The enemy is gone or out of leash: an Attack order falls back to Assist (returns true when the order changed). */
 	bool DropEnemy();

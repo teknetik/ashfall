@@ -6,7 +6,7 @@ public class Ashfall : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-		// Superset for every area (core, game logic, UI, tests) so other agents need not edit this file.
+		// Pruned dependency list for Ashfall runtime, UI, AI, animation, audio, and tests.
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"Core",
 			"CoreUObject",
@@ -16,18 +16,56 @@ public class Ashfall : ModuleRules
 			"UMG",
 			"Slate",
 			"SlateCore",
-			"CommonUI",
 			"CommonInput",
 			"Json",
-			"JsonUtilities",
-			"DeveloperSettings",
-			"GameplayTags",
 			"ApplicationCore",
 			"RenderCore",
 			"RHI",
-			"AudioMixer",
-			"HTTP"
+			"HTTP",
+			"AnimGraphRuntime",
+			"AnimationCore",
+			"ControlRig",
+			"RigVM",
+			"NavigationSystem",
+			"AIModule",
+			"StateTreeModule",
+			"GameplayStateTreeModule",
+			"Niagara",
+			"MetasoundEngine",
+			"MetasoundFrontend",
+			"SkeletalMerging",
+			"PhysicsCore",
+			"HairStrandsCore",
+			"PoseSearch",
+			"AnimationWarpingRuntime",
+			"RigLogicModule",
+			"CinematicCamera",
+			"LevelSequence",
+			"MovieScene",
+			"ClothingSystemRuntimeCommon",
+			"ChaosCloth"
 		});
+
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] {
+				"UnrealEd",
+				"MeshDescription",
+				"StaticMeshDescription",
+				"AnimGraph",
+				"BlueprintGraph",
+				"ControlRigDeveloper",
+				"StateTreeEditorModule",
+				"MetasoundEditor",
+				"MetasoundGraphCore",
+				"MetasoundStandardNodes",
+				"PoseSearchEditor",
+				"AnimationWarpingEditor",
+				"ClothingSystemEditor",
+				"ClothingSystemEditorInterface",
+				"SkeletalMeshEditor"
+			});
+		}
 
 		// Module root, so headers include each other as "Core/...", "Player/...", "Game/...", "World/...", "UI/...".
 		PublicIncludePaths.Add(ModuleDirectory);

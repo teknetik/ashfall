@@ -65,16 +65,48 @@ public:
 	bool TryDodge();
 	bool TryShove();
 	bool TryNanoEmp();
+	bool TryNanoSnare();
 	bool TryNanoOvercharge();
+	bool TryNanoShield();
+	bool TryNanoHot();
+	bool TryNanoRepair();
+	bool TryRunLatticeProgram(const FString& ProgramId);
+	void SelectSelfTarget();
+	bool IsSelfTargeted() const { return bSelfTargeted; }
+	AAshfallDroid* TargetUnderCrosshair(float MaxDistCm = 4500.f);
+	AAshfallDroid* GetPrimaryTarget() const;
+	AAshfallDroid* GetSecondaryTarget() const;
+	/** Returns SecondaryTarget if valid/alive, else PrimaryTarget if valid/alive. */
+	AAshfallDroid* GetNanoTarget() const;
+	void SetPrimaryTarget(AAshfallDroid* Droid);
+	AAshfallDroid* CycleSecondaryTarget();
+	void ClearTargets();
 	bool IsOvercharged() const { return Now() < CombatOverchargeUntil; }
+	bool IsShieldActive() const { return Now() < ShieldUntil; }
+	float ShieldRemaining() const { return FMath::Max(0.f, ShieldUntil - Now()); }
+	bool IsHotActive() const { return Now() < HotUntil; }
+	float HotRemaining() const { return FMath::Max(0.f, HotUntil - Now()); }
+	float OverchargeRemaining() const { return FMath::Max(0.f, CombatOverchargeUntil - Now()); }
+	float OverclockRemaining() const { return FMath::Max(0.f, OverclockUntil - Now()); }
+	float ProgramCooldownRemaining(const FString& ProgramId) const;
+	float ProgramCooldownFraction(const FString& ProgramId) const;
+	bool IsProgramActive(const FString& ProgramId) const;
 	bool IsDodging() const { return Dodge.Active(Now()); }
 	void SetFirstPersonViewModel(class UAshfallFirstPersonViewModel* InFp);
 	class UAshfallFirstPersonViewModel* GetFirstPersonViewModel() const;
+	static void BuildPistolModAttachments(AActor* Owner, USceneComponent* Holder, TMap<FString, TObjectPtr<UStaticMeshComponent>>& OutMeshes);
+	static void SyncPistolModAttachments(const FAshfallWeaponLoadout* Loadout, const TMap<FString, TObjectPtr<UStaticMeshComponent>>& Meshes, bool bHolderVisible);
+	/** Scales ballistic cone for runtime feel (tighter ADS and cleaner hipfire than raw catalog cone). */
+	static float ComputeRuntimeShotCone(float BaseConeDegrees, bool bAiming);
+	/** Center-weighted angular scatter offset in degrees within ConeDegrees. */
+	static FVector2D ComputeShotScatter(float ConeDegrees, float AngleRadians, float RadialUnit01);
 	float EffectiveArmourPenetration() const;
 	FAshfallWeaponStats Stats() const;
 	bool Automatic() const;
 	bool ActiveWeaponUsesAmmo() const;
 	EAshfallRifleAmmo ActiveAmmo() const { return ActiveAmmoKind; }
+	/** Carried round count for the active ballistic ammo kind (-1 when active weapon does not use ammo). */
+	int32 ActiveAmmoCount() const;
 	FAshfallPlayerProfile Profile() const;
 
 	/** Melee and splash hits (physical mitigation). */
@@ -92,14 +124,13 @@ public:
 	void RestorePistol(bool bCarried);
 	/** Hotbar 1/2 ("primary"/"secondary"; the hotbar model says "sidearm" for 2). */
 	void ToggleDraw(const FString& Slot);
+	void CycleOrToggleWeapon();
 	void Fire();
 	EAshfallRifleAmmo CycleAmmo();
-	void HolsterForBench();
-	void CoolDown() { HeatValue = 0.f; HeatShot = -99.f; }
 
 	/** QA: counters and the last hit. */
 	int32 ShotsFired = 0, Hits = 0, Downs = 0, Kills = 0, ExperienceEarned = 0, CriticalHits = 0, WeakPointHits = 0, ExposedHits = 0;
-	int32 Dodges = 0, Shoves = 0, EmpPulses = 0, Overcharges = 0;
+	int32 Dodges = 0, Shoves = 0, EmpPulses = 0, Snares = 0, Overcharges = 0, ShieldsCast = 0, HotsCast = 0, RepairsCast = 0;
 	float LastHitDamage = 0.f, LastHitDistance = 0.f, LastCone = 0.f, LastShotTime = -99.f, LastKickDegrees = 0.f, LastSideKick = 0.f;
 	EAshfallThreatTier LastKillTier = EAshfallThreatTier::Normal;
 	FAshfallCombatHit LastHit;
@@ -139,6 +170,7 @@ private:
 	UAshfallHealthComponent* AimAssist(const FVector& OriginUe, const FVector& ForwardUe, float MaxDistanceCm, float RangeCm, float Degrees) const;
 	void UpdateHeldWeapon();
 	void EnsureHeldWeapons();
+	void SyncPistolMods();
 	FVector MuzzleUnreal() const;
 	void PlayShot();
 	void ApplyView(float Dt);
@@ -152,6 +184,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RifleHolder;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> PistolMuzzle;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RifleMuzzle;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<UStaticMeshComponent>> PistolModMeshes;
 
 	// tuning (world.json playerCombat fields)
 	float FallbackDamage = 34, FallbackRange = 30, FallbackSpread = 4, FallbackInterval = .28f, FallbackNanoMax = 100, FallbackNanoPerShot = 9, FallbackNanoRegen = 30, FallbackRecoil = 38, FallbackAimAssist = 3.5f;
@@ -163,12 +196,17 @@ private:
 
 	// state
 	bool bHasPistol = false, bArmed = false, bAiming = false, bIncomingRanged = false, bIncomingEnvironmental = false, bBand2Warned = false, bFirePrev = false, bCyclePrev = false;
-	bool bDodgePrev = false, bShovePrev = false, bEmpPrev = false, bOverchargePrev = false;
+	TWeakObjectPtr<AAshfallDroid> PrimaryTarget;
+	TWeakObjectPtr<AAshfallDroid> SecondaryTarget;
+	bool bDodgePrev = false, bShovePrev = false, bEmpPrev = false, bSnarePrev = false, bOverchargePrev = false, bWeaponKeyPrev = false, bWeaponHoldHolstered = false;
+	bool bSelfTargeted = false, bShieldEffectApplied = false;
+	float WeaponKeyHoldSeconds = 0.f;
 	FString ActiveSlotValue = TEXT("secondary");
-	float Nano = 100.f, OverclockUntil = -1.f, OverclockBonus = 0.f, NextFire = 0.f, EmptyNotice = 0.f, JamNotice = 0.f;
-	float ShoveReadyAt = -99.f, EmpReadyAt = -99.f, OverchargeReadyAt = -99.f, CombatOverchargeUntil = -99.f;
+	float Nano = 100.f, OverclockUntil = -1.f, OverclockBonus = 0.f, NextFire = 0.f, EmptyNotice = 0.f, JamNotice = 0.f, LastNanoCastTime = -99.f;
+	float ShoveReadyAt = -99.f, EmpReadyAt = -99.f, SnareReadyAt = -99.f, OverchargeReadyAt = -99.f, CombatOverchargeUntil = -99.f;
+	float ShieldReadyAt = -99.f, ShieldUntil = -99.f, HotReadyAt = -99.f, HotUntil = -99.f, NextHotTickAt = -99.f, RepairReadyAt = -99.f;
 	FAshfallDodgeState Dodge;
-	float HeatValue = 0.f, HeatShot = -99.f, BaseWalk = -1.f, BaseRun = -1.f, LastSetShot = -99.f;
+	float HeatValue = 0.f, HeatShot = -99.f, BaseWalk = -1.f, BaseRun = -1.f, LastSetShot = -99.f, NextOverheatAudio = -99.f;
 	EAshfallRifleAmmo ActiveAmmoKind = EAshfallRifleAmmo::Standard;
 	FAshfallRecoilKick Kick;
 	FAshfallImpulseState Impulse;
@@ -177,6 +215,8 @@ private:
 
 	// sounds
 	USoundBase* ShotClip = nullptr; USoundBase* EmptyClip = nullptr; USoundBase* HurtClip = nullptr; USoundBase* DrawClip = nullptr;
+	USoundBase* HitTickClip = nullptr; USoundBase* HitCritClip = nullptr; USoundBase* HitKillClip = nullptr;
+	USoundBase* ShieldClangClip = nullptr; USoundBase* OverheatClip = nullptr;
 	TArray<USoundBase*> ShotMech, ShotBody, ShotTail, EmptyClips, DrawClips, HolsterClips;
 	TArray<USoundBase*> RifleMech, RifleBody, RifleTail, RifleEmpty, RifleDraw, RifleHolster;
 	float RifleMechGain = .55f, RifleBodyGain = .7f, RifleTailGain = .4f, RifleBurstTailScale = .6f;

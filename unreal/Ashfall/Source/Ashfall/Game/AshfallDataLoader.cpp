@@ -177,6 +177,7 @@ bool FAshfallDataLoader::ParseNpcDefinition(const FString& JsonText, FAshfallNpc
 		Out.Text = AshfallJson::GetString(Node, TEXT("text"));
 		Out.Voice = AshfallJson::GetString(Node, TEXT("voice"));
 		Out.VoiceAsset = AudioAssetPath(Out.Voice);
+		Out.Mood = AshfallJson::GetString(Node, TEXT("mood"));
 		for (const TSharedPtr<FJsonObject>& Choice : AshfallJson::GetObjectArray(Node, TEXT("choices")))
 		{
 			FAshfallDialogueChoice& C = Out.Choices.AddDefaulted_GetRef();

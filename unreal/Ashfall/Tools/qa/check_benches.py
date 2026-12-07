@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_slice_loop as L  # noqa: E402
-from check_slice_loop import ok, cmd, snap, wait, tap, key, button, click_at, release_all, capture, good_image, teleport, read  # noqa: E402,F401
+from check_slice_loop import ok, cmd, snap, wait, tap, key, button, click_at, release_all, capture, good_image, teleport  # noqa: E402,F401
 
 OUT = L.OUT
 report = L.report
@@ -134,81 +134,6 @@ def open_through_brann():
             report['brannChoices'].append(choices)
         tap('Escape', settle=.8)
     return False
-
-
-FINISHING = [False]
-
-
-def watchdog():
-    """Gives up within 20 s when the game has exited or stopped answering (no new snapshot frame): prints the end of the
-    game log, writes the report and exits non-zero, so a dead game never holds the job lock."""
-    import threading
-    def run():
-        last_frame, last_change = -1, time.monotonic()
-        while True:
-            time.sleep(2)
-            dead = L.PROC is not None and L.PROC.poll() is not None
-            try:
-                f = json.loads((OUT / 'snapshot.json').read_text()).get('frame', -1)
-            except Exception:  # noqa: BLE001
-                f = last_frame
-            if f != last_frame:
-                last_frame, last_change = f, time.monotonic()
-            stalled = last_frame >= 0 and time.monotonic() - last_change > 20
-            if FINISHING[0]:
-                return
-            if dead or stalled:
-                why = 'the game exited (rc %s)' % L.PROC.returncode if dead else 'the game stopped answering (no snapshot for 20 s)'
-                try:
-                    tail = (OUT / 'game.log').read_text(errors='replace').splitlines()[-25:]
-                except OSError:
-                    tail = []
-                print('\n'.join(tail), flush=True)
-                ok(False, why, tail[-5:])
-                report['passed'] = False
-                (OUT / 'report.json').write_text(json.dumps(report, indent=1, default=str))
-                if not dead:
-                    import signal
-                    try:
-                        os.killpg(L.PROC.pid, signal.SIGKILL)
-                    except OSError:
-                        pass
-                print('FAILED %d / %d' % (sum(c['passed'] for c in L.checks), len(L.checks)), flush=True)
-                os._exit(1)
-    threading.Thread(target=run, daemon=True).start()
-
-
-def try_cmd(action, **kw):
-    """Setup commands that may already hold (a full stack, a known recipe): recorded, not fatal."""
-    try:
-        return cmd(action, **kw)
-    except RuntimeError as e:
-        report.setdefault('setupRefused', []).append([action, kw, str(e)])
-        return None
-
-
-def asm():
-    return snap().get('assembly') or {}
-
-
-def action(prefix):
-    return next((a for a in asm().get('actions', []) if a['id'].startswith(prefix)), None)
-
-
-def move_to(px, py):
-    from Xlib import X
-    from Xlib.ext import xtest
-    d = L.display(); o = d.screen().root.translate_coords(L.window(), 0, 0)
-    xtest.fake_input(d, X.MotionNotify, x=o.x + int(px), y=o.y + int(py)); d.sync(); time.sleep(.03)
-
-
-def circle(cx, cy, turns, clockwise=True, radius=70, per_turn=24):
-    """Hold the left button and circle the pointer round (cx, cy) on the screen."""
-    move_to(cx + radius, cy); button(1, True)
-    for i in range(int(turns * per_turn) + 1):
-        a = (1 if clockwise else -1) * 2 * math.pi * i / per_turn
-        move_to(cx + math.cos(a) * radius, cy + math.sin(a) * radius); time.sleep(.016)
-    button(1, False); time.sleep(.3)
 
 
 def main():

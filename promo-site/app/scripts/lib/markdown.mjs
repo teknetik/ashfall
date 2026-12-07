@@ -57,7 +57,7 @@ export function inline(text) {
  * Render a Lattice (diegetic) block.
  * @param {string[]} lines
  */
-export function latticeHtml(lines) {
+function latticeHtml(lines) {
   const text = lines.join('\n');
   return `<figure class="lattice" role="group" aria-label="Lattice interface readout (fiction from the design notes)"><pre data-type>${escapeHtml(text)}</pre></figure>`;
 }

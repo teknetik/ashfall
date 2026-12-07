@@ -10,7 +10,10 @@
       "text": "The arms locker's under the canopy. Start there.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-greet_locker.wav",
       "requires": "!primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -20,7 +23,10 @@
       "text": "Colonist. The Berms are quiet. Don't trust it.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-greet_quiet.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -30,7 +36,10 @@
       "text": "Eyes on the ridge. Always the ridge.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-idle_ridge.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -40,7 +49,10 @@
       "text": "Machines don't sleep. Neither does the watch.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-idle_night.wav",
       "requires": "",
-      "hours": [20, 5],
+      "hours": [
+        20,
+        5
+      ],
       "once": false,
       "weight": 1
     },
@@ -50,7 +62,10 @@
       "text": "Weapon away inside the walls, colonist.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-weapon.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
       "weight": 1
     },
@@ -60,7 +75,10 @@
       "text": "Primer done. You'll do.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-ack_primer.wav",
       "requires": "primer",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": true,
       "weight": 1
     },
@@ -70,8 +88,63 @@
       "text": "Order logged. Good work out there.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-order_done.wav",
       "requires": "",
-      "hours": [0, 24],
+      "hours": [
+        0,
+        24
+      ],
       "once": false,
+      "weight": 1
+    },
+    {
+      "id": "ack_vest",
+      "trigger": "Acknowledge",
+      "text": "Vest proved clean. Keep those dents where droids can see them.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-ack_vest.wav",
+      "requires": "flag:vest_proved",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_foreman",
+      "trigger": "Acknowledge",
+      "text": "Depot hall's quiet for once. Nice shooting, colonist.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-ack_foreman.wav",
+      "requires": "flag:freight:foreman_reviewed",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_kell",
+      "trigger": "Acknowledge",
+      "text": "Kell's rifle belongs in steady hands. Keep it ready.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-ack_kell.wav",
+      "requires": "flag:journey:warden_rescue:rifle",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
+      "weight": 1
+    },
+    {
+      "id": "ack_pip",
+      "trigger": "Acknowledge",
+      "text": "Keep that walker on a short leash inside my gate.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/npc_ossa-ack_pip.wav",
+      "requires": "flag:robot:pip:trusted",
+      "hours": [
+        0,
+        24
+      ],
+      "once": true,
       "weight": 1
     }
   ]

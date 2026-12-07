@@ -8,15 +8,17 @@
 #include "CoreMinimal.h"
 #include "Companion/AshfallPipRules.h"
 #include "Core/AshfallInteractable.h"
-#include "GameFramework/Actor.h"
+#include "GameFramework/Character.h"
 #include "Vehicles/AshfallVehicle.h"
 
 class FAshfallPipBrainClient;
+enum class EAshfallPipAiState : uint8;
 #include "AshfallPip.generated.h"
 
 class AAshfallPip;
 class AAshfallVehicleDirector;
 class UAudioComponent;
+class USceneComponent;
 class USoundBase;
 class UStaticMeshComponent;
 
@@ -61,11 +63,11 @@ struct FAshfallPipThreat
 };
 
 UCLASS()
-class ASHFALL_API AAshfallPip : public AActor
+class ASHFALL_API AAshfallPip : public ACharacter
 {
 	GENERATED_BODY()
 public:
-	AAshfallPip();
+	AAshfallPip(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 	// ---- Model (importer: PipMaintenance joints and parts, the strut)
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Pip") TArray<FAshfallPipJoint> Joints;
@@ -109,15 +111,31 @@ public:
 	bool Working() const;
 	bool CanCommand() const { return Working() && !AAshfallVehicle::Driven(); }
 	bool Folded() const { return Kneel >= .99f; }
-	float KneeDegrees(int32 Side) const { return Side == 0 ? LeftKnee : RightKnee; }
 	static TArray<FString> RadialNames();
-	/** C# PipRadialMenu.Commit: 0 Assist, 1 Stay, 2 Guard (at GuardPoint), 3 Attack (the aimed threat), 4 Recall, 5 Ideas. */
+	/** C# PipRadialMenu.Commit: 0 Assist, 1 Stay, 2 Guard (at GuardPoint), 3 Attack (the aimed threat), 4 Recall, 5 Ideas, 6 Mount/Dismount Mule. */
 	void CommitCommand(int32 Selection, const TOptional<FVector>& GuardPoint = TOptional<FVector>(), const FString& Enemy = FString());
+	bool IsMountedOn(const AAshfallVehicle* Vehicle) const;
+	bool TryMountOnVehicle(AAshfallVehicle* Vehicle, FString& OutMessage);
+	bool TryUnmountFromVehicle(FString& OutMessage);
+	AAshfallVehicle* GetMountedVehicle() const { return MountedVehicle.Get(); }
 	/** Captions for the interface (speaker, text, seconds). */
 	static TMulticastDelegate<void(const FString&, const FString&, float)> OnCaption;
 	/** Combat area hooks: visible threats, and the maintenance pulse (EMP + damage) on one. */
 	TFunction<TArray<FAshfallPipThreat>()> Threats;
 	TFunction<void(const FAshfallPipThreat&, float Damage, float StunSeconds)> Pulse;
+
+	/** One-shot lore/location observation entry (proximity or story-flag triggered). */
+	struct FAshfallPipLoreCue
+	{
+		const TCHAR* Id;
+		const TCHAR* Group;
+		FVector UnityPos;
+		float RadiusMetres;
+		const TCHAR* RequiredFlag;
+		bool bRequireStorm;
+	};
+	static const TArray<FAshfallPipLoreCue>& LoreCues();
+	bool CheckLoreObservation(float Now);
 
 	// ---- Rescue verbs (posts)
 	void UsePost(EAshfallPipPostKind Kind);
@@ -127,6 +145,13 @@ public:
 	bool OnBed() const;
 	float BedMass() const { return OnBed() ? 18.f : 0.f; }
 	TSharedRef<FJsonObject> NativeSnapshot() const;
+
+	// ---- StateTree & ACharacter hooks
+	FVector GetFeetLocation() const;
+	EAshfallPipAiState ResolveStateTreeState() const;
+	void EvaluateStateTreeSensors(float Dt);
+	void StepStateTreeState(EAshfallPipAiState State, float Dt);
+	bool IsStateTreeActive() const;
 
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -155,6 +180,13 @@ private:
 	bool NeedsFieldRecovery() const;
 	bool PlayerNear(const FVector& At, float RangeCm) const;
 
+	void SetFeetLocation(const FVector& FeetUnreal);
+	void SetFeetTransform(const FTransform& FeetTf);
+	void SetDockedMode(bool bDocked);
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ashfall|Pip", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<USceneComponent> VisualRoot;
+
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<USceneComponent>> JointComponents;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> PartComponents;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Struts;
@@ -168,10 +200,17 @@ private:
 	FAshfallPipLegGeometry Legs[2];
 	TArray<FVector> Path;
 	FVector PathTarget = FVector::ZeroVector;
-	float NextPath = 0, Stuck = 0, BlockedCallAt = 0, NextCall = 0, NextSense = 0, NextPulse = 0, NextThreatVoice = 0, LastLocalAt = -99, SpeakingUntil = 0;
+	FVector LastCrowdGoal = FVector::ZeroVector;
+	bool bCrowdMoveActive = false;
+	bool bDockedCollisionMode = false;
+	float CrowdStuck = 0.f, CrowdRetryAt = 0.f;
+	float NextPath = 0, Stuck = 0, BlockedCallAt = 0, NextCall = 0, NextSense = 0, NextPulse = 0, NextThreatVoice = 0, LastLocalAt = -99, LastLoreAt = -99, SpeakingUntil = 0;
 	float Phase = 0, GaitSpeed = 0, Kneel = 1, Gaze = 0, LeftKnee = 124, RightKnee = 124;
 	bool bWasRiding = false, bWasAvailable = false;
 	int32 Pulses = 0, LocalCount = 0;
 	FString LastText, LastThreat;
 	TOptional<FAshfallPipThreat> Enemy;
+	TWeakObjectPtr<AAshfallVehicle> MountedVehicle;
+	FString PendingMountedVehicleId;
+	bool bMountedOnHardpoint = false;
 };

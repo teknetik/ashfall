@@ -62,6 +62,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Berms") float PadlockHealthValue = 20.f;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USphereComponent> PadlockHitVolume;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<class UStaticMeshComponent> PadlockMesh;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UAshfallHealthComponent> PadlockHealth;
 
 	bool IsUnlocked() const;

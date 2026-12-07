@@ -1,6 +1,6 @@
 // The Anchor workspace's and the ocular HUD's pure rules (no world, no widgets), translated from Unity so they can be
 // tested on their own (Tests/AshfallAnchorTests.cpp, names Ashfall.Ui.Anchor.* and Ashfall.Ui.Hud.*):
-//   * AnchorApps (LatticeShell.cs): the nine-entry application bar, its keys, element names, Ctrl+arrow walk, footer
+//   * AnchorApps (LatticeShell.cs): the seven-entry application bar, its keys, element names, Ctrl+arrow walk, footer
 //     hint parsing and the class-based drop order of RULES.md 1.3;
 //   * AnchorInventoryLayout / InventoryView (InventoryView.cs): grid cells to capacity, worn-kit boxes, leader routes,
 //     whole rows, pictures fitted to boxes, item kinds from tags, stable sorts, the pack filters;
@@ -12,8 +12,8 @@
 
 struct FAshfallItemSpec;
 
-/** The bar's nine entries, in order (Unity AnchorApp). */
-enum class EAshfallAnchorApp : uint8 { Inventory, Equipment, Implants, Stats, Craft, Map, Journal, Diagnostics, Assistant, Count };
+/** The bar's seven entries, in order (Inventory unifies Inventory/Equipment/Implants). */
+enum class EAshfallAnchorApp : uint8 { Inventory, Stats, Craft, Map, Journal, Diagnostics, Assistant, Count };
 
 /** Hint drop classes (boards/RULES.md 1.3): Close never drops; Nav drops first. */
 enum class EAshfallHintClass : uint8 { Close = 0, Action = 1, ScreenKey = 2, Confirm = 3, Nav = 4 };
@@ -56,9 +56,9 @@ namespace AshfallAnchorRules
 	ASHFALL_API bool TryParse(const FString& ElementOrId, EAshfallAnchorApp& OutApp);
 	ASHFALL_API FString Label(EAshfallAnchorApp App);
 	ASHFALL_API FString Icon(EAshfallAnchorApp App);
-	/** Tab, M, J, F1, L; empty for the pack pages without a key of their own. */
+	/** Tab, M, J, N, L; empty for the pack pages without a key of their own. */
 	ASHFALL_API FString Key(EAshfallAnchorApp App);
-	/** The entries of the Inventory state (the five pack pages). */
+	/** The entries of the Inventory state (the three pack pages: Inventory, Stats, Craft). */
 	ASHFALL_API bool IsPackPage(EAshfallAnchorApp App);
 	/** The key that closes the app's state: every pack page closes with Tab. */
 	ASHFALL_API FString CloseKey(EAshfallAnchorApp App);

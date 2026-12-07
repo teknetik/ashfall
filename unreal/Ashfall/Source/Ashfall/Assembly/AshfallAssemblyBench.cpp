@@ -112,7 +112,19 @@ bool AAshfallAssemblyBench::LoadData()
 		if (FAshfallAssemblyRecipeData::LoadFile(FAshfallAssemblyRecipeData::DataPath(Recipe->OpeningJob), *Opening, Error)) Session->OpeningRecipe = Opening;
 	}
 	Session->OnLine.AddLambda([this](const FAshfallBenchLine& Line) { PlayLine(Line); });
-	Session->OnNotice.AddLambda([this](const FString& Text) { UE_LOG(LogAshfallBench, Log, TEXT("%s: %s"), *InstancePath, *Text); });
+	Session->OnNotice.AddLambda([this](const FString& Text)
+	{
+		UE_LOG(LogAshfallBench, Log, TEXT("%s: %s"), *InstancePath, *Text);
+		if (!Session->Detached())
+		{
+			if (UAshfallSessionSubsystem* SessionSub = UAshfallSessionSubsystem::Get(this)) SessionSub->GetCore().Notify(Text, TEXT("Workbench"));
+		}
+	});
+	Session->OnHint.AddLambda([this](int32 Level, const FAshfallAssemblyActionRef&)
+	{
+		const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+		HintPulseUntil = Now + FMath::Max(2.5, double(Session->Settings.GhostSeconds));
+	});
 	// the part components the importer made
 	TArray<USceneComponent*> Comps;
 	GetComponents<USceneComponent>(Comps);
@@ -199,6 +211,27 @@ FTransform AAshfallAssemblyBench::ToWorld(const FMatrix& Local) const
 	return FTransform(U);
 }
 
+FMatrix AAshfallAssemblyBench::SeatPose(const FString& PartId, int32 Depth) const
+{
+	const FAshfallBenchPartDef* P = Layout->Part(PartId);
+	if (!P || Depth > 8) return FMatrix::Identity;
+	const FString* As = SeatAs.Find(PartId);
+	const FAshfallBenchPartDef* Seat = As ? Layout->Part(*As) : P;
+	if (!Seat) Seat = P;
+	FMatrix M = Seat->LocalMatrix;
+	const FAshfallBenchPartDef* Parent = Layout->Part(Seat->ParentId);
+	if (Parent) M = Mul(Mul(PartPose(Parent->Id, Depth + 1), Parent->LocalMatrix.Inverse()), Seat->LocalMatrix);
+	if (PartId == Layout->HolderSwivel && FMath::Abs(ViseYaw) > .01f) M = Mul(About(RotY(ViseYaw), PointOf(M)), M);
+	return M;
+}
+
+FVector AAshfallAssemblyBench::SeatTargetPoint(const FString& PartId, const FString& Target) const
+{
+	if (Target == TEXT("seat") || Target == TEXT("start")) return PointOf(SeatPose(PartId));
+	if (Target == TEXT("clear")) return PointOf(Mul(Translate(FVector(0, .02, 0)), SeatPose(PartId)));
+	return Layout->Marker(Target) ? PointOf(MarkerPose(Target)) : PointOf(SeatPose(PartId));
+}
+
 FMatrix AAshfallAssemblyBench::PartPose(const FString& PartId, int32 Depth) const
 {
 	const FAshfallBenchPartDef* P = Layout->Part(PartId);
@@ -207,14 +240,8 @@ FMatrix AAshfallAssemblyBench::PartPose(const FString& PartId, int32 Depth) cons
 	const FString Place = State->Place(PartId);
 	if (Place == TEXT("seat") || Place == TEXT("clear"))
 	{
-		const FString* As = SeatAs.Find(PartId);
-		const FAshfallBenchPartDef* Seat = As ? Layout->Part(*As) : P;
-		if (!Seat) Seat = P;
-		FMatrix M = Seat->LocalMatrix;
-		const FAshfallBenchPartDef* Parent = Layout->Part(Seat->ParentId);
-		if (Parent) M = Mul(Mul(PartPose(Parent->Id, Depth + 1), Parent->LocalMatrix.Inverse()), Seat->LocalMatrix);
+		FMatrix M = SeatPose(PartId, Depth);
 		if (Place == TEXT("clear")) M = Mul(Translate(FVector(0, .02, 0)), M);   // just off its seat (clear pose not exported yet)
-		if (PartId == Layout->HolderSwivel && FMath::Abs(ViseYaw) > .01f) M = Mul(About(RotY(ViseYaw), PointOf(M)), M);
 		return M;
 	}
 	if (Layout->Marker(Place))
@@ -271,6 +298,20 @@ void AAshfallAssemblyBench::DrawState()
 		if (bShown) C->SetWorldTransform(ToWorld(PartPose(Pair.Key)));
 	}
 	if (bParts) DrawMechanisms();
+	if (Layout.IsValid())
+	{
+		for (const FAshfallBenchParamDef& P : Layout->Params)
+		{
+			if (!P.Id.Contains(TEXT("vise")) && !P.Id.Contains(TEXT("clamp"))) continue;
+			const float Threshold = P.SwitchAt > 0.f ? P.SwitchAt : 0.5f;
+			const bool bClamped = State->ParamValue(P.Id) >= Threshold;
+			if (const bool* Prev = PrevClampStates.Find(P.Id))
+			{
+				if (*Prev != bClamped && IsOpen()) PlayEvent(bClamped ? TEXT("asm.vise.bite") : TEXT("asm.vise.release"));
+			}
+			PrevClampStates.Add(P.Id, bClamped);
+		}
+	}
 }
 
 FMatrix AAshfallAssemblyBench::Delta(const FAshfallBenchClipTrack& T, float Value, float Length) const
@@ -288,12 +329,27 @@ void AAshfallAssemblyBench::DrawMechanisms()
 	TMap<FString, FMatrix> Deltas;
 	for (const FAshfallBenchParamDef& P : Layout->Params)
 	{
-		if (P.ClipTracks.Num() == 0 || P.ClipLength <= 0) continue;
-		const float Value = State->ParamValue(P.Id);
-		for (const FAshfallBenchClipTrack& T : P.ClipTracks)
+		if (P.ClipTracks.Num() > 0 && P.ClipLength > 0)
 		{
-			FMatrix& D = Deltas.FindOrAdd(T.ObjectPath, FMatrix::Identity);
-			D = Mul(Delta(T, Value, P.ClipLength), D);
+			const float* DrawnPtr = DrawnParamValues.Find(P.Id);
+			const float Value = DrawnPtr ? *DrawnPtr : State->ParamValue(P.Id);
+			for (const FAshfallBenchClipTrack& T : P.ClipTracks)
+			{
+				FMatrix& D = Deltas.FindOrAdd(T.ObjectPath, FMatrix::Identity);
+				D = Mul(Delta(T, Value, P.ClipLength), D);
+			}
+		}
+		else if (!P.TargetPath.IsEmpty() && (!P.Move.IsNearlyZero() || !P.Turn.IsNearlyZero()))
+		{
+			const float* DrawnPtr = DrawnParamValues.Find(P.Id);
+			const float Value = DrawnPtr ? *DrawnPtr : State->ParamValue(P.Id);
+			const FAshfallBenchRendererDef* const* TargetDef = RendererDefs.Find(P.TargetPath);
+			const FMatrix Anchor = TargetDef ? (*TargetDef)->LocalMatrix : FMatrix::Identity;
+			const FMatrix FoundLocal = TRS(P.BasePosition + P.Move * P.AsFound, FQuat::MakeFromEuler(P.BaseEuler + P.Turn * P.AsFound), FVector::OneVector);
+			const FMatrix NowLocal = TRS(P.BasePosition + P.Move * Value, FQuat::MakeFromEuler(P.BaseEuler + P.Turn * Value), FVector::OneVector);
+			const FMatrix TargetDelta = Mul(Mul(Anchor, Mul(NowLocal, FoundLocal.Inverse())), Anchor.Inverse());
+			FMatrix& D = Deltas.FindOrAdd(P.TargetPath, FMatrix::Identity);
+			D = Mul(TargetDelta, D);
 		}
 	}
 	for (const auto& Pair : PathComponents)
@@ -358,8 +414,10 @@ bool AAshfallAssemblyBench::OpenBench(bool bAllowDetached)
 {
 	if (!LoadData() || IsOpen()) return false;
 	if (!Session->Open(bAllowDetached)) return false;
-	HeldPartId.Reset(); HeldToolId.Reset(); Verb.Reset(); SeatAs.Reset(); ToolModes.Reset(); MarksHit.Reset(); MarkPrecisions.Reset(); LoosePoses.Reset(); AbandonHeld = 0; PinnedShot.Reset();
+	HeldPartId.Reset(); HeldToolId.Reset(); Verb.Reset(); SeatAs.Reset(); ToolModes.Reset(); MarksHit.Reset(); MarkPrecisions.Reset(); LoosePoses.Reset(); PrevClampStates.Reset(); DrawnParamValues.Reset(); AbandonHeld = 0; PinnedShot.Reset();
+	for (const FAshfallBenchParamDef& P : Layout->Params) DrawnParamValues.Add(P.Id, State->ParamValue(P.Id));
 	OrbitYawNow = OrbitPitchNow = ZoomNow = ShimmyNow = ViseYaw = 0.f;
+	CarryPlaneZ = 0.f; HintPulseUntil = 0.0;
 	Carry = ECarry::None; CarryPos = FVector::ZeroVector; CarryVel = FVector::ZeroVector; CarryYaw = 0.f; bCarryFlipped = false;
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (UAshfallSessionSubsystem* Sub = UAshfallSessionSubsystem::Get(this)) Sub->OpenBenchModal();
@@ -385,6 +443,7 @@ void AAshfallAssemblyBench::CloseBench(bool bKeep)
 	if (!HeldPartId.IsEmpty() && State) State->Rebuild(Session->Job());
 	HeldPartId.Reset(); HeldToolId.Reset(); LoosePoses.Reset();
 	OrbitYawNow = OrbitPitchNow = ZoomNow = ShimmyNow = ViseYaw = 0.f;
+	CarryPlaneZ = 0.f; HintPulseUntil = 0.0;
 	Carry = ECarry::None; CarryPos = FVector::ZeroVector; CarryVel = FVector::ZeroVector; CarryYaw = 0.f; bCarryFlipped = false;
 	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
 	if (PC)
@@ -415,6 +474,21 @@ void AAshfallAssemblyBench::Tick(float Dt)
 	WorkInput(Dt);
 	if (Session->State() != FAshfallAssemblySession::EPhase::Working) { CloseBench(false); return; }
 	UpdateShot(Dt);
+	if (Layout.IsValid())
+	{
+		bool bMoved = false;
+		for (const FAshfallBenchParamDef& P : Layout->Params)
+		{
+			const float Target = State->ParamValue(P.Id);
+			float& Cur = DrawnParamValues.FindOrAdd(P.Id, Target);
+			if (!FMath::IsNearlyEqual(Cur, Target, 1e-4f))
+			{
+				Cur = FMath::FInterpConstantTo(Cur, Target, Dt, 4.5f);
+				bMoved = true;
+			}
+		}
+		if (bMoved && ShowsParts()) DrawMechanisms();
+	}
 }
 
 void AAshfallAssemblyBench::WorkInput(float Dt)
@@ -466,8 +540,28 @@ void AAshfallAssemblyBench::WorkInput(float Dt)
 		const int32 I = Ids.IndexOfByKey(Focus);
 		Focus = Ids.Num() ? Ids[(I + 1) % Ids.Num()] : FString();
 	}
+	FVector FocusPoint = FVector::ZeroVector;
+	bool bHasFocusPoint = false;
+	if (!Focus.IsEmpty())
+	{
+		if (!HeldPartId.IsEmpty() && (Focus == TEXT("seat") || Focus == TEXT("start") || Focus == TEXT("clear")))
+		{
+			FocusPoint = SeatTargetPoint(HeldPartId, Focus);
+			bHasFocusPoint = true;
+		}
+		else if (Layout->Part(Focus))
+		{
+			FocusPoint = PointOf(PartPose(Focus));
+			bHasFocusPoint = true;
+		}
+		else if (Layout->Marker(Focus))
+		{
+			FocusPoint = PointOf(MarkerPose(Focus));
+			bHasFocusPoint = true;
+		}
+	}
 	FVector2D FocusAt;
-	const bool bFocus = !Focus.IsEmpty() && ToScreen(PointOf(Layout->Part(Focus) ? PartPose(Focus) : MarkerPose(Focus)), FocusAt);
+	const bool bFocus = bHasFocusPoint && ToScreen(FocusPoint, FocusAt);
 	if (Verb.IsValid()) { TickVerb(Dt, In); Session->Tick(Dt, true); return; }
 	// the carried part follows the pointer over the bench top on a critically-damped spring, turned by wheel/Q and flipped by R
 	if (!HeldPartId.IsEmpty() && PC)
@@ -478,8 +572,7 @@ void AAshfallAssemblyBench::WorkInput(float Dt)
 		if (PC->DeprojectScreenPositionToWorld(In.Pointer.X, In.Pointer.Y, Origin, Dir))
 		{
 			const FTransform RootT = ToWorld(FMatrix::Identity);
-			const FMatrix Seat = PartPose(HeldPartId);
-			const float Height = ToWorld(Seat).GetLocation().Z + CarryLift * 100.f;
+			const float Height = CarryPlaneZ;
 			const float T = FMath::Abs(Dir.Z) > 1e-3 ? (Height - Origin.Z) / Dir.Z : 0;
 			const FVector Hit = Origin + Dir * FMath::Max(0.f, T);
 			const FVector Local = FAshfallUnitySpace::PositionToUnity(RootT.InverseTransformPosition(Hit));
@@ -518,19 +611,18 @@ void AAshfallAssemblyBench::Press(const FVector2D& At)
 			if (R.Action->Verb != EAshfallAssemblyVerb::Seat || R.Action->Part != HeldPartId) continue;
 			FVector2D Place;
 			const FString Target = R.Action->Target;
-			FVector TargetAt;
-			if (Target == TEXT("seat") || Target == TEXT("start") || Target == TEXT("clear")) { LoosePoses.Remove(HeldPartId); State->Put(HeldPartId, TEXT("seat")); TargetAt = PointOf(PartPose(HeldPartId)); }
-			else TargetAt = PointOf(MarkerPose(Target));
+			const FVector TargetAt = SeatTargetPoint(HeldPartId, Target);
 			if (!ToScreen(TargetAt, Place)) continue;
 			FVector2D Unit;
 			ToScreen(TargetAt + FVector(.01, 0, 0), Unit);
 			const float PxPerMm = FMath::Max(.05f, (float)FVector2D::Distance(Place, Unit) / 10.f);
 			const float ErrMm = FVector2D::Distance(At, Place) / PxPerMm;
 			const float Tol = R.Action->TolMm > 0 ? R.Action->TolMm : 5.f;
-			if (ErrMm > Tol * 12) continue;   // not near it: the press is not for this seat
+			if (ErrMm > FMath::Max(Tol * 12.f, 70.f) && FVector2D::Distance(At, Place) > 96.f) continue;   // not near it: the press is not for this seat
 			LoosePoses.Remove(HeldPartId);
 			const FString Part = HeldPartId;
 			HeldPartId.Reset();
+			Carry = ECarry::None; CarryPlaneZ = 0.f; CarryPos = FVector::ZeroVector; CarryVel = FVector::ZeroVector;
 			if (Session->Complete(R, FAshfallAssemblyVerb::SeatPrecision(FMath::Max(0.f, ErrMm - Tol * 4), Tol * 8)))
 			{
 				const FAshfallBenchMarkerDef* M = Layout->Marker(Target);
@@ -543,7 +635,7 @@ void AAshfallAssemblyBench::Press(const FVector2D& At)
 		return;
 	}
 	// what is under the press: the nearest part or mark of the open work, on the screen
-	FString BestId; bool bMarker = false; float Best = 60.f;
+	FString BestId; bool bMarker = false; float Best = 96.f;
 	auto Consider = [&](const FString& Id, bool bIsMarker)
 	{
 		if (Id.IsEmpty() || (bIsMarker ? !Layout->Marker(Id) : !Layout->Part(Id))) return;
@@ -587,12 +679,15 @@ void AAshfallAssemblyBench::Press(const FVector2D& At)
 			FString Blocker, Latch;
 			if (State->HeldInPlace(A.Part, Blocker, Latch) || !State->ClampOn(A.Part).IsEmpty()) { PlayEvent(Latch.IsEmpty() ? TEXT("asm.seat.blocked") : TEXT("asm.latch.stuck")); return; }
 			HeldPartId = A.Part;
-			CarryPos = PointOf(PartPose(A.Part));
+			const FMatrix InitialPose = PartPose(A.Part);
+			CarryPlaneZ = float(ToWorld(InitialPose).GetLocation().Z) + CarryLift * 100.f;
+			if (Lens) CarryPlaneZ = FMath::Min(CarryPlaneZ, float(Lens->GetComponentLocation().Z) - 18.f);
+			CarryPos = PointOf(InitialPose);
 			CarryVel = FVector::ZeroVector;
 			CarryYaw = 0.f;
 			bCarryFlipped = false;
 			Carry = ECarry::Free;
-			LoosePoses.Add(A.Part, PartPose(A.Part));
+			LoosePoses.Add(A.Part, InitialPose);
 			State->Put(A.Part, TEXT("held"));
 			PlayEvent(TEXT("asm.part.lift"));
 			return;
@@ -622,6 +717,7 @@ FVector AAshfallAssemblyBench::WorkPoint(const FAshfallAssemblyActionRef& Ref, c
 {
 	const FAshfallAssemblyActionDef& A = *Ref.Action;
 	if (!MarkerId.IsEmpty()) return PointOf(MarkerPose(MarkerId));
+	if (A.Verb == EAshfallAssemblyVerb::Seat && A.Mode != TEXT("inspect")) return SeatTargetPoint(A.Part, A.Target);
 	if (Layout->Marker(A.Target) && A.Verb != EAshfallAssemblyVerb::Turn) return PointOf(MarkerPose(A.Target));
 	if (Layout->Part(A.Part)) return PointOf(PartPose(A.Part));
 	return Layout->Marker(A.Target) ? PointOf(MarkerPose(A.Target)) : FVector::ZeroVector;
@@ -825,6 +921,115 @@ FString AAshfallAssemblyBench::ActionLine() const
 	return !Next->Action->Line.IsEmpty() ? Next->Action->Line : Next->Step->Label;
 }
 
+FAshfallBenchHudOverlay AAshfallAssemblyBench::GetHudOverlay() const
+{
+	FAshfallBenchHudOverlay Out;
+	if (!IsOpen() || !Session.IsValid() || !Session->Job() || !Layout.IsValid() || !State.IsValid()) return Out;
+	const bool bPulse = GetWorld() && GetWorld()->GetTimeSeconds() < HintPulseUntil;
+	Out.bHintPulse = bPulse;
+	const TOptional<FAshfallAssemblyActionRef> Next = Session->NextAction(HeldPartId, HeldToolId);
+	if (!HeldPartId.IsEmpty())
+	{
+		Out.bCarrying = true;
+		FVector2D Src;
+		if (ToScreen(PointOf(PartPose(HeldPartId)), Src))
+		{
+			Out.Source.bValid = true;
+			Out.Source.Screen = Src;
+		}
+		if (Next.IsSet() && Next->Action->Verb == EAshfallAssemblyVerb::Seat && Next->Action->Part == HeldPartId)
+		{
+			FVector2D Dst;
+			if (ToScreen(SeatTargetPoint(HeldPartId, Next->Action->Target), Dst))
+			{
+				Out.Target.bValid = true;
+				Out.Target.Screen = Dst;
+				Out.Target.Label = TEXT("CLICK TO PLACE");
+				Out.Target.bPulse = true;
+			}
+		}
+	}
+	else if (Next.IsSet())
+	{
+		const FAshfallAssemblyActionDef& A = *Next->Action;
+		const FString ToolId = (!A.Tool.IsEmpty() && A.Tool != TEXT("*")) ? State->Tool(A.Tool) : FString();
+		if (!ToolId.IsEmpty() && HeldToolId != ToolId)
+		{
+			FVector2D Src;
+			if (ToScreen(PointOf(PartPose(ToolId)), Src))
+			{
+				Out.Source.bValid = true;
+				Out.Source.Screen = Src;
+				Out.Source.Label = TEXT("TAKE TOOL");
+				Out.Source.bPulse = bPulse;
+			}
+			FVector2D Dst;
+			if (ToScreen(WorkPoint(Next.GetValue(), FString()), Dst))
+			{
+				Out.Target.bValid = true;
+				Out.Target.Screen = Dst;
+			}
+		}
+		else if (A.Verb == EAshfallAssemblyVerb::Seat && A.Mode != TEXT("inspect"))
+		{
+			FVector2D Src;
+			if (State->Active(A.Part) && ToScreen(PointOf(PartPose(A.Part)), Src))
+			{
+				Out.Source.bValid = true;
+				Out.Source.Screen = Src;
+				Out.Source.Label = TEXT("CLICK TO LIFT");
+				Out.Source.bPulse = bPulse;
+			}
+			FVector2D Dst;
+			if (ToScreen(SeatTargetPoint(A.Part, A.Target), Dst))
+			{
+				Out.Target.bValid = true;
+				Out.Target.Screen = Dst;
+				Out.Target.Label = TEXT("PLACE HERE");
+				Out.Target.bPulse = bPulse;
+			}
+		}
+		else
+		{
+			FVector2D Src;
+			if (ToScreen(WorkPoint(Next.GetValue(), FString()), Src))
+			{
+				Out.Source.bValid = true;
+				Out.Source.Screen = Src;
+				Out.Source.Label = TEXT("WORK HERE");
+				Out.Source.bPulse = bPulse;
+			}
+		}
+	}
+	if (!Focus.IsEmpty())
+	{
+		FVector FocusPoint = FVector::ZeroVector;
+		bool bHasFocusPoint = false;
+		if (!HeldPartId.IsEmpty() && (Focus == TEXT("seat") || Focus == TEXT("start") || Focus == TEXT("clear")))
+		{
+			FocusPoint = SeatTargetPoint(HeldPartId, Focus);
+			bHasFocusPoint = true;
+		}
+		else if (Layout->Part(Focus))
+		{
+			FocusPoint = PointOf(PartPose(Focus));
+			bHasFocusPoint = true;
+		}
+		else if (Layout->Marker(Focus))
+		{
+			FocusPoint = PointOf(MarkerPose(Focus));
+			bHasFocusPoint = true;
+		}
+		FVector2D FocusScreen;
+		if (bHasFocusPoint && ToScreen(FocusPoint, FocusScreen))
+		{
+			Out.Focus.bValid = true;
+			Out.Focus.Screen = FocusScreen;
+		}
+	}
+	return Out;
+}
+
 // ------------------------------------------------------------------------------------------------------------- sound
 void AAshfallAssemblyBench::PlayEvent(const FString& Id) const
 {
@@ -871,16 +1076,55 @@ void AAshfallAssemblyBench::PlayEvent(const FString& Id) const
 		LoadAudioTable(FPaths::GetBaseFilename(Layout->AudioTableAssetPath) + TEXT(".json"));
 	}
 	FBenchAudioEntry* Entry = Events.Find(Id);
-	if (!Entry || Entry->Clips.Num() == 0) return;
-	int32 Pick = FMath::RandHelper(Entry->Clips.Num());
-	if (Entry->Clips.Num() > 1 && Pick == Entry->LastIndex)
+	auto ResolveFallbackBenchSound = [](const FString& EventId) -> FString
 	{
-		Pick = (Pick + 1 + FMath::RandHelper(Entry->Clips.Num() - 1)) % Entry->Clips.Num();
+		static int32 FallbackPick = 0;
+		const int32 Step = ++FallbackPick;
+		if (EventId.StartsWith(TEXT("asm.vise")) || EventId.StartsWith(TEXT("asm.clamp")))
+		{
+			if (EventId.Contains(TEXT("bite")) || EventId.Contains(TEXT("close")))
+				return TEXT("/Game/Ashfall/Ported/Audio/BurnZones/work_unbolt.work_unbolt");
+			if (EventId.Contains(TEXT("release")) || EventId.Contains(TEXT("open")))
+				return TEXT("/Game/Ashfall/Ported/Audio/BurnZones/creak.creak");
+			return FString::Printf(TEXT("/Game/Ashfall/Ported/Audio/ElevenLabs/Bench/damper/damper_tick_0%d.damper_tick_0%d"), (Step % 4) + 1, (Step % 4) + 1);
+		}
+		if (EventId.StartsWith(TEXT("asm.latch")) || EventId.StartsWith(TEXT("asm.screw")))
+		{
+			return (Step % 2 == 0)
+				? FString(TEXT("/Game/Ashfall/Ported/Audio/ElevenLabs/terminal_click.terminal_click"))
+				: FString::Printf(TEXT("/Game/Ashfall/Ported/Audio/ElevenLabs/Bench/damper/damper_tick_0%d.damper_tick_0%d"), (Step % 4) + 1, (Step % 4) + 1);
+		}
+		if (EventId.StartsWith(TEXT("asm.tap")))
+			return TEXT("/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/target_clang.target_clang");
+		if (EventId.StartsWith(TEXT("asm.seat")) || EventId.StartsWith(TEXT("asm.part")))
+			return TEXT("/Game/Ashfall/Ported/Audio/BurnZones/piece_drop.piece_drop");
+		return TEXT("/Game/Ashfall/Ported/Audio/BurnZones/creak.creak");
+	};
+	USoundBase* Sound = nullptr;
+	float Vol = 0.74f;
+	float Pitch = FMath::FRandRange(0.95f, 1.06f);
+	if (Entry && Entry->Clips.Num() > 0)
+	{
+		int32 Pick = FMath::RandHelper(Entry->Clips.Num());
+		if (Entry->Clips.Num() > 1 && Pick == Entry->LastIndex)
+		{
+			Pick = (Pick + 1 + FMath::RandHelper(Entry->Clips.Num() - 1)) % Entry->Clips.Num();
+		}
+		Entry->LastIndex = Pick;
+		Vol = Entry->Volume * 0.74f;
+		Pitch = FMath::FRandRange(Entry->PitchMin, Entry->PitchMax);
+		Sound = LoadObject<USoundBase>(nullptr, *SoundPath(Entry->Clips[Pick]), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	}
-	Entry->LastIndex = Pick;
-	const float Vol = Entry->Volume * 0.74f;
-	const float Pitch = FMath::FRandRange(Entry->PitchMin, Entry->PitchMax);
-	if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *SoundPath(Entry->Clips[Pick]), nullptr, LOAD_NoWarn | LOAD_Quiet))
+	else if (!Id.StartsWith(TEXT("asm.vise")) && !Id.StartsWith(TEXT("asm.clamp")) && !Id.StartsWith(TEXT("asm.latch"))
+		&& !Id.StartsWith(TEXT("asm.screw")) && !Id.StartsWith(TEXT("asm.seat")) && !Id.StartsWith(TEXT("asm.tap")))
+	{
+		return;
+	}
+	if (!Sound)
+	{
+		Sound = LoadObject<USoundBase>(nullptr, *ResolveFallbackBenchSound(Id), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
+	if (Sound)
 		UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation(), Vol, Pitch);
 }
 
@@ -942,7 +1186,8 @@ TSharedRef<FJsonObject> AAshfallAssemblyBench::QaSnapshot() const
 		auto Screen = [&](const TCHAR* Field, const FVector& P) { FVector2D S; if (ToScreen(P, S)) { TArray<TSharedPtr<FJsonValue>> V = { MakeShared<FJsonValueNumber>(S.X), MakeShared<FJsonValueNumber>(S.Y) }; A->SetArrayField(Field, V); } };
 		Screen(TEXT("at"), WorkPoint(R, FString()));
 		if (Layout->Part(R.Action->Part) && State->Active(R.Action->Part)) Screen(TEXT("partAt"), PointOf(PartPose(R.Action->Part)));
-		if (Layout->Marker(R.Action->Target)) Screen(TEXT("targetAt"), PointOf(MarkerPose(R.Action->Target)));
+		if (R.Action->Verb == EAshfallAssemblyVerb::Seat && R.Action->Mode != TEXT("inspect")) Screen(TEXT("targetAt"), SeatTargetPoint(R.Action->Part, R.Action->Target));
+		else if (Layout->Marker(R.Action->Target)) Screen(TEXT("targetAt"), PointOf(MarkerPose(R.Action->Target)));
 		const FString ToolId = R.Action->Tool.IsEmpty() || R.Action->Tool == TEXT("*") ? FString() : State->Tool(R.Action->Tool);
 		if (!ToolId.IsEmpty()) { Screen(TEXT("toolAt"), PointOf(PartPose(ToolId))); A->SetBoolField(TEXT("toolInHand"), ToolId == HeldToolId); }
 		TArray<TSharedPtr<FJsonValue>> Marks;

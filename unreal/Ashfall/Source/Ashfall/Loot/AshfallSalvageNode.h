@@ -11,6 +11,7 @@
 #include "AshfallSalvageNode.generated.h"
 
 class UPointLightComponent;
+class UStaticMeshComponent;
 class AAshfallCharacter;
 
 UCLASS()
@@ -56,6 +57,8 @@ private:
 	FVector PlayerUnity() const;
 	float Now() const;
 
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HeapMesh;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> MarkerDisc;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UPointLightComponent> ReadyLight;
 	TUniquePtr<FAshfallSalvageSearch> SearchPtr;
 };

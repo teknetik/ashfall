@@ -7,7 +7,7 @@
 
 namespace
 {
-	bool Same(const FString& A, const FString& B) { return A.Equals(B, ESearchCase::CaseSensitive); }
+	using AshfallJson::Same;
 	bool Starts(const FString& Text, const TCHAR* Prefix) { return Text.StartsWith(Prefix, ESearchCase::CaseSensitive); }
 
 	FString Name(const FAshfallJournalInputs& In, const FString& NpcId)
@@ -231,7 +231,7 @@ void FAshfallQuestJournal::Arrival(const FAshfallJournalInputs& In)
 	M.Title = TEXT("Arrival in Ward");
 	M.Giver = TEXT("Linn");
 	M.Area = TEXT("Ward · the hill and the market avenue");
-	M.Summary = TEXT("Linn asked you to meet her on the hill. Find your feet in Ward: climb to the Hill Tree, meet the colonists who keep the city running, trade at Basic General and open a link from the Lattice Jack.");
+	M.Summary = TEXT("You woke in the Ward Nano-Infirmary with a salvaged neural Lattice wired into your sight. Meet Linn under the Hill Tree, learn the colonists who keep the oasis running, trade at Basic General and sync your Anchor at the Lattice Jack.");
 	M.Status = In.bCityComplete ? EAshfallMissionStatus::Complete : EAshfallMissionStatus::Active;
 	M.Objective = In.CityObjective;
 	M.Reward = TEXT("A place on the hill.");
@@ -541,10 +541,10 @@ namespace
 
 	// The sequence follows the evidence trail. Each entry is unlocked by its own discovery.
 	const FFreightEntry FreightEntries[] = {
-		{ Notebook, TEXT("Scavenger’s last page"), TEXT("Three nights, the same worker. Match the two strokes in the drawing to the leaning spar at the survey cairn.") },
-		{ Sketch, TEXT("Survey cairn"), TEXT("The notch in the wash aligns with the old loading rail. The pencil marks record a freight route.") },
-		{ Manifest, TEXT("Pell’s manifest"), TEXT("Pell found the same stamp in the Node 07 tally. The receiver’s name is missing, but the consignment still has a loading rail.") },
-		{ Conflict, TEXT("Worker record"), TEXT("IDENTITY CONFLICT. The worker read the wrist unit as a possible receiver. Its acknowledgement never arrived. The same record explains the pistol. The worker logged the loose sidearm as return freight and took it to the depot on its old shift.") },
+		{ Notebook, TEXT("Sera Venn’s last page"), TEXT("Three nights watching the same worker. Match the two strokes in Sera’s sketch to the leaning spar at the survey cairn.") },
+		{ Sketch, TEXT("Survey cairn"), TEXT("The notch in the wash aligns with the old loading rail. Sera Venn’s pencil marks record an active freight route.") },
+		{ Manifest, TEXT("Pell’s manifest"), TEXT("Pell found the same stamp in the Node 07 tally. The receiver’s name is rubbed out, but the consignment still has a loading rail.") },
+		{ Conflict, TEXT("Worker record · Archive Anomaly"), TEXT("IDENTITY CONFLICT. The worker read your wrist unit as a possible receiver. Its acknowledgement never arrived. The same record explains Sera’s pistol—the worker logged it as return freight and carried it to the depot on its old shift.") },
 		{ Seals, TEXT("Freight box"), TEXT("The consignment held pump seals. The ration court and the Karaveen both use this size.") },
 		{ OrenHeard, TEXT("Oren"), TEXT("A dry tap costs the ration court a queue every morning. Bring seals to the court to put it back in service.") },
 		{ CaravanHeard, TEXT("Daro"), TEXT("The cart supplies people beyond the Tube network. Bring seals to the goods dock to get it on the road.") },
@@ -569,14 +569,6 @@ FString FAshfallFreightFieldNotes::Entries(const TSet<FString>& Flags)
 		if (Flags.Contains(E.Flag)) Parts.Add(FString(E.Source) + TEXT("\n") + E.Finding);
 	}
 	return FString::Join(Parts, TEXT("\n\n"));
-}
-
-FString FAshfallFreightFieldNotes::StampAnswer(const TSet<FString>& Flags)
-{
-	if (!Flags.Contains(Sketch)) return FString();
-	if (Flags.Contains(Manifest)) return TEXT("Node 07. Pell matched the mark on the scavenger’s sketch to a consignment in the dock ledger.");
-	if (Flags.Contains(Conflict)) return TEXT("The worker’s loading rail and the scavenger’s route share this mark.");
-	return TEXT("The sketch and the leaning spar share this mark. A dock tally might identify the receiver.");
 }
 
 bool FAshfallFreightFieldNotes::IsDiscovery(const FString& Flag)

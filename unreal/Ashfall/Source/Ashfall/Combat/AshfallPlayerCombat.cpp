@@ -12,6 +12,7 @@
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallCraftingText.h"
+#include "Game/AshfallFieldOrders.h"
 #include "Game/AshfallLatticeModel.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Game/AshfallWeaponLoadout.h"
@@ -20,6 +21,8 @@
 #include "Player/AshfallCharacter.h"
 #include "Player/AshfallPlayerController.h"
 #include "UI/AshfallSettings.h"
+#include "UI/Stations/AshfallStationModels.h"
+#include "UI/Stations/AshfallStations.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -28,20 +31,12 @@
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "InputCoreTypes.h"
+#include "Materials/MaterialInterface.h"
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallPlayerCombat)
 
 namespace AshfallPlayerCombatLocal
 {
 	const TCHAR* const RifleId = TEXT("weapon_field_rifle");
-
-	FTransform UnityLocalToUnreal(const TSharedPtr<FJsonObject>& T)
-	{
-		using FD = FAshfallCombatData;
-		const FVector P = FD::Vec3(T, TEXT("position"));
-		const FQuat Q = FD::Quat(T, TEXT("rotation"));
-		const FVector S = FD::Vec3(T, TEXT("scale"), FVector::OneVector);
-		return FTransform(FAshfallUnitySpace::RotationToUnreal(Q), FAshfallUnitySpace::PositionToUnreal(P), S);
-	}
 
 	float Angle(const FVector& A, const FVector& B)
 	{
@@ -119,6 +114,14 @@ void UAshfallPlayerCombat::Setup(AAshfallCharacter* InCharacter, UAshfallHealthC
 
 void UAshfallPlayerCombat::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (bShieldEffectApplied)
+	{
+		bShieldEffectApplied = false;
+		if (FAshfallSessionCore* C = Core(); C && C->Character())
+		{
+			C->Character()->SetEffects(TEXT("nano:aegis"), nullptr);
+		}
+	}
 	if (Health) { Health->Health.Damaged.RemoveAll(this); Health->Health.Died.RemoveAll(this); Health->Health.AdjustIncomingDamage = nullptr; }
 	Super::EndPlay(Reason);
 }
@@ -141,11 +144,16 @@ void UAshfallPlayerCombat::LoadSounds()
 			const TSharedPtr<FJsonObject> S = V->AsObject();
 			if (FD::Str(S, TEXT("weaponId")) != AshfallPlayerCombatLocal::RifleId) continue;
 			RifleMech = FAshfallCombatSound::LoadAll(S, TEXT("mech")); RifleBody = FAshfallCombatSound::LoadAll(S, TEXT("body")); RifleTail = FAshfallCombatSound::LoadAll(S, TEXT("tail"));
-			RifleEmpty = FAshfallCombatSound::LoadAll(S, TEXT("empty")); RifleDraw = FAshfallCombatSound::LoadAll(S, TEXT("draw")); RifleHolster = FAshfallCombatSound::LoadAll(S, TEXT("holster"));
+	RifleEmpty = FAshfallCombatSound::LoadAll(S, TEXT("empty")); RifleDraw = FAshfallCombatSound::LoadAll(S, TEXT("draw")); RifleHolster = FAshfallCombatSound::LoadAll(S, TEXT("holster"));
 			RifleMechGain = FD::Num(S, TEXT("mechGain"), RifleMechGain); RifleBodyGain = FD::Num(S, TEXT("bodyGain"), RifleBodyGain); RifleTailGain = FD::Num(S, TEXT("tailGain"), RifleTailGain);
 			RifleBurstTailScale = FD::Num(S, TEXT("burstTailScale"), RifleBurstTailScale); RiflePitch = FD::Vec2(S, TEXT("pitch"), RiflePitch);
 		}
 	}
+	HitTickClip = FAshfallCombatSound::Load(TEXT("/Game/Ashfall/Ported/Audio/UI/hit_tick"));
+	HitCritClip = FAshfallCombatSound::Load(TEXT("/Game/Ashfall/Ported/Audio/UI/hit_critical"));
+	HitKillClip = FAshfallCombatSound::Load(TEXT("/Game/Ashfall/Ported/Audio/UI/hit_kill"));
+	ShieldClangClip = FAshfallCombatSound::Load(TEXT("/Game/Ashfall/Ported/Audio/ElevenLabs/Combat/target_clang"));
+	OverheatClip = FAshfallCombatSound::Load(TEXT("/Game/Ashfall/Ported/Audio/BurnZones/jet_tell"));
 }
 
 // ------------------------------------------------------------------------------------------------ queries
@@ -163,7 +171,11 @@ void UAshfallPlayerCombat::Notify(const FString& Text, const FString& Speaker) c
 
 float UAshfallPlayerCombat::Now() const { return GetWorld() ? float(GetWorld()->GetTimeSeconds()) : 0.f; }
 bool UAshfallPlayerCombat::IsAlive() const { return Health && Health->Alive(); }
-bool UAshfallPlayerCombat::InBerms() const { return FeetUnity().X < CityEdgeX; }
+bool UAshfallPlayerCombat::InBerms() const
+{
+	const AAshfallCharacter* C = Character.Get();
+	return C && (-C->GetActorLocation().X < CityEdgeX * 100.0);
+}
 
 FVector UAshfallPlayerCombat::FeetUnity() const
 {
@@ -201,6 +213,13 @@ bool UAshfallPlayerCombat::ActiveWeaponUsesAmmo() const
 {
 	const FAshfallWeaponLoadout* L = Loadout();
 	return L ? FAshfallBermsBallistics::UsesBallisticAmmo(L->WeaponId()) : RifleActive();
+}
+
+int32 UAshfallPlayerCombat::ActiveAmmoCount() const
+{
+	if (!ActiveWeaponUsesAmmo()) return -1;
+	FAshfallSessionCore* C = Core();
+	return C ? C->Shop().Quantity(FAshfallBermsBallistics::ItemIdFor(ActiveAmmoKind)) : 0;
 }
 
 float UAshfallPlayerCombat::EffectiveArmourPenetration() const
@@ -340,15 +359,25 @@ void UAshfallPlayerCombat::OnDied()
 	if (FAshfallSessionCore* C = Core())
 	{
 		FAshfallExpeditionDeath Death;
-		if (FAshfallExpeditionLoss::ApplyDeath(Where.X, CityEdgeX, C->Shop(), C->Character(), C->Crafting(), C->Loot(), C->bSoldScrap, C->PrimerComplete(), Death) && Death.Lost.Num() > 0)
+		if (FAshfallExpeditionLoss::ApplyDeath(Where.X, CityEdgeX, C->Shop(), C->Character(), C->Crafting(), C->Loot(), C->bSoldScrap, C->PrimerComplete(), Death))
 		{
-			bLost = true;
-			FAshfallLootDrops::SpawnCache(GetWorld(), Where, Death.Lost, TEXT("Dropped gear"), true);
-			C->MarkDirty();
+			if (Death.Lost.Num() > 0)
+			{
+				bLost = true;
+				FAshfallLootDrops::SpawnCache(GetWorld(), Where, Death.Lost, TEXT("Dropped gear"), true);
+				C->MarkDirty();
+			}
+			if (UAshfallStations* StationsUi = UAshfallStations::Get(GetWorld()))
+			{
+				AshfallStations::FKnockdown Down;
+				Down.Lost = Death.Lost;
+				Down.Returning = Death.Returning;
+				StationsUi->ShowKnockdown(Down);
+			}
 		}
 		C->Notify(FAshfallKnockDown::Notice(Station ? Station->DisplayName : FString(), bLost), TEXT("Outer Berms"));
 	}
-	FVector SafeTo = Station ? Station->RespawnUnity : PostRespawn;
+	FVector SafeToUe = FAshfallUnitySpace::PositionToUnreal(Station ? Station->RespawnUnity : PostRespawn);
 	const float Yaw = Station ? Station->RespawnYaw : PostYaw;
 	if (Ch)
 	{
@@ -356,22 +385,35 @@ void UAshfallPlayerCombat::OnDied()
 		{
 			FHitResult GroundHit;
 			FCollisionQueryParams Query(SCENE_QUERY_STAT(AshfallRespawnGround), false, Ch);
-			const FVector TraceTop = FAshfallUnitySpace::PositionToUnreal(SafeTo + FVector(0.0, 1.8, 0.0));
-			const FVector TraceBottom = FAshfallUnitySpace::PositionToUnreal(SafeTo - FVector(0.0, 4.0, 0.0));
+			const FVector TraceTop = SafeToUe + FVector(0.0, 0.0, 180.0);
+			const FVector TraceBottom = SafeToUe - FVector(0.0, 0.0, 400.0);
 			if (W->LineTraceSingleByChannel(GroundHit, TraceTop, TraceBottom, ECC_WorldStatic, Query))
 			{
-				SafeTo.Y = FMath::Max(SafeTo.Y, FAshfallUnitySpace::PositionToUnity(GroundHit.ImpactPoint).Y + 0.05);
+				SafeToUe.Z = FMath::Max(SafeToUe.Z, GroundHit.ImpactPoint.Z + 5.0);
 			}
 		}
-		Ch->TeleportFeetTo(FAshfallUnitySpace::PositionToUnreal(SafeTo));
+		Ch->TeleportFeetTo(SafeToUe);
 		Ch->SetActorRotation(FAshfallCombatData::ActorRotationForUnityYaw(Yaw));
 	}
 	Health->Health.Restore();
 	Nano = Stats().NanoMax;
 	OverclockUntil = -1.f;
 	CombatOverchargeUntil = -99.f;
+	ShieldUntil = -99.f;
+	HotUntil = -99.f;
+	NextHotTickAt = -99.f;
+	LastNanoCastTime = -99.f;
+	if (bShieldEffectApplied)
+	{
+		bShieldEffectApplied = false;
+		if (FAshfallSessionCore* C = Core(); C && C->Character())
+		{
+			C->Character()->SetEffects(TEXT("nano:aegis"), nullptr);
+		}
+	}
 	Dodge.Reset();
 	Kick.Clear();
+	ClearTargets();
 	Downed.Broadcast();
 }
 
@@ -389,11 +431,15 @@ bool UAshfallPlayerCombat::TryDodge()
 		return false;
 	}
 	const AAshfallPlayerController* PC = Cast<AAshfallPlayerController>(Ch->GetController());
-	const FVector2D MoveVec = PC ? FVector2D(
+	FVector2D MoveVec = PC ? FVector2D(
 		(PC->IsInputKeyDown(EKeys::D) ? 1.f : 0.f) - (PC->IsInputKeyDown(EKeys::A) ? 1.f : 0.f),
 		(PC->IsInputKeyDown(EKeys::W) ? 1.f : 0.f) - (PC->IsInputKeyDown(EKeys::S) ? 1.f : 0.f)) : FVector2D::ZeroVector;
-	const FRotator ViewRot(0.0, FAshfallUnitySpace::YawToUnreal(Ch->GetViewYaw()), 0.0);
-	const FVector FwdUnity = FAshfallUnitySpace::DirectionToUnity(ViewRot.Vector());
+	if (PC && MoveVec.IsNearlyZero())
+	{
+		const FVector2D Stick(PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX), PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY));
+		if (Stick.SizeSquared() > 0.0225f) MoveVec = Stick;
+	}
+	const FVector FwdUnity = FAshfallCombatData::UnityForward(Ch->GetViewYaw());
 	const FVector DirUnity = FAshfallCombatVerbs::DodgeDirection(MoveVec, FwdUnity);
 	if (!Dodge.TryStart(Now(), DirUnity)) return false;
 	if (InBerms() && bArmed)
@@ -412,16 +458,20 @@ bool UAshfallPlayerCombat::TryShove()
 	AAshfallCharacter* Ch = Character.Get();
 	if (!Ch || !bArmed || !InBerms() || !IsAlive() || Now() < ShoveReadyAt) return false;
 	ShoveReadyAt = Now() + FAshfallCombatVerbs::ShoveCooldown;
-	const FRotator ViewRot(0.0, FAshfallUnitySpace::YawToUnreal(Ch->GetViewYaw()), 0.0);
-	const FVector FwdUnity = FAshfallUnitySpace::DirectionToUnity(ViewRot.Vector());
-	const FVector Me = FeetUnity();
+	const FRotator ViewRot = Ch->GetController() ? Ch->GetControlRotation() : FAshfallCombatData::ActorRotationForUnityYaw(Ch->GetViewYaw());
+	const FVector FwdUe = FVector(ViewRot.Vector().X, ViewRot.Vector().Y, 0.0).GetSafeNormal();
+	const FVector MeUe = Ch->GetFeetLocation();
+	const float ShoveRangeCm = FAshfallCombatVerbs::ShoveRange * 100.f;
 	int32 HitCount = 0;
 	for (AAshfallDroid* D : AAshfallDroid::ActiveIn(GetWorld()))
 	{
 		if (!D || !D->IsAliveDroid()) continue;
-		const FVector Pos = D->PositionUnity();
-		if (!FAshfallCombatVerbs::InShoveCone(Me, FwdUnity, Pos)) continue;
-		D->ApplyShove(Pos - Me, FAshfallCombatVerbs::ShoveKnockback, FAshfallCombatVerbs::ShoveStaggerSeconds, FAshfallCombatVerbs::ShoveDamage);
+		const FVector DroidUe = D->GetFeetLocation();
+		const FVector FlatToUe(DroidUe.X - MeUe.X, DroidUe.Y - MeUe.Y, 0.0);
+		const float DistCm = float(FlatToUe.Size());
+		if (DistCm > ShoveRangeCm) continue;
+		if (DistCm >= 25.f && !FwdUe.IsNearlyZero() && AshfallPlayerCombatLocal::Angle(FwdUe, FlatToUe / DistCm) > FAshfallCombatVerbs::ShoveHalfAngle) continue;
+		D->ApplyShove(FAshfallUnitySpace::DirectionToUnity(FlatToUe), FAshfallCombatVerbs::ShoveKnockback, FAshfallCombatVerbs::ShoveStaggerSeconds, FAshfallCombatVerbs::ShoveDamage);
 		++HitCount;
 	}
 	++Shoves;
@@ -429,6 +479,183 @@ bool UAshfallPlayerCombat::TryShove()
 	Impulse.Add(FAshfallImpulseState::ForVerb(EAshfallCombatVerbKind::Shove, .2f, .28f, .36f, .24f));
 	if (DrawClip) FAshfallCombatSound::Play2D(this, DrawClip, HitCount > 0 ? .85f : .55f);
 	return true;
+}
+
+namespace AshfallPlayerCombatLocal
+{
+	bool IsValidTarget(const AAshfallDroid* Droid)
+	{
+		return Droid && Droid->IsAliveDroid() && !Droid->IsHidden() && !Droid->IsParked();
+	}
+}
+
+AAshfallDroid* UAshfallPlayerCombat::GetPrimaryTarget() const
+{
+	AAshfallDroid* D = PrimaryTarget.Get();
+	return AshfallPlayerCombatLocal::IsValidTarget(D) ? D : nullptr;
+}
+
+AAshfallDroid* UAshfallPlayerCombat::GetSecondaryTarget() const
+{
+	AAshfallDroid* D = SecondaryTarget.Get();
+	return AshfallPlayerCombatLocal::IsValidTarget(D) ? D : nullptr;
+}
+
+AAshfallDroid* UAshfallPlayerCombat::GetNanoTarget() const
+{
+	if (AAshfallDroid* Sec = GetSecondaryTarget()) return Sec;
+	return GetPrimaryTarget();
+}
+
+void UAshfallPlayerCombat::SetPrimaryTarget(AAshfallDroid* Droid)
+{
+	if (AshfallPlayerCombatLocal::IsValidTarget(Droid))
+	{
+		PrimaryTarget = Droid;
+	}
+	else if (!Droid)
+	{
+		PrimaryTarget.Reset();
+	}
+}
+
+void UAshfallPlayerCombat::ClearTargets()
+{
+	PrimaryTarget.Reset();
+	SecondaryTarget.Reset();
+	bSelfTargeted = false;
+}
+
+void UAshfallPlayerCombat::SelectSelfTarget()
+{
+	if (!IsAlive()) return;
+	const bool bWasSelf = bSelfTargeted;
+	bSelfTargeted = true;
+	SecondaryTarget.Reset();
+	if (HitTickClip)
+	{
+		FAshfallCombatSound::Play2D(this, HitTickClip, 0.28f, 1.45f);
+	}
+	if (!bWasSelf)
+	{
+		Notify(TEXT("Target locked: Self (F1)."), TEXT("Lattice"));
+	}
+}
+
+AAshfallDroid* UAshfallPlayerCombat::TargetUnderCrosshair(float MaxDistCm)
+{
+	UWorld* World = GetWorld();
+	const AAshfallCharacter* Ch = Character.Get();
+	if (!World || !Ch || !IsAlive()) return nullptr;
+	const APlayerController* PC = Cast<AAshfallPlayerController>(Ch->GetController());
+	const APlayerCameraManager* Cam = PC ? PC->PlayerCameraManager.Get() : nullptr;
+	const FVector CamLoc = Cam ? Cam->GetCameraLocation() : Ch->GetActorLocation() + FVector(0.0, 0.0, 150.0);
+	const FVector CamFwd = Cam ? Cam->GetCameraRotation().Vector() : Ch->GetActorRotation().Vector();
+	AAshfallDroid* Best = nullptr;
+	float BestDot = 0.90f;
+	for (AAshfallDroid* D : AAshfallDroid::ActiveIn(World))
+	{
+		if (!AshfallPlayerCombatLocal::IsValidTarget(D)) continue;
+		const FVector To = (D->GetFeetLocation() + FVector(0.0, 0.0, 90.0)) - CamLoc;
+		const float Dist = float(To.Size());
+		if (Dist < 10.f || Dist > MaxDistCm) continue;
+		const float Dot = float(FVector::DotProduct(CamFwd, To / Dist));
+		if (Dot > BestDot)
+		{
+			BestDot = Dot;
+			Best = D;
+		}
+	}
+	if (Best)
+	{
+		PrimaryTarget = Best;
+		SecondaryTarget = Best;
+		bSelfTargeted = false;
+		if (HitTickClip)
+		{
+			FAshfallCombatSound::Play2D(this, HitTickClip, 0.25f, 1.25f);
+		}
+	}
+	return Best;
+}
+
+AAshfallDroid* UAshfallPlayerCombat::CycleSecondaryTarget()
+{
+	UWorld* World = GetWorld();
+	AAshfallCharacter* Ch = Character.Get();
+	if (!World || !Ch || (!bArmed && !InBerms()) || !IsAlive()) return nullptr;
+
+	const APlayerController* PC = Cast<AAshfallPlayerController>(Ch->GetController());
+	const APlayerCameraManager* Cam = PC ? PC->PlayerCameraManager.Get() : nullptr;
+	const FVector OriginUe = Cam ? Cam->GetCameraLocation() : Ch->GetActorLocation() + FVector(0.0, 0.0, 150.0);
+	const FRotator ViewRot = Cam ? Cam->GetCameraRotation() : Ch->GetActorRotation();
+	const FVector FwdUe = ViewRot.Vector();
+	const FVector RightUe = FRotationMatrix(ViewRot).GetUnitAxis(EAxis::Y);
+	const float MaxDistCm = 4500.f;
+
+	struct FCandidate
+	{
+		AAshfallDroid* Droid = nullptr;
+		float Dot = 0.f;
+		float ScreenX = 0.f;
+		float Dist = 0.f;
+		bool bIsPrimary = false;
+	};
+	TArray<FCandidate> FrontCandidates;
+	TArray<FCandidate> AllCandidates;
+
+	AAshfallDroid* CurPrimary = GetPrimaryTarget();
+	for (AAshfallDroid* D : AAshfallDroid::ActiveIn(World))
+	{
+		if (!AshfallPlayerCombatLocal::IsValidTarget(D)) continue;
+		const FVector To = (D->GetFeetLocation() + FVector(0.0, 0.0, 100.0)) - OriginUe;
+		const float Dist = float(To.Size());
+		if (Dist < 10.f || Dist > MaxDistCm) continue;
+		const FVector Dir = To / Dist;
+		const float Dot = float(FVector::DotProduct(FwdUe, Dir));
+		const float Side = float(FVector::DotProduct(RightUe, Dir));
+		FCandidate C{ D, Dot, Side, Dist, D == CurPrimary };
+		AllCandidates.Add(C);
+		if (Dot > 0.15f)
+		{
+			FrontCandidates.Add(C);
+		}
+	}
+
+	TArray<FCandidate>& Pool = FrontCandidates.Num() > 0 ? FrontCandidates : AllCandidates;
+	if (Pool.Num() == 0)
+	{
+		SecondaryTarget.Reset();
+		return nullptr;
+	}
+
+	// Put non-primary targets first (ordered left-to-right across the view) so Tab immediately picks a secondary CC target.
+	const bool bPreferOther = Pool.Num() > 1;
+	Pool.Sort([bPreferOther](const FCandidate& A, const FCandidate& B)
+	{
+		if (bPreferOther && A.bIsPrimary != B.bIsPrimary) return !A.bIsPrimary;
+		if (!FMath::IsNearlyEqual(A.ScreenX, B.ScreenX, 0.05f)) return A.ScreenX < B.ScreenX;
+		return A.Dist < B.Dist;
+	});
+
+	AAshfallDroid* CurSec = GetSecondaryTarget();
+	int32 NextIdx = 0;
+	for (int32 I = 0; I < Pool.Num(); ++I)
+	{
+		if (Pool[I].Droid == CurSec)
+		{
+			NextIdx = (I + 1) % Pool.Num();
+			break;
+		}
+	}
+	AAshfallDroid* Chosen = Pool[NextIdx].Droid;
+	SecondaryTarget = Chosen;
+	bSelfTargeted = false;
+	if (HitTickClip)
+	{
+		FAshfallCombatSound::Play2D(this, HitTickClip, 0.25f, 1.25f);
+	}
+	return Chosen;
 }
 
 bool UAshfallPlayerCombat::TryNanoEmp()
@@ -446,27 +673,132 @@ bool UAshfallPlayerCombat::TryNanoEmp()
 	const float CpuSpeed = C->Character() ? FMath::Max(1.f, C->Character()->Stat(TEXT("latticeCpuSpeed"))) : 1.f;
 	Nano -= Cost;
 	LastShotTime = Now();
+	LastNanoCastTime = Now();
 	EmpReadyAt = Now() + FAshfallCombatVerbs::EmpCooldown / CpuSpeed;
-	const FVector Me = FeetUnity();
-	int32 Affected = 0;
+	const AAshfallCharacter* Ch = Character.Get();
+	const FVector MeUe = Ch ? Ch->GetFeetLocation() : FVector::ZeroVector;
+	const double RadiusCm = double(FAshfallCombatVerbs::EmpRadius) * 100.0;
+	const double RadiusSqCm = RadiusCm * RadiusCm;
+	const double CastRangeCm = double(FAshfallCombatVerbs::EmpCastRange) * 100.0;
+	const double CastRangeSqCm = CastRangeCm * CastRangeCm;
+	TSet<AAshfallDroid*> StunnedSet;
+	AAshfallDroid* Focused = GetNanoTarget();
+	if (Focused && FVector::DistSquared2D(MeUe, Focused->GetFeetLocation()) <= CastRangeSqCm)
+	{
+		Focused->ApplyEmp(FAshfallCombatVerbs::EmpStunSeconds, FAshfallCombatVerbs::EmpArmourStripFraction, FAshfallCombatVerbs::EmpArmourStripSeconds);
+		StunnedSet.Add(Focused);
+		if (Ch)
+		{
+			const FVector Start = MuzzleUnreal();
+			const FVector End = Focused->GetFeetLocation() + FVector(0.0, 0.0, 100.0);
+			AAshfallCombatFx::Tracer(GetWorld(), Start, End, FLinearColor(.35f, 2.8f, 4.f), 2.0f, 0.14f);
+		}
+	}
 	for (AAshfallDroid* D : AAshfallDroid::ActiveIn(GetWorld()))
 	{
-		if (!D || !D->IsAliveDroid()) continue;
-		if (!FAshfallCombatVerbs::InEmpRadius(Me, D->PositionUnity())) continue;
+		if (!D || !D->IsAliveDroid() || StunnedSet.Contains(D)) continue;
+		if (FVector::DistSquared2D(MeUe, D->GetFeetLocation()) > RadiusSqCm) continue;
 		D->ApplyEmp(FAshfallCombatVerbs::EmpStunSeconds, FAshfallCombatVerbs::EmpArmourStripFraction, FAshfallCombatVerbs::EmpArmourStripSeconds);
-		++Affected;
+		StunnedSet.Add(D);
 	}
+	const int32 Affected = StunnedSet.Num();
 	++EmpPulses;
-	if (AAshfallCharacter* Ch = Character.Get())
+	if (Ch)
 	{
 		AAshfallCombatFx::Sparks(GetWorld(), Ch->GetActorLocation() + FVector(0, 0, 20.0), FVector::UpVector, FLinearColor(.4f, 3.f, 4.f), 18);
 	}
 	Kick.Add(2.8f, 0.f, .5f, .22f);
 	Impulse.Add(FAshfallImpulseState::ForVerb(EAshfallCombatVerbKind::Emp, .2f, .28f, .36f, .24f));
 	FAshfallCombatSound::Play2D(this, ShotClip, .65f);
-	Notify(Affected > 0
-		? FString::Printf(TEXT("EMP Disruptor pulsed — %d droid%s stunned and armour stripped."), Affected, Affected == 1 ? TEXT("") : TEXT("s"))
-		: TEXT("EMP Disruptor pulsed (no droids in range)."));
+	if (Affected == 1 && Focused && StunnedSet.Contains(Focused))
+	{
+		const FString TargetName = Focused->GetDisplayName().IsEmpty() ? Focused->GetDroidId() : Focused->GetDisplayName();
+		Notify(FString::Printf(TEXT("EMP Disruptor stunned %s (%.1f s)."), *TargetName, FAshfallCombatVerbs::EmpStunSeconds));
+	}
+	else
+	{
+		Notify(Affected > 0
+			? FString::Printf(TEXT("EMP Disruptor pulsed — %d target%s stunned and armour stripped."), Affected, Affected == 1 ? TEXT("") : TEXT("s"))
+			: TEXT("EMP Disruptor pulsed (no targets in range)."));
+	}
+	return true;
+}
+
+bool UAshfallPlayerCombat::TryNanoSnare()
+{
+	FAshfallSessionCore* C = Core();
+	if (!C || !InBerms() || !IsAlive()) return false;
+	if (C->Device() && !C->Device()->Online(FAshfallLatticeModel::NanoSnare)) return false;
+	if (Now() < SnareReadyAt)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.2f; Notify(FString::Printf(TEXT("Lattice Snare recharging (%.1f s)."), SnareReadyAt - Now()), TEXT("Lattice")); }
+		return false;
+	}
+	if (bSelfTargeted)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("Cannot snare yourself. Press Tab to target a hostile."), TEXT("Lattice")); }
+		return false;
+	}
+	const AAshfallCharacter* Ch = Character.Get();
+	if (!Ch) return false;
+	const FVector MeUe = Ch->GetFeetLocation();
+	const double SnareRangeCm = double(FAshfallCombatVerbs::SnareRange) * 100.0;
+	const double SnareRangeSqCm = SnareRangeCm * SnareRangeCm;
+
+	AAshfallDroid* Target = GetNanoTarget();
+	if (Target && FVector::DistSquared2D(MeUe, Target->GetFeetLocation()) > SnareRangeSqCm)
+	{
+		Target = nullptr;
+	}
+	if (!Target)
+	{
+		const APlayerController* PC = Cast<AAshfallPlayerController>(Ch->GetController());
+		const APlayerCameraManager* Cam = PC ? PC->PlayerCameraManager.Get() : nullptr;
+		const FVector CamLoc = Cam ? Cam->GetCameraLocation() : Ch->GetActorLocation();
+		const FVector CamFwd = Cam ? Cam->GetCameraRotation().Vector() : Ch->GetActorRotation().Vector();
+		float BestDot = 0.85f;
+		for (AAshfallDroid* D : AAshfallDroid::ActiveIn(GetWorld()))
+		{
+			if (!AshfallPlayerCombatLocal::IsValidTarget(D)) continue;
+			if (FVector::DistSquared2D(MeUe, D->GetFeetLocation()) > SnareRangeSqCm) continue;
+			const FVector To = (D->GetFeetLocation() + FVector(0.0, 0.0, 90.0)) - CamLoc;
+			const float Dist = float(To.Size());
+			if (Dist < 10.f) continue;
+			const float Dot = float(FVector::DotProduct(CamFwd, To / Dist));
+			if (Dot > BestDot)
+			{
+				BestDot = Dot;
+				Target = D;
+			}
+		}
+	}
+	if (!Target)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("No hostile target in snare range (Tab to cycle targets).")); }
+		return false;
+	}
+	const float Reduction = C->Character() ? FMath::Clamp(C->Character()->Stat(TEXT("nanoCostReduction")), 0.f, .75f) : 0.f;
+	const float Cost = FAshfallCombatVerbs::SnareNanoCost * (1.f - Reduction);
+	if (Nano < Cost)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 2.f; Notify(FString::Printf(TEXT("Need %.0f nano charge for Lattice Snare. Use a Nanostim to replenish."), Cost)); }
+		return false;
+	}
+	const float CpuSpeed = C->Character() ? FMath::Max(1.f, C->Character()->Stat(TEXT("latticeCpuSpeed"))) : 1.f;
+	Nano -= Cost;
+	LastShotTime = Now();
+	LastNanoCastTime = Now();
+	SnareReadyAt = Now() + FAshfallCombatVerbs::SnareCooldown / CpuSpeed;
+	Target->ApplySnare(FAshfallCombatVerbs::SnareDuration, FAshfallCombatVerbs::SnareSpeedScale);
+	++Snares;
+	const FVector Start = MuzzleUnreal();
+	const FVector End = Target->GetFeetLocation() + FVector(0.0, 0.0, 45.0);
+	AAshfallCombatFx::Tracer(GetWorld(), Start, End, FLinearColor(.25f, 2.5f, 1.8f), 1.8f, 0.14f);
+	Kick.Add(1.8f, 0.f, .5f, .18f);
+	Impulse.Add(FAshfallImpulseState::ForVerb(EAshfallCombatVerbKind::Emp, .15f, .2f, .25f, .18f));
+	if (DrawClip) FAshfallCombatSound::Play2D(this, DrawClip, .7f, 1.25f);
+	const FString TargetName = Target->GetDisplayName().IsEmpty() ? Target->GetDroidId() : Target->GetDisplayName();
+	Notify(FString::Printf(TEXT("Lattice Snare slowed %s (%.0f s)."), *TargetName, FAshfallCombatVerbs::SnareDuration), TEXT("Lattice"));
 	return true;
 }
 
@@ -493,6 +825,7 @@ bool UAshfallPlayerCombat::TryNanoOvercharge()
 	const float Dur = FAshfallCombatVerbs::OverchargeSeconds(bEye);
 	Nano -= Cost;
 	LastShotTime = Now();
+	LastNanoCastTime = Now();
 	CombatOverchargeUntil = Now() + Dur;
 	OverchargeReadyAt = Now() + FAshfallCombatVerbs::OverchargeCooldown / CpuSpeed;
 	++Overcharges;
@@ -502,6 +835,188 @@ bool UAshfallPlayerCombat::TryNanoOvercharge()
 		? FString::Printf(TEXT("Nano Overcharge + Optic Suite active (%.0f s): +armour pen, +fire rate, wider optic lock."), Dur)
 		: TEXT("Nano Overcharge active (6 s): +armour pen, +fire rate, +20% damage."));
 	return true;
+}
+
+bool UAshfallPlayerCombat::TryNanoShield()
+{
+	FAshfallSessionCore* C = Core();
+	if (!C || !IsAlive()) return false;
+	if (C->Device() && !C->Device()->Online(FAshfallLatticeModel::NanoAegis)) return false;
+	if (Now() < ShieldReadyAt)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.2f; Notify(FString::Printf(TEXT("Lattice Shield recharging (%.1f s)."), ShieldReadyAt - Now()), TEXT("Lattice")); }
+		return false;
+	}
+	if (!bSelfTargeted)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("Press F1 to target yourself before running Lattice Shield."), TEXT("Lattice")); }
+		return false;
+	}
+	const float Reduction = C->Character() ? FMath::Clamp(C->Character()->Stat(TEXT("nanoCostReduction")), 0.f, .75f) : 0.f;
+	const float Cost = FAshfallCombatVerbs::ShieldNanoCost * (1.f - Reduction);
+	if (Nano < Cost)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 2.f; Notify(FString::Printf(TEXT("Need %.0f nano for Lattice Shield. Use a Nanostim to replenish."), Cost), TEXT("Lattice")); }
+		return false;
+	}
+	const float CpuSpeed = C->Character() ? FMath::Max(1.f, C->Character()->Stat(TEXT("latticeCpuSpeed"))) : 1.f;
+	Nano -= Cost;
+	LastShotTime = Now();
+	LastNanoCastTime = Now();
+	ShieldReadyAt = Now() + FAshfallCombatVerbs::ShieldCooldown / CpuSpeed;
+	ShieldUntil = Now() + FAshfallCombatVerbs::ShieldDuration;
+	++ShieldsCast;
+	if (FAshfallCharacterModel* Model = C->Character())
+	{
+		const TArray<FAshfallCharacterModifier> Mods = {
+			{ TEXT("armour"), FAshfallCombatVerbs::ShieldArmourBonus, 0.f },
+			{ TEXT("physicalResistance"), FAshfallCombatVerbs::ShieldPhysicalResistBonus, 0.f }
+		};
+		Model->SetEffects(TEXT("nano:aegis"), &Mods);
+		bShieldEffectApplied = true;
+	}
+	if (const AAshfallCharacter* Ch = Character.Get())
+	{
+		const FVector Torso = Ch->GetActorLocation() + FVector(0.0, 0.0, 40.0);
+		AAshfallCombatFx::Sparks(GetWorld(), Torso, FVector::UpVector, FLinearColor(.35f, 2.8f, 4.f), 16);
+		AAshfallCombatFx::Flash(GetWorld(), Torso, FLinearColor(.35f, 2.8f, 4.f), 8.f, .12f, 280.f, 260.f);
+	}
+	if (USoundBase* Clip = ShieldClangClip ? ShieldClangClip : DrawClip)
+	{
+		FAshfallCombatSound::Play2D(this, Clip, 0.55f, 1.25f);
+	}
+	Notify(FString::Printf(TEXT("Lattice Shield active (%.0f s): +%d armour, +%d%% physical resistance."),
+		FAshfallCombatVerbs::ShieldDuration, FMath::RoundToInt(FAshfallCombatVerbs::ShieldArmourBonus),
+		FMath::RoundToInt(FAshfallCombatVerbs::ShieldPhysicalResistBonus * 100.f)), TEXT("Lattice"));
+	return true;
+}
+
+bool UAshfallPlayerCombat::TryNanoHot()
+{
+	FAshfallSessionCore* C = Core();
+	if (!C || !IsAlive()) return false;
+	if (C->Device() && !C->Device()->Online(FAshfallLatticeModel::NanoMend)) return false;
+	if (Now() < HotReadyAt)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.2f; Notify(FString::Printf(TEXT("Nano Mend recharging (%.1f s)."), HotReadyAt - Now()), TEXT("Lattice")); }
+		return false;
+	}
+	if (!bSelfTargeted)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("Press F1 to target yourself before running Nano Mend."), TEXT("Lattice")); }
+		return false;
+	}
+	const float Reduction = C->Character() ? FMath::Clamp(C->Character()->Stat(TEXT("nanoCostReduction")), 0.f, .75f) : 0.f;
+	const float Cost = FAshfallCombatVerbs::HotNanoCost * (1.f - Reduction);
+	if (Nano < Cost)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 2.f; Notify(FString::Printf(TEXT("Need %.0f nano for Nano Mend. Use a Nanostim to replenish."), Cost), TEXT("Lattice")); }
+		return false;
+	}
+	const float CpuSpeed = C->Character() ? FMath::Max(1.f, C->Character()->Stat(TEXT("latticeCpuSpeed"))) : 1.f;
+	Nano -= Cost;
+	LastShotTime = Now();
+	LastNanoCastTime = Now();
+	HotReadyAt = Now() + FAshfallCombatVerbs::HotCooldown / CpuSpeed;
+	HotUntil = Now() + FAshfallCombatVerbs::HotDuration;
+	NextHotTickAt = Now() + FAshfallCombatVerbs::HotTickInterval;
+	++HotsCast;
+	Heal(FAshfallCombatVerbs::HotHealPerTick * C->HealingScale());
+	if (const AAshfallCharacter* Ch = Character.Get())
+	{
+		AAshfallCombatFx::Sparks(GetWorld(), Ch->GetActorLocation() + FVector(0.0, 0.0, 25.0), FVector::UpVector, FLinearColor(.25f, 3.2f, 1.9f), 14);
+	}
+	if (DrawClip)
+	{
+		FAshfallCombatSound::Play2D(this, DrawClip, 0.6f, 1.35f);
+	}
+	Notify(FString::Printf(TEXT("Nano Mend active (%.0f s): restoring health over time."), FAshfallCombatVerbs::HotDuration), TEXT("Lattice"));
+	return true;
+}
+
+bool UAshfallPlayerCombat::TryNanoRepair()
+{
+	FAshfallSessionCore* C = Core();
+	if (!C || !IsAlive()) return false;
+	if (C->Device() && !C->Device()->Online(FAshfallLatticeModel::NanoRepair)) return false;
+	if (Now() < RepairReadyAt)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.2f; Notify(FString::Printf(TEXT("Nano Repair recharging (%.1f s)."), RepairReadyAt - Now()), TEXT("Lattice")); }
+		return false;
+	}
+	if (!bSelfTargeted)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("Press F1 to target yourself before running Nano Repair."), TEXT("Lattice")); }
+		return false;
+	}
+	const float Reduction = C->Character() ? FMath::Clamp(C->Character()->Stat(TEXT("nanoCostReduction")), 0.f, .75f) : 0.f;
+	const float Cost = FAshfallCombatVerbs::RepairNanoCost * (1.f - Reduction);
+	if (Nano < Cost)
+	{
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 2.f; Notify(FString::Printf(TEXT("Need %.0f nano for Nano Repair. Use a Nanostim to replenish."), Cost), TEXT("Lattice")); }
+		return false;
+	}
+	const float CpuSpeed = C->Character() ? FMath::Max(1.f, C->Character()->Stat(TEXT("latticeCpuSpeed"))) : 1.f;
+	Nano -= Cost;
+	LastShotTime = Now();
+	LastNanoCastTime = Now();
+	RepairReadyAt = Now() + FAshfallCombatVerbs::RepairCooldown / CpuSpeed;
+	++RepairsCast;
+	const float Gained = Heal(FAshfallCombatVerbs::RepairHealAmount * C->HealingScale());
+	if (const AAshfallCharacter* Ch = Character.Get())
+	{
+		AAshfallCombatFx::Sparks(GetWorld(), Ch->GetActorLocation() + FVector(0.0, 0.0, 25.0), FVector::UpVector, FLinearColor(.25f, 3.2f, 1.9f), 14);
+	}
+	if (DrawClip) FAshfallCombatSound::Play2D(this, DrawClip, 0.65f, 1.15f);
+	Notify(FString::Printf(TEXT("Nano Repair restored +%d health."), FMath::RoundToInt(Gained)), TEXT("Lattice"));
+	return true;
+}
+
+bool UAshfallPlayerCombat::TryRunLatticeProgram(const FString& ProgramId)
+{
+	if (ProgramId == FAshfallLatticeModel::NanoAegis) return TryNanoShield();
+	if (ProgramId == FAshfallLatticeModel::NanoMend) return TryNanoHot();
+	if (ProgramId == FAshfallLatticeModel::NanoSnare) return TryNanoSnare();
+	if (ProgramId == FAshfallLatticeModel::NanoRepair) return TryNanoRepair();
+	if (ProgramId == FAshfallLatticeModel::EmpPulse) return TryNanoEmp();
+	if (ProgramId == FAshfallLatticeModel::NanoOvercharge) return TryNanoOvercharge();
+	return false;
+}
+
+float UAshfallPlayerCombat::ProgramCooldownRemaining(const FString& ProgramId) const
+{
+	const float N = Now();
+	if (ProgramId == FAshfallLatticeModel::NanoAegis) return FMath::Max(0.f, ShieldReadyAt - N);
+	if (ProgramId == FAshfallLatticeModel::NanoMend) return FMath::Max(0.f, HotReadyAt - N);
+	if (ProgramId == FAshfallLatticeModel::NanoSnare) return FMath::Max(0.f, SnareReadyAt - N);
+	if (ProgramId == FAshfallLatticeModel::NanoRepair) return FMath::Max(0.f, RepairReadyAt - N);
+	if (ProgramId == FAshfallLatticeModel::EmpPulse) return FMath::Max(0.f, EmpReadyAt - N);
+	if (ProgramId == FAshfallLatticeModel::NanoOvercharge) return FMath::Max(0.f, OverchargeReadyAt - N);
+	return 0.f;
+}
+
+float UAshfallPlayerCombat::ProgramCooldownFraction(const FString& ProgramId) const
+{
+	const float Rem = ProgramCooldownRemaining(ProgramId);
+	if (Rem <= 0.f) return 0.f;
+	const FAshfallSessionCore* C = Core();
+	const float CpuSpeed = (C && C->Character()) ? FMath::Max(1.f, C->Character()->Stat(TEXT("latticeCpuSpeed"))) : 1.f;
+	float Base = 1.f;
+	if (ProgramId == FAshfallLatticeModel::NanoAegis) Base = FAshfallCombatVerbs::ShieldCooldown;
+	else if (ProgramId == FAshfallLatticeModel::NanoMend) Base = FAshfallCombatVerbs::HotCooldown;
+	else if (ProgramId == FAshfallLatticeModel::NanoSnare) Base = FAshfallCombatVerbs::SnareCooldown;
+	else if (ProgramId == FAshfallLatticeModel::NanoRepair) Base = FAshfallCombatVerbs::RepairCooldown;
+	else if (ProgramId == FAshfallLatticeModel::EmpPulse) Base = FAshfallCombatVerbs::EmpCooldown;
+	else if (ProgramId == FAshfallLatticeModel::NanoOvercharge) Base = FAshfallCombatVerbs::OverchargeCooldown;
+	return FMath::Clamp(Rem / FMath::Max(0.1f, Base / CpuSpeed), 0.f, 1.f);
+}
+
+bool UAshfallPlayerCombat::IsProgramActive(const FString& ProgramId) const
+{
+	if (ProgramId == FAshfallLatticeModel::NanoAegis) return IsShieldActive();
+	if (ProgramId == FAshfallLatticeModel::NanoMend) return IsHotActive();
+	if (ProgramId == FAshfallLatticeModel::NanoOvercharge) return IsOvercharged();
+	return false;
 }
 
 // ------------------------------------------------------------------------------------------------ draw / fire
@@ -601,9 +1116,19 @@ void UAshfallPlayerCombat::ToggleDraw(const FString& InSlot)
 	Notify(bArmed ? (RifleActive() ? TEXT("Field rifle drawn. Left mouse fires (hold for bursts); hold right mouse to aim.") : TEXT("Scrap pistol drawn. Left mouse fires; hold right mouse to aim.")) : Name + TEXT(" holstered."));
 }
 
-void UAshfallPlayerCombat::HolsterForBench()
+void UAshfallPlayerCombat::CycleOrToggleWeapon()
 {
-	bArmed = false;
+	const FString Other = (ActiveSlotValue == TEXT("primary")) ? TEXT("secondary") : TEXT("primary");
+	if (!bArmed)
+	{
+		ToggleDraw(ActiveSlotValue);
+		if (!bArmed) ToggleDraw(Other);
+		return;
+	}
+	FAshfallSessionCore* C = Core();
+	const FAshfallCraftWeapon* W = (C && C->Character() && C->Crafting()) ? C->Crafting()->FindWeapon(C->Character()->Equipped(Other)) : nullptr;
+	const bool bHasOther = W && C->Crafting()->GetLoadout(W->Id) && !OnBench(Other);
+	ToggleDraw(bHasOther ? Other : ActiveSlotValue);
 }
 
 EAshfallRifleAmmo UAshfallPlayerCombat::CycleAmmo()
@@ -618,8 +1143,20 @@ EAshfallRifleAmmo UAshfallPlayerCombat::CycleAmmo()
 	return ActiveAmmoKind;
 }
 
+float UAshfallPlayerCombat::ComputeRuntimeShotCone(float BaseConeDegrees, bool bAiming)
+{
+	return FMath::Max(0.f, BaseConeDegrees) * (bAiming ? 0.55f : 0.72f);
+}
+
+FVector2D UAshfallPlayerCombat::ComputeShotScatter(float ConeDegrees, float AngleRadians, float RadialUnit01)
+{
+	const float R = FMath::Pow(FMath::Clamp(RadialUnit01, 0.f, 1.f), 1.25f) * FMath::Max(0.f, ConeDegrees);
+	return FVector2D(FMath::Cos(AngleRadians) * R, FMath::Sin(AngleRadians) * R);
+}
+
 UAshfallHealthComponent* UAshfallPlayerCombat::AimAssist(const FVector& OriginUe, const FVector& ForwardUe, float MaxDistanceCm, float RangeCm, float Degrees) const
 {
+	(void)MaxDistanceCm;
 	UAshfallHealthComponent* Best = nullptr;
 	float BestAngle = Degrees;
 	UWorld* World = GetWorld();
@@ -628,7 +1165,7 @@ UAshfallHealthComponent* UAshfallPlayerCombat::AimAssist(const FVector& OriginUe
 		if (!H || !H->Alive() || H == Health) continue;
 		const FVector To = H->AimPointUnreal() - OriginUe;
 		const float D = float(To.Size());
-		if (D > RangeCm || D > MaxDistanceCm + 250.f) continue;
+		if (D > RangeCm) continue;
 		const float A = AshfallPlayerCombatLocal::Angle(ForwardUe, To);
 		if (A >= BestAngle) continue;
 		FHitResult Block;
@@ -718,14 +1255,21 @@ void UAshfallPlayerCombat::Fire()
 	const float RangeCm = S.Range * 100.f;
 	const bool bMoving = Ch->GetGroundSpeed() > FAshfallWeaponBallistics::MovingSpeed;
 	float Cone = FAshfallWeaponBallistics::Cone(S.Spread, S.Accuracy, bAiming, bMoving)
-		* (Rules ? FAshfallWeaponCondition::SpreadScale(Rules, L->Durability()) : 1.f);
+		* (Rules ? FAshfallWeaponCondition::SpreadScale(Rules, L->Durability()) : 1.f)
+		* FAshfallInteractHooks::PackSteadyScale(World);
 	const float Since = Now() - HeatShot;
 	const float HeatScale = FAshfallWeaponFeel::ScatterScale(FAshfallWeaponFeel::Decay(HeatValue, Since));
 	Cone *= HeatScale;
 	HeatValue = FAshfallWeaponFeel::HeatAfterShot(HeatValue, Since, S.ScatterGrowth);
 	HeatShot = Now();
+	if (HeatValue >= 0.75f && Now() >= NextOverheatAudio && OverheatClip)
+	{
+		NextOverheatAudio = Now() + 1.5f;
+		FAshfallCombatSound::Play2D(this, OverheatClip, 0.45f, 1.35f);
+	}
+	Cone = ComputeRuntimeShotCone(Cone, bAiming);
 	LastCone = Cone;
-	const FVector2D Scatter = FVector2D(FMath::FRandRange(-1.f, 1.f), FMath::FRandRange(-1.f, 1.f)).GetSafeNormal() * FMath::Sqrt(FMath::FRand()) * Cone;
+	const FVector2D Scatter = ComputeShotScatter(Cone, FMath::FRandRange(0.f, 2.f * PI), FMath::FRand());
 	const FQuat CamQ = CamRot.Quaternion();
 	const FVector Dir = (FQuat(CamQ.GetUpVector(), FMath::DegreesToRadians(Scatter.X)) * FQuat(CamQ.GetRightVector(), FMath::DegreesToRadians(-Scatter.Y))).RotateVector(Fwd).GetSafeNormal();
 	FVector End = Origin + Dir * RangeCm;
@@ -745,13 +1289,20 @@ void UAshfallPlayerCombat::Fire()
 	const bool bDirect = Target && Target->Alive();
 	if (!Target || !Target->Alive())
 	{
-		if (UAshfallHealthComponent* Assisted = AimAssist(Origin, Dir, bHit ? float(Hit.Distance) : RangeCm, RangeCm, S.AimAssist)) { Target = Assisted; End = Assisted->AimPointUnreal(); }
+		const float AssistDeg = S.AimAssist * (bAiming ? 0.55f : 0.42f);
+		if (UAshfallHealthComponent* Assisted = AimAssist(Origin, Dir, bHit ? float(Hit.Distance) : RangeCm, RangeCm, AssistDeg)) { Target = Assisted; End = Assisted->AimPointUnreal(); }
 	}
-	const FVector OriginU = FAshfallUnitySpace::PositionToUnity(Origin), DirU = FAshfallUnitySpace::DirectionToUnity(Dir);
 	AAshfallDroid* Droid = Target && Target->Alive() ? Cast<AAshfallDroid>(Target->GetOwner()) : nullptr;
 	float WeakAt = -1.f;
-	const bool bWeakHit = Droid && Droid->WeakPointTest(OriginU, DirU, bDirect ? float(Hit.Distance) / 100.f : float(FVector::Dist(Origin, End)) / 100.f, WeakAt,
-		FAshfallCombatVerbs::WeakPointRadiusScale(bOvercharged, bEye));
+	bool bWeakHit = false;
+	FVector WeakPointU = FVector::ZeroVector;
+	if (Droid)
+	{
+		const FVector OriginU = FAshfallUnitySpace::PositionToUnity(Origin), DirU = FAshfallUnitySpace::DirectionToUnity(Dir);
+		bWeakHit = Droid->WeakPointTest(OriginU, DirU, bDirect ? float(Hit.Distance) / 100.f : float(FVector::Dist(Origin, End)) / 100.f, WeakAt,
+			FAshfallCombatVerbs::WeakPointRadiusScale(bOvercharged, bEye));
+		if (bWeakHit) WeakPointU = OriginU + DirU * WeakAt;
+	}
 	// recoil from the pre-kick view, a random sideways step, the weapon's recovery time
 	LastKickDegrees = S.Recoil * RecoilDegreesPerPoint;
 	const float SideKick = FAshfallWeaponFeel::SideKick(S.SideKick, FMath::FRand(), FMath::FRand());
@@ -768,36 +1319,70 @@ void UAshfallPlayerCombat::Fire()
 	AAshfallCombatFx::Sparks(World, End, (Muzzle - End).GetSafeNormal(), FLinearColor(3.f, 2.2f, 1.2f), Target ? 7 : 3);
 	PlayShot();
 
+	if (FAshfallFieldOrders* Orders = C->Orders())
+	{
+		Orders->OnShot(FAshfallUnitySpace::DirectionToUnity(Dir), FeetUnity(), C->Now());
+	}
+
 	if (!Target || !Target->Alive()) return;
 	++Hits;
 	const bool bCritical = S.CriticalChance > 0.f && FMath::FRand() < FMath::Clamp(S.CriticalChance / 100.f, 0.f, 1.f);
 	const float AmmoScale = bConsumedAmmo ? FAshfallBermsBallistics::DamageScaleFor(ShotAmmo) : 1.f;
 	float Damage = S.Damage * (bCritical ? FMath::Max(1.f, S.CriticalMultiplier) : 1.f) * AmmoScale * (bOvercharged ? FAshfallCombatVerbs::OverchargeDamageScale : 1.f);
-	const FVector EndU = FAshfallUnitySpace::PositionToUnity(End);
-	const float Distance = float(FVector::Dist(FeetUnity(), EndU));
+	const float Distance = float(FVector::Dist(Ch->GetFeetLocation(), End)) / 100.f;
 	Damage *= FAshfallWeaponBallistics::Falloff(Distance, S.Range);
 	if (Droid && bConsumedAmmo && FAshfallBermsBallistics::AppliesEmpStrip(ShotAmmo))
 		Droid->ApplyEmp(FAshfallBermsBallistics::EmpRoundStunSeconds, FAshfallBermsBallistics::EmpRoundStripFraction, FAshfallBermsBallistics::EmpRoundStripSeconds);
+	bool bArmouredHit = false;
 	if (Droid && Droid->Record.IsValid())
 	{
 		const float Armour = FAshfallCombatVerbs::StrippedArmour(Droid->ThreatArmour, Droid->EffectiveArmourStrip(Now()));
 		const float Pen = S.ArmourPenetration + (bConsumedAmmo ? FAshfallBermsBallistics::ArmourPenBonusFor(ShotAmmo) : 0.f) + (bOvercharged ? FAshfallCombatVerbs::OverchargeArmourPenBonus : 0.f);
+		bArmouredHit = Armour > Pen + 0.05f;
 		Damage = FAshfallWeaponBallistics::ArmourReduced(Damage, Armour, Pen);
 	}
 	LastHitDamage = Damage; LastHitDistance = Distance;
-	const FVector Point = bWeakHit ? OriginU + DirU * WeakAt : EndU;
+	const FVector Point = bWeakHit ? WeakPointU : FAshfallUnitySpace::PositionToUnity(End);
 	if (bWeakHit) { ++WeakPointHits; Droid->NoteWeakPointHit(); Droid->MarkCriticalHit(); }
 	const float Before = Target->Current();
 	Target->Damage(Damage, Point, bWeakHit ? Droid->WeakPointMultiplier() : 1.f);
 	if (Droid) Droid->ClearCriticalMark();
 	const bool bKilled = !Target->Alive();
 	if (bCritical || bWeakHit) ++CriticalHits;
+	if (bKilled && HitKillClip)
+	{
+		FAshfallCombatSound::Play2D(this, HitKillClip, 0.55f, FMath::FRandRange(0.97f, 1.03f));
+	}
+	else if ((bWeakHit || bCritical) && HitCritClip)
+	{
+		FAshfallCombatSound::Play2D(this, HitCritClip, 0.6f, bWeakHit ? 1.08f : 1.f);
+	}
+	else if (FAshfallSettings::Get().bHitMarkers && HitTickClip)
+	{
+		FAshfallCombatSound::Play2D(this, HitTickClip, 0.38f, FMath::FRandRange(0.96f, 1.04f));
+	}
+	if (bArmouredHit && ShieldClangClip)
+	{
+		FAshfallCombatSound::Play2D(this, ShieldClangClip, 0.42f, FMath::FRandRange(0.94f, 1.08f));
+	}
 	LastHit.Target = Target->GetOwner() ? Target->GetOwner()->GetName() : FString();
 	LastHit.Point = Point; LastHit.Dealt = FMath::Max(0.f, Before - Target->Current());
 	LastHit.bCritical = bCritical || bWeakHit; LastHit.bWeakPoint = bWeakHit; LastHit.bKilled = bKilled;
 	LastHit.Zone = bWeakHit ? Droid->WeakPointLabel() : FString();
 	bHasLastHit = true;
-	if (bKilled && Droid) AwardKill(Droid);
+	if (Droid)
+	{
+		if (bKilled)
+		{
+			if (PrimaryTarget.Get() == Droid) PrimaryTarget.Reset();
+			if (SecondaryTarget.Get() == Droid) SecondaryTarget.Reset();
+			AwardKill(Droid);
+		}
+		else
+		{
+			SetPrimaryTarget(Droid);
+		}
+	}
 }
 
 void UAshfallPlayerCombat::AwardKill(AAshfallDroid* Droid)
@@ -872,22 +1457,95 @@ void UAshfallPlayerCombat::EnsureHeldWeapons()
 		Holder->SetupAttachment(Body, FName(*FAshfallCombatData::Str(W, TEXT("parentBone"), TEXT("RightHand"))));
 		Holder->SetVisibility(false);
 		Holder->RegisterComponent();
-		Holder->SetRelativeTransform(AshfallPlayerCombatLocal::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("holderLocal"))));
+		Holder->SetRelativeTransform(FAshfallCombatData::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("holderLocal"))));
 		UStaticMeshComponent* M = NewObject<UStaticMeshComponent>(Ch, NAME_None, RF_Transient);
 		M->SetupAttachment(Holder);
 		M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		M->SetVisibility(false);
 		if (UStaticMesh* SM = FAshfallCombatAssets::Static(FAshfallCombatData::Str(W, TEXT("unrealStaticMesh")))) M->SetStaticMesh(SM);
 		M->RegisterComponent();
-		M->SetRelativeTransform(AshfallPlayerCombatLocal::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("meshLocal"))));
+		M->SetRelativeTransform(FAshfallCombatData::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("meshLocal"))));
 		Muzzle = NewObject<USceneComponent>(Ch, NAME_None, RF_Transient);
 		Muzzle->SetupAttachment(Holder);
 		Muzzle->RegisterComponent();
-		Muzzle->SetRelativeTransform(AshfallPlayerCombatLocal::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("muzzleLocal"))));
+		Muzzle->SetRelativeTransform(FAshfallCombatData::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("muzzleLocal"))));
 		Holder->SetVisibility(false, true);
 	};
 	Make(TEXT("ScrapPistol"), PistolHolder, PistolMuzzle);
 	Make(TEXT("FieldRifle"), RifleHolder, RifleMuzzle);
+	BuildPistolModAttachments(Ch, PistolHolder, PistolModMeshes);
+}
+
+void UAshfallPlayerCombat::BuildPistolModAttachments(AActor* Owner, USceneComponent* Holder, TMap<FString, TObjectPtr<UStaticMeshComponent>>& OutMeshes)
+{
+	if (!Owner || !Holder || OutMeshes.Num() > 0) return;
+	UStaticMesh* Cyl = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UStaticMesh* Box = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UMaterialInterface* MatMetal = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ashfall/Ported/Combat/Weapons/_SM_ScrapPistol/M_pistol.M_pistol"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UMaterialInterface* MatGlass = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ashfall/Ported/Combat/Weapons/_SM_ScrapPistol/glass_cell.glass_cell"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (!Cyl || !Box) return;
+
+	auto AddPart = [&](const TCHAR* Slot, UStaticMesh* Mesh, UMaterialInterface* Mat, const FVector& Loc, const FRotator& Rot, const FVector& Scale)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Owner, NAME_None, RF_Transient);
+		C->SetupAttachment(Holder);
+		C->SetStaticMesh(Mesh);
+		if (Mat) C->SetMaterial(0, Mat);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetGenerateOverlapEvents(false);
+		C->SetCastShadow(false);
+		C->SetRelativeLocationAndRotation(Loc, Rot);
+		C->SetRelativeScale3D(Scale);
+		C->SetVisibility(false);
+		C->RegisterComponent();
+		OutMeshes.Add(Slot, C);
+	};
+	// PistolHolder axes: +Y forward along barrel, +Z up, grip origin at (0,0,0), muzzle at (0, 21.4, 3.0) cm.
+	AddPart(TEXT("grip"), Box, MatMetal, FVector(0.0, 0.2, -1.2), FRotator(0.0, 0.0, -12.0), FVector(0.032, 0.044, 0.078));
+	AddPart(TEXT("barrel"), Cyl, MatMetal, FVector(0.0, 17.5, 3.1), FRotator(0.0, 0.0, 90.0), FVector(0.022, 0.022, 0.095));
+	AddPart(TEXT("cell"), Cyl, MatGlass ? MatGlass : MatMetal, FVector(2.3, 8.5, 2.4), FRotator(0.0, 0.0, 90.0), FVector(0.018, 0.018, 0.055));
+}
+
+void UAshfallPlayerCombat::SyncPistolModAttachments(const FAshfallWeaponLoadout* Loadout, const TMap<FString, TObjectPtr<UStaticMeshComponent>>& Meshes, bool bHolderVisible)
+{
+	if (Meshes.Num() == 0) return;
+	UMaterialInterface* MatMetal = nullptr;
+	UMaterialInterface* MatEmissive = nullptr;
+	UMaterialInterface* MatGlass = nullptr;
+	const bool bIsPistol = Loadout && Loadout->WeaponId() == TEXT("weapon_scrap_pistol");
+	for (const TPair<FString, TObjectPtr<UStaticMeshComponent>>& KV : Meshes)
+	{
+		UStaticMeshComponent* Comp = KV.Value.Get();
+		if (!Comp) continue;
+		const FName Fitted = (bHolderVisible && bIsPistol) ? Loadout->Fitted(KV.Key) : NAME_None;
+		const bool bShow = bHolderVisible && !Fitted.IsNone();
+		if (Comp->IsVisible() != bShow) Comp->SetVisibility(bShow);
+		if (!bShow) continue;
+		const FString Id = Fitted.ToString();
+		const bool bMk2 = Id.Contains(TEXT("gyro")) || Id.Contains(TEXT("lattice")) || Id.Contains(TEXT("overclocked"));
+		if (bMk2)
+		{
+			if (!MatEmissive) MatEmissive = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ashfall/Ported/Combat/Weapons/_SM_ScrapPistol/M_pistol_emissive.M_pistol_emissive"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			if (MatEmissive && Comp->GetMaterial(0) != MatEmissive) Comp->SetMaterial(0, MatEmissive);
+		}
+		else if (KV.Key == TEXT("cell"))
+		{
+			if (!MatGlass) MatGlass = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ashfall/Ported/Combat/Weapons/_SM_ScrapPistol/glass_cell.glass_cell"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			if (MatGlass && Comp->GetMaterial(0) != MatGlass) Comp->SetMaterial(0, MatGlass);
+		}
+		else
+		{
+			if (!MatMetal) MatMetal = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Ashfall/Ported/Combat/Weapons/_SM_ScrapPistol/M_pistol.M_pistol"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			if (MatMetal && Comp->GetMaterial(0) != MatMetal) Comp->SetMaterial(0, MatMetal);
+		}
+	}
+}
+
+void UAshfallPlayerCombat::SyncPistolMods()
+{
+	const bool bFp = FirstPersonView.IsValid() && FirstPersonView->IsVisible();
+	const bool bPistol = bArmed && !RifleActive() && !bFp;
+	SyncPistolModAttachments(Loadout(), PistolModMeshes, bPistol);
 }
 
 void UAshfallPlayerCombat::SetFirstPersonViewModel(UAshfallFirstPersonViewModel* InFp)
@@ -907,6 +1565,7 @@ void UAshfallPlayerCombat::UpdateHeldWeapon()
 	const bool bPistol = bArmed && !RifleActive() && !bFp, bRifle = bArmed && RifleActive() && !bFp;
 	if (PistolHolder && PistolHolder->IsVisible() != bPistol) PistolHolder->SetVisibility(bPistol, true);
 	if (RifleHolder && RifleHolder->IsVisible() != bRifle) RifleHolder->SetVisibility(bRifle, true);
+	SyncPistolMods();
 }
 
 FVector UAshfallPlayerCombat::MuzzleUnreal() const
@@ -918,9 +1577,8 @@ FVector UAshfallPlayerCombat::MuzzleUnreal() const
 	if (M && H && H->IsVisible()) return M->GetComponentLocation();
 	const AAshfallCharacter* Ch = Character.Get();
 	if (!Ch) return FVector::ZeroVector;
-	const float Yaw = FAshfallCombatData::UnityYawOfActor(Ch->GetActorRotation());
-	const FVector Local = FQuat(FVector(0, 1, 0), FMath::DegreesToRadians(Yaw)).RotateVector(MuzzleOffset);
-	return FAshfallUnitySpace::PositionToUnreal(FeetUnity() + Local);
+	const FVector LocalUe(MuzzleOffset.Z * 100.0, MuzzleOffset.X * 100.0, MuzzleOffset.Y * 100.0);
+	return Ch->GetFeetLocation() + FRotator(0.0, Ch->GetActorRotation().Yaw, 0.0).RotateVector(LocalUe);
 }
 
 // ------------------------------------------------------------------------------------------------ per frame
@@ -958,27 +1616,73 @@ void UAshfallPlayerCombat::TickComponent(float DeltaTime, ELevelTick TickType, F
 		if (MaxHealth > 0.f && !FMath::IsNearlyEqual(MaxHealth, Health->Max())) Health->Health.SetMaximum(MaxHealth);
 	}
 	if (Nano > S.NanoMax) Nano = S.NanoMax;
-	if (Now() < OverclockUntil) Nano = FMath::Min(S.NanoMax, Nano + S.NanoRegen * (1.f + OverclockBonus) * DeltaTime);
-	else if (Now() - LastShotTime > NanoRegenDelay) Nano = FMath::Min(S.NanoMax, Nano + S.NanoRegen * DeltaTime);
+	const float CharNanoRegen = C->Character() ? FMath::Max(1.f, C->Character()->Stat(TEXT("nanoRegeneration"))) : 2.f;
+	if (Now() < OverclockUntil)
+	{
+		Nano = FMath::Min(S.NanoMax, Nano + S.NanoRegen * (1.f + OverclockBonus) * DeltaTime);
+	}
+	else if (Now() - LastNanoCastTime < FAshfallCombatVerbs::NanoCastRegenDelay)
+	{
+		Nano = FMath::Min(S.NanoMax, Nano + CharNanoRegen * DeltaTime);
+	}
+	else if (Now() - LastShotTime > NanoRegenDelay)
+	{
+		Nano = FMath::Min(S.NanoMax, Nano + S.NanoRegen * DeltaTime);
+	}
+	while (IsAlive() && Now() < HotUntil && Now() >= NextHotTickAt)
+	{
+		NextHotTickAt += FAshfallCombatVerbs::HotTickInterval;
+		Heal(FAshfallCombatVerbs::HotHealPerTick * C->HealingScale());
+		AAshfallCombatFx::Sparks(GetWorld(), Ch->GetActorLocation() + FVector(0.0, 0.0, 20.0), FVector::UpVector, FLinearColor(.25f, 3.2f, 1.9f), 8);
+	}
+	if (bShieldEffectApplied && (!IsAlive() || Now() >= ShieldUntil))
+	{
+		bShieldEffectApplied = false;
+		if (C->Character())
+		{
+			C->Character()->SetEffects(TEXT("nano:aegis"), nullptr);
+		}
+		if (IsAlive())
+		{
+			Notify(TEXT("Lattice Shield faded."), TEXT("Lattice"));
+		}
+	}
 
 	const bool bPlay = Session->GetModal() == EAshfallModal::None;
 	if (bArmed && !InBerms())
 	{
 		bArmed = false;
+		ClearTargets();
 		Notify(RifleActive() ? TEXT("Back inside the walls. Field rifle holstered.") : TEXT("Back inside the walls. Scrap pistol holstered."), TEXT("Ward"));
+	}
+	{
+		const FVector MyFeet = Ch->GetFeetLocation();
+		const double MaxKeepSq = 6500.0 * 6500.0;
+		if (AAshfallDroid* P = PrimaryTarget.Get(); !AshfallPlayerCombatLocal::IsValidTarget(P) || FVector::DistSquared2D(MyFeet, P->GetFeetLocation()) > MaxKeepSq)
+		{
+			PrimaryTarget.Reset();
+		}
+		if (AAshfallDroid* Sec = SecondaryTarget.Get(); !AshfallPlayerCombatLocal::IsValidTarget(Sec) || FVector::DistSquared2D(MyFeet, Sec->GetFeetLocation()) > MaxKeepSq)
+		{
+			SecondaryTarget.Reset();
+		}
 	}
 	UpdateHeldWeapon();
 
 	// input (raw key state; see the header)
 	const AAshfallPlayerController* PC = Cast<AAshfallPlayerController>(Ch->GetController());
 	const bool bInputOpen = bPlay && PC && !PC->IsModalOpen() && !PC->IsCursorFreed();
-	const bool bFireKey = PC && (PC->IsInputKeyDown(EKeys::LeftMouseButton) || PC->IsInputKeyDown(EKeys::F));
-	const bool bAimKey = PC && PC->IsInputKeyDown(EKeys::RightMouseButton);
-	const bool bCycleKey = PC && PC->IsInputKeyDown(EKeys::T);
-	const bool bDodgeKey = PC && PC->IsInputKeyDown(EKeys::C);
-	const bool bShoveKey = PC && PC->IsInputKeyDown(EKeys::V);
-	const bool bEmpKey = PC && PC->IsInputKeyDown(EKeys::Q);
-	const bool bOverchargeKey = PC && PC->IsInputKeyDown(EKeys::X);
+	const bool bFireKey = PC && (PC->IsInputKeyDown(EKeys::LeftMouseButton) || PC->IsInputKeyDown(EKeys::F)
+		|| PC->IsInputKeyDown(EKeys::Gamepad_RightTrigger) || PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.25f);
+	const bool bAimKey = PC && (PC->IsInputKeyDown(EKeys::RightMouseButton)
+		|| PC->IsInputKeyDown(EKeys::Gamepad_LeftTrigger) || PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > 0.25f);
+	const bool bCycleKey = PC && (PC->IsInputKeyDown(EKeys::T) || PC->IsInputKeyDown(EKeys::Gamepad_DPad_Left));
+	const bool bDodgeKey = PC && (PC->IsInputKeyDown(EKeys::C) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Right));
+	const bool bShoveKey = PC && (PC->IsInputKeyDown(EKeys::V) || (bArmed && InBerms() && !Ch->GetInteractionTarget() && PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left)));
+	const bool bEmpKey = PC && (PC->IsInputKeyDown(EKeys::Q) || PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder));
+	const bool bSnareKey = PC && PC->IsInputKeyDown(EKeys::G);
+	const bool bOverchargeKey = PC && (PC->IsInputKeyDown(EKeys::X) || PC->IsInputKeyDown(EKeys::Gamepad_RightShoulder));
+	const bool bWeaponKey = bInputOpen && !Ch->IsInputBlocked() && PC && PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top);
 	const bool bFireHeld = (bFireKey || bQaFire);
 	if (!bInputOpen && (bFireKey || bAimKey) && !bFirePrev) ++BlockedInputs;
 	bAiming = bInputOpen && bArmed && (bAimKey || bQaAim);
@@ -999,18 +1703,43 @@ void UAshfallPlayerCombat::TickComponent(float DeltaTime, ELevelTick TickType, F
 	Ch->WalkSpeed = BaseWalk * Scale;
 	Ch->RunSpeed = BaseRun * Scale;
 
-	if (bPlay && IsAlive() && FAshfallBermsBallistics::ShouldWarnUnarmouredBand2(FeetUnity().X, C->Character(), bBand2Warned))
+	if (bPlay && IsAlive() && FAshfallBermsBallistics::ShouldWarnUnarmouredBand2(float(-Ch->GetActorLocation().X / 100.0), C->Character(), bBand2Warned))
 	{
 		bBand2Warned = true;
 		Notify(TEXT("Ossa [Radio]: You're pushing past the Depot with no chest armour — Gunner bolts will drop you fast. Craft a Field Vest at Brann's bench."), TEXT("Warden Ossa"));
 	}
+	if (!bInputOpen || Ch->IsInputBlocked())
+	{
+		WeaponKeyHoldSeconds = 0.f;
+		bWeaponHoldHolstered = false;
+	}
+	else if (bWeaponKey)
+	{
+		WeaponKeyHoldSeconds += DeltaTime;
+		if (bArmed && !bWeaponHoldHolstered && WeaponKeyHoldSeconds >= 0.45f)
+		{
+			ToggleDraw(ActiveSlotValue);
+			bWeaponHoldHolstered = true;
+		}
+	}
+	else if (bWeaponKeyPrev)
+	{
+		if (!bWeaponHoldHolstered) CycleOrToggleWeapon();
+		WeaponKeyHoldSeconds = 0.f;
+		bWeaponHoldHolstered = false;
+	}
 	if (bInputOpen && bDodgeKey && !bDodgePrev) TryDodge();
+	if (bInputOpen && InBerms() && bCycleKey && !bCyclePrev && (!bArmed || !ActiveWeaponUsesAmmo()))
+	{
+		TargetUnderCrosshair();
+	}
 	if (bInputOpen && bArmed)
 	{
 		if (InBerms())
 		{
 			if (bShoveKey && !bShovePrev) TryShove();
 			if (bEmpKey && !bEmpPrev) TryNanoEmp();
+			if (bSnareKey && !bSnarePrev) TryNanoSnare();
 			if (bOverchargeKey && !bOverchargePrev) TryNanoOvercharge();
 		}
 		if (ActiveWeaponUsesAmmo() && bCycleKey && !bCyclePrev) CycleAmmo();
@@ -1021,7 +1750,9 @@ void UAshfallPlayerCombat::TickComponent(float DeltaTime, ELevelTick TickType, F
 	bDodgePrev = bDodgeKey;
 	bShovePrev = bShoveKey;
 	bEmpPrev = bEmpKey;
+	bSnarePrev = bSnareKey;
 	bOverchargePrev = bOverchargeKey;
+	bWeaponKeyPrev = bWeaponKey;
 	bQaFire = false;
 	if (bPlay) ApplyView(DeltaTime);
 }

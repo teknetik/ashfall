@@ -197,7 +197,7 @@ void UAshfallGridWidget::Rebuild()
 {
 	TWeakObjectPtr<UAshfallGridWidget> Weak(this);
 	const bool bReady = GridModel.Ready();
-	StatusText->SetText(FText::FromString(!bReady ? FString(TEXT("Acquiring the sector signal…")) : (GridModel.Linked().IsEmpty() ? FString(TEXT("Select a destination to establish a link.")) : FString(TEXT("Link established. Select another destination to relink.")))));
+	StatusText->SetText(FText::FromString(!bReady ? FString(TEXT("Acquiring the sector signal…")) : (GridModel.Linked().IsEmpty() ? FString(TEXT("Select a destination to establish a link.")) : FString(TEXT("Link established. Your position in Athen Hill is unchanged.")))));
 	if (NodeButtons.Num() != GridModel.Nodes().Num())
 	{
 		Nodes->ClearChildren();
@@ -260,7 +260,7 @@ void UAshfallGridWidget::Rebuild()
 	}
 	const bool bPending = !GridModel.PendingTravel().IsEmpty();
 	ConfirmButton->SetVisibility(bPending ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
-	FString Info = TEXT("This city slice ends at the uplink.");
+	FString Info = !GridModel.Linked().IsEmpty() ? FString(TEXT("Your position in Athen Hill is unchanged.")) : FString(TEXT("This city slice ends at the uplink."));
 	if (bPending)
 	{
 		for (const AshfallStations::FGridNode& N : GridModel.Nodes())
@@ -288,7 +288,7 @@ void UAshfallGridWidget::SelectNode(int32 Index)
 			Core.MarkDirty();
 			Core.Notify(Notice, TEXT("Lattice Jack"));
 		}
-		ShowNotice(Notice, false);
+		ShowNotice(Notice + TEXT(" Your position in Athen Hill is unchanged."), false);
 		break;
 	case AshfallStations::FAshfallSectorGrid::ESelect::ConfirmTravel:
 		Cue(EAshfallCue::SystemSelect);
@@ -337,7 +337,7 @@ FReply UAshfallGridWidget::NativeOnPreviewKeyDown(const FGeometry& InGeometry, c
 
 FReply UAshfallGridWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
-	if ((InKeyEvent.GetKey() == EKeys::Enter) && !GridModel.PendingTravel().IsEmpty() && !(ConfirmButton && ConfirmButton->HasFocus()))
+	if ((InKeyEvent.GetKey() == EKeys::Enter || InKeyEvent.GetKey() == EKeys::Gamepad_FaceButton_Bottom) && !GridModel.PendingTravel().IsEmpty() && !(ConfirmButton && ConfirmButton->HasFocus()))
 	{
 		Confirm();
 		return FReply::Handled();

@@ -53,7 +53,7 @@ void UAshfallStationWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
 
 FReply UAshfallStationWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
-	if (InKeyEvent.GetKey() == EKeys::Escape)
+	if (InKeyEvent.GetKey() == EKeys::Escape || InKeyEvent.GetKey() == EKeys::Gamepad_FaceButton_Right)
 	{
 		CloseStation();
 		return FReply::Handled();
@@ -122,13 +122,14 @@ UAshfallButton* UAshfallStationWidget::MakeStationAction(TFunction<FString()> La
 		const FString Text = Label ? Label() : FString();
 		const FVector2f TS = AshfallDraw::Measure(Text, Font);
 		const float CapH = Larger(18.f);
-		const float CapW2 = !KeyCapText.IsEmpty() && bOn ? AshfallDraw::KeyCapWidth(KeyCapText, CapH, Larger(10.f)) + 8.f : 0.f;
+		const FString DrawnCap = UAshfallWidgetBase::DisplayKeyCap(KeyCapText, UAshfallWidgetBase::IsGamepadActive());
+		const float CapW2 = !DrawnCap.IsEmpty() && bOn ? AshfallDraw::KeyCapWidth(DrawnCap, CapH, Larger(10.f)) + 8.f : 0.f;
 		const FString Icon = bOn ? LeadIcon : FString(TEXT("lock"));
 		const float IconW = Icon.IsEmpty() ? 0.f : 22.f;
 		float X = FMath::Max(14.f, (S.X - TS.X - CapW2 - IconW) * 0.5f);
 		if (CapW2 > 0.f)
 		{
-			AshfallDraw::KeyCap(C, KeyCapText, FVector2f(X, (S.Y - CapH) * 0.5f), CapH, bHot ? White() : WhiteDim(), White(), Larger(10.f));
+			AshfallDraw::KeyCap(C, DrawnCap, FVector2f(X, (S.Y - CapH) * 0.5f), CapH, bHot ? White() : WhiteDim(), White(), Larger(10.f));
 			X += CapW2;
 		}
 		if (!Icon.IsEmpty())

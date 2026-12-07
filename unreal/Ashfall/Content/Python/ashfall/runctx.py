@@ -4,7 +4,6 @@ Engine-free (uses unreal.log when it is importable).
 """
 import datetime
 import json
-import os
 import sys
 import time
 import traceback

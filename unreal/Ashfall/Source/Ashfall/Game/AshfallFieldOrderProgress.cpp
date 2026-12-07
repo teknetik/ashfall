@@ -30,7 +30,7 @@ namespace
 		return static_cast<float>(FMath::RadiansToDegrees(FMath::Acos(Dot)));
 	}
 
-	bool Same(const FString& A, const FString& B) { return A.Equals(B, ESearchCase::CaseSensitive); }
+	using AshfallJson::Same;
 
 	TArray<FString> Ordinal(const TSet<FString>& Set)
 	{

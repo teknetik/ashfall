@@ -4,6 +4,9 @@
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallShopModel.h"
 #include "Game/AshfallCraftingCatalog.h"
+#include "Game/AshfallCraftingModel.h"
+#include "Game/AshfallFieldOrders.h"
+#include "Game/AshfallJobBoard.h"
 #include "Game/AshfallSurvivalModel.h"
 
 namespace AshfallStations
@@ -87,6 +90,14 @@ namespace AshfallStations
 			if (Consumable->RestoreFood > 0.f)
 			{
 				Bars.Add({ TEXT("FOOD"), FString::Printf(TEXT("+%d"), FMath::RoundToInt(Consumable->RestoreFood)), FMath::Clamp(Consumable->RestoreFood / Max, 0.f, 1.f) });
+			}
+			if (Consumable->RestoreHealth > 0.f)
+			{
+				Bars.Add({ TEXT("HEALTH"), FString::Printf(TEXT("+%d"), FMath::RoundToInt(Consumable->RestoreHealth)), FMath::Clamp(Consumable->RestoreHealth / Max, 0.f, 1.f) });
+			}
+			if (Consumable->RestoreNano > 0.f)
+			{
+				Bars.Add({ TEXT("NANO"), FString::Printf(TEXT("+%d"), FMath::RoundToInt(Consumable->RestoreNano)), FMath::Clamp(Consumable->RestoreNano / Max, 0.f, 1.f) });
 			}
 		}
 		if (Item.MaxStack > 1 && (Quantity > 0 || bSelling))
@@ -449,6 +460,7 @@ namespace AshfallStations
 	bool FVideoValues::operator==(const FVideoValues& O) const
 	{
 		return Resolution == O.Resolution && bFullscreen == O.bFullscreen && Preset == O.Preset && RenderScale == O.RenderScale && Shadows == O.Shadows
+			&& LumenQuality == O.LumenQuality && EffectsQuality == O.EffectsQuality
 			&& AntiAliasing == O.AntiAliasing && Textures == O.Textures && FrameLimit == O.FrameLimit && bPostProcessing == O.bPostProcessing && bVSync == O.bVSync;
 	}
 
@@ -680,7 +692,7 @@ namespace AshfallStations
 	{
 		FBenchHud H;
 		const FAshfallAssemblyJob* Job = Session.Job();
-		const FAshfallAssemblyRecipeData& Recipe = Session.Recipe();
+		const FAshfallAssemblyRecipeData& Recipe = Session.ActiveRecipe();
 		H.Title = (Recipe.CraftRecipeId.IsEmpty() ? Recipe.Id : Recipe.CraftRecipeId).Replace(TEXT("_"), TEXT(" ")).ToUpper();
 		H.StageCount = Recipe.Stages.Num();
 		H.bFirstBuild = Session.FirstBuild();
@@ -727,5 +739,66 @@ namespace AshfallStations
 			}
 		}
 		return H;
+	}
+
+	FString KnownUsesLine(FName ItemId, const FAshfallCraftingModel* Crafting, const FAshfallFieldOrders* Orders, const FAshfallItemSpec* Spec, const FAshfallJobBoardModel* Jobs)
+	{
+		if (ItemId.IsNone()) { return FString(); }
+		TArray<FString> Uses;
+		if (Jobs)
+		{
+			for (const FAshfallActiveJobState& Active : Jobs->ActiveJobs())
+			{
+				const FAshfallJobDefinition* Def = Jobs->Catalog().FindJob(Active.Id);
+				if (Def && Def->RequiredItemId == ItemId && !Def->Title.IsEmpty())
+				{
+					Uses.AddUnique(TEXT("Job: ") + Def->Title);
+				}
+			}
+		}
+		if (Orders)
+		{
+			auto CheckOrder = [&](const FAshfallFieldOrder* O)
+			{
+				if (O && O->TargetItemId == ItemId && !O->Title.IsEmpty())
+				{
+					Uses.AddUnique(TEXT("Order: ") + O->Title);
+				}
+			};
+			CheckOrder(Orders->Progress().Current());
+			for (const FAshfallFieldOrder* E : Orders->ActiveErrands()) { CheckOrder(E); }
+		}
+		if (Crafting)
+		{
+			const FAshfallItemSpec* ItemSpec = Spec ? Spec : Crafting->Item(ItemId);
+			for (int32 Pass = 0; Pass < 2; ++Pass)
+			{
+				for (const FAshfallCraftRecipe& R : Crafting->Data().Recipes)
+				{
+					const bool bKnown = Crafting->Knows(R.Id);
+					if ((Pass == 0 && !bKnown) || (Pass == 1 && bKnown)) { continue; }
+					bool bMatches = false;
+					for (const FAshfallCraftIngredient& In : R.Inputs)
+					{
+						if (In.IsItem() ? (In.ItemName() == ItemId) : (ItemSpec && FAshfallRecipePartProgress::Matches(In, ItemSpec)))
+						{
+							bMatches = true;
+							break;
+						}
+					}
+					if (bMatches && !R.Name.IsEmpty()) { Uses.AddUnique(R.Name); }
+				}
+			}
+		}
+		if (Uses.Num() == 0) { return FString(); }
+		FString Joined;
+		const int32 Show = FMath::Min(3, Uses.Num());
+		for (int32 I = 0; I < Show; ++I)
+		{
+			if (I > 0) { Joined += TEXT(", "); }
+			Joined += Uses[I];
+		}
+		if (Uses.Num() > Show) { Joined += FString::Printf(TEXT(" (+%d more)"), Uses.Num() - Show); }
+		return TEXT("Used in: ") + Joined;
 	}
 }

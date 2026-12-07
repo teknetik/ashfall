@@ -12,6 +12,7 @@
 #include "AshfallConversationCamera.generated.h"
 
 struct FMinimalViewInfo;
+class UCineCameraComponent;
 
 /** Unity ConversationFraming (pure). */
 struct ASHFALL_API FAshfallConversationFraming
@@ -22,7 +23,7 @@ struct ASHFALL_API FAshfallConversationFraming
 		float Back = 1.25f;
 		float Height = .05f;
 		float MaxShoulder = .75f;
-		FVector2D NpcViewport = FVector2D(.667f, .64f);
+		FVector2D NpcViewport = FVector2D(.667f, .635f);
 		float PlayerViewportX = .27f;
 		float MinDepth = .8f;
 	};
@@ -32,16 +33,18 @@ struct ASHFALL_API FAshfallConversationFraming
 		FQuat Rotation = FQuat::Identity;   // Unity rotation (camera looks along +Z)
 		float Shoulder = 0.f;
 	};
-	static float ChooseSide(const FVector& PlayerHead, const FVector& NpcHead, const FVector& CurrentCamera);
 	static float ShoulderOffset(float Back, float Depth, float NpcNdcX, float PlayerNdcX, float TanHalfHorizontal, float MaxShoulder);
 	static float Separation(float Shoulder, float Back, float Depth);
 	static FQuat Aim(const FVector& From, const FVector& Target, const FVector2D& Viewport, float VerticalFov, float Aspect);
 	static FPose Solve(const FVector& PlayerHead, const FVector& NpcHead, float Side, const FShot& Shot, float Aspect);
+	static FPose SolveUnreal(const FVector& PlayerHeadCm, const FVector& NpcHeadCm, float Side, const FShot& Shot, float Aspect);
 	static bool TooClose(const FVector& PlayerHead, const FVector& NpcHead, float MinSeparation);
 	static bool TooTight(float Clear, float Full, float MinClearance, float MinFraction);
 	static FVector PullIn(const FVector& Pivot, const FVector& Desired, float HitDistance, float Margin, float& OutDistance);
 	static float StepWeight(float Weight, bool bOn, float DeltaTime, float Seconds, bool bCut);
 	static float Ease(float Weight);
+	/** Computes physical focal length (mm) matching VerticalFovDeg on SensorHeightMm. */
+	static float FocalLengthFromVerticalFovMm(float VerticalFovDeg, float SensorHeightMm = 20.25f);
 	/** Unity Quaternion.Euler(x, y, 0) (degrees). */
 	static FQuat UnityEuler(float X, float Y);
 };
@@ -67,8 +70,16 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") float NpcClearance = .5f;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") float BlendSeconds = .6f;
 	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") bool bDepthOfField = true;
-	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") float Aperture = 5.6f;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") float Aperture = 2.8f;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") bool bUseCineOptics = true;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") float FocusTrackingSmoothTime = 0.12f;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") float SensorWidthMm = 36.f;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") float SensorHeightMm = 20.25f;
+	UPROPERTY(EditAnywhere, Category = "Ashfall|Conversation") int32 DiaphragmBladeCount = 7;
 	FAshfallConversationFraming::FShot Shot;
+
+	/** Optional physical CineCameraComponent used to evaluate filmback/lens/bokeh post-process settings. */
+	void SetCineCamera(UCineCameraComponent* InCineCamera);
 
 	/**
 	 * Called from the character's CalcCamera with the gameplay view it is about to use (Unreal space). Eases it toward the
@@ -79,14 +90,21 @@ public:
 	/** Yaw (Unreal degrees) the player should turn to while framing, or unset. */
 	TOptional<float> GetTalkYaw() const { return TalkYaw; }
 
+	/** Immediately cancels conversation framing and clears subject/talk-yaw state. */
+	void ResetFraming();
+
 	// QA
 	float GetWeight() const { return Weight; }
+	bool IsActive() const { return Weight > 0.f; }
 	bool IsFraming() const { return Weight > 0.f && !bFirstPerson; }
 	bool IsEyeLine() const { return Weight > 0.f && !bFirstPerson && bEyeFallback; }
 	bool HidesPlayer() const { return Weight > .5f && !bFirstPerson && bEyeFallback; }
 	float GetSide() const { return Side; }
 	float GetShotFraction() const { return ShotFraction; }
 	float GetFocusDistance() const { return FocusDistance; }
+	float GetCurrentFocalLengthMm() const { return CurrentFocalLengthMm; }
+	float GetCurrentAperture() const { return CurrentAperture; }
+	bool IsCineOpticsActive() const { return bUseCineOptics && bDepthOfField && Weight > 0.f; }
 	AActor* GetSubject() const { return Subject.Get(); }
 	/** The NPC head point being framed (Unity space, metres). */
 	FVector GetSubjectHeadUnity() const { return SmoothedHead; }
@@ -98,6 +116,7 @@ private:
 	FVector Sweep(const FVector& Pivot, const FVector& Desired, float& OutDistance) const;
 	FVector HeadPosition() const;
 
+	TWeakObjectPtr<UCineCameraComponent> CineCamera;
 	TWeakObjectPtr<AActor> Subject;
 	float Weight = 0.f;
 	float Side = 1.f;
@@ -107,6 +126,10 @@ private:
 	FVector HeadVelocity = FVector::ZeroVector;
 	float ShotFraction = 1.f;
 	float FocusDistance = 0.f;
+	float SmoothedFocusDistance = 0.f;
+	float FocusVelocity = 0.f;
+	float CurrentFocalLengthMm = 27.8f;
+	float CurrentAperture = 22.f;
 	float Aspect = 16.f / 9.f;
 	TOptional<float> TalkYaw;
 };

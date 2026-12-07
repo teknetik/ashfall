@@ -12,6 +12,7 @@ public:
 		FString Text;
 		FString Speaker;
 		FString Tag;
+		FString VoiceClip;
 		float Seconds = 0.f;
 		float GapBefore = 0.f;
 		bool bUrgent = false;
@@ -31,10 +32,14 @@ public:
 	FTiming Timing;
 	/** Lines whose tag this returns true for are dropped instead of shown. */
 	TFunction<bool(const FString&)> IsStale;
+	/** Optional lookup returning the audio duration (seconds) of a queued voice clip so lines never cut off early. */
+	TFunction<float(const FString&)> VoiceDuration;
 
 	bool Showing() const { return Current.bSet && Gap <= 0.f; }
 	FString Text() const { return Showing() ? Current.Text : FString(); }
 	FString Speaker() const { return Showing() ? Current.Speaker : FString(); }
+	FString VoiceClip() const { return Showing() ? Current.VoiceClip : FString(); }
+	uint64 Sequence() const { return ShowingSequence; }
 	FString Tag() const { return Current.bSet ? Current.Tag : FString(); }
 	float Remaining() const { return Showing() ? RemainingSeconds : 0.f; }
 	int32 Pending() const { return PendingLines.Num(); }
@@ -49,7 +54,7 @@ public:
 	static int32 Words(const FString& Text);
 
 	/** Queues a line; true when it shows immediately. Duplicates of the current or a queued line are ignored. */
-	bool Say(const FString& Text, const FString& Speaker, float GapBefore = 0.f, const FString& Tag = FString(), bool bUrgent = false);
+	bool Say(const FString& Text, const FString& Speaker, float GapBefore = 0.f, const FString& Tag = FString(), bool bUrgent = false, const FString& InVoiceClip = FString());
 	/** Drops stale queued lines (and the current one while it waits out its gap). Returns how many. */
 	int32 Drop(TFunction<bool(const FString&)> Stale = nullptr);
 	/** Advances while playing; true when the visible line changed. */
@@ -64,4 +69,5 @@ private:
 	FLine Current;
 	float RemainingSeconds = 0.f;
 	float Gap = 0.f;
+	uint64 ShowingSequence = 0;
 };

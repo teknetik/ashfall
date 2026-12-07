@@ -63,7 +63,6 @@ public:
 	// ---- Contract API
 	bool IsModalOpen() const { return Modal != EAshfallModal::None; }
 	int32 GetCredits() const { return Core.Shop().GetCredits(); }
-	int32 GetItemCount(FName ItemId) const { return Core.Shop().Quantity(ItemId); }
 	/** Merges Unity NativeQa's "session" fields and the conversation part of "interaction" into the snapshot. */
 	void AppendQaSnapshot(const TSharedRef<FJsonObject>& Snapshot) const;
 	/**
@@ -72,6 +71,10 @@ public:
 	 * true when handled, with OutError empty on success.
 	 */
 	bool HandleQaCommand(const FString& Name, const TSharedPtr<FJsonObject>& Args, FString& OutError);
+
+	/** Developer menu & console helpers for granting or setting hero credits immediately (no modal restriction). */
+	bool DevGrantCredits(int32 Amount, FString& OutMessage, bool bNotify = true);
+	bool DevSetCredits(int32 Amount, FString& OutMessage, bool bNotify = true);
 
 	// ---- Data
 	/** Reloads the catalog and every npc_*.json from Directory (defaults to FAshfallDataLoader::JsonDirectory()). Resets the pack. */
@@ -99,6 +102,9 @@ public:
 	// ---- Conversation
 	/** Unity GameSession.Interact for a colonist. False when another screen is open or the NPC has no definition. */
 	bool StartConversation(AAshfallNpc* Npc);
+	/** Opens a remote Lattice radio conversation with a registered NPC definition (no physical actor required). */
+	bool StartRemoteConversation(FName NpcId, const FString& OptionalStartNode = FString());
+	bool IsRemoteConversation() const { return Modal == EAshfallModal::Dialogue && !ActiveNpc.IsValid() && !ActiveNpcId.IsNone(); }
 	/** Unity GameSession.Choose: index into GetDialogueChoices(). */
 	void ChooseDialogue(int32 Index);
 	AAshfallNpc* GetActiveNpc() const { return ActiveNpc.Get(); }
@@ -136,6 +142,8 @@ public:
 	bool UseItem(FName ItemId);
 	/** Assign a pack item to hotbar slot 3-0. */
 	bool AssignHotbar(int32 Slot, FName ItemId);
+	/** Assign an installed Lattice program to hotbar slot 3-0. */
+	bool AssignHotbarProgram(int32 Slot, const FString& ProgramId);
 	bool ToggleLock(FName ItemId);
 	/** Discard Count units of a carried item (the Anchor's Drop; Unity had none). Refused for locked items. */
 	bool DropItem(FName ItemId, int32 Count);
@@ -156,6 +164,8 @@ public:
 	/** Sprinting and outside-the-walls drains for survival (set by the character / expedition each frame). */
 	bool bPlayerRunning = false;
 	bool bPlayerOutside = false;
+	/** True while a serialized radio voice clip is currently playing. */
+	bool IsRadioVoiceActive() const;
 
 	// ---- Events (native; the UI is C++)
 	FAshfallModalChangedEvent OnModalChanged;
@@ -196,8 +206,9 @@ private:
 	void Notify(const FString& Text, const FString& Speaker = TEXT("System"));
 	void SpeakCurrentNode();
 	void StopActiveVoice();
+	void StopRadioVoice();
+	void UpdateRadioVoice(UWorld* World);
 	void FirstVisitGift(const FAshfallNpcDefinition& Who);
-	static bool CountsAsScrap(const FAshfallItemSpec* Spec);
 	bool DevAdjustable() const;
 
 	FAshfallCityCatalog Catalog;
@@ -205,10 +216,15 @@ private:
 	FAshfallSessionCore Core;
 	FTSTicker::FDelegateHandle TickHandle;
 	bool Tick(float DeltaSeconds);
+	void CheckHillVisit();
 	bool bDataLoaded = false;
 
 	EAshfallModal Modal = EAshfallModal::None;
 	TWeakObjectPtr<AAshfallNpc> ActiveNpc;
+	UPROPERTY(Transient) TObjectPtr<class UAudioComponent> RemoteVoiceComponent;
+	UPROPERTY(Transient) TObjectPtr<class UAudioComponent> RadioVoiceComponent;
+	uint64 LastRadioVoiceSequence = 0;
+	bool bRadioVoicePaused = false;
 	FName ActiveNpcId;
 	FString DialogueNodeId = TEXT("greeting");
 	FQuestState QuestState;

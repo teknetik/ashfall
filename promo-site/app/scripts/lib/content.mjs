@@ -29,7 +29,7 @@ export function stripEditorial(md) {
 }
 
 /** @param {string} md */
-export function applyCorrections(md) {
+function applyCorrections(md) {
   let s = md;
   for (const c of COPY_CORRECTIONS) {
     const n = s.split(c.from).length - 1;
@@ -66,7 +66,7 @@ function sec(all, prefix) {
  * Returns the extracted fields and the remaining markdown.
  * @param {string} md
  */
-export function extractFields(md) {
+function extractFields(md) {
   /** @type {Record<string,string>} */
   const fields = {};
   /** @type {Array<{label:string, value:string, index:number}>} */
@@ -144,7 +144,7 @@ function chapter(md, opts) {
  * Parse the atlas section into groups and regions.
  * @param {string} md
  */
-export function parseAtlas(md) {
+function parseAtlas(md) {
   const { fields, rest } = extractFields(md);
   const groups = [];
   let cur = null;
@@ -188,7 +188,7 @@ export function parseAtlas(md) {
 }
 
 /** Topics table → array. */
-export function parseTopics(md) {
+function parseTopics(md) {
   const rows = md.split('\n').filter((l) => /^\| `/.test(l));
   return rows.map((l) => {
     const c = l.replace(/^\||\|$/g, '').split('|').map((x) => x.trim());
@@ -197,7 +197,7 @@ export function parseTopics(md) {
 }
 
 /** FAQ: bold question line followed by answer paragraph. */
-export function parseFaq(md) {
+function parseFaq(md) {
   const items = [];
   const parts = md.split(/\n(?=\*\*[^*]+\?\*\*\s*$)/m);
   for (const p of parts) {
@@ -208,7 +208,7 @@ export function parseFaq(md) {
 }
 
 /** Meta bullet list. */
-export function parseMeta(md) {
+function parseMeta(md) {
   const meta = {};
   const text = md.replace(/\n {2,}/g, ' ');
   for (const m of text.matchAll(/^- \*\*([^*]+):\*\*\s*(.+)$/gm)) meta[m[1].toLowerCase()] = m[2].trim();

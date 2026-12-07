@@ -1,12 +1,18 @@
 #include "Game/AshfallSessionSubsystem.h"
 
 #include "Assembly/AshfallBenchHooks.h"
+#include "Audio/AshfallAudioSubsystem.h"
+#include "Components/AudioComponent.h"
+#include "Core/AshfallUnitySpace.h"
 #include "Interact/AshfallInteractHooks.h"
+#include "Sound/SoundBase.h"
+#include "TimerManager.h"
 #include "Dom/JsonValue.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Game/AshfallDataLoader.h"
+#include "Game/AshfallFieldOrders.h"
 #include "Game/AshfallGameLog.h"
 #include "Game/AshfallMerchantStock.h"
 #include "Game/AshfallNpc.h"
@@ -16,6 +22,10 @@
 #include "Game/AshfallItemLocks.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/Paths.h"
+#include "Npc/AshfallBarkDirector.h"
+#include "Player/AshfallCharacter.h"
+#include "Vehicles/AshfallVehicle.h"
+#include "Vehicles/AshfallVehicleRules.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AshfallSessionSubsystem)
 
@@ -99,6 +109,53 @@ void UAshfallSessionSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	};
 	Core.Hooks.GetHour = [Clock]() { const UAshfallTimeSubsystem* T = Clock(); return T ? T->GetHour() : 12.f; };
 	Core.Hooks.SetHour = [Clock](float Hour) { if (UAshfallTimeSubsystem* T = Clock()) T->SetHour(Hour); };
+	Core.RadioLine().VoiceDuration = [](const FString& Clip) -> float
+	{
+		if (Clip.IsEmpty()) return 0.f;
+		const FSoftObjectPath Path = FAshfallDataLoader::AudioAssetPath(Clip);
+		if (Path.IsNull()) return 0.f;
+		if (USoundBase* Sound = Cast<USoundBase>(Path.TryLoad()))
+		{
+			const float Dur = Sound->GetDuration();
+			return FMath::IsFinite(Dur) && Dur > 0.f ? Dur : 0.f;
+		}
+		return 0.f;
+	};
+	TWeakObjectPtr<UAshfallSessionSubsystem> WeakSelf(this);
+	Core.Hooks.PlayOrderVoice = [WeakSelf](const FString& Clip, float Delay)
+	{
+		UAshfallSessionSubsystem* Self = WeakSelf.Get();
+		if (!Self || Clip.IsEmpty()) return;
+		const FSoftObjectPath Path = FAshfallDataLoader::AudioAssetPath(Clip);
+		if (Path.IsNull()) return;
+		const UGameInstance* GI = Self->GetGameInstance();
+		UWorld* World = GI ? GI->GetWorld() : nullptr;
+		auto PlayNow = [WeakSelf, Path]()
+		{
+			UAshfallSessionSubsystem* S = WeakSelf.Get();
+			if (!S) return;
+			const UGameInstance* GameInst = S->GetGameInstance();
+			UWorld* W = GameInst ? GameInst->GetWorld() : nullptr;
+			if (!W || (W->WorldType != EWorldType::Game && W->WorldType != EWorldType::PIE)) return;
+			if (S->Modal == EAshfallModal::Dialogue) return;
+			if (USoundBase* Sound = Cast<USoundBase>(Path.TryLoad()))
+			{
+				S->StopRadioVoice();
+				if (UAshfallBarkDirector* Barks = UAshfallBarkDirector::Get(W)) Barks->CancelActiveBark();
+				if (UAshfallAudioSubsystem* Audio = UAshfallAudioSubsystem::Get(W)) S->RadioVoiceComponent = Audio->PlayOneShot2D(Sound, EAshfallAudioGroup::Voice, 1.f);
+				else S->RadioVoiceComponent = UGameplayStatics::SpawnSound2D(W, Sound, 1.f);
+			}
+		};
+		if (Delay > 0.01f && World)
+		{
+			FTimerHandle Handle;
+			World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda(MoveTemp(PlayNow)), Delay, false);
+		}
+		else
+		{
+			PlayNow();
+		}
+	};
 	Core.NoticeRaised.AddWeakLambda(this, [this](const FString& Text, const FString& Speaker) { OnNotice.Broadcast(Text, Speaker); });
 	Core.Changed.AddWeakLambda(this, [this]() { OnChanged.Broadcast(); });
 	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UAshfallSessionSubsystem::Tick));
@@ -114,12 +171,45 @@ bool UAshfallSessionSubsystem::Tick(float DeltaSeconds)
 {
 	if (!bDataLoaded) return true;
 	const bool bPlaying = Modal == EAshfallModal::None;
-	Core.Tick(DeltaSeconds, bPlaying, bPlayerRunning, bPlayerOutside);
+	if (bPlaying && !Core.bVisitedHill)
+	{
+		CheckHillVisit();
+	}
+	TOptional<FVector> PlayerUnity;
+	UWorld* ActiveWorld = nullptr;
+	if (const UGameInstance* GI = GetGameInstance())
+	{
+		if (UWorld* World = GI->GetWorld(); World && (World->WorldType == EWorldType::Game || World->WorldType == EWorldType::PIE))
+		{
+			ActiveWorld = World;
+			const APlayerController* PC = World->GetFirstPlayerController();
+			const AAshfallCharacter* Char = PC ? Cast<AAshfallCharacter>(PC->GetPawn()) : nullptr;
+			if (Char) PlayerUnity = FAshfallUnitySpace::PositionToUnity(Char->GetFeetLocation());
+		}
+	}
+	Core.Tick(DeltaSeconds, bPlaying, bPlayerRunning, bPlayerOutside, PlayerUnity);
+	UpdateRadioVoice(ActiveWorld);
 	// Timed fabrication and field repair (C# CraftingSession.Update): at the bench while the Fabricator is open; a repair runs in play or the pack.
 	Core.DriveCraftTimer(Modal == EAshfallModal::Fabricator, Modal == EAshfallModal::None || Modal == EAshfallModal::Inventory);
 	// Coalesce every change in a frame into one write (C# WardSaveGame.LateUpdate).
 	Core.AutosaveIfDirty();
 	return true;
+}
+
+void UAshfallSessionSubsystem::CheckHillVisit()
+{
+	const UGameInstance* GI = GetGameInstance();
+	const UWorld* World = GI ? GI->GetWorld() : nullptr;
+	if (!World || (World->WorldType != EWorldType::Game && World->WorldType != EWorldType::PIE))
+	{
+		return;
+	}
+	const APlayerController* PC = World->GetFirstPlayerController();
+	const AAshfallCharacter* Char = PC ? Cast<AAshfallCharacter>(PC->GetPawn()) : nullptr;
+	if (Char && FAshfallSessionCore::IsAtHillTree(Char->GetFeetLocation()))
+	{
+		Core.MarkHillVisited();
+	}
 }
 
 void UAshfallSessionSubsystem::Deinitialize()
@@ -128,6 +218,7 @@ void UAshfallSessionSubsystem::Deinitialize()
 	// C# OnApplicationQuit: a last save.
 	if (Core.bStarted && Core.IsReady()) Core.SaveNow(TEXT("quit"));
 	StopActiveVoice();
+	StopRadioVoice();
 	ActiveNpc.Reset();
 	QuestState.Owner = nullptr;
 	Super::Deinitialize();
@@ -277,6 +368,35 @@ bool UAshfallSessionSubsystem::StartConversation(AAshfallNpc* Npc)
 	return true;
 }
 
+bool UAshfallSessionSubsystem::StartRemoteConversation(FName NpcId, const FString& OptionalStartNode)
+{
+	if (Modal != EAshfallModal::None || NpcId.IsNone())
+	{
+		return false;
+	}
+	const FAshfallNpcDefinition* Definition = Npcs.Find(NpcId);
+	if (!Definition)
+	{
+		UE_LOG(LogAshfallGame, Warning, TEXT("Remote Lattice comms: no NPC definition for '%s'."), *NpcId.ToString());
+		return false;
+	}
+	FString StartNode = (!OptionalStartNode.IsEmpty() && Definition->FindNode(OptionalStartNode))
+		? OptionalStartNode
+		: FAshfallDialogueFlow::StartNode(*Definition, &QuestState);
+	if (!Definition->FindNode(StartNode))
+	{
+		UE_LOG(LogAshfallGame, Error, TEXT("%s has no '%s' dialogue node."), *Definition->Id.ToString(), *StartNode);
+		return false;
+	}
+	ActiveNpc.Reset();
+	ActiveNpcId = Definition->Id;
+	DialogueNodeId = StartNode;
+	SetModal(EAshfallModal::Dialogue);
+	SpeakCurrentNode();
+	Core.Talked(Definition->Id.ToString(), false);
+	return true;
+}
+
 void UAshfallSessionSubsystem::FirstVisitGift(const FAshfallNpcDefinition& Who)
 {
 	if (Who.FirstVisitGift.IsEmpty())
@@ -305,6 +425,7 @@ void UAshfallSessionSubsystem::FirstVisitGift(const FAshfallNpcDefinition& Who)
 
 void UAshfallSessionSubsystem::SpeakCurrentNode()
 {
+	StopActiveVoice();
 	AAshfallNpc* Npc = ActiveNpc.Get();
 	const FAshfallDialogueNode* Node = GetDialogueNode();
 	// C# SpeakDialogue: schematics this node identifies and its one-time gift come first.
@@ -315,6 +436,22 @@ void UAshfallSessionSubsystem::SpeakCurrentNode()
 	if (Npc && Node)
 	{
 		Npc->Speak(*Node);
+		return;
+	}
+	if (Node && (!Node->VoiceAsset.IsNull() || !Node->Voice.IsEmpty()))
+	{
+		const FSoftObjectPath Path = !Node->VoiceAsset.IsNull() ? Node->VoiceAsset : FAshfallDataLoader::AudioAssetPath(Node->Voice);
+		if (USoundBase* Sound = !Path.IsNull() ? Cast<USoundBase>(Path.TryLoad()) : nullptr)
+		{
+			if (UAshfallAudioSubsystem* Audio = UAshfallAudioSubsystem::Get(GetWorld()))
+			{
+				RemoteVoiceComponent = Audio->PlayOneShot2D(Sound, EAshfallAudioGroup::Voice, 1.f);
+			}
+			else if (GetWorld())
+			{
+				RemoteVoiceComponent = UGameplayStatics::SpawnSound2D(GetWorld(), Sound, 1.f);
+			}
+		}
 	}
 }
 
@@ -323,6 +460,99 @@ void UAshfallSessionSubsystem::StopActiveVoice()
 	if (AAshfallNpc* Npc = ActiveNpc.Get())
 	{
 		Npc->StopSpeaking();
+	}
+	if (RemoteVoiceComponent)
+	{
+		RemoteVoiceComponent->Stop();
+		RemoteVoiceComponent = nullptr;
+	}
+}
+
+void UAshfallSessionSubsystem::StopRadioVoice()
+{
+	if (RadioVoiceComponent)
+	{
+		RadioVoiceComponent->Stop();
+		RadioVoiceComponent = nullptr;
+	}
+	bRadioVoicePaused = false;
+}
+
+bool UAshfallSessionSubsystem::IsRadioVoiceActive() const
+{
+	return Core.RadioLine().Showing()
+		|| Core.RadioLine().Pending() > 0
+		|| (RadioVoiceComponent && RadioVoiceComponent->IsPlaying() && !bRadioVoicePaused);
+}
+
+void UAshfallSessionSubsystem::UpdateRadioVoice(UWorld* World)
+{
+	if (Modal == EAshfallModal::Dialogue)
+	{
+		StopRadioVoice();
+		return;
+	}
+	if (Modal != EAshfallModal::None)
+	{
+		if (RadioVoiceComponent && RadioVoiceComponent->IsPlaying() && !bRadioVoicePaused)
+		{
+			RadioVoiceComponent->SetPaused(true);
+			bRadioVoicePaused = true;
+		}
+		return;
+	}
+	if (bRadioVoicePaused)
+	{
+		if (RadioVoiceComponent)
+		{
+			RadioVoiceComponent->SetPaused(false);
+		}
+		bRadioVoicePaused = false;
+	}
+	if (RadioVoiceComponent && !RadioVoiceComponent->IsPlaying())
+	{
+		RadioVoiceComponent = nullptr;
+	}
+	if (!World)
+	{
+		return;
+	}
+	const FAshfallRadioQueue& Radio = Core.RadioLine();
+	if (!Radio.Showing())
+	{
+		return;
+	}
+	const uint64 Seq = Radio.Sequence();
+	if (Seq == LastRadioVoiceSequence)
+	{
+		return;
+	}
+	LastRadioVoiceSequence = Seq;
+	const FString Clip = Radio.VoiceClip();
+	if (Clip.IsEmpty())
+	{
+		return;
+	}
+	const FSoftObjectPath Path = FAshfallDataLoader::AudioAssetPath(Clip);
+	if (Path.IsNull())
+	{
+		return;
+	}
+	if (USoundBase* Sound = Cast<USoundBase>(Path.TryLoad()))
+	{
+		StopRadioVoice();
+		if (UAshfallBarkDirector* Barks = UAshfallBarkDirector::Get(World))
+		{
+			Barks->CancelActiveBark();
+		}
+		if (UAshfallAudioSubsystem* Audio = UAshfallAudioSubsystem::Get(World))
+		{
+			RadioVoiceComponent = Audio->PlayOneShot2D(Sound, EAshfallAudioGroup::Voice, 1.f);
+		}
+		else
+		{
+			RadioVoiceComponent = UGameplayStatics::SpawnSound2D(World, Sound, 1.f);
+		}
 	}
 }
 
@@ -356,6 +586,36 @@ void UAshfallSessionSubsystem::ChooseDialogue(int32 Index)
 		{
 			OnChanged.Broadcast();
 			return;
+		}
+	}
+	else if (Choice.Action == TEXT("buy_starter_mule"))
+	{
+		AAshfallVehicle* Personal = AAshfallVehicle::FindById(GetWorld(), TEXT("personal_mule"));
+		if (Personal && Personal->Model().IsOwned())
+		{
+			Core.Notify(TEXT("You already hold the Bay 1 Mule title."), TEXT("Kess"));
+		}
+		else if (Core.Shop().GetCredits() < FAshfallMuleModularState::StarterMulePrice)
+		{
+			Core.Notify(TEXT("You need 2,725 credits to claim the Bay 1 starter Mule."), TEXT("Kess"));
+			OnChanged.Broadcast();
+			return;
+		}
+		else
+		{
+			FString Msg;
+			if (!Core.Shop().RemoveCredits(FAshfallMuleModularState::StarterMulePrice, Msg))
+			{
+				Core.Notify(Msg, TEXT("Kess"));
+				OnChanged.Broadcast();
+				return;
+			}
+			if (Personal) Personal->Model().SetOwned(true);
+			Core.SetFlag(TEXT("garage:mule_owned"));
+			if (Core.Journal()) Core.Journal()->Track(TEXT("garage:roadworthy"));
+			if (Core.Hooks.Cue) Core.Hooks.Cue(TEXT("trade"));
+			Core.MarkDirty();
+			Core.Notify(TEXT("Bay 1 starter Mule purchased for 2,725 credits. Inspect the open hood, jack stands, and rear tray."), TEXT("Kess"));
 		}
 	}
 	else if (Choice.Action == TEXT("fabricator"))
@@ -462,11 +722,6 @@ FString UAshfallSessionSubsystem::GetVendorName() const
 {
 	const FAshfallNpcDefinition* Definition = GetActiveDefinition();
 	return Definition ? Definition->DisplayName : FString(TEXT("Mira"));
-}
-
-bool UAshfallSessionSubsystem::CountsAsScrap(const FAshfallItemSpec* Spec)
-{
-	return Spec && (Spec->Id == FName(TEXT("scrap_coil")) || Spec->bSellOnly || Spec->HasTag(TEXT("salvage")));
 }
 
 bool UAshfallSessionSubsystem::TradeItem(FName ItemId, bool bSelling)
@@ -608,6 +863,71 @@ bool UAshfallSessionSubsystem::HandleQaCommand(const FString& Name, const TShare
 	return Core.HandleDevCommand(Name, Args, DevAdjustable(), OutError);
 }
 
+bool UAshfallSessionSubsystem::DevGrantCredits(int32 Amount, FString& OutMessage, bool bNotify)
+{
+	OutMessage.Reset();
+	if (!Core.IsReady())
+	{
+		OutMessage = TEXT("Session is not ready.");
+		return false;
+	}
+	if (Amount == 0 || FMath::Abs(Amount) > 1000000)
+	{
+		OutMessage = TEXT("Credit delta must be between -1000000 and 1000000 (non-zero).");
+		return false;
+	}
+	const bool bOk = Amount > 0
+		? Core.Shop().Grant(NAME_None, 0, Amount, OutMessage)
+		: Core.Shop().RemoveCredits(-Amount, OutMessage);
+	if (!bOk)
+	{
+		return false;
+	}
+	if (Core.Orders())
+	{
+		Core.Orders()->MarkDirty();
+	}
+	Core.MarkDirty();
+	if (bNotify)
+	{
+		Core.Notify(OutMessage, TEXT("Dev"));
+	}
+	Core.Changed.Broadcast();
+	return true;
+}
+
+bool UAshfallSessionSubsystem::DevSetCredits(int32 Amount, FString& OutMessage, bool bNotify)
+{
+	OutMessage.Reset();
+	if (!Core.IsReady())
+	{
+		OutMessage = TEXT("Session is not ready.");
+		return false;
+	}
+	if (Amount < 0 || Amount > 1000000)
+	{
+		OutMessage = TEXT("Credits must be between 0 and 1000000.");
+		return false;
+	}
+	const int32 Delta = Amount - Core.Shop().GetCredits();
+	if (!Core.Shop().TryApply({}, Delta, OutMessage))
+	{
+		return false;
+	}
+	OutMessage = FString::Printf(TEXT("Credits set to %d cr."), Amount);
+	if (Core.Orders())
+	{
+		Core.Orders()->MarkDirty();
+	}
+	Core.MarkDirty();
+	if (bNotify)
+	{
+		Core.Notify(OutMessage, TEXT("Dev"));
+	}
+	Core.Changed.Broadcast();
+	return true;
+}
+
 void UAshfallSessionSubsystem::AppendQaSnapshot(const TSharedRef<FJsonObject>& Snapshot) const
 {
 	if (FAshfallBenchHooks::QaSnapshot) FAshfallBenchHooks::QaSnapshot(this, Snapshot);   // the "assembly" block
@@ -721,6 +1041,11 @@ bool UAshfallSessionSubsystem::AssignHotbar(int32 Slot, FName ItemId)
 	return Core.AssignHotbar(Slot, ItemId);
 }
 
+bool UAshfallSessionSubsystem::AssignHotbarProgram(int32 Slot, const FString& ProgramId)
+{
+	return Core.AssignHotbarProgram(Slot, ProgramId);
+}
+
 bool UAshfallSessionSubsystem::ToggleLock(FName ItemId)
 {
 	return Core.ToggleLock(ItemId);
@@ -768,6 +1093,8 @@ void UAshfallSessionSubsystem::TogglePersonalWindow(EAshfallModal Window)
 
 bool UAshfallSessionSubsystem::ContinueGame()
 {
+	StopRadioVoice();
+	LastRadioVoiceSequence = 0;
 	const bool bOk = Core.Continue();
 	OnChanged.Broadcast();
 	return bOk;
@@ -775,6 +1102,8 @@ bool UAshfallSessionSubsystem::ContinueGame()
 
 void UAshfallSessionSubsystem::StartNewGame()
 {
+	StopRadioVoice();
+	LastRadioVoiceSequence = 0;
 	Core.NewGame();
 	OnChanged.Broadcast();
 }

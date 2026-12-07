@@ -16,4 +16,6 @@ struct ASHFALL_API FAshfallInteractHooks
 	static float PackSpeedScale(const UObject* WorldContext);
 	/** The pack is on the ground (Unity PackDrop.Down). */
 	static bool PackDown(const UObject* WorldContext);
+	/** Unity-space ground position of the dropped pack (true while set down). */
+	static bool PackLocationUnity(const UObject* WorldContext, FVector& OutUnity);
 };

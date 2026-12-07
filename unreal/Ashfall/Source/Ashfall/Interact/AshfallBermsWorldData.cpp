@@ -1,6 +1,7 @@
 #include "Interact/AshfallBermsWorldData.h"
 
 #include "Dom/JsonObject.h"
+#include "Game/AshfallJson.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -8,52 +9,19 @@
 
 namespace AshfallBermsDataLocal
 {
-	TSharedPtr<FJsonObject> Obj(const TSharedPtr<FJsonObject>& O, const TCHAR* Key)
-	{
-		const TSharedPtr<FJsonObject>* Out = nullptr;
-		return O.IsValid() && O->TryGetObjectField(Key, Out) && Out ? *Out : nullptr;
-	}
-
-	FString Str(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, const FString& Default = FString())
-	{
-		FString V;
-		return O.IsValid() && O->TryGetStringField(Key, V) ? V : Default;
-	}
-
-	float Num(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, float Default)
-	{
-		double V = Default;
-		return O.IsValid() && O->TryGetNumberField(Key, V) ? float(V) : Default;
-	}
-
-	int32 Int(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, int32 Default)
-	{
-		int32 V = Default;
-		return O.IsValid() && O->TryGetNumberField(Key, V) ? V : Default;
-	}
-
-	bool Bool(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, bool Default)
-	{
-		bool V = Default;
-		return O.IsValid() && O->TryGetBoolField(Key, V) ? V : Default;
-	}
-
 	FAshfallInteractPose Pose(const TSharedPtr<FJsonObject>& O, const FString& PathOverride = FString())
 	{
 		FAshfallInteractPose P;
 		if (!O.IsValid()) return P;
 		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
 		P.bValid = true;
-		if (O->TryGetArrayField(TEXT("position"), Arr) && Arr && Arr->Num() >= 3)
-		{
-			P.Position = FVector((*Arr)[0]->AsNumber(), (*Arr)[1]->AsNumber(), (*Arr)[2]->AsNumber());
-		}
+		P.Position = AshfallJson::GetVector3(O, TEXT("position"));
 		if (O->TryGetArrayField(TEXT("rotation"), Arr) && Arr && Arr->Num() == 4)
 		{
 			P.Rotation = FQuat((*Arr)[0]->AsNumber(), (*Arr)[1]->AsNumber(), (*Arr)[2]->AsNumber(), (*Arr)[3]->AsNumber());
 		}
-		P.Yaw = Num(O, TEXT("yaw"), 0.f);
-		P.Path = PathOverride.IsEmpty() ? Str(O, TEXT("path")) : PathOverride;
+		P.Yaw = AshfallJson::GetFloat(O, TEXT("yaw"), 0.f);
+		P.Path = PathOverride.IsEmpty() ? AshfallJson::GetString(O, TEXT("path")) : PathOverride;
 		return P;
 	}
 
@@ -61,9 +29,9 @@ namespace AshfallBermsDataLocal
 	{
 		FAshfallInteractPoint P;
 		if (!O.IsValid()) return P;
-		P.Pose = Pose(Obj(O, TEXT("transform")), Str(O, TEXT("path")));
-		P.Prompt = Str(O, TEXT("prompt"), DefaultPrompt);
-		P.Range = Num(O, TEXT("range"), 3.f);
+		P.Pose = Pose(AshfallJson::GetObject(O, TEXT("transform")), AshfallJson::GetString(O, TEXT("path")));
+		P.Prompt = AshfallJson::GetString(O, TEXT("prompt"), DefaultPrompt);
+		P.Range = AshfallJson::GetFloat(O, TEXT("range"), 3.f);
 		return P;
 	}
 }
@@ -108,6 +76,21 @@ const FAshfallFieldSlateEntry* FAshfallFieldSlateCatalog::Find(const FString& Id
 	return nullptr;
 }
 
+FString FAshfallFieldSlateCatalog::ArchiveFootnote(const FString& Id, bool bHasConflict, bool bHasListening)
+{
+	if (!bHasConflict && !bHasListening)
+	{
+		return TEXT("WARD ARCHIVE · LOCAL LOG SYNCED TO ANCHOR");
+	}
+	if (Id == TEXT("slate_aquifer_loop") || Id == TEXT("slate_tube_branch_09") || Id == TEXT("slate_orbital_silence"))
+	{
+		return bHasListening
+			? TEXT("ANCHOR TELEMETRY CROSS-REF: UNATTRIBUTED RETURN PULSE MATCHED · AUTHORITY LEVEL: OBSOLETE [INFIRMARY REVIEW PENDING]")
+			: TEXT("ANCHOR TELEMETRY CROSS-REF: PARTIAL SIGNATURE OVERLAP WITH LOCAL WRIST PROCESSOR · LOGGED FOR DR. LEE");
+	}
+	return TEXT("WARD ARCHIVE · LOCAL LOG SYNCED · TELEMETRY INTEGRITY NOMINAL");
+}
+
 FString FAshfallBermsWorldData::DefaultPath()
 {
 	return FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Ashfall/Data/Json/Interact/berms_world.json"));
@@ -143,14 +126,14 @@ bool FAshfallBermsWorldData::LoadString(const FString& Json)
 		{
 			const TSharedPtr<FJsonObject> O = V->AsObject();
 			FAshfallBermsSlateDef S;
-			S.Path = Str(O, TEXT("path"));
-			S.SlateId = Str(O, TEXT("slateId"));
-			S.Prompt = Str(O, TEXT("prompt"), TEXT("E · Read field data slate"));
-			S.UnreadPrompt = Str(O, TEXT("unreadPrompt"), TEXT("E · Read field data slate"));
-			S.ReadPrompt = Str(O, TEXT("readPrompt"), TEXT("E · Re-read field data slate"));
-			S.Range = Num(O, TEXT("range"), 2.4f);
-			S.bActive = Bool(O, TEXT("active"), true);
-			S.Pose = Pose(Obj(O, TEXT("transform")), S.Path);
+			S.Path = AshfallJson::GetString(O, TEXT("path"));
+			S.SlateId = AshfallJson::GetString(O, TEXT("slateId"));
+			S.Prompt = AshfallJson::GetString(O, TEXT("prompt"), TEXT("E · Read field data slate"));
+			S.UnreadPrompt = AshfallJson::GetString(O, TEXT("unreadPrompt"), TEXT("E · Read field data slate"));
+			S.ReadPrompt = AshfallJson::GetString(O, TEXT("readPrompt"), TEXT("E · Re-read field data slate"));
+			S.Range = AshfallJson::GetFloat(O, TEXT("range"), 2.4f);
+			S.bActive = AshfallJson::GetBool(O, TEXT("active"), true);
+			S.Pose = Pose(AshfallJson::GetObject(O, TEXT("transform")), S.Path);
 			if (!S.SlateId.IsEmpty() && S.Pose.bValid) Slates.Add(S);
 		}
 	}
@@ -160,16 +143,16 @@ bool FAshfallBermsWorldData::LoadString(const FString& Json)
 		{
 			const TSharedPtr<FJsonObject> O = V->AsObject();
 			FAshfallBermsCairnDef C;
-			C.Path = Str(O, TEXT("path"));
-			C.CairnId = Str(O, TEXT("cairnId"));
-			C.DisplayName = Str(O, TEXT("displayName"), TEXT("Warden survey cairn"));
-			C.SurveyRadius = Num(O, TEXT("surveyRadius"), 140.f);
-			C.Prompt = Str(O, TEXT("prompt"), TEXT("E · Survey the Berms from this ridge"));
-			C.ReadyPrompt = Str(O, TEXT("readyPrompt"), TEXT("E · Survey the Berms from this ridge"));
-			C.SurveyedPrompt = Str(O, TEXT("surveyedPrompt"), TEXT("E · Re-check survey cairn"));
-			C.Range = Num(O, TEXT("range"), 2.4f);
-			C.bActive = Bool(O, TEXT("active"), true);
-			C.Pose = Pose(Obj(O, TEXT("transform")), C.Path);
+			C.Path = AshfallJson::GetString(O, TEXT("path"));
+			C.CairnId = AshfallJson::GetString(O, TEXT("cairnId"));
+			C.DisplayName = AshfallJson::GetString(O, TEXT("displayName"), TEXT("Warden survey cairn"));
+			C.SurveyRadius = AshfallJson::GetFloat(O, TEXT("surveyRadius"), 140.f);
+			C.Prompt = AshfallJson::GetString(O, TEXT("prompt"), TEXT("E · Survey the Berms from this ridge"));
+			C.ReadyPrompt = AshfallJson::GetString(O, TEXT("readyPrompt"), TEXT("E · Survey the Berms from this ridge"));
+			C.SurveyedPrompt = AshfallJson::GetString(O, TEXT("surveyedPrompt"), TEXT("E · Re-check survey cairn"));
+			C.Range = AshfallJson::GetFloat(O, TEXT("range"), 2.4f);
+			C.bActive = AshfallJson::GetBool(O, TEXT("active"), true);
+			C.Pose = Pose(AshfallJson::GetObject(O, TEXT("transform")), C.Path);
 			if (!C.CairnId.IsEmpty() && C.Pose.bValid) Cairns.Add(C);
 		}
 	}
@@ -179,19 +162,19 @@ bool FAshfallBermsWorldData::LoadString(const FString& Json)
 		{
 			const TSharedPtr<FJsonObject> O = V->AsObject();
 			FAshfallBermsLockedCacheDef L;
-			L.Path = Str(O, TEXT("path"));
-			L.CacheId = Str(O, TEXT("cacheId"));
-			L.DisplayName = Str(O, TEXT("displayName"), TEXT("Locked supply crate"));
-			L.LockType = Int(O, TEXT("lockType"), 0);
-			L.LootTableId = Str(O, TEXT("lootTableId"), TEXT("loot_strongbox"));
-			L.RequiredItemId = Str(O, TEXT("requiredItemId"), TEXT("micro_capacitor"));
-			L.RequiredItemCount = FMath::Max(1, Int(O, TEXT("requiredItemCount"), 1));
-			L.RequiredCipherCode = Str(O, TEXT("requiredCipherCode"));
-			L.PadlockHealth = Num(O, TEXT("padlockHealth"), 20.f);
-			L.Prompt = Str(O, TEXT("prompt"));
-			L.Range = Num(O, TEXT("range"), 2.4f);
-			L.bActive = Bool(O, TEXT("active"), true);
-			L.Pose = Pose(Obj(O, TEXT("transform")), L.Path);
+			L.Path = AshfallJson::GetString(O, TEXT("path"));
+			L.CacheId = AshfallJson::GetString(O, TEXT("cacheId"));
+			L.DisplayName = AshfallJson::GetString(O, TEXT("displayName"), TEXT("Locked supply crate"));
+			L.LockType = AshfallJson::GetInt(O, TEXT("lockType"), 0);
+			L.LootTableId = AshfallJson::GetString(O, TEXT("lootTableId"), TEXT("loot_strongbox"));
+			L.RequiredItemId = AshfallJson::GetString(O, TEXT("requiredItemId"), TEXT("micro_capacitor"));
+			L.RequiredItemCount = FMath::Max(1, AshfallJson::GetInt(O, TEXT("requiredItemCount"), 1));
+			L.RequiredCipherCode = AshfallJson::GetString(O, TEXT("requiredCipherCode"));
+			L.PadlockHealth = AshfallJson::GetFloat(O, TEXT("padlockHealth"), 20.f);
+			L.Prompt = AshfallJson::GetString(O, TEXT("prompt"));
+			L.Range = AshfallJson::GetFloat(O, TEXT("range"), 2.4f);
+			L.bActive = AshfallJson::GetBool(O, TEXT("active"), true);
+			L.Pose = Pose(AshfallJson::GetObject(O, TEXT("transform")), L.Path);
 			if (!L.CacheId.IsEmpty() && L.Pose.bValid) LockedCaches.Add(L);
 		}
 	}
@@ -201,13 +184,13 @@ bool FAshfallBermsWorldData::LoadString(const FString& Json)
 		{
 			const TSharedPtr<FJsonObject> O = V->AsObject();
 			FAshfallBermsFreightPointDef F;
-			F.Path = Str(O, TEXT("path"));
-			F.Action = Int(O, TEXT("action"), 0);
-			F.TargetLabel = Str(O, TEXT("targetLabel"));
-			F.Prompt = Str(O, TEXT("prompt"), TEXT("E · Use"));
-			F.Range = Num(O, TEXT("range"), 2.4f);
-			F.bActive = Bool(O, TEXT("active"), true);
-			F.Pose = Pose(Obj(O, TEXT("transform")), F.Path);
+			F.Path = AshfallJson::GetString(O, TEXT("path"));
+			F.Action = AshfallJson::GetInt(O, TEXT("action"), 0);
+			F.TargetLabel = AshfallJson::GetString(O, TEXT("targetLabel"));
+			F.Prompt = AshfallJson::GetString(O, TEXT("prompt"), TEXT("E · Use"));
+			F.Range = AshfallJson::GetFloat(O, TEXT("range"), 2.4f);
+			F.bActive = AshfallJson::GetBool(O, TEXT("active"), true);
+			F.Pose = Pose(AshfallJson::GetObject(O, TEXT("transform")), F.Path);
 			if (F.Pose.bValid) FreightPoints.Add(F);
 		}
 	}
@@ -217,31 +200,31 @@ bool FAshfallBermsWorldData::LoadString(const FString& Json)
 		{
 			const TSharedPtr<FJsonObject> O = V->AsObject();
 			FAshfallBermsNoticeDef N;
-			N.Kind = Str(O, TEXT("kind"));
-			N.ZoneId = Str(O, TEXT("zoneId"));
-			N.Path = Str(O, TEXT("path"));
-			N.Speaker = Str(O, TEXT("speaker"), TEXT("West Gate checkpoint"));
-			N.Message = Str(O, TEXT("message"));
-			N.Prompt = Str(O, TEXT("prompt"), TEXT("E · Read notice"));
-			N.Range = Num(O, TEXT("range"), 2.4f);
-			N.bActive = Bool(O, TEXT("active"), true);
-			N.Pose = Pose(Obj(O, TEXT("transform")), N.Path);
+			N.Kind = AshfallJson::GetString(O, TEXT("kind"));
+			N.ZoneId = AshfallJson::GetString(O, TEXT("zoneId"));
+			N.Path = AshfallJson::GetString(O, TEXT("path"));
+			N.Speaker = AshfallJson::GetString(O, TEXT("speaker"), TEXT("West Gate checkpoint"));
+			N.Message = AshfallJson::GetString(O, TEXT("message"));
+			N.Prompt = AshfallJson::GetString(O, TEXT("prompt"), TEXT("E · Read notice"));
+			N.Range = AshfallJson::GetFloat(O, TEXT("range"), 2.4f);
+			N.bActive = AshfallJson::GetBool(O, TEXT("active"), true);
+			N.Pose = Pose(AshfallJson::GetObject(O, TEXT("transform")), N.Path);
 			if (!N.Message.IsEmpty() && N.Pose.bValid) Notices.Add(N);
 		}
 	}
-	if (const TSharedPtr<FJsonObject> WR = Obj(Root, TEXT("wardenRescue")); WR.IsValid())
+	if (const TSharedPtr<FJsonObject> WR = AshfallJson::GetObject(Root, TEXT("wardenRescue")); WR.IsValid())
 	{
 		WardenRescue.bPresent = true;
-		WardenRescue.bActive = Bool(WR, TEXT("active"), true);
-		WardenRescue.Path = Str(WR, TEXT("path"));
-		WardenRescue.AttackersPath = Str(WR, TEXT("attackersPath"));
-		WardenRescue.Wave2AttackersPath = Str(WR, TEXT("wave2AttackersPath"));
-		WardenRescue.RewardCredits = Int(WR, TEXT("rewardCredits"), 40);
-		WardenRescue.RewardRounds = Int(WR, TEXT("rewardRounds"), 24);
-		WardenRescue.Wave2BonusXp = Int(WR, TEXT("wave2BonusXp"), 40);
+		WardenRescue.bActive = AshfallJson::GetBool(WR, TEXT("active"), true);
+		WardenRescue.Path = AshfallJson::GetString(WR, TEXT("path"));
+		WardenRescue.AttackersPath = AshfallJson::GetString(WR, TEXT("attackersPath"));
+		WardenRescue.Wave2AttackersPath = AshfallJson::GetString(WR, TEXT("wave2AttackersPath"));
+		WardenRescue.RewardCredits = AshfallJson::GetInt(WR, TEXT("rewardCredits"), 40);
+		WardenRescue.RewardRounds = AshfallJson::GetInt(WR, TEXT("rewardRounds"), 24);
+		WardenRescue.Wave2BonusXp = AshfallJson::GetInt(WR, TEXT("wave2BonusXp"), 40);
 		WR->TryGetStringArrayField(TEXT("requiredOrders"), WardenRescue.RequiredOrders);
-		WardenRescue.DistressPost = RescuePoint(Obj(WR, TEXT("distressPost")), TEXT("E · Take Warden outpost rescue"));
-		WardenRescue.FallenRifle = RescuePoint(Obj(WR, TEXT("fallenRifle")), TEXT("E · Recover the fallen Warden's rifle"));
+		WardenRescue.DistressPost = RescuePoint(AshfallJson::GetObject(WR, TEXT("distressPost")), TEXT("E · Take Warden outpost rescue"));
+		WardenRescue.FallenRifle = RescuePoint(AshfallJson::GetObject(WR, TEXT("fallenRifle")), TEXT("E · Recover the fallen Warden's rifle"));
 		const TArray<TSharedPtr<FJsonValue>>* WArr = nullptr;
 		if (WR->TryGetArrayField(TEXT("wardens"), WArr) && WArr)
 		{
@@ -249,12 +232,12 @@ bool FAshfallBermsWorldData::LoadString(const FString& Json)
 			{
 				const TSharedPtr<FJsonObject> O = V->AsObject();
 				FAshfallBermsWardenDef W;
-				W.Index = Int(O, TEXT("index"), WardenRescue.Wardens.Num());
-				W.Name = Str(O, TEXT("name"), FString::Printf(TEXT("Warden %d"), W.Index + 1));
-				W.Path = Str(O, TEXT("path"));
-				W.Prompt = Str(O, TEXT("prompt"), FString::Printf(TEXT("E · Check on %s"), *W.Name));
-				W.Range = Num(O, TEXT("range"), 3.f);
-				W.Pose = Pose(Obj(O, TEXT("transform")), W.Path);
+				W.Index = AshfallJson::GetInt(O, TEXT("index"), WardenRescue.Wardens.Num());
+				W.Name = AshfallJson::GetString(O, TEXT("name"), FString::Printf(TEXT("Warden %d"), W.Index + 1));
+				W.Path = AshfallJson::GetString(O, TEXT("path"));
+				W.Prompt = AshfallJson::GetString(O, TEXT("prompt"), FString::Printf(TEXT("E · Check on %s"), *W.Name));
+				W.Range = AshfallJson::GetFloat(O, TEXT("range"), 3.f);
+				W.Pose = Pose(AshfallJson::GetObject(O, TEXT("transform")), W.Path);
 				if (W.Pose.bValid) WardenRescue.Wardens.Add(W);
 			}
 		}

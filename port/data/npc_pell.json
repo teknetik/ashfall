@@ -5,9 +5,18 @@
   "displayName": "Pell",
   "role": "Node 07 tally clerk",
   "entries": [
-    {"node": "water_take", "requires": "errand:errand_water_run:Deliver, carry:ration_water_can"},
-    {"node": "manifest_give", "requires": "errand:errand_dock_manifest:Pickup"},
-    {"node": "manifest_wait", "requires": "errand:errand_dock_manifest:Deliver"}
+    {
+      "node": "water_take",
+      "requires": "errand:errand_water_run:Deliver, carry:ration_water_can"
+    },
+    {
+      "node": "manifest_give",
+      "requires": "errand:errand_dock_manifest:Pickup"
+    },
+    {
+      "node": "manifest_wait",
+      "requires": "errand:errand_dock_manifest:Deliver"
+    }
   ],
   "nodes": [
     {
@@ -16,7 +25,14 @@
       "text": "Goods only, before you ask. Canisters up from the Tube, tallied, weighed, carted. Nobody rides a goods node and lives to complain about it. What came up today is on the slate.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-greeting.wav",
       "choices": [
-        {"id": "freight_road_word", "label": "Any word from the south road?", "next": "freight_road_word", "action": "", "requires": "flag:freight:first_caravan", "setFlag": ""},
+        {
+          "id": "freight_road_word",
+          "label": "Any word from the south road?",
+          "next": "freight_road_word",
+          "action": "",
+          "requires": "flag:freight:first_caravan",
+          "setFlag": ""
+        },
         {
           "id": "freight_water_result",
           "label": "What of the shipment?",
@@ -33,8 +49,22 @@
           "requires": "flag:freight:sketch, !flag:freight:conflict",
           "setFlag": "freight:manifest"
         },
-        {"id": "tube", "label": "What comes up the Tube?", "next": "tube", "action": "", "requires": "", "setFlag": ""},
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "tube",
+          "label": "What comes up the Tube?",
+          "next": "tube",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -43,24 +73,38 @@
       "text": "Fabricator feedstock, sealed seed, the odd crate of parts nobody ordered. Ward sends water and finished work down. The network still runs; where it all goes past the next node, nobody's told me.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-tube.wav",
       "choices": [
-        {"id": "freight_road_word", "label": "Any word from the south road?", "next": "freight_road_word", "action": "", "requires": "flag:freight:first_caravan", "setFlag": ""},
         {
-          "id": "freight_water_result",
-          "label": "What of the shipment?",
-          "next": "freight_water_result",
+          "id": "jack",
+          "label": "The Lattice Jack reacted when I touched it.",
+          "next": "pell_jack",
           "action": "",
-          "requires": "flag:freight:first_water, !flag:freight:second_delivery",
+          "requires": "primer",
           "setFlag": ""
         },
         {
-          "id": "freight_manifest",
-          "label": "Can you check this freight mark?",
-          "next": "freight_manifest",
+          "id": "branch09",
+          "label": "I found a log from Branch 09 in the dunes.",
+          "next": "pell_branch09",
           "action": "",
-          "requires": "flag:freight:sketch, !flag:freight:conflict",
-          "setFlag": "freight:manifest"
+          "requires": "flag:slate:slate_tube_branch_09",
+          "setFlag": ""
         },
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "conflict",
+          "label": "A freight worker read my wrist as a receiver.",
+          "next": "pell_conflict",
+          "action": "",
+          "requires": "flag:freight:conflict",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -69,7 +113,14 @@
       "text": "Oren's cans? You're a saint. The dock pump's been dry since the dust came through.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-water_take.wav",
       "choices": [
-        {"id": "freight_road_word", "label": "Any word from the south road?", "next": "freight_road_word", "action": "", "requires": "flag:freight:first_caravan", "setFlag": ""},
+        {
+          "id": "freight_road_word",
+          "label": "Any word from the south road?",
+          "next": "freight_road_word",
+          "action": "",
+          "requires": "flag:freight:first_caravan",
+          "setFlag": ""
+        },
         {
           "id": "freight_water_result",
           "label": "What of the shipment?",
@@ -86,7 +137,14 @@
           "requires": "flag:freight:sketch, !flag:freight:conflict",
           "setFlag": "freight:manifest"
         },
-        {"id": "ok", "label": "Here you are.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "ok",
+          "label": "Here you are.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -95,7 +153,14 @@
       "text": "You again. Good. Mira wants this week's tally before the haulers get to her. Take the slate to Basic General?",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-manifest_give.wav",
       "choices": [
-        {"id": "freight_road_word", "label": "Any word from the south road?", "next": "freight_road_word", "action": "", "requires": "flag:freight:first_caravan", "setFlag": ""},
+        {
+          "id": "freight_road_word",
+          "label": "Any word from the south road?",
+          "next": "freight_road_word",
+          "action": "",
+          "requires": "flag:freight:first_caravan",
+          "setFlag": ""
+        },
         {
           "id": "freight_water_result",
           "label": "What of the shipment?",
@@ -112,7 +177,14 @@
           "requires": "flag:freight:sketch, !flag:freight:conflict",
           "setFlag": "freight:manifest"
         },
-        {"id": "ok", "label": "I'll take it.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "ok",
+          "label": "I'll take it.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -121,7 +193,14 @@
       "text": "Basic General, on the market avenue. Mira's the one with the flasks.",
       "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-manifest_wait.wav",
       "choices": [
-        {"id": "freight_road_word", "label": "Any word from the south road?", "next": "freight_road_word", "action": "", "requires": "flag:freight:first_caravan", "setFlag": ""},
+        {
+          "id": "freight_road_word",
+          "label": "Any word from the south road?",
+          "next": "freight_road_word",
+          "action": "",
+          "requires": "flag:freight:first_caravan",
+          "setFlag": ""
+        },
         {
           "id": "freight_water_result",
           "label": "What of the shipment?",
@@ -138,32 +217,124 @@
           "requires": "flag:freight:sketch, !flag:freight:conflict",
           "setFlag": "freight:manifest"
         },
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "freight_manifest",
       "title": "Node 07 tally clerk",
       "text": "That's freight lot seven. Had a receiver down once, name's rubbed right through. The copy says manual release at the loading rail. Take this and read what the rail has cached.",
-      "voice": null,
-      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-freight_manifest.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     },
     {
       "id": "freight_water_result",
       "title": "Node 07 tally clerk",
       "text": "Put it in the tally. Ration taps are running. I'll keep the Karaveen line open for the next shipment.",
-      "voice": null,
-      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-freight_water_result.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     },
     {
       "id": "freight_road_word",
       "title": "Node 07 tally clerk",
       "text": "Daro sent word from the first cistern. The pump held and they unloaded the jugs and grain. The consignment was worth the trip.",
-      "voice": null,
-      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-freight_road_word.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "pell_jack",
+      "title": "Goods only—mostly",
+      "text": "Wait—it tried to authenticate your wrist? Don't say that near Ossa. Everybody in Ward knows Quantum Tubes tear living matter to dust. Nobody rides a node. Yet when the network core woke up, three dead rings out in the wastes started pinging back like they were waiting on a passenger key.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-pell_jack.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back to the dock.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "pell_branch09",
+      "title": "Branch 09",
+      "text": "Sheared six days after the orbital receivers went silent... That's where those odd unlabelled alloy drums came from last winter. You've got better eyes than half my runners.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-pell_branch09.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back to the dock.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "pell_conflict",
+      "title": "Unresolved receiver",
+      "text": "Lot seven's been stuck in limbo since before my father held the slate. Keep your head down if the old network starts recognising your Anchor—automated freight doesn't care who gets caught in the hopper.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_pell-pell_conflict.wav",
+      "choices": [
+        {
+          "id": "back",
+          "label": "Back to the dock.",
+          "next": "greeting",
+          "action": "",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     }
   ],
-  "shop": {"title": "", "subtitle": "", "supplies": false, "parts": false, "salvage": false, "stockTags": [], "excludeTags": [], "magazines": false, "buysMade": []},
+  "shop": {
+    "title": "",
+    "subtitle": "",
+    "supplies": false,
+    "parts": false,
+    "salvage": false,
+    "stockTags": [],
+    "excludeTags": [],
+    "magazines": false,
+    "buysMade": []
+  },
   "firstVisitGift": "",
   "firstVisitGiftCount": 1
 }

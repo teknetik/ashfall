@@ -56,6 +56,8 @@ struct ASHFALL_API FAshfallCombatData
 	static FLinearColor Colour(const TSharedPtr<FJsonObject>& O, const TCHAR* Field, const FLinearColor& Default);
 	/** Unity quaternion [x,y,z,w] (components kept as Unity's). */
 	static FQuat Quat(const TSharedPtr<FJsonObject>& O, const TCHAR* Field, const FQuat& Default = FQuat::Identity);
+	/** Converts a Unity local transform JSON object ({position, rotation, scale}) to an Unreal FTransform. */
+	static FTransform UnityLocalToUnreal(const TSharedPtr<FJsonObject>& O);
 	/** Strings of a JSON array field (empty when missing). */
 	static TArray<FString> Strings(const TSharedPtr<FJsonObject>& O, const TCHAR* Field);
 

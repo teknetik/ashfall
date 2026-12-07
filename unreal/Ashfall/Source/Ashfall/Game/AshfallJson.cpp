@@ -80,6 +80,11 @@ namespace AshfallJson
 		return Object.IsValid() && ValueToNumber(Object->TryGetField(Field), Out) ? Out : Default;
 	}
 
+	float GetFloat(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, float Default)
+	{
+		return float(GetNumber(Object, Field, double(Default)));
+	}
+
 	int32 GetInt(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, int32 Default)
 	{
 		const double Number = GetNumber(Object, Field, double(Default));
@@ -170,6 +175,24 @@ namespace AshfallJson
 		static const TCHAR* const Names[] = { TEXT("x"), TEXT("y"), TEXT("z") };
 		double V[3] = { Default.X, Default.Y, Default.Z };
 		return ReadComponents(Object, Field, Names, 3, V) ? FVector(V[0], V[1], V[2]) : Default;
+	}
+
+	TArray<TSharedPtr<FJsonValue>> MakeVector3Array(const FVector& V, int32 RoundDigits)
+	{
+		auto Component = [RoundDigits](double Value)
+		{
+			if (RoundDigits < 0)
+			{
+				return Value;
+			}
+			const double Scale = FMath::Pow(10.0, RoundDigits);
+			return FMath::RoundToDouble(Value * Scale) / Scale;
+		};
+		return {
+			MakeShared<FJsonValueNumber>(Component(V.X)),
+			MakeShared<FJsonValueNumber>(Component(V.Y)),
+			MakeShared<FJsonValueNumber>(Component(V.Z))
+		};
 	}
 
 	FLinearColor GetColor(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, const FLinearColor& Default)

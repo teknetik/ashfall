@@ -1,6 +1,6 @@
 // The Anchor wrist workspace (Unity Scripts/Interface/Anchor + LatticeShell + Resources/Interface/Anchor.uss): the
-// projected 870 x 563-unit panel with its beam, header (key chip, ANCHOR // application, telemetry, close box), the
-// nine-entry application bar, the notice line, the body (one UAshfallAnchorApp per entry) and the footer (credits,
+// projected 1080 x 620-unit panel with its beam, header (key chip, ANCHOR // application, telemetry, close box), the
+// seven-entry application bar, the notice line, the body (one UAshfallAnchorApp per entry) and the footer (credits,
 // carried weight, key hints, close hint). Tab / J / Ctrl+Left / Ctrl+Right / Esc as Unity; open and close cues; QA
 // commands ui.anchor.* and an "anchor" block in the snapshot and ui-layout.json.
 //
@@ -31,13 +31,12 @@ class ASHFALL_API UAshfallAnchorWidget : public UAshfallWidgetBase
 	GENERATED_BODY()
 
 public:
-	/** Panel size in units (SHOT-v2 PANEL). */
-	static constexpr float PanelW = 870.f, PanelH = 563.f;
+	/** Panel size in units. */
+	static constexpr float PanelW = 1080.f, PanelH = 620.f;
 
 	/** Called by UAshfallUiSubsystem::ApplyModal: shows the workspace for Inventory / Journal (and future app modals). */
 	void ApplyModal(EAshfallModal Modal);
 	bool IsOpen() const { return bOpen; }
-	EAshfallAnchorApp GetApp() const { return Current; }
 	/** Opens an entry (switching the session's window when the entry lives in another one); false when it cannot open. */
 	bool OpenApp(EAshfallAnchorApp App);
 	/** Whether an entry can open now (registered and its data present). */
@@ -51,13 +50,6 @@ public:
 	void AppendQaAll(TArray<TSharedPtr<FJsonValue>>& OutElements) const;
 	void AppendQaState(const TSharedRef<FJsonObject>& Out) const;
 	float PanelTiltDeg() const { return -1.6f * Unfold; }
-
-	/**
-	 * Registry for the apps built later (Craft, Map, Diagnostics, Assistant): the shell creates one instance of Class for
-	 * App the next time the screens are created. Call before the UI subsystem creates its screens (e.g. from the app's
-	 * module start-up or a static initialiser). See port/NOTES-anchor.md "Anchor workspace: how to add an app".
-	 */
-	static void RegisterApp(EAshfallAnchorApp App, TSubclassOf<UAshfallAnchorApp> Class);
 
 protected:
 	virtual void NativeOnInitialized() override;
@@ -85,9 +77,12 @@ private:
 	void BindPlayInput();
 	void UnbindPlayInput();
 	void OnTabAction(const FInputActionValue& V);
+	void OnInventoryAction(const FInputActionValue& V);
 	void OnJournalAction(const FInputActionValue& V);
+	void OnCommsAction(const FInputActionValue& V);
 	void OnDeviceAction(const FInputActionValue& V, int32 ModalValue);
 	void OnHotbarAction(const FInputActionValue& V, int32 Slot);
+	void OnSelfTargetAction(const FInputActionValue& V);
 	void HandleQaCommand(const FString& Name, const TSharedPtr<FJsonObject>& Args, bool& bHandled, FString& OutError);
 	void HandleQaSnapshot(const TSharedRef<FJsonObject>& Snapshot);
 	void HandleSessionChanged();
@@ -107,10 +102,13 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> PlayContext;
 	UPROPERTY(Transient) TObjectPtr<UEnhancedInputComponent> PlayInput;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> TabAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> InventoryAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> JournalAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> CommsAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> MapAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> DiagnosticsAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> SlateAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> SelfTargetAction;
 	UPROPERTY(Transient) TArray<TObjectPtr<UInputAction>> HotbarActions;
 
 	bool bOpen = false;

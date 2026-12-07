@@ -47,8 +47,7 @@ public:
 	bool LoadRecord(const TSharedPtr<class FJsonObject>& Record);
 
 	void Activate();
-	/** A new sortie: every droid stands again at its post. */
-	void Reform();
+	void ReformNow();
 	void OnPlayerDowned();
 	bool IsSpawned() const { return bSpawned || bActivatePending; }
 	bool IsParked() const { return bParked; }

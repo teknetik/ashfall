@@ -4,7 +4,16 @@
   "id": "npc_oren",
   "displayName": "Oren",
   "role": "water carrier",
-  "entries": [{"node": "water_give", "requires": "errand:errand_water_run:Pickup"}, {"node": "water_wait", "requires": "errand:errand_water_run:Deliver"}],
+  "entries": [
+    {
+      "node": "water_give",
+      "requires": "errand:errand_water_run:Pickup"
+    },
+    {
+      "node": "water_wait",
+      "requires": "errand:errand_water_run:Deliver"
+    }
+  ],
   "nodes": [
     {
       "id": "greeting",
@@ -26,9 +35,24 @@
           "next": "freight_water",
           "action": "",
           "requires": "flag:freight:seals, !flag:freight:oren",
-          "setFlag": "freight:oren"
+          "setFlag": ""
         },
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "water_thanks",
+          "label": "How are the ration taps holding now?",
+          "next": "oren_thanks",
+          "action": "",
+          "requires": "flag:freight:first_water",
+          "setFlag": ""
+        },
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -53,7 +77,14 @@
           "requires": "flag:freight:seals, !flag:freight:oren",
           "setFlag": "freight:oren"
         },
-        {"id": "ok", "label": "I'll carry them.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "ok",
+          "label": "I'll carry them.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
@@ -78,25 +109,76 @@
           "requires": "flag:freight:seals, !flag:freight:oren",
           "setFlag": "freight:oren"
         },
-        {"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
       ]
     },
     {
       "id": "freight_water",
       "title": "water carrier",
       "text": "Header tank's full, but the manifold won't hold pressure. One set of seals would put four taps back in service. I can keep carrying cans until you choose.",
-      "voice": null,
-      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_oren-freight_water.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     },
     {
       "id": "freight_remaining",
       "title": "water carrier",
-      "text": "I'll keep the cans moving for now. Save the next seals for us. One set and these taps run.",
-      "voice": null,
-      "choices": [{"id": "close", "label": "Take care.", "next": "", "action": "close", "requires": "", "setFlag": ""}]
+      "text": "I've forty years in these knees; one more week of hauling cans by hand won't break them. Just don't forget us when the second lot comes through the relay.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_oren-freight_remaining.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Take care.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
+    },
+    {
+      "id": "oren_thanks",
+      "title": "Steady pressure",
+      "text": "Four taps running clean and not a single drop lost to the manifold. Forty years on these steps, and today was the lightest round I've walked. Make sure the Karaveen get their turn when the next set clears.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcVoices/npc_oren-oren_thanks.wav",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Glad to help, Oren.",
+          "next": "",
+          "action": "close",
+          "requires": "",
+          "setFlag": ""
+        }
+      ]
     }
   ],
-  "shop": {"title": "", "subtitle": "", "supplies": false, "parts": false, "salvage": false, "stockTags": [], "excludeTags": [], "magazines": false, "buysMade": []},
+  "shop": {
+    "title": "",
+    "subtitle": "",
+    "supplies": false,
+    "parts": false,
+    "salvage": false,
+    "stockTags": [],
+    "excludeTags": [],
+    "magazines": false,
+    "buysMade": []
+  },
   "firstVisitGift": "",
   "firstVisitGiftCount": 1
 }

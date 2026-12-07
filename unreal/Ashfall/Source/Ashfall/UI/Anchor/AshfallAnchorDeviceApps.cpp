@@ -4,6 +4,7 @@
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/EditableText.h"
+#include "Components/ScrollBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -11,12 +12,15 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/Texture2D.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Game/AshfallCraftingModel.h"
+#include "Game/AshfallHotbarModel.h"
 #include "Game/AshfallLatticeModel.h"
 #include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Game/AshfallShopModel.h"
 #include "Game/AshfallCraftingCatalog.h"
+#include "Interact/AshfallInteractHooks.h"
 #include "Styling/SlateTypes.h"
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
@@ -243,8 +247,8 @@ void UAshfallAnchorCraftApp::NativeOnInitialized()
 	S.RowStep = 32.f;
 	S.PaintBack = [Weak](AshfallDraw::FCtx& C, FVector2f Sz) { if (Weak.IsValid()) Weak->Paint(C, Sz); };
 	S.PaintCell = [Weak](AshfallDraw::FCtx& C, const FAshfallCell& Cell, const FAshfallCellState& St, const FBox2f& Rc) { if (Weak.IsValid()) Weak->PaintRow(C, Cell, St, Rc); };
-	S.OnSelect = [Weak](const FString& Id) { if (Weak.IsValid()) { Weak->Selected = Id.Mid(7); Weak->Cells->Get().Selected = Id; Weak->Cue(EAshfallCue::AnchorInspect); } };
-	S.OnFocusCell = [Weak](const FString& Id) { if (Weak.IsValid()) { Weak->Selected = Id.Mid(7); Weak->Cells->Get().Selected = Id; } };
+	S.OnSelect = [Weak](const FString& Id) { if (Weak.IsValid()) { Weak->Selected = Id.Mid(7); Weak->Cells->Get().Selected = Id; Weak->Cue(EAshfallCue::AnchorInspect); Weak->UpdatePinButton(); } };
+	S.OnFocusCell = [Weak](const FString& Id) { if (Weak.IsValid()) { Weak->Selected = Id.Mid(7); Weak->Cells->Get().Selected = Id; Weak->UpdatePinButton(); } };
 	S.OnKey = [Weak](const FString&, const FKeyEvent& K) { if (K.GetKey() == EKeys::P && Weak.IsValid()) { Weak->TogglePin(); return true; } return false; };
 	PinButton = Chip(TEXT("PIN"), [Weak]() { if (Weak.IsValid()) Weak->TogglePin(); }, TEXT("craft-pin"), 70.f);
 	UCanvasPanelSlot* PS = Canvas->AddChildToCanvas(PinButton);
@@ -252,6 +256,15 @@ void UAshfallAnchorCraftApp::NativeOnInitialized()
 	PS->SetAlignment(FVector2D(1.0, 0.0));
 	PS->SetPosition(FVector2D(BodyW - 10.0, 8.0));
 	NameForQa(Cells, TEXT("craft-list"));
+}
+
+void UAshfallAnchorCraftApp::UpdatePinButton()
+{
+	const FAshfallSessionCore* C = Core();
+	const FAshfallCraftingModel* M = C ? C->Crafting() : nullptr;
+	if (!PinButton || !M) return;
+	const bool bPinned = M->PinnedRecipeId() == Selected && !Selected.IsEmpty();
+	PinButton->SetLook(LookFor(EAshfallLook::StationChip, bPinned ? TEXT("UNPIN") : TEXT("PIN"), FontPx(EFace::CapsSemiBold, 13.f, 0.3f, false), FString(), FString()));
 }
 
 void UAshfallAnchorCraftApp::Refresh()
@@ -287,6 +300,7 @@ void UAshfallAnchorCraftApp::Refresh()
 	S.ScrollY = R::ClampScroll(S.ScrollY, Y, S.ScrollRect.GetSize().Y);
 	if (Selected.IsEmpty() || !Order.Contains(Selected)) Selected = !M->PinnedRecipeId().IsEmpty() ? M->PinnedRecipeId() : (Order.Num() ? Order[0] : FString());
 	S.Selected = TEXT("recipe-") + Selected;
+	UpdatePinButton();
 }
 
 void UAshfallAnchorCraftApp::TogglePin()
@@ -300,6 +314,7 @@ void UAshfallAnchorCraftApp::TogglePin()
 		C->MarkDirty();
 		Cue(EAshfallCue::AnchorSelect);
 		Say(bUnpin ? FString(TEXT("Pin cleared.")) : FString::Printf(TEXT("Pinned: %s. Its parts show on the HUD's mission line."), *M->Recipe(Selected)->Name));
+		UpdatePinButton();
 	}
 	else
 	{
@@ -357,22 +372,24 @@ void UAshfallAnchorCraftApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) const
 	Y += 20.f;
 	for (const FAshfallCraftIngredient& In : Rc->Inputs)
 	{
+		if (Y > BodyH - 86.f) break;
 		const int32 Have = M->Available(In), FromLocker = M->FromReserve(In);
 		const FAshfallItemSpec* Spec = In.Kind == TEXT("item") ? Ses->Shop().Spec(FName(*In.Id)) : nullptr;
 		const FString Name = Spec ? Spec->Name : FString::Printf(TEXT("Any %s"), *In.Id.Replace(TEXT("_"), TEXT(" ")));
 		if (UTexture2D* Tex = ItemPicture(Spec)) AshfallDraw::Texture(C, Tex, FVector2f(P.X, Y - 2.f), FVector2f(22.f, 22.f), FLinearColor::White);
-		AshfallDraw::Text(C, Name, Body, FVector2f(P.X + 28.f, Y), White());
+		AshfallDraw::Text(C, AshfallDraw::Ellipsize(Name, Body, 250.f), Body, FVector2f(P.X + 28.f, Y), White());
 		const FString HN = FString::Printf(TEXT("%d / %d%s"), Have, In.Quantity, FromLocker > 0 ? *FString::Printf(TEXT("  (%d in locker)"), FromLocker) : TEXT(""));
 		AshfallDraw::Text(C, HN, Val, FVector2f(BodyW - 20.f - AshfallDraw::Measure(HN, Val).X, Y), Have >= In.Quantity ? Mint() : AmberText());
 		Y += 24.f;
 	}
-	if (Rc->RequiredTools.Num() > 0)
+	if (Rc->RequiredTools.Num() > 0 && Y < BodyH - 76.f)
 	{
 		Y += 4.f;
 		AshfallDraw::Text(C, TEXT("TOOLS"), Small, FVector2f(P.X, Y), Cyan());
 		Y += 20.f;
 		for (const FString& Tool : Rc->RequiredTools)
 		{
+			if (Y > BodyH - 60.f) break;
 			const FString State = M->ToolState(Tool, Rc->StationId);
 			AshfallDraw::Text(C, Tool.Replace(TEXT("_"), TEXT(" ")), Body, FVector2f(P.X, Y), White());
 			const FString St = State == TEXT("missing") ? FString(TEXT("missing")) : State == TEXT("bench") ? FString(TEXT("at the bench")) : FString(TEXT("carried"));
@@ -397,7 +414,10 @@ void UAshfallAnchorCraftApp::PaintRow(AshfallDraw::FCtx& C, const FAshfallCell& 
 	AshfallDevice::RowFrame(C, Rc, S);
 	const bool bKnown = M->Knows(Recipe->Id);
 	if (!bKnown) AshfallDraw::Icon(C, TEXT("lock"), Rc.Min + FVector2f(6.f, 6.f), FVector2f(15.f, 15.f), WithAlpha(AmberText(), 0.8f));
-	AshfallDraw::Text(C, Recipe->Name, FontPx(EFace::TextMedium, 15.f, 0.f, false), Rc.Min + FVector2f(bKnown ? 8.f : 26.f, 5.f), bKnown ? White() : Grey());
+	const float LeftX = bKnown ? 8.f : 26.f;
+	const float RightPad = M->PinnedRecipeId() == Recipe->Id ? 28.f : 8.f;
+	const FSlateFontInfo RF = FontPx(EFace::TextMedium, 15.f, 0.f, false);
+	AshfallDraw::Text(C, AshfallDraw::Ellipsize(Recipe->Name, RF, Rc.GetSize().X - LeftX - RightPad), RF, Rc.Min + FVector2f(LeftX, 5.f), bKnown ? White() : Grey());
 	if (M->PinnedRecipeId() == Recipe->Id) AshfallDraw::Icon(C, TEXT("pin"), FVector2f(Rc.Max.X - 22.f, Rc.Min.Y + 6.f), FVector2f(15.f, 15.f), AmberText());
 }
 
@@ -505,6 +525,17 @@ void UAshfallAnchorMapApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) const
 			C.Layer += 1;
 		}
 	}
+	// Subtle holographic survey coordinate grid across the map viewport.
+	for (int32 Gx = 1; Gx <= 5; ++Gx)
+	{
+		const float X = Size.X * float(Gx) / 6.f;
+		AshfallDraw::Line(C, FVector2f(X, 0.f), FVector2f(X, Size.Y), WithAlpha(Cyan(), 0.06f), 1.f);
+	}
+	for (int32 Gy = 1; Gy <= 4; ++Gy)
+	{
+		const float Y = Size.Y * float(Gy) / 5.f;
+		AshfallDraw::Line(C, FVector2f(0.f, Y), FVector2f(Size.X, Y), WithAlpha(Cyan(), 0.06f), 1.f);
+	}
 	const FAshfallSessionCore* Ses = Core();
 	const FSlateFontInfo Lab = FontPx(EFace::CapsSemiBold, 12.f, 0.3f);
 	int32 Count = 0;
@@ -547,17 +578,30 @@ void UAshfallAnchorMapApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) const
 		AshfallDraw::Diamond(C, V, 6.f, AmberText(), true);
 		AshfallDraw::Text(C, TargetLabel, Lab, V + FVector2f(12.f, 6.f), AmberText());
 	}
-	// The player: an arrow along the view's heading.
+	FVector PackUnity = FVector::ZeroVector;
+	if (FAshfallInteractHooks::PackLocationUnity(GetWorld(), PackUnity))
+	{
+		const FVector2f V = ToView(FVector2f(PackUnity.X, PackUnity.Z));
+		AshfallDraw::Diamond(C, V, 11.f, CyanBright(), false, 2.f, true);
+		AshfallDraw::Diamond(C, V, 5.f, CyanBright(), true);
+		AshfallDraw::Text(C, TEXT("PACK"), Lab, V + FVector2f(10.f, -7.f), CyanBright());
+	}
+	// The player: an arrow along the view's heading + subtle radar pulse ring.
 	{
 		const FVector2f V = ToView(Player);
+		const float RadarR = ReducedMotion() ? 14.f : (12.f + 10.f * FMath::Frac(float(FSlateApplication::Get().GetCurrentTime() * 0.55)));
+		const float RadarA = ReducedMotion() ? 0.35f : (0.55f * (1.f - (RadarR - 12.f) / 10.f));
+		TArray<FVector2f> PRing;
+		for (int32 I = 0; I <= 24; ++I) PRing.Add(V + FVector2f(FMath::Cos(2.f * PI * I / 24.f), FMath::Sin(2.f * PI * I / 24.f)) * RadarR);
+		AshfallDraw::Lines(C, PRing, WithAlpha(CyanBright(), RadarA), 1.1f);
 		const float A = FMath::DegreesToRadians(PlayerYaw);
 		const FVector2f F(FMath::Sin(A), -FMath::Cos(A)), Rt(-F.Y, F.X);
 		AshfallDraw::FillPoly(C, { V + F * 11.f, V - F * 6.f + Rt * 7.f, V - F * 6.f - Rt * 7.f }, CyanBright());
 	}
-	// Frame, scale and the hints line.
+	// Frame, scale and zoom readout.
 	AshfallDraw::CutFrame(C, FVector2f::ZeroVector, Size, FVector4f(8.f, 0.f, 8.f, 0.f), FLinearColor::Transparent, WithAlpha(CyanDim(), 0.7f), 1.f); C.Layer += 1;
 	const FSlateFontInfo ChipFont = FontPx(EFace::CapsMedium, 12.f, 0.3f, false);
-	const FString Survey = TEXT("SURVEY · 2026-11-19");
+	const FString Survey = FString::Printf(TEXT("SURVEY · 2026-11-19  ·  %.1f×"), Scale);
 	const FVector2f SS = AshfallDraw::Measure(Survey, ChipFont);
 	AshfallDraw::Rect(C, FVector2f(10.f, 10.f), SS + FVector2f(14.f, 8.f), WithAlpha(Backing(), 0.75f)); C.Layer += 1;
 	AshfallDraw::Text(C, Survey, ChipFont, FVector2f(17.f, 14.f), White());
@@ -579,17 +623,19 @@ void UAshfallAnchorMapApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) const
 
 void UAshfallAnchorMapApp::PaintSide(AshfallDraw::FCtx& C, FVector2f Size) const
 {
+	Section(C, FVector2f::ZeroVector, Size);
 	const FAshfallWorldMap& Map = FAshfallWorldMap::Get();
 	const FAshfallSessionCore* Ses = Core();
 	const FSlateFontInfo Head = FontPx(EFace::CapsSemiBold, 13.f, 0.3f, false);
-	const FSlateFontInfo Body = FontPx(EFace::TextRegular, 15.f, 0.f, false);
-	const FSlateFontInfo Strong = FontPx(EFace::CapsSemiBold, 15.f, 0.2f, false);
-	float Y = 0.f;
+	const FSlateFontInfo Body = FontPx(EFace::TextRegular, 14.f, 0.f, false);
+	const FSlateFontInfo Strong = FontPx(EFace::CapsSemiBold, 14.f, 0.2f, false);
+	const float PadX = 12.f;
+	float Y = 10.f;
 	auto Heading = [&](const TCHAR* IconName, const TCHAR* Text, const FLinearColor& Col)
 	{
-		AshfallDraw::Icon(C, IconName, FVector2f(0.f, Y + 1.f), FVector2f(14.f, 14.f), Col);
-		AshfallDraw::Text(C, Text, Head, FVector2f(20.f, Y), Col);
-		AshfallDraw::Line(C, FVector2f(0.f, Y + 19.f), FVector2f(Size.X, Y + 19.f), WithAlpha(CyanDim(), 0.5f), 1.f);
+		AshfallDraw::Icon(C, IconName, FVector2f(PadX, Y + 1.f), FVector2f(14.f, 14.f), Col);
+		AshfallDraw::Text(C, Text, Head, FVector2f(PadX + 20.f, Y), Col);
+		AshfallDraw::Line(C, FVector2f(PadX, Y + 19.f), FVector2f(Size.X - PadX, Y + 19.f), WithAlpha(CyanDim(), 0.5f), 1.f);
 		Y += 24.f;
 	};
 	auto Wrapped = [&](const FString& Text, const FSlateFontInfo& Font, const FLinearColor& Col)
@@ -599,16 +645,17 @@ void UAshfallAnchorMapApp::PaintSide(AshfallDraw::FCtx& C, FVector2f Size) const
 		FString Line;
 		for (const FString& Wd : Words)
 		{
+			if (Y > Size.Y - 20.f) return;
 			const FString Try = Line.IsEmpty() ? Wd : Line + TEXT(" ") + Wd;
-			if (!Line.IsEmpty() && AshfallDraw::Measure(Try, Font).X > Size.X - 4.f)
+			if (!Line.IsEmpty() && AshfallDraw::Measure(Try, Font).X > Size.X - PadX * 2.f - 4.f)
 			{
-				AshfallDraw::Text(C, Line, Font, FVector2f(0.f, Y), Col);
-				Y += 21.f;
+				AshfallDraw::Text(C, Line, Font, FVector2f(PadX, Y), Col);
+				Y += 19.f;
 				Line = Wd;
 			}
 			else Line = Try;
 		}
-		if (!Line.IsEmpty()) { AshfallDraw::Text(C, Line, Font, FVector2f(0.f, Y), Col); Y += 21.f; }
+		if (!Line.IsEmpty() && Y <= Size.Y - 20.f) { AshfallDraw::Text(C, Line, Font, FVector2f(PadX, Y), Col); Y += 19.f; }
 	};
 	// YOU ARE: the nearest named place.
 	Heading(TEXT("waypoint"), TEXT("YOU ARE"), Cyan());
@@ -638,6 +685,12 @@ void UAshfallAnchorMapApp::PaintSide(AshfallDraw::FCtx& C, FVector2f Size) const
 	Wrapped(Map.Found.Contains(Map.WaystationId) ? FString(TEXT("The Wardens bring you back to the Warden waystation (green ring)."))
 		: FString(TEXT("The Wardens bring you back to the West Gate post (green ring).")), Body, White());
 	if (Map.bDowned) Wrapped(TEXT("The red cross marks where you last went down."), Body, White());
+	FVector SidePackUnity = FVector::ZeroVector;
+	if (FAshfallInteractHooks::PackLocationUnity(GetWorld(), SidePackUnity))
+	{
+		const float DistM = FVector2f::Distance(Player, FVector2f(SidePackUnity.X, SidePackUnity.Z));
+		Wrapped(FString::Printf(TEXT("Pack dropped %.0f m away (cyan diamond)."), DistM), Body, CyanBright());
+	}
 	Y += 8.f;
 	if (Y < Size.Y - 60.f)
 	{
@@ -681,8 +734,13 @@ FReply UAshfallAnchorMapApp::NativeOnMouseWheel(const FGeometry& G, const FPoint
 
 FReply UAshfallAnchorMapApp::NativeOnMouseButtonDown(const FGeometry& G, const FPointerEvent& E)
 {
+	const FVector2f Local(G.AbsoluteToLocal(E.GetScreenSpacePosition()));
+	if (Local.X > AshfallDevice::MapW)
+	{
+		return FReply::Handled().SetUserFocus(TakeWidget(), EFocusCause::Mouse);
+	}
 	bDragging = true;
-	DragFrom = FVector2f(G.AbsoluteToLocal(E.GetScreenSpacePosition()));
+	DragFrom = Local;
 	CentreFrom = Centre;
 	return FReply::Handled().CaptureMouse(TakeWidget()).SetUserFocus(TakeWidget(), EFocusCause::Mouse);
 }
@@ -759,15 +817,82 @@ void UAshfallAnchorDiagnosticsApp::NativeOnInitialized()
 	TWeakObjectPtr<UAshfallAnchorDiagnosticsApp> Weak(this);
 	Cells = AshfallDevice::MakeCells(WidgetTree, Canvas, BodyW, BodyH);
 	SAshfallAnchorCells& S = Cells->Get();
+	S.ScrollRect = FBox2f(FVector2f(0.f, 94.f), FVector2f(458.f, BodyH - 6.f));
+	S.RowStep = 38.f;
 	S.PaintBack = [Weak](AshfallDraw::FCtx& C, FVector2f Sz) { if (Weak.IsValid()) Weak->Paint(C, Sz); };
 	S.PaintCell = [Weak](AshfallDraw::FCtx& C, const FAshfallCell& Cell, const FAshfallCellState& St, const FBox2f& Rc) { if (Weak.IsValid()) Weak->PaintRow(C, Cell, St, Rc); };
-	S.OnSelect = [Weak](const FString& Id) { if (Weak.IsValid()) { Weak->Selected = Id.Mid(7); Weak->Cells->Get().Selected = Id; } };
+	S.OnSelect = [Weak](const FString& Id) { if (Weak.IsValid()) { Weak->Selected = Id.Mid(7); Weak->Cells->Get().Selected = Id; Weak->UpdateButtons(); } };
 	S.OnFocusCell = S.OnSelect;
-	InstallButton = Chip(TEXT("INSTALL"), [Weak]() { if (Weak.IsValid()) Weak->Act(true); }, TEXT("diag-install"), 80.f);
+	S.OnKey = [Weak](const FString&, const FKeyEvent& K)
+	{
+		if (!Weak.IsValid()) return false;
+		const FKey Key = K.GetKey();
+		if (Key == EKeys::Enter)
+		{
+			const FAshfallSessionCore* C = Weak->Core();
+			const FAshfallLatticeModel* L = C ? C->Device() : nullptr;
+			const bool bInstalled = L && L->Installed(Weak->Selected);
+			Weak->Act(!bInstalled);
+			return true;
+		}
+		int32 HotSlot = 0;
+		if (Key == EKeys::Three) HotSlot = 3;
+		else if (Key == EKeys::Four) HotSlot = 4;
+		else if (Key == EKeys::Five) HotSlot = 5;
+		else if (Key == EKeys::Six) HotSlot = 6;
+		else if (Key == EKeys::Seven) HotSlot = 7;
+		else if (Key == EKeys::Eight) HotSlot = 8;
+		else if (Key == EKeys::Nine) HotSlot = 9;
+		else if (Key == EKeys::Zero) HotSlot = 10;
+		if (HotSlot > 0)
+		{
+			const FAshfallSessionCore* C = Weak->Core();
+			const FAshfallLatticeModel* L = C ? C->Device() : nullptr;
+			const FAshfallLatticeModule* M = L ? L->Definition(Weak->Selected) : nullptr;
+			if (M && M->Kind == EAshfallLatticeModuleKind::Program)
+			{
+				Weak->AssignSelectedToHotbar(HotSlot);
+				return true;
+			}
+		}
+		return false;
+	};
+	InstallButton = Chip(TEXT("INSTALL"), [Weak]() { if (Weak.IsValid()) Weak->Act(true); }, TEXT("diag-install"), 96.f);
 	EnableButton = Chip(TEXT("LOAD / UNLOAD"), [Weak]() { if (Weak.IsValid()) Weak->Act(false); }, TEXT("diag-enable"), 110.f);
-	Place(Canvas, InstallButton, FVector2D(480.0, BodyH - 34.0), InstallButton->MinSize);
-	Place(Canvas, EnableButton, FVector2D(580.0, BodyH - 34.0), EnableButton->MinSize);
+	HotbarButton = Chip(TEXT("SET HOTBAR"), [Weak]() { if (Weak.IsValid()) Weak->AssignSelectedToHotbar(0); }, TEXT("diag-hotbar"), 118.f);
+	Place(Canvas, InstallButton, FVector2D(484.0, BodyH - 34.0), InstallButton->MinSize);
+	Place(Canvas, EnableButton, FVector2D(592.0, BodyH - 34.0), EnableButton->MinSize);
+	Place(Canvas, HotbarButton, FVector2D(714.0, BodyH - 34.0), HotbarButton->MinSize);
 	NameForQa(Cells, TEXT("diag-list"));
+}
+
+void UAshfallAnchorDiagnosticsApp::UpdateButtons()
+{
+	const FAshfallSessionCore* C = Core();
+	const FAshfallLatticeModel* L = C ? C->Device() : nullptr;
+	if (!L || Selected.IsEmpty()) return;
+	const FAshfallLatticeModule* M = L->Definition(Selected);
+	const bool bIn = L->Installed(Selected);
+	const bool bOn = L->Online(Selected);
+	const bool bProgram = M && M->Kind == EAshfallLatticeModuleKind::Program;
+	const int32 BarSlot = (bProgram && C->Quickbar()) ? C->Quickbar()->SlotOfProgram(Selected) : 0;
+	if (InstallButton)
+	{
+		InstallButton->SetLook(LookFor(EAshfallLook::StationChip, bIn ? TEXT("INSTALLED") : TEXT("INSTALL"), FontPx(EFace::CapsSemiBold, 13.f, 0.3f, false), FString(), FString()));
+		InstallButton->SetIsEnabled(!bIn);
+	}
+	if (EnableButton)
+	{
+		EnableButton->SetLook(LookFor(EAshfallLook::StationChip, bOn ? TEXT("UNLOAD") : TEXT("LOAD"), FontPx(EFace::CapsSemiBold, 13.f, 0.3f, false), FString(), FString()));
+		EnableButton->SetIsEnabled(bIn);
+	}
+	if (HotbarButton)
+	{
+		HotbarButton->SetVisibility(bProgram ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+		const FString Label = BarSlot > 0 ? FString::Printf(TEXT("CLEAR BAR %s"), *FAshfallHotbarModel::Key(BarSlot)) : FString(TEXT("SET HOTBAR"));
+		HotbarButton->SetLook(LookFor(EAshfallLook::StationChip, Label, FontPx(EFace::CapsSemiBold, 13.f, 0.3f, false), FString(), FString()));
+		HotbarButton->SetIsEnabled(bProgram && bIn);
+	}
 }
 
 void UAshfallAnchorDiagnosticsApp::Refresh()
@@ -777,17 +902,21 @@ void UAshfallAnchorDiagnosticsApp::Refresh()
 	if (!L || !Cells) return;
 	SAshfallAnchorCells& S = Cells->Get();
 	S.Cells.Reset();
-	float Y = 96.f;
+	float Y = 0.f;
 	for (const FAshfallLatticeModule& M : L->Modules())
 	{
 		FAshfallCell Cell;
 		Cell.Id = TEXT("module-") + M.Id;
-		Cell.Rect = FBox2f(FVector2f(0.f, Y), FVector2f(456.f, Y + 34.f));
+		Cell.Rect = FBox2f(FVector2f(0.f, Y), FVector2f(450.f, Y + 34.f));
+		Cell.bScrolls = true;
 		S.Cells.Add(Cell);
 		Y += 38.f;
 	}
+	S.ScrollContent = Y;
+	S.ScrollY = R::ClampScroll(S.ScrollY, Y, S.ScrollRect.GetSize().Y);
 	if (Selected.IsEmpty() && L->Modules().Num()) Selected = L->Modules()[0].Id;
 	S.Selected = TEXT("module-") + Selected;
+	UpdateButtons();
 }
 
 void UAshfallAnchorDiagnosticsApp::Act(bool bInstall)
@@ -803,6 +932,55 @@ void UAshfallAnchorDiagnosticsApp::Act(bool bInstall)
 	Refresh();
 }
 
+void UAshfallAnchorDiagnosticsApp::AssignSelectedToHotbar(int32 SlotNo)
+{
+	FAshfallSessionCore* C = Core();
+	FAshfallLatticeModel* L = C ? C->Device() : nullptr;
+	FAshfallHotbarModel* Bar = C ? C->Quickbar() : nullptr;
+	if (!C || !L || !Bar || Selected.IsEmpty()) return;
+	const FAshfallLatticeModule* M = L->Definition(Selected);
+	if (!M || M->Kind != EAshfallLatticeModuleKind::Program)
+	{
+		Cue(EAshfallCue::AnchorError);
+		Say(TEXT("Only Lattice programs can be assigned to the hotbar."), true);
+		return;
+	}
+	if (SlotNo <= 0)
+	{
+		if (const int32 Existing = Bar->SlotOfProgram(Selected); Existing > 0)
+		{
+			if (Bar->Clear(Existing))
+			{
+				C->MarkDirty();
+				Cue(EAshfallCue::AnchorSelect);
+				Say(FString::Printf(TEXT("Removed %s from hotbar %s."), *M->Label, *FAshfallHotbarModel::Key(Existing)), false);
+				Refresh();
+			}
+			return;
+		}
+		static const int32 Preferred[] = { 8, 9, 10, 7, 6, 5, 4, 3 };
+		for (const int32 Cand : Preferred)
+		{
+			if (!Bar->Occupied(Cand))
+			{
+				SlotNo = Cand;
+				break;
+			}
+		}
+		if (SlotNo <= 0)
+		{
+			SlotNo = 8;
+		}
+	}
+	const bool bOk = C->AssignHotbarProgram(SlotNo, Selected);
+	Cue(bOk ? EAshfallCue::AnchorInstall : EAshfallCue::AnchorError);
+	if (bOk)
+	{
+		Say(FString::Printf(TEXT("%s bound to hotbar %s."), *M->Label, *FAshfallHotbarModel::Key(SlotNo)), false);
+	}
+	Refresh();
+}
+
 void UAshfallAnchorDiagnosticsApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) const
 {
 	const FAshfallSessionCore* Ses = Core();
@@ -815,9 +993,24 @@ void UAshfallAnchorDiagnosticsApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) c
 	const FSlateFontInfo Body = FontPx(EFace::TextRegular, 15.f, 0.f, false);
 	AshfallDraw::Text(C, TEXT("NCU"), Lab, FVector2f(8.f, 6.f), Cyan());
 	AshfallDraw::Text(C, FString::Printf(TEXT("%d / %d"), L->CapacityUsed(), L->CapacityMax()), Big, FVector2f(8.f, 22.f), L->CapacityUsed() > L->CapacityMax() ? AmberText() : White());
-	Meter(C, FVector2f(8.f, 58.f), FVector2f(200.f, 5.f), L->CapacityMax() > 0 ? float(L->CapacityUsed()) / L->CapacityMax() : 0.f, 1.01f);
+	// Segmented NCU bar (8 segments).
+	const int32 Segs = 8;
+	const float UsedRatio = L->CapacityMax() > 0 ? float(L->CapacityUsed()) / L->CapacityMax() : 0.f;
+	for (int32 Seg = 0; Seg < Segs; ++Seg)
+	{
+		const float SegFrac = float(Seg + 1) / float(Segs);
+		const bool bLit = UsedRatio >= SegFrac - 0.05f;
+		const FLinearColor SegCol = !bLit ? WithAlpha(CyanFaint(), 0.7f) : (UsedRatio > 1.f ? Amber() : CyanBright());
+		AshfallDraw::Rect(C, FVector2f(8.f + Seg * 25.f, 58.f), FVector2f(22.f, 5.f), SegCol);
+	}
 	AshfallDraw::Text(C, TEXT("SENSORS"), Lab, FVector2f(240.f, 6.f), Cyan());
 	AshfallDraw::Text(C, FString::Printf(TEXT("%s  ·  %d m"), Mode, L->SensorRange()), FontPx(EFace::CapsSemiBold, 17.f, 0.3f, false), FVector2f(240.f, 26.f), White());
+	// Sensor signal strength bars.
+	const int32 BarsLit = L->Has(EAshfallLatticeCapability::ThreatAnalysis) ? 4 : L->Has(EAshfallLatticeCapability::Minimap) ? 3 : 1;
+	for (int32 B = 0; B < 4; ++B)
+	{
+		AshfallDraw::Rect(C, FVector2f(240.f + B * 7.f, 62.f - float(B + 1) * 2.5f), FVector2f(4.f, float(B + 1) * 2.5f), B < BarsLit ? Mint() : WithAlpha(CyanFaint(), 0.7f));
+	}
 	AshfallDraw::Text(C, TEXT("MODULES AND PROGRAMS"), Lab, FVector2f(8.f, 76.f), Cyan());
 	// Detail of the selected module.
 	Section(C, FVector2f(472.f, -4.f), FVector2f(BodyW - 472.f, BodyH + 4.f));
@@ -834,6 +1027,15 @@ void UAshfallAnchorDiagnosticsApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) c
 		const FAshfallItemSpec* ChipSpec = Ses->Shop().Spec(M->ChipItemId);
 		AshfallDraw::Text(C, FString::Printf(TEXT("Chip: %s · %d carried"), ChipSpec ? *ChipSpec->Name : *M->ChipItemId.ToString(), Ses->Shop().Quantity(M->ChipItemId)), Body, P + FVector2f(0.f, 78.f + DescH), White());
 	}
+	if (M->Kind == EAshfallLatticeModuleKind::Program)
+	{
+		const int32 OnSlot = Ses->Quickbar() ? Ses->Quickbar()->SlotOfProgram(M->Id) : 0;
+		const float BarY = (!M->ChipItemId.IsNone() ? 102.f : 78.f) + DescH;
+		const FString BarText = OnSlot > 0
+			? FString::Printf(TEXT("Hotbar: slot %s (press 3–0 to reassign)"), *FAshfallHotbarModel::Key(OnSlot))
+			: FString(TEXT("Hotbar: unbound (press 3–0 or Set Hotbar)"));
+		AshfallDraw::Text(C, BarText, Body, P + FVector2f(0.f, BarY), OnSlot > 0 ? CyanBright() : WhiteDim());
+	}
 }
 
 void UAshfallAnchorDiagnosticsApp::PaintRow(AshfallDraw::FCtx& C, const FAshfallCell& Cell, const FAshfallCellState& S, const FBox2f& Rc) const
@@ -848,11 +1050,26 @@ void UAshfallAnchorDiagnosticsApp::PaintRow(AshfallDraw::FCtx& C, const FAshfall
 	AshfallDraw::Text(C, M->Label, FontPx(EFace::TextMedium, 15.f, 0.f, false), Rc.Min + FVector2f(34.f, 7.f), bIn ? White() : Grey());
 	const FString State = bOn ? FString(TEXT("ONLINE")) : bIn ? FString(TEXT("INSTALLED")) : FString(TEXT("NOT INSTALLED"));
 	const FSlateFontInfo F = FontPx(EFace::CapsSemiBold, 12.f, 0.3f, false);
-	AshfallDraw::Text(C, State, F, FVector2f(Rc.Max.X - 10.f - AshfallDraw::Measure(State, F).X, Rc.Min.Y + 10.f), bOn ? Mint() : bIn ? AmberText() : Grey());
+	const float StateW = AshfallDraw::Measure(State, F).X;
+	if (M->Kind == EAshfallLatticeModuleKind::Program && Ses->Quickbar())
+	{
+		if (const int32 BarSlot = Ses->Quickbar()->SlotOfProgram(M->Id); BarSlot > 0)
+		{
+			const FString Badge = FString::Printf(TEXT("[%s]"), *FAshfallHotbarModel::Key(BarSlot));
+			const float BadgeW = AshfallDraw::Measure(Badge, F).X;
+			AshfallDraw::Text(C, Badge, F, FVector2f(Rc.Max.X - 18.f - StateW - BadgeW, Rc.Min.Y + 10.f), CyanBright());
+		}
+	}
+	AshfallDraw::Text(C, State, F, FVector2f(Rc.Max.X - 10.f - StateW, Rc.Min.Y + 10.f), bOn ? Mint() : bIn ? AmberText() : Grey());
 }
 
 void UAshfallAnchorDiagnosticsApp::FocusContent() { if (Cells) Cells->Focus(GetOwningPlayer()); }
-void UAshfallAnchorDiagnosticsApp::AppendHints(TArray<FAshfallAnchorHint>& Out) const { Out.Add(Hint({ TEXT("↑"), TEXT("↓") }, TEXT("Move"))); }
+void UAshfallAnchorDiagnosticsApp::AppendHints(TArray<FAshfallAnchorHint>& Out) const
+{
+	Out.Add(Hint({ TEXT("↑"), TEXT("↓") }, TEXT("Move")));
+	Out.Add(Hint({ TEXT("Enter") }, TEXT("Install / Load")));
+	Out.Add(Hint({ TEXT("3–0") }, TEXT("Hotbar")));
+}
 void UAshfallAnchorDiagnosticsApp::AppendCellsQa(TArray<TSharedPtr<FJsonValue>>& Out) const { if (Cells) Cells->AppendQa(const_cast<UAshfallAnchorDiagnosticsApp*>(this), FString(), Out); }
 
 void UAshfallAnchorDiagnosticsApp::AppendStateQa(const TSharedRef<FJsonObject>& Out) const
@@ -883,22 +1100,39 @@ void UAshfallAnchorSlateApp::NativeOnInitialized()
 	{
 		UAshfallAnchorSlateApp* Self = Weak.Get();
 		if (!Self) return;
-		if (Id.StartsWith(TEXT("slate-link-"))) Self->Navigate(Self->Doc.Links[FCString::Atoi(*Id.Mid(11))].Key);
-		else if (Id.StartsWith(TEXT("slate-hit-"))) Self->Navigate(Self->Results[FCString::Atoi(*Id.Mid(10))]->Path);
-		else if (Id == TEXT("slate-back") && Self->History.Num() > 1) { Self->History.Pop(); const FString A = Self->History.Pop(); Self->Navigate(A); }
+		if (Id.StartsWith(TEXT("slate-link-")))
+		{
+			const int32 Idx = FCString::Atoi(*Id.Mid(11));
+			if (Self->Doc.Links.IsValidIndex(Idx)) Self->Navigate(Self->Doc.Links[Idx].Key);
+		}
+		else if (Id.StartsWith(TEXT("slate-hit-")))
+		{
+			const int32 Idx = FCString::Atoi(*Id.Mid(10));
+			if (Self->Results.IsValidIndex(Idx) && Self->Results[Idx]) Self->Navigate(Self->Results[Idx]->Path);
+		}
+		else if (Id == TEXT("slate-back") && Self->History.Num() > 1)
+		{
+			Self->History.Pop();
+			const FString A = Self->History.Pop();
+			Self->Navigate(A);
+		}
 	};
 	Query = WidgetTree->ConstructWidget<UEditableText>(UEditableText::StaticClass());
-	Query->SetHintText(FText::FromString(TEXT("Search the archive or ask the Archivist")));
+	Query->SetHintText(FText::FromString(TEXT("Search archive / Ask...")));
 	FEditableTextStyle QueryStyle;
-	QueryStyle.SetFont(FontPx(EFace::TextRegular, 15.f, 0.f, false));
+	QueryStyle.SetFont(FontPx(EFace::TextRegular, 14.f, 0.f, false));
 	QueryStyle.SetColorAndOpacity(FSlateColor(White()));
 	Query->SetWidgetStyle(QueryStyle);
 	Query->SetHintColorAndOpacity(FSlateColor(Grey()));
 	Query->OnTextCommitted.AddDynamic(this, &UAshfallAnchorSlateApp::OnQueryCommitted);
-	Place(Canvas, Query, FVector2D(10.0, 8.0), FVector2D(232.0, 24.0));
+	Place(Canvas, Query, FVector2D(28.0, 9.0), FVector2D(214.0, 22.0));
 	NameForQa(Query, TEXT("slate-search"));
+
+	PageScroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
+	PageScroll->SetScrollBarVisibility(ESlateVisibility::Collapsed);
+	Place(Canvas, PageScroll, FVector2D(270.0, 8.0), FVector2D(BodyW - 282.0, BodyH - 30.0));
 	PageBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	Place(Canvas, PageBox, FVector2D(270.0, 8.0), FVector2D(BodyW - 282.0, BodyH - 16.0));
+	PageScroll->AddChild(PageBox);
 	NameForQa(Cells, TEXT("slate-panel"));
 }
 
@@ -940,6 +1174,7 @@ void UAshfallAnchorSlateApp::Navigate(const FString& InAddress)
 	Answer.Reset();
 	Cue(EAshfallCue::AnchorSelect);
 	Layout();
+	if (PageScroll) PageScroll->ScrollToStart();
 }
 
 void UAshfallAnchorSlateApp::Ask(const FString& Question)
@@ -950,6 +1185,7 @@ void UAshfallAnchorSlateApp::Ask(const FString& Question)
 	for (const FAshfallSlateHit& H : Archive.Search(Question, 8)) Results.Add(H.Page);
 	Cue(EAshfallCue::AnchorSelect);
 	Layout();
+	if (PageScroll) PageScroll->ScrollToStart();
 }
 
 void UAshfallAnchorSlateApp::Layout()
@@ -1006,10 +1242,12 @@ void UAshfallAnchorSlateApp::Layout()
 void UAshfallAnchorSlateApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) const
 {
 	Section(C, FVector2f(-4.f, -4.f), FVector2f(258.f, BodyH + 4.f));
-	AshfallDraw::CutFrame(C, FVector2f(4.f, 6.f), FVector2f(242.f, 28.f), FVector4f(4.f, 0.f, 4.f, 0.f), BgCell(), WithAlpha(Cyan(), 0.7f), 1.f); C.Layer += 1;
+	const bool bFocus = Query && Query->HasKeyboardFocus();
+	AshfallDraw::CutFrame(C, FVector2f(4.f, 6.f), FVector2f(242.f, 28.f), FVector4f(4.f, 0.f, 4.f, 0.f), BgCell(), WithAlpha(bFocus ? CyanBright() : Cyan(), bFocus ? 0.95f : 0.7f), 1.f); C.Layer += 1;
+	AshfallDraw::Icon(C, TEXT("search"), FVector2f(11.f, 13.f), FVector2f(13.f, 13.f), bFocus ? CyanBright() : Grey());
 	Section(C, FVector2f(258.f, -4.f), FVector2f(BodyW - 258.f, BodyH + 4.f));
 	const FSlateFontInfo F = FontPx(EFace::CapsMedium, 11.f, 0.3f, false);
-	AshfallDraw::Text(C, TEXT("archive://ward/") + Address, F, FVector2f(BodyW - 12.f - AshfallDraw::Measure(TEXT("archive://ward/") + Address, F).X, BodyH - 18.f), Grey());
+	AshfallDraw::Text(C, AshfallDraw::Ellipsize(TEXT("archive://ward/") + Address, F, BodyW - 280.f), F, FVector2f(BodyW - 12.f - FMath::Min(BodyW - 280.f, AshfallDraw::Measure(TEXT("archive://ward/") + Address, F).X), BodyH - 18.f), Grey());
 }
 
 void UAshfallAnchorSlateApp::PaintRow(AshfallDraw::FCtx& C, const FAshfallCell& Cell, const FAshfallCellState& S, const FBox2f& Rc) const
@@ -1021,20 +1259,29 @@ void UAshfallAnchorSlateApp::PaintRow(AshfallDraw::FCtx& C, const FAshfallCell& 
 	if (Cell.Id == TEXT("slate-back")) { Label = TEXT("Back"); Icon = TEXT("back"); }
 	else if (Cell.Id.StartsWith(TEXT("slate-hit-")))
 	{
-		const FAshfallSlatePage* P = Results[FCString::Atoi(*Cell.Id.Mid(10))];
-		Label = P->Title;
-		Icon = TEXT("search");
-		Col = Archive.IsOpen(*P) ? White() : Grey();
+		const int32 Idx = FCString::Atoi(*Cell.Id.Mid(10));
+		if (Results.IsValidIndex(Idx) && Results[Idx])
+		{
+			const FAshfallSlatePage* P = Results[Idx];
+			Label = P->Title;
+			Icon = TEXT("search");
+			Col = Archive.IsOpen(*P) ? White() : Grey();
+		}
 	}
 	else
 	{
-		const TPair<FString, FString>& L = Doc.Links[FCString::Atoi(*Cell.Id.Mid(11))];
-		Label = L.Value.IsEmpty() ? L.Key : L.Value;
-		const FAshfallSlatePage* P = Archive.Find(L.Key);
-		Col = P && !Archive.IsOpen(*P) ? Grey() : Cyan();
+		const int32 Idx = FCString::Atoi(*Cell.Id.Mid(11));
+		if (Doc.Links.IsValidIndex(Idx))
+		{
+			const TPair<FString, FString>& L = Doc.Links[Idx];
+			Label = L.Value.IsEmpty() ? L.Key : L.Value;
+			const FAshfallSlatePage* P = Archive.Find(L.Key);
+			Col = P && !Archive.IsOpen(*P) ? Grey() : Cyan();
+		}
 	}
 	AshfallDraw::Icon(C, Icon, Rc.Min + FVector2f(6.f, 6.f), FVector2f(14.f, 14.f), Col);
-	AshfallDraw::Text(C, Label, FontPx(EFace::TextMedium, 14.f, 0.f, false), Rc.Min + FVector2f(26.f, 4.f), Col);
+	const FSlateFontInfo RF = FontPx(EFace::TextMedium, 14.f, 0.f, false);
+	AshfallDraw::Text(C, AshfallDraw::Ellipsize(Label, RF, Rc.GetSize().X - 32.f), RF, Rc.Min + FVector2f(26.f, 4.f), Col);
 }
 
 void UAshfallAnchorSlateApp::FocusContent() { if (Cells) Cells->Focus(GetOwningPlayer()); }

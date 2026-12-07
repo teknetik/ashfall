@@ -2,8 +2,9 @@
 // the parts Combat/CombatHud draws in the same tree): edge-less corner/side/compass falloffs (no rectangular plates by
 // day), the visor frame lines with edge ticks and amber nodes, the compass tape (headings, ticks, pointer, heading
 // readout, the place under it, the tracked mission's diamond), the status block (sun/moon, Anchor link, time, weather,
-// signal), the tracked mission block (title, instruction, steps or checklist, optional errands, progress), the vitals,
-// needs, level with the LEVEL UP plate, the hotbar (pictures, counts, drawn weapon, unmounted cells), the drawn weapon
+// signal), the tracked mission block (title, instruction, steps or checklist, optional errands, progress), the unified
+// hero stats box (vitals, needs, carry), level with the LEVEL UP plate, the hotbar (pictures, counts, drawn weapon,
+// unmounted cells), the drawn weapon
 // block (picture, name, shots against charge, mode, condition), key hints (Tab Anchor, J Journal, Esc Pause), the Left
 // Alt credits, the interaction prompt (key cap split as Unity), the notice plate, the communications feed, the radio
 // caption, the salvage and experience toasts, the tracked mission's world mark with its distance (held at the lens edge
@@ -14,6 +15,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Combat/AshfallCombatRules.h"
 #include "UI/AshfallWidgetBase.h"
 #include "AshfallHudWidget.generated.h"
 
@@ -37,6 +39,11 @@ struct FAshfallHudSlot
 	bool bSelected = false;   // the drawn weapon
 	bool bUnmounted = false;  // no carry mount holds it: amber key, faded picture
 	bool bNamed = false;      // another cell shows the same picture: the name tells them apart
+	bool bProgram = false;
+	bool bProgramOffline = false;
+	bool bBuffActive = false;
+	float CooldownFrac = 0.f;
+	float CooldownSec = 0.f;
 };
 
 /** A mission block row. */
@@ -86,6 +93,9 @@ struct FAshfallHudModel
 	int32 ShotsPer = 0;
 	float Charge = 1.f;
 	bool bAuto = false;
+	bool bUsesAmmo = false;
+	int32 AmmoCount = -1;
+	FString AmmoLabel;
 	FString Condition;
 	int32 ConditionLevel = 0;  // 0 fine, 1 warn, 2 danger
 	// Compass and the tracked mission's mark.
@@ -95,12 +105,37 @@ struct FAshfallHudModel
 	FVector TargetUnreal = FVector::ZeroVector;
 	float TargetDistance = -1.f;
 	float TargetBearing = 0.f;
+	bool bHasPack = false;
+	FVector PackUnreal = FVector::ZeroVector;
+	float PackDistance = -1.f;
+	float PackBearing = 0.f;
 	// The Device state's numbers.
 	float HealthNow = 100.f, HealthMax = 100.f, NanoNow = 100.f, NanoMax = 100.f;
 	FString LatticeLine;
+	// Self-target and active nanoprogram / overclock buffs.
+	bool bSelfTargeted = false;
+	float ShieldRemaining = 0.f;
+	float ShieldDuration = 30.f;
+	float HotRemaining = 0.f;
+	float HotDuration = 12.f;
+	float OverchargeRemaining = 0.f;
+	float OverchargeDuration = 6.f;
+	float OverclockRemaining = 0.f;
 	// Radio.
 	FString RadioSpeaker;
 	FString RadioText;
+	// Driven vehicle telemetry (Yard Mule / Road Hauler).
+	bool bDrivingVehicle = false;
+	bool bVehicleHasFuel = false;
+	FString VehicleName;
+	float VehicleSpeedMps = 0.f;
+	float VehicleMaxSpeedMps = 7.5f;
+	float VehicleArmourPct = 100.f;
+	float VehicleFuelMetres = 0.f;
+	float VehicleFuelCapacity = 240.f;
+	int32 VehicleNanoCells = 0;
+	bool bVehicleParked = false;
+	bool bVehicleAutoBrake = false;
 };
 
 UCLASS()
@@ -109,8 +144,11 @@ class ASHFALL_API UAshfallHudWidget : public UAshfallWidgetBase
 	GENERATED_BODY()
 
 public:
+	enum EGroup { GFrame, GCompass, GCompassDetail, GStatus, GVitals, GNeeds, GHotbar, GHints, GActions, GMission, GMissionDetail, GLevel, GWeapon, GVehicle, GCount };
+
+	static float ComputeGroupTarget(EAshfallHudLayout InLayout, EGroup Group, bool bAdaptive, bool bAwake, bool bAltHeld, bool bArmed, bool bHasLevel, bool bDriving = false);
+
 	void SetLayout(EAshfallHudLayout InLayout);
-	EAshfallHudLayout GetLayout() const { return Layout; }
 	/** A short notice in the right column (session notices outside a counter). */
 	void ShowNotice(const FString& Text);
 	/** UAshfallBarkDirector::OnCaption: empty Text hides; Side -1 / 0 / +1 = speaker off screen left / on screen / right. */
@@ -124,9 +162,12 @@ public:
 	void AppendQaState(const TSharedRef<class FJsonObject>& Out) const;
 	/** Wakes every adaptive group (as a window, Left Alt or a change does). */
 	void WakeAll();
+	/** Resolves a journal guidance key to its Unreal world position. */
+	static bool ResolveGuidanceTarget(const UWorld* World, const FString& Key, const FVector& UnityAt, FVector& OutUnreal);
 
 protected:
 	virtual void NativeOnInitialized() override;
+	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override { return FReply::Unhandled(); }
 	virtual FReply NativeOnMouseButtonUp(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override { return FReply::Unhandled(); }
@@ -143,24 +184,23 @@ private:
 	void PaintCompass(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintStatus(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintVitals(AshfallDraw::FCtx& C, FVector2f Size) const;
-	void PaintNeeds(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintHotbar(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintKeyHints(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintMission(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintLevel(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintWeapon(AshfallDraw::FCtx& C, FVector2f Size) const;
+	void PaintVehicle(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintComms(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintRadio(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintWorldMark(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void PaintCombatFeedback(AshfallDraw::FCtx& C, FVector2f Size) const;
-	/** The Anchor's Device state: the wordmark with the Lattice line, the VITALS block and the needs block (Unity w4). */
+	/** The Anchor's Device state: the wordmark with the Lattice line and the unified hero stats box (vitals + needs). */
 	void PaintDevice(AshfallDraw::FCtx& C, FVector2f Size) const;
 	void UpdateGroups(float DeltaTime);
 	void ReadModel(float DeltaTime);
 	bool ResolveTarget(const FString& Key, const FVector& UnityAt, FVector& OutUnreal) const;
 	FString PlaceName(const FVector& FeetUnreal) const;
 
-	enum EGroup { GFrame, GCompass, GCompassDetail, GStatus, GVitals, GNeeds, GHotbar, GHints, GActions, GMission, GMissionDetail, GLevel, GWeapon, GCount };
 	float Alpha[GCount] = {};
 	double WokeAt[GCount] = {};
 
@@ -176,8 +216,45 @@ private:
 	FVector2f TargetScreen = FVector2f::ZeroVector;   // local units
 	bool bTargetOnScreen = false;
 	int32 TargetSide = 0;
+	FVector2f PackScreen = FVector2f::ZeroVector;
+	bool bPackOnScreen = false;
+	int32 PackSide = 0;
+	FDelegateHandle PipCaptionHandle;
+	FDelegateHandle WeatherAnnouncementHandle;
+	TWeakObjectPtr<class UAshfallWeatherSubsystem> BoundWeather;
+	double CaptionUntil = 0.0;
+	double WeatherRadioUntil = 0.0;
+	FString WeatherRadioSpeaker;
+	FString WeatherRadioText;
+	bool bPipRadialOpen = false;
+	int32 PipRadialSector = -1;
+	FVector2D PipRadialStick = FVector2D::ZeroVector;
+	TWeakObjectPtr<class AAshfallPip> BoundPip;
+	void PaintPipRadial(AshfallDraw::FCtx& C, FVector2f Size) const;
 
-	// Combat HUD feedback (hit/crit/kill marker, targeted droid health bar, XP toast).
+	// Combat HUD feedback (hit/crit/kill marker, targeted droid health bar, overhead con bars, XP toast).
+	struct FOverheadEnemyBar
+	{
+		FVector2f ScreenPos = FVector2f::ZeroVector;
+		float DistanceM = 0.f;
+		FString Name;
+		int32 Level = 1;
+		float HealthFrac = 1.f;
+		float HpNow = 100.f;
+		float HpMax = 100.f;
+		EAshfallEnemyCon Con = EAshfallEnemyCon::Green;
+		bool bIsPrimary = false;
+		bool bIsSecondary = false;
+		bool bStunned = false;
+		float StunLeft = 0.f;
+		bool bSnared = false;
+		float SnareLeft = 0.f;
+	};
+	TArray<FOverheadEnemyBar> OverheadBars;
+	TWeakObjectPtr<AAshfallDroid> PrimaryDroid;
+	TWeakObjectPtr<AAshfallDroid> SecondaryDroid;
+	EAshfallEnemyCon PrimaryDroidCon = EAshfallEnemyCon::Green;
+	EAshfallEnemyCon SecondaryDroidCon = EAshfallEnemyCon::Green;
 	float HitMarkerTimer = 0.f;
 	float HitMarkerDuration = 0.22f;
 	bool bHitMarkerCrit = false;
@@ -187,7 +264,15 @@ private:
 	float XpToastTimer = 0.f;
 	int32 LastSeenCombatXp = 0;
 	TWeakObjectPtr<AAshfallDroid> TrackedDroid;
+	EAshfallEnemyCon TrackedDroidCon = EAshfallEnemyCon::Green;
 	float TrackedDroidTimer = 0.f;
+	bool bFirstPersonView = false;
+	bool bReticleArmed = false;
+	bool bReticleAiming = false;
+	bool bReticleHostile = false;
+	bool bReticleInteract = false;
+	float ReticleAimBlend = 0.f;
+	float ReticleSpread = 14.f;
 
 	UPROPERTY(Transient) TObjectPtr<UCanvasPanel> Root;
 	UPROPERTY(Transient) TObjectPtr<UAshfallPaint> Canvas;

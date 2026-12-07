@@ -21,6 +21,10 @@ namespace AshfallVector
 		bool bIconsLoaded = false;
 		bool bWordmarkLoaded = false;
 		TMap<FString, TStrongObjectPtr<UTexture2D>> Cache;
+		TMap<FString, TStrongObjectPtr<UTexture2D>> BakedCache;
+		TSet<FString> MissingBakedWarned;
+		int32 RasterizeCallCount = 0;
+		int32 JsonLoadCallCount = 0;
 
 		FString DataDir()
 		{
@@ -29,6 +33,7 @@ namespace AshfallVector
 
 		bool ReadJson(const FString& File, TSharedPtr<FJsonObject>& Out)
 		{
+			++JsonLoadCallCount;
 			FString Text;
 			if (!FFileHelper::LoadFileToString(Text, *File))
 			{
@@ -327,6 +332,7 @@ namespace AshfallVector
 
 	void Rasterize(const FAshfallVectorArt& Art, int32 W, int32 H, float StrokePx, float Grow, bool bSkipAccent, bool bOnlyAccent, TArray<uint8>& OutAlpha)
 	{
+		++RasterizeCallCount;
 		OutAlpha.SetNumZeroed(W * H);
 		if (W <= 0 || H <= 0)
 		{
@@ -477,5 +483,84 @@ namespace AshfallVector
 		UTexture2D* Tex = MakeAlphaTexture(Alpha, Size.X, Size.Y);
 		Cache.Add(CacheKey, TStrongObjectPtr<UTexture2D>(Tex));
 		return Tex;
+	}
+
+	namespace
+	{
+		UTexture2D* LoadBakedTexture(const FString& AssetName)
+		{
+			if (const TStrongObjectPtr<UTexture2D>* Found = BakedCache.Find(AssetName))
+			{
+				if (IsValid(Found->Get()))
+				{
+					return Found->Get();
+				}
+			}
+			const FString ObjectPath = FString::Printf(TEXT("/Game/Ashfall/UI/Icons/%s.%s"), *AssetName, *AssetName);
+			UTexture2D* Tex = LoadObject<UTexture2D>(nullptr, *ObjectPath, nullptr, LOAD_NoWarn | LOAD_Quiet);
+			if (Tex)
+			{
+				BakedCache.Add(AssetName, TStrongObjectPtr<UTexture2D>(Tex));
+				return Tex;
+			}
+			if (!MissingBakedWarned.Contains(AssetName))
+			{
+				MissingBakedWarned.Add(AssetName);
+				UE_LOG(LogAshfallVector, Warning, TEXT("Missing pre-baked UI icon texture %s (run importer step `ui-icons`)."), *ObjectPath);
+			}
+			return nullptr;
+		}
+	}
+
+	FString SanitizeAssetName(const FString& Name)
+	{
+		FString Out;
+		Out.Reserve(Name.Len());
+		for (TCHAR Ch : Name)
+		{
+			Out.AppendChar((FChar::IsAlnum(Ch) || Ch == TEXT('_')) ? Ch : TEXT('_'));
+		}
+		return Out;
+	}
+
+	UTexture2D* BakedIcon(const FString& Name, bool bHalo, float StrokePx)
+	{
+		if (Name.IsEmpty())
+		{
+			return nullptr;
+		}
+		const FString Stem = SanitizeAssetName(Name);
+		FString AssetName = FString::Printf(TEXT("T_Icon_%s"), *Stem);
+		if (bHalo)
+		{
+			AssetName += TEXT("_Halo");
+		}
+		else if (Name == TEXT("vitals-figure"))
+		{
+			if (StrokePx > 2.5f)
+			{
+				AssetName += TEXT("_Glow");
+			}
+			else if (StrokePx < 1.45f)
+			{
+				AssetName += TEXT("_Thin");
+			}
+		}
+		return LoadBakedTexture(AssetName);
+	}
+
+	UTexture2D* BakedWordmark(bool bAccent)
+	{
+		return LoadBakedTexture(bAccent ? TEXT("T_Wordmark_Accent") : TEXT("T_Wordmark_Base"));
+	}
+
+	int32 RuntimeRasterizeCount()
+	{
+		return RasterizeCallCount;
+	}
+
+	int32 RuntimeJsonLoadCount()
+	{
+		return JsonLoadCallCount;
 	}
 }

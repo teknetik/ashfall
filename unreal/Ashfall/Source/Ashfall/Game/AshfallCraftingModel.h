@@ -164,6 +164,8 @@ public:
 
 	/** Raised after a committed craft, fit, removal, unlock or restore. */
 	TMulticastDelegate<void()> Changed;
+	/** Raised after a hands-on bench job is committed and handed over. */
+	TMulticastDelegate<void(const FAshfallAssemblyResult&)> AssemblyCompleted;
 
 	// ---- Lookups
 	float FittedWeightKg() const;
@@ -246,16 +248,13 @@ public:
 
 	// ---- Hands-on bench jobs (CraftingModel.Assembly.cs)
 	bool FinishedAtBench(const FString& RecipeId) const { return BenchFinished.Contains(RecipeId); }
-	bool FinishedAnyAtBench() const { return BenchFinished.Num() > 0; }
 	/** The unfinished bench job, also after loading a save; null = none. */
 	const FAshfallAssemblyTicket* OpenTicket() const { return OpenTicketValue.GetPtrOrNull(); }
 	/** Opaque bench-system blob (saved as WardSaveData.benchJob) and the last stage it reported. */
 	FString AssemblyBlob;
 	FString AssemblyStageId;
 	FString AssemblyStageLabel;
-	const FAshfallAssemblyResult* LastAssembly() const { return LastAssemblyValue.GetPtrOrNull(); }
 	bool LastAssemblyFitted() const { return bLastAssemblyFitted; }
-	const TSet<FString>& HandMadeRecipes() const { return HandMadeSet; }
 	bool HasAssembly(const FString& RecipeId) const;
 	bool HandMade(const FString& RecipeId) const { return HandMadeSet.Contains(RecipeId); }
 	/** QA dev.craft.handmade and fixtures. */

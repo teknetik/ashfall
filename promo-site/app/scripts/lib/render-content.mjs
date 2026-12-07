@@ -4,7 +4,7 @@ import { parseCopy, parseRail, renderBlocks, inline, escapeHtml, badgeHtml } fro
 import { blocks as blocksOf } from './markdown.mjs';
 
 /** Approximate hotspot positions (% of the concept map). Placement is indicative, as the map caption says. */
-export const MAP_SPOTS = {
+const MAP_SPOTS = {
   ward: [68.6, 49.4], 'outer-berms': [70.4, 57.5], 'salt-expanse': [53.9, 37.8], 'dune-wastes': [39.4, 48.3],
   'ariden-plateau': [21.4, 48.8], 'bleached-flats': [39.4, 60.8], 'verdant-fold': [13.8, 60.8], 'blooming-keys': [7.6, 88.4],
   'glass-coast': [17.3, 29.5], 'shattered-spine': [27.6, 13.3], 'frostbite-reach': [64.9, 7.7], 'iron-grave': [47, 19.3],
@@ -17,7 +17,7 @@ export const MAP_SPOTS = {
  * @param {any} asset manifest entry (with public variant URLs)
  * @param {{sizes?: string, cls?: string, eager?: boolean, set?: string, badgeHtml?: string}} [o]
  */
-export function figureHtml(asset, o = {}) {
+function figureHtml(asset, o = {}) {
   const largest = asset.variants[asset.variants.length - 1];
   const pic = pictureHtml(asset, { sizes: o.sizes || '(min-width: 1200px) 1120px, 100vw', eager: o.eager });
   const label = `<span class="badge badge--${asset.kind}">${escapeHtml(asset.label)}</span>`;
@@ -29,7 +29,7 @@ export function figureHtml(asset, o = {}) {
 }
 
 /** @param {any} asset @param {{sizes?: string, eager?: boolean, cls?: string}} o */
-export function pictureHtml(asset, o = {}) {
+function pictureHtml(asset, o = {}) {
   const v = asset.variants;
   const set = (fmt) => v.map((x) => `${x[fmt]} ${x.width}w`).join(', ');
   const small = v[0];

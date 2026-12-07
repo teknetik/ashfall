@@ -8,7 +8,7 @@ namespace AshfallAnchorRules
 	const TArray<EAshfallAnchorApp>& Bar()
 	{
 		static const TArray<EAshfallAnchorApp> Apps = {
-			EAshfallAnchorApp::Inventory, EAshfallAnchorApp::Equipment, EAshfallAnchorApp::Implants, EAshfallAnchorApp::Stats, EAshfallAnchorApp::Craft,
+			EAshfallAnchorApp::Inventory, EAshfallAnchorApp::Stats, EAshfallAnchorApp::Craft,
 			EAshfallAnchorApp::Map, EAshfallAnchorApp::Journal, EAshfallAnchorApp::Diagnostics, EAshfallAnchorApp::Assistant };
 		return Apps;
 	}
@@ -18,8 +18,6 @@ namespace AshfallAnchorRules
 		switch (App)
 		{
 		case EAshfallAnchorApp::Inventory: return TEXT("inventory");
-		case EAshfallAnchorApp::Equipment: return TEXT("equipment");
-		case EAshfallAnchorApp::Implants: return TEXT("implants");
 		case EAshfallAnchorApp::Stats: return TEXT("stats");
 		case EAshfallAnchorApp::Craft: return TEXT("craft");
 		case EAshfallAnchorApp::Map: return TEXT("map");
@@ -47,18 +45,18 @@ namespace AshfallAnchorRules
 
 	FString Label(EAshfallAnchorApp App)
 	{
-		static const TCHAR* Names[] = { TEXT("Inventory"), TEXT("Equipment"), TEXT("Implants"), TEXT("Stats"), TEXT("Craft"), TEXT("Map"),
+		static const TCHAR* Names[] = { TEXT("Inventory"), TEXT("Stats"), TEXT("Craft"), TEXT("Map"),
 			TEXT("Journal"), TEXT("Diagnostics"), TEXT("Assistant") };
 		const int32 I = static_cast<int32>(App);
-		return I >= 0 && I < 9 ? Names[I] : TEXT("");
+		return I >= 0 && I < 7 ? Names[I] : TEXT("");
 	}
 
 	FString Icon(EAshfallAnchorApp App)
 	{
-		static const TCHAR* Names[] = { TEXT("inventory"), TEXT("equipment"), TEXT("implants"), TEXT("stats"), TEXT("craft"), TEXT("map"),
+		static const TCHAR* Names[] = { TEXT("inventory"), TEXT("stats"), TEXT("craft"), TEXT("map"),
 			TEXT("journal"), TEXT("diagnostics"), TEXT("assistant") };
 		const int32 I = static_cast<int32>(App);
-		return I >= 0 && I < 9 ? Names[I] : TEXT("misc");
+		return I >= 0 && I < 7 ? Names[I] : TEXT("misc");
 	}
 
 	FString Key(EAshfallAnchorApp App)
@@ -68,7 +66,7 @@ namespace AshfallAnchorRules
 		case EAshfallAnchorApp::Inventory: return TEXT("Tab");
 		case EAshfallAnchorApp::Map: return TEXT("M");
 		case EAshfallAnchorApp::Journal: return TEXT("J");
-		case EAshfallAnchorApp::Diagnostics: return TEXT("F1");
+		case EAshfallAnchorApp::Diagnostics: return TEXT("N");
 		case EAshfallAnchorApp::Assistant: return TEXT("L");
 		default: return FString();
 		}
@@ -607,16 +605,22 @@ namespace AshfallAnchorRules
 	// ================================================================ body map
 	bool BodyAnchor(const FString& SlotId, bool bImplants, FVector2f& OutUv, bool& bOutRight)
 	{
-		// Parts measured on the kit's vitals-figure (24-unit grid; the figure spans x 5.5-18.5, y 2.5-21): the same parts
-		// and sides as Unity's AnatomyLayout anchors on ImplantBody.png.
+		// Exact anatomical coordinates on the 1024 x 1536 blue X-ray (ImplantXray.png) for implants,
+		// and vitals-figure coordinates (24-unit grid spanning x 5.5-18.5, y 2.5-21) for armour/inventory.
 		FString Part = SlotId;
 		Part.RemoveFromStart(TEXT("armour_"));
 		Part.RemoveFromStart(TEXT("implant_"));
 		struct FPart { const TCHAR* Name; float X, Y; bool bRight; };
 		static const FPart Implant[] = {
-			{ TEXT("head"), 12.f, 3.2f, false }, { TEXT("eye"), 12.9f, 4.4f, true }, { TEXT("arms"), 16.f, 9.2f, true }, { TEXT("chest"), 12.f, 9.6f, false },
-			{ TEXT("wrist"), 17.4f, 13.2f, true }, { TEXT("waist"), 12.f, 13.6f, false }, { TEXT("hand"), 17.8f, 13.9f, true },
-			{ TEXT("legs"), 10.2f, 17.4f, false }, { TEXT("feet"), 14.8f, 20.6f, true } };
+			{ TEXT("head"), 512.f, 80.f, false },
+			{ TEXT("eye"), 540.f, 131.f, true },
+			{ TEXT("arms"), 683.f, 410.f, true },
+			{ TEXT("chest"), 512.f, 385.f, false },
+			{ TEXT("wrist"), 792.f, 735.f, true },
+			{ TEXT("waist"), 512.f, 590.f, false },
+			{ TEXT("hand"), 810.f, 782.f, true },
+			{ TEXT("legs"), 415.f, 880.f, false },
+			{ TEXT("feet"), 653.f, 1413.f, true } };
 		static const FPart Armour[] = {
 			{ TEXT("head"), 12.f, 3.2f, false }, { TEXT("arms"), 16.f, 9.2f, true }, { TEXT("chest"), 12.f, 9.6f, false }, { TEXT("storage"), 14.6f, 7.6f, true },
 			{ TEXT("belt"), 13.4f, 14.2f, true }, { TEXT("sling"), 9.4f, 7.8f, false }, { TEXT("hands"), 17.8f, 13.9f, true },
@@ -626,7 +630,9 @@ namespace AshfallAnchorRules
 		{
 			if (Part == P.Name)
 			{
-				OutUv = FVector2f((P.X - 5.5f) / 13.f, (P.Y - 2.5f) / 18.5f);
+				OutUv = bImplants
+					? FVector2f(P.X / 1024.f, P.Y / 1536.f)
+					: FVector2f((P.X - 5.5f) / 13.f, (P.Y - 2.5f) / 18.5f);
 				bOutRight = P.bRight;
 				return true;
 			}
