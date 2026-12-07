@@ -65,6 +65,12 @@ namespace AshfallData
 		Shop.ExcludeTags = AshfallJson::GetStringArray(Object, TEXT("excludeTags"));
 		Shop.bMagazines = AshfallJson::GetBool(Object, TEXT("magazines"), Shop.bMagazines);
 		Shop.BuysMadeTags = AshfallJson::GetStringArray(Object, TEXT("buysMade"));
+		Shop.BuyPriceScale = float(AshfallJson::GetNumber(Object, TEXT("buyPriceScale"), Shop.BuyPriceScale));
+		Shop.SellPriceScale = float(AshfallJson::GetNumber(Object, TEXT("sellPriceScale"), Shop.SellPriceScale));
+		Shop.AlignedBuyPriceScale = float(AshfallJson::GetNumber(Object, TEXT("alignedBuyPriceScale"), Shop.AlignedBuyPriceScale));
+		Shop.AlignedSellPriceScale = float(AshfallJson::GetNumber(Object, TEXT("alignedSellPriceScale"), Shop.AlignedSellPriceScale));
+		Shop.PreferredTags = AshfallJson::GetStringArray(Object, TEXT("preferredTags"));
+		Shop.ExtraBuyTags = AshfallJson::GetStringArray(Object, TEXT("extraBuyTags"));
 		return Shop;
 	}
 }

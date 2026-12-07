@@ -62,11 +62,24 @@ struct ASHFALL_API FAshfallShopProfile
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") TArray<FString> ExcludeTags;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") bool bMagazines = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") TArray<FString> BuysMadeTags;
+	/** Optional profession-based pricing multipliers (1.0 = catalog default). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") float BuyPriceScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") float SellPriceScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") float AlignedBuyPriceScale = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") float AlignedSellPriceScale = 1.f;
+	/** Items carrying any of these tags match this trader's profession and receive Aligned*PriceScale. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") TArray<FString> PreferredTags;
+	/** Additional salvage tags this counter buys even when bSalvage is false. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall") TArray<FString> ExtraBuyTags;
 
 	/** C# ShopProfile.Stocks. */
 	bool Stocks(const FAshfallItemSpec& Item) const;
 	/** C# ShopProfile.BuysMade. */
 	bool BuysMade(const FAshfallItemSpec& Item) const;
+	/** True when Item carries any tag in PreferredTags. */
+	bool IsAligned(const FAshfallItemSpec& Item) const;
+	/** True when Item carries any tag in ExtraBuyTags. */
+	bool BuysExtra(const FAshfallItemSpec& Item) const;
 };
 
 /** C# DialogueChoice. Action: "" (go to Next), "close", "shop", "fabricator", "lease_home". */

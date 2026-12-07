@@ -30,12 +30,51 @@ bool FAshfallMerchantStock::CanSell(const FAshfallItemSpec& Item, const FAshfall
 	{
 		return Profile.BuysMade(Item);
 	}
-	return (Profile.bSupplies && Profile.Stocks(Item)) || (Profile.bSalvage && FAshfallShopModel::BuysAsSalvage(&Item));
+	return (Profile.bSupplies && Profile.Stocks(Item))
+		|| ((Profile.bSalvage || Profile.BuysExtra(Item)) && FAshfallShopModel::BuysAsSalvage(&Item));
+}
+
+static int32 ScaledCounterPrice(const FAshfallItemSpec& Item, const FAshfallShopProfile& Profile, bool bSelling)
+{
+	const int32 Base = bSelling
+		? Item.SellPrice
+		: (FAshfallMerchantStock::UsesPartsPrice(Item, Profile) ? Item.PartsPrice : Item.BuyPrice);
+	if (Base <= 0)
+	{
+		return 0;
+	}
+	const bool bAligned = Profile.IsAligned(Item);
+	const float Scale = bSelling
+		? (bAligned ? Profile.AlignedSellPriceScale : Profile.SellPriceScale)
+		: (bAligned ? Profile.AlignedBuyPriceScale : Profile.BuyPriceScale);
+	return FMath::Max(1, FMath::RoundToInt(float(Base) * FMath::Max(0.1f, Scale)));
 }
 
 int32 FAshfallMerchantStock::Price(const FAshfallItemSpec& Item, const FAshfallShopProfile& Profile, bool bSelling)
 {
-	return bSelling ? Item.SellPrice : UsesPartsPrice(Item, Profile) ? Item.PartsPrice : Item.BuyPrice;
+	int32 Adjusted = ScaledCounterPrice(Item, Profile, bSelling);
+	if (Adjusted <= 0)
+	{
+		return 0;
+	}
+	if (bSelling && CanBuy(Item, Profile))
+	{
+		const int32 CounterBuy = ScaledCounterPrice(Item, Profile, false);
+		if (CounterBuy > 1 && Adjusted >= CounterBuy)
+		{
+			Adjusted = CounterBuy - 1;
+		}
+	}
+	return Adjusted;
+}
+
+bool FAshfallMerchantStock::HasSpecialistRate(const FAshfallItemSpec& Item, const FAshfallShopProfile& Profile, bool bSelling)
+{
+	if (!Profile.IsAligned(Item))
+	{
+		return false;
+	}
+	return bSelling ? Profile.AlignedSellPriceScale > 1.01f : Profile.AlignedBuyPriceScale < 0.99f;
 }
 
 TArray<const FAshfallItemSpec*> FAshfallMerchantStock::Items(const FAshfallShopModel& Pack, const FAshfallShopProfile& Profile, bool bSelling)

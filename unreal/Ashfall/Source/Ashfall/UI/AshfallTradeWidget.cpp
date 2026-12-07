@@ -311,7 +311,7 @@ void UAshfallTradeWidget::NativeOnInitialized()
 	PackText = MakeText(FString(), Font(T::Data), White());
 	PackText->SetVisibility(ESlateVisibility::Collapsed);
 	Footer->AddChildToHorizontalBox(PackText);
-	Footer->AddChildToHorizontalBox(MakeHints({ { TEXT("↑ ↓"), TEXT("Item") }, { TEXT("Tab"), TEXT("Select") }, { TEXT("Enter"), TEXT("Confirm") } }, false))->SetVerticalAlignment(VAlign_Center);
+	Footer->AddChildToHorizontalBox(MakeHints({ { TEXT("↑ ↓"), TEXT("Item") }, { TEXT("Tab"), TEXT("Select") }, { TEXT("Enter"), TEXT("Confirm") }, { TEXT("T"), TEXT("Sell") } }, false))->SetVerticalAlignment(VAlign_Center);
 	USizeBox* FooterSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	FooterSize->SetHeightOverride(38.f);
 	FooterSize->SetContent(Footer);
@@ -737,6 +737,20 @@ void UAshfallTradeWidget::RebuildDetail()
 	const int32 After = Pack.GetCredits() + (bSelling ? Price : -Price);
 	UHorizontalBox* Value = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 	Value->AddChildToHorizontalBox(MakeLabel(bSelling ? TEXT("Sell value") : TEXT("Price"), T::Caption, WhiteDim()))->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+	if (FAshfallMerchantStock::HasSpecialistRate(*Item, Profile, bSelling))
+	{
+		UTextBlock* SpecTag = MakeText(TEXT("SPECIALIST RATE"), FontPx(EFace::CapsSemiBold, 9.f, 0.3f, false), Mint());
+		UOverlay* SpecBox = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
+		SpecBox->AddChildToOverlay(MakePaint(FVector2D(10.0, 10.0), [](AshfallDraw::FCtx& C, FVector2f S)
+		{
+			AshfallDraw::Rect(C, FVector2f::ZeroVector, S, WithAlpha(FLinearColor(FColor(0x0A, 0x5E, 0x52)), 0.85f));
+			AshfallDraw::Lines(C, AshfallDraw::CutRect(FVector2f(0.75f, 0.75f), S - FVector2f(1.5f, 1.5f), 0, 0, 0, 0), Mint(), 1.2f, true);
+		}))->SetHorizontalAlignment(HAlign_Fill);
+		SpecBox->AddChildToOverlay(SpecTag)->SetPadding(FMargin(7.f, 2.f));
+		UHorizontalBoxSlot* SpecSlot = Value->AddChildToHorizontalBox(SpecBox);
+		SpecSlot->SetVerticalAlignment(VAlign_Center);
+		SpecSlot->SetPadding(FMargin(0.f, 0.f, 10.f, 0.f));
+	}
 	Value->AddChildToHorizontalBox(MakeText(FString::Printf(TEXT("%d cr"), Price), Font(T::Value), AmberText()));
 	Detail->AddChildToVerticalBox(Value)->SetPadding(FMargin(0.f, 4.f, 0.f, 4.f));
 	UHorizontalBox* Balance = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
@@ -748,7 +762,7 @@ void UAshfallTradeWidget::RebuildDetail()
 	const FString Reason = ReasonFor(*Item);
 	const FString Label = FString::Printf(TEXT("%s one · %d cr"), bSelling ? TEXT("Sell") : TEXT("Buy"), Price);
 	ActionButton = MakeTextButton(Label, Font(T::Title), EAshfallLook::StationButton, [Weak]() { if (Weak.IsValid()) { Weak->TradeSelected(); } },
-		FVector2D(AshfallTrade::DetailW, 40.0));
+		FVector2D(AshfallTrade::DetailW, 40.0), FString(), bSelling ? FString(TEXT("T")) : FString());
 	ActionButton->SetIsEnabled(Reason.IsEmpty());
 	Detail->AddChildToVerticalBox(ActionButton);
 	NameForQa(ActionButton, TEXT("merchant-action"));
@@ -832,6 +846,26 @@ FReply UAshfallTradeWidget::NativeOnKeyDown(const FGeometry& InGeometry, const F
 	}
 	if (Key == EKeys::Gamepad_FaceButton_Left)
 	{
+		TradeSelected();
+		return FReply::Handled();
+	}
+	const TSharedPtr<SWidget> Focused = FSlateApplication::IsInitialized() ? FSlateApplication::Get().GetKeyboardFocusedWidget() : nullptr;
+	const bool bTyping = (SearchBox && SearchBox->HasKeyboardFocus())
+		|| (Focused.IsValid() && (Focused->GetType() == FName(TEXT("SEditableText")) || Focused->GetType() == FName(TEXT("SMultiLineEditableText"))));
+	if (Key == EKeys::T && !bTyping && !InKeyEvent.IsControlDown() && !InKeyEvent.IsAltDown() && !bShelf && bSelling && !Selected.IsNone())
+	{
+		if (InKeyEvent.IsShiftDown())
+		{
+			if (UAshfallSessionSubsystem* Session = GetSession())
+			{
+				const FAshfallItemSpec* Item = Session->GetShop().Spec(Selected);
+				if (Session->GetShop().Quantity(Selected) > 1 && FAshfallShopModel::BuysAsSalvage(Item))
+				{
+					Session->SellAllSalvage(Selected);
+					return FReply::Handled();
+				}
+			}
+		}
 		TradeSelected();
 		return FReply::Handled();
 	}

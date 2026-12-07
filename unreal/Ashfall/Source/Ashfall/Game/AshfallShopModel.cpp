@@ -101,7 +101,7 @@ bool FAshfallShopModel::SellsAsPart(const FAshfallItemSpec* Item)
 	return Item && Item->PartsPrice > 0 && Item->Rarity != EAshfallItemRarity::Rare && !Item->bExcludeFromTrade;
 }
 
-bool FAshfallShopModel::BuyPart(FName Id, int32 Count, FString& OutMessage, const FString& Vendor)
+bool FAshfallShopModel::BuyPart(FName Id, int32 Count, FString& OutMessage, const FString& Vendor, int32 UnitPriceOverride)
 {
 	const FAshfallItemSpec* Item = Spec(Id);
 	if (!Item)
@@ -121,7 +121,8 @@ bool FAshfallShopModel::BuyPart(FName Id, int32 Count, FString& OutMessage, cons
 		OutMessage = TEXT("Choose at least one part to buy.");
 		return false;
 	}
-	const int64 Total = int64(Item->PartsPrice) * Count;
+	const int32 UnitPrice = UnitPriceOverride >= 0 ? UnitPriceOverride : Item->PartsPrice;
+	const int64 Total = int64(UnitPrice) * Count;
 	if (Total > Credits)
 	{
 		const FString What = Count == 1 ? Item->Name : FString::Printf(TEXT("%d %s %s"), Count, AshfallShop::Times, *Item->Name);
@@ -313,7 +314,7 @@ bool FAshfallShopModel::RemoveCredits(int32 Amount, FString& OutMessage)
 	return true;
 }
 
-bool FAshfallShopModel::Trade(FName Id, bool bBuy, FString& OutMessage, const FString& Vendor)
+bool FAshfallShopModel::Trade(FName Id, bool bBuy, FString& OutMessage, const FString& Vendor, int32 UnitPriceOverride)
 {
 	const FAshfallItemSpec* Item = Spec(Id);
 	if (!Item)
@@ -323,7 +324,7 @@ bool FAshfallShopModel::Trade(FName Id, bool bBuy, FString& OutMessage, const FS
 	}
 	if (!bBuy)
 	{
-		return Sell(Id, 1, OutMessage);
+		return Sell(Id, 1, OutMessage, UnitPriceOverride);
 	}
 	if (Item->bExcludeFromTrade)
 	{
@@ -335,7 +336,7 @@ bool FAshfallShopModel::Trade(FName Id, bool bBuy, FString& OutMessage, const FS
 		OutMessage = FString::Printf(TEXT("%s buys %s but does not stock it."), *Vendor, *Item->Name);
 		return false;
 	}
-	const int32 Price = Item->BuyPrice;
+	const int32 Price = UnitPriceOverride >= 0 ? UnitPriceOverride : Item->BuyPrice;
 	if (Credits < Price)
 	{
 		OutMessage = FString::Printf(TEXT("You need %d more credits for %s."), Price - Credits, *Item->Name);
@@ -373,7 +374,7 @@ bool FAshfallShopModel::Trade(FName Id, bool bBuy, FString& OutMessage, const FS
 	return true;
 }
 
-bool FAshfallShopModel::Sell(FName Id, int32 Count, FString& OutMessage)
+bool FAshfallShopModel::Sell(FName Id, int32 Count, FString& OutMessage, int32 UnitPriceOverride)
 {
 	const FAshfallItemSpec* Item = Spec(Id);
 	if (!Item)
@@ -399,7 +400,8 @@ bool FAshfallShopModel::Sell(FName Id, int32 Count, FString& OutMessage)
 			: FString::Printf(TEXT("You carry only %d %s."), Held, *Item->Name);
 		return false;
 	}
-	const int64 Total = int64(Item->SellPrice) * Count;
+	const int32 UnitPrice = UnitPriceOverride >= 0 ? UnitPriceOverride : Item->SellPrice;
+	const int64 Total = int64(UnitPrice) * Count;
 	FString Reason;
 	if (Total > MAX_int32 || Sales == MAX_int32 || !TryApply({ FChange(Id, -Count) }, int32(Total), Reason))
 	{

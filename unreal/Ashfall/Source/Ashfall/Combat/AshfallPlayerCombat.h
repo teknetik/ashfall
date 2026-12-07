@@ -19,6 +19,7 @@ class AAshfallCharacter;
 class AAshfallDroid;
 class UAshfallHealthComponent;
 class UStaticMeshComponent;
+class USkeletalMeshComponent;
 class USceneComponent;
 class USoundBase;
 class UPrimitiveComponent;
@@ -96,6 +97,14 @@ public:
 	class UAshfallFirstPersonViewModel* GetFirstPersonViewModel() const;
 	static void BuildPistolModAttachments(AActor* Owner, USceneComponent* Holder, TMap<FString, TObjectPtr<UStaticMeshComponent>>& OutMeshes);
 	static void SyncPistolModAttachments(const FAshfallWeaponLoadout* Loadout, const TMap<FString, TObjectPtr<UStaticMeshComponent>>& Meshes, bool bHolderVisible);
+	/** Resolves the third-person hand bone and local holder transform for Mixamo (RightHand) or MetaHuman (hand_r) skeletons. */
+	static bool ResolveThirdPersonWeaponMount(
+		const USkeletalMeshComponent* Body,
+		FName ConfiguredBone,
+		bool bIsRifle,
+		const FTransform& LegacyHolderLocal,
+		FName& OutAttachBone,
+		FTransform& OutHolderRelative);
 	/** Scales ballistic cone for runtime feel (tighter ADS and cleaner hipfire than raw catalog cone). */
 	static float ComputeRuntimeShotCone(float BaseConeDegrees, bool bAiming);
 	/** Center-weighted angular scatter offset in degrees within ConeDegrees. */

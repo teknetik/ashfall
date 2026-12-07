@@ -291,11 +291,17 @@ void UAshfallHudWidget::NativeOnInitialized()
 			WeatherRadioUntil = (FSlateApplication::IsInitialized() ? FSlateApplication::Get().GetCurrentTime() : 0.0) + 7.0;
 		});
 	}
+	CombatNumberHandle = UAshfallHealthComponent::OnCombatNumber().AddUObject(this, &UAshfallHudWidget::HandleCombatNumber);
 	AshfallInterfaceAudio::Play(this, EAshfallCue::LatticeSync);
 }
 
 void UAshfallHudWidget::NativeDestruct()
 {
+	if (CombatNumberHandle.IsValid())
+	{
+		UAshfallHealthComponent::OnCombatNumber().Remove(CombatNumberHandle);
+		CombatNumberHandle.Reset();
+	}
 	if (PipCaptionHandle.IsValid())
 	{
 		AAshfallPip::OnCaption.Remove(PipCaptionHandle);
@@ -452,6 +458,61 @@ void UAshfallHudWidget::UpdateGroups(float Dt)
 	}
 }
 
+void UAshfallHudWidget::HandleCombatNumber(const FAshfallCombatNumberEvent& Event)
+{
+	if (Event.World.Get() != GetWorld() || Event.Amount < 0.5f)
+	{
+		return;
+	}
+	const int32 Rounded = FMath::Max(1, FMath::RoundToInt(Event.Amount));
+	FString Text;
+	float Lifetime = 1.0f;
+	switch (Event.Kind)
+	{
+	case EAshfallCombatNumberKind::EnemyCritical:
+		Text = FString::Printf(TEXT("-%d!"), Rounded);
+		Lifetime = 1.25f;
+		break;
+	case EAshfallCombatNumberKind::PlayerDamage:
+		Text = FString::Printf(TEXT("-%d"), Rounded);
+		Lifetime = 1.15f;
+		break;
+	case EAshfallCombatNumberKind::PlayerHeal:
+		Text = FString::Printf(TEXT("+%d"), Rounded);
+		Lifetime = 1.2f;
+		break;
+	default:
+		Text = FString::Printf(TEXT("-%d"), Rounded);
+		Lifetime = 1.0f;
+		break;
+	}
+
+	int32 RecentSameActor = 0;
+	for (const FFloatingCombatNumber& Existing : FloatingNumbers)
+	{
+		if (Existing.Age < 0.35f && Existing.TargetActor.Get() == Event.TargetActor.Get())
+		{
+			++RecentSameActor;
+		}
+	}
+
+	FFloatingCombatNumber Entry;
+	Entry.TargetActor = Event.TargetActor;
+	Entry.WorldPos = Event.WorldLocation;
+	Entry.LocalOffset = Event.LocalOffset;
+	Entry.Text = MoveTemp(Text);
+	Entry.Kind = Event.Kind;
+	Entry.Age = 0.f;
+	Entry.Lifetime = Lifetime;
+	Entry.XJitter = FMath::FRandRange(-18.f, 18.f);
+	Entry.StackYOffset = float(RecentSameActor % 4) * 18.f;
+	if (FloatingNumbers.Num() >= 32)
+	{
+		FloatingNumbers.RemoveAt(0);
+	}
+	FloatingNumbers.Add(MoveTemp(Entry));
+}
+
 void UAshfallHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
@@ -497,6 +558,20 @@ void UAshfallHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 	HitMarkerTimer = FMath::Max(0.f, HitMarkerTimer - InDeltaTime);
 	XpToastTimer = FMath::Max(0.f, XpToastTimer - InDeltaTime);
 	TrackedDroidTimer = FMath::Max(0.f, TrackedDroidTimer - InDeltaTime);
+	for (int32 I = FloatingNumbers.Num() - 1; I >= 0; --I)
+	{
+		FFloatingCombatNumber& Entry = FloatingNumbers[I];
+		Entry.Age += InDeltaTime;
+		if (Entry.Age >= Entry.Lifetime)
+		{
+			FloatingNumbers.RemoveAtSwap(I);
+			continue;
+		}
+		if (const AActor* Actor = Entry.TargetActor.Get())
+		{
+			Entry.WorldPos = Actor->GetActorLocation() + Entry.LocalOffset;
+		}
+	}
 	bFirstPersonView = PlayerCharacter && PlayerCharacter->IsFirstPerson();
 	bReticleInteract = !Prompt.IsEmpty();
 	bReticleArmed = false;
@@ -2747,6 +2822,65 @@ void UAshfallHudWidget::PaintCombatFeedback(AshfallDraw::FCtx& C, FVector2f S) c
 			}
 		}
 
+		if (FloatingNumbers.Num() > 0)
+		{
+			const APlayerController* HudPC = GetOwningPlayer();
+			const APawn* PlayerPawn = HudPC ? HudPC->GetPawn() : nullptr;
+			const FSlateFontInfo NormalNumFont = FontPx(EFace::NumSemiBold, 16.f, 0.4f);
+			const FSlateFontInfo CritNumFont = FontPx(EFace::NumSemiBold, 20.f, 0.5f);
+			for (const FFloatingCombatNumber& Entry : FloatingNumbers)
+			{
+				const float Progress = FMath::Clamp(Entry.Age / FMath::Max(0.05f, Entry.Lifetime), 0.f, 1.f);
+				const float FadeOutAlpha = Progress > 0.62f ? FMath::Clamp(1.f - (Progress - 0.62f) / 0.38f, 0.f, 1.f) : 1.f;
+				const float FadeInAlpha = FMath::Clamp(Entry.Age / 0.07f, 0.f, 1.f);
+				const float AlphaVal = FadeOutAlpha * FadeInAlpha;
+				if (AlphaVal <= 0.01f)
+				{
+					continue;
+				}
+				const float FloatUp = Progress * 46.f + Entry.StackYOffset;
+				const bool bSelfEntry = Entry.Kind == EAshfallCombatNumberKind::PlayerDamage || Entry.Kind == EAshfallCombatNumberKind::PlayerHeal;
+				FVector2f ScreenPos(S.X * 0.5f, S.Y * 0.42f);
+				bool bHavePos = false;
+				if (HudPC && !(bFirstPersonView && bSelfEntry && Entry.TargetActor.Get() == PlayerPawn))
+				{
+					FVector2D Projected;
+					if (HudPC->ProjectWorldLocationToScreen(Entry.WorldPos, Projected, true))
+					{
+						const FVector2f LocalPos = FVector2f(Projected) / FMath::Max(0.01f, GeoScale);
+						if (LocalPos.X >= 20.f && LocalPos.X <= S.X - 20.f && LocalPos.Y >= 20.f && LocalPos.Y <= S.Y - 20.f)
+						{
+							ScreenPos = LocalPos;
+							bHavePos = true;
+						}
+					}
+				}
+				if (!bHavePos && bSelfEntry)
+				{
+					const float SideX = (Entry.Kind == EAshfallCombatNumberKind::PlayerHeal) ? -86.f : 86.f;
+					ScreenPos = FVector2f(S.X * 0.5f + SideX, S.Y * 0.44f);
+					bHavePos = true;
+				}
+				if (!bHavePos)
+				{
+					continue;
+				}
+
+				const bool bCrit = Entry.Kind == EAshfallCombatNumberKind::EnemyCritical;
+				const FSlateFontInfo& NumFont = bCrit ? CritNumFont : NormalNumFont;
+				FLinearColor Col = White();
+				if (bCrit) Col = AmberText();
+				else if (Entry.Kind == EAshfallCombatNumberKind::PlayerDamage) Col = Red();
+				else if (Entry.Kind == EAshfallCombatNumberKind::PlayerHeal) Col = Mint();
+
+				const FVector2f TS = AshfallDraw::Measure(Entry.Text, NumFont);
+				const FVector2f DrawPos(ScreenPos.X + Entry.XJitter - TS.X * 0.5f, ScreenPos.Y - FloatUp - TS.Y * 0.5f);
+				AshfallDraw::FCtx NC(C.Out, C.Layer + 3, C.Geo, C.Opacity * AlphaVal);
+				AshfallDraw::Text(NC, Entry.Text, NumFont, DrawPos + FVector2f(1.2f, 1.5f), WithAlpha(Halo(), 0.9f));
+				AshfallDraw::Text(NC, Entry.Text, NumFont, DrawPos, Col);
+			}
+		}
+
 		// Top-center Target Frame(s): Primary target (or reticle fallback) and distinct Secondary/Nano target.
 		auto DrawTargetCard = [&](const AAshfallDroid* Droid, EAshfallEnemyCon Con, const FVector2f& Pos, float W, float H, float Fade, const TCHAR* RoleTag, const FLinearColor& AccentCol)
 		{
@@ -2812,13 +2946,13 @@ void UAshfallHudWidget::PaintCombatFeedback(AshfallDraw::FCtx& C, FVector2f S) c
 			const float W = 216.f, H = (Pri->IsStunned() || Pri->IsSnared() || Sec->IsStunned() || Sec->IsSnared()) ? 46.f : 34.f;
 			DrawSelfCard(FVector2f(S.X * 0.5f - W * 1.5f - 8.f, 82.f), W);
 			DrawTargetCard(Pri, PrimaryDroidCon, FVector2f(S.X * 0.5f - W * 0.5f, 82.f), W, H, 1.f, TEXT("PRI"), AmberText());
-			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f + W * 0.5f + 8.f, 82.f), W, H, 1.f, TEXT("TAB·NANO"), CyanBright());
+			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f + W * 0.5f + 8.f, 82.f), W, H, 1.f, TEXT("F2·NANO"), CyanBright());
 		}
 		else if (bBothDistinct)
 		{
 			const float W = 236.f, H = (Pri->IsStunned() || Pri->IsSnared() || Sec->IsStunned() || Sec->IsSnared()) ? 46.f : 34.f;
 			DrawTargetCard(Pri, PrimaryDroidCon, FVector2f(S.X * 0.5f - W - 8.f, 82.f), W, H, 1.f, TEXT("PRI"), AmberText());
-			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f + 8.f, 82.f), W, H, 1.f, TEXT("TAB·NANO"), CyanBright());
+			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f + 8.f, 82.f), W, H, 1.f, TEXT("F2·NANO"), CyanBright());
 		}
 		else if (bHasSelf && (bHasPri || bHasSec))
 		{
@@ -2827,7 +2961,7 @@ void UAshfallHudWidget::PaintCombatFeedback(AshfallDraw::FCtx& C, FVector2f S) c
 			const AAshfallDroid* Target = bHasPri ? Pri : Sec;
 			const EAshfallEnemyCon Con = bHasPri ? PrimaryDroidCon : SecondaryDroidCon;
 			const float H = (Target->IsStunned() || Target->IsSnared()) ? 46.f : 34.f;
-			const TCHAR* Role = bHasPri ? (bHasSec ? TEXT("PRI·NANO") : TEXT("PRI")) : TEXT("TAB·NANO");
+			const TCHAR* Role = bHasPri ? (bHasSec ? TEXT("PRI·NANO") : TEXT("PRI")) : TEXT("F2·NANO");
 			DrawTargetCard(Target, Con, FVector2f(S.X * 0.5f + 8.f, 82.f), W, H, 1.f, Role, bHasPri ? AmberText() : CyanBright());
 		}
 		else if (bHasSelf)
@@ -2842,7 +2976,7 @@ void UAshfallHudWidget::PaintCombatFeedback(AshfallDraw::FCtx& C, FVector2f S) c
 		else if (bHasSec)
 		{
 			const float W = 260.f, H = (Sec->IsStunned() || Sec->IsSnared()) ? 46.f : 34.f;
-			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f - W * 0.5f, 82.f), W, H, 1.f, TEXT("TAB·NANO"), CyanBright());
+			DrawTargetCard(Sec, SecondaryDroidCon, FVector2f(S.X * 0.5f - W * 0.5f, 82.f), W, H, 1.f, TEXT("F2·NANO"), CyanBright());
 		}
 		else if (TrackedDroid.IsValid() && TrackedDroidTimer > 0.001f)
 		{

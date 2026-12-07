@@ -67,3 +67,14 @@ TArray<UAshfallHealthComponent*> UAshfallHealthComponent::Targets(const UWorld* 
 	}
 	return Out;
 }
+
+FAshfallCombatNumberDelegate& UAshfallHealthComponent::OnCombatNumber()
+{
+	static FAshfallCombatNumberDelegate Delegate;
+	return Delegate;
+}
+
+void UAshfallHealthComponent::BroadcastCombatNumber(const FAshfallCombatNumberEvent& Event)
+{
+	OnCombatNumber().Broadcast(Event);
+}

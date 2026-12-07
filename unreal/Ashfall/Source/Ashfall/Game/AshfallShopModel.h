@@ -38,7 +38,7 @@ public:
 	/** Common or uncommon crafting parts stocked under Buy parts. */
 	static bool SellsAsPart(const FAshfallItemSpec* Item);
 
-	bool BuyPart(FName Id, int32 Count, FString& OutMessage, const FString& Vendor = TEXT("Mira"));
+	bool BuyPart(FName Id, int32 Count, FString& OutMessage, const FString& Vendor = TEXT("Mira"), int32 UnitPriceOverride = -1);
 	/** Check a proposed pack transaction without changing balances. */
 	bool CanApply(const TArray<FChange>& Changes, int32 CreditDelta, FString& OutReason) const;
 	/** Validate all deltas against one snapshot, then commit once. Duplicate ids are summed. */
@@ -48,9 +48,9 @@ public:
 	/** Developer adjustments (not trades: no counters change). */
 	bool Remove(FName Id, int32 InQuantity, FString& OutMessage);
 	bool RemoveCredits(int32 Amount, FString& OutMessage);
-	bool Trade(FName Id, bool bBuy, FString& OutMessage, const FString& Vendor = TEXT("Mira"));
+	bool Trade(FName Id, bool bBuy, FString& OutMessage, const FString& Vendor = TEXT("Mira"), int32 UnitPriceOverride = -1);
 	/** One atomic sale of several units. */
-	bool Sell(FName Id, int32 Count, FString& OutMessage);
+	bool Sell(FName Id, int32 Count, FString& OutMessage, int32 UnitPriceOverride = -1);
 	/** Save-game restore: unknown ids are ignored; quantities are clamped to caps. */
 	void Restore(int32 InCredits, int32 InPurchases, int32 InSales, const TArray<FChange>& InCarried);
 	/** Items with a positive quantity, in catalog order. */

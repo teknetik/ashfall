@@ -40,3 +40,27 @@ bool FAshfallShopProfile::BuysMade(const FAshfallItemSpec& Item) const
 	}
 	return false;
 }
+
+bool FAshfallShopProfile::IsAligned(const FAshfallItemSpec& Item) const
+{
+	for (const FString& Tag : PreferredTags)
+	{
+		if (!Tag.IsEmpty() && Item.HasTag(Tag))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool FAshfallShopProfile::BuysExtra(const FAshfallItemSpec& Item) const
+{
+	for (const FString& Tag : ExtraBuyTags)
+	{
+		if (!Tag.IsEmpty() && Item.HasTag(Tag))
+		{
+			return true;
+		}
+	}
+	return false;
+}

@@ -1167,6 +1167,18 @@ void AAshfallDroid::OnDamaged(float Amount, const FVector& Point)
 	const bool bCritical = bCriticalPending;
 	bCriticalPending = false;
 	if (Amount <= 0.f) return;
+	if (Amount >= 0.5f && GetWorld())
+	{
+		const FVector Anchor = GetFeetLocation() + FVector(0.0, 0.0, GetOverheadBarHeightCm() + 18.0);
+		FAshfallCombatNumberEvent Ev;
+		Ev.World = GetWorld();
+		Ev.TargetActor = this;
+		Ev.WorldLocation = Anchor;
+		Ev.LocalOffset = Anchor - GetActorLocation();
+		Ev.Amount = Amount;
+		Ev.Kind = bCritical ? EAshfallCombatNumberKind::EnemyCritical : EAshfallCombatNumberKind::EnemyDamage;
+		UAshfallHealthComponent::BroadcastCombatNumber(Ev);
+	}
 	Flash = bCritical ? 1.6f : 1.f;
 	const FVector PointUe = FAshfallUnitySpace::PositionToUnreal(Point);
 	AAshfallCombatFx::Sparks(GetWorld(), PointUe, FVector::UpVector, FLinearColor(4.f, 1.8f, .5f), bCritical ? 9 : 5);

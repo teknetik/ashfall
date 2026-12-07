@@ -83,6 +83,7 @@ private:
 	void OnDeviceAction(const FInputActionValue& V, int32 ModalValue);
 	void OnHotbarAction(const FInputActionValue& V, int32 Slot);
 	void OnSelfTargetAction(const FInputActionValue& V);
+	void OnCycleTargetAction(const FInputActionValue& V);
 	void HandleQaCommand(const FString& Name, const TSharedPtr<FJsonObject>& Args, bool& bHandled, FString& OutError);
 	void HandleQaSnapshot(const TSharedRef<FJsonObject>& Snapshot);
 	void HandleSessionChanged();
@@ -109,6 +110,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> DiagnosticsAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> SlateAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> SelfTargetAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> CycleTargetAction;
 	UPROPERTY(Transient) TArray<TObjectPtr<UInputAction>> HotbarActions;
 
 	bool bOpen = false;

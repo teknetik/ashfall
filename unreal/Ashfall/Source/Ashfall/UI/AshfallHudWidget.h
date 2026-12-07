@@ -25,6 +25,8 @@ class UAshfallPaint;
 class USizeBox;
 class UOverlay;
 class AAshfallDroid;
+enum class EAshfallCombatNumberKind : uint8;
+struct FAshfallCombatNumberEvent;
 
 enum class EAshfallHudLayout : uint8 { Play, Dialogue, Station, Window, Hidden, Device };
 
@@ -251,6 +253,22 @@ private:
 		float SnareLeft = 0.f;
 	};
 	TArray<FOverheadEnemyBar> OverheadBars;
+	struct FFloatingCombatNumber
+	{
+		TWeakObjectPtr<AActor> TargetActor;
+		FVector WorldPos = FVector::ZeroVector;
+		FVector LocalOffset = FVector::ZeroVector;
+		FString Text;
+		EAshfallCombatNumberKind Kind;
+		float Age = 0.f;
+		float Lifetime = 1.05f;
+		float XJitter = 0.f;
+		float StackYOffset = 0.f;
+	};
+	TArray<FFloatingCombatNumber> FloatingNumbers;
+	FDelegateHandle CombatNumberHandle;
+	void HandleCombatNumber(const FAshfallCombatNumberEvent& Event);
+
 	TWeakObjectPtr<AAshfallDroid> PrimaryDroid;
 	TWeakObjectPtr<AAshfallDroid> SecondaryDroid;
 	EAshfallEnemyCon PrimaryDroidCon = EAshfallEnemyCon::Green;

@@ -1075,10 +1075,12 @@ void UAshfallAnchorWidget::BindPlayInput()
 	DiagnosticsAction = Make(TEXT("IA_Diagnostics"));
 	SlateAction = Make(TEXT("IA_Slate"));
 	SelfTargetAction = Make(TEXT("IA_SelfTarget"));
+	CycleTargetAction = Make(TEXT("IA_CycleTarget"));
 	PlayContext->MapKey(MapAction, EKeys::M);
 	PlayContext->MapKey(DiagnosticsAction, EKeys::N);
 	PlayContext->MapKey(SlateAction, EKeys::L);
 	PlayContext->MapKey(SelfTargetAction, EKeys::F1);
+	PlayContext->MapKey(CycleTargetAction, EKeys::F2);
 	// Hotbar 7, 8, 9, 0 (1-6 already reach the session through the controller's number keys and the combat area).
 	const FKey Keys[] = { EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
 	for (int32 I = 0; I < 4; ++I)
@@ -1096,6 +1098,7 @@ void UAshfallAnchorWidget::BindPlayInput()
 	PlayInput->BindAction(DiagnosticsAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnDeviceAction, int32(EAshfallModal::Lattice));
 	PlayInput->BindAction(SlateAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnDeviceAction, int32(EAshfallModal::Slate));
 	PlayInput->BindAction(SelfTargetAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnSelfTargetAction);
+	PlayInput->BindAction(CycleTargetAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnCycleTargetAction);
 	for (int32 I = 0; I < HotbarActions.Num(); ++I)
 	{
 		PlayInput->BindAction(HotbarActions[I].Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnHotbarAction, I < 3 ? 7 + I : 10);
@@ -1122,6 +1125,7 @@ void UAshfallAnchorWidget::UnbindPlayInput()
 	PlayInput = nullptr;
 	PlayContext = nullptr;
 	SelfTargetAction = nullptr;
+	CycleTargetAction = nullptr;
 	HotbarActions.Reset();
 }
 
@@ -1132,16 +1136,7 @@ void UAshfallAnchorWidget::OnTabAction(const FInputActionValue& V)
 	{
 		return;
 	}
-	// While armed in play, Tab cycles the secondary nano target instead of opening the Anchor.
-	if (S->GetModal() == EAshfallModal::None)
-	{
-		if (UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(GetWorld()); Combat && Combat->IsArmed())
-		{
-			Combat->CycleSecondaryTarget();
-			return;
-		}
-	}
-	// Otherwise: Tab opens the Inventory state (last pack page) from play, or closes it.
+	// Tab opens the Inventory / Anchor workspace from play (whether armed or unarmed), or closes it.
 	if (S->GetModal() == EAshfallModal::None || S->GetModal() == EAshfallModal::Inventory)
 	{
 		S->TogglePersonalWindow(EAshfallModal::Inventory);
@@ -1210,6 +1205,19 @@ void UAshfallAnchorWidget::OnSelfTargetAction(const FInputActionValue& V)
 	if (UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(GetWorld()))
 	{
 		Combat->SelectSelfTarget();
+	}
+}
+
+void UAshfallAnchorWidget::OnCycleTargetAction(const FInputActionValue& V)
+{
+	UAshfallSessionSubsystem* S = GetSession();
+	if (!S || !S->GetCore().IsReady() || S->GetModal() != EAshfallModal::None)
+	{
+		return;
+	}
+	if (UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(GetWorld()))
+	{
+		Combat->CycleSecondaryTarget();
 	}
 }
 

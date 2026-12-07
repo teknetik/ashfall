@@ -16,6 +16,7 @@ struct ASHFALL_API FAshfallMerchantStock
 	static bool CanBuy(const FAshfallItemSpec& Item, const FAshfallShopProfile& Profile);
 	static bool CanSell(const FAshfallItemSpec& Item, const FAshfallShopProfile& Profile);
 	static int32 Price(const FAshfallItemSpec& Item, const FAshfallShopProfile& Profile, bool bSelling);
+	static bool HasSpecialistRate(const FAshfallItemSpec& Item, const FAshfallShopProfile& Profile, bool bSelling);
 
 	/** The Buy list (every item the counter sells) or the Sell list (carried items it buys), in catalog order. */
 	static TArray<const FAshfallItemSpec*> Items(const FAshfallShopModel& Pack, const FAshfallShopProfile& Profile, bool bSelling);

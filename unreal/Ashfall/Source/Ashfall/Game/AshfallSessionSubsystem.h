@@ -55,6 +55,10 @@ public:
 	static constexpr int32 MaxChoices = 4;
 
 	static UAshfallSessionSubsystem* Get(const UObject* WorldContext);
+	/** Per-user persistent save directory outside the packaged build tree so saves survive rebuilds. */
+	static FString ResolvePersistentSaveDirectory();
+	/** One-time non-destructive migration from a build-local legacy save folder into TargetDir. */
+	static bool MigrateLegacySaveIfNeeded(const FString& LegacyDir, const FString& TargetDir, const FString& SaveFileName = TEXT("ward-save.json"));
 
 	// USubsystem
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;

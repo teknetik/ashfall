@@ -20,6 +20,9 @@
 #include "World/AshfallTimeSubsystem.h"
 #include "Game/AshfallHotbarModel.h"
 #include "Game/AshfallItemLocks.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformMisc.h"
+#include "HAL/PlatformProcess.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/Paths.h"
 #include "Npc/AshfallBarkDirector.h"
@@ -84,18 +87,82 @@ UAshfallSessionSubsystem* UAshfallSessionSubsystem::Get(const UObject* WorldCont
 	return GameInstance ? GameInstance->GetSubsystem<UAshfallSessionSubsystem>() : nullptr;
 }
 
+FString UAshfallSessionSubsystem::ResolvePersistentSaveDirectory()
+{
+#if PLATFORM_LINUX
+	const FString XdgData = FPlatformMisc::GetEnvironmentVariable(TEXT("XDG_DATA_HOME")).TrimStartAndEnd();
+	if (!XdgData.IsEmpty())
+	{
+		return FPaths::Combine(FPaths::ConvertRelativePathToFull(XdgData), TEXT("Ashfall"), TEXT("SaveGames"));
+	}
+	const FString Home = FPlatformMisc::GetEnvironmentVariable(TEXT("HOME")).TrimStartAndEnd();
+	if (!Home.IsEmpty())
+	{
+		return FPaths::Combine(FPaths::ConvertRelativePathToFull(Home), TEXT(".local"), TEXT("share"), TEXT("Ashfall"), TEXT("SaveGames"));
+	}
+#endif
+	return FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("Ashfall"), TEXT("SaveGames"));
+}
+
+bool UAshfallSessionSubsystem::MigrateLegacySaveIfNeeded(const FString& LegacyDir, const FString& TargetDir, const FString& SaveFileName)
+{
+	if (LegacyDir.IsEmpty() || TargetDir.IsEmpty() || SaveFileName.IsEmpty())
+	{
+		return false;
+	}
+	FString NormLegacy = FPaths::ConvertRelativePathToFull(LegacyDir);
+	FString NormTarget = FPaths::ConvertRelativePathToFull(TargetDir);
+	FPaths::NormalizeDirectoryName(NormLegacy);
+	FPaths::NormalizeDirectoryName(NormTarget);
+	if (NormLegacy.Equals(NormTarget, ESearchCase::CaseSensitive))
+	{
+		return false;
+	}
+
+	IFileManager& Files = IFileManager::Get();
+	const FString TargetFile = FPaths::Combine(NormTarget, SaveFileName);
+	const FString LegacyFile = FPaths::Combine(NormLegacy, SaveFileName);
+	if (Files.FileExists(*TargetFile) || !Files.FileExists(*LegacyFile))
+	{
+		return false;
+	}
+
+	Files.MakeDirectory(*NormTarget, true);
+	if (Files.Copy(*TargetFile, *LegacyFile, false, true) != COPY_OK)
+	{
+		UE_LOG(LogAshfallGame, Warning, TEXT("Failed to migrate legacy save from %s to %s"), *LegacyFile, *TargetFile);
+		return false;
+	}
+
+	const FString PrevName = FPaths::GetBaseFilename(SaveFileName) + TEXT(".previous.json");
+	const FString LegacyPrev = FPaths::Combine(NormLegacy, PrevName);
+	const FString TargetPrev = FPaths::Combine(NormTarget, PrevName);
+	if (Files.FileExists(*LegacyPrev) && !Files.FileExists(*TargetPrev))
+	{
+		Files.Copy(*TargetPrev, *LegacyPrev, false, true);
+	}
+	UE_LOG(LogAshfallGame, Log, TEXT("Migrated legacy save from %s to persistent save path %s"), *LegacyFile, *TargetFile);
+	return true;
+}
+
 void UAshfallSessionSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	QuestState.Owner = this;
 	LoadData();
-	// Save folder: --athen-save-dir, else (development) <qa dir>/save under --athen-qa, else Saved/SaveGames.
+	// Save folder: --athen-save-dir, else (development) <qa dir>/save under --athen-qa, else per-user persistent folder (or ProjectSavedDir in automation tests).
 	FString Dir;
 	if (FAshfallCommandLine::GetValue(TEXT("athen-save-dir"), Dir)) Core.SaveDirectory = FPaths::ConvertRelativePathToFull(Dir);
 #if !UE_BUILD_SHIPPING
 	else if (FAshfallCommandLine::GetValue(TEXT("athen-qa"), Dir)) Core.SaveDirectory = FPaths::Combine(FPaths::ConvertRelativePathToFull(Dir), TEXT("save"));
 #endif
-	else Core.SaveDirectory = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"));
+	else if (GIsAutomationTesting) Core.SaveDirectory = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"));
+	else
+	{
+		const FString LegacyDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"));
+		Core.SaveDirectory = ResolvePersistentSaveDirectory();
+		MigrateLegacySaveIfNeeded(LegacyDir, Core.SaveDirectory, Core.SaveFileName);
+	}
 	Core.Hooks.NpcName = [this](const FString& NpcId)
 	{
 		const FAshfallNpcDefinition* D = Npcs.Find(FName(*NpcId));
@@ -765,7 +832,8 @@ bool UAshfallSessionSubsystem::Trade(FName ItemId, bool bBuy)
 	const bool bStocked = Spec && (bBuy
 		? FAshfallMerchantStock::CanBuy(*Spec, Profile) && !FAshfallMerchantStock::UsesPartsPrice(*Spec, Profile)
 		: FAshfallMerchantStock::CanSell(*Spec, Profile));
-	const bool bOk = bStocked && Shop.Trade(ItemId, bBuy, Message, Vendor);
+	const int32 UnitPrice = Spec ? FAshfallMerchantStock::Price(*Spec, Profile, !bBuy) : -1;
+	const bool bOk = bStocked && Shop.Trade(ItemId, bBuy, Message, Vendor, UnitPrice);
 	if (!bStocked)
 	{
 		Message = !Spec ? FString(TEXT("That item is not available."))
@@ -790,6 +858,7 @@ bool UAshfallSessionSubsystem::SellSalvage(FName ItemId, int32 Count)
 		return false;
 	}
 	const FString Vendor = GetVendorName();
+	const FAshfallShopProfile& Profile = GetActiveShopProfile();
 	FAshfallShopModel& Shop = Core.Shop();
 	if (Core.Locks().IsLocked(ItemId))
 	{
@@ -799,7 +868,10 @@ bool UAshfallSessionSubsystem::SellSalvage(FName ItemId, int32 Count)
 		return false;
 	}
 	FString Message = FString::Printf(TEXT("%s does not buy that."), *Vendor);
-	const bool bOk = GetActiveShopProfile().bSalvage && FAshfallShopModel::BuysAsSalvage(Shop.Spec(ItemId)) && Shop.Sell(ItemId, Count, Message);
+	const FAshfallItemSpec* Spec = Shop.Spec(ItemId);
+	const bool bBuys = Spec && (Profile.bSalvage || Profile.BuysExtra(*Spec)) && FAshfallShopModel::BuysAsSalvage(Spec);
+	const int32 UnitPrice = Spec ? FAshfallMerchantStock::Price(*Spec, Profile, true) : -1;
+	const bool bOk = bBuys && Shop.Sell(ItemId, Count, Message, UnitPrice);
 	if (bOk)
 	{
 		Core.AfterTrade(ItemId, false);
@@ -816,8 +888,11 @@ bool UAshfallSessionSubsystem::BuyPart(FName ItemId)
 		return false;
 	}
 	const FString Vendor = GetVendorName();
+	const FAshfallShopProfile& Profile = GetActiveShopProfile();
+	const FAshfallItemSpec* Spec = Core.Shop().Spec(ItemId);
+	const int32 UnitPrice = Spec ? FAshfallMerchantStock::Price(*Spec, Profile, false) : -1;
 	FString Message = FString::Printf(TEXT("%s does not sell parts."), *Vendor);
-	const bool bOk = GetActiveShopProfile().bParts && Core.Shop().BuyPart(ItemId, 1, Message, Vendor);
+	const bool bOk = Profile.bParts && Core.Shop().BuyPart(ItemId, 1, Message, Vendor, UnitPrice);
 	if (bOk)
 	{
 		Core.AfterTrade(ItemId, true);

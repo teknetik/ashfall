@@ -8,6 +8,26 @@
 #include "Combat/AshfallCombatRules.h"
 #include "AshfallHealthComponent.generated.h"
 
+enum class EAshfallCombatNumberKind : uint8
+{
+	EnemyDamage,
+	EnemyCritical,
+	PlayerDamage,
+	PlayerHeal
+};
+
+struct ASHFALL_API FAshfallCombatNumberEvent
+{
+	TWeakObjectPtr<UWorld> World;
+	TWeakObjectPtr<AActor> TargetActor;
+	FVector WorldLocation = FVector::ZeroVector;
+	FVector LocalOffset = FVector::ZeroVector;
+	float Amount = 0.f;
+	EAshfallCombatNumberKind Kind = EAshfallCombatNumberKind::EnemyDamage;
+};
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FAshfallCombatNumberDelegate, const FAshfallCombatNumberEvent&);
+
 UCLASS(ClassGroup = (Ashfall), meta = (BlueprintSpawnableComponent))
 class ASHFALL_API UAshfallHealthComponent : public UActorComponent
 {
@@ -45,6 +65,9 @@ public:
 
 	/** Every registered aim target in this world (C# Health.Targets). */
 	static TArray<UAshfallHealthComponent*> Targets(const UWorld* World);
+	/** Floating combat number events (damage dealt, damage taken, healing received). */
+	static FAshfallCombatNumberDelegate& OnCombatNumber();
+	static void BroadcastCombatNumber(const FAshfallCombatNumberEvent& Event);
 
 protected:
 	virtual void BeginPlay() override;

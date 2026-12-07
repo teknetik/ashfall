@@ -302,7 +302,21 @@ float UAshfallPlayerCombat::Heal(float Amount)
 	const float Before = Health->Current();
 	if (Amount >= 0.f) Health->Health.Heal(Amount);
 	else Health->Health.Drain(-Amount, 1.f);
-	return Health->Current() - Before;
+	const float Delta = Health->Current() - Before;
+	if (Delta >= 0.5f && GetWorld())
+	{
+		AAshfallCharacter* Ch = Character.Get();
+		const FVector Anchor = Ch ? Ch->GetFeetLocation() + FVector(0.0, 0.0, 198.0) : FVector::ZeroVector;
+		FAshfallCombatNumberEvent Ev;
+		Ev.World = GetWorld();
+		Ev.TargetActor = Ch;
+		Ev.WorldLocation = Anchor;
+		Ev.LocalOffset = Ch ? (Anchor - Ch->GetActorLocation()) : FVector(0.0, 0.0, 108.0);
+		Ev.Amount = Delta;
+		Ev.Kind = EAshfallCombatNumberKind::PlayerHeal;
+		UAshfallHealthComponent::BroadcastCombatNumber(Ev);
+	}
+	return Delta;
 }
 
 float UAshfallPlayerCombat::Recharge(float NanoAmount, float Seconds, float Bonus)
@@ -326,6 +340,19 @@ void UAshfallPlayerCombat::RestoreHealth()
 
 void UAshfallPlayerCombat::OnDamaged(float Amount, const FVector& From)
 {
+	if (Amount >= 0.5f && GetWorld())
+	{
+		AAshfallCharacter* Ch = Character.Get();
+		const FVector Anchor = Ch ? Ch->GetFeetLocation() + FVector(0.0, 0.0, 198.0) : FVector::ZeroVector;
+		FAshfallCombatNumberEvent Ev;
+		Ev.World = GetWorld();
+		Ev.TargetActor = Ch;
+		Ev.WorldLocation = Anchor;
+		Ev.LocalOffset = Ch ? (Anchor - Ch->GetActorLocation()) : FVector(0.0, 0.0, 108.0);
+		Ev.Amount = Amount;
+		Ev.Kind = EAshfallCombatNumberKind::PlayerDamage;
+		UAshfallHealthComponent::BroadcastCombatNumber(Ev);
+	}
 	FAshfallSessionCore* C = Core();
 	const bool bRanged = bIncomingRanged;
 	const bool bExposed = bRanged && FAshfallBermsBallistics::IsExposedToRanged(C ? C->Character() : nullptr);
@@ -736,7 +763,7 @@ bool UAshfallPlayerCombat::TryNanoSnare()
 	}
 	if (bSelfTargeted)
 	{
-		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("Cannot snare yourself. Press Tab to target a hostile."), TEXT("Lattice")); }
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("Cannot snare yourself. Press F2 to target a hostile."), TEXT("Lattice")); }
 		return false;
 	}
 	const AAshfallCharacter* Ch = Character.Get();
@@ -774,7 +801,7 @@ bool UAshfallPlayerCombat::TryNanoSnare()
 	}
 	if (!Target)
 	{
-		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("No hostile target in snare range (Tab to cycle targets).")); }
+		if (Now() > EmptyNotice) { EmptyNotice = Now() + 1.5f; Notify(TEXT("No hostile target in snare range (F2 to cycle targets).")); }
 		return false;
 	}
 	const float Reduction = C->Character() ? FMath::Clamp(C->Character()->Stat(TEXT("nanoCostReduction")), 0.f, .75f) : 0.f;
@@ -1343,10 +1370,24 @@ void UAshfallPlayerCombat::Fire()
 	}
 	LastHitDamage = Damage; LastHitDistance = Distance;
 	const FVector Point = bWeakHit ? WeakPointU : FAshfallUnitySpace::PositionToUnity(End);
-	if (bWeakHit) { ++WeakPointHits; Droid->NoteWeakPointHit(); Droid->MarkCriticalHit(); }
+	if (bWeakHit) { ++WeakPointHits; Droid->NoteWeakPointHit(); }
+	if (Droid && (bWeakHit || bCritical)) { Droid->MarkCriticalHit(); }
 	const float Before = Target->Current();
 	Target->Damage(Damage, Point, bWeakHit ? Droid->WeakPointMultiplier() : 1.f);
 	if (Droid) Droid->ClearCriticalMark();
+	const float Dealt = FMath::Max(0.f, Before - Target->Current());
+	if (!Droid && Dealt >= 0.5f && Target->GetOwner() && GetWorld())
+	{
+		const FVector Anchor = End + FVector(0.0, 0.0, 28.0);
+		FAshfallCombatNumberEvent Ev;
+		Ev.World = GetWorld();
+		Ev.TargetActor = Target->GetOwner();
+		Ev.WorldLocation = Anchor;
+		Ev.LocalOffset = Anchor - Target->GetOwner()->GetActorLocation();
+		Ev.Amount = Dealt;
+		Ev.Kind = bCritical ? EAshfallCombatNumberKind::EnemyCritical : EAshfallCombatNumberKind::EnemyDamage;
+		UAshfallHealthComponent::BroadcastCombatNumber(Ev);
+	}
 	const bool bKilled = !Target->Alive();
 	if (bCritical || bWeakHit) ++CriticalHits;
 	if (bKilled && HitKillClip)
@@ -1438,6 +1479,35 @@ void UAshfallPlayerCombat::PlayShot()
 
 // ------------------------------------------------------------------------------------------------ held weapons
 
+bool UAshfallPlayerCombat::ResolveThirdPersonWeaponMount(
+	const USkeletalMeshComponent* Body,
+	FName ConfiguredBone,
+	bool bIsRifle,
+	const FTransform& LegacyHolderLocal,
+	FName& OutAttachBone,
+	FTransform& OutHolderRelative)
+{
+	if (Body && !ConfiguredBone.IsNone() && (Body->GetBoneIndex(ConfiguredBone) != INDEX_NONE || Body->DoesSocketExist(ConfiguredBone)))
+	{
+		OutAttachBone = ConfiguredBone;
+		OutHolderRelative = LegacyHolderLocal;
+		return true;
+	}
+	const FName MetaHumanHandR(TEXT("hand_r"));
+	if (Body && (Body->GetBoneIndex(MetaHumanHandR) != INDEX_NONE || Body->DoesSocketExist(MetaHumanHandR)))
+	{
+		OutAttachBone = MetaHumanHandR;
+		// MetaHuman hand_r axes: -X fingers, +Y palm, +Z thumb-side.
+		// Holder axes: +Y barrel forward, +Z weapon up, +X weapon left -> Yaw +90 aligns barrel to -X and top to +Z.
+		const FVector GripOffset = bIsRifle ? FVector(-9.0, 3.0, 0.5) : FVector(-8.5, 2.8, 0.5);
+		OutHolderRelative = FTransform(FRotator(0.0, 90.0, 0.0), GripOffset, FVector::OneVector);
+		return true;
+	}
+	OutAttachBone = ConfiguredBone;
+	OutHolderRelative = LegacyHolderLocal;
+	return false;
+}
+
 void UAshfallPlayerCombat::EnsureHeldWeapons()
 {
 	AAshfallCharacter* Ch = Character.Get();
@@ -1450,14 +1520,19 @@ void UAshfallPlayerCombat::EnsureHeldWeapons()
 	{
 		if (!FAshfallCombatAssets::StaticReady(FAshfallCombatAssets::Static(FAshfallCombatData::Str(FAshfallCombatData::Obj(Ws, Key), TEXT("unrealStaticMesh"))))) return;
 	}
-	auto Make = [&](const TCHAR* Key, TObjectPtr<USceneComponent>& Holder, TObjectPtr<USceneComponent>& Muzzle)
+	auto Make = [&](const TCHAR* Key, bool bIsRifle, TObjectPtr<USceneComponent>& Holder, TObjectPtr<USceneComponent>& Muzzle)
 	{
 		const TSharedPtr<FJsonObject> W = FAshfallCombatData::Obj(Ws, Key);
+		const FName ConfiguredBone(*FAshfallCombatData::Str(W, TEXT("parentBone"), TEXT("RightHand")));
+		const FTransform LegacyHolderLocal = FAshfallCombatData::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("holderLocal")));
+		FName AttachBone = ConfiguredBone;
+		FTransform HolderRelative = LegacyHolderLocal;
+		ResolveThirdPersonWeaponMount(Body, ConfiguredBone, bIsRifle, LegacyHolderLocal, AttachBone, HolderRelative);
 		Holder = NewObject<USceneComponent>(Ch, NAME_None, RF_Transient);
-		Holder->SetupAttachment(Body, FName(*FAshfallCombatData::Str(W, TEXT("parentBone"), TEXT("RightHand"))));
+		Holder->SetupAttachment(Body, AttachBone);
 		Holder->SetVisibility(false);
 		Holder->RegisterComponent();
-		Holder->SetRelativeTransform(FAshfallCombatData::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("holderLocal"))));
+		Holder->SetRelativeTransform(HolderRelative);
 		UStaticMeshComponent* M = NewObject<UStaticMeshComponent>(Ch, NAME_None, RF_Transient);
 		M->SetupAttachment(Holder);
 		M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -1471,8 +1546,8 @@ void UAshfallPlayerCombat::EnsureHeldWeapons()
 		Muzzle->SetRelativeTransform(FAshfallCombatData::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("muzzleLocal"))));
 		Holder->SetVisibility(false, true);
 	};
-	Make(TEXT("ScrapPistol"), PistolHolder, PistolMuzzle);
-	Make(TEXT("FieldRifle"), RifleHolder, RifleMuzzle);
+	Make(TEXT("ScrapPistol"), false, PistolHolder, PistolMuzzle);
+	Make(TEXT("FieldRifle"), true, RifleHolder, RifleMuzzle);
 	BuildPistolModAttachments(Ch, PistolHolder, PistolModMeshes);
 }
 
@@ -1561,6 +1636,33 @@ UAshfallFirstPersonViewModel* UAshfallPlayerCombat::GetFirstPersonViewModel() co
 void UAshfallPlayerCombat::UpdateHeldWeapon()
 {
 	EnsureHeldWeapons();
+	const AAshfallCharacter* Ch = Character.Get();
+	USkeletalMeshComponent* Body = Ch ? Ch->GetMesh() : nullptr;
+	if (Body && Body->GetSkeletalMeshAsset())
+	{
+		auto VerifyMount = [&](USceneComponent* Holder, const TCHAR* Key, bool bIsRifle)
+		{
+			if (!Holder) return;
+			const FName CurrentSocket = Holder->GetAttachSocketName();
+			if (Holder->GetAttachParent() == Body && !CurrentSocket.IsNone() && (Body->GetBoneIndex(CurrentSocket) != INDEX_NONE || Body->DoesSocketExist(CurrentSocket)))
+			{
+				return;
+			}
+			const TSharedPtr<FJsonObject> Ws = FAshfallCombatData::Obj(FAshfallCombatData::Get().Weapons, TEXT("weapons"));
+			const TSharedPtr<FJsonObject> W = FAshfallCombatData::Obj(Ws, Key);
+			const FName ConfiguredBone(*FAshfallCombatData::Str(W, TEXT("parentBone"), TEXT("RightHand")));
+			const FTransform LegacyHolderLocal = FAshfallCombatData::UnityLocalToUnreal(FAshfallCombatData::Obj(W, TEXT("holderLocal")));
+			FName AttachBone = ConfiguredBone;
+			FTransform HolderRelative = LegacyHolderLocal;
+			if (ResolveThirdPersonWeaponMount(Body, ConfiguredBone, bIsRifle, LegacyHolderLocal, AttachBone, HolderRelative))
+			{
+				Holder->AttachToComponent(Body, FAttachmentTransformRules::SnapToTargetNotIncludingScale, AttachBone);
+				Holder->SetRelativeTransform(HolderRelative);
+			}
+		};
+		VerifyMount(PistolHolder, TEXT("ScrapPistol"), false);
+		VerifyMount(RifleHolder, TEXT("FieldRifle"), true);
+	}
 	const bool bFp = FirstPersonView.IsValid() && FirstPersonView->IsVisible();
 	const bool bPistol = bArmed && !RifleActive() && !bFp, bRifle = bArmed && RifleActive() && !bFp;
 	if (PistolHolder && PistolHolder->IsVisible() != bPistol) PistolHolder->SetVisibility(bPistol, true);
