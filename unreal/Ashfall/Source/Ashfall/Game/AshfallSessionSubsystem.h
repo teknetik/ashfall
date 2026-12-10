@@ -126,6 +126,8 @@ public:
 	bool TradeItem(FName ItemId, bool bSelling);
 	/** Sell every carried unit of a salvage item (MerchantPanel.SellStack). */
 	bool SellAllSalvage(FName ItemId);
+	/** Sell every carried unit of any sellable item at the active counter. */
+	bool SellAllItem(FName ItemId);
 	bool Trade(FName ItemId, bool bBuy);
 	bool SellSalvage(FName ItemId, int32 Count);
 	bool BuyPart(FName ItemId);

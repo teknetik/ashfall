@@ -265,4 +265,43 @@ bool FAshfallLatticeStarterNanoprograms::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallLatticeTacticalChipsInstall, "Ashfall.Lattice.TacticalOverrideAndReconDroneInstallFromChips", AshfallTests::Flags)
+bool FAshfallLatticeTacticalChipsInstall::RunTest(const FString& Parameters)
+{
+	FAshfallLatticeCatalog Catalog;
+	FString Error;
+	if (!TestTrue(*FString::Printf(TEXT("runtime lattice catalog (%s)"), *Error),
+		FAshfallLatticeCatalog::LoadFile(AshfallTests::PortData(TEXT("lattice_catalog.json")), Catalog, Error)))
+	{
+		return false;
+	}
+	for (const FString& Id : { FAshfallLatticeModel::NanoHijack, FAshfallLatticeModel::ReconDrone })
+	{
+		const FAshfallLatticeModule* M = Catalog.Modules.FindByPredicate([&Id](const FAshfallLatticeModule& X) { return X.Id == Id; });
+		if (!TestNotNull(*Id, M)) return false;
+		TestFalse(TEXT("not starter"), M->Starter);
+		TestEqual(TEXT("program kind"), M->Kind, EAshfallLatticeModuleKind::Program);
+		TestEqual(TEXT("2 NCU"), M->CapacityCost, 2);
+	}
+	FAshfallShopModel Pack;
+	Pack.Initialize({
+		AshfallTests::Item(TEXT("hijack_chip"), TEXT("Override Chip"), 0, 10),
+		AshfallTests::Item(TEXT("recon_drone_chip"), TEXT("Drone Chip"), 0, 10)
+	});
+	FAshfallLatticeModel Device(Catalog.Modules, &Pack, []() { return 10; });
+	FString Reason;
+	TestFalse(TEXT("cannot install hijack without chip"), Device.TryInstall(FAshfallLatticeModel::NanoHijack, Reason));
+	TestFalse(TEXT("cannot install drone without chip"), Device.TryInstall(FAshfallLatticeModel::ReconDrone, Reason));
+	TestTrue(*Reason, Pack.TryApply({ { FName(TEXT("hijack_chip")), 1 }, { FName(TEXT("recon_drone_chip")), 1 } }, 0, Reason));
+	TestTrue(*Reason, Device.TryInstall(FAshfallLatticeModel::NanoHijack, Reason));
+	TestTrue(*Reason, Device.TryInstall(FAshfallLatticeModel::ReconDrone, Reason));
+	TestTrue(TEXT("hijack installed"), Device.Installed(FAshfallLatticeModel::NanoHijack));
+	TestTrue(TEXT("drone installed"), Device.Installed(FAshfallLatticeModel::ReconDrone));
+	TestTrue(*Reason, Device.TrySetEnabled(FAshfallLatticeModel::NanoHijack, true, Reason));
+	TestTrue(*Reason, Device.TrySetEnabled(FAshfallLatticeModel::ReconDrone, true, Reason));
+	TestTrue(TEXT("hijack online"), Device.Online(FAshfallLatticeModel::NanoHijack));
+	TestTrue(TEXT("recon drone online"), Device.Online(FAshfallLatticeModel::ReconDrone));
+	return true;
+}
+
 #endif

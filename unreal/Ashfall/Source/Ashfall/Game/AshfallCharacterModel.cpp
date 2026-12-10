@@ -49,9 +49,9 @@ namespace AshfallCharacter
 	static const TArray<FAshfallCharacterModificationSocket>& ImplantSockets()
 	{
 		static const TArray<FAshfallCharacterModificationSocket> Sockets = {
-			{ TEXT("augmentation_1"), TEXT("Augmentation 1"), TEXT("implant") },
-			{ TEXT("augmentation_2"), TEXT("Augmentation 2"), TEXT("implant") },
-			{ TEXT("augmentation_3"), TEXT("Augmentation 3"), TEXT("implant") } };
+			{ TEXT("augmentation_1"), TEXT("Core (Shining)"), TEXT("implant_core") },
+			{ TEXT("augmentation_2"), TEXT("Boost (Bright)"), TEXT("implant_boost") },
+			{ TEXT("augmentation_3"), TEXT("Tune (Faded)"), TEXT("implant_tune") } };
 		return Sockets;
 	}
 
@@ -311,8 +311,17 @@ bool FAshfallCharacterModel::AcceptsModification(FName HostId, const FString& Sl
 {
 	const TArray<FAshfallCharacterModificationSocket> HostSockets = Sockets(HostId, Slot);
 	const FAshfallCharacterModification* Item = Modification(ItemId);
-	return Item && Pack->Spec(ItemId) != nullptr && Index >= 0 && Index < HostSockets.Num() && (Item->Slots.Num() == 0 || Contains(Item->Slots, Slot))
-		&& Contains(Item->SocketTypes, HostSockets[Index].Type);
+	if (!Item || Pack->Spec(ItemId) == nullptr || Index < 0 || Index >= HostSockets.Num())
+	{
+		return false;
+	}
+	if (Item->Slots.Num() > 0 && !Contains(Item->Slots, Slot))
+	{
+		return false;
+	}
+	const FString& SocketType = HostSockets[Index].Type;
+	return Contains(Item->SocketTypes, SocketType)
+		|| (StartsWithOrdinal(SocketType, TEXT("implant_")) && Contains(Item->SocketTypes, TEXT("implant")));
 }
 
 bool FAshfallCharacterModel::CanInstallModification(const FString& EquipmentSlot, int32 SocketIndex, FName ItemId, FString& OutReason) const

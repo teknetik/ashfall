@@ -392,6 +392,11 @@ void AAshfallPerson::BeginPlay()
 
 	const float CapsuleRadius = (Mode == EAshfallPersonMode::Routine) ? FMath::Max(18.f, Radius * 100.f) : 30.f;
 	const float HalfHeight = (Mode == EAshfallPersonMode::Routine) ? FMath::Max(CapsuleRadius, Height * 50.f) : 88.f;
+	const bool bWardRobot = CharacterId.ToString().ToLower().StartsWith(TEXT("ward_bot_"));
+	if (bWardRobot)
+	{
+		HeadHeight = FMath::Max(85.f, Height * 88.f);
+	}
 	if (Capsule)
 	{
 		Capsule->SetCapsuleSize(CapsuleRadius, HalfHeight, true);
@@ -403,8 +408,14 @@ void AAshfallPerson::BeginPlay()
 		Mesh->SetRelativeLocation(RelLoc);
 		SetActorLocation(GetActorLocation() + FVector(0.f, 0.f, HalfHeight), false, nullptr, ETeleportType::TeleportPhysics);
 	}
+	else if (bWardRobot && Mesh)
+	{
+		FVector RelLoc = Mesh->GetRelativeLocation();
+		RelLoc.Z = -HalfHeight;
+		Mesh->SetRelativeLocation(RelLoc);
+	}
 	if (Voice) { Voice->SetRelativeLocation(FVector(0.f, 0.f, HeadHeight - HalfHeight)); }
-	if (BarkVoice) { BarkVoice->SetRelativeLocation(FVector(0.f, 0.f, 155.f - HalfHeight)); }
+	if (BarkVoice) { BarkVoice->SetRelativeLocation(FVector(0.f, 0.f, VoiceHeight * 100.f - HalfHeight)); }
 
 	auto BindVoiceEnvelope = [WeakSelf = TWeakObjectPtr<AAshfallPerson>(this)](UAudioComponent* AudioComp)
 	{
@@ -970,10 +981,19 @@ bool AAshfallPerson::ShouldPlayTalkClip(bool bInConversation, bool bInTalkingMot
 
 FString AAshfallPerson::ResolveFamilyAnimBlueprintPath(FName InCharacterId, const USkeletalMesh* MeshAsset)
 {
+	const FString Id = InCharacterId.ToString().ToLower();
+	if (Id.StartsWith(TEXT("ward_bot_")))
+	{
+		return FString();
+	}
 	if (MeshAsset)
 	{
 		if (const USkeleton* Skel = MeshAsset->GetSkeleton())
 		{
+			if (Skel->GetName().ToLower().Contains(TEXT("ward_bot_")))
+			{
+				return FString();
+			}
 			if (Skel->GetName().Contains(TEXT("metahuman_base_skel")))
 			{
 				return TEXT("/Game/Ashfall/MetaHumans/Rig/ABP_AshfallPersonMetaHuman.ABP_AshfallPersonMetaHuman_C");
@@ -984,7 +1004,6 @@ FString AAshfallPerson::ResolveFamilyAnimBlueprintPath(FName InCharacterId, cons
 			}
 		}
 	}
-	const FString Id = InCharacterId.ToString().ToLower();
 	if (Id == TEXT("colonist"))
 	{
 		return TEXT("/Game/Ashfall/Rig/ABP_AshfallPerson.ABP_AshfallPerson_C");
@@ -1093,7 +1112,7 @@ void AAshfallPerson::SetupAnimation()
 				DesiredAnimClass = LoadObject<UClass>(nullptr, *ClassPath, nullptr, LOAD_NoWarn | LOAD_Quiet);
 			}
 		}
-		if (!DesiredAnimClass && !bModularVariant && FPackageName::DoesPackageExist(TEXT("/Game/Ashfall/Rig/ABP_AshfallPerson")))
+		if (!DesiredAnimClass && !bModularVariant && !CharacterId.ToString().ToLower().StartsWith(TEXT("ward_bot_")) && FPackageName::DoesPackageExist(TEXT("/Game/Ashfall/Rig/ABP_AshfallPerson")))
 		{
 			DesiredAnimClass = LoadObject<UClass>(nullptr, TEXT("/Game/Ashfall/Rig/ABP_AshfallPerson.ABP_AshfallPerson_C"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 		}

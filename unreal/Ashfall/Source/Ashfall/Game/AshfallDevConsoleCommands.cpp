@@ -1,10 +1,15 @@
 #include "Game/AshfallDevConsoleCommands.h"
 
 #include "Ashfall.h"
+#include "Combat/AshfallPlayerCombat.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "HAL/IConsoleManager.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/OutputDevice.h"
+#include "Player/AshfallCharacter.h"
 #include "Weather/AshfallWeatherModel.h"
 #include "Weather/AshfallWeatherSubsystem.h"
 
@@ -102,6 +107,70 @@ namespace AshfallDevConsoleLocal
 			return nullptr;
 		}
 		return Weather;
+	}
+
+	AAshfallCharacter* ResolvePlayerCharacter(UWorld* World, FString& OutMessage)
+	{
+		if (!World)
+		{
+			OutMessage = TEXT("No active world.");
+			return nullptr;
+		}
+		if (AAshfallCharacter* Char = Cast<AAshfallCharacter>(UGameplayStatics::GetPlayerCharacter(World, 0)))
+		{
+			return Char;
+		}
+		for (TActorIterator<AAshfallCharacter> It(World); It; ++It)
+		{
+			if (IsValid(*It))
+			{
+				return *It;
+			}
+		}
+		OutMessage = TEXT("No active player character in this world.");
+		return nullptr;
+	}
+
+	bool TryParseToggleArg(const TArray<FString>& Args, bool bCurrent, bool& OutTarget, bool& bOutQueryOnly, FString& OutUsageError, const TCHAR* Usage)
+	{
+		bOutQueryOnly = false;
+		if (Args.Num() == 0)
+		{
+			OutTarget = !bCurrent;
+			return true;
+		}
+		const FString Arg0 = Args[0].TrimStartAndEnd();
+		if (Arg0.Equals(TEXT("status"), ESearchCase::IgnoreCase) || Arg0.Equals(TEXT("query"), ESearchCase::IgnoreCase))
+		{
+			bOutQueryOnly = true;
+			OutTarget = bCurrent;
+			return true;
+		}
+		if (Arg0.Equals(TEXT("toggle"), ESearchCase::IgnoreCase))
+		{
+			OutTarget = !bCurrent;
+			return true;
+		}
+		if (Arg0.Equals(TEXT("on"), ESearchCase::IgnoreCase) || Arg0.Equals(TEXT("1")) || Arg0.Equals(TEXT("true"), ESearchCase::IgnoreCase) || Arg0.Equals(TEXT("enable"), ESearchCase::IgnoreCase))
+		{
+			OutTarget = true;
+			return true;
+		}
+		if (Arg0.Equals(TEXT("off"), ESearchCase::IgnoreCase) || Arg0.Equals(TEXT("0")) || Arg0.Equals(TEXT("false"), ESearchCase::IgnoreCase) || Arg0.Equals(TEXT("disable"), ESearchCase::IgnoreCase))
+		{
+			OutTarget = false;
+			return true;
+		}
+		OutUsageError = Usage;
+		return false;
+	}
+
+	void NotifyHud(UWorld* World, const FString& Message)
+	{
+		if (UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(World); Session && Session->GetCore().IsReady())
+		{
+			Session->GetCore().Notify(Message, TEXT("Console"));
+		}
 	}
 }
 
@@ -404,6 +473,88 @@ bool FAshfallDevConsoleCommands::ExecWind(UWorld* World, const TArray<FString>& 
 	return true;
 }
 
+bool FAshfallDevConsoleCommands::ExecGod(UWorld* World, const TArray<FString>& Args, FString& OutMessage)
+{
+	AAshfallCharacter* Char = AshfallDevConsoleLocal::ResolvePlayerCharacter(World, OutMessage);
+	if (!Char)
+	{
+		return false;
+	}
+	bool bTarget = Char->IsGodMode();
+	bool bQueryOnly = false;
+	if (!AshfallDevConsoleLocal::TryParseToggleArg(Args, Char->IsGodMode(), bTarget, bQueryOnly, OutMessage, TEXT("Usage: god [on|off|toggle|status]")))
+	{
+		return false;
+	}
+	if (bQueryOnly)
+	{
+		OutMessage = FString::Printf(TEXT("God mode: %s."), Char->IsGodMode() ? TEXT("ON") : TEXT("OFF"));
+		return true;
+	}
+	Char->SetGodMode(bTarget);
+	if (bTarget)
+	{
+		if (UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(World))
+		{
+			Combat->RestoreHealth();
+		}
+	}
+	OutMessage = FString::Printf(TEXT("God mode %s."), bTarget ? TEXT("ON (invulnerable)") : TEXT("OFF"));
+	AshfallDevConsoleLocal::NotifyHud(World, OutMessage);
+	return true;
+}
+
+bool FAshfallDevConsoleCommands::ExecGhost(UWorld* World, const TArray<FString>& Args, FString& OutMessage)
+{
+	AAshfallCharacter* Char = AshfallDevConsoleLocal::ResolvePlayerCharacter(World, OutMessage);
+	if (!Char)
+	{
+		return false;
+	}
+	bool bTarget = Char->IsGhostMode();
+	bool bQueryOnly = false;
+	if (!AshfallDevConsoleLocal::TryParseToggleArg(Args, Char->IsGhostMode(), bTarget, bQueryOnly, OutMessage, TEXT("Usage: ghost [on|off|toggle|status]")))
+	{
+		return false;
+	}
+	if (bQueryOnly)
+	{
+		OutMessage = FString::Printf(TEXT("Ghost mode: %s."), Char->IsGhostMode() ? TEXT("ON") : TEXT("OFF"));
+		return true;
+	}
+	Char->SetGhostMode(bTarget);
+	OutMessage = FString::Printf(
+		TEXT("Ghost mode %s."),
+		bTarget ? TEXT("ON (noclip flight: WASD move, Space up, Ctrl/C down, Shift boost; type 'walk' to exit)") : TEXT("OFF (walking restored)"));
+	AshfallDevConsoleLocal::NotifyHud(World, OutMessage);
+	return true;
+}
+
+bool FAshfallDevConsoleCommands::ExecWalk(UWorld* World, const TArray<FString>& Args, FString& OutMessage)
+{
+	AAshfallCharacter* Char = AshfallDevConsoleLocal::ResolvePlayerCharacter(World, OutMessage);
+	if (!Char)
+	{
+		return false;
+	}
+	Char->SetGhostMode(false);
+	OutMessage = TEXT("Walk mode restored (ghost OFF, collision ON).");
+	AshfallDevConsoleLocal::NotifyHud(World, OutMessage);
+	return true;
+}
+
+bool FAshfallDevConsoleCommands::ExecUnstuck(UWorld* World, const TArray<FString>& Args, FString& OutMessage)
+{
+	AAshfallCharacter* Char = AshfallDevConsoleLocal::ResolvePlayerCharacter(World, OutMessage);
+	if (!Char)
+	{
+		return false;
+	}
+	const bool bOk = Char->TryUnstuck(OutMessage);
+	AshfallDevConsoleLocal::NotifyHud(World, OutMessage);
+	return bOk;
+}
+
 namespace
 {
 	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdCredits(
@@ -464,5 +615,105 @@ namespace
 			FString Msg;
 			FAshfallDevConsoleCommands::ExecWind(World, Args, Msg);
 			AshfallDevConsoleLocal::LogResult(Ar, TEXT("ashfall.wind"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdAshfallGod(
+		TEXT("ashfall.god"),
+		TEXT("Toggle or set god mode (invulnerability). Usage: ashfall.god [on|off|toggle|status]"),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecGod(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("ashfall.god"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdGod(
+		TEXT("god"),
+		TEXT("Toggle or set god mode (invulnerability). Usage: god [on|off|toggle|status]"),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecGod(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("god"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdAshfallGhost(
+		TEXT("ashfall.ghost"),
+		TEXT("Toggle or set noclip ghost flight mode. Usage: ashfall.ghost [on|off|toggle|status]"),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecGhost(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("ashfall.ghost"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdGhost(
+		TEXT("ghost"),
+		TEXT("Toggle or set noclip ghost flight mode. Usage: ghost [on|off|toggle|status]"),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecGhost(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("ghost"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdAshfallFly(
+		TEXT("ashfall.fly"),
+		TEXT("Toggle or set noclip fly mode. Usage: ashfall.fly [on|off|toggle|status]"),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecGhost(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("ashfall.fly"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdFly(
+		TEXT("fly"),
+		TEXT("Toggle or set noclip fly mode. Usage: fly [on|off|toggle|status]"),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecGhost(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("fly"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdAshfallWalk(
+		TEXT("ashfall.walk"),
+		TEXT("Exit ghost mode and restore normal walking collision."),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecWalk(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("ashfall.walk"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdWalk(
+		TEXT("walk"),
+		TEXT("Exit ghost mode and restore normal walking collision."),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecWalk(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("walk"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdAshfallUnstuck(
+		TEXT("ashfall.unstuck"),
+		TEXT("Recover player out of trapped terrain onto nearest clear walkable ground."),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecUnstuck(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("ashfall.unstuck"), Msg);
+		}));
+
+	FAutoConsoleCommandWithWorldArgsAndOutputDevice GAshfallCmdUnstuck(
+		TEXT("unstuck"),
+		TEXT("Recover player out of trapped terrain onto nearest clear walkable ground."),
+		FConsoleCommandWithWorldArgsAndOutputDeviceDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World, FOutputDevice& Ar)
+		{
+			FString Msg;
+			FAshfallDevConsoleCommands::ExecUnstuck(World, Args, Msg);
+			AshfallDevConsoleLocal::LogResult(Ar, TEXT("unstuck"), Msg);
 		}));
 }

@@ -63,7 +63,7 @@ namespace AshfallAnchorRules
 	{
 		switch (App)
 		{
-		case EAshfallAnchorApp::Inventory: return TEXT("Tab");
+		case EAshfallAnchorApp::Inventory: return TEXT("I");
 		case EAshfallAnchorApp::Map: return TEXT("M");
 		case EAshfallAnchorApp::Journal: return TEXT("J");
 		case EAshfallAnchorApp::Diagnostics: return TEXT("N");
@@ -74,7 +74,7 @@ namespace AshfallAnchorRules
 
 	bool IsPackPage(EAshfallAnchorApp App) { return static_cast<int32>(App) <= static_cast<int32>(EAshfallAnchorApp::Craft); }
 
-	FString CloseKey(EAshfallAnchorApp App) { return IsPackPage(App) ? FString(TEXT("Tab")) : Key(App); }
+	FString CloseKey(EAshfallAnchorApp App) { return IsPackPage(App) ? FString(TEXT("I")) : Key(App); }
 
 	EAshfallAnchorApp Step(EAshfallAnchorApp From, int32 InStep)
 	{

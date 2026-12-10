@@ -12,6 +12,7 @@
 
 #include "Combat/AshfallBurnRules.h"
 #include "Combat/AshfallBurnSubsystem.h"
+#include "Combat/AshfallCombatRules.h"
 #include "Game/AshfallLootBook.h"
 #include "Tests/AshfallCraftingTestSupport.h"
 
@@ -378,6 +379,19 @@ ASHFALL_COMBAT_BURN_TEST(FAshfallCombatTest_BurnWorldData, "Ashfall.Combat.BurnZ
 	TestFalse(TEXT("sound span holds"), FAshfallBurnMath::SpanFailsIn(EAshfallBurnCondition::Sound, 100.f, 14.f, Rules).IsSet());
 	TestFalse(TEXT("weak overhead requires full dwell"), FAshfallBurnMath::OverheadStarts(EAshfallBurnCondition::Weak, 1.0f, 2.5f));
 	TestTrue(TEXT("weak overhead starts after dwell"), FAshfallBurnMath::OverheadStarts(EAshfallBurnCondition::Weak, 2.6f, 2.5f));
+	return true;
+}
+
+ASHFALL_COMBAT_BURN_TEST(FAshfallCombatTest_SubwayBandOneDeath, "Ashfall.Combat.BurnZones.SubwayBandOneDeathKeepsLootWhileBandTwoDropsCarriedGear")
+{
+	FBurnRig Rig;
+	Rig.Give(*this, TEXT("scrap_alloy"), 4);
+	FAshfallExpeditionDeath DeathBand1;
+	TestFalse(TEXT("band 1 keeps loot"), FAshfallExpeditionLoss::ApplyDeath(-100.f, FAshfallBermsBallistics::Band2StartX, *Rig.Pack, Rig.Character.Get(), Rig.Model.Get(), &Rig.Loot, false, true, DeathBand1));
+	TestEqual(TEXT("alloy kept in band 1"), Rig.Pack->Quantity(FName(TEXT("scrap_alloy"))), 4);
+	FAshfallExpeditionDeath DeathBand2;
+	TestTrue(TEXT("band 2 drops loot"), FAshfallExpeditionLoss::ApplyDeath(-200.f, FAshfallBermsBallistics::Band2StartX, *Rig.Pack, Rig.Character.Get(), Rig.Model.Get(), &Rig.Loot, false, true, DeathBand2));
+	TestEqual(TEXT("alloy dropped in band 2"), Rig.Pack->Quantity(FName(TEXT("scrap_alloy"))), 0);
 	return true;
 }
 

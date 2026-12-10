@@ -7,6 +7,7 @@
 #include "Dom/JsonObject.h"
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallJson.h"
+#include "Game/AshfallLatticeModel.h"
 #include "Game/AshfallWeaponLoadout.h"
 
 #include <limits>
@@ -502,6 +503,19 @@ float FAshfallVitalityWarning::Pulse(float InIntensity, float Time, float BeatsP
 }
 
 // ------------------------------------------------------------------------------------------------ CombatVerbs
+float FAshfallCombatVerbs::NanoCastSeconds(const FString& ProgramId, float CpuSpeed)
+{
+	float Base = 0.f;
+	if (ProgramId == FAshfallLatticeModel::NanoSnare) Base = SnareCastSeconds;
+	else if (ProgramId == FAshfallLatticeModel::EmpPulse) Base = EmpCastSeconds;
+	else if (ProgramId == FAshfallLatticeModel::NanoOvercharge) Base = OverchargeCastSeconds;
+	else if (ProgramId == FAshfallLatticeModel::NanoAegis) Base = ShieldCastSeconds;
+	else if (ProgramId == FAshfallLatticeModel::NanoMend) Base = HotCastSeconds;
+	else if (ProgramId == FAshfallLatticeModel::NanoRepair) Base = RepairCastSeconds;
+	if (Base <= 0.f) return 0.f;
+	return FMath::Max(MinNanoCastSeconds, Base / FMath::Max(1.f, CpuSpeed));
+}
+
 FVector FAshfallCombatVerbs::DodgeDirection(const FVector2D& MoveInput, const FVector& ViewForward)
 {
 	// Vector3.ProjectOnPlane(viewForward, up): drop the Y component.
@@ -570,6 +584,29 @@ void FAshfallDodgeState::Reset()
 	InvulnerableUntilValue = -99.f;
 	ReadyAtValue = -99.f;
 	DirectionValue = FVector::ZeroVector;
+}
+
+void FAshfallNanoCastState::Start(const FString& InProgramId, float Now, float InDuration)
+{
+	ProgramId = InProgramId;
+	StartTime = Now;
+	Duration = FMath::Max(0.f, InDuration);
+	EndTime = Now + Duration;
+}
+
+void FAshfallNanoCastState::Reset()
+{
+	ProgramId.Reset();
+	StartTime = -99.f;
+	Duration = 0.f;
+	EndTime = -99.f;
+}
+
+float FAshfallNanoCastState::Progress(float Now) const
+{
+	if (!Active()) return 0.f;
+	if (Duration <= 1e-5f) return 1.f;
+	return Clamp01((Now - StartTime) / Duration);
 }
 
 // ------------------------------------------------------------------------------------------------ Health
@@ -658,6 +695,37 @@ bool FAshfallDroidRules::LungeReady(float Now, float ReadyAt, float PackAt, floa
 float FAshfallDroidRules::WeatherSightScale(float Visibility, float Floor)
 {
 	return FMath::Clamp(FMath::Max(Clamp01(Floor), Visibility), 0.f, 1.f);
+}
+
+float FAshfallDroidRules::EffectiveSightRadius(float BaseSightRadius, bool bCrouching, float StealthSkill)
+{
+	if (BaseSightRadius <= 0.f || FMath::IsNaN(BaseSightRadius)) return 0.f;
+	const float Skill = FMath::IsNaN(StealthSkill) ? 0.f : FMath::Max(0.f, StealthSkill);
+	const float StealthScale = 1.f - FMath::Clamp(Skill * 0.007f, 0.f, StealthSkillMaxReduction);
+	const float CrouchScale = bCrouching ? CrouchSightScale : 1.f;
+	return FMath::Max(0.f, BaseSightRadius * StealthScale * CrouchScale);
+}
+
+float FAshfallDroidRules::DetectionRate(float Distance, float EffectiveSightRadius, float AngleDegrees, float RearRadius, float FovHalfAngle)
+{
+	if (FMath::IsNaN(Distance) || FMath::IsNaN(EffectiveSightRadius) || FMath::IsNaN(AngleDegrees)
+		|| Distance < 0.f || EffectiveSightRadius <= 0.f || Distance > EffectiveSightRadius)
+	{
+		return 0.f;
+	}
+	if (Distance <= 3.5f)
+	{
+		return 3.5f;
+	}
+	if (AngleDegrees <= FovHalfAngle)
+	{
+		return Lerp(1.0f, 2.2f, 1.f - Clamp01(Distance / EffectiveSightRadius));
+	}
+	if (Distance <= RearRadius)
+	{
+		return 0.9f;
+	}
+	return 0.f;
 }
 
 bool FAshfallDroidRules::IsSlam(int32 Strike, int32 Every)
@@ -906,6 +974,36 @@ float FAshfallDroidBoltRules::SegmentToSegment(const FVector& P1, const FVector&
 	}
 	OutOnSecond = P2 + D2 * T;
 	return (float)FVector::Dist(P1 + D1 * S, OutOnSecond);
+}
+
+// ------------------------------------------------------------------------------------------------ Tactical approaches
+bool FAshfallTacticalRules::CanHijack(bool bOrganic, int32 Level, bool bAlive)
+{
+	return bAlive && !bOrganic && Level <= 3;
+}
+
+float FAshfallTacticalRules::HijackRange(float NanoSkill)
+{
+	return HijackRangeBaseM + FMath::Max(0.f, NanoSkill) * HijackRangePerNano;
+}
+
+float FAshfallTacticalRules::HijackDuration(float NanoSkill, bool bUnalerted, int32 Level)
+{
+	const float Base = HijackDurationBaseS + FMath::Max(0.f, NanoSkill) * HijackDurationPerNano;
+	const float StealthScale = bUnalerted ? 1.f : 0.72f;
+	const float LevelScale = Level >= 3 ? 0.65f : (Level == 2 ? 0.85f : 1.f);
+	return FMath::Max(6.f, Base * StealthScale * LevelScale);
+}
+
+float FAshfallTacticalRules::SabotageDamage(float EngineeringSkill)
+{
+	return SabotageBaseDamage * (1.f + FMath::Max(0.f, EngineeringSkill) * SabotageEngDamagePerPoint);
+}
+
+float FAshfallTacticalRules::SpotRange(bool bInDrone, bool bHasThreatSensor)
+{
+	if (bInDrone) return DroneSpotRangeM;
+	return bHasThreatSensor ? SensorSpotRangeM : FootSpotRangeM;
 }
 
 // ------------------------------------------------------------------------------------------------ DroidEncounter

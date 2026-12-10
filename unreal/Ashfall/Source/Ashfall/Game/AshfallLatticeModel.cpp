@@ -11,6 +11,8 @@ const TCHAR* FAshfallLatticeModel::NanoRepair = TEXT("nano_repair");
 const TCHAR* FAshfallLatticeModel::NanoAegis = TEXT("nano_aegis");
 const TCHAR* FAshfallLatticeModel::NanoMend = TEXT("nano_mend");
 const TCHAR* FAshfallLatticeModel::NanoSnare = TEXT("nano_snare");
+const TCHAR* FAshfallLatticeModel::NanoHijack = TEXT("nano_hijack");
+const TCHAR* FAshfallLatticeModel::ReconDrone = TEXT("recon_drone");
 
 namespace AshfallLattice
 {

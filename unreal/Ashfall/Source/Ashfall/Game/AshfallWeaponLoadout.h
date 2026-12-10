@@ -141,6 +141,9 @@ struct ASHFALL_API FAshfallWeaponCondition
 struct ASHFALL_API FAshfallWeaponStatPipeline
 {
 	static constexpr float SkillAccuracyPerPoint = .25f;
+	static constexpr float SkillDamagePerPoint = .008f;
+	static constexpr float SkillCritPerPoint = .12f;
+	static constexpr float SkillArmourPenPerPoint = .10f;
 	/** weapon_scrap_pistol -> pistol, weapon_field_rifle -> rifle; empty when none matches. */
 	static FString SkillFor(const FString& WeaponId);
 	/** Clamp(weapon + character + skill * SkillAccuracyPerPoint, 0, 100); NaN counts as 0. */

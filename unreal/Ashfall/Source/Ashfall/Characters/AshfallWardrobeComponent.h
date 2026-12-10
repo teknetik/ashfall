@@ -15,7 +15,9 @@ class UGroomBindingAsset;
 class UGroomComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
+class UMeshComponent;
 class USkeletalMesh;
+class UStaticMeshComponent;
 
 DECLARE_MULTICAST_DELEGATE(FAshfallWardrobeChanged);
 
@@ -172,6 +174,7 @@ public:
 
 private:
 	USkeletalMeshComponent* FindOrCreateSlotComponent(EAshfallClothingSlot Slot, USkeletalMeshComponent* LeaderMesh);
+	UStaticMeshComponent* FindOrCreateStaticSlotComponent(EAshfallClothingSlot Slot, USkeletalMeshComponent* LeaderMesh);
 	USkeletalMeshComponent* FindOrCreateMergedComponent(USkeletalMeshComponent* LeaderMesh);
 	USkeletalMeshComponent* FindOrCreateFaceMeshComponent(USkeletalMeshComponent* LeaderMesh);
 	void ClearMetaHumanComponents();
@@ -181,8 +184,8 @@ private:
 	void ApplySkinTintToLeader(USkeletalMeshComponent* Leader, const FLinearColor& Tint) const;
 	void ApplySkinMaterialToLeader(USkeletalMeshComponent* Leader, UMaterialInterface* SkinMat) const;
 	void ApplyBodyMorphToLeader(USkeletalMeshComponent* Leader, FName MorphName, float Weight);
-	void ApplyStyleToComponent(USkeletalMeshComponent* Comp, const FAshfallGarmentStyleOverride& Style) const;
-	void ApplyStyleToMaterialSlot(USkeletalMeshComponent* Comp, int32 MaterialIndex, const FAshfallGarmentStyleOverride& Style) const;
+	void ApplyStyleToComponent(UMeshComponent* Comp, const FAshfallGarmentStyleOverride& Style) const;
+	void ApplyStyleToMaterialSlot(UMeshComponent* Comp, int32 MaterialIndex, const FAshfallGarmentStyleOverride& Style) const;
 	void ApplyVisibilityToSlotComponent(USkeletalMeshComponent* Comp, bool bHasItem) const;
 	void ApplyVisibilityToPrimitive(UPrimitiveComponent* Comp, bool bHasAsset) const;
 	void UpdateMergedVisibility() const;
@@ -211,6 +214,9 @@ private:
 
 	UPROPERTY(Transient)
 	TMap<EAshfallClothingSlot, TObjectPtr<USkeletalMeshComponent>> SlotComponents;
+
+	UPROPERTY(Transient)
+	TMap<EAshfallClothingSlot, TObjectPtr<UStaticMeshComponent>> StaticSlotComponents;
 
 	UPROPERTY(Transient)
 	TObjectPtr<USkeletalMeshComponent> MergedSlotComponent = nullptr;

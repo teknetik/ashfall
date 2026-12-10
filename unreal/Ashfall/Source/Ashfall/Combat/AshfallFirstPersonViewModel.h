@@ -124,12 +124,14 @@ private:
 	float ShoveImpulse = 0.f;
 	float EmpImpulse = 0.f;
 	float OverchargeSurge = 0.f;
+	float NanoCastImpulse = 0.f;
 	float StrafeRoll = 0.f;
 
 	int32 LastShotsFired = -1;
 	int32 LastShoves = -1;
 	int32 LastEmpPulses = -1;
 	int32 LastOvercharges = -1;
+	int32 LastNanoCasts = -1;
 
 	FVector2D SwayValue = FVector2D::ZeroVector;
 	FVector2D LastLook = FVector2D::ZeroVector;

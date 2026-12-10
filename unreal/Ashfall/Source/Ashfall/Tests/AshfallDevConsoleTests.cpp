@@ -4,14 +4,26 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Combat/AshfallHealthComponent.h"
+#include "Combat/AshfallPlayerCombat.h"
+#include "Components/BoxComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "Game/AshfallDevConsoleCommands.h"
 #include "Game/AshfallSessionSubsystem.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
+#include "Photo/AshfallPhotoCamera.h"
+#include "Player/AshfallCharacter.h"
 #include "Tests/AutomationCommon.h"
 #include "TimerManager.h"
+#include "UI/AshfallDiegeticPanel.h"
+#include "UI/AshfallHudWidget.h"
+#include "UI/AshfallSettings.h"
 #include "UI/AshfallUiSubsystem.h"
 #include "Weather/AshfallWeatherModel.h"
 #include "Weather/AshfallWeatherSubsystem.h"
@@ -237,6 +249,226 @@ bool FAshfallDevConsoleCommandsTest::RunTest(const FString&)
 	TestTrue(TEXT("ashfall.weather reset"), FAshfallDevConsoleCommands::ExecWeather(World, { TEXT("reset") }, Msg));
 	TestTrue(TEXT("weather reset to calm"), Weather->GetState() == EAshfallWeatherKind::Calm);
 	TestFalse(TEXT("not held after reset"), Weather->HasAnyDevOverride());
+
+	IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAshfallDevConsoleGodGhostUnstuckTest,
+	"Ashfall.DevConsole.GodGhostWalkAndUnstuck",
+	AshfallTests::Flags)
+bool FAshfallDevConsoleGodGhostUnstuckTest::RunTest(const FString&)
+{
+	const FString SaveDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("AshfallTests"), FGuid::NewGuid().ToString());
+	IFileManager::Get().MakeDirectory(*SaveDir, true);
+
+	FTestWorldWrapper Wrapper;
+	if (!TestTrue(TEXT("CreateTestWorld"), Wrapper.CreateTestWorld(EWorldType::Game)))
+	{
+		IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+		return false;
+	}
+	UWorld* World = Wrapper.GetTestWorld();
+	UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(World);
+	if (Session)
+	{
+		Session->GetCore().SaveDirectory = SaveDir;
+		if (!Session->GetCore().IsReady())
+		{
+			Session->LoadData();
+		}
+		Session->GetCore().NewSession(42);
+	}
+	if (!TestTrue(TEXT("BeginPlayInTestWorld"), Wrapper.BeginPlayInTestWorld()))
+	{
+		IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+		return false;
+	}
+	if (UAshfallUiSubsystem* Ui = World->GetSubsystem<UAshfallUiSubsystem>())
+	{
+		World->GetTimerManager().ClearAllTimersForObject(Ui);
+	}
+
+	// Static ground slab so unstuck overlap & trace find a valid walkable floor.
+	AActor* Floor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+	UBoxComponent* FloorBox = NewObject<UBoxComponent>(Floor, TEXT("FloorBox"));
+	FloorBox->SetBoxExtent(FVector(5000.0, 5000.0, 50.0));
+	FloorBox->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+	Floor->SetRootComponent(FloorBox);
+	FloorBox->RegisterComponent();
+	Floor->SetActorLocation(FVector(0.0, 0.0, -50.0));
+
+	APlayerController* PC = World->SpawnActor<APlayerController>(APlayerController::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+	AAshfallCharacter* Char = World->SpawnActor<AAshfallCharacter>(AAshfallCharacter::StaticClass(), FVector(0.0, 0.0, 100.0), FRotator::ZeroRotator);
+	if (!TestNotNull(TEXT("PlayerController"), PC) || !TestNotNull(TEXT("AshfallCharacter"), Char))
+	{
+		IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+		return false;
+	}
+	PC->Possess(Char);
+	World->Tick(LEVELTICK_All, 1.f / 60.f);
+
+	UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(World);
+	if (!TestNotNull(TEXT("PlayerCombat"), Combat) || !TestNotNull(TEXT("HealthComp"), Combat->GetHealthComp()))
+	{
+		IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+		return false;
+	}
+
+	FString Msg;
+	TestFalse(TEXT("God starts OFF"), Char->IsGodMode());
+	TestFalse(TEXT("Ghost starts OFF"), Char->IsGhostMode());
+
+	// Damage works before god mode
+	const float MaxHp = Combat->GetHealthComp()->Max();
+	TestTrue(TEXT("Damage lands when god OFF"), Combat->TakeHit(15.f, FVector::ZeroVector));
+	TestTrue(TEXT("Health reduced"), Combat->GetHealthComp()->Current() < MaxHp);
+
+	// Toggle god ON restores health and blocks all damage + starvation drain
+	TestTrue(TEXT("ExecGod toggle ON"), FAshfallDevConsoleCommands::ExecGod(World, {}, Msg));
+	TestTrue(TEXT("God is ON"), Char->IsGodMode());
+	TestEqual(TEXT("God restores health"), Combat->GetHealthComp()->Current(), MaxHp, 1e-2f);
+	TestFalse(TEXT("TakeHit blocked in god"), Combat->TakeHit(30.f, FVector::ZeroVector));
+	TestFalse(TEXT("TakeEnvironmentalHit blocked in god"), Combat->TakeEnvironmentalHit(20.f, FVector::ZeroVector));
+	TestEqual(TEXT("Negative Heal drain blocked in god"), Combat->Heal(-10.f), 0.f, 1e-4f);
+	TestEqual(TEXT("Health intact"), Combat->GetHealthComp()->Current(), MaxHp, 1e-2f);
+
+	TestTrue(TEXT("ExecGod off"), FAshfallDevConsoleCommands::ExecGod(World, { TEXT("off") }, Msg));
+	TestFalse(TEXT("God is OFF"), Char->IsGodMode());
+	TestTrue(TEXT("TakeEnvironmentalHit lands after god OFF"), Combat->TakeEnvironmentalHit(10.f, FVector::ZeroVector));
+
+	// Ghost & Walk
+	TestTrue(TEXT("ExecGhost toggle ON"), FAshfallDevConsoleCommands::ExecGhost(World, {}, Msg));
+	TestTrue(TEXT("Ghost is ON"), Char->IsGhostMode());
+	TestFalse(TEXT("Collision disabled in ghost"), Char->GetActorEnableCollision());
+	TestEqual(TEXT("Flight movement in ghost"), Char->GetCharacterMovement()->MovementMode.GetValue(), MOVE_Flying);
+
+	TestTrue(TEXT("ExecWalk"), FAshfallDevConsoleCommands::ExecWalk(World, {}, Msg));
+	TestFalse(TEXT("Ghost OFF after walk"), Char->IsGhostMode());
+	TestTrue(TEXT("Collision enabled after walk"), Char->GetActorEnableCollision());
+	TestTrue(TEXT("Non-flying movement after walk"), Char->GetCharacterMovement()->MovementMode != MOVE_Flying);
+
+	// Unstuck recovers clean floor placement and clears ghost
+	TestTrue(TEXT("ExecGhost on before unstuck"), FAshfallDevConsoleCommands::ExecGhost(World, { TEXT("on") }, Msg));
+	TestTrue(TEXT("ExecUnstuck succeeds"), FAshfallDevConsoleCommands::ExecUnstuck(World, {}, Msg));
+	TestFalse(TEXT("Unstuck clears ghost"), Char->IsGhostMode());
+	TestTrue(TEXT("Collision restored after unstuck"), Char->GetActorEnableCollision());
+
+	IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FAshfallDevFlyModeAndScreenshotTest,
+	"Ashfall.DevConsole.FlyModeAndScreenshotControls",
+	AshfallTests::Flags)
+bool FAshfallDevFlyModeAndScreenshotTest::RunTest(const FString&)
+{
+	const FString SaveDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("AshfallTests"), FGuid::NewGuid().ToString());
+	IFileManager::Get().MakeDirectory(*SaveDir, true);
+
+	FTestWorldWrapper Wrapper;
+	if (!TestTrue(TEXT("CreateTestWorld"), Wrapper.CreateTestWorld(EWorldType::Game)))
+	{
+		IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+		return false;
+	}
+	UWorld* World = Wrapper.GetTestWorld();
+	UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(World);
+	if (Session)
+	{
+		Session->GetCore().SaveDirectory = SaveDir;
+		if (!Session->GetCore().IsReady())
+		{
+			Session->LoadData();
+		}
+		Session->GetCore().NewSession(42);
+	}
+	if (!TestTrue(TEXT("BeginPlayInTestWorld"), Wrapper.BeginPlayInTestWorld()))
+	{
+		IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+		return false;
+	}
+	UAshfallUiSubsystem* Ui = World->GetSubsystem<UAshfallUiSubsystem>();
+	if (Ui)
+	{
+		World->GetTimerManager().ClearAllTimersForObject(Ui);
+	}
+
+	APlayerController* PC = World->SpawnActor<APlayerController>(APlayerController::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+	AAshfallCharacter* Char = World->SpawnActor<AAshfallCharacter>(AAshfallCharacter::StaticClass(), FVector(0.0, 0.0, 100.0), FRotator::ZeroRotator);
+	if (!TestNotNull(TEXT("PlayerController"), PC) || !TestNotNull(TEXT("AshfallCharacter"), Char))
+	{
+		IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+		return false;
+	}
+	PC->Possess(Char);
+	World->Tick(LEVELTICK_All, 1.f / 60.f);
+
+	// Console command aliases exist for fly / ashfall.fly
+	TestNotNull(TEXT("fly console command registered"), IConsoleManager::Get().FindConsoleObject(TEXT("fly")));
+	TestNotNull(TEXT("ashfall.fly console command registered"), IConsoleManager::Get().FindConsoleObject(TEXT("ashfall.fly")));
+
+	// Fly speed clamping, fast-speed scaling, and live update during fly mode
+	Char->SetFlySpeedCms(50.f);
+	TestEqual(TEXT("Fly speed clamps to MinGhostSpeed"), Char->GetFlySpeedCms(), AAshfallCharacter::MinGhostSpeed, 1e-2f);
+	Char->SetFlySpeedCms(9000.f);
+	TestEqual(TEXT("Fly speed clamps to MaxGhostSpeed"), Char->GetFlySpeedCms(), AAshfallCharacter::MaxGhostSpeed, 1e-2f);
+
+	Char->SetGhostMode(true);
+	TestTrue(TEXT("Fly/Ghost mode ON"), Char->IsGhostMode());
+	Char->SetFlySpeedCms(1800.f);
+	TestEqual(TEXT("Fly speed set to 1800 cm/s"), Char->GetFlySpeedCms(), 1800.f, 1e-2f);
+	TestEqual(TEXT("GhostFastSpeed scales proportionally"), Char->GhostFastSpeed, 1800.f * (AAshfallCharacter::DefaultGhostFastSpeed / AAshfallCharacter::DefaultGhostSpeed), 1e-2f);
+	TestEqual(TEXT("MaxFlySpeed updates while flying"), Char->GetCharacterMovement()->MaxFlySpeed, 1800.f, 1e-2f);
+
+	FString Msg;
+	TestTrue(TEXT("ExecGhost toggles fly OFF"), FAshfallDevConsoleCommands::ExecGhost(World, {}, Msg));
+	TestFalse(TEXT("Fly/Ghost mode OFF after toggle"), Char->IsGhostMode());
+	TestTrue(TEXT("ExecGhost toggles fly ON"), FAshfallDevConsoleCommands::ExecGhost(World, { TEXT("on") }, Msg));
+	TestTrue(TEXT("Fly/Ghost mode ON via ExecGhost"), Char->IsGhostMode());
+	Char->SetGhostMode(false);
+
+	// Hide player body suppresses body and hidden shadow, then restores cleanly in 3rd person
+	Char->SetBoom(420.f);
+	World->Tick(LEVELTICK_All, 1.f / 60.f);
+	TestFalse(TEXT("Player body starts visible in 3P"), Char->IsBodyHidden());
+	TestFalse(TEXT("DevHidePlayer starts OFF"), Char->IsDevHidePlayer());
+
+	Char->SetDevHidePlayer(true);
+	TestTrue(TEXT("DevHidePlayer ON"), Char->IsDevHidePlayer());
+	TestTrue(TEXT("Body hidden when DevHidePlayer ON"), Char->IsBodyHidden());
+	TestFalse(TEXT("Hidden shadow disabled when DevHidePlayer ON"), Char->GetMesh()->bCastHiddenShadow != 0);
+
+	Char->SetDevHidePlayer(false);
+	TestFalse(TEXT("DevHidePlayer OFF"), Char->IsDevHidePlayer());
+	TestFalse(TEXT("Body visible again in 3P"), Char->IsBodyHidden());
+	TestTrue(TEXT("Hidden shadow restored when DevHidePlayer OFF"), Char->GetMesh()->bCastHiddenShadow != 0);
+
+	// Dev HUD hide zeroes diegetic panel intensity and restores it cleanly
+	if (TestNotNull(TEXT("UiSubsystem exists"), Ui))
+	{
+		const bool bPrevReduced = FAshfallSettings::Get().bReducedMotion;
+		FAshfallSettings::Get().bReducedMotion = false;
+		UAshfallDiegeticPanel* Panel = NewObject<UAshfallDiegeticPanel>(GetTransientPackage(), NAME_None, RF_Transient);
+		Panel->SetBaseParameters(
+			UAshfallUiSubsystem::DefaultDiegeticScanlineOpacity,
+			UAshfallUiSubsystem::DefaultDiegeticVignetteStrength,
+			UAshfallUiSubsystem::DefaultDiegeticTintAlpha);
+		Ui->SetDiegeticHudPanelForTesting(Panel);
+		TestFalse(TEXT("DevHudHidden starts OFF"), Ui->IsDevHudHidden());
+		TestEqual(TEXT("Diegetic panel active before hide"), Ui->GetEffectiveDiegeticHudIntensity(), UAshfallUiSubsystem::DefaultDiegeticHudIntensity, 1e-4f);
+
+		Ui->SetDevHudHidden(true);
+		TestTrue(TEXT("DevHudHidden ON"), Ui->IsDevHudHidden());
+		TestEqual(TEXT("Diegetic intensity zeroed while HUD hidden"), Ui->GetEffectiveDiegeticHudIntensity(), 0.f, 1e-4f);
+
+		Ui->SetDevHudHidden(false);
+		TestFalse(TEXT("DevHudHidden OFF"), Ui->IsDevHudHidden());
+		TestEqual(TEXT("Diegetic intensity restored"), Ui->GetEffectiveDiegeticHudIntensity(), UAshfallUiSubsystem::DefaultDiegeticHudIntensity, 1e-4f);
+		FAshfallSettings::Get().bReducedMotion = bPrevReduced;
+	}
 
 	IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
 	return true;

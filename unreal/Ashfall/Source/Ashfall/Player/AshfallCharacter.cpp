@@ -24,8 +24,10 @@
 #include "Dom/JsonObject.h"
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallSessionSubsystem.h"
+#include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/PackageName.h"
+#include "NavigationSystem.h"
 #include "Npc/AshfallPeopleAnimInstance.h"
 #include "Npc/AshfallPersonAnimInstance.h"
 #include "Npc/AshfallPeopleSubsystem.h"
@@ -235,7 +237,7 @@ void AAshfallCharacter::SetRunHeld(bool bHeld)
 
 void AAshfallCharacter::RequestJump()
 {
-	if (!bInputBlocked)
+	if (!bInputBlocked && !bGhostMode)
 	{
 		Jump();
 	}
@@ -309,7 +311,7 @@ void AAshfallCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	if (Movement->Velocity.Z < -MaxFallSpeed)
+	if (!bGhostMode && Movement->Velocity.Z < -MaxFallSpeed)
 	{
 		Movement->Velocity.Z = -MaxFallSpeed;
 	}
@@ -349,11 +351,11 @@ void AAshfallCharacter::Tick(float DeltaSeconds)
 	if (UAshfallPersonAnimInstance* NativeAnim = PersonAnim.Get())
 	{
 		NativeAnim->bIsInAir = !IsGrounded();
-		NativeAnim->SetMotion(GetGroundSpeed(), IsSprinting(), false);
+		NativeAnim->SetMotion(GetGroundSpeed(), IsSprinting(), bCrouching);
 	}
 	else if (UAshfallPeopleAnimInstance* Anim = PeopleAnim.Get())
 	{
-		Anim->SetMotion(GetGroundSpeed(), IsSprinting(), false);
+		Anim->SetMotion(GetGroundSpeed(), IsSprinting(), bCrouching);
 	}
 	if (bUseFallbackAnimation)
 	{
@@ -370,7 +372,48 @@ void AAshfallCharacter::ApplyMovementInput(float DeltaSeconds)
 
 void AAshfallCharacter::UpdateMovement(float DeltaSeconds)
 {
-	GetCharacterMovement()->MaxWalkSpeed = bRunHeld && !bInputBlocked ? RunSpeed : WalkSpeed;
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	if (bGhostMode)
+	{
+		if (Movement)
+		{
+			if (Movement->MovementMode != MOVE_Flying)
+			{
+				Movement->SetMovementMode(MOVE_Flying);
+			}
+			Movement->MaxFlySpeed = (bRunHeld && !bInputBlocked) ? GhostFastSpeed : GhostSpeed;
+			Movement->BrakingDecelerationFlying = ResponseAcceleration;
+		}
+		UpdateRotationMode();
+		if (bInputBlocked)
+		{
+			return;
+		}
+		const FRotator ControlRot = Controller
+			? Controller->GetControlRotation()
+			: FRotator(FAshfallUnitySpace::PitchToUnreal(ViewPitch), FAshfallUnitySpace::YawToUnreal(ViewYaw), 0.0);
+		if (!MoveInput.IsNearlyZero())
+		{
+			const FVector Forward = FRotationMatrix(ControlRot).GetUnitAxis(EAxis::X);
+			const FVector Right = FRotationMatrix(FRotator(0.0, ControlRot.Yaw, 0.0)).GetUnitAxis(EAxis::Y);
+			AddMovementInput(Forward, MoveInput.Y);
+			AddMovementInput(Right, MoveInput.X);
+		}
+		if (const APlayerController* PC = Cast<APlayerController>(Controller))
+		{
+			const float Up = (PC->IsInputKeyDown(EKeys::SpaceBar) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom) ? 1.f : 0.f)
+				- (PC->IsInputKeyDown(EKeys::LeftControl) || PC->IsInputKeyDown(EKeys::C) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Right) ? 1.f : 0.f);
+			if (!FMath::IsNearlyZero(Up))
+			{
+				AddMovementInput(FVector::UpVector, Up);
+			}
+		}
+		return;
+	}
+
+	const APlayerController* PC = Cast<APlayerController>(Controller);
+	bCrouching = !bInputBlocked && PC && PC->IsInputKeyDown(EKeys::LeftControl);
+	Movement->MaxWalkSpeed = bCrouching ? WalkSpeed * 0.55f : (bRunHeld && !bInputBlocked ? RunSpeed : WalkSpeed);
 	UpdateRotationMode();
 	if (bHasCinematicMoveTarget)
 	{
@@ -430,8 +473,9 @@ void AAshfallCharacter::UpdateCamera(float DeltaSeconds)
 	}
 
 	AimBlend = FMath::FInterpConstantTo(AimBlend, bCombatAiming ? 1.f : 0.f, DeltaSeconds, AimBlendSpeed);
+	CrouchCameraBlend = FMath::FInterpConstantTo(CrouchCameraBlend, bCrouching ? 1.f : 0.f, DeltaSeconds, 8.f);
 	const float ActiveBoom = Boom > 0.f ? FMath::Lerp(Boom, FMath::Min(Boom, AimBoom), AimBlend) : 0.f;
-	const float FocusHeight = FMath::Lerp(FirstPersonHeight, TargetHeight, FMath::Clamp(ActiveBoom / 100.f, 0.f, 1.f));
+	const float FocusHeight = FMath::Lerp(FirstPersonHeight, TargetHeight, FMath::Clamp(ActiveBoom / 100.f, 0.f, 1.f)) - 42.f * CrouchCameraBlend;
 	const float HalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	CameraBoom->SetRelativeLocation(FVector(0.0, 0.0, FocusHeight - HalfHeight));
 
@@ -468,7 +512,7 @@ void AAshfallCharacter::UpdateCamera(float DeltaSeconds)
 
 	CameraBoom->TargetArmLength = ActiveBoom;
 	CameraBoom->SocketOffset = FVector(0.0, Shoulder, 0.0);
-	CameraBoom->bDoCollisionTest = bThirdPerson;
+	CameraBoom->bDoCollisionTest = bThirdPerson && !bGhostMode;
 	CameraBoom->ProbeSize = SweepRadius;
 	CameraBoom->ProbeChannel = ECC_Camera;
 	// First-person viewmodels & wrist rig attach directly to FollowCamera, so spring-arm lag MUST stay off at boom 0.
@@ -542,6 +586,11 @@ void AAshfallCharacter::RefreshCameraDistance()
 
 void AAshfallCharacter::UpdateBodyVisibility()
 {
+	if (bDevHidePlayer)
+	{
+		SetBodyHidden(true);
+		return;
+	}
 	const bool bConvHides = ConversationCamera && ConversationCamera->HidesPlayer();
 	if (const UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(this); Cine && Cine->IsActive())
 	{
@@ -627,21 +676,24 @@ float AAshfallCharacter::GetViewTargetBlendAlpha() const
 
 void AAshfallCharacter::SetBodyHidden(bool bHide)
 {
-	if (bBodyHidden == bHide)
+	const bool bCastShadow = !bDevHidePlayer;
+	if (bBodyHidden == bHide && bBodyCastHiddenShadow == bCastShadow)
 	{
 		if (Wardrobe && Wardrobe->IsBodyHidden() != bHide)
 		{
-			Wardrobe->SetBodyHidden(bHide, true);
+			Wardrobe->SetBodyHidden(bHide, bCastShadow);
 		}
 		return;
 	}
 	bBodyHidden = bHide;
-	// Unity keeps the shadow while the lens is inside the body (ShadowCastingMode.ShadowsOnly).
-	GetMesh()->SetCastHiddenShadow(true);
+	bBodyCastHiddenShadow = bCastShadow;
+	// Unity keeps the shadow while the lens is inside the body (ShadowCastingMode.ShadowsOnly),
+	// whereas developer Hide Player removes the shadow as well for clean screenshots.
+	GetMesh()->SetCastHiddenShadow(bCastShadow);
 	GetMesh()->SetHiddenInGame(bHide, true);
 	if (Wardrobe)
 	{
-		Wardrobe->SetBodyHidden(bHide, true);
+		Wardrobe->SetBodyHidden(bHide, bCastShadow);
 	}
 }
 
@@ -762,7 +814,7 @@ bool AAshfallCharacter::IsGrounded() const
 
 bool AAshfallCharacter::IsSprinting() const
 {
-	return bRunHeld && !bInputBlocked && GetGroundSpeed() > 0.1f;
+	return bRunHeld && !bCrouching && !bInputBlocked && GetGroundSpeed() > 0.1f;
 }
 
 FVector AAshfallCharacter::GetFeetLocation() const
@@ -777,7 +829,7 @@ void AAshfallCharacter::TeleportFeetTo(const FVector& FeetLocation)
 	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
 	{
 		Movement->StopMovementImmediately();
-		Movement->SetMovementMode(MOVE_Falling);
+		Movement->SetMovementMode(bGhostMode ? MOVE_Flying : MOVE_Falling);
 	}
 	SnapCameraBoomLag();
 }
@@ -785,6 +837,170 @@ void AAshfallCharacter::TeleportFeetTo(const FVector& FeetLocation)
 void AAshfallCharacter::ReturnToSpawn()
 {
 	TeleportFeetTo(SpawnFeetLocation);
+}
+
+void AAshfallCharacter::SetGodMode(bool bEnable)
+{
+	bGodMode = bEnable;
+	SetCanBeDamaged(!bEnable);
+}
+
+void AAshfallCharacter::SetGhostMode(bool bEnable)
+{
+	bGhostMode = bEnable;
+	if (bEnable)
+	{
+		bCrouching = false;
+	}
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	if (bEnable)
+	{
+		SetActorEnableCollision(false);
+		if (Movement)
+		{
+			Movement->StopMovementImmediately();
+			Movement->SetMovementMode(MOVE_Flying);
+			Movement->MaxFlySpeed = (bRunHeld && !bInputBlocked) ? GhostFastSpeed : GhostSpeed;
+			Movement->BrakingDecelerationFlying = ResponseAcceleration;
+		}
+		if (CameraBoom)
+		{
+			CameraBoom->bDoCollisionTest = false;
+		}
+	}
+	else
+	{
+		SetActorEnableCollision(true);
+		if (Movement)
+		{
+			Movement->StopMovementImmediately();
+			Movement->SetMovementMode(MOVE_Falling);
+		}
+	}
+}
+
+void AAshfallCharacter::SetFlySpeedCms(float SpeedCms)
+{
+	GhostSpeed = FMath::Clamp(SpeedCms, MinGhostSpeed, MaxGhostSpeed);
+	GhostFastSpeed = GhostSpeed * (DefaultGhostFastSpeed / DefaultGhostSpeed);
+	if (bGhostMode)
+	{
+		if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+		{
+			Movement->MaxFlySpeed = (bRunHeld && !bInputBlocked) ? GhostFastSpeed : GhostSpeed;
+		}
+	}
+}
+
+void AAshfallCharacter::SetDevHidePlayer(bool bHide)
+{
+	bDevHidePlayer = bHide;
+	UpdateBodyVisibility();
+}
+
+bool AAshfallCharacter::TryUnstuck(FString& OutMessage)
+{
+	UWorld* World = GetWorld();
+	if (!World || !GetCapsuleComponent())
+	{
+		OutMessage = TEXT("No active world/capsule for unstuck.");
+		return false;
+	}
+
+	if (bGhostMode)
+	{
+		SetGhostMode(false);
+	}
+
+	const FVector CurFeet = GetFeetLocation();
+	const float CapRadius = GetCapsuleComponent()->GetScaledCapsuleRadius();
+	const float CapHalf = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const FCollisionShape CapsuleShape = FCollisionShape::MakeCapsule(FMath::Max(10.f, CapRadius - 2.f), FMath::Max(20.f, CapHalf - 2.f));
+
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(AshfallUnstuck), false, this);
+	QueryParams.bFindInitialOverlaps = true;
+
+	auto IsSpotClear = [&](const FVector& FeetLoc) -> bool
+	{
+		const FVector Centre = FeetLoc + FVector(0.0, 0.0, CapHalf + 4.f);
+		return !World->OverlapBlockingTestByChannel(Centre, FQuat::Identity, ECC_Pawn, CapsuleShape, QueryParams);
+	};
+
+	const UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
+	const float Radii[] = { 0.f, 150.f, 300.f, 500.f, 800.f };
+	const int32 NumDirs = 8;
+
+	FVector HighestTraceHit = CurFeet;
+	bool bAnyTraceHit = false;
+
+	for (float R : Radii)
+	{
+		const int32 Steps = (R <= 1.f) ? 1 : NumDirs;
+		for (int32 i = 0; i < Steps; ++i)
+		{
+			const float Ang = (Steps == 1) ? 0.f : (2.f * PI * float(i) / float(Steps));
+			const float Cx = CurFeet.X + FMath::Cos(Ang) * R;
+			const float Cy = CurFeet.Y + FMath::Sin(Ang) * R;
+
+			if (NavSys)
+			{
+				FNavLocation NavLoc;
+				if (NavSys->ProjectPointToNavigation(FVector(Cx, Cy, CurFeet.Z), NavLoc, FVector(120.f, 120.f, 600.f)))
+				{
+					if (IsSpotClear(NavLoc.Location))
+					{
+						const float DistM = static_cast<float>(FVector::Dist2D(CurFeet, NavLoc.Location) / 100.0);
+						TeleportFeetTo(NavLoc.Location);
+						OutMessage = FString::Printf(TEXT("Unstuck: moved %.1f m to nearest clear ground."), DistM);
+						return true;
+					}
+				}
+			}
+
+			FHitResult Hit;
+			const FVector Start(Cx, Cy, CurFeet.Z + 1200.0);
+			const FVector End(Cx, Cy, CurFeet.Z - 600.0);
+			if (World->LineTraceSingleByChannel(Hit, Start, End, ECC_WorldStatic, QueryParams))
+			{
+				if (!bAnyTraceHit || Hit.ImpactPoint.Z > HighestTraceHit.Z)
+				{
+					HighestTraceHit = Hit.ImpactPoint;
+					bAnyTraceHit = true;
+				}
+				if (IsSpotClear(Hit.ImpactPoint))
+				{
+					const float DistM = static_cast<float>(FVector::Dist2D(CurFeet, Hit.ImpactPoint) / 100.0);
+					TeleportFeetTo(Hit.ImpactPoint);
+					OutMessage = FString::Printf(TEXT("Unstuck: moved %.1f m to clear surface."), DistM);
+					return true;
+				}
+			}
+		}
+	}
+
+	if (bAnyTraceHit)
+	{
+		const FVector LiftFeet = HighestTraceHit + FVector(0.0, 0.0, 250.0);
+		if (IsSpotClear(LiftFeet))
+		{
+			TeleportFeetTo(LiftFeet);
+			OutMessage = TEXT("Unstuck: lifted above obstructing terrain.");
+			return true;
+		}
+	}
+
+	ReturnToSpawn();
+	OutMessage = TEXT("Unstuck: returned to spawn point.");
+	return true;
+}
+
+float AAshfallCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+	if (bGodMode)
+	{
+		return 0.f;
+	}
+	return Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 }
 
 void AAshfallCharacter::SetViewAngles(float UnityYaw, float UnityPitch)
@@ -1134,7 +1350,7 @@ bool AAshfallCharacter::TrySetupModularAppearance(UClass*& OutDesiredAnimClass, 
 
 	OutUsingUE5Clips = true;
 	bModularCharacterActive = true;
-	Wardrobe->SetBodyHidden(bBodyHidden, true);
+	Wardrobe->SetBodyHidden(bBodyHidden, bBodyCastHiddenShadow);
 	return true;
 }
 

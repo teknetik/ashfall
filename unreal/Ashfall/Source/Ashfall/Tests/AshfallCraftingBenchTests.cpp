@@ -426,7 +426,7 @@ bool FAshfallCraftingActiveRepairBlocksCraft::RunTest(const FString& Parameters)
 {
 	FSkills Run;
 	FString Reason;
-	TestTrue(TEXT("unlock"), Run.Model->Unlock(TEXT("recipe_wound_coil")));
+	TestTrue(TEXT("wound coil known by default"), Run.Model->Knows(TEXT("recipe_wound_coil")));
 	Give(*this, *Run.Pack, { { N(TEXT("copper_filament")), 3 } });
 	TestTrue(*Reason, Run.Model->TryCraft(TEXT("recipe_wound_coil"), Station, Reason));
 	TestTrue(TEXT("award"), Run.Model->LastAward() != nullptr);
@@ -502,8 +502,8 @@ bool FAshfallCraftingDataGivesTheGripAHandsOnJob::RunTest(const FString& Paramet
 	for (const TCHAR* Id : { TEXT("sway"), TEXT("sideKick"), TEXT("recovery"), TEXT("scatterGrowth") }) TestNotNull(Id, D.Stat(Id));
 	TestEqual(TEXT("rattle clips"), D.RattleClips.Num(), 3);
 	TestEqual(TEXT("damper clips"), D.DamperClips.Num(), 4);
-	TestEqual(TEXT("first-shot recoil"), P.Recoil, 38.f);
-	TestEqual(TEXT("first-shot spread"), P.Spread, 4.f);
+	TestEqual(TEXT("first-shot recoil"), P.Recoil, 22.f);
+	TestEqual(TEXT("first-shot spread"), P.Spread, 1.8f);
 	return true;
 }
 
@@ -572,7 +572,7 @@ bool FAshfallCraftingCompleteFitsTheGrip::RunTest(const FString& Parameters)
 	TestEqual(TEXT("never in the pack"), Run.P().Quantity(N(GripItem)), 0);
 	TestEqual(TEXT("by-product"), Run.P().Quantity(N(TEXT("copper_filament"))), 1);
 	TestEqual(TEXT("inputs used"), Run.P().Quantity(N(TEXT("droid_servo_damaged"))) + Run.P().Quantity(N(TEXT("scrap_alloy"))) + Run.P().Quantity(N(TEXT("nanite_residue"))), 0);
-	TestEqual(TEXT("38 - 10"), Run.M().Loadout().Stats().Recoil, 28.f, .001f);
+	TestEqual(TEXT("22 - 10"), Run.M().Loadout().Stats().Recoil, 12.f, .001f);
 	TestEqual(TEXT("count"), Run.M().CraftCount(GripRecipe), 1);
 	TestTrue(TEXT("hand made"), Run.M().HandMade(GripRecipe));
 	TestTrue(TEXT("fitted flag"), Run.M().LastAssemblyFitted());
@@ -623,7 +623,7 @@ bool FAshfallCraftingCompleteReplacesAnotherGrip::RunTest(const FString& Paramet
 	TestEqual(TEXT("no standard"), Run.M().CarriedQuality(N(GripItem), EAshfallCraftQuality::Standard), 0);
 	TestTrue(*Why, Run.M().TryFit(N(GripItem), Why));
 	TestEqual(TEXT("rough again"), int32(Run.M().Loadout().Quality(TEXT("grip"))), int32(EAshfallCraftQuality::Rough));
-	TestEqual(TEXT("recoil 33"), Run.M().Loadout().Stats().Recoil, 33.f, .001f);
+	TestEqual(TEXT("recoil 17"), Run.M().Loadout().Stats().Recoil, 17.f, .001f);
 	return true;
 }
 
@@ -711,7 +711,7 @@ bool FAshfallCraftingSaveRoundTripWithAnOpenTicket::RunTest(const FString& Param
 	FAshfallCraftingModel Fourth(Data(), City().Items, Copy.P(), [] { return true; });
 	Fourth.Restore(&Fitted);
 	TestEqual(TEXT("fourth fine"), int32(Fourth.Loadout().Quality(TEXT("grip"))), int32(EAshfallCraftQuality::Fine));
-	TestEqual(TEXT("fourth recoil"), Fourth.Loadout().Stats().Recoil, 28.f, .001f);
+	TestEqual(TEXT("fourth recoil"), Fourth.Loadout().Stats().Recoil, 12.f, .001f);
 	return true;
 }
 
@@ -723,7 +723,7 @@ bool FAshfallCraftingOlderSavesLoadUnchanged::RunTest(const FString& Parameters)
 	TestEqual(TEXT("nothing skipped"), Run.M().Restore(&Old).Num(), 0);
 	TestTrue(TEXT("no ticket"), Run.M().OpenTicket() == nullptr);
 	TestEqual(TEXT("standard"), int32(Run.M().Loadout().Quality(TEXT("grip"))), int32(EAshfallCraftQuality::Standard));
-	TestEqual(TEXT("recoil 31"), Run.M().Loadout().Stats().Recoil, 31.f, .001f);
+	TestEqual(TEXT("recoil 15"), Run.M().Loadout().Stats().Recoil, 15.f, .001f);
 	TestTrue(TEXT("keeps its timer record"), Run.M().HandMade(GripRecipe));
 	FBench Fresh;
 	const FAshfallCraftingState Never = ParseState(*this, TEXT("{\"known\":[\"recipe_grip_stabilised_pistol\"],\"crafts\":0}"));
@@ -773,10 +773,10 @@ bool FAshfallCraftingQualityScalesEffects::RunTest(const FString& Parameters)
 	const FAshfallCraftWeapon& W = *Shipped().FindWeapon(Pistol);
 	const FAshfallCraftModifier* Grip = Shipped().FindModifierByItem(N(GripItem));
 	auto R = [&W, Grip](EAshfallCraftQuality Q) { return FAshfallWeaponLoadout::Compute(W, TArray<FAshfallWeaponLoadout::FModQuality>({ { Grip, Q } })).Recoil; };
-	TestEqual(TEXT("rough"), R(EAshfallCraftQuality::Rough), 33.f, .001f);
-	TestEqual(TEXT("standard"), R(EAshfallCraftQuality::Standard), 31.f, .001f);
-	TestEqual(TEXT("fine"), R(EAshfallCraftQuality::Fine), 28.f, .001f);
-	TestEqual(TEXT("old overload is Standard"), FAshfallWeaponLoadout::Compute(W, TArray<const FAshfallCraftModifier*>({ Grip })).Recoil, 31.f, .001f);
+	TestEqual(TEXT("rough"), R(EAshfallCraftQuality::Rough), 17.f, .001f);
+	TestEqual(TEXT("standard"), R(EAshfallCraftQuality::Standard), 15.f, .001f);
+	TestEqual(TEXT("fine"), R(EAshfallCraftQuality::Fine), 12.f, .001f);
+	TestEqual(TEXT("old overload is Standard"), FAshfallWeaponLoadout::Compute(W, TArray<const FAshfallCraftModifier*>({ Grip })).Recoil, 15.f, .001f);
 	FAshfallCraftModifier Plain;
 	Plain.Id = TEXT("m");
 	Plain.ItemId = N(TEXT("x"));
@@ -788,7 +788,7 @@ bool FAshfallCraftingQualityScalesEffects::RunTest(const FString& Parameters)
 	Plain.QualityScale = { .5f, 1, 2 };
 	TestEqual(TEXT("own scale"), FAshfallWeaponLoadout::EffectValue(&Plain, Plain.Effects[0], EAshfallCraftQuality::Fine), 8.f, 1e-4f);
 	FBench Run;
-	TestEqual(TEXT("preview fine"), Run.M().Loadout().Preview(TEXT("grip"), N(GripItem), EAshfallCraftQuality::Fine).Recoil, 28.f, .001f);
+	TestEqual(TEXT("preview fine"), Run.M().Loadout().Preview(TEXT("grip"), N(GripItem), EAshfallCraftQuality::Fine).Recoil, 12.f, .001f);
 	return true;
 }
 
@@ -800,9 +800,9 @@ bool FAshfallCraftingHandlingBareAndGripped::RunTest(const FString& Parameters)
 	const FAshfallWeaponHandling Rough = Run.M().HandlingFor(Pistol, N(GripItem), EAshfallCraftQuality::Rough);
 	const FAshfallWeaponHandling Std = Run.M().HandlingFor(Pistol, N(GripItem));
 	const FAshfallWeaponHandling Fine = Run.M().HandlingFor(Pistol, N(GripItem), EAshfallCraftQuality::Fine);
-	TestEqual(TEXT("bare kick"), Bare.Kick, 38 * FAshfallWeaponHandlingRules::KickDegreesPerPoint, 1e-4f);
-	TestEqual(TEXT("bare sway"), Bare.Sway, 1.2f, 1e-4f);
-	TestEqual(TEXT("bare recovery"), Bare.Recovery, .34f, 1e-4f);
+	TestEqual(TEXT("bare kick"), Bare.Kick, 22 * FAshfallWeaponHandlingRules::KickDegreesPerPoint, 1e-4f);
+	TestEqual(TEXT("bare sway"), Bare.Sway, .35f, 1e-4f);
+	TestEqual(TEXT("bare recovery"), Bare.Recovery, .26f, 1e-4f);
 	const TPair<const FAshfallWeaponHandling*, const TCHAR*> All[] = { { &Rough, TEXT("Rough") }, { &Std, TEXT("Standard") }, { &Fine, TEXT("Fine") } };
 	for (const TPair<const FAshfallWeaponHandling*, const TCHAR*>& H : All)
 	{
@@ -1418,7 +1418,7 @@ bool FAshfallCraftingAllProgressionRecipesCraftCleanly::RunTest(const FString& P
 	FString Err;
 	TestTrue(*Err, Run.M().TryCraft(TEXT("recipe_field_vest"), TEXT("station_armour_bench"), Err));
 	TestEqual(TEXT("vest"), Run.P().Quantity(N(TEXT("field_vest"))), 1);
-	TestTrue(TEXT("bandage shown"), Ids(Run.M().Acquire(N(TEXT("med_dressing")))).Contains(TEXT("recipe_field_bandage")));
+	TestTrue(TEXT("bandage known"), Run.M().Knows(TEXT("recipe_field_bandage")));
 	TestTrue(TEXT("ammo shown"), Ids(Run.M().Acquire(N(TEXT("propellant_tin")))).Contains(TEXT("recipe_ammo_rifle_standard")));
 	Give(*this, Run.P(), { { N(TEXT("med_dressing")), 2 }, { N(TEXT("scrap_alloy")), 1 }, { N(TEXT("propellant_tin")), 1 } });
 	TestTrue(*Err, Run.M().TryCraft(TEXT("recipe_field_bandage"), Station, Err));

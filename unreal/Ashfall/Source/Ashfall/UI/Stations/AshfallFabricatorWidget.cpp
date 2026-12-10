@@ -15,9 +15,11 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
+#include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallCraftTimer.h"
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallCraftingText.h"
+#include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "InputCoreTypes.h"
 
@@ -115,13 +117,49 @@ void UAshfallFabricatorWidget::Build(UCanvasPanel* Root)
 	Col->AddChildToVerticalBox(Head)->SetPadding(FMargin(0.f, 0.f, 0.f, 24.f));
 
 	UHorizontalBox* Body = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	UVerticalBox* LeftCol = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+	FilterBar = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	struct FFilterDef { EAshfallFabFilter Filter; const TCHAR* Label; };
+	static const FFilterDef FilterDefs[] = {
+		{ EAshfallFabFilter::All, TEXT("All") },
+		{ EAshfallFabFilter::Components, TEXT("Parts") },
+		{ EAshfallFabFilter::WeaponsMods, TEXT("Arms") },
+		{ EAshfallFabFilter::Implants, TEXT("Implants") },
+		{ EAshfallFabFilter::ArmourGear, TEXT("Gear") }
+	};
+	for (const FFilterDef& Def : FilterDefs)
+	{
+		UAshfallButton* Chip = WidgetTree->ConstructWidget<UAshfallButton>(UAshfallButton::StaticClass());
+		Chip->MinSize = FVector2D(62.0, 26.0);
+		const EAshfallFabFilter ChipFilter = Def.Filter;
+		const FString ChipLabel = Def.Label;
+		Chip->Look = [Weak, ChipFilter, ChipLabel](AshfallDraw::FCtx& C, FVector2f S, const FAshfallButtonState& St)
+		{
+			const UAshfallFabricatorWidget* Self = Weak.Get();
+			const bool bAct = Self && Self->ActiveFilter == ChipFilter;
+			AshfallDraw::CutFrame(C, FVector2f::ZeroVector, S, FVector4f(4.f, 0.f, 4.f, 0.f),
+				bAct ? BgRaised() : (St.bHovered ? WithAlpha(BgRaised(), 0.55f) : BgCell()),
+				bAct ? CyanBright() : WithAlpha(CyanDim(), St.FocusAlpha > 0.01f ? 0.9f : 0.45f), bAct ? 1.3f : 1.f);
+			C.Layer += 1;
+			const FSlateFontInfo CF = FontPx(EFace::CapsSemiBold, 10.f, 0.3f, false);
+			const FVector2f TS = AshfallDraw::Measure(ChipLabel, CF);
+			AshfallDraw::Text(C, ChipLabel, CF, (S - TS) * 0.5f, bAct ? CyanBright() : WhiteDim());
+		};
+		Chip->OnClicked = [Weak, ChipFilter]() { if (Weak.IsValid()) { Weak->SetFilter(ChipFilter); } };
+		FilterBar->AddChildToHorizontalBox(Chip)->SetPadding(FMargin(0.f, 0.f, 4.f, 0.f));
+		FilterButtons.Add(Def.Filter, Chip);
+		NameForQa(Chip, FString::Printf(TEXT("fab-filter-%s"), *ChipLabel.ToLower()));
+	}
+	LeftCol->AddChildToVerticalBox(FilterBar)->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
+
 	List = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
 	List->SetScrollbarThickness(FVector2D(3.0, 3.0));
 	List->SetNavigationDestination(EDescendantScrollDestination::IntoView);
 	List->SetConsumeMouseWheel(EConsumeMouseWheel::Always);
+	LeftCol->AddChildToVerticalBox(List)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 	USizeBox* ListSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	ListSize->SetWidthOverride(ListW);
-	ListSize->SetContent(List);
+	ListSize->SetContent(LeftCol);
 	Body->AddChildToHorizontalBox(ListSize)->SetPadding(FMargin(0.f, 0.f, 30.f, 0.f));
 
 	UVerticalBox* Mid = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
@@ -239,6 +277,28 @@ void UAshfallFabricatorWidget::Rebuild()
 	RebuildDetail();
 }
 
+bool UAshfallFabricatorWidget::MatchesFilter(EAshfallFabFilter Filter, uint8 GroupVal)
+{
+	const EAshfallRecipeGroup G = EAshfallRecipeGroup(GroupVal);
+	switch (Filter)
+	{
+	case EAshfallFabFilter::Components: return G == EAshfallRecipeGroup::Component;
+	case EAshfallFabFilter::WeaponsMods: return G == EAshfallRecipeGroup::Weapon || G == EAshfallRecipeGroup::WeaponMod || G == EAshfallRecipeGroup::MarkI || G == EAshfallRecipeGroup::MarkII;
+	case EAshfallFabFilter::Implants: return G == EAshfallRecipeGroup::Implant;
+	case EAshfallFabFilter::ArmourGear: return G == EAshfallRecipeGroup::Armour || G == EAshfallRecipeGroup::ArmourMod || G == EAshfallRecipeGroup::Gear || G == EAshfallRecipeGroup::Vehicle;
+	default: return true;
+	}
+}
+
+void UAshfallFabricatorWidget::SetFilter(EAshfallFabFilter Next)
+{
+	if (ActiveFilter == Next) { return; }
+	ActiveFilter = Next;
+	Cue(EAshfallCue::SystemSelect);
+	ListSignature.Reset();
+	Refresh();
+}
+
 void UAshfallFabricatorWidget::RebuildList()
 {
 	const FAshfallCraftingModel* M = AshfallFab::Model(this);
@@ -247,10 +307,28 @@ void UAshfallFabricatorWidget::RebuildList()
 		return;
 	}
 	// Recipes made here, in catalog order, grouped by kind.
+	TArray<const FAshfallCraftRecipe*> AllHere;
 	TArray<const FAshfallCraftRecipe*> Here;
 	for (const FAshfallCraftRecipe& R : M->Data().Recipes)
 	{
-		if (R.StationId == StationId || R.StationId.IsEmpty()) { Here.Add(&R); }
+		if (R.StationId == StationId || R.StationId.IsEmpty())
+		{
+			AllHere.Add(&R);
+			if (MatchesFilter(ActiveFilter, uint8(R.Group))) { Here.Add(&R); }
+		}
+	}
+	if (FilterBar)
+	{
+		int32 ActiveBuckets = 0;
+		for (const auto& Pair : FilterButtons)
+		{
+			const bool bAny = Pair.Key == EAshfallFabFilter::All
+				? AllHere.Num() > 0
+				: AllHere.ContainsByPredicate([&Pair](const FAshfallCraftRecipe* R) { return MatchesFilter(Pair.Key, uint8(R->Group)); });
+			if (Pair.Key != EAshfallFabFilter::All && bAny) { ++ActiveBuckets; }
+			if (Pair.Value) { Pair.Value->SetVisibility(bAny ? ESlateVisibility::Visible : ESlateVisibility::Collapsed); }
+		}
+		FilterBar->SetVisibility(ActiveBuckets > 1 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	}
 	Here.StableSort([](const FAshfallCraftRecipe& A, const FAshfallCraftRecipe& B) { return int32(A.Group) < int32(B.Group); });
 	if (Selected.IsEmpty() || !Here.ContainsByPredicate([this](const FAshfallCraftRecipe* R) { return R->Id == Selected; }))
@@ -258,7 +336,7 @@ void UAshfallFabricatorWidget::RebuildList()
 		const FAshfallCraftRecipe* const* Known = Here.FindByPredicate([M](const FAshfallCraftRecipe* R) { return M->Knows(R->Id); });
 		Selected = Known ? (*Known)->Id : (Here.Num() > 0 ? Here[0]->Id : FString());
 	}
-	FString Sig;
+	FString Sig = FString::Printf(TEXT("%d|"), int32(ActiveFilter));
 	for (const FAshfallCraftRecipe* R : Here) { FString I; FLinearColor Tn; Sig += R->Id + Status(*R, I, Tn) + TEXT(";"); }
 	if (Sig == ListSignature)
 	{
@@ -415,6 +493,61 @@ void UAshfallFabricatorWidget::RebuildDetail()
 	for (const FString& Tool : R->RequiredTools)
 	{
 		Fact(TEXT("Tool"), FAshfallCraftingText::ToolLine(M, Tool, StationId));
+	}
+	if (!R->OutputItemId.IsNone() && GetSession())
+	{
+		if (const FAshfallCharacterModel* Ch = GetSession()->GetCore().Character())
+		{
+			const FAshfallCharacterCatalog& Cat = Ch->Data();
+			auto FormatModText = [&Cat](const FAshfallCharacterModifier& ModEntry)
+			{
+				if (FMath::Abs(ModEntry.Flat) > 1e-4f)
+				{
+					const float AbsV = FMath::Abs(ModEntry.Flat);
+					const TCHAR* Sign = ModEntry.Flat >= 0.f ? TEXT("+") : TEXT("-");
+					const bool bWhole = FMath::IsNearlyEqual(AbsV, FMath::RoundToFloat(AbsV), 0.01f);
+					return bWhole
+						? FString::Printf(TEXT("%s%d %s"), Sign, FMath::RoundToInt(AbsV), *Cat.Label(ModEntry.Stat))
+						: FString::Printf(TEXT("%s%.1f %s"), Sign, AbsV, *Cat.Label(ModEntry.Stat));
+				}
+				return FString::Printf(TEXT("%+.0f%% %s"), ModEntry.Percent, *Cat.Label(ModEntry.Stat));
+			};
+			if (const FAshfallCharacterEquipment* Eq = Ch->Equipment(R->OutputItemId))
+			{
+				if (!Eq->Slots.IsEmpty())
+				{
+					TArray<FString> SlotNames;
+					for (const FString& Sl : Eq->Slots)
+					{
+						const FAshfallCharacterSlot* SDef = Cat.Slots.FindByPredicate([&Sl](const FAshfallCharacterSlot& X) { return X.Id == Sl; });
+						SlotNames.Add(SDef && !SDef->Label.IsEmpty() ? SDef->Label : Sl);
+					}
+					Fact(TEXT("Fits"), FString::Join(SlotNames, TEXT(", ")));
+				}
+				if (!Eq->InstallationFacility.IsEmpty()) { Fact(TEXT("Clinic"), Eq->InstallationFacility); }
+				for (const FAshfallCharacterModifier& ModEntry : Eq->Modifiers) { Fact(TEXT("Bonus"), FormatModText(ModEntry)); }
+			}
+			else if (const FAshfallCharacterModification* CharMod = Ch->Modification(R->OutputItemId))
+			{
+				if (!CharMod->Slots.IsEmpty())
+				{
+					TArray<FString> SlotNames;
+					for (const FString& Sl : CharMod->Slots)
+					{
+						const FAshfallCharacterSlot* SDef = Cat.Slots.FindByPredicate([&Sl](const FAshfallCharacterSlot& X) { return X.Id == Sl; });
+						SlotNames.Add(SDef && !SDef->Label.IsEmpty() ? SDef->Label : Sl);
+					}
+					Fact(TEXT("Fits"), FString::Join(SlotNames, TEXT(", ")));
+				}
+				for (const FString& ST : CharMod->SocketTypes)
+				{
+					if (ST == TEXT("implant_core")) { Fact(TEXT("Socket"), TEXT("Core (Shining)")); }
+					else if (ST == TEXT("implant_boost")) { Fact(TEXT("Socket"), TEXT("Boost (Bright)")); }
+					else if (ST == TEXT("implant_tune")) { Fact(TEXT("Socket"), TEXT("Tune (Faded)")); }
+				}
+				for (const FAshfallCharacterModifier& ModEntry : CharMod->Modifiers) { Fact(TEXT("Bonus"), FormatModText(ModEntry)); }
+			}
+		}
 	}
 
 	FitButton = nullptr;

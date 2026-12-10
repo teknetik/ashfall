@@ -27,7 +27,7 @@ namespace T = AshfallTokens::Type;
 
 namespace AshfallLoot
 {
-	constexpr float ColumnW = 440.f, TileW = 78.f, TileH = 64.f;
+	constexpr float ColumnW = 500.f, TileW = 78.f, TileH = 64.f;
 }
 
 void UAshfallLootWidget::SetSource(const AshfallStations::FAshfallLootWindow& InWindow, TSharedPtr<FAshfallSalvageContents> InOwned, TWeakObjectPtr<AActor> InAnchor)
@@ -55,7 +55,7 @@ void UAshfallLootWidget::Opened()
 void UAshfallLootWidget::Build(UCanvasPanel* Root)
 {
 	TWeakObjectPtr<UAshfallLootWidget> Weak(this);
-	const float W = LargerText() ? 500.f : AshfallLoot::ColumnW;
+	const float W = LargerText() ? 556.f : AshfallLoot::ColumnW;
 	// Soft backing behind the column (RULES 7), feathered past the column on every side.
 	UAshfallPaint* Backing = MakePaint(FVector2D(10.0, 10.0), [W](AshfallDraw::FCtx& C, FVector2f S)
 	{
@@ -268,16 +268,19 @@ void UAshfallLootWidget::RebuildCard()
 	}
 	UTexture2D* Picture = UAshfallTradeWidget::ItemPicture(Spec->Icon);
 	const FString Fallback = IconFor(Spec);
-	const float W = LargerText() ? 500.f : AshfallLoot::ColumnW;
+	const float W = LargerText() ? 556.f : AshfallLoot::ColumnW;
 	UHorizontalBox* Top = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-	Top->AddChildToHorizontalBox(MakePaint(FVector2D(76.0, 72.0), [Picture, Fallback](AshfallDraw::FCtx& C, FVector2f S)
+	UHorizontalBoxSlot* ImgSlot = Top->AddChildToHorizontalBox(MakePaint(FVector2D(132.0, 132.0), [Picture, Fallback](AshfallDraw::FCtx& C, FVector2f S)
 	{
 		AshfallDraw::CutFrame(C, FVector2f::ZeroVector, S, FVector4f(0.f, 0.f, 6.f, 0.f), WithAlpha(Backing(), 0.5f), WithAlpha(CyanFaint(), 1.f), 1.f);
 		C.Layer += 1;
-		const float Side = S.Y - 16.f;
-		if (Picture) { AshfallDraw::Texture(C, Picture, FVector2f((S.X - Side) * 0.5f, 8.f), FVector2f(Side, Side), FLinearColor::White); }
-		else { AshfallDraw::Icon(C, Fallback, FVector2f((S.X - 34.f) * 0.5f, (S.Y - 34.f) * 0.5f), FVector2f(34.f, 34.f), CyanDim()); }
-	}))->SetPadding(FMargin(0.f, 0.f, 12.f, 0.f));
+		const float Side = FMath::Max(16.f, FMath::Min(S.X, S.Y) - 16.f);
+		if (Picture) { AshfallDraw::Texture(C, Picture, FVector2f((S.X - Side) * 0.5f, (S.Y - Side) * 0.5f), FVector2f(Side, Side), FLinearColor::White); }
+		else { AshfallDraw::Icon(C, Fallback, FVector2f((S.X - 42.f) * 0.5f, (S.Y - 42.f) * 0.5f), FVector2f(42.f, 42.f), CyanDim()); }
+	}));
+	ImgSlot->SetVerticalAlignment(VAlign_Top);
+	ImgSlot->SetHorizontalAlignment(HAlign_Left);
+	ImgSlot->SetPadding(FMargin(0.f, 0.f, 14.f, 0.f));
 	UVerticalBox* Facts = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	UHorizontalBox* NameRow = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 	NameRow->AddChildToHorizontalBox(MakePaint(FVector2D(24.0, 24.0), [Fallback](AshfallDraw::FCtx& C, FVector2f S)
@@ -315,7 +318,7 @@ void UAshfallLootWidget::RebuildCard()
 	if (!Uses.IsEmpty())
 	{
 		UTextBlock* UsesText = MakeText(Uses, FontPx(EFace::TextMedium, 11.f), Cyan(), true);
-		UsesText->SetWrapTextAt(W - 120.f);
+		UsesText->SetWrapTextAt(W - 180.f);
 		Facts->AddChildToVerticalBox(UsesText)->SetPadding(FMargin(0.f, 6.f, 0.f, 0.f));
 	}
 	Top->AddChildToHorizontalBox(Facts)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));

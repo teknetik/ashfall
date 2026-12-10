@@ -1099,7 +1099,15 @@ void UAshfallPersonAnimInstance::StepMotionState(float DeltaSeconds, float World
 	FootIKAlpha = (bEnableFootIK && !bIsInAir && !bHasFullBodyOverride) ? 1.f : 0.f;
 	if (bIsMoving || bIsInAir || bHasFullBodyOverride)
 	{
-		ExpressiveArmWeights = FVector::ZeroVector;
+		if (bPreserveLeftArmExpressive && !bHasFullBodyOverride)
+		{
+			ExpressiveArmWeights.Y = 0.f;
+			ExpressiveArmWeights.Z = 0.f;
+		}
+		else
+		{
+			ExpressiveArmWeights = FVector::ZeroVector;
+		}
 		ExpressiveSpineAngles = FVector::ZeroVector;
 		ExpressiveHeadAngles = FVector::ZeroVector;
 		ExpressiveShoulderShrug = 0.f;

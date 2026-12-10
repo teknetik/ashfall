@@ -640,11 +640,10 @@ void UAshfallAnchorInventoryApp::RefreshCompatibleSet()
 	}
 	if (ActiveSocket >= 0)
 	{
+		const FName HostId = Ch->Equipped(ActiveSlot);
 		for (const TPair<FName, int32>& P : Pack.Carried())
 		{
-			if (P.Value <= 0) continue;
-			const FAshfallCharacterModification* Mod = Ch->Modification(P.Key);
-			if (Mod && (Mod->Slots.Num() == 0 || Mod->Slots.Contains(ActiveSlot)))
+			if (P.Value > 0 && Ch->AcceptsModification(HostId, ActiveSlot, ActiveSocket, P.Key))
 			{
 				CompatibleItems.Add(P.Key);
 			}
@@ -697,23 +696,39 @@ bool UAshfallAnchorInventoryApp::Wear(FName ItemId, const FString& PreferSlot, i
 		}
 	}
 
-	// 2. Install armour/implant modification if a socket is targeted or active.
-	const int32 TargetSocket = PreferSocket >= 0 ? PreferSocket : (PreferSlot.IsEmpty() ? ActiveSocket : -1);
-	if (TargetSocket >= 0 && !ActiveSlot.IsEmpty() && Ch->Modification(ItemId) != nullptr)
+	// 2. Install armour/implant modification if a socket is targeted, active, or matches any socket on the active slot.
+	if (!ActiveSlot.IsEmpty() && Ch->Modification(ItemId) != nullptr)
 	{
-		if (Ch->TryInstallModification(ActiveSlot, TargetSocket, ItemId, Reason))
+		const FName HostId = Ch->Equipped(ActiveSlot);
+		int32 TargetSocket = PreferSocket >= 0 ? PreferSocket : (PreferSlot.IsEmpty() ? ActiveSocket : -1);
+		if (TargetSocket < 0 || (!HostId.IsNone() && !Ch->AcceptsModification(HostId, ActiveSlot, TargetSocket, ItemId)))
 		{
-			++Equips;
-			Cue(EAshfallCue::AnchorEquip);
-			Say(FString::Printf(TEXT("%s installed."), *Name));
-			SelectedCell = AshfallInventory::SocketPrefix + FString::FromInt(TargetSocket);
-			ActiveSocket = TargetSocket;
-			Refresh();
-			return true;
+			const int32 SocketCount = Ch->ModificationSockets(ActiveSlot).Num();
+			for (int32 Idx = 0; Idx < SocketCount; ++Idx)
+			{
+				if (Ch->AcceptsModification(HostId, ActiveSlot, Idx, ItemId))
+				{
+					TargetSocket = Idx;
+					break;
+				}
+			}
 		}
-		Cue(EAshfallCue::AnchorError);
-		Say(Reason, true);
-		return false;
+		if (TargetSocket >= 0)
+		{
+			if (Ch->TryInstallModification(ActiveSlot, TargetSocket, ItemId, Reason))
+			{
+				++Equips;
+				Cue(EAshfallCue::AnchorEquip);
+				Say(FString::Printf(TEXT("%s installed."), *Name));
+				SelectedCell = AshfallInventory::SocketPrefix + FString::FromInt(TargetSocket);
+				ActiveSocket = TargetSocket;
+				Refresh();
+				return true;
+			}
+			Cue(EAshfallCue::AnchorError);
+			Say(Reason, true);
+			return false;
+		}
 	}
 
 	// 3. Equip gear, weapon, or implant into a body slot.
@@ -790,8 +805,7 @@ bool UAshfallAnchorInventoryApp::CanDrop(const FString& From, const FString& To)
 	}
 	if (const int32 Sock = SocketIndexOf(To); Sock >= 0 && !ActiveSlot.IsEmpty())
 	{
-		const FAshfallCharacterModification* Mod = C->Character()->Modification(Item);
-		return Mod && !C->Character()->Equipped(ActiveSlot).IsNone() && (Mod->Slots.Num() == 0 || Mod->Slots.Contains(ActiveSlot));
+		return C->Character()->AcceptsModification(C->Character()->Equipped(ActiveSlot), ActiveSlot, Sock, Item);
 	}
 	if (const FString ModSlot = ModSlotOf(To); !ModSlot.IsEmpty() && !ActiveSlot.IsEmpty() && C->Crafting())
 	{
@@ -1421,10 +1435,23 @@ void UAshfallAnchorInventoryApp::UpdateCard()
 				EquipLabel = TEXT("FIT MOD");
 			}
 		}
-		if (!bCanEquip && ActiveSocket >= 0 && !ActiveSlot.IsEmpty())
+		if (!bCanEquip && !ActiveSlot.IsEmpty() && Ch->Modification(Item) != nullptr)
 		{
-			const FAshfallCharacterModification* Mod = Ch->Modification(Item);
-			if (Mod && !Ch->Equipped(ActiveSlot).IsNone() && (Mod->Slots.Num() == 0 || Mod->Slots.Contains(ActiveSlot)))
+			const FName HostId = Ch->Equipped(ActiveSlot);
+			bool bMatchesSocket = ActiveSocket >= 0 && Ch->AcceptsModification(HostId, ActiveSlot, ActiveSocket, Item);
+			if (!bMatchesSocket && !HostId.IsNone())
+			{
+				const int32 SocketCount = Ch->ModificationSockets(ActiveSlot).Num();
+				for (int32 Idx = 0; Idx < SocketCount; ++Idx)
+				{
+					if (Ch->AcceptsModification(HostId, ActiveSlot, Idx, Item))
+					{
+						bMatchesSocket = true;
+						break;
+					}
+				}
+			}
+			if (bMatchesSocket)
 			{
 				bCanEquip = true;
 				EquipLabel = IsImplantSlot(ActiveSlot) ? TEXT("INSTALL AUG") : TEXT("INSTALL PART");
@@ -1521,8 +1548,37 @@ void UAshfallAnchorInventoryApp::UpdateCard()
 		return;
 	}
 	const FString Uses = AshfallStations::KnownUsesLine(Item, C->Crafting(), C->Orders(), Spec, C->Jobs());
+	FString ReqLine;
+	if (Ch)
+	{
+		if (const FAshfallCharacterEquipment* Eq = Ch->Equipment(Item); Eq && !Eq->InstallationFacility.IsEmpty())
+		{
+			ReqLine = FString::Printf(TEXT("Requires: %s (%s)"), *Eq->InstallationFacility, C->IsInfirmaryClinicActive() ? TEXT("Active") : TEXT("Visit clinic"));
+		}
+		else if (const FAshfallCharacterModification* Mod = Ch->Modification(Item); Mod && !Mod->Slots.IsEmpty())
+		{
+			TArray<FString> SlotNames;
+			for (const FString& Sl : Mod->Slots) SlotNames.Add(SlotLabel(Ch->Data(), Sl));
+			TArray<FString> Tiers;
+			for (const FString& ST : Mod->SocketTypes)
+			{
+				if (ST == TEXT("implant_core")) Tiers.Add(TEXT("Core (Shining)"));
+				else if (ST == TEXT("implant_boost")) Tiers.Add(TEXT("Boost (Bright)"));
+				else if (ST == TEXT("implant_tune")) Tiers.Add(TEXT("Tune (Faded)"));
+				else if (ST != TEXT("implant")) Tiers.Add(ST.Replace(TEXT("_"), TEXT(" ")));
+			}
+			ReqLine = Tiers.Num() > 0
+				? FString::Printf(TEXT("Fits: %s · %s"), *FString::Join(SlotNames, TEXT(", ")), *FString::Join(Tiers, TEXT(", ")))
+				: FString::Printf(TEXT("Fits: %s"), *FString::Join(SlotNames, TEXT(", ")));
+		}
+	}
 	const FString Desc = Spec->Description.IsEmpty() ? FString(TEXT("No description recorded.")) : Spec->Description;
-	Description->SetText(FText::FromString(Uses.IsEmpty() ? Desc : (Uses + TEXT("\n") + Desc)));
+	FString Body = Uses.IsEmpty() ? Desc : (Uses + TEXT("\n") + Desc);
+	if (!ReqLine.IsEmpty())
+	{
+		Body = ReqLine + TEXT("\n") + Body;
+	}
+	Description->SetText(FText::FromString(Body));
 }
 
 // ---------------------------------------------------------------- painting
@@ -1660,6 +1716,12 @@ void UAshfallAnchorInventoryApp::PaintStage(AshfallDraw::FCtx& C) const
 				for (int32 I = 0; I < Sk.Num(); ++I) Fitted += Ch->InstalledModification(B.Slot, I).IsNone() ? 0 : 1;
 			}
 			const FSlateFontInfo Small = FontPx(EFace::CapsMedium, 11.f, 0.3f, false);
+			const bool bClinic = Core->IsInfirmaryClinicActive();
+			AshfallDraw::Text(C,
+				bClinic ? TEXT("CLINIC · +20 MED · MK II/III OK") : TEXT("FIELD · MK I · CLINIC FOR MK II/III"),
+				FontPx(EFace::CapsMedium, 9.5f, 0.25f, false),
+				FVector2f(6.f, 320.f),
+				bClinic ? Mint() : WithAlpha(AmberText(), 0.85f));
 			AshfallDraw::Text(C, FString::Printf(TEXT("AUGMENTATIONS  %d / %d"), Fitted, Total), Small, FVector2f(6.f, 336.f), WhiteDim());
 		}
 	}
@@ -1784,7 +1846,7 @@ void UAshfallAnchorInventoryApp::PaintInspector(AshfallDraw::FCtx& C) const
 			const FAshfallLatticeModule* Mod = Dev ? Dev->Definition(ProgramId) : nullptr;
 			const bool bOnline = Dev && Dev->Online(ProgramId);
 			const FVector2f P = FVector2f(RightX + 12.f, 8.f);
-			const FString IconName = ProgramId == TEXT("nano_aegis") ? TEXT("shield") : ProgramId == TEXT("nano_mend") ? TEXT("regen") : ProgramId == TEXT("nano_snare") ? TEXT("threat") : TEXT("diagnostics");
+			const FString IconName = (ProgramId == TEXT("nano_aegis") ? TEXT("shield") : ProgramId == TEXT("nano_mend") ? TEXT("regen") : (ProgramId == TEXT("nano_snare") || ProgramId == TEXT("nano_hijack")) ? TEXT("threat") : ProgramId == TEXT("recon_drone") ? TEXT("scan") : TEXT("diagnostics"));
 			AshfallDraw::CutFrame(C, P, FVector2f(26.f, 26.f), FVector4f(4.f, 0.f, 4.f, 0.f), WithAlpha(CyanFaint(), 0.6f), bOnline ? Mint() : Amber(), 1.f);
 			C.Layer += 1;
 			AshfallDraw::Icon(C, IconName, P + FVector2f(4.f, 4.f), FVector2f(18.f, 18.f), bOnline ? Mint() : Amber());
@@ -2271,7 +2333,7 @@ void UAshfallAnchorInventoryApp::PaintCell(AshfallDraw::FCtx& C, const FAshfallC
 		{
 			const FAshfallLatticeModel* Dev = Core->Device();
 			const bool bOnline = Dev && Dev->Online(ProgId);
-			const FString IconName = ProgId == TEXT("nano_aegis") ? TEXT("shield") : ProgId == TEXT("nano_mend") ? TEXT("regen") : ProgId == TEXT("nano_snare") ? TEXT("threat") : ProgId == TEXT("emp_pulse") ? TEXT("energy") : TEXT("diagnostics");
+			const FString IconName = (ProgId == TEXT("nano_aegis") ? TEXT("shield") : ProgId == TEXT("nano_mend") ? TEXT("regen") : (ProgId == TEXT("nano_snare") || ProgId == TEXT("nano_hijack")) ? TEXT("threat") : ProgId == TEXT("emp_pulse") ? TEXT("energy") : ProgId == TEXT("recon_drone") ? TEXT("scan") : TEXT("diagnostics"));
 			FLinearColor Outline = S.bSelected ? CyanBright() : (bOnline ? WithAlpha(Mint(), 0.75f) : AmberDim());
 			float LineW = S.bSelected ? 1.5f : 1.f;
 			if (S.bDropOk) { Outline = Mint(); LineW = 2.f; }
@@ -2303,8 +2365,9 @@ void UAshfallAnchorInventoryApp::PaintCell(AshfallDraw::FCtx& C, const FAshfallC
 		AshfallDraw::CutFrame(C, R.Min, Sz, FVector4f(4.f, 0.f, 4.f, 0.f), S.bSelected ? WithAlpha(CyanFaint(), 0.55f) : BgCell(), Outline, Width);
 		C.Layer += 1;
 		const TArray<FAshfallCharacterModificationSocket> Sk = Ch->ModificationSockets(ActiveSlot);
-		const FString Cap = IsImplantSlot(ActiveSlot) ? FString::Printf(TEXT("AUG %d"), SockIdx + 1)
-			: (Sk.IsValidIndex(SockIdx) && !Sk[SockIdx].Label.IsEmpty() ? Sk[SockIdx].Label.ToUpper() : FString::Printf(TEXT("SOCKET %d"), SockIdx + 1));
+		const FString Cap = (Sk.IsValidIndex(SockIdx) && !Sk[SockIdx].Label.IsEmpty())
+			? Sk[SockIdx].Label.ToUpper()
+			: (IsImplantSlot(ActiveSlot) ? FString::Printf(TEXT("AUG %d"), SockIdx + 1) : FString::Printf(TEXT("SOCKET %d"), SockIdx + 1));
 		AshfallDraw::Text(C, AshfallDraw::Ellipsize(Cap, Tiny, Sz.X - 8.f), Tiny, R.Min + FVector2f(4.f, 2.f), Cyan());
 		const FBox2f IconBox(R.Min + FVector2f((Sz.X - 22.f) * 0.5f, 15.f), R.Min + FVector2f((Sz.X + 22.f) * 0.5f, 37.f));
 		if (UTexture2D* Tex = ItemPicture(Spec))

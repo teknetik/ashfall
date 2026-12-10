@@ -279,7 +279,7 @@ void UAshfallAnchorWidget::BuildPanel()
 		Apps[static_cast<int32>(Entry.Key)] = A;
 	}
 
-	// Close hint (footer's right end): [Tab] [Esc] Close, a control (RULES 1.1: the way out is a control).
+	// Close hint (footer's right end): [I] [Esc] Close, a control (RULES 1.1: the way out is a control).
 	CloseHint = WidgetTree->ConstructWidget<UAshfallButton>(UAshfallButton::StaticClass());
 	CloseHint->OnClicked = [Weak]() { if (Weak.IsValid()) Weak->CloseWorkspace(); };
 	CloseHint->MinSize = FVector2D(116.0, 24.0);
@@ -287,7 +287,7 @@ void UAshfallAnchorWidget::BuildPanel()
 	{
 		const UAshfallAnchorWidget* Self = Weak.Get();
 		FAshfallAnchorHint H;
-		const FString Key = Self ? R::CloseKey(Self->Current) : FString(TEXT("Tab"));
+		const FString Key = Self ? R::CloseKey(Self->Current) : FString(TEXT("I"));
 		if (!Key.IsEmpty()) { H.Keys.Add(Key); }
 		H.Keys.Add(TEXT("Esc"));
 		if (H.Keys.Num() > 1) { H.Joins.Add(FString()); }
@@ -983,21 +983,12 @@ FReply UAshfallAnchorWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent
 		Step((Key == EKeys::Left || Key == EKeys::Gamepad_LeftShoulder) ? -1 : 1);
 		return FReply::Handled();
 	}
-	if (Key == EKeys::Tab && !K.IsControlDown() && !K.IsAltDown())
-	{
-		if (R::IsPackPage(Current))
-		{
-			CloseWorkspace();
-			return FReply::Handled();
-		}
-		return Super::NativeOnKeyDown(G, K);   // Unity: inside Journal and the device apps Tab moves focus
-	}
-	// Each device key toggles its own application (J, M, N, L), as Unity's GameSession; typing in a search field wins.
+	// Each device key toggles its own application (I, J, M, N, L), as Unity's GameSession; typing in a search field wins.
 	const TSharedPtr<SWidget> Typed = FSlateApplication::Get().GetKeyboardFocusedWidget();
 	const bool bTyping = Typed.IsValid() && (Typed->GetType() == FName(TEXT("SEditableText")) || Typed->GetType() == FName(TEXT("SMultiLineEditableText")));
 	if (Key == EKeys::I && !K.IsControlDown() && !K.IsAltDown() && !bTyping)
 	{
-		CloseWorkspace();
+		if (R::IsPackPage(Current)) CloseWorkspace(); else OpenApp(EAshfallAnchorApp::Inventory);
 		return FReply::Handled();
 	}
 	for (const EAshfallAnchorApp App : { EAshfallAnchorApp::Journal, EAshfallAnchorApp::Map, EAshfallAnchorApp::Diagnostics, EAshfallAnchorApp::Assistant })
@@ -1062,10 +1053,8 @@ void UAshfallAnchorWidget::BindPlayInput()
 		return A;
 	};
 	PlayContext = NewObject<UInputMappingContext>(this, TEXT("IMC_Anchor"), RF_Transient);
-	TabAction = Make(TEXT("IA_Anchor"));
 	InventoryAction = Make(TEXT("IA_AnchorInventory"));
 	JournalAction = Make(TEXT("IA_Journal"));
-	PlayContext->MapKey(TabAction, EKeys::Tab);
 	PlayContext->MapKey(InventoryAction, EKeys::I);
 	PlayContext->MapKey(InventoryAction, EKeys::Gamepad_Special_Left);
 	PlayContext->MapKey(JournalAction, EKeys::J);
@@ -1080,7 +1069,7 @@ void UAshfallAnchorWidget::BindPlayInput()
 	PlayContext->MapKey(DiagnosticsAction, EKeys::N);
 	PlayContext->MapKey(SlateAction, EKeys::L);
 	PlayContext->MapKey(SelfTargetAction, EKeys::F1);
-	PlayContext->MapKey(CycleTargetAction, EKeys::F2);
+	PlayContext->MapKey(CycleTargetAction, EKeys::Tab);
 	// Hotbar 7, 8, 9, 0 (1-6 already reach the session through the controller's number keys and the combat area).
 	const FKey Keys[] = { EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
 	for (int32 I = 0; I < 4; ++I)
@@ -1090,7 +1079,6 @@ void UAshfallAnchorWidget::BindPlayInput()
 		HotbarActions.Add(A);
 	}
 	PlayInput = NewObject<UEnhancedInputComponent>(PC, TEXT("AnchorPlayInput"), RF_Transient);
-	PlayInput->BindAction(TabAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnTabAction);
 	PlayInput->BindAction(InventoryAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnInventoryAction);
 	PlayInput->BindAction(JournalAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnJournalAction);
 	PlayInput->BindAction(CommsAction.Get(), ETriggerEvent::Started, this, &UAshfallAnchorWidget::OnCommsAction);
@@ -1129,20 +1117,6 @@ void UAshfallAnchorWidget::UnbindPlayInput()
 	HotbarActions.Reset();
 }
 
-void UAshfallAnchorWidget::OnTabAction(const FInputActionValue& V)
-{
-	UAshfallSessionSubsystem* S = GetSession();
-	if (!S || !S->GetCore().IsReady())
-	{
-		return;
-	}
-	// Tab opens the Inventory / Anchor workspace from play (whether armed or unarmed), or closes it.
-	if (S->GetModal() == EAshfallModal::None || S->GetModal() == EAshfallModal::Inventory)
-	{
-		S->TogglePersonalWindow(EAshfallModal::Inventory);
-	}
-}
-
 void UAshfallAnchorWidget::OnInventoryAction(const FInputActionValue& V)
 {
 	UAshfallSessionSubsystem* S = GetSession();
@@ -1150,6 +1124,7 @@ void UAshfallAnchorWidget::OnInventoryAction(const FInputActionValue& V)
 	{
 		return;
 	}
+	// I opens the Inventory / Anchor workspace from play (whether armed or unarmed), or closes it.
 	if (S->GetModal() == EAshfallModal::None || S->GetModal() == EAshfallModal::Inventory)
 	{
 		S->TogglePersonalWindow(EAshfallModal::Inventory);

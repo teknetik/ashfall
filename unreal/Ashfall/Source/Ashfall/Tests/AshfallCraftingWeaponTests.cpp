@@ -60,9 +60,9 @@ bool FAshfallCraftingBaseStatsMatch::RunTest(const FString& Parameters)
 {
 	const FAshfallCraftWeapon& W = *Shipped().FindWeapon(Pistol);
 	const FAshfallWeaponStats& B = W.Stats;
-	const float Expected[] = { 34, .28f, 30, 38, 100, 9, 30, 3.5f };
+	const float Expected[] = { 34, .28f, 40, 22, 100, 9, 30, 3.5f };
 	for (int32 Index = 0; Index < 8; ++Index) TestEqual(*FAshfallWeaponStats::Ids()[Index], B[Index], Expected[Index]);
-	TestEqual(TEXT("spread"), B.Spread, 4.f);
+	TestEqual(TEXT("spread"), B.Spread, 1.8f, 1e-4f);
 	TestEqual(TEXT("slots"), W.Slots, TArray<FString>({ TEXT("grip"), TEXT("barrel"), TEXT("cell") }));
 	return true;
 }
@@ -70,27 +70,27 @@ bool FAshfallCraftingBaseStatsMatch::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallCraftingEveryModAppliesItsTerms, "Ashfall.Crafting.EveryModAppliesItsAddAndPercentTermsExactly", AshfallTests::Flags)
 bool FAshfallCraftingEveryModAppliesItsTerms::RunTest(const FString& Parameters)
 {
-	TestEqual(TEXT("grip recoil"), With(TEXT("grip_stabilised_pistol")).Recoil, 31.f);
+	TestEqual(TEXT("grip recoil"), With(TEXT("grip_stabilised_pistol")).Recoil, 15.f);
 	const FAshfallWeaponStats Bored = With(TEXT("barrel_bored_alloy"));
 	TestEqual(TEXT("bored damage"), Bored.Damage, 40.8f, 1e-4f);
-	TestEqual(TEXT("bored range"), Bored.Range, 36.f);
-	TestEqual(TEXT("bored spread"), Bored.Spread, 3.6f, 1e-4f);
+	TestEqual(TEXT("bored range"), Bored.Range, 46.f);
+	TestEqual(TEXT("bored spread"), Bored.Spread, 1.62f, 1e-4f);
 	const FAshfallWeaponStats Cell = With(TEXT("cell_salvaged_capacitor"));
 	TestEqual(TEXT("cell nano"), Cell.NanoMax, 135.f);
 	TestEqual(TEXT("cell regen"), Cell.NanoRegen, 34.5f, 1e-4f);
 	const FAshfallWeaponStats Gyro = With(TEXT("grip_gyro_braced"));
-	TestEqual(TEXT("gyro recoil"), Gyro.Recoil, 23.f);
+	TestEqual(TEXT("gyro recoil"), Gyro.Recoil, 10.f);
 	TestEqual(TEXT("gyro assist"), Gyro.AimAssist, 4.5f);
 	const FAshfallWeaponStats Lattice = With(TEXT("barrel_lattice_focused"));
 	TestEqual(TEXT("lattice damage"), Lattice.Damage, 49.3f, 1e-4f);
-	TestEqual(TEXT("lattice range"), Lattice.Range, 42.f);
-	TestEqual(TEXT("lattice spread"), Lattice.Spread, 3.2f, 1e-4f);
+	TestEqual(TEXT("lattice range"), Lattice.Range, 52.f);
+	TestEqual(TEXT("lattice spread"), Lattice.Spread, 1.44f, 1e-4f);
 	TestEqual(TEXT("lattice interval"), Lattice.FireInterval, .302f, 1e-4f);
 	const FAshfallWeaponStats Over = With(TEXT("cell_overclocked"));
 	TestEqual(TEXT("over nano"), Over.NanoMax, 160.f);
 	TestEqual(TEXT("over per shot"), Over.NanoPerShot, 7.f);
 	TestEqual(TEXT("over regen"), Over.NanoRegen, 39.f);
-	TestEqual(TEXT("untouched recoil"), Bored.Recoil, 38.f);
+	TestEqual(TEXT("untouched recoil"), Bored.Recoil, 22.f);
 	TestEqual(TEXT("untouched damage"), Gyro.Damage, 34.f);
 	return true;
 }
@@ -131,13 +131,13 @@ bool FAshfallCraftingSwappingAModReturnsTheOldOne::RunTest(const FString& Parame
 	Run.M().Loadout().Changed.AddLambda([&Changed] { Changed++; });
 	FString R;
 	TestTrue(*R, Run.M().TryFit(N(TEXT("grip_stabilised_pistol")), R));
-	TestEqual(TEXT("31"), Run.M().RecoilStat(), 31.f);
+	TestEqual(TEXT("15"), Run.M().RecoilStat(), 15.f);
 	TestEqual(TEXT("one change"), Changed, 1);
 	TestTrue(*R, Run.M().TryFit(N(TEXT("grip_gyro_braced")), R));
 	TestEqual(TEXT("gyro fitted"), Run.M().Loadout().Fitted(TEXT("grip")), N(TEXT("grip_gyro_braced")));
 	TestEqual(TEXT("old back"), Run.P().Quantity(N(TEXT("grip_stabilised_pistol"))), 1);
 	TestEqual(TEXT("gyro gone"), Run.P().Quantity(N(TEXT("grip_gyro_braced"))), 0);
-	TestEqual(TEXT("23"), Run.M().RecoilStat(), 23.f);
+	TestEqual(TEXT("10"), Run.M().RecoilStat(), 10.f);
 	TestEqual(TEXT("assist"), Run.M().Loadout().Stats().AimAssist, 4.5f);
 	TestFalse(TEXT("again"), Run.M().TryFit(N(TEXT("grip_gyro_braced")), R));
 	TestTrue(TEXT("not_carried or already_fitted"), R == TEXT("not_carried") || R == TEXT("already_fitted"));
@@ -209,7 +209,7 @@ bool FAshfallCraftingSlotsAreIndependent::RunTest(const FString& Parameters)
 	TestTrue(TEXT("barrel"), Run.M().TryFit(N(TEXT("barrel_bored_alloy")), R));
 	TestTrue(TEXT("cell"), Run.M().TryFit(N(TEXT("cell_salvaged_capacitor")), R));
 	const FAshfallWeaponStats S = Run.M().Loadout().Stats();
-	TestEqual(TEXT("recoil"), S.Recoil, 31.f);
+	TestEqual(TEXT("recoil"), S.Recoil, 15.f);
 	TestEqual(TEXT("damage"), S.Damage, 40.8f, 1e-4f);
 	TestEqual(TEXT("nano"), S.NanoMax, 135.f);
 	TestFalse(TEXT("plate"), Run.M().TryFit(N(TEXT("alloy_plate")), R));
@@ -249,7 +249,7 @@ bool FAshfallCraftingStatChangeTextComesFromCatalogLabels::RunTest(const FString
 	const FAshfallCraftWeapon& W = *Shipped().FindWeapon(Pistol);
 	const FAshfallWeaponStats After = With(TEXT("grip_stabilised_pistol"));
 	const FString Text = FAshfallCraftingText::StatChanges(Shipped(), W.Stats, After);
-	const FString Expected = FAshfallCraftingText::NoBreak(TEXT("Recoil 38 → 31")) + TEXT(" · ") + FAshfallCraftingText::NoBreak(TEXT("Aim sway 1.20° → 0.45°"));
+	const FString Expected = FAshfallCraftingText::NoBreak(TEXT("Recoil 22 → 15")) + TEXT(" · ") + FAshfallCraftingText::NoBreak(TEXT("Crit chance 0% → 5%")) + TEXT(" · ") + FAshfallCraftingText::NoBreak(TEXT("Aim sway 0.35° → 0.13°"));
 	TestTrue(*Text, Text.StartsWith(Expected, ESearchCase::CaseSensitive));
 	const FAshfallStatLabel* Recoil = Shipped().Stat(TEXT("recoil"));
 	TestEqualSensitive(TEXT("-7"), FAshfallCraftingText::FormatDelta(Recoil, -7), FString(TEXT("−7")));
@@ -276,7 +276,7 @@ bool FAshfallCraftingRecipeSocketsSurviveSaveRestore::RunTest(const FString& Par
 	TestTrue(*R, Run.M().TryFit(N(TEXT("grip_stabilised_pistol")), R));
 	TestEqual(TEXT("accuracy 28"), RifleLoadout.Stats().Accuracy, 28.f);
 	TestEqual(TEXT("spread 1.35"), RifleLoadout.Stats().Spread, 1.35f, 1e-4f);
-	TestEqual(TEXT("pistol recoil 31"), Run.M().Loadout().Stats().Recoil, 31.f);
+	TestEqual(TEXT("pistol recoil 15"), Run.M().Loadout().Stats().Recoil, 15.f);
 	const FAshfallCraftingState Saved = Run.M().Capture();
 	FAshfallCraftingModel Other(Data(), City().Items, Run.P(), [] { return true; });
 	TestEqual(TEXT("clean restore"), Other.Restore(&Saved).Num(), 0);
@@ -659,6 +659,51 @@ bool FAshfallCraftingPanelsShowCondition::RunTest(const FString& Parameters)
 	TestTrue(*Reason, Run.M().TryOverhaul(Pistol, Station, Reason));
 	TestEqual(TEXT("100"), P.Durability(), 100.f);
 	TestEqualSensitive(TEXT("label"), FAshfallCraftingText::Condition(&P, &Run.M()), FString(TEXT("Condition 100 / 100")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallCraftingRifleModLadder, "Ashfall.Crafting.RifleModsCraftFromComponentsAndFitLoadout", AshfallTests::Flags)
+bool FAshfallCraftingRifleModLadder::RunTest(const FString& Parameters)
+{
+	FAshfallCharacterCatalog CharCat;
+	FAshfallCharacterSkill& Eng = CharCat.Skills.AddDefaulted_GetRef();
+	Eng.Id = TEXT("engineering");
+	Eng.Initial = 35;
+	TUniquePtr<FAshfallShopModel> Pack = NewPack(City().Items);
+	FAshfallCharacterModel Character(CharCat, *Pack);
+	FRun Run(Data(), true, true, &Character, Pack.Get());
+	FAshfallCraftingModel& M = Run.M();
+	Give(*this, *Pack, {
+		{ N(TEXT("field_rifle")), 1 },
+		{ N(TEXT("scrap_alloy")), 12 },
+		{ N(TEXT("nanite_residue")), 18 },
+		{ N(TEXT("copper_filament")), 20 },
+		{ N(TEXT("micro_capacitor")), 8 },
+		{ N(TEXT("lattice_shard")), 2 },
+		{ N(TEXT("optic_lens_cracked")), 1 }
+	});
+	Craft(*this, M, TEXT("recipe_wound_coil"), 6);
+	Craft(*this, M, TEXT("recipe_charge_cell_core"), 3);
+	Craft(*this, M, TEXT("recipe_alloy_plate"), 3);
+	Craft(*this, M, TEXT("recipe_nano_substrate"), 1);
+	Craft(*this, M, TEXT("recipe_rifle_capacitor_cell"), 1);
+	Craft(*this, M, TEXT("recipe_rifle_overclocked_cell"), 1);
+	Craft(*this, M, TEXT("recipe_rifle_heavy_accelerator_barrel"), 1);
+
+	FString Reason;
+	TestTrue(*Reason, M.TryFit(Rifle, N(TEXT("rifle_capacitor_cell")), Reason));
+	TestTrue(*Reason, M.TryFit(Rifle, N(TEXT("rifle_heavy_accelerator_barrel")), Reason));
+	const FAshfallWeaponStats Mid = M.GetLoadout(Rifle)->Stats();
+	TestEqual(TEXT("cap cell nanoMax 135"), Mid.NanoMax, 135.f);
+	TestEqual(TEXT("heavy barrel range 110"), Mid.Range, 110.f);
+	TestEqual(TEXT("heavy barrel pen 26"), Mid.ArmourPenetration, 26.f);
+
+	TestTrue(*Reason, M.TryFit(Rifle, N(TEXT("rifle_overclocked_cell")), Reason));
+	const FAshfallWeaponStats Top = M.GetLoadout(Rifle)->Stats();
+	TestEqual(TEXT("overclocked cell returned old cell"), Pack->Quantity(N(TEXT("rifle_capacitor_cell"))), 1);
+	TestEqual(TEXT("overclocked nanoMax 160"), Top.NanoMax, 160.f);
+	TestEqual(TEXT("overclocked nanoPerShot 6"), Top.NanoPerShot, 6.f);
+	TestEqual(TEXT("overclocked crit 11"), Top.CriticalChance, 11.f);
 	return true;
 }
 

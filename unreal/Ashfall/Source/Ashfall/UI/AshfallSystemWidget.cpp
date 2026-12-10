@@ -15,12 +15,15 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Engine/Texture2D.h"
+#include "EngineUtils.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Npc/AshfallPerson.h"
+#include "Player/AshfallCharacter.h"
 #include "Camera/AshfallSequenceDirector.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "UI/AshfallDebugInspectorWidget.h"
@@ -93,6 +96,26 @@ namespace AshfallSystem
 
 	FString Percent(float V) { return FString::Printf(TEXT("%d%%"), FMath::RoundToInt(V * 100.f)); }
 	FString OnOff(bool b) { return b ? TEXT("On") : TEXT("Off"); }
+
+	AAshfallCharacter* FindPlayerCharacter(UWorld* World)
+	{
+		if (!World)
+		{
+			return nullptr;
+		}
+		if (APlayerController* PC = World->GetFirstPlayerController())
+		{
+			if (AAshfallCharacter* Char = Cast<AAshfallCharacter>(PC->GetPawn()))
+			{
+				return Char;
+			}
+		}
+		if (TActorIterator<AAshfallCharacter> It(World); It)
+		{
+			return *It;
+		}
+		return nullptr;
+	}
 
 	TArray<FGroup> Groups(int32 Tab)
 	{
@@ -461,6 +484,75 @@ namespace AshfallSystem
 		}
 		else
 		{
+			{
+				TWeakObjectPtr<AAshfallCharacter> WeakChar(FindPlayerCharacter(World));
+				FGroup Fly{ TEXT("FLY MODE & SCREENSHOTS") };
+				Fly.Rows.Add(BoolToggle(TEXT("dev-fly-mode"), TEXT("Fly mode (noclip)"),
+					[WeakChar]() { return WeakChar.IsValid() && WeakChar->IsGhostMode(); },
+					[WeakChar](bool B) { if (WeakChar.IsValid()) { WeakChar->SetGhostMode(B); } }));
+				Fly.Rows.Add(FloatSlider(TEXT("dev-fly-speed"), TEXT("Fly speed"),
+					AAshfallCharacter::MinGhostSpeed / 100.f,
+					AAshfallCharacter::MaxGhostSpeed / 100.f,
+					1.f / ((AAshfallCharacter::MaxGhostSpeed - AAshfallCharacter::MinGhostSpeed) / 100.f),
+					[WeakChar]() { return (WeakChar.IsValid() ? WeakChar->GetFlySpeedCms() : AAshfallCharacter::DefaultGhostSpeed) / 100.f; },
+					[WeakChar](float M) { if (WeakChar.IsValid()) { WeakChar->SetFlySpeedCms(M * 100.f); } },
+					[](float M) { return FString::Printf(TEXT("%.0f m/s"), M); }));
+				Fly.Rows.Add(BoolToggle(TEXT("dev-hide-player"), TEXT("Hide player body"),
+					[WeakChar]() { return WeakChar.IsValid() && WeakChar->IsDevHidePlayer(); },
+					[WeakChar](bool B) { if (WeakChar.IsValid()) { WeakChar->SetDevHidePlayer(B); } }));
+				Fly.Rows.Add(BoolToggle(TEXT("dev-hide-hud"), TEXT("Hide HUD (F7)"),
+					[Ui]() { return Ui && Ui->IsDevHudHidden(); },
+					[Ui](bool B) { if (Ui) { Ui->SetDevHudHidden(B); } }));
+				{
+					FRow OpenPhoto;
+					OpenPhoto.Name = TEXT("dev-open-photo");
+					OpenPhoto.Label = TEXT("Photo Mode (free lens + F12)");
+					OpenPhoto.Kind = ERowKind::Action;
+					OpenPhoto.ActionText = TEXT("PHOTO MODE");
+					OpenPhoto.Get = []() { return 0.f; };
+					OpenPhoto.Set = [Ui](float) { if (Ui) { Ui->OpenPhotoModeFromDeveloper(); } };
+					OpenPhoto.Value = []() { return FString(TEXT("P")); };
+					OpenPhoto.ActionStatus = [Session]()
+					{
+						if (!Session || !Session->GetCore().bStarted)
+						{
+							return FString(TEXT("Start or continue a game first to open Photo Mode."));
+						}
+						return FString(TEXT("Opened Photo Mode (F12 captures 1x + 2x supersampled PNG)."));
+					};
+					Fly.Rows.Add(OpenPhoto);
+				}
+				{
+					FRow LandSafely;
+					LandSafely.Name = TEXT("dev-fly-unstuck");
+					LandSafely.Label = TEXT("Exit fly & land safely");
+					LandSafely.Kind = ERowKind::Action;
+					LandSafely.ActionText = TEXT("LAND SAFELY");
+					LandSafely.Get = []() { return 0.f; };
+					LandSafely.Set = [WeakChar](float)
+					{
+						if (WeakChar.IsValid())
+						{
+							FString Msg;
+							WeakChar->TryUnstuck(Msg);
+						}
+					};
+					LandSafely.Value = [WeakChar]()
+					{
+						return (WeakChar.IsValid() && WeakChar->IsGhostMode()) ? FString(TEXT("Flying")) : FString(TEXT("Grounded"));
+					};
+					LandSafely.ActionStatus = [WeakChar]()
+					{
+						return WeakChar.IsValid()
+							? FString(TEXT("Landed on nearest clear ground (fly mode OFF)."))
+							: FString(TEXT("No active player character."));
+					};
+					Fly.Rows.Add(LandSafely);
+				}
+				Fly.Note = TEXT("Fly controls: WASD move along view, Space up, Ctrl/C down, Shift boost. While Fly mode is ON, Photo Mode (P) also flies freely anywhere for F12 2x screenshots. Console: fly / ghost / walk.");
+				Out.Add(Fly);
+			}
+
 			{
 				FGroup HeroCredits{ TEXT("HERO CREDITS") };
 				auto CreditGrantAction = [Session](const TCHAR* Name, const TCHAR* Label, const TCHAR* ButtonText, int32 Delta)
@@ -870,12 +962,22 @@ void UAshfallSystemWidget::BuildPause(UCanvasPanel* Root)
 	AddCommand(Column, TEXT("SETTINGS"), TEXT("pause-settings"), [Weak]() { if (Weak.IsValid()) { Weak->SettingsReturn = EAshfallSystemPage::Pause; Weak->Open(EAshfallSystemPage::Settings); } }, 44.f, CommandFont);
 	AddCommand(Column, TEXT("CREDITS AND LICENCES"), TEXT("pause-credits"), [Weak]() { if (Weak.IsValid()) { Weak->SettingsReturn = EAshfallSystemPage::Pause; Weak->Open(EAshfallSystemPage::Credits); } }, 44.f, CommandFont);
 	AddCommand(Column, TEXT("DEVELOPER"), TEXT("pause-developer"), [Weak]() { if (Weak.IsValid()) { Weak->SettingsReturn = EAshfallSystemPage::Pause; Weak->Open(EAshfallSystemPage::Developer); } }, 44.f, CommandFont);
-	AddCommand(Column, TEXT("QUIT GAME"), TEXT("pause-quit"), [Weak]() { if (Weak.IsValid()) { UKismetSystemLibrary::QuitGame(Weak.Get(), Weak->GetOwningPlayer(), EQuitPreference::Quit, false); } }, 44.f, CommandFont);
+	AddCommand(Column, TEXT("QUIT GAME"), TEXT("pause-quit"), [Weak]()
+	{
+		if (Weak.IsValid())
+		{
+			if (UAshfallSessionSubsystem* Session = UAshfallSessionSubsystem::Get(Weak.Get()))
+			{
+				Session->SaveNow(TEXT("quit"));
+			}
+			UKismetSystemLibrary::QuitGame(Weak.Get(), Weak->GetOwningPlayer(), EQuitPreference::Quit, false);
+		}
+	}, 44.f, CommandFont);
 
 	// KEYS / CONTROLLER reference (the controls the port answers).
 	const bool bControllerUi = IsGamepadActive() || IsGamepadConnected();
 	UVerticalBox* Keys = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	AddToCanvas(Root, Keys, FAnchors(0.f, 0.f), FVector2D(0.0, 0.0), FVector2D(LargerText() ? 760.0 : 620.0, bControllerUi ? 300.0 : 352.0));
+	AddToCanvas(Root, Keys, FAnchors(0.f, 0.f), FVector2D(0.0, 0.0), FVector2D(LargerText() ? 760.0 : 620.0, bControllerUi ? 300.0 : 280.0));
 	Keys->AddChildToVerticalBox(MakeLabel(bControllerUi ? TEXT("Controller (DualSense)") : TEXT("Keys"), T::Caption, Cyan()))->SetPadding(FMargin(0.f, 0.f, 0.f, 10.f));
 	const TArray<TPair<FString, FString>> Rows = bControllerUi
 		? TArray<TPair<FString, FString>>{
@@ -891,9 +993,15 @@ void UAshfallSystemWidget::BuildPause(UCanvasPanel* Root)
 			{ TEXT("Create"), TEXT("Anchor (Inventory / Map)") },
 			{ TEXT("Options"), TEXT("Pause / close") } }
 		: TArray<TPair<FString, FString>>{
-			{ TEXT("W A S D"), TEXT("Move") }, { TEXT("Shift"), TEXT("Run") }, { TEXT("Space"), TEXT("Jump") },
+			{ TEXT("W A S D"), TEXT("Move / Fly drone / Drive hijacked droid") }, { TEXT("Shift"), TEXT("Run / Drone boost") },
+			{ TEXT("Ctrl"), TEXT("Crouch · Stealth (shrinks droid sight)") }, { TEXT("C"), TEXT("Dodge (uses Dodging skill)") },
+			{ TEXT("Space"), TEXT("Jump / Drone altitude up") },
 			{ TEXT("Mouse"), TEXT("Look (hold Left Alt for a pointer)") }, { TEXT("Wheel"), TEXT("Zoom / first person") },
-			{ TEXT("E"), TEXT("Interact") }, { TEXT("1 – 9"), TEXT("Choose a reply") }, { TEXT("Esc"), TEXT("Pause / close") } };
+			{ TEXT("E"), TEXT("Interact / Overload hijacked droid") }, { TEXT("I"), TEXT("Anchor / Inventory / Implants / Map") },
+			{ TEXT("Tab"), TEXT("Cycle hostile target (F1: self target)") },
+			{ TEXT("H"), TEXT("Lattice Override (hack & pilot droid)") }, { TEXT("B"), TEXT("Pip Stealth Breach Charge (plant / blast)") },
+			{ TEXT("Y"), TEXT("Air Recon Drone (LMB acoustic lure)") }, { TEXT("Z"), TEXT("Hold for Pip radial orders") },
+			{ TEXT("1 – 9"), TEXT("Hotbar / Choose a reply") }, { TEXT("Esc"), TEXT("Pause / Recall / Release") } };
 	for (const TPair<FString, FString>& Row : Rows)
 	{
 		const FString Caps = Row.Key;
@@ -1735,7 +1843,7 @@ void UAshfallSystemWidget::BuildDeveloper(UCanvasPanel* Root)
 	FillDevRows(Body);
 
 	UHorizontalBox* Footer = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-	StatusText = MakeText(StatusLine.IsEmpty() ? FString(TEXT("` or F9 toggles this menu (F10 console: ashfall.credits / weather / clouds / rain / wind).")) : StatusLine, FontPx(EFace::TextRegular, 10.f), WhiteDim(), true);
+	StatusText = MakeText(StatusLine.IsEmpty() ? FString(TEXT("` or F9 toggles this menu (F7 hides HUD · F10 console: fly / ghost / walk / credits / weather).")) : StatusLine, FontPx(EFace::TextRegular, 10.f), WhiteDim(), true);
 	Footer->AddChildToHorizontalBox(StatusText)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 	NameForQa(StatusText, TEXT("dev-status"));
 
@@ -1755,8 +1863,15 @@ void UAshfallSystemWidget::BuildDeveloper(UCanvasPanel* Root)
 			AAshfallPerson::GlobalWalkSpeedScale = 1.f;
 			AAshfallPerson::bBumpReactionsEnabled = true;
 			AAshfallPerson::bFreezeBehaviour = false;
+			if (AAshfallCharacter* Char = AshfallSystem::FindPlayerCharacter(Self->GetWorld()))
+			{
+				Char->SetGhostMode(false);
+				Char->SetFlySpeedCms(AAshfallCharacter::DefaultGhostSpeed);
+				Char->SetDevHidePlayer(false);
+			}
 			if (UAshfallUiSubsystem* Ui = UAshfallUiSubsystem::Get(Self->GetWorld()))
 			{
+				Ui->SetDevHudHidden(false);
 				Ui->SetDebugInspectorTraceDistanceCm(FAshfallDebugInspectorState::DefaultTraceDistanceCm);
 				Ui->SetDiegeticHudEnabled(true);
 				Ui->SetDiegeticHudIntensity(UAshfallUiSubsystem::DefaultDiegeticHudIntensity);

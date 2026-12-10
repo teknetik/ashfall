@@ -7,6 +7,7 @@
 #include "Game/AshfallCraftingModel.h"
 #include "Game/AshfallFieldOrders.h"
 #include "Game/AshfallJobBoard.h"
+#include "Game/AshfallLatticeModel.h"
 #include "Game/AshfallSurvivalModel.h"
 
 namespace AshfallStations
@@ -105,6 +106,360 @@ namespace AshfallStations
 			Bars.Add({ TEXT("STACK"), FString::Printf(TEXT("%d / %d"), Quantity, Item.MaxStack), FMath::Clamp(Quantity / float(Item.MaxStack), 0.f, 1.f) });
 		}
 		return Bars;
+	}
+
+	namespace
+	{
+		FString FormatSlotName(const FString& SlotId, const FAshfallCharacterCatalog& Catalog)
+		{
+			if (SlotId == TEXT("storage")) return TEXT("Backpack");
+			if (SlotId == TEXT("belt")) return TEXT("Belt");
+			if (SlotId == TEXT("sling")) return TEXT("Sling");
+			FString Label = SlotId;
+			FString Section;
+			for (const FAshfallCharacterSlot& S : Catalog.Slots)
+			{
+				if (S.Id == SlotId)
+				{
+					Label = S.Label;
+					Section = S.Section;
+					break;
+				}
+			}
+			if (SlotId.StartsWith(TEXT("implant_")) || Section == TEXT("IMPLANTS"))
+			{
+				return FString::Printf(TEXT("Implant · %s"), *Label);
+			}
+			if (SlotId.StartsWith(TEXT("armour_")) || Section == TEXT("ARMOUR"))
+			{
+				return FString::Printf(TEXT("Armour · %s"), *Label);
+			}
+			return Label;
+		}
+
+		FString FormatSlotList(const TArray<FString>& Slots, const FAshfallCharacterCatalog& Catalog)
+		{
+			TArray<FString> Names;
+			for (const FString& S : Slots)
+			{
+				Names.AddUnique(FormatSlotName(S, Catalog));
+			}
+			return FString::Join(Names, TEXT(", "));
+		}
+
+		FString FormatSocketType(const FString& TypeId)
+		{
+			if (TypeId == TEXT("implant")) return TEXT("Implant bus");
+			if (TypeId == TEXT("implant_core")) return TEXT("Core (Shining)");
+			if (TypeId == TEXT("implant_boost")) return TEXT("Boost (Bright)");
+			if (TypeId == TEXT("implant_tune")) return TEXT("Tune (Faded)");
+			if (TypeId == TEXT("pack_pouch")) return TEXT("Pack pouch");
+			if (TypeId == TEXT("pack_frame")) return TEXT("Pack frame");
+			if (TypeId == TEXT("molle")) return TEXT("MOLLE webbing");
+			if (TypeId == TEXT("belt_holster")) return TEXT("Belt holster");
+			if (TypeId == TEXT("belt_pouch")) return TEXT("Belt pouch");
+			if (TypeId == TEXT("armour_plate")) return TEXT("Armour plate");
+			if (TypeId == TEXT("armour_lining")) return TEXT("Armour lining");
+			return TypeId.Replace(TEXT("_"), TEXT(" "));
+		}
+
+		FString FormatImplantTier(EAshfallImplantTier Tier)
+		{
+			switch (Tier)
+			{
+			case EAshfallImplantTier::Improvised: return TEXT("Improvised");
+			case EAshfallImplantTier::Civilian: return TEXT("Civilian");
+			case EAshfallImplantTier::Industrial: return TEXT("Industrial");
+			case EAshfallImplantTier::Corporate: return TEXT("Corporate");
+			case EAshfallImplantTier::Military: return TEXT("Military");
+			case EAshfallImplantTier::Experimental: return TEXT("Experimental");
+			default: return TEXT("Standard");
+			}
+		}
+
+		bool IsPercentFractionStat(const FString& StatId)
+		{
+			return StatId == TEXT("criticalChance")
+				|| StatId == TEXT("physicalResistance")
+				|| StatId == TEXT("nanoCostReduction")
+				|| StatId == TEXT("latticeCpuSpeed")
+				|| StatId == TEXT("rangedDamage")
+				|| StatId == TEXT("meleeDamage")
+				|| StatId == TEXT("recoilControl")
+				|| StatId == TEXT("moveSpeed")
+				|| StatId == TEXT("staminaCost")
+				|| StatId == TEXT("reloadSpeed")
+				|| StatId == TEXT("dodgeCost");
+		}
+
+		bool IsLowerBetterStat(const FString& StatId)
+		{
+			return StatId == TEXT("staminaCost") || StatId == TEXT("dodgeCost");
+		}
+
+		FString FormatStatValue(const FString& StatId, float Flat, float Percent = 0.f, bool bSigned = false)
+		{
+			const TCHAR* Sign = (bSigned && Flat > 0.f) ? TEXT("+") : TEXT("");
+			if (IsPercentFractionStat(StatId) && FMath::Abs(Flat) > 1e-4f)
+			{
+				const float Pct = Flat * 100.f;
+				return FMath::IsNearlyEqual(Pct, FMath::RoundToFloat(Pct), 0.05f)
+					? FString::Printf(TEXT("%s%d%%"), Sign, FMath::RoundToInt(Pct))
+					: FString::Printf(TEXT("%s%.1f%%"), Sign, Pct);
+			}
+			if (FMath::Abs(Flat) > 1e-4f)
+			{
+				const FString Num = FMath::IsNearlyEqual(Flat, FMath::RoundToFloat(Flat), 0.01f)
+					? FString::Printf(TEXT("%s%d"), Sign, FMath::RoundToInt(Flat))
+					: FString::Printf(TEXT("%s%.1f"), Sign, Flat);
+				if (StatId == TEXT("storageCapacity") || StatId == TEXT("carryCapacity")) return Num + TEXT(" kg");
+				if (StatId == TEXT("latticeSignalRange")) return Num + TEXT(" m");
+				if (StatId == TEXT("latticeCapacity")) return Num + TEXT(" NCU");
+				return Num;
+			}
+			if (FMath::Abs(Percent) > 1e-4f)
+			{
+				const TCHAR* PSign = (bSigned && Percent > 0.f) ? TEXT("+") : TEXT("");
+				return FString::Printf(TEXT("%s%d%%"), PSign, FMath::RoundToInt(Percent));
+			}
+			return TEXT("0");
+		}
+
+		float ModifierFlat(const FAshfallCharacterEquipment* Eq, const FString& StatId)
+		{
+			if (!Eq) return 0.f;
+			float Sum = 0.f;
+			for (const FAshfallCharacterModifier& M : Eq->Modifiers)
+			{
+				if (M.Stat == StatId) Sum += M.Flat;
+			}
+			return Sum;
+		}
+
+		FString FormatDelta(const FString& StatId, float Diff)
+		{
+			if (FMath::Abs(Diff) < 1e-4f) return TEXT("=");
+			return FormatStatValue(StatId, Diff, 0.f, true);
+		}
+
+		FString FormatMountSummary(const TArray<FAshfallCharacterCarryMount>& Mounts)
+		{
+			TArray<FString> Parts;
+			for (const FAshfallCharacterCarryMount& M : Mounts)
+			{
+				FString Name = M.Type;
+				if (M.Type == TEXT("belt_holster")) Name = TEXT("sidearm holster");
+				else if (M.Type == TEXT("med_pouch")) Name = TEXT("med pouch");
+				else if (M.Type == TEXT("nano_small")) Name = TEXT("nano cell pouch");
+				else if (M.Type == TEXT("nano_large")) Name = TEXT("large nano pouch");
+				else if (M.Type == TEXT("sling")) Name = TEXT("rifle sling");
+				else if (M.Type == TEXT("ammo_pouch")) Name = TEXT("ammo pouch");
+				else Name = Name.Replace(TEXT("_"), TEXT(" "));
+				Parts.Add(M.Count > 1 ? FString::Printf(TEXT("%dx %s"), M.Count, *Name) : Name);
+			}
+			return FString::Join(Parts, TEXT(", "));
+		}
+	}
+
+	FShopItemDetail BuildShopItemDetail(
+		const FAshfallItemSpec& Item,
+		const FAshfallCharacterModel* Character,
+		const FAshfallShopModel* Pack,
+		const FAshfallLatticeModel* Lattice,
+		bool bSelling)
+	{
+		FShopItemDetail Out;
+		if (Character)
+		{
+			const FAshfallCharacterCatalog& Cat = Character->Data();
+			if (const FAshfallCharacterEquipment* Eq = Character->Equipment(Item.Id))
+			{
+				if (!Eq->Slots.IsEmpty())
+				{
+					Out.InfoRows.Add({ TEXT("Slot"), FormatSlotList(Eq->Slots, Cat), true });
+				}
+				const bool bIsImplant = Eq->Slots.ContainsByPredicate([](const FString& S) { return S.StartsWith(TEXT("implant_")); });
+				const bool bIsStorage = Eq->Slots.Contains(TEXT("storage"));
+				if (bIsImplant)
+				{
+					Out.InfoRows.Add({ TEXT("Implant tier"), FormatImplantTier(Eq->Tier), false });
+					if (!Eq->InstallationFacility.IsEmpty())
+					{
+						Out.InfoRows.Add({ TEXT("Install"), Eq->InstallationFacility, true });
+					}
+					else
+					{
+						Out.InfoRows.Add({ TEXT("Install"), TEXT("Field-installable (anytime)"), false });
+					}
+				}
+				if (bIsStorage)
+				{
+					const float PackKg = ModifierFlat(Eq, TEXT("storageCapacity"));
+					const int32 BonusSlots = FMath::RoundToInt(ModifierFlat(Eq, TEXT("packSlots")));
+					const int32 TotalSlots = Cat.BasePackSlots + BonusSlots;
+					const float CarryKg = ModifierFlat(Eq, TEXT("carryCapacity"));
+					Out.InfoRows.Add({ TEXT("Pack capacity"), FString::Printf(TEXT("%.0f kg"), PackKg), true });
+					Out.InfoRows.Add({ TEXT("Pack slots"), FString::Printf(TEXT("%d total (+%d)"), TotalSlots, BonusSlots), true });
+					if (CarryKg > 0.f)
+					{
+						Out.InfoRows.Add({ TEXT("Carry bonus"), FString::Printf(TEXT("+%.0f kg"), CarryKg), false });
+					}
+				}
+				for (const FAshfallCharacterModifier& Mod : Eq->Modifiers)
+				{
+					if (bIsStorage && (Mod.Stat == TEXT("storageCapacity") || Mod.Stat == TEXT("packSlots") || Mod.Stat == TEXT("carryCapacity")))
+					{
+						continue;
+					}
+					Out.InfoRows.Add({ Cat.Label(Mod.Stat), FormatStatValue(Mod.Stat, Mod.Flat, Mod.Percent, true), false });
+				}
+				if (Eq->OpticCombatLink)
+				{
+					Out.InfoRows.Add({ TEXT("Optic link"), TEXT("Widens Lattice Overcharge lock"), true });
+				}
+				if (Eq->ModificationSockets.Num() > 0)
+				{
+					TMap<FString, int32> Counts;
+					TArray<FString> Order;
+					for (const FAshfallCharacterModificationSocket& Sock : Eq->ModificationSockets)
+					{
+						if (!Counts.Contains(Sock.Type)) Order.Add(Sock.Type);
+						Counts.FindOrAdd(Sock.Type)++;
+					}
+					TArray<FString> Parts;
+					for (const FString& T : Order)
+					{
+						Parts.Add(FString::Printf(TEXT("%dx %s"), Counts[T], *FormatSocketType(T)));
+					}
+					Out.InfoRows.Add({ TEXT("Mod sockets"), FString::Printf(TEXT("%d (%s)"), Eq->ModificationSockets.Num(), *FString::Join(Parts, TEXT(", "))), false });
+				}
+				if (Eq->CarryMounts.Num() > 0)
+				{
+					Out.InfoRows.Add({ TEXT("Ready mounts"), FormatMountSummary(Eq->CarryMounts), false });
+				}
+				if (Eq->Requirements.Num() > 0)
+				{
+					TArray<FString> Reqs;
+					for (const FAshfallCharacterRequirement& R : Eq->Requirements)
+					{
+						Reqs.Add(FString::Printf(TEXT("%s %d"), *Cat.Label(R.Stat), FMath::RoundToInt(R.Minimum)));
+					}
+					Out.InfoRows.Add({ TEXT("Requires"), FString::Join(Reqs, TEXT(", ")), false });
+				}
+
+				if (!bSelling && !Eq->Slots.IsEmpty())
+				{
+					const FString& PrimarySlot = Eq->Slots[0];
+					const FName EquippedId = Character->Equipped(PrimarySlot);
+					const FAshfallCharacterEquipment* CurEq = !EquippedId.IsNone() ? Character->Equipment(EquippedId) : nullptr;
+					const FAshfallItemSpec* CurSpec = (Pack && !EquippedId.IsNone()) ? Pack->Spec(EquippedId) : nullptr;
+					Out.CompareHeading = FString::Printf(TEXT("CURRENT VS THIS %s"), bIsStorage ? TEXT("PACK") : (bIsImplant ? TEXT("IMPLANT") : TEXT("GEAR")));
+					Out.EquippedName = CurSpec ? CurSpec->Name : (EquippedId.IsNone() ? FString(TEXT("None equipped")) : EquippedId.ToString());
+					Out.bSameAsEquipped = (EquippedId == Item.Id);
+
+					if (bIsStorage)
+					{
+						auto AddPackCmp = [&](const FString& Label, const FString& StatId, float CurVal, float CandVal, const TCHAR* Suffix)
+						{
+							const float Diff = CandVal - CurVal;
+							const int32 Dir = Diff > 1e-4f ? 1 : (Diff < -1e-4f ? -1 : 0);
+							const FString CurStr = Suffix[0] ? FString::Printf(TEXT("%d %s"), FMath::RoundToInt(CurVal), Suffix) : FString::FromInt(FMath::RoundToInt(CurVal));
+							const FString CandStr = Suffix[0] ? FString::Printf(TEXT("%d %s"), FMath::RoundToInt(CandVal), Suffix) : FString::FromInt(FMath::RoundToInt(CandVal));
+							FString Delta = TEXT("=");
+							if (Dir != 0)
+							{
+								Delta = FString::Printf(TEXT("%s%d%s%s"), Dir > 0 ? TEXT("+") : TEXT(""), FMath::RoundToInt(Diff), Suffix[0] ? TEXT(" ") : TEXT(""), Suffix);
+							}
+							Out.CompareRows.Add({ Label, CurStr, CandStr, Delta, Dir });
+						};
+						AddPackCmp(TEXT("Pack capacity"), TEXT("storageCapacity"), ModifierFlat(CurEq, TEXT("storageCapacity")), ModifierFlat(Eq, TEXT("storageCapacity")), TEXT("kg"));
+						const int32 CurSlots = Cat.BasePackSlots + FMath::RoundToInt(ModifierFlat(CurEq, TEXT("packSlots")));
+						const int32 CandSlots = Cat.BasePackSlots + FMath::RoundToInt(ModifierFlat(Eq, TEXT("packSlots")));
+						AddPackCmp(TEXT("Pack slots"), TEXT("packSlots"), float(CurSlots), float(CandSlots), TEXT(""));
+						AddPackCmp(TEXT("Carry bonus"), TEXT("carryCapacity"), ModifierFlat(CurEq, TEXT("carryCapacity")), ModifierFlat(Eq, TEXT("carryCapacity")), TEXT("kg"));
+						AddPackCmp(TEXT("Mod sockets"), TEXT("sockets"), float(CurEq ? CurEq->ModificationSockets.Num() : 0), float(Eq->ModificationSockets.Num()), TEXT(""));
+					}
+					else
+					{
+						TArray<FString> StatOrder;
+						if (CurEq)
+						{
+							for (const FAshfallCharacterModifier& M : CurEq->Modifiers) StatOrder.AddUnique(M.Stat);
+						}
+						for (const FAshfallCharacterModifier& M : Eq->Modifiers) StatOrder.AddUnique(M.Stat);
+						for (const FString& StatId : StatOrder)
+						{
+							const float CurV = ModifierFlat(CurEq, StatId);
+							const float CandV = ModifierFlat(Eq, StatId);
+							const float Diff = CandV - CurV;
+							int32 Dir = Diff > 1e-4f ? 1 : (Diff < -1e-4f ? -1 : 0);
+							if (IsLowerBetterStat(StatId)) Dir = -Dir;
+							Out.CompareRows.Add({
+								Cat.Label(StatId),
+								FormatStatValue(StatId, CurV, 0.f, false),
+								FormatStatValue(StatId, CandV, 0.f, false),
+								FormatDelta(StatId, Diff),
+								Dir
+							});
+						}
+						const int32 CurSocks = CurEq ? CurEq->ModificationSockets.Num() : 0;
+						const int32 CandSocks = Eq->ModificationSockets.Num();
+						if (CurSocks > 0 || CandSocks > 0)
+						{
+							const int32 Diff = CandSocks - CurSocks;
+							Out.CompareRows.Add({
+								TEXT("Mod sockets"),
+								FString::FromInt(CurSocks),
+								FString::FromInt(CandSocks),
+								Diff == 0 ? TEXT("=") : FString::Printf(TEXT("%s%d"), Diff > 0 ? TEXT("+") : TEXT(""), Diff),
+								Diff > 0 ? 1 : (Diff < 0 ? -1 : 0)
+							});
+						}
+					}
+				}
+			}
+			else if (const FAshfallCharacterModification* Mod = Character->Modification(Item.Id))
+			{
+				if (!Mod->Slots.IsEmpty())
+				{
+					Out.InfoRows.Add({ TEXT("Fits slot"), FormatSlotList(Mod->Slots, Cat), true });
+				}
+				if (!Mod->SocketTypes.IsEmpty())
+				{
+					TArray<FString> Types;
+					for (const FString& T : Mod->SocketTypes) Types.Add(FormatSocketType(T));
+					Out.InfoRows.Add({ TEXT("Socket type"), FString::Join(Types, TEXT(", ")), false });
+				}
+				for (const FAshfallCharacterModifier& M : Mod->Modifiers)
+				{
+					Out.InfoRows.Add({ Cat.Label(M.Stat), FormatStatValue(M.Stat, M.Flat, M.Percent, true), true });
+				}
+				if (Mod->CarryMounts.Num() > 0)
+				{
+					Out.InfoRows.Add({ TEXT("Adds mount"), FormatMountSummary(Mod->CarryMounts), false });
+				}
+			}
+		}
+
+		if (Lattice)
+		{
+			for (const FAshfallLatticeModule& M : Lattice->Modules())
+			{
+				if (M.ChipItemId == Item.Id)
+				{
+					Out.InfoRows.Add({ TEXT("Fits"), TEXT("Lattice Wrist Device"), true });
+					Out.InfoRows.Add({ TEXT("Type"), M.Kind == EAshfallLatticeModuleKind::Program ? TEXT("Nano Program") : TEXT("Lattice Module"), false });
+					Out.InfoRows.Add({ TEXT("NCU load"), FString::Printf(TEXT("%d NCU"), M.CapacityCost), false });
+					if (!M.Description.IsEmpty())
+					{
+						Out.InfoRows.Add({ TEXT("Effect"), M.Description, false });
+					}
+					break;
+				}
+			}
+		}
+
+		return Out;
 	}
 
 	FPackReadout Pack(float PackKg, int32 SlotsUsed, int32 SlotCapacity, float StorageKg, float CarriedKg, float CarryCapacityKg, bool bHasCharacter)

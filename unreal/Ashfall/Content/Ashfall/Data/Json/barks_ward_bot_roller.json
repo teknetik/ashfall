@@ -1,0 +1,73 @@
+{
+  "schema": "ashfall-port/data/BarkSet/1",
+  "source": "WardRobots/barks_ward_bot_roller",
+  "speakerId": "ward_bot_roller",
+  "displayName": "Utility Roller",
+  "lines": [
+    {
+      "id": "pass_cistern",
+      "trigger": "Passing",
+      "text": "Chirp-trill: cistern line pressure holds steady.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/ward_bot_roller-pass_cistern.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "pass_clear",
+      "trigger": "Passing",
+      "text": "Friendly chime: path clear ahead, colonist.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/ward_bot_roller-pass_clear.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "pass_airgap",
+      "trigger": "Passing",
+      "text": "Telemetry whistle: air-gap seal intact since the Downfall.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/ward_bot_roller-pass_airgap.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "weapon",
+      "trigger": "Weapon",
+      "text": "Cautious warble: weapon detected inside Ward walls.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/ward_bot_roller-weapon.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    },
+    {
+      "id": "bump",
+      "trigger": "Bump",
+      "text": "Startled beep: excusing proximity overlap, colonist.",
+      "voice": "Assets/AthenHill/Audio/ElevenLabs/NpcBarks/ward_bot_roller-bump.wav",
+      "requires": "",
+      "hours": [
+        0,
+        24
+      ],
+      "once": false,
+      "weight": 1
+    }
+  ]
+}

@@ -113,9 +113,29 @@ struct FAshfallHudModel
 	float PackBearing = 0.f;
 	// The Device state's numbers.
 	float HealthNow = 100.f, HealthMax = 100.f, NanoNow = 100.f, NanoMax = 100.f;
+	float WeaponNanoNow = 100.f, WeaponNanoMax = 100.f;
 	FString LatticeLine;
 	// Self-target and active nanoprogram / overclock buffs.
 	bool bSelfTargeted = false;
+	bool bCrouching = false;
+	bool bInfirmaryClinicActive = false;
+	bool bRemoteControlling = false;
+	FString RemoteDroidName;
+	float RemoteHackRemaining = 0.f;
+	float RemoteHackFrac = 0.f;
+	bool bReconDroneActive = false;
+	float DroneAltitudeM = 0.f;
+	float DroneSignalFrac = 1.f;
+	int32 DroneTaggedCount = 0;
+	bool bBreachChargeArmed = false;
+	float BreachFuseRemaining = 0.f;
+	struct FCompassHostile
+	{
+		float Bearing = 0.f;
+		EAshfallEnemyCon Con = EAshfallEnemyCon::Green;
+		bool bHacked = false;
+	};
+	TArray<FCompassHostile> CompassHostiles;
 	float ShieldRemaining = 0.f;
 	float ShieldDuration = 30.f;
 	float HotRemaining = 0.f;
@@ -123,6 +143,11 @@ struct FAshfallHudModel
 	float OverchargeRemaining = 0.f;
 	float OverchargeDuration = 6.f;
 	float OverclockRemaining = 0.f;
+	bool bCastingNano = false;
+	FString CastingProgramId;
+	FString CastingProgramLabel;
+	float NanoCastProgress = 0.f;
+	float NanoCastRemaining = 0.f;
 	// Radio.
 	FString RadioSpeaker;
 	FString RadioText;
@@ -249,8 +274,15 @@ private:
 		bool bIsSecondary = false;
 		bool bStunned = false;
 		float StunLeft = 0.f;
+		float StunFrac = 0.f;
 		bool bSnared = false;
 		float SnareLeft = 0.f;
+		float SnareFrac = 0.f;
+		float Awareness = 0.f;
+		bool bHostile = false;
+		bool bTagged = false;
+		bool bHacked = false;
+		float HackFrac = 0.f;
 	};
 	TArray<FOverheadEnemyBar> OverheadBars;
 	struct FFloatingCombatNumber

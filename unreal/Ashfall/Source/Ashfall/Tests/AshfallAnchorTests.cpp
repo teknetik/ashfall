@@ -30,10 +30,10 @@ bool FAshfallAnchorBar::RunTest(const FString& Parameters)
 		TEXT("lattice-app-craft"), TEXT("lattice-app-map"), TEXT("lattice-app-journal"), TEXT("lattice-app-lattice"), TEXT("lattice-app-slate") };
 	TestTrue(TEXT("element names keep the ones tools use"), Names == WantNames);
 	TestEqualSensitive(TEXT("home app's player-facing name"), R::Label(EApp::Diagnostics), FString(TEXT("Diagnostics")));
-	TestEqualSensitive(TEXT("Inventory key"), R::Key(EApp::Inventory), FString(TEXT("Tab")));
+	TestEqualSensitive(TEXT("Inventory key"), R::Key(EApp::Inventory), FString(TEXT("I")));
 	TestEqualSensitive(TEXT("Diagnostics key"), R::Key(EApp::Diagnostics), FString(TEXT("N")));
 	TestTrue(TEXT("pack pages other than Inventory have no key"), R::Key(EApp::Stats).IsEmpty());
-	TestEqualSensitive(TEXT("every pack page closes with Tab"), R::CloseKey(EApp::Stats), FString(TEXT("Tab")));
+	TestEqualSensitive(TEXT("every pack page closes with I"), R::CloseKey(EApp::Stats), FString(TEXT("I")));
 	TestEqualSensitive(TEXT("the assistant closes with L"), R::CloseKey(EApp::Assistant), FString(TEXT("L")));
 	TestTrue(TEXT("three pack pages"), R::IsPackPage(EApp::Craft) && !R::IsPackPage(EApp::Map));
 	return true;

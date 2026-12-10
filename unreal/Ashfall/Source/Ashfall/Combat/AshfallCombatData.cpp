@@ -375,7 +375,10 @@ void FAshfallCombatAssets::Warm()
 	Static(TEXT("/Game/Ashfall/Ported/Combat/Props/SM_SalvageCache"));
 	Static(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	Static(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	Static(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	Material(TEXT("/Game/Ashfall/Ported/Combat/FX/M_CombatFX_Additive"));
+	Material(TEXT("/Game/Ashfall/Ported/Combat/FX/M_CombatFX_Translucent"));
+	Material(TEXT("/Game/Ashfall/Ported/Combat/FX/M_CombatFX_SnareGrid"));
 	const TSharedPtr<FJsonObject> Droids = FAshfallCombatData::Obj(FAshfallCombatData::Get().Visuals, TEXT("droids"));
 	if (Droids.IsValid())
 	{

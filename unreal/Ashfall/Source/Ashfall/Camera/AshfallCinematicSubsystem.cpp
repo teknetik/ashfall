@@ -349,7 +349,7 @@ bool UAshfallCinematicSubsystem::BuildSequence(const FString& SequenceId, FAshfa
 			FAshfallCinematicBeat B = MakeBeat(
 				TEXT("lattice_tut_capacity"),
 				TEXT("DR. LEE"),
-				TEXT("Keep an eye on your Anchor's Lattice Capacity. Every scan suite, nano program, or companion link shares that finite budget. Press [Tab] anytime to balance what you carry."),
+				TEXT("Keep an eye on your Anchor's Lattice Capacity. Every scan suite, nano program, or companion link shares that finite budget. Press [I] anytime to balance what you carry."),
 				LineAudio(TEXT("Intro"), TEXT("intro_08_lee_capacity")),
 				14.0f,
 				EAshfallCineCameraMode::FirstPersonStanding);
@@ -357,7 +357,7 @@ bool UAshfallCinematicSubsystem::BuildSequence(const FString& SequenceId, FAshfa
 			B.bHidePlayerBody = true;
 			B.InteractKind = EAshfallCineInteractKind::LatticeTab;
 			B.bShowLatticeCapacity = true;
-			B.PromptHint = TEXT("Press [Tab] or [Space] to calibrate Anchor Lattice Capacity");
+			B.PromptHint = TEXT("Press [I] or [Space] to calibrate Anchor Lattice Capacity");
 			B.TerminalLines = TEXT("ANCHOR WORKSPACE · LATTICE CAPACITY: 4 / 8 USED\n[EMP DISRUPTOR: 1]  [NANO OVERCHARGE: 1]\n[CARTOGRAPHY MK I: MODULE NOT INSTALLED]");
 			B.SfxPath = LineAudio(TEXT(""), TEXT("terminal_click"));
 			B.CamStartUnity = Infirmary.StandEyeUnity;

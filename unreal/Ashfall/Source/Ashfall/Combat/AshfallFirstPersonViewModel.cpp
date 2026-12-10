@@ -524,7 +524,7 @@ void UAshfallFirstPersonViewModel::TickComponent(float DeltaTime, ELevelTick Tic
 		if (Pc->IsArmed()) EnsureVisuals();
 	}
 
-	const bool bPlayInFp = Ch->IsFirstPerson() && Pc->IsAlive() && Session->GetModal() == EAshfallModal::None;
+	const bool bPlayInFp = Ch->IsFirstPerson() && !Ch->IsDevHidePlayer() && Pc->IsAlive() && Session->GetModal() == EAshfallModal::None;
 	const bool bWant = bPlayInFp && Pc->IsArmed();
 	if (bWant) bShowingRifle = Pc->RifleActive();
 
@@ -551,7 +551,8 @@ void UAshfallFirstPersonViewModel::TickComponent(float DeltaTime, ELevelTick Tic
 		LastShoves = Pc->Shoves;
 		LastEmpPulses = Pc->EmpPulses;
 		LastOvercharges = Pc->Overcharges;
-		DodgeBlend = ShoveImpulse = EmpImpulse = OverchargeSurge = StrafeRoll = 0.f;
+		LastNanoCasts = Pc->NanoCasts;
+		DodgeBlend = ShoveImpulse = EmpImpulse = OverchargeSurge = NanoCastImpulse = StrafeRoll = 0.f;
 		if (PistolHolder && PistolHolder->IsVisible()) PistolHolder->SetVisibility(false, true);
 		if (RifleHolder && RifleHolder->IsVisible()) RifleHolder->SetVisibility(false, true);
 		UpdateHandsPose(TimeNowNow, CurSpeedNow, 0.f, false, bPlayInFp);
@@ -579,6 +580,8 @@ void UAshfallFirstPersonViewModel::TickComponent(float DeltaTime, ELevelTick Tic
 	else if (Pc->EmpPulses > LastEmpPulses) { LastEmpPulses = Pc->EmpPulses; EmpImpulse = 1.f; }
 	if (LastOvercharges < 0) LastOvercharges = Pc->Overcharges;
 	else if (Pc->Overcharges > LastOvercharges) { LastOvercharges = Pc->Overcharges; OverchargeSurge = 1.f; }
+	if (LastNanoCasts < 0) LastNanoCasts = Pc->NanoCasts;
+	else if (Pc->NanoCasts > LastNanoCasts) { LastNanoCasts = Pc->NanoCasts; NanoCastImpulse = 1.f; }
 
 	const bool bReduced = FAshfallSettings::Get().bReducedMotion;
 	const float CurSpeed = Ch->GetGroundSpeed();
@@ -617,6 +620,7 @@ void UAshfallFirstPersonViewModel::TickComponent(float DeltaTime, ELevelTick Tic
 		ShoveImpulse = FMath::FInterpConstantTo(ShoveImpulse, 0.f, DeltaTime, 1.f / 0.22f);
 		EmpImpulse = FMath::FInterpConstantTo(EmpImpulse, 0.f, DeltaTime, 1.f / 0.28f);
 		OverchargeSurge = FMath::FInterpConstantTo(OverchargeSurge, 0.f, DeltaTime, 1.f / 0.24f);
+		NanoCastImpulse = FMath::FInterpConstantTo(NanoCastImpulse, 0.f, DeltaTime, 1.f / 0.24f);
 	}
 
 	const float Bob = bReduced ? 0.f : AshfallFpViewLocal::BobAmount * FMath::Clamp(CurSpeed / 3.f, 0.f, 1.f) * (1.f - AimBlend * 0.75f);
@@ -626,6 +630,12 @@ void UAshfallFirstPersonViewModel::TickComponent(float DeltaTime, ELevelTick Tic
 	FVector VerbEuler = FVector::ZeroVector;
 	FAshfallViewModelMotion::VerbPose(DodgeBlend, ShoveImpulse, EmpImpulse, OverchargeSurge, Pc->IsOvercharged(),
 		TimeNow, AimBlend, bReduced, VerbOffset, VerbEuler);
+	if (!bReduced && NanoCastImpulse > 0.f)
+	{
+		const float CastSmooth = NanoCastImpulse * NanoCastImpulse * (3.f - 2.f * NanoCastImpulse);
+		VerbOffset += FVector(0.03f, -0.025f, -0.02f) * CastSmooth;
+		VerbEuler += FVector(2.5f, 3.5f, -4.0f) * CastSmooth;
+	}
 
 	const float ReturnSec = 0.13f * FMath::Max(0.25f, ShotRecover / FAshfallWeaponHandlingRules::DefaultRecoverySeconds);
 	RecoilValue = FMath::FInterpConstantTo(RecoilValue, 0.f, DeltaTime, 1.f / ReturnSec);

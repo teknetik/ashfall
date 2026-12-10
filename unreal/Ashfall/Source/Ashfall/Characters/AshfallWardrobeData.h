@@ -7,9 +7,11 @@
 
 class UMaterialInterface;
 class USkeletalMesh;
+class UStaticMesh;
 
 /**
- * Single modular clothing, hair, or gear item skinned to the canonical Ashfall humanoid rig.
+ * Single modular clothing, hair, or gear item skinned to the canonical Ashfall humanoid rig,
+ * or socket-mounted onto a bone (e.g. spine_03 backpacks).
  */
 UCLASS(BlueprintType)
 class ASHFALL_API UAshfallClothingItemData : public UPrimaryDataAsset
@@ -28,6 +30,18 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall|Wardrobe")
 	TSoftObjectPtr<USkeletalMesh> Mesh;
+
+	/** Optional static mesh (used instead of Mesh when set, attached via AttachSocketName). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall|Wardrobe")
+	TSoftObjectPtr<UStaticMesh> StaticMesh;
+
+	/** Optional socket/bone on the leader mesh (e.g. spine_03) for rigid/non-matching pack meshes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall|Wardrobe")
+	FName AttachSocketName = NAME_None;
+
+	/** Relative offset/rotation/scale applied when attaching via AttachSocketName. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall|Wardrobe")
+	FTransform AttachRelativeTransform = FTransform::Identity;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashfall|Wardrobe")
 	TSoftObjectPtr<UMaterialInterface> MaterialOverride;

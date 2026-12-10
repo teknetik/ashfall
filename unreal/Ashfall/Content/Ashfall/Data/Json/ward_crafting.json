@@ -11,14 +11,14 @@
       "stats": {
         "damage": 34,
         "fireInterval": 0.28,
-        "range": 30,
-        "recoil": 38,
+        "range": 40,
+        "recoil": 22,
         "nanoMax": 100,
         "nanoPerShot": 9,
         "nanoRegen": 30,
         "aimAssist": 3.5,
-        "accuracy": 0,
-        "spread": 4,
+        "accuracy": 22,
+        "spread": 1.8,
         "criticalChance": 0,
         "criticalMultiplier": 0,
         "projectileVelocity": 0,
@@ -27,10 +27,10 @@
         "cooling": 0,
         "durability": 100,
         "armourPenetration": 0,
-        "sway": 1.2,
-        "sideKick": 0.9,
-        "recovery": 0.34,
-        "scatterGrowth": 0.35
+        "sway": 0.35,
+        "sideKick": 0.28,
+        "recovery": 0.26,
+        "scatterGrowth": 0.14
       },
       "minStats": {
         "damage": 1,
@@ -237,41 +237,51 @@
         {
           "stat": "sway",
           "op": "add",
-          "value": -0.75,
+          "value": -0.22,
           "byQuality": [
-            -0.6,
-            -0.75,
-            -0.95
+            -0.15,
+            -0.22,
+            -0.28
           ]
         },
         {
           "stat": "sideKick",
           "op": "add",
-          "value": -0.7,
+          "value": -0.16,
           "byQuality": [
-            -0.5,
-            -0.7,
-            -0.82
+            -0.1,
+            -0.16,
+            -0.22
           ]
         },
         {
           "stat": "recovery",
           "op": "add",
-          "value": -0.16,
+          "value": -0.08,
           "byQuality": [
-            -0.1,
-            -0.16,
-            -0.2
+            -0.05,
+            -0.08,
+            -0.1
           ]
         },
         {
           "stat": "scatterGrowth",
           "op": "add",
-          "value": -0.23,
+          "value": -0.08,
           "byQuality": [
-            -0.17,
-            -0.23,
-            -0.28
+            -0.05,
+            -0.08,
+            -0.11
+          ]
+        },
+        {
+          "stat": "criticalChance",
+          "op": "add",
+          "value": 5,
+          "byQuality": [
+            3,
+            5,
+            7
           ]
         }
       ],
@@ -346,7 +356,7 @@
         {
           "stat": "recoil",
           "op": "add",
-          "value": -15,
+          "value": -12,
           "byQuality": []
         },
         {
@@ -358,25 +368,31 @@
         {
           "stat": "sway",
           "op": "add",
-          "value": -0.98,
+          "value": -0.3,
           "byQuality": []
         },
         {
           "stat": "sideKick",
           "op": "add",
-          "value": -0.84,
+          "value": -0.24,
           "byQuality": []
         },
         {
           "stat": "recovery",
           "op": "add",
-          "value": -0.2,
+          "value": -0.1,
           "byQuality": []
         },
         {
           "stat": "scatterGrowth",
           "op": "add",
-          "value": -0.29,
+          "value": -0.12,
+          "byQuality": []
+        },
+        {
+          "stat": "criticalChance",
+          "op": "add",
+          "value": 8,
           "byQuality": []
         }
       ],
@@ -451,6 +467,102 @@
       "requirements": [],
       "requiredTools": [],
       "qualityScale": []
+    },
+    {
+      "id": "mod_rifle_capacitor_cell",
+      "itemId": "rifle_capacitor_cell",
+      "weaponIds": [
+        "weapon_field_rifle"
+      ],
+      "slot": "cell",
+      "effects": [
+        {
+          "stat": "nanoMax",
+          "op": "add",
+          "value": 35,
+          "byQuality": []
+        },
+        {
+          "stat": "nanoRegen",
+          "op": "percent",
+          "value": 20,
+          "byQuality": []
+        },
+        {
+          "stat": "reloadTime",
+          "op": "percent",
+          "value": -10,
+          "byQuality": []
+        }
+      ]
+    },
+    {
+      "id": "mod_rifle_overclocked_cell",
+      "itemId": "rifle_overclocked_cell",
+      "weaponIds": [
+        "weapon_field_rifle"
+      ],
+      "slot": "cell",
+      "effects": [
+        {
+          "stat": "nanoMax",
+          "op": "add",
+          "value": 60,
+          "byQuality": []
+        },
+        {
+          "stat": "nanoPerShot",
+          "op": "add",
+          "value": -2,
+          "byQuality": []
+        },
+        {
+          "stat": "criticalChance",
+          "op": "add",
+          "value": 6,
+          "byQuality": []
+        },
+        {
+          "stat": "nanoRegen",
+          "op": "percent",
+          "value": 25,
+          "byQuality": []
+        }
+      ]
+    },
+    {
+      "id": "mod_rifle_heavy_accelerator_barrel",
+      "itemId": "rifle_heavy_accelerator_barrel",
+      "weaponIds": [
+        "weapon_field_rifle"
+      ],
+      "slot": "barrel",
+      "effects": [
+        {
+          "stat": "damage",
+          "op": "percent",
+          "value": 22,
+          "byQuality": []
+        },
+        {
+          "stat": "armourPenetration",
+          "op": "add",
+          "value": 18,
+          "byQuality": []
+        },
+        {
+          "stat": "range",
+          "op": "add",
+          "value": 15,
+          "byQuality": []
+        },
+        {
+          "stat": "spread",
+          "op": "percent",
+          "value": -15,
+          "byQuality": []
+        }
+      ]
     }
   ],
   "stations": [
@@ -604,7 +716,7 @@
         }
       ],
       "outputQuantity": 1,
-      "knownByDefault": false,
+      "knownByDefault": true,
       "unlocks": [
         {
           "type": "orderStart",
@@ -700,7 +812,7 @@
         }
       ],
       "outputQuantity": 1,
-      "knownByDefault": false,
+      "knownByDefault": true,
       "unlocks": [
         {
           "type": "orderStart",
@@ -2011,7 +2123,7 @@
         }
       ],
       "outputQuantity": 1,
-      "knownByDefault": false,
+      "knownByDefault": true,
       "unlocks": [
         {
           "type": "acquireItem",
@@ -2052,7 +2164,7 @@
         }
       ],
       "outputQuantity": 1,
-      "knownByDefault": false,
+      "knownByDefault": true,
       "unlocks": [
         {
           "type": "acquireItem",
@@ -2749,6 +2861,2368 @@
       "craftXp": 10,
       "skillUse": 0.75,
       "assembly": ""
+    },
+    {
+      "id": "recipe_nano_substrate",
+      "name": "Nano-Implant Substrate",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "nano_substrate",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nanite_residue",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Component",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "engineering",
+      "craftXp": 4,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_hand_mk1",
+      "name": "Steady-Grip Hand Shell Mk I",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_hand_mk1",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "droid_servo_damaged",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_wrist_mk1",
+      "name": "Lattice Wrist Shell Mk I",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_wrist_mk1",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_feet_mk1",
+      "name": "Kinetic Stride Feet Shell Mk I",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_feet_mk1",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "tread_strut",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_arms_mk1",
+      "name": "Braced Forearm Shell Mk I",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_arms_mk1",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "rivet_stock",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_chest_mk1",
+      "name": "Subdermal Chest Shell Mk I",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_chest_mk1",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 6,
+      "skill": "engineering",
+      "craftXp": 9,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_waist_mk1",
+      "name": "Stabiliser Waist Shell Mk I",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_waist_mk1",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "strap_webbing",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_legs_mk1",
+      "name": "Servo-Assist Leg Shell Mk I",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_legs_mk1",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "droid_servo_damaged",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_hand_mk2",
+      "name": "Precision Hand Shell Mk II",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_hand_mk2",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "actuator_intact",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 7,
+      "skill": "engineering",
+      "craftXp": 14,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_eye_mk2",
+      "name": "Tactical Optic Shell Mk II",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_eye_mk2",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "optic_visor_lens",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 7,
+      "skill": "engineering",
+      "craftXp": 14,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_chest_mk2",
+      "name": "Armoured Thoracic Shell Mk II",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_chest_mk2",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nanoweave_backing",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 8,
+      "skill": "engineering",
+      "craftXp": 16,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_feet_mk2",
+      "name": "Reflex Tendon Feet Shell Mk II",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_feet_mk2",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "tread_strut",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "actuator_intact",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 7,
+      "skill": "engineering",
+      "craftXp": 14,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_wrist_mk2",
+      "name": "Overclocked Wrist Shell Mk II",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_wrist_mk2",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "charge_cell_core",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 7,
+      "skill": "engineering",
+      "craftXp": 14,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_arms_mk2",
+      "name": "Recoil-Damped Arm Shell Mk II",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_arms_mk2",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "armoured_shell_casing",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 7,
+      "skill": "engineering",
+      "craftXp": 14,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_waist_mk2",
+      "name": "Core-Support Waist Shell Mk II",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_waist_mk2",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "chest_rig_harness",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 7,
+      "skill": "engineering",
+      "craftXp": 14,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_legs_mk2",
+      "name": "Phantom-Stride Leg Shell Mk II",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_legs_mk2",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nanoweave_backing",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "actuator_intact",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 7,
+      "skill": "engineering",
+      "craftXp": 14,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_pistol_core",
+      "name": "Pistol Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_pistol_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "actuator_intact",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_pistol_boost",
+      "name": "Pistol Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_pistol_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "optic_lens_cracked",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_pistol_tune",
+      "name": "Pistol Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_pistol_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_rifle_core",
+      "name": "Rifle Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_rifle_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "optic_visor_lens",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_rifle_boost",
+      "name": "Rifle Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_rifle_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_rifle_tune",
+      "name": "Rifle Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_rifle_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "capacitor_filament",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_crit_core",
+      "name": "Critical Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_crit_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "optic_visor_lens",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_ranged_boost",
+      "name": "Ballistics Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_ranged_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "hardened_slug_core",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_recoil_tune",
+      "name": "Recoil Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_recoil_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "droid_servo_damaged",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_health_core",
+      "name": "Vitality Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_health_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_biogel",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_nanosuture",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_health_boost",
+      "name": "Vitality Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_health_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_biogel",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_dressing",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_health_tune",
+      "name": "Vitality Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_health_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_dressing",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_armour_core",
+      "name": "Plating Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_armour_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "ceramic_ballistic_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_armour_boost",
+      "name": "Plating Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_armour_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "salvaged_chest_plate",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_armour_tune",
+      "name": "Plating Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_armour_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_dodge_core",
+      "name": "Evasion Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_dodge_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "actuator_intact",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "tread_strut",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_dodge_boost",
+      "name": "Evasion Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_dodge_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "tread_strut",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "reinforced_sole",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_stamina_tune",
+      "name": "Recovery Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_stamina_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "hound_meat",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_stealth_core",
+      "name": "Stealth Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_stealth_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nanoweave_backing",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_stealth_boost",
+      "name": "Stealth Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_stealth_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "padded_liner",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_perception_tune",
+      "name": "Perception Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_perception_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "optic_lens_cracked",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_eng_core",
+      "name": "Engineering Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_eng_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "charge_cell_core",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_eng_boost",
+      "name": "Engineering Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_eng_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_eng_tune",
+      "name": "Engineering Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_eng_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "droid_servo_damaged",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "copper_filament",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_med_core",
+      "name": "Medicine Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_med_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_nanosuture",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "med_biogel",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 5,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_nano_boost",
+      "name": "Lattice Boost Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_nano_boost",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_nano_tune",
+      "name": "Efficiency Tune Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_nano_tune",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "",
+      "craftSeconds": 3,
+      "skill": "nanotechnology",
+      "craftXp": 6,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_head_mk3",
+      "name": "Quantum Neural Shell Mk III",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_head_mk3",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nano_dormant_matrix",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": false,
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "nano_dormant_matrix"
+        }
+      ],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 35
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "Recover a Dormant Nanite Matrix in the deep Berms.",
+      "craftSeconds": 10,
+      "skill": "engineering",
+      "craftXp": 25,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_hand_mk3",
+      "name": "Apex Gunner Hand Shell Mk III",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_hand_mk3",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nano_targeting_core",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "actuator_intact",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": false,
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "nano_targeting_core"
+        }
+      ],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 35
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "Recover a Sandboxed Targeting Sub-Core from Reapers or Sentinels.",
+      "craftSeconds": 10,
+      "skill": "engineering",
+      "craftXp": 25,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_shell_chest_mk3",
+      "name": "Aegis Subdermal Shell Mk III",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "shell_chest_mk3",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 3,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nano_resonator_shard",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "ceramic_ballistic_plate",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": false,
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "nano_resonator_shard"
+        }
+      ],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 35
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "Recover a Quantum Resonator Shard from a Scrap Reaper.",
+      "craftSeconds": 10,
+      "skill": "engineering",
+      "craftXp": 25,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_foreman_core",
+      "name": "Foreman Actuator Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_foreman_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "foreman_control_core",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "actuator_intact",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": false,
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "foreman_control_core"
+        }
+      ],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "Defeat the Depot Foreman to recover his Control Core.",
+      "craftSeconds": 8,
+      "skill": "nanotechnology",
+      "craftXp": 20,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_sentinel_core",
+      "name": "Sentinel Optic Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_sentinel_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "sentinel_optic",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": false,
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "sentinel_optic"
+        }
+      ],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "Recover a Sentinel Optic from a Post Sentinel.",
+      "craftSeconds": 8,
+      "skill": "nanotechnology",
+      "craftXp": 20,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_cluster_reaper_core",
+      "name": "Reaper Reflex Core Cluster",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "cluster_reaper_core",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "reaper_blade",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "tread_strut",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": false,
+      "unlocks": [
+        {
+          "type": "acquireItem",
+          "id": "reaper_blade"
+        }
+      ],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Implant",
+      "lockedHint": "Recover a Reaper Blade from a Scrap Reaper.",
+      "craftSeconds": 8,
+      "skill": "nanotechnology",
+      "craftXp": 20,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_rifle_capacitor_cell",
+      "name": "Rifle Capacitor Cell",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "rifle_capacitor_cell",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "charge_cell_core",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "WeaponMod",
+      "lockedHint": "",
+      "craftSeconds": 8,
+      "skill": "engineering",
+      "craftXp": 12,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_rifle_overclocked_cell",
+      "name": "Rifle Overclocked Cell",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "rifle_overclocked_cell",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "charge_cell_core",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 35
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "WeaponMod",
+      "lockedHint": "",
+      "craftSeconds": 8,
+      "skill": "engineering",
+      "craftXp": 20,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_rifle_heavy_accelerator_barrel",
+      "name": "Rifle Heavy Accelerator Barrel",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "rifle_heavy_accelerator_barrel",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "lattice_shard",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "optic_lens_cracked",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 35
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "WeaponMod",
+      "lockedHint": "",
+      "craftSeconds": 9,
+      "skill": "engineering",
+      "craftXp": 22,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_pip_breach_charge",
+      "name": "Pip Breach Charge",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "pip_breach_charge",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "scrap_alloy",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nanite_residue",
+          "quantity": 2,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 2,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Gear",
+      "lockedHint": "",
+      "craftSeconds": 4,
+      "skill": "engineering",
+      "craftXp": 8,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_hijack_chip",
+      "name": "Lattice Override Chip",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "hijack_chip",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "micro_capacitor",
+          "quantity": 2,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Gear",
+      "lockedHint": "",
+      "craftSeconds": 6,
+      "skill": "nanotechnology",
+      "craftXp": 12,
+      "skillUse": 0.5,
+      "assembly": ""
+    },
+    {
+      "id": "recipe_recon_drone_chip",
+      "name": "Air Recon Drone Chip",
+      "stationId": "station_field_fabricator",
+      "requiresWeaponId": "",
+      "outputItemId": "recon_drone_chip",
+      "outputWeaponId": "",
+      "outputSlots": [],
+      "inputs": [
+        {
+          "kind": "item",
+          "id": "alloy_plate",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "wound_coil",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "charge_cell_core",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "optic_lens_cracked",
+          "quantity": 1,
+          "stage": ""
+        },
+        {
+          "kind": "item",
+          "id": "nano_substrate",
+          "quantity": 1,
+          "stage": ""
+        }
+      ],
+      "outputQuantity": 1,
+      "knownByDefault": true,
+      "unlocks": [],
+      "requirements": [
+        {
+          "stat": "engineering",
+          "minimum": 25
+        }
+      ],
+      "requiredTools": [],
+      "requiredSchematics": [],
+      "group": "Gear",
+      "lockedHint": "",
+      "craftSeconds": 9,
+      "skill": "engineering",
+      "craftXp": 18,
+      "skillUse": 0.5,
+      "assembly": ""
     }
   ],
   "lootTables": [
@@ -2793,6 +5267,38 @@
           "maxQuantity": 1,
           "chance": 0.3,
           "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_substrate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_pistol_tune",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.14,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_perception_tune",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.14,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_wrist_mk1",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.1,
+          "pityAfter": 0,
           "guaranteeUntilCollected": false
         }
       ]
@@ -2871,6 +5377,46 @@
           "chance": 0.4,
           "pityAfter": 3,
           "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_substrate",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_hand_mk1",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.18,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_arms_mk1",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.15,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_armour_tune",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.16,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_eng_tune",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.14,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
         }
       ]
     },
@@ -2947,6 +5493,30 @@
           "maxQuantity": 1,
           "chance": 0.3,
           "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_foreman_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.85,
+          "pityAfter": 2,
+          "guaranteeUntilCollected": true
+        },
+        {
+          "itemId": "cluster_pistol_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.65,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_chest_mk2",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 0,
           "guaranteeUntilCollected": false
         }
       ]
@@ -3328,6 +5898,46 @@
           "chance": 0.5,
           "pityAfter": 2,
           "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "nano_substrate",
+          "minQuantity": 1,
+          "maxQuantity": 2,
+          "chance": 0.55,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_hand_mk2",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.12,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_pistol_boost",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_rifle_boost",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.18,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_ranged_boost",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.16,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
         }
       ]
     },
@@ -3428,6 +6038,38 @@
           "maxQuantity": 2,
           "chance": 0.4,
           "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_eye_mk2",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.14,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_crit_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.16,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_dodge_boost",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.16,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_nano_boost",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.16,
+          "pityAfter": 0,
           "guaranteeUntilCollected": false
         }
       ]
@@ -3958,6 +6600,30 @@
           "chance": 0.2,
           "pityAfter": 4,
           "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_reaper_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.65,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_dodge_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.3,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_feet_mk2",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.25,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
         }
       ]
     },
@@ -4058,6 +6724,30 @@
           "maxQuantity": 1,
           "chance": 0.2,
           "pityAfter": 4,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_sentinel_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.65,
+          "pityAfter": 3,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_rifle_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_head_mk3",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.2,
+          "pityAfter": 0,
           "guaranteeUntilCollected": false
         }
       ]
@@ -4261,6 +6951,38 @@
           "chance": 0.35,
           "pityAfter": 3,
           "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_hand_mk3",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_chest_mk3",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.35,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_health_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_armour_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.45,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
         }
       ]
     },
@@ -4306,6 +7028,30 @@
           "chance": 0.3,
           "pityAfter": 3,
           "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_legs_mk1",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.15,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_health_boost",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.16,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_stealth_core",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.12,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
         }
       ]
     },
@@ -4350,6 +7096,22 @@
           "maxQuantity": 1,
           "chance": 0.5,
           "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_chest_mk1",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.18,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_armour_boost",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.18,
+          "pityAfter": 0,
           "guaranteeUntilCollected": false
         }
       ]
@@ -4432,6 +7194,30 @@
           "maxQuantity": 2,
           "chance": 0.5,
           "pityAfter": 2,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "shell_feet_mk1",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.16,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_stamina_tune",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.18,
+          "pityAfter": 0,
+          "guaranteeUntilCollected": false
+        },
+        {
+          "itemId": "cluster_stealth_boost",
+          "minQuantity": 1,
+          "maxQuantity": 1,
+          "chance": 0.12,
+          "pityAfter": 0,
           "guaranteeUntilCollected": false
         }
       ]
@@ -4574,6 +7360,10 @@
     {
       "id": "Vehicle",
       "label": "Mule parts & modules"
+    },
+    {
+      "id": "Implant",
+      "label": "Implants & clusters"
     }
   ],
   "statLabels": [
@@ -4674,6 +7464,13 @@
       "format": "0%",
       "unit": "",
       "lowerIsBetter": true
+    },
+    {
+      "stat": "criticalChance",
+      "label": "Crit chance",
+      "format": "0.#",
+      "unit": "%",
+      "lowerIsBetter": false
     }
   ],
   "rattleClips": [

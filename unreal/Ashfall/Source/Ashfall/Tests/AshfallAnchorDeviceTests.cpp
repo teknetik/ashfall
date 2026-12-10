@@ -6,6 +6,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Tests/AshfallTestHelpers.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Game/AshfallCharacterModel.h"
@@ -109,9 +110,49 @@ bool FAshfallAnchorWristRigTest::RunTest(const FString& Parameters)
 	const FTransform Down = Rig->ComputePose(0.f, 0.f);
 	const FTransform Up = Rig->ComputePose(1.f, 0.f);
 	TestTrue(TEXT("raised pose brings wrist up and forward"), Up.GetLocation().Z > Down.GetLocation().Z + 10.f && Up.GetLocation().X > Down.GetLocation().X);
+	const FTransform WarmupPose = Rig->ComputeCastPose(EAshfallNanoCastPhase::Warmup, 1.f, 0.f);
+	const FTransform ThrustPose = Rig->ComputeCastPose(EAshfallNanoCastPhase::Thrust, 1.f, 0.f);
+	const FTransform RecoverDone = Rig->ComputeCastPose(EAshfallNanoCastPhase::Recover, 1.f, 0.f);
+	TestTrue(TEXT("cast warmup raises wrist above lowered pose"), WarmupPose.GetLocation().Z > Down.GetLocation().Z + 10.f);
+	TestTrue(TEXT("cast thrust extends substantially further forward than warmup and raised"),
+		ThrustPose.GetLocation().X > WarmupPose.GetLocation().X + 10.f && ThrustPose.GetLocation().X > Up.GetLocation().X + 10.f);
+	TestTrue(TEXT("cast recover finishes at lowered pose"), RecoverDone.GetLocation().Equals(Down.GetLocation(), 1e-2f));
 	TestTrue(TEXT("device relative transform sits on wrist"), UAshfallAnchorWristRig::DeviceRelativeTransform().GetScale3D().X > 0.5f);
 	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, UAshfallAnchorWristRig::DeviceAssetPath());
 	TestNotNull(TEXT("imported SM_AnchorDevice static mesh loads"), Mesh);
+
+	USkeletalMesh* PilotMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Ashfall/MetaHumans/Assembled/MHC_Pilot_Male/Body/SKM_MHC_Pilot_Male_BodyMesh.SKM_MHC_Pilot_Male_BodyMesh"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (TestNotNull(TEXT("MetaHuman Pilot body mesh loads for wrist reach check"), PilotMesh))
+	{
+		const FReferenceSkeleton& Ref = PilotMesh->GetRefSkeleton();
+		auto CompSpaceOf = [&Ref](const TCHAR* BoneName) -> FTransform
+		{
+			int32 Idx = Ref.FindBoneIndex(FName(BoneName));
+			FTransform Acc = FTransform::Identity;
+			while (Idx != INDEX_NONE)
+			{
+				Acc = Acc * Ref.GetRefBonePose()[Idx];
+				Idx = Ref.GetParentIndex(Idx);
+			}
+			return Acc;
+		};
+		const FVector UpperLoc = CompSpaceOf(TEXT("upperarm_l")).GetLocation();
+		const FVector LowerLoc = CompSpaceOf(TEXT("lowerarm_l")).GetLocation();
+		const FVector HandLoc = CompSpaceOf(TEXT("hand_l")).GetLocation();
+		const double ArmLength = FVector::Dist(UpperLoc, LowerLoc) + FVector::Dist(LowerLoc, HandLoc);
+
+		FVector MeshRelLoc = FVector::ZeroVector;
+		FTransform WristInCam = FTransform::Identity;
+		FVector LeftHandCam = FVector::ZeroVector;
+		UAshfallAnchorWristRig::ComputeRaisedArmGeometryForTest(MeshRelLoc, WristInCam, LeftHandCam);
+
+		const FTransform MeshInCam(FRotator(0.0, -90.0, 0.0), MeshRelLoc, FVector::OneVector);
+		const FVector ShoulderCam = MeshInCam.TransformPosition(UpperLoc);
+		const double TargetReach = FVector::Dist(ShoulderCam, LeftHandCam);
+		TestTrue(FString::Printf(TEXT("raised hand target %.1f cm is within arm reach %.1f cm"), TargetReach, ArmLength), TargetReach <= ArmLength * 0.96);
+		TestTrue(TEXT("hand sits further forward than wrist device so it does not occlude"), LeftHandCam.X > WristInCam.GetLocation().X);
+		TestTrue(TEXT("hand sits lower than wrist device so dorsal emitter stays clear"), LeftHandCam.Z < WristInCam.GetLocation().Z);
+	}
 	return true;
 }
 

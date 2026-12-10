@@ -449,7 +449,14 @@ FAshfallWeaponStats FAshfallWeaponStatPipeline::ApplyCharacter(const FAshfallWea
 	const float CharacterAccuracy = Has(TEXT("accuracy")) ? Character->Stat(TEXT("accuracy")) : 0.f;
 	const FString Skill = SkillFor(WeaponId);
 	const bool bKnownSkill = !Skill.IsEmpty() && Data.Skills.ContainsByPredicate([&Skill](const FAshfallCharacterSkill& Row) { return Row.Id.Equals(Skill, ESearchCase::CaseSensitive); });
-	S.Accuracy = Accuracy(S.Accuracy, CharacterAccuracy, bKnownSkill ? Character->Stat(Skill) : 0.f);
+	const float WeaponSkill = bKnownSkill ? FMath::Max(0.f, Character->Stat(Skill)) : 0.f;
+	S.Accuracy = Accuracy(S.Accuracy, CharacterAccuracy, WeaponSkill);
+	if (WeaponSkill > 0.f)
+	{
+		S.Damage *= (1.f + WeaponSkill * SkillDamagePerPoint);
+		S.CriticalChance = FMath::Clamp(S.CriticalChance + WeaponSkill * SkillCritPerPoint, 0.f, 100.f);
+		S.ArmourPenetration = FMath::Max(0.f, S.ArmourPenetration + WeaponSkill * SkillArmourPenPerPoint);
+	}
 	if (Has(TEXT("criticalChance")))
 	{
 		S.CriticalChance = FMath::Clamp(S.CriticalChance + Character->Stat(TEXT("criticalChance")) * 100.f, 0.f, 100.f);

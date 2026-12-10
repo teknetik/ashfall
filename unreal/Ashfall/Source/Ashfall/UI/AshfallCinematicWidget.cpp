@@ -234,7 +234,7 @@ void UAshfallCinematicWidget::SyncFromSubsystem()
 	{
 		const bool bInteractive = St.InteractKind != EAshfallCineInteractKind::None;
 		ControlsHintText->SetText(FText::FromString(bInteractive
-			? (St.InteractKind == EAshfallCineInteractKind::LatticeTab ? TEXT("[Tab] / [Space] Calibrate   ·   [Esc] Skip") : TEXT("[F] / [Space] Scan   ·   [Esc] Skip"))
+			? (St.InteractKind == EAshfallCineInteractKind::LatticeTab ? TEXT("[I] / [Space] Calibrate   ·   [Esc] Skip") : TEXT("[F] / [Space] Scan   ·   [Esc] Skip"))
 			: TEXT("[Space] Next   ·   [Esc] Skip")));
 	}
 }
@@ -268,7 +268,7 @@ FReply UAshfallCinematicWidget::NativeOnPreviewKeyDown(const FGeometry& MyGeomet
 		Cine->SkipSequence();
 		return FReply::Handled();
 	}
-	if (Interact == EAshfallCineInteractKind::LatticeTab && (Key == EKeys::Tab || Key == EKeys::SpaceBar || Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom))
+	if (Interact == EAshfallCineInteractKind::LatticeTab && (Key == EKeys::I || Key == EKeys::Tab || Key == EKeys::SpaceBar || Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom))
 	{
 		AshfallInterfaceAudio::Play(this, EAshfallCue::SystemSelect);
 		Cine->AdvanceBeat();

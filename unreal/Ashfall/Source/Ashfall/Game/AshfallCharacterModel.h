@@ -81,6 +81,7 @@ public:
 	int32 PackSlotCapacity() const { return SlotCapacity(Calculated); }
 
 	TArray<FAshfallCharacterModificationSocket> ModificationSockets(const FString& EquipmentSlot) const;
+	bool AcceptsModification(FName HostId, const FString& Slot, int32 Index, FName ItemId) const;
 	/** None when the socket is empty. */
 	FName InstalledModification(const FString& EquipmentSlot, int32 SocketIndex) const;
 	bool CanInstallModification(const FString& EquipmentSlot, int32 SocketIndex, FName ItemId, FString& OutReason) const;
@@ -162,7 +163,6 @@ private:
 	static FString ModificationKey(const FString& Slot, int32 Index);
 	static bool SplitKey(const FString& Key, FString& OutSlot, int32& OutIndex);
 	TArray<FAshfallCharacterModificationSocket> Sockets(FName ItemId, const FString& Slot) const;
-	bool AcceptsModification(FName HostId, const FString& Slot, int32 Index, FName ItemId) const;
 	void ReturnModifications(const FString& Slot, FLoadout& Next, TArray<FChange>& Changes) const;
 	float ModificationWeight(const FLoadout& Installed) const;
 	float ItemWeight(FName Id) const;

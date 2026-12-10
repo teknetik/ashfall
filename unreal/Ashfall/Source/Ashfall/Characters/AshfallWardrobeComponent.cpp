@@ -4,9 +4,12 @@
 #include "Animation/Skeleton.h"
 #include "Characters/AshfallMetaHumanFaceAnimInstance.h"
 #include "Characters/AshfallWardrobeData.h"
+#include "Components/MeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Game/AshfallCharacterModel.h"
 #include "GameFramework/Character.h"
 #include "GroomAsset.h"
@@ -1067,6 +1070,79 @@ bool UAshfallWardrobeComponent::EquipItem(const UAshfallClothingItemData* Item, 
 	}
 
 	USkeletalMeshComponent* Leader = ResolveLeaderMesh();
+	const FAshfallGarmentStyleOverride ResolvedStyle = OptionalStyle
+		? FAshfallGarmentStyleOverride::Resolve(Item->DefaultStyle, *OptionalStyle)
+		: Item->DefaultStyle;
+
+	auto ClearSkeletalSlot = [this, Item]()
+	{
+		if (TObjectPtr<USkeletalMeshComponent>* OldSk = SlotComponents.Find(Item->Slot))
+		{
+			if (USkeletalMeshComponent* Comp = OldSk->Get())
+			{
+				Comp->SetLeaderPoseComponent(nullptr);
+				Comp->SetSkeletalMeshAsset(nullptr);
+				ApplyVisibilityToSlotComponent(Comp, false);
+			}
+		}
+	};
+	auto ClearStaticSlot = [this, Item]()
+	{
+		if (TObjectPtr<UStaticMeshComponent>* OldSm = StaticSlotComponents.Find(Item->Slot))
+		{
+			if (UStaticMeshComponent* Comp = OldSm->Get())
+			{
+				Comp->SetStaticMesh(nullptr);
+				ApplyVisibilityToPrimitive(Comp, false);
+			}
+		}
+	};
+
+	// Case A: Socket-mounted static mesh (e.g. canvas rucksack or FAB static pack).
+	if (!Item->StaticMesh.IsNull())
+	{
+		UStaticMesh* LoadedStatic = bLoadSync ? Item->StaticMesh.LoadSynchronous() : Item->StaticMesh.Get();
+		if (!LoadedStatic)
+		{
+			return false;
+		}
+		ClearSkeletalSlot();
+		UStaticMeshComponent* StaticComp = FindOrCreateStaticSlotComponent(Item->Slot, Leader);
+		if (!StaticComp)
+		{
+			return false;
+		}
+		StaticComp->SetStaticMesh(LoadedStatic);
+		const FName SocketName = !Item->AttachSocketName.IsNone() ? Item->AttachSocketName : FName(TEXT("spine_03"));
+		if (Leader)
+		{
+			StaticComp->AttachToComponent(Leader, FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
+		}
+		StaticComp->SetRelativeTransform(Item->AttachRelativeTransform);
+		if (!Item->MaterialOverride.IsNull())
+		{
+			if (UMaterialInterface* MatOverride = bLoadSync ? Item->MaterialOverride.LoadSynchronous() : Item->MaterialOverride.Get())
+			{
+				const int32 MatCount = StaticComp->GetNumMaterials();
+				for (int32 Index = 0; Index < MatCount; ++Index)
+				{
+					StaticComp->SetMaterial(Index, MatOverride);
+				}
+			}
+		}
+		ApplyStyleToComponent(StaticComp, ResolvedStyle);
+		ApplyVisibilityToPrimitive(StaticComp, true);
+
+		EquippedItems.Add(Item->Slot, Item);
+		ResolvedStyles.Add(Item->Slot, ResolvedStyle);
+		RefreshBodyMask();
+		if (!bSuppressAutoMerge)
+		{
+			OnWardrobeChanged.Broadcast();
+		}
+		return true;
+	}
+
 	USkeletalMesh* LoadedMesh = nullptr;
 	if (!Item->Mesh.IsNull())
 	{
@@ -1078,12 +1154,16 @@ bool UAshfallWardrobeComponent::EquipItem(const UAshfallClothingItemData* Item, 
 	const bool bBothMetaHuman = LeaderSkel && ItemSkel
 		&& LeaderSkel->GetName().Contains(TEXT("metahuman_base_skel"))
 		&& ItemSkel->GetName().Contains(TEXT("metahuman_base_skel"));
-	if (LeaderSkel && ItemSkel && LeaderSkel != ItemSkel && !bBothMetaHuman)
+	const bool bSkeletonMismatch = LeaderSkel && ItemSkel && LeaderSkel != ItemSkel && !bBothMetaHuman;
+	const bool bSocketAttach = bSkeletonMismatch && !Item->AttachSocketName.IsNone();
+	if (bSkeletonMismatch && !bSocketAttach)
 	{
 		UE_LOG(LogAshfall, Verbose, TEXT("EquipItem skipped skeleton mismatch (%s vs %s) for item %s"),
 			*GetNameSafe(LeaderSkel), *GetNameSafe(ItemSkel), *Item->GetName());
 		return false;
 	}
+
+	ClearStaticSlot();
 
 	USkeletalMeshComponent* SlotComp = FindOrCreateSlotComponent(Item->Slot, Leader);
 	if (!SlotComp)
@@ -1094,12 +1174,24 @@ bool UAshfallWardrobeComponent::EquipItem(const UAshfallClothingItemData* Item, 
 
 	if (Leader)
 	{
-		if (SlotComp->GetAttachParent() != Leader)
+		if (bSocketAttach)
 		{
-			SlotComp->AttachToComponent(Leader, FAttachmentTransformRules::SnapToTargetIncludingScale);
+			// Case B: Rigid socket attachment for cross-skeleton packs (e.g. SK_Cloth_WardCargoRig on MetaHuman spine_03).
+			SlotComp->SetLeaderPoseComponent(nullptr);
+			SlotComp->AttachToComponent(Leader, FAttachmentTransformRules::SnapToTargetIncludingScale, Item->AttachSocketName);
+			SlotComp->SetRelativeTransform(Item->AttachRelativeTransform);
 		}
-		SlotComp->SetLeaderPoseComponent(Leader, true);
-		AshfallWardrobeInternal::RefreshLeaderRequiredBones(Leader);
+		else
+		{
+			// Case C: Matching skeleton / normal LeaderPose attachment.
+			if (SlotComp->GetAttachParent() != Leader || !SlotComp->GetAttachSocketName().IsNone())
+			{
+				SlotComp->AttachToComponent(Leader, FAttachmentTransformRules::SnapToTargetIncludingScale);
+			}
+			SlotComp->SetRelativeTransform(FTransform::Identity);
+			SlotComp->SetLeaderPoseComponent(Leader, true);
+			AshfallWardrobeInternal::RefreshLeaderRequiredBones(Leader);
+		}
 	}
 
 	if (!Item->MaterialOverride.IsNull())
@@ -1114,10 +1206,6 @@ bool UAshfallWardrobeComponent::EquipItem(const UAshfallClothingItemData* Item, 
 		}
 	}
 
-	const FAshfallGarmentStyleOverride ResolvedStyle = OptionalStyle
-		? FAshfallGarmentStyleOverride::Resolve(Item->DefaultStyle, *OptionalStyle)
-		: Item->DefaultStyle;
-
 	ApplyStyleToComponent(SlotComp, ResolvedStyle);
 	ApplyVisibilityToSlotComponent(SlotComp, true);
 
@@ -1125,7 +1213,7 @@ bool UAshfallWardrobeComponent::EquipItem(const UAshfallClothingItemData* Item, 
 	ResolvedStyles.Add(Item->Slot, ResolvedStyle);
 
 	RefreshBodyMask();
-	if (bMergeSlotsOnApply && !bSuppressAutoMerge)
+	if (bMergeSlotsOnApply && !bSuppressAutoMerge && !bSocketAttach)
 	{
 		TryMergeEquippedMeshes();
 	}
@@ -1154,6 +1242,14 @@ bool UAshfallWardrobeComponent::UnequipSlot(EAshfallClothingSlot Slot)
 			Comp->SetLeaderPoseComponent(nullptr);
 			Comp->SetSkeletalMeshAsset(nullptr);
 			ApplyVisibilityToSlotComponent(Comp, false);
+		}
+	}
+	if (TObjectPtr<UStaticMeshComponent>* StaticPtr = StaticSlotComponents.Find(Slot))
+	{
+		if (UStaticMeshComponent* StaticComp = StaticPtr->Get())
+		{
+			StaticComp->SetStaticMesh(nullptr);
+			ApplyVisibilityToPrimitive(StaticComp, false);
 		}
 	}
 
@@ -1198,6 +1294,14 @@ void UAshfallWardrobeComponent::ClearAllSlots()
 			Comp->SetLeaderPoseComponent(nullptr);
 			Comp->SetSkeletalMeshAsset(nullptr);
 			ApplyVisibilityToSlotComponent(Comp, false);
+		}
+	}
+	for (const TPair<EAshfallClothingSlot, TObjectPtr<UStaticMeshComponent>>& Pair : StaticSlotComponents)
+	{
+		if (UStaticMeshComponent* StaticComp = Pair.Value.Get())
+		{
+			StaticComp->SetStaticMesh(nullptr);
+			ApplyVisibilityToPrimitive(StaticComp, false);
 		}
 	}
 
@@ -1349,8 +1453,18 @@ bool UAshfallWardrobeComponent::TryMergeEquippedMeshes()
 	{
 		if (USkeletalMeshComponent* Comp = Pair.Value.Get())
 		{
-			const bool bHasItem = EquippedItems.Contains(Pair.Key);
+			const UAshfallClothingItemData* EqItem = EquippedItems.FindRef(Pair.Key);
+			const bool bHasItem = EqItem != nullptr && EqItem->StaticMesh.IsNull();
 			ApplyVisibilityToSlotComponent(Comp, bHasItem);
+		}
+	}
+	for (const TPair<EAshfallClothingSlot, TObjectPtr<UStaticMeshComponent>>& Pair : StaticSlotComponents)
+	{
+		if (UStaticMeshComponent* StaticComp = Pair.Value.Get())
+		{
+			const UAshfallClothingItemData* EqItem = EquippedItems.FindRef(Pair.Key);
+			const bool bHasItem = EqItem != nullptr && !EqItem->StaticMesh.IsNull();
+			ApplyVisibilityToPrimitive(StaticComp, bHasItem);
 		}
 	}
 	UpdateMergedVisibility();
@@ -1542,8 +1656,18 @@ void UAshfallWardrobeComponent::SetBodyHidden(bool bHidden, bool bCastHiddenShad
 	{
 		if (USkeletalMeshComponent* Comp = Pair.Value.Get())
 		{
-			const bool bHasItem = EquippedItems.Contains(Pair.Key);
+			const UAshfallClothingItemData* EqItem = EquippedItems.FindRef(Pair.Key);
+			const bool bHasItem = EqItem != nullptr && EqItem->StaticMesh.IsNull();
 			ApplyVisibilityToSlotComponent(Comp, bHasItem);
+		}
+	}
+	for (const TPair<EAshfallClothingSlot, TObjectPtr<UStaticMeshComponent>>& Pair : StaticSlotComponents)
+	{
+		if (UStaticMeshComponent* StaticComp = Pair.Value.Get())
+		{
+			const UAshfallClothingItemData* EqItem = EquippedItems.FindRef(Pair.Key);
+			const bool bHasItem = EqItem != nullptr && !EqItem->StaticMesh.IsNull();
+			ApplyVisibilityToPrimitive(StaticComp, bHasItem);
 		}
 	}
 
@@ -1734,6 +1858,54 @@ USkeletalMeshComponent* UAshfallWardrobeComponent::FindOrCreateSlotComponent(EAs
 	return Comp;
 }
 
+UStaticMeshComponent* UAshfallWardrobeComponent::FindOrCreateStaticSlotComponent(EAshfallClothingSlot Slot, USkeletalMeshComponent* LeaderMesh)
+{
+	if (TObjectPtr<UStaticMeshComponent>* Existing = StaticSlotComponents.Find(Slot))
+	{
+		if (UStaticMeshComponent* Comp = Existing->Get())
+		{
+			return Comp;
+		}
+	}
+
+	AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		return nullptr;
+	}
+
+	const FName CompName = MakeUniqueObjectName(
+		Owner,
+		UStaticMeshComponent::StaticClass(),
+		FName(*(FAshfallWardrobeMaskHelper::GetSlotComponentName(Slot).ToString() + TEXT("_Static"))));
+
+	UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Owner, CompName);
+	if (!Comp)
+	{
+		return nullptr;
+	}
+
+	Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Comp->SetGenerateOverlapEvents(false);
+
+	if (LeaderMesh)
+	{
+		Comp->SetupAttachment(LeaderMesh);
+	}
+	else if (USceneComponent* Root = Owner->GetRootComponent())
+	{
+		Comp->SetupAttachment(Root);
+	}
+
+	if (Owner->GetWorld() && !Comp->IsRegistered())
+	{
+		Comp->RegisterComponent();
+	}
+
+	StaticSlotComponents.Add(Slot, Comp);
+	return Comp;
+}
+
 USkeletalMeshComponent* UAshfallWardrobeComponent::FindOrCreateMergedComponent(USkeletalMeshComponent* LeaderMesh)
 {
 	if (MergedSlotComponent.Get())
@@ -1842,7 +2014,7 @@ void UAshfallWardrobeComponent::ApplyBodyMorphToLeader(USkeletalMeshComponent* L
 	}
 }
 
-void UAshfallWardrobeComponent::ApplyStyleToMaterialSlot(USkeletalMeshComponent* Comp, int32 MaterialIndex, const FAshfallGarmentStyleOverride& Style) const
+void UAshfallWardrobeComponent::ApplyStyleToMaterialSlot(UMeshComponent* Comp, int32 MaterialIndex, const FAshfallGarmentStyleOverride& Style) const
 {
 	if (!Comp)
 	{
@@ -1872,7 +2044,7 @@ void UAshfallWardrobeComponent::ApplyStyleToMaterialSlot(USkeletalMeshComponent*
 	}
 }
 
-void UAshfallWardrobeComponent::ApplyStyleToComponent(USkeletalMeshComponent* Comp, const FAshfallGarmentStyleOverride& Style) const
+void UAshfallWardrobeComponent::ApplyStyleToComponent(UMeshComponent* Comp, const FAshfallGarmentStyleOverride& Style) const
 {
 	if (!Comp)
 	{

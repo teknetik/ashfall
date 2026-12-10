@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 28 distinct PBR 3D prop assets via fal.ai (flux/dev concept -> Hyper3D Rodin v2.5).
+"""Generate 28 distinct PBR 3D prop assets via fal.ai (google/nano-banana-3 concept -> Hyper3D Rodin v2.5).
 
 Reads FAL_KEY from <repo>/.env (never prints or logs the key), generates a studio
 reference image per asset into unreal/Ashfall/SourceArt/RodinPrimitives/concepts/<id>.png,
@@ -32,7 +32,7 @@ CONCEPT_DIR = OUT_ROOT / "concepts"
 RAW_DIR = OUT_ROOT / "raw"
 LEDGER_PATH = OUT_ROOT / "fal_ledger.json"
 
-FLUX_URL = "https://fal.run/fal-ai/flux/dev"
+CONCEPT_URL = "https://fal.run/google/nano-banana-3"
 RODIN_ENDPOINT = "fal-ai/hyper3d/rodin/v2.5"
 QUEUE_BASE = "https://queue.fal.run"
 
@@ -288,24 +288,22 @@ def generate_concept(asset_id: str, style: str, desc: str, seed: int, api_key: s
     }
     payload = {
         "prompt": f"{style} Object: {desc}",
-        "image_size": {"width": 1024, "height": 1024},
-        "num_inference_steps": 28,
-        "guidance_scale": 3.5,
+        "aspect_ratio": "1:1",
+        "resolution": "1K",
         "num_images": 1,
         "output_format": "png",
-        "enable_safety_checker": True,
         "seed": seed,
     }
     t0 = time.time()
-    resp = requests.post(FLUX_URL, headers=headers, json=payload, timeout=180)
+    resp = requests.post(CONCEPT_URL, headers=headers, json=payload, timeout=180)
     if resp.status_code in (402, 429) or "credit" in resp.text.lower() or "exhausted" in resp.text.lower():
         raise FalQuotaError(f"FAL quota/credit error ({resp.status_code}) on concept {asset_id}: {resp.text[:200]}")
     if resp.status_code >= 400:
-        raise RuntimeError(f"Flux error ({resp.status_code}) on {asset_id}: {resp.text[:300]}")
+        raise RuntimeError(f"Nano Banana 3 error ({resp.status_code}) on {asset_id}: {resp.text[:300]}")
     data = resp.json()
     imgs = data.get("images") or []
     if not imgs or not imgs[0].get("url"):
-        raise RuntimeError(f"Flux missing image URL for {asset_id}: {list(data.keys())}")
+        raise RuntimeError(f"Nano Banana 3 missing image URL for {asset_id}: {list(data.keys())}")
     dl = requests.get(imgs[0]["url"], timeout=120)
     dl.raise_for_status()
     out.parent.mkdir(parents=True, exist_ok=True)

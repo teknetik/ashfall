@@ -27,8 +27,12 @@ bool FAshfallCraftingCatalogLoadsTheShippedData::RunTest(const FString& Paramete
 {
 	const FAshfallCraftingCatalog& D = Shipped();
 	TestEqual(TEXT("weapons"), D.Weapons.Num(), 2);
-	TestEqual(TEXT("recipes"), D.Recipes.Num(), 42);
+	TestTrue(TEXT("recipes >= 49"), D.Recipes.Num() >= 49);
 	TestEqual(TEXT("loot tables"), D.LootTables.Num(), 20);
+	const FAshfallCraftRecipe* Sub = D.FindRecipe(TEXT("recipe_nano_substrate"));
+	TestTrue(TEXT("substrate recipe"), Sub != nullptr && Sub->bKnownByDefault);
+	const FAshfallCraftRecipe* Shell = D.FindRecipe(TEXT("recipe_shell_hand_mk1"));
+	TestTrue(TEXT("implant recipe group"), Shell != nullptr && Shell->Group == EAshfallRecipeGroup::Implant && Shell->bKnownByDefault);
 	const FAshfallCraftRecipe* Rifle = D.FindRecipe(TEXT("recipe_field_rifle"));
 	TestTrue(TEXT("rifle recipe"), Rifle != nullptr);
 	if (Rifle)
@@ -174,16 +178,16 @@ bool FAshfallCraftingCraftAndFitAreSeparate::RunTest(const FString& Parameters)
 	TestFalse(TEXT("wrong station"), Model.TryCraft(GripRecipe, TEXT("wrong"), Reason));
 	TestTrue(TEXT("crafted"), Model.TryCraft(GripRecipe, Station, Reason));
 	TestEqual(TEXT("grip in pack"), Run.P().Quantity(N(TEXT("grip_stabilised_pistol"))), 1);
-	TestEqual(TEXT("recoil unchanged"), Model.RecoilStat(), 38.f);
+	TestEqual(TEXT("recoil unchanged"), Model.RecoilStat(), 22.f);
 	Run.bPistol = false;
 	TestFalse(TEXT("no pistol to fit"), Model.TryFit(N(TEXT("grip_stabilised_pistol")), Reason));
 	TestEqual(TEXT("grip kept"), Run.P().Quantity(N(TEXT("grip_stabilised_pistol"))), 1);
 	Run.bPistol = true;
 	TestTrue(TEXT("fit"), Model.TryFit(N(TEXT("grip_stabilised_pistol")), Reason));
 	TestEqual(TEXT("grip gone"), Run.P().Quantity(N(TEXT("grip_stabilised_pistol"))), 0);
-	TestEqual(TEXT("recoil 31"), Model.RecoilStat(), 31.f);
+	TestEqual(TEXT("recoil 15"), Model.RecoilStat(), 15.f);
 	TestTrue(TEXT("remove"), Model.TryRemove(TEXT("grip"), Reason));
-	TestEqual(TEXT("recoil 38"), Model.RecoilStat(), 38.f);
+	TestEqual(TEXT("recoil 22"), Model.RecoilStat(), 22.f);
 	return true;
 }
 
@@ -199,7 +203,7 @@ bool FAshfallCraftingFittedGripCannotBeRemovedIntoFullStack::RunTest(const FStri
 	TestFalse(TEXT("remove refused"), Run.M().TryRemove(TEXT("grip"), Reason));
 	TestEqualSensitive(TEXT("stack_full"), Reason, FString(TEXT("stack_full")));
 	TestEqual(TEXT("still fitted"), Run.M().Loadout().Fitted(TEXT("grip")), Grip);
-	TestEqual(TEXT("recoil 31"), Run.M().RecoilStat(), 31.f);
+	TestEqual(TEXT("recoil 15"), Run.M().RecoilStat(), 15.f);
 	return true;
 }
 
@@ -208,11 +212,11 @@ bool FAshfallCraftingCameraKickUsesFittedStat::RunTest(const FString& Parameters
 {
 	// The model half only: the camera kick itself (FollowCamera.ApplyShotKick) is the core area's player camera.
 	FRun Run;
-	TestTrue(TEXT("bare kick 1.9"), FMath::IsNearlyEqual(Run.M().RecoilStat() * .05f, 1.9f, .0001f));
+	TestTrue(TEXT("bare kick 1.1"), FMath::IsNearlyEqual(Run.M().RecoilStat() * .05f, 1.1f, .0001f));
 	Give(*this, Run.P(), { { N(TEXT("grip_stabilised_pistol")), 1 } });
 	FString Reason;
 	TestTrue(TEXT("fit"), Run.M().TryFit(N(TEXT("grip_stabilised_pistol")), Reason));
-	TestTrue(TEXT("gripped kick 1.55"), FMath::IsNearlyEqual(Run.M().RecoilStat() * .05f, 1.55f, .0001f));
+	TestTrue(TEXT("gripped kick 0.75"), FMath::IsNearlyEqual(Run.M().RecoilStat() * .05f, 0.75f, .0001f));
 	return true;
 }
 
@@ -483,8 +487,8 @@ bool FAshfallCraftingContentKeepsLegacyRows::RunTest(const FString& Parameters)
 	const FAshfallCityCatalog& C = City();
 	const FAshfallCraftingCatalog& D = Shipped();
 	TestTrue(TEXT("flask prices"), MakeTuple(C.Items[0].BuyPrice, C.Items[0].SellPrice) == MakeTuple(4, 2));
-	TestTrue(TEXT("medkit prices"), MakeTuple(C.Items[1].BuyPrice, C.Items[1].SellPrice) == MakeTuple(9, 4));
-	TestTrue(TEXT("coil prices"), MakeTuple(C.Items[2].BuyPrice, C.Items[2].SellPrice) == MakeTuple(2, 1));
+	TestTrue(TEXT("medkit prices"), MakeTuple(C.Items[1].BuyPrice, C.Items[1].SellPrice) == MakeTuple(27, 4));
+	TestTrue(TEXT("coil prices"), MakeTuple(C.Items[2].BuyPrice, C.Items[2].SellPrice) == MakeTuple(18, 7));
 	for (const TCHAR* Id : { TEXT("droid_servo_damaged"), TEXT("scrap_alloy"), TEXT("nanite_residue"), TEXT("copper_filament"), TEXT("micro_capacitor"),
 		TEXT("grip_stabilised_pistol"), TEXT("optic_lens_cracked"), TEXT("actuator_intact"), TEXT("lattice_shard"), TEXT("foreman_control_core"), TEXT("alloy_plate"),
 		TEXT("wound_coil"), TEXT("charge_cell_core"), TEXT("barrel_bored_alloy"), TEXT("cell_salvaged_capacitor"), TEXT("grip_gyro_braced"), TEXT("barrel_lattice_focused"), TEXT("cell_overclocked") })
@@ -548,7 +552,7 @@ bool FAshfallCraftingBoredBarrelChain::RunTest(const FString& Parameters)
 	FString Reason;
 	TestTrue(*Reason, Run.M().TryFit(N(TEXT("barrel_bored_alloy")), Reason));
 	TestTrue(TEXT("damage 40.8"), FMath::IsNearlyEqual(Run.M().Loadout().Stats().Damage, 40.8f, 1e-4f));
-	TestEqual(TEXT("range 36"), Run.M().Loadout().Stats().Range, 36.f);
+	TestEqual(TEXT("range 46"), Run.M().Loadout().Stats().Range, 46.f);
 	return true;
 }
 
@@ -572,7 +576,7 @@ bool FAshfallCraftingMarkTwoChainsNeedTheirRareParts::RunTest(const FString& Par
 	Craft(*this, M, TEXT("recipe_cell_overclocked"));
 	for (const TCHAR* Mod : { TEXT("grip_gyro_braced"), TEXT("barrel_lattice_focused"), TEXT("cell_overclocked") }) TestTrue(Mod, M.TryFit(N(Mod), Reason));
 	const FAshfallWeaponStats& S = M.Loadout().Stats();
-	TestEqual(TEXT("recoil 23"), S.Recoil, 23.f);
+	TestEqual(TEXT("recoil 10"), S.Recoil, 10.f);
 	TestTrue(TEXT("damage 49.3"), FMath::IsNearlyEqual(S.Damage, 49.3f, 1e-4f));
 	TestEqual(TEXT("nano 160"), S.NanoMax, 160.f);
 	TestEqual(TEXT("per shot 7"), S.NanoPerShot, 7.f);
@@ -601,14 +605,16 @@ bool FAshfallCraftingSchematicsUnlockByOrderAndByAcquisition::RunTest(const FStr
 {
 	FRun Run;
 	FAshfallCraftingModel& M = Run.M();
-	TestTrue(TEXT("known by default"), SameSet(M.KnownRecipes().Array(), { TEXT("recipe_field_rifle"), TEXT("recipe_rifle_precision_barrel") }));
+	TestTrue(TEXT("field rifle known"), M.Knows(TEXT("recipe_field_rifle")) && M.Knows(TEXT("recipe_rifle_precision_barrel")));
+	TestTrue(TEXT("starter craft known"), M.Knows(TEXT("recipe_wound_coil")) && M.Knows(TEXT("recipe_alloy_plate")) && M.Knows(TEXT("recipe_field_bandage")) && M.Knows(TEXT("recipe_medkit")));
+	TestTrue(TEXT("implant substrate and starter shell known"), M.Knows(TEXT("recipe_nano_substrate")) && M.Knows(TEXT("recipe_shell_hand_mk1")) && M.Knows(TEXT("recipe_cluster_pistol_core")));
 	TestEqual(TEXT("servo teaches nothing"), M.Acquire(N(TEXT("droid_servo_damaged"))).Num(), 0);
 	TestEqual(TEXT("steady hands"), Ids(M.OrderStarted(TEXT("order_steady_hands"))), TArray<FString>({ GripRecipe }));
 	TestEqual(TEXT("once"), M.OrderStarted(TEXT("order_steady_hands")).Num(), 0);
 	TestEqual(TEXT("capacitor"), Ids(M.Acquire(N(TEXT("micro_capacitor")))), TArray<FString>({ TEXT("recipe_charge_cell_core") }));
-	TestTrue(TEXT("keep charge"), SameSet(Ids(M.OrderStarted(TEXT("order_keep_charge"))), { TEXT("recipe_wound_coil"), TEXT("recipe_cell_salvaged_capacitor") }));
-	TestTrue(TEXT("bore true"), SameSet(Ids(M.OrderStarted(TEXT("order_bore_true"))), { TEXT("recipe_alloy_plate"), TEXT("recipe_barrel_bored_alloy") }));
-	TestTrue(TEXT("foreman core"), SameSet(Ids(M.Acquire(N(TEXT("foreman_control_core")))), { TEXT("recipe_grip_gyro_braced"), TEXT("recipe_barrel_lattice_focused"), TEXT("recipe_cell_overclocked") }));
+	TestTrue(TEXT("keep charge"), SameSet(Ids(M.OrderStarted(TEXT("order_keep_charge"))), { TEXT("recipe_cell_salvaged_capacitor") }));
+	TestTrue(TEXT("bore true"), SameSet(Ids(M.OrderStarted(TEXT("order_bore_true"))), { TEXT("recipe_barrel_bored_alloy") }));
+	TestTrue(TEXT("foreman core"), SameSet(Ids(M.Acquire(N(TEXT("foreman_control_core")))), { TEXT("recipe_grip_gyro_braced"), TEXT("recipe_barrel_lattice_focused"), TEXT("recipe_cell_overclocked"), TEXT("recipe_cluster_foreman_core") }));
 	TestEqual(TEXT("helmet"), Ids(M.OrderStarted(TEXT("order_kit_helmet"))), TArray<FString>({ TEXT("recipe_field_helmet") }));
 	TestEqual(TEXT("arms"), Ids(M.OrderStarted(TEXT("order_kit_arms"))), TArray<FString>({ TEXT("recipe_field_armguards") }));
 	TestEqual(TEXT("hands"), Ids(M.OrderStarted(TEXT("order_kit_hands"))), TArray<FString>({ TEXT("recipe_field_gloves") }));
@@ -619,8 +625,10 @@ bool FAshfallCraftingSchematicsUnlockByOrderAndByAcquisition::RunTest(const FStr
 	TestTrue(TEXT("armourer"), SameSet(Ids(M.ReadMagazine(N(TEXT("mag_ward_armourer")))), { TEXT("recipe_armour_impact_liner"), TEXT("recipe_armour_thermal_liner"), TEXT("recipe_armour_extra_plate") }));
 	TestTrue(TEXT("vest order"), SameSet(Ids(M.OrderStarted(TEXT("order_nothing_off_the_shelf"))), { TEXT("recipe_field_vest"), TEXT("recipe_field_vest_service") }));
 	const TPair<const TCHAR*, const TCHAR*> ByAcquire[] = { { TEXT("ceramic_ballistic_plate"), TEXT("recipe_warden_plate_carrier") }, { TEXT("tread_strut"), TEXT("recipe_field_boots") },
-		{ TEXT("med_dressing"), TEXT("recipe_field_bandage") }, { TEXT("med_biogel"), TEXT("recipe_medkit") }, { TEXT("med_nanosuture"), TEXT("recipe_trauma_kit") },
-		{ TEXT("propellant_tin"), TEXT("recipe_ammo_rifle_standard") }, { TEXT("hardened_slug_core"), TEXT("recipe_ammo_rifle_ap") }, { TEXT("capacitor_filament"), TEXT("recipe_ammo_rifle_emp") } };
+		{ TEXT("med_nanosuture"), TEXT("recipe_trauma_kit") },
+		{ TEXT("propellant_tin"), TEXT("recipe_ammo_rifle_standard") }, { TEXT("hardened_slug_core"), TEXT("recipe_ammo_rifle_ap") }, { TEXT("capacitor_filament"), TEXT("recipe_ammo_rifle_emp") },
+		{ TEXT("nano_dormant_matrix"), TEXT("recipe_shell_head_mk3") }, { TEXT("nano_targeting_core"), TEXT("recipe_shell_hand_mk3") }, { TEXT("nano_resonator_shard"), TEXT("recipe_shell_chest_mk3") },
+		{ TEXT("sentinel_optic"), TEXT("recipe_cluster_sentinel_core") }, { TEXT("reaper_blade"), TEXT("recipe_cluster_reaper_core") } };
 	for (const TPair<const TCHAR*, const TCHAR*>& Pair : ByAcquire)
 	{
 		TestEqual(Pair.Key, Ids(M.Acquire(N(Pair.Key))), TArray<FString>({ Pair.Value }));

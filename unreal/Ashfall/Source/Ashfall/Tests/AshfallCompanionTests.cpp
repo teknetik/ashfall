@@ -425,4 +425,22 @@ bool FPipLiveWire::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPipSabotageOrder, "Ashfall.Companion.Orders.SabotageValidatesAndNeverRevivesOnLoad", AshfallTests::Flags)
+bool FPipSabotageOrder::RunTest(const FString&)
+{
+	EAshfallPipOrder Parsed = EAshfallPipOrder::Assist;
+	TestTrue(TEXT("Sabotage order name validates"), AshfallPipPolicy::ValidOrder(TEXT("Sabotage"), Parsed) && Parsed == EAshfallPipOrder::Sabotage);
+	FAshfallPipCompanionModel Model;
+	const FVector Target(12, 0, -18);
+	TestEqual(TEXT("command returns guard cue"), Model.Command(true, EAshfallPipOrder::Sabotage, Target), FString(TEXT("guard")));
+	TestTrue(TEXT("order set to Sabotage"), Model.Order() == EAshfallPipOrder::Sabotage);
+	TestTrue(TEXT("movement target tracks sabotage coordinates"), Model.MovementTarget(FVector::ZeroVector, FVector::ZeroVector, nullptr, nullptr, 2.6f).Equals(Target));
+	const FAshfallPipState Captured = Model.Capture();
+	TestEqual(TEXT("captured order is Sabotage"), Captured.Order, FString(TEXT("Sabotage")));
+	FAshfallPipCompanionModel Restored;
+	Restored.Restore(&Captured, FVector::ZeroVector);
+	TestTrue(TEXT("sabotage never revives on load"), Restored.Order() == EAshfallPipOrder::Assist);
+	return true;
+}
+
 #endif

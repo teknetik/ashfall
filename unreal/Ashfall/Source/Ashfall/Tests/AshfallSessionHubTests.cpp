@@ -242,6 +242,40 @@ bool FAshfallSaveNewGame::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallSaveNewGameAfterContinue, "Ashfall.Save.NewGameAfterContinueClearsOldKitAndMissions", AshfallTests::Flags)
+bool FAshfallSaveNewGameAfterContinue::RunTest(const FString& Parameters)
+{
+	using namespace AshfallHubTests;
+	FHubSaveFolder Folder;
+	{
+		TUniquePtr<FAshfallSessionCore> A = Rig(*this, Folder);
+		A->bStarted = true;
+		FString Reason;
+		TestTrue(TEXT("credits"), A->Shop().TryApply({ { FName(TEXT("scrap_alloy")), 5 } }, 500, Reason));
+		A->SetFlag(TEXT("intro:complete"));
+		A->SaveNow(TEXT("progressed"));
+	}
+	TUniquePtr<FAshfallSessionCore> B = Rig(*this, Folder);
+	TestTrue(TEXT("continued old save"), B->Continue());
+	TestTrue(TEXT("continued credits loaded"), B->Shop().GetCredits() == StartingCredits(*B) + 500);
+	TestTrue(TEXT("continued flag loaded"), B->HasFlag(TEXT("intro:complete")));
+	TestEqual(TEXT("continued scrap"), B->Shop().Quantity(FName(TEXT("scrap_alloy"))), 5);
+
+	B->NewGame();
+	TestTrue(TEXT("started fresh"), B->bStarted);
+	TestEqual(TEXT("fresh credits"), B->Shop().GetCredits(), StartingCredits(*B));
+	TestFalse(TEXT("fresh intro flag cleared"), B->HasFlag(TEXT("intro:complete")));
+	TestEqual(TEXT("fresh scrap cleared"), B->Shop().Quantity(FName(TEXT("scrap_alloy"))), 0);
+
+	FAshfallSaveData Prev, Cur;
+	FString Error;
+	TestTrue(TEXT("previous kept"), FAshfallSaveFile::TryRead(Folder.File(TEXT("ward-save.previous.json")), Prev, Error));
+	TestEqual(TEXT("previous kept 500 cr"), Prev.Credits, StartingCredits(*B) + 500);
+	TestTrue(TEXT("current overwritten fresh"), FAshfallSaveFile::TryRead(B->SavePath(), Cur, Error));
+	TestEqual(TEXT("saved fresh credits"), Cur.Credits, StartingCredits(*B));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallSaveAutosave, "Ashfall.Save.AutosaveCoalescesChangesAfterTheGameStarts", AshfallTests::Flags)
 bool FAshfallSaveAutosave::RunTest(const FString& Parameters)
 {

@@ -951,7 +951,17 @@ void UAshfallBurnSubsystem::Tick(float DeltaTime)
 		}
 	}
 
-	if (bOutside && bAlive)
+	const AAshfallCharacter* PlayerChar = Cast<AAshfallCharacter>(P->GetOwner());
+	const bool bGodMode = PlayerChar && PlayerChar->IsGodMode();
+	if (bGodMode)
+	{
+		Heat = 0.f;
+		Dose = 0.f;
+		BurnLeft = 0.f;
+		HurtPending = 0.f;
+		HurtClock = 0.f;
+	}
+	else if (bOutside && bAlive)
 	{
 		const float Crust = CarriedCrustDose(C);
 		Heat = FAshfallBurnMath::StepHeat(Heat, HeatExposure, DeltaTime, Rules);

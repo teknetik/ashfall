@@ -241,6 +241,12 @@ void FAshfallSessionCore::HookModels()
 	CharacterModel->SlotLocked = CraftingModel->SlotLockFor(CharacterModel.Get());
 	CharacterModel->TakeQuality = [this](FName Id) { return CraftingModel->TakeForEquip(Id); };
 	CharacterModel->ReturnQuality = [this](FName Id, EAshfallCraftQuality Q) { CraftingModel->ReturnFromEquip(Id, Q); };
+	CharacterModel->InstallationAllowed = [this](const FAshfallCharacterEquipment& Item, const FString&)
+	{
+		if (Item.InstallationFacility.IsEmpty()) return true;
+		if (Item.InstallationFacility.Contains(TEXT("Infirmary"))) return bInInfirmaryClinic;
+		return false;
+	};
 
 	auto Dirty = [this]() { MarkDirty(); Changed.Broadcast(); };
 	auto DirtyOrders = [this]() { if (OrdersModel) OrdersModel->MarkDirty(); MarkDirty(); Changed.Broadcast(); };
@@ -286,6 +292,7 @@ void FAshfallSessionCore::NewSession(uint64 LootSeed)
 	BermsStep = TEXT("Approach");
 	UnlockedTerminals.Reset();
 	LastTerminalId.Reset();
+	ClearSavedPlayerPose();
 	Passthrough.Reset();
 	for (TPair<FString, FSaveSection>& S : SaveSections) if (S.Value.Apply) S.Value.Apply(TSharedPtr<FJsonValue>());
 	Radio.Clear();
@@ -295,6 +302,7 @@ void FAshfallSessionCore::NewSession(uint64 LootSeed)
 	ConsumableReady = 0.f;
 	bStarted = false;
 	bDirty = false;
+	bInInfirmaryClinic = false;
 	AddLog(TEXT("Linn"), TEXT("Meet me on the hill."));
 	Changed.Broadcast();
 }
@@ -312,6 +320,14 @@ bool FAshfallSessionCore::IsAtHillTree(const FVector& PlayerFeetCm)
 	// Unity GameSession.cs: hillPoint = (0,0,0), hillRadius = 7 m (+0.5 m tolerance), hillMinimumHeight = 1.0 m.
 	const double HorizSq = PlayerFeetCm.X * PlayerFeetCm.X + PlayerFeetCm.Y * PlayerFeetCm.Y;
 	return HorizSq < (750.0 * 750.0) && PlayerFeetCm.Z > 100.0;
+}
+
+bool FAshfallSessionCore::IsInInfirmaryClinic(const FVector& PlayerUnity)
+{
+	// Dr. Lee's Ward Nano-Infirmary center from infirmary_layout.json (39.5, 0, -31.5), 9.5 m radius.
+	const double Dx = PlayerUnity.X - 39.5;
+	const double Dz = PlayerUnity.Z - (-31.5);
+	return (Dx * Dx + Dz * Dz) <= (9.5 * 9.5);
 }
 
 bool FAshfallSessionCore::MarkHillVisited()
@@ -807,6 +823,27 @@ void FAshfallSessionCore::Tick(float Dt, bool bPlaying, bool bRunning, bool bOut
 		}
 	}
 	if (Radio.Tick(Dt, bPlaying)) Changed.Broadcast();
+	if (PlayerPosition.IsSet() && CharacterModel)
+	{
+		const bool bNowInClinic = IsInInfirmaryClinic(PlayerPosition.GetValue());
+		if (bNowInClinic != bInInfirmaryClinic)
+		{
+			bInInfirmaryClinic = bNowInClinic;
+			if (bInInfirmaryClinic)
+			{
+				const TArray<FAshfallCharacterModifier> ClinicMods = {
+					{ TEXT("medicine"), 20.f, 0.f },
+					{ TEXT("nanotechnology"), 10.f, 0.f }
+				};
+				CharacterModel->SetEffects(TEXT("facility:infirmary_clinic"), &ClinicMods);
+				Notify(TEXT("Nano-Infirmary Surgery Clinic active (+20 Medicine, +10 Nanotechnology — Mk II/III implants enabled)."), TEXT("Dr. Lee"));
+			}
+			else
+			{
+				CharacterModel->SetEffects(TEXT("facility:infirmary_clinic"), nullptr);
+			}
+		}
+	}
 	if (OrdersModel) OrdersModel->Tick(PrimerComplete(), Clock, PlayerPosition);
 	JournalTimer -= Dt;
 	if (JournalTimer <= 0.f)
@@ -868,6 +905,32 @@ void FAshfallSessionCore::RebuildJournal()
 FString FAshfallSessionCore::SavePath() const
 {
 	return FPaths::Combine(SaveDirectory, SaveFileName);
+}
+
+void FAshfallSessionCore::UpdateLivePlayerPose(const FVector& FeetUnity, float YawUnity, float PitchUnity)
+{
+	if (!bStarted || bSavedPlayerPosePending)
+	{
+		return;
+	}
+	if (!FMath::IsFinite(FeetUnity.X) || !FMath::IsFinite(FeetUnity.Y) || !FMath::IsFinite(FeetUnity.Z)
+		|| !FMath::IsFinite(YawUnity) || !FMath::IsFinite(PitchUnity))
+	{
+		return;
+	}
+	SavedPlayerFeetUnityValue = FeetUnity;
+	SavedPlayerYawUnityValue = YawUnity;
+	SavedPlayerPitchUnityValue = PitchUnity;
+	bHasSavedPlayerPose = true;
+}
+
+void FAshfallSessionCore::ClearSavedPlayerPose()
+{
+	bHasSavedPlayerPose = false;
+	bSavedPlayerPosePending = false;
+	SavedPlayerFeetUnityValue = FVector::ZeroVector;
+	SavedPlayerYawUnityValue = 0.f;
+	SavedPlayerPitchUnityValue = 8.f;
 }
 
 bool FAshfallSessionCore::HasSave() const
@@ -934,6 +997,16 @@ FAshfallSaveData FAshfallSessionCore::Capture() const
 	Data.UnlockedTerminals.Sort([](const FString& X, const FString& Y) { return X.Compare(Y, ESearchCase::CaseSensitive) < 0; });
 	Data.LastTerminalId = LastTerminalId;
 	Data.LockedItems = LocksModel->Capture();
+	if (bHasSavedPlayerPose)
+	{
+		TSharedRef<FJsonObject> Pose = MakeShared<FJsonObject>();
+		Pose->SetNumberField(TEXT("x"), SavedPlayerFeetUnityValue.X);
+		Pose->SetNumberField(TEXT("y"), SavedPlayerFeetUnityValue.Y);
+		Pose->SetNumberField(TEXT("z"), SavedPlayerFeetUnityValue.Z);
+		Pose->SetNumberField(TEXT("yaw"), SavedPlayerYawUnityValue);
+		Pose->SetNumberField(TEXT("pitch"), SavedPlayerPitchUnityValue);
+		Data.SetObject(TEXT("playerPose"), Pose);
+	}
 	return Data;
 }
 
@@ -1061,10 +1134,28 @@ TArray<FString> FAshfallSessionCore::Apply(const FAshfallSaveData& Data)
 	{
 		SurvivalModel->Restore(nullptr);
 	}
+	ClearSavedPlayerPose();
+	if (const TSharedPtr<FJsonObject> PoseJson = Data.Object(TEXT("playerPose")))
+	{
+		double PX = 0.0, PY = 0.0, PZ = 0.0;
+		if (PoseJson->TryGetNumberField(TEXT("x"), PX)
+			&& PoseJson->TryGetNumberField(TEXT("y"), PY)
+			&& PoseJson->TryGetNumberField(TEXT("z"), PZ)
+			&& FMath::IsFinite(PX) && FMath::IsFinite(PY) && FMath::IsFinite(PZ))
+		{
+			const float PYaw = float(AshfallJson::GetNumber(PoseJson, TEXT("yaw"), 0.0));
+			const float PPitch = float(AshfallJson::GetNumber(PoseJson, TEXT("pitch"), 8.0));
+			SavedPlayerFeetUnityValue = FVector(PX, PY, PZ);
+			SavedPlayerYawUnityValue = FMath::IsFinite(PYaw) ? PYaw : 0.f;
+			SavedPlayerPitchUnityValue = FMath::IsFinite(PPitch) ? PPitch : 8.f;
+			bHasSavedPlayerPose = true;
+			bSavedPlayerPosePending = true;
+		}
+	}
 	// Sections this build does not own yet (map, expedition, yardMule, vehicles, pip, ...) are kept for the next save.
 	Passthrough.Reset();
 	static const TCHAR* Owned[] = { TEXT("crafting"), TEXT("loot"), TEXT("orders"), TEXT("jobs"), TEXT("character"), TEXT("lattice"), TEXT("hotbar"),
-		TEXT("survival"), TEXT("city"), TEXT("journal") };
+		TEXT("survival"), TEXT("city"), TEXT("journal"), TEXT("playerPose") };
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& S : Data.Sections)
 	{
 		bool bOwned = false;
@@ -1134,7 +1225,7 @@ bool FAshfallSessionCore::Continue()
 		for (const FString& S : Skipped) Distinct.AddUnique(S);
 		Unique = FString::Join(Distinct, TEXT(", "));
 	}
-	const bool bAtHome = HasFlag(LeasedFlag) && HasFlag(RestedFlag);
+	const bool bAtHome = !bHasSavedPlayerPose && HasFlag(LeasedFlag) && HasFlag(RestedFlag);
 	Notify(FString(bAtHome ? TEXT("You wake in your container home.") : TEXT("Welcome back to Ward.")) + TEXT(" Progress restored")
 		+ (Order ? FString::Printf(TEXT(" · field order: %s"), *Order->Title) : FString()) + TEXT(".")
 		+ (Skipped.Num() > 0 ? FString::Printf(TEXT(" Some saved entries no longer exist and were skipped: %s."), *Unique) : FString()), TEXT("Ward"));
@@ -1143,9 +1234,15 @@ bool FAshfallSessionCore::Continue()
 
 void FAshfallSessionCore::NewGame()
 {
-	if (!bReady || bStarted) return;
+	if (!bReady) return;
 	FAshfallSaveFile::KeepPrevious(SavePath());
+	if (bStarted)
+	{
+		NewSession();
+	}
+	ClearSavedPlayerPose();
 	bStarted = true;
+	RebuildJournal();
 	SaveNow(TEXT("new game"));
 }
 

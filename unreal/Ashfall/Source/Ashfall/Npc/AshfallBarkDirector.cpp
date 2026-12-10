@@ -255,7 +255,7 @@ void UAshfallBarkDirector::Tick(float DeltaTime)
 		}
 	}
 	LastConversationNpc = Talking;
-	if (Active != INDEX_NONE) { TickActive(!bModal, bPaused); }
+	if (Active != INDEX_NONE || ActiveBumpPerson.IsValid()) { TickActive(!bModal, bPaused); }
 	if (bModal || !bGathered) { return; }
 	if (Now < NextScan) { return; }
 	NextScan = Now + ScanInterval;
@@ -273,7 +273,8 @@ void UAshfallBarkDirector::TickActive(bool bPlay, bool bPaused)
 			return;
 		}
 		CaptionLeft -= GetWorld()->GetDeltaSeconds();
-		if (CaptionLeft <= 0.f)
+		const bool bSpeaking = BumpP->IsBarkPlaying();
+		if (CaptionLeft <= 0.f && !bSpeaking)
 		{
 			Finish();
 			return;
@@ -287,7 +288,7 @@ void UAshfallBarkDirector::TickActive(bool bPlay, bool bPaused)
 			OnCaption.Broadcast(CaptionSpeaker, CaptionText, SpeakerSide(Temp));
 			bCaptionShown = true;
 		}
-		BumpP->bBarking = CaptionLeft > 0.f;
+		BumpP->bBarking = bSpeaking || CaptionLeft > 0.f;
 		return;
 	}
 	if (!Speakers.IsValidIndex(Active)) { Finish(); return; }
@@ -355,48 +356,90 @@ bool UAshfallBarkDirector::TriggerBumpBark(AAshfallPerson* Person)
 		Cancel();
 	}
 
-	static const TCHAR* CasualBumpLines[] = {
-		TEXT("Hey! Watch where you're going."),
-		TEXT("Whoa—easy there!"),
-		TEXT("Hey! Plenty of street, friend."),
-		TEXT("Careful now!"),
-		TEXT("Oof—mind your step."),
-		TEXT("Hey! Take it easy.")
-	};
-	const int32 PickIdx = Rng.RandHelper(UE_ARRAY_COUNT(CasualBumpLines));
 	BumpLineScratch = FAshfallBarkLine();
-	BumpLineScratch.Id = FString::Printf(TEXT("bump_%d"), PickIdx);
-	BumpLineScratch.Trigger = EAshfallBarkTrigger::Bump;
-	BumpLineScratch.Text = CasualBumpLines[PickIdx];
+	const FAshfallBarkLine* CustomBump = nullptr;
+	if (!Person->BarkSetId.IsNone())
+	{
+		TSharedPtr<FAshfallBarkSet> FoundSet = Sets.FindRef(Person->BarkSetId);
+		if (!FoundSet)
+		{
+			TSharedPtr<FAshfallBarkSet> Loaded = MakeShared<FAshfallBarkSet>();
+			FString LoadErr;
+			if (FAshfallBarkSet::Load(FAshfallDataLoader::JsonDirectory() / (Person->BarkSetId.ToString() + TEXT(".json")), *Loaded, LoadErr))
+			{
+				FoundSet = Sets.Add(Person->BarkSetId, Loaded);
+			}
+		}
+		if (FoundSet)
+		{
+			if (!FoundSet->DisplayName.IsEmpty() && Person->DisplayNameFromBarks.IsEmpty())
+			{
+				Person->DisplayNameFromBarks = FoundSet->DisplayName;
+			}
+			const UAshfallTimeSubsystem* Time = World->GetSubsystem<UAshfallTimeSubsystem>();
+			const float Hour = Time ? Time->GetHour() : 12.f;
+			static const TArray<FString> NoRecent;
+			CustomBump = FAshfallBarkRules::Pick(
+				FoundSet->Lines,
+				EAshfallBarkTrigger::Bump,
+				Hour,
+				[](const FString&) { return false; },
+				[](const FAshfallBarkLine&) { return false; },
+				NoRecent,
+				Rng.GetFraction());
+		}
+	}
+
+	USoundBase* BumpClip = nullptr;
+	if (CustomBump)
+	{
+		BumpLineScratch = *CustomBump;
+		if (!CustomBump->Voice.IsNull())
+		{
+			BumpClip = Cast<USoundBase>(CustomBump->Voice.TryLoad());
+		}
+	}
+	else
+	{
+		static const TCHAR* CasualBumpLines[] = {
+			TEXT("Hey! Watch where you're going."),
+			TEXT("Whoa—easy there!"),
+			TEXT("Hey! Plenty of street, friend."),
+			TEXT("Careful now!"),
+			TEXT("Oof—mind your step."),
+			TEXT("Hey! Take it easy.")
+		};
+		const int32 PickIdx = Rng.RandHelper(UE_ARRAY_COUNT(CasualBumpLines));
+		BumpLineScratch.Id = FString::Printf(TEXT("bump_%d"), PickIdx);
+		BumpLineScratch.Trigger = EAshfallBarkTrigger::Bump;
+		BumpLineScratch.Text = CasualBumpLines[PickIdx];
+	}
 
 	Active = INDEX_NONE;
 	ActiveBumpPerson = Person;
 	ActiveLine = &BumpLineScratch;
-	bActiveVoiced = false;
+	bActiveVoiced = BumpClip != nullptr;
 	bCaptionShown = false;
-	CaptionLeft = 1.9f;
+	if (BumpClip)
+	{
+		Person->PlayBark(BumpClip, 1.f);
+	}
+	const float ClipSeconds = BumpClip ? BumpClip->GetDuration() : 0.f;
+	CaptionLeft = CustomBump
+		? FAshfallBarkRules::CaptionSeconds(BumpLineScratch.Text, ClipSeconds, CaptionMinSeconds, CaptionMaxSeconds)
+		: 1.9f;
 	BumpGlobalReadyAt = Now + 1.5f;
 	GlobalReadyAt = FMath::Max(GlobalReadyAt, Now + 2.5f);
 	Person->bBarking = true;
 	Person->NotifyBarkLine(BumpLineScratch.Id, BumpLineScratch.Text, int32(EAshfallBarkTrigger::Bump));
 
-	FString SpeakerId = Person->PersonId;
-	if (!Person->BarkSetId.IsNone())
-	{
-		if (const TSharedPtr<FAshfallBarkSet>* Set = Sets.Find(Person->BarkSetId))
-		{
-			if (Set && (*Set).IsValid() && !(*Set)->DisplayName.IsEmpty() && Person->DisplayNameFromBarks.IsEmpty())
-			{
-				Person->DisplayNameFromBarks = (*Set)->DisplayName;
-			}
-		}
-	}
+	const FString SpeakerId = Person->PersonId;
 	LastSpeaker = Person->GetDisplayName();
 	LastSpeakerId = SpeakerId;
 	LastLineId = BumpLineScratch.Id;
 	LastText = BumpLineScratch.Text;
 	LastTrigger = FAshfallBarkRules::TriggerName(EAshfallBarkTrigger::Bump);
-	bLastVoiced = false;
+	bLastVoiced = BumpClip != nullptr;
 	LastTime = Now;
 	++Count;
 

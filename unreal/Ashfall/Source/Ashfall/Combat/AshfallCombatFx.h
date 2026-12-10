@@ -29,6 +29,10 @@ public:
 	static void Flash(UWorld* World, const FVector& At, const FLinearColor& Colour, float SizeCm, float Seconds, float LightIntensity = 0.f, float LightRadiusCm = 0.f);
 	/** Small sparks thrown off a surface (Normal: Unreal direction). */
 	static void Sparks(UWorld* World, const FVector& At, const FVector& Normal, const FLinearColor& Colour, int32 Count, float SizeCm = 3.f);
+	/** Layered Lattice nano beam/pulse/magic burst from wrist emitter to target. */
+	static void NanoPulse(UWorld* World, const FVector& From, const FVector& To, const FLinearColor& Colour, float DurationSeconds = 0.28f);
+	/** Expanding glowing ground/aura ring for AoE or self-cast Lattice nanos. */
+	static void NanoRingWave(UWorld* World, const FVector& Center, const FLinearColor& Colour, float MaxRadiusCm, float DurationSeconds = 0.32f);
 	/** FX started since load (QA). */
 	static int32 Spawned;
 	static int32 TracersShown;
@@ -41,7 +45,9 @@ public:
 	static bool Ready();
 	static UStaticMesh* SphereMesh();
 	static UStaticMesh* CylinderMesh();
+	static UStaticMesh* CubeMesh();
 	static UMaterialInterface* AdditiveMaterial();
+	static UMaterialInterface* SnareGridMaterial();
 	static UNiagaraSystem* MuzzleSystem();
 	static UNiagaraSystem* ImpactSystem();
 	static UNiagaraSystem* BoltRibbonSystem();
@@ -66,6 +72,10 @@ private:
 	FLinearColor Colour = FLinearColor::White;
 	FVector Velocity = FVector::ZeroVector;
 	FVector StartScale = FVector::OneVector;
+	float RingStartRadiusCm = 35.f;
+	float RingEndRadiusCm = 160.f;
 	bool bGravity = false;
+	bool bPulseTravel = false;
+	bool bRingExpand = false;
 	bool bBusy = false;
 };

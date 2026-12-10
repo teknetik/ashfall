@@ -38,8 +38,8 @@ public:
 	const FAshfallInteractData& Data() const { return FAshfallInteractData::Get(); }
 
 	// ---- GameSession world parts
-	/** Unity GameSession.WakeAt: feet at the point (Unity metres), facing its yaw, view pitch 8. */
-	void WakeAt(const FVector& UnityFeet, float UnityYaw);
+	/** Unity GameSession.WakeAt: feet at the point (Unity metres), facing its yaw, view pitch (default 8). */
+	void WakeAt(const FVector& UnityFeet, float UnityYaw, float UnityPitch = 8.f);
 	/** LatticeTerminalLogic.AnyDroidEngaged. */
 	bool AnyDroidEngaged() const;
 	/** From the grid: travel to an unlocked Outer Berms relay (notices as Unity). */

@@ -64,6 +64,11 @@ public:
 	float GetDebugInspectorTraceDistanceCm() const { return DebugInspectorTraceDistanceCm; }
 	void SetDebugInspectorTraceDistanceCm(float DistanceCm);
 	bool DumpDebugInspectorSnapshot(FString* OutSavedPath = nullptr);
+	/** Developer screenshot helpers: hide HUD (F7) and jump straight from Developer menu into Photo Mode. */
+	bool IsDevHudHidden() const { return bDevHideHud; }
+	void SetDevHudHidden(bool bHidden);
+	void ToggleDevHudHidden();
+	bool OpenPhotoModeFromDeveloper();
 
 	/** The station screens and overlays (UI/Stations, port/NOTES-stations.md). */
 	UAshfallStations* GetStations() const { return Stations; }
@@ -120,6 +125,7 @@ private:
 	TSharedPtr<IInputProcessor> DebugInspectorInput;
 	bool bDebugInspectorEnabled = false;
 	float DebugInspectorTraceDistanceCm = 25000.f;
+	bool bDevHideHud = false;
 	bool bDiegeticHudEnabled = true;
 	float DiegeticHudIntensity = DefaultDiegeticHudIntensity;
 

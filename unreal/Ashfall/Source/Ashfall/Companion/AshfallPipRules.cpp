@@ -23,6 +23,7 @@ const TCHAR* AshfallPipOrderName(EAshfallPipOrder Order)
 	case EAshfallPipOrder::Stay: return TEXT("Stay");
 	case EAshfallPipOrder::Guard: return TEXT("Guard");
 	case EAshfallPipOrder::Attack: return TEXT("Attack");
+	case EAshfallPipOrder::Sabotage: return TEXT("Sabotage");
 	default: return TEXT("Assist");
 	}
 }
@@ -82,7 +83,7 @@ namespace AshfallPipPolicy
 
 	bool ValidOrder(const FString& Order, EAshfallPipOrder& Out)
 	{
-		static const EAshfallPipOrder All[] = { EAshfallPipOrder::Assist, EAshfallPipOrder::Stay, EAshfallPipOrder::Guard, EAshfallPipOrder::Attack };
+		static const EAshfallPipOrder All[] = { EAshfallPipOrder::Assist, EAshfallPipOrder::Stay, EAshfallPipOrder::Guard, EAshfallPipOrder::Attack, EAshfallPipOrder::Sabotage };
 		for (EAshfallPipOrder O : All)
 			if (Order.Equals(AshfallPipOrderName(O), ESearchCase::CaseSensitive)) { Out = O; return true; }
 		return false;
@@ -260,6 +261,7 @@ FString FAshfallPipCompanionModel::Task() const
 	{
 	case EAshfallPipOrder::Stay: return TEXT("Waiting here");
 	case EAshfallPipOrder::Guard: return TEXT("Watching this spot");
+	case EAshfallPipOrder::Sabotage: return TEXT("Slipping in with a breach charge");
 	case EAshfallPipOrder::Attack: return TEXT("Returning to you");
 	default: return TEXT("Alongside you");
 	}
@@ -278,6 +280,7 @@ FString FAshfallPipCompanionModel::Command(bool bCanCommand, EAshfallPipOrder Ne
 	{
 	case EAshfallPipOrder::Stay: return TEXT("stay");
 	case EAshfallPipOrder::Guard: return TEXT("guard");
+	case EAshfallPipOrder::Sabotage: return TEXT("guard");
 	case EAshfallPipOrder::Attack: return TEXT("attack");
 	default: return TEXT("follow");
 	}
@@ -324,7 +327,7 @@ void FAshfallPipCompanionModel::Restore(const FAshfallPipState* State, const FVe
 	NoticedSet.Reset();
 	EAshfallPipOrder Restored = EAshfallPipOrder::Assist;
 	OrderValue = State && AshfallPipPolicy::ValidOrder(State->Order, Restored) ? Restored : EAshfallPipOrder::Assist;
-	if (OrderValue == EAshfallPipOrder::Attack) OrderValue = EAshfallPipOrder::Assist;
+	if (OrderValue == EAshfallPipOrder::Attack || OrderValue == EAshfallPipOrder::Sabotage) OrderValue = EAshfallPipOrder::Assist;
 	AnchorValue = State && FMath::IsFinite(State->Anchor.X) && FMath::IsFinite(State->Anchor.Y) && FMath::IsFinite(State->Anchor.Z) ? State->Anchor : Here;
 	ChatterValue = FMath::Clamp(State ? State->Chatter : 1, 0, 2);
 	if (State)
@@ -340,7 +343,7 @@ FVector FAshfallPipCompanionModel::MovementTarget(const FVector& Follow, const F
 		if (Offset.SizeSquared() < .01f) Offset = EnemyForward ? -*EnemyForward : FVector(0, 0, -1);
 		return *EnemyAt + Offset.GetSafeNormal() * (PulseRange * .72f);
 	}
-	if (OrderValue == EAshfallPipOrder::Stay || OrderValue == EAshfallPipOrder::Guard) return AnchorValue;
+	if (OrderValue == EAshfallPipOrder::Stay || OrderValue == EAshfallPipOrder::Guard || OrderValue == EAshfallPipOrder::Sabotage) return AnchorValue;
 	if (InspectPoint.IsSet()) return InspectPoint.GetValue();
 	return Follow;
 }

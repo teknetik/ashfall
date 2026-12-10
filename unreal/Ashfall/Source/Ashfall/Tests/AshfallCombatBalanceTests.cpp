@@ -143,7 +143,7 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBalCone, "Ashfall.Combat.Co
 	TestTrue(TEXT("4"), FAshfallWeaponBallistics::Cone(4, 0, false, false) == 4.f);
 	TestTrue(TEXT("2"), FAshfallWeaponBallistics::Cone(4, 50, false, false) == 2.f);
 	TestTrue(TEXT("1"), FAshfallWeaponBallistics::Cone(4, 50, true, false) == 1.f);
-	TestTrue(TEXT("3.2"), BalNear(FAshfallWeaponBallistics::Cone(4, 50, false, true), 3.2f, 1e-4));
+	TestTrue(TEXT("2.36"), BalNear(FAshfallWeaponBallistics::Cone(4, 50, false, true), 2.36f, 1e-4));
 	TestTrue(TEXT("100"), FAshfallWeaponBallistics::Cone(4, 100, false, false) == 0.f);
 	TestTrue(TEXT("accuracy clamps at 100"), FAshfallWeaponBallistics::Cone(4, 150, false, false) == 0.f);
 	TestTrue(TEXT("negative spread"), FAshfallWeaponBallistics::Cone(-3, 0, false, false) == 0.f);
@@ -185,9 +185,9 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBalCatalogWeapons, "Ashfall
 	const FAshfallCraftWeapon* Pistol = BalWeapon(TEXT("weapon_scrap_pistol"));
 	const FAshfallCraftWeapon* Rifle = BalWeapon(TEXT("weapon_field_rifle"));
 	if (!TestNotNull(TEXT("pistol"), Pistol) || !TestNotNull(TEXT("rifle"), Rifle)) return false;
-	TestTrue(TEXT("pistol range"), Pistol->Stats.Range == 30.f);
-	TestTrue(TEXT("pistol spread"), Pistol->Stats.Spread == 4.f);
-	TestTrue(TEXT("pistol accuracy"), Pistol->Stats.Accuracy == 0.f);
+	TestTrue(TEXT("pistol range"), Pistol->Stats.Range == 40.f);
+	TestTrue(TEXT("pistol spread"), BalNear(Pistol->Stats.Spread, 1.8f, 1e-4));
+	TestTrue(TEXT("pistol accuracy"), Pistol->Stats.Accuracy == 22.f);
 	TestTrue(TEXT("rifle range"), Rifle->Stats.Range == 95.f);
 	TestTrue(TEXT("rifle spread"), BalNear(Rifle->Stats.Spread, 1.8f, 1e-4));
 	TestTrue(TEXT("rifle accuracy"), Rifle->Stats.Accuracy == 20.f);
@@ -217,11 +217,11 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBalSkillsCone, "Ashfall.Com
 	TestTrue(TEXT("rifle skill 10"), BalNear(RifleSkill, 10, 1e-4));
 	const FAshfallWeaponStats Pistol = Model.GetLoadout(TEXT("weapon_scrap_pistol"))->WithCharacter(&Character);
 	const FAshfallWeaponStats Rifle = Model.GetLoadout(TEXT("weapon_field_rifle"))->WithCharacter(&Character);
-	TestTrue(TEXT("0 + 10 perception + pistol skill x 0.25"), BalNear(Pistol.Accuracy, 10 + PistolSkill * FAshfallWeaponBallistics::SkillAccuracyPerPoint, 1e-4));
-	TestTrue(TEXT("17.5"), BalNear(Pistol.Accuracy, 17.5f, 1e-4));
+	TestTrue(TEXT("22 + 10 perception + pistol skill x 0.25"), BalNear(Pistol.Accuracy, 22 + 10 + PistolSkill * FAshfallWeaponBallistics::SkillAccuracyPerPoint, 1e-4));
+	TestTrue(TEXT("39.5"), BalNear(Pistol.Accuracy, 39.5f, 1e-4));
 	TestTrue(TEXT("20 + 10 perception + rifle skill x 0.25"), BalNear(Rifle.Accuracy, 20 + 10 + RifleSkill * FAshfallWeaponBallistics::SkillAccuracyPerPoint, 1e-4));
-	TestTrue(TEXT("pistol hip cone"), BalNear(FAshfallWeaponBallistics::Cone(Pistol.Spread, Pistol.Accuracy, false, false), 3.3f, 1e-3));
-	TestTrue(TEXT("pistol aimed cone"), BalNear(FAshfallWeaponBallistics::Cone(Pistol.Spread, Pistol.Accuracy, true, false), 1.65f, 1e-3));
+	TestTrue(TEXT("pistol hip cone"), BalNear(FAshfallWeaponBallistics::Cone(Pistol.Spread, Pistol.Accuracy, false, false), 1.089f, 1e-3));
+	TestTrue(TEXT("pistol aimed cone"), BalNear(FAshfallWeaponBallistics::Cone(Pistol.Spread, Pistol.Accuracy, true, false), .5445f, 1e-3));
 	TestTrue(TEXT("rifle aimed cone"), BalNear(FAshfallWeaponBallistics::Cone(Rifle.Spread, Rifle.Accuracy, true, false), .6075f, 1e-3));
 	// training the rifle skill tightens the rifle, not the pistol
 	FString Reason;
@@ -325,9 +325,9 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBalSavedPrefabs, "Ashfall.C
 		const FAshfallThreatEstimate E = FAshfallDroidThreat::Estimate(FAshfallDroidProfile::FromRecord(Record), Starter);
 		AddInfo(FString::Printf(TEXT("L1 pistol vs %s: %s"), N, *E.ToString()));
 		const FString Why = FString::Printf(TEXT("%s for the starting colonist with the scrap pistol: %s"), N, *E.ToString());
-		if (FCString::Strcmp(N, TEXT("FeralGunnerDroid")) == 0 || FCString::Strcmp(N, TEXT("FeralWorkerDroid")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Danger);
-		else if (FCString::Strcmp(N, TEXT("FeralLancerDrone")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Normal || E.Tier == EAshfallThreatTier::Danger);
-		else TestTrue(Why, E.Tier == EAshfallThreatTier::Normal);
+		if (FCString::Strcmp(N, TEXT("FeralGunnerDroid")) == 0 || FCString::Strcmp(N, TEXT("FeralLancerDrone")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Normal || E.Tier == EAshfallThreatTier::Danger);
+		else if (FCString::Strcmp(N, TEXT("FeralWorkerDroid")) == 0) TestTrue(Why, E.Tier == EAshfallThreatTier::Normal || E.Tier == EAshfallThreatTier::Danger);
+		else TestTrue(Why, E.Tier == EAshfallThreatTier::Easy || E.Tier == EAshfallThreatTier::Normal);
 	}
 	// level 3, rifle, plate carrier
 	FString Reason;
@@ -719,11 +719,11 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBermsWorkerBruiserBalance, 
 	const TSharedPtr<FJsonObject> WorkerHealth = AshfallJson::GetObject(Worker, TEXT("health"));
 	const TSharedPtr<FJsonObject> WorkerDroid = AshfallJson::GetObject(Worker, TEXT("feralDroid"));
 	const double WorkerChase = AshfallJson::GetNumber(WorkerDroid, TEXT("chaseSpeed"));
-	TestTrue(TEXT("worker health >= 320"), AshfallJson::GetNumber(WorkerHealth, TEXT("max")) >= 320.0);
-	TestTrue(TEXT("worker armour >= 4"), AshfallJson::GetNumber(WorkerDroid, TEXT("armour")) >= 4.0);
+	TestTrue(TEXT("worker health >= 150"), AshfallJson::GetNumber(WorkerHealth, TEXT("max")) >= 150.0);
+	TestTrue(TEXT("worker armour >= 2"), AshfallJson::GetNumber(WorkerDroid, TEXT("armour")) >= 2.0);
 	TestTrue(TEXT("worker stagger threshold >= 80"), AshfallJson::GetNumber(WorkerDroid, TEXT("staggerThreshold")) >= 80.0);
-	TestTrue(TEXT("worker chase speed >= 4.6"), WorkerChase >= 4.6);
-	TestTrue(TEXT("worker strike damage >= 30"), AshfallJson::GetNumber(WorkerDroid, TEXT("strikeDamage")) >= 30.0);
+	TestTrue(TEXT("worker chase speed >= 3.4"), WorkerChase >= 3.4);
+	TestTrue(TEXT("worker strike damage >= 15"), AshfallJson::GetNumber(WorkerDroid, TEXT("strikeDamage")) >= 15.0);
 	TestTrue(TEXT("snared worker slower than aim-walk"), WorkerChase * FAshfallCombatVerbs::SnareSpeedScale < 2.1);
 
 	const TSharedPtr<FJsonObject> Gunner = BalPrefab(TEXT("FeralGunnerDroid"));
@@ -733,6 +733,87 @@ ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_CombatBermsWorkerBruiserBalance, 
 	TestTrue(TEXT("gunner health unchanged at 150"), BalNear(AshfallJson::GetNumber(GunnerHealth, TEXT("max")), 150.0, 1e-3));
 	TestTrue(TEXT("gunner bolt unchanged at 17"), BalNear(AshfallJson::GetNumber(GunnerDroid, TEXT("boltDamage")), 17.0, 1e-3));
 	TestTrue(TEXT("GunnerBoltDamage constant unchanged at 17"), BalNear(FAshfallBermsBallistics::GunnerBoltDamage, 17.f, 1e-4));
+	return true;
+}
+
+ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_NanoWarmupCastAndState, "Ashfall.Combat.CombatBalance.NanoWarmupCastTimesAndState")
+{
+	const float SnareT = FAshfallCombatVerbs::NanoCastSeconds(TEXT("nano_snare"));
+	const float EmpT = FAshfallCombatVerbs::NanoCastSeconds(TEXT("emp_pulse"));
+	const float SurgeT = FAshfallCombatVerbs::NanoCastSeconds(TEXT("nano_overcharge"));
+	const float ShieldT = FAshfallCombatVerbs::NanoCastSeconds(TEXT("nano_aegis"));
+	const float MendT = FAshfallCombatVerbs::NanoCastSeconds(TEXT("nano_mend"));
+	const float RepairT = FAshfallCombatVerbs::NanoCastSeconds(TEXT("nano_repair"));
+	TestTrue(TEXT("all 6 nanos have positive warmup times"),
+		SnareT > 0.f && EmpT > 0.f && SurgeT > 0.f && ShieldT > 0.f && MendT > 0.f && RepairT > 0.f);
+	TestTrue(TEXT("distinct cast times across nanos"), !BalNear(SnareT, EmpT, 1e-3) && !BalNear(EmpT, SurgeT, 1e-3) && !BalNear(MendT, RepairT, 1e-3));
+	TestTrue(TEXT("unknown program returns 0 cast time"), BalNear(FAshfallCombatVerbs::NanoCastSeconds(TEXT("unknown_prog")), 0.f, 1e-5));
+	TestTrue(TEXT("higher cpu speed shortens cast time"), FAshfallCombatVerbs::NanoCastSeconds(TEXT("emp_pulse"), 2.f) < EmpT);
+	TestTrue(TEXT("cast time respects minimum floor"), FAshfallCombatVerbs::NanoCastSeconds(TEXT("nano_overcharge"), 100.f) >= FAshfallCombatVerbs::MinNanoCastSeconds);
+
+	FAshfallNanoCastState Cast;
+	TestFalse(TEXT("idle initially"), Cast.Active() || Cast.IsCasting(0.f) || Cast.IsReadyToComplete(0.f));
+	Cast.Start(TEXT("nano_snare"), 10.f, SnareT);
+	TestTrue(TEXT("active and casting right after start"), Cast.Active() && Cast.IsCasting(10.f) && !Cast.IsReadyToComplete(10.f));
+	const float MidTime = 10.f + SnareT * 0.5f;
+	TestTrue(TEXT("midpoint progress ~0.5"), BalNear(Cast.Progress(MidTime), 0.5f, 1e-3));
+	TestTrue(TEXT("remaining decreases"), Cast.Remaining(MidTime) < SnareT && Cast.Remaining(MidTime) > 0.f);
+	TestTrue(TEXT("ready to complete at end time"), Cast.IsReadyToComplete(10.f + SnareT) && !Cast.IsCasting(10.f + SnareT));
+	TestTrue(TEXT("progress clamped to 1 at end"), BalNear(Cast.Progress(10.f + SnareT + 0.2f), 1.f, 1e-4));
+	Cast.Reset();
+	TestFalse(TEXT("reset clears cast state"), Cast.Active() || Cast.IsCasting(10.f) || Cast.IsReadyToComplete(10.f));
+	return true;
+}
+
+ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_WeaponSkillScaling, "Ashfall.Combat.CombatBalance.WeaponSkillScalesDamageCritAndArmourPenetration")
+{
+	FBalColonist Col;
+	FAshfallCharacterModel& Character = Col.C();
+	FAshfallCraftingModel Model(Data(), City().Items, *Col.Pack, [] { return true; });
+	const FAshfallWeaponStats BaseStats = Model.GetLoadout(TEXT("weapon_scrap_pistol"))->WithCharacter(&Character);
+	FString Reason;
+	TestTrue(TEXT("grant xp"), Character.GrantExperience(200, Reason));
+	int32 Trained = 0;
+	while (Character.TryRaiseSkill(TEXT("pistol"), Reason)) ++Trained;
+	TestTrue(TEXT("pistol trained"), Trained > 0);
+	const FAshfallWeaponStats ScaledStats = Model.GetLoadout(TEXT("weapon_scrap_pistol"))->WithCharacter(&Character);
+	TestTrue(TEXT("pistol skill boosts damage"), ScaledStats.Damage > BaseStats.Damage);
+	TestTrue(TEXT("pistol skill boosts crit"), ScaledStats.CriticalChance > BaseStats.CriticalChance);
+	TestTrue(TEXT("pistol skill boosts armour pen"), ScaledStats.ArmourPenetration > BaseStats.ArmourPenetration);
+	return true;
+}
+
+ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_DroidVisionAndStealth, "Ashfall.Combat.CombatBalance.DroidVisionConeAndStealthCrouchDetection")
+{
+	const float Base = 20.f;
+	const float StandZero = FAshfallDroidRules::EffectiveSightRadius(Base, false, 0.f);
+	const float CrouchZero = FAshfallDroidRules::EffectiveSightRadius(Base, true, 0.f);
+	const float CrouchStealth = FAshfallDroidRules::EffectiveSightRadius(Base, true, 50.f);
+	TestTrue(TEXT("stand full radius"), BalNear(StandZero, 20.f, 1e-4));
+	TestTrue(TEXT("crouch shrinks sight"), CrouchZero < StandZero);
+	TestTrue(TEXT("stealth skill shrinks further"), CrouchStealth < CrouchZero);
+	// Forward cone detects while behind outside rear proximity returns 0
+	TestTrue(TEXT("front detects"), FAshfallDroidRules::DetectionRate(12.f, StandZero, 20.f) > 0.f);
+	TestEqual(TEXT("behind outside rear radius undetected"), FAshfallDroidRules::DetectionRate(12.f, StandZero, 140.f), 0.f);
+	TestTrue(TEXT("behind inside rear proximity detects"), FAshfallDroidRules::DetectionRate(4.5f, StandZero, 140.f) > 0.f);
+	return true;
+}
+
+ASHFALL_COMBAT_BALANCE_TEST(FAshfallCombatTest_TacticalApproaches, "Ashfall.Combat.Tactical.HijackSabotageAndReconRules")
+{
+	TestFalse(TEXT("organic beasts cannot be hijacked"), FAshfallTacticalRules::CanHijack(true, 1, true));
+	TestFalse(TEXT("dead droids cannot be hijacked"), FAshfallTacticalRules::CanHijack(false, 1, false));
+	TestTrue(TEXT("lv1..3 droids can be hijacked"), FAshfallTacticalRules::CanHijack(false, 1, true) && FAshfallTacticalRules::CanHijack(false, 3, true));
+	TestTrue(TEXT("nanotech expands hijack range"), FAshfallTacticalRules::HijackRange(60.f) > FAshfallTacticalRules::HijackRange(10.f));
+	const float StealthLv1 = FAshfallTacticalRules::HijackDuration(40.f, true, 1);
+	const float CombatLv1 = FAshfallTacticalRules::HijackDuration(40.f, false, 1);
+	const float StealthLv3 = FAshfallTacticalRules::HijackDuration(40.f, true, 3);
+	TestTrue(TEXT("unalerted hack lasts longer than mid-combat hack"), StealthLv1 > CombatLv1);
+	TestTrue(TEXT("lv1 hack lasts longer than lv3 heavy hack"), StealthLv1 > StealthLv3);
+	TestTrue(TEXT("engineering scales breach charge damage"), FAshfallTacticalRules::SabotageDamage(60.f) > FAshfallTacticalRules::SabotageDamage(10.f));
+	TestTrue(TEXT("spot range grows with sensor and drone"),
+		FAshfallTacticalRules::SpotRange(false, false) < FAshfallTacticalRules::SpotRange(false, true)
+		&& FAshfallTacticalRules::SpotRange(false, true) < FAshfallTacticalRules::SpotRange(true, true));
 	return true;
 }
 

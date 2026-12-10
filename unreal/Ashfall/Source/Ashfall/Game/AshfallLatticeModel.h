@@ -72,6 +72,8 @@ public:
 	static const TCHAR* NanoAegis;
 	static const TCHAR* NanoMend;
 	static const TCHAR* NanoSnare;
+	static const TCHAR* NanoHijack;
+	static const TCHAR* ReconDrone;
 
 	/** Capacity from Character's latticeCapacity; follows Character.Changed until destroyed. Character and Pack may be null. */
 	FAshfallLatticeModel(FAshfallCharacterModel* InCharacter, FAshfallShopModel* InPack, const FAshfallLatticeCatalog& Catalog);

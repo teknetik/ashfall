@@ -446,6 +446,9 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 		const AAshfallDroid* Sec = P->GetSecondaryTarget();
 		O->SetStringField(TEXT("primaryTarget"), Pri ? (Pri->GetDisplayName().IsEmpty() ? Pri->GetDroidId() : Pri->GetDisplayName()) : FString());
 		O->SetStringField(TEXT("secondaryTarget"), Sec ? (Sec->GetDisplayName().IsEmpty() ? Sec->GetDroidId() : Sec->GetDisplayName()) : FString());
+		O->SetStringField(TEXT("castingProgram"), P->CastingProgramId());
+		O->SetNumberField(TEXT("castProgress"), P->NanoCastProgress());
+		O->SetNumberField(TEXT("castRemaining"), P->NanoCastRemaining());
 		if (const UAshfallFirstPersonViewModel* Fp = P->GetFirstPersonViewModel())
 		{
 			O->SetBoolField(TEXT("fpViewVisible"), Fp->IsVisible());
@@ -455,7 +458,8 @@ void UAshfallCombatSubsystem::AppendSnapshot(const TSharedRef<FJsonObject>& Snap
 		}
 		O->SetBoolField(TEXT("inBerms"), P->InBerms());
 		O->SetStringField(TEXT("activeSlot"), P->ActiveSlot());
-		O->SetNumberField(TEXT("nano"), P->GetNano());
+		O->SetNumberField(TEXT("nano"), P->GetLatticeNano());
+		O->SetNumberField(TEXT("weaponNano"), P->GetWeaponNano());
 		O->SetNumberField(TEXT("health"), P->GetHealthComp() ? P->GetHealthComp()->Current() : 0.f);
 		O->SetNumberField(TEXT("healthMax"), P->GetHealthComp() ? P->GetHealthComp()->Max() : 0.f);
 		O->SetNumberField(TEXT("shotsFired"), P->ShotsFired);

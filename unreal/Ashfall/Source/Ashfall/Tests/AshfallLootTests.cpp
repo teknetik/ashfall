@@ -48,7 +48,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallLootSeededDroneRollsAreExact, "Ashfall.
 bool FAshfallLootSeededDroneRollsAreExact::RunTest(const FString& Parameters)
 {
 	FAshfallLootBook Book(1729);
-	const FAshfallLootTable& T = Table(TEXT("loot_feral_scrap_drone"));
+	FAshfallLootTable T;
+	T.Id = TEXT("loot_feral_scrap_drone");
+	T.Entries = {
+		FAshfallLootEntry(N(TEXT("scrap_alloy")), 1, 2, 1.f, 0),
+		FAshfallLootEntry(N(TEXT("nanite_residue")), 2, 3, 1.f, 0),
+		FAshfallLootEntry(N(TEXT("copper_filament")), 1, 1, .6f, 2),
+		FAshfallLootEntry(N(TEXT("micro_capacitor")), 1, 1, .45f, 2),
+		FAshfallLootEntry(N(TEXT("optic_lens_cracked")), 1, 1, .3f, 3)
+	};
 	TestTrue(TEXT("roll 1"), SameMap(AsMap(Book.Roll(T)), TMap<FName, int32>({ { N(TEXT("scrap_alloy")), 1 }, { N(TEXT("nanite_residue")), 3 }, { N(TEXT("copper_filament")), 1 } })));
 	TestEqual(TEXT("capacitor missed"), Book.Misses(T.Id, N(TEXT("micro_capacitor"))), 1);
 	TestEqual(TEXT("lens missed"), Book.Misses(T.Id, N(TEXT("optic_lens_cracked"))), 1);
@@ -58,6 +66,16 @@ bool FAshfallLootSeededDroneRollsAreExact::RunTest(const FString& Parameters)
 	TestTrue(TEXT("roll 3 pity"), SameMap(AsMap(Book.Roll(T)), TMap<FName, int32>({ { N(TEXT("scrap_alloy")), 2 }, { N(TEXT("nanite_residue")), 3 }, { N(TEXT("copper_filament")), 1 }, { N(TEXT("micro_capacitor")), 1 } })));
 	TestEqual(TEXT("capacitor 0"), Book.Misses(T.Id, N(TEXT("micro_capacitor"))), 0);
 	TestEqualSensitive(TEXT("generator state"), Book.GetRng().Save(), FString(TEXT("454021de755d4bfc")));
+
+	const FAshfallLootTable& ShippedDrone = Table(TEXT("loot_feral_scrap_drone"));
+	TestTrue(TEXT("shipped table carries nano substrate"), ShippedDrone.Entries.ContainsByPredicate([](const FAshfallLootEntry& E) { return E.ItemId == N(TEXT("nano_substrate")); }));
+	TestTrue(TEXT("shipped table carries implant parts"), ShippedDrone.Entries.ContainsByPredicate([](const FAshfallLootEntry& E) { return E.ItemId == N(TEXT("shell_wrist_mk1")); }));
+	FAshfallLootBook A(1729), B(1729);
+	for (int32 RollIdx = 0; RollIdx < 4; ++RollIdx)
+	{
+		TestTrue(TEXT("shipped drone deterministic"), SameMap(AsMap(A.Roll(ShippedDrone)), AsMap(B.Roll(ShippedDrone))));
+		TestTrue(TEXT("pity bounds capacitor misses"), A.Misses(ShippedDrone.Id, N(TEXT("micro_capacitor"))) <= 2);
+	}
 	return true;
 }
 

@@ -17,6 +17,7 @@
 
 class AAshfallCharacter;
 class AAshfallDroid;
+class UAshfallAnchorWristRig;
 class UAshfallHealthComponent;
 class UStaticMeshComponent;
 class USkeletalMeshComponent;
@@ -54,7 +55,13 @@ public:
 	bool HasPistol() const { return bHasPistol; }
 	bool IsArmed() const { return bArmed; }
 	bool IsAiming() const { return bAiming; }
-	float GetNano() const { return Nano; }
+	float GetNano() const { return LatticeNano; }
+	float GetLatticeNano() const { return LatticeNano; }
+	float GetLatticeNanoMax() const { return LatticeNanoMax; }
+	float GetWeaponNano() const { return WeaponNano; }
+	float GetWeaponNanoMax() const { return Stats().NanoMax; }
+	/** Computes Lattice nano regeneration rate (/s): slow baseline so nano cells matter, brief post-cast pause, overclock boost. */
+	static float ComputeLatticeNanoRegenRate(float CharNanoRegenStat, float TimeSinceCast, bool bOverclocked, float OverclockBonus);
 	const FString& ActiveSlot() const { return ActiveSlotValue; }
 	bool RifleActive() const { return ActiveSlotValue == TEXT("primary"); }
 	bool IsAlive() const;
@@ -71,7 +78,21 @@ public:
 	bool TryNanoShield();
 	bool TryNanoHot();
 	bool TryNanoRepair();
+	bool TryNanoHijack();
+	bool TryToggleReconDrone();
+	bool TryPipStealthSabotage();
+	bool IsRemoteControllingDroid() const;
+	class AAshfallDroid* GetRemoteDroid() const;
+	void ReleaseRemoteDroid();
+	bool IsPilotingReconDrone() const;
+	class AAshfallReconDrone* GetReconDrone() const { return ReconDrone.Get(); }
+	void RecallReconDrone();
 	bool TryRunLatticeProgram(const FString& ProgramId);
+	bool IsCastingNano() const { return NanoCast.IsCasting(Now()); }
+	FString CastingProgramId() const { return NanoCast.CurrentProgram(); }
+	float NanoCastProgress() const { return NanoCast.Progress(Now()); }
+	float NanoCastRemaining() const { return NanoCast.Remaining(Now()); }
+	float NanoCastDuration() const { return NanoCast.TotalDuration(); }
 	void SelectSelfTarget();
 	bool IsSelfTargeted() const { return bSelfTargeted; }
 	AAshfallDroid* TargetUnderCrosshair(float MaxDistCm = 4500.f);
@@ -131,6 +152,7 @@ public:
 
 	void GivePistol();
 	void RestorePistol(bool bCarried);
+	void ResetForNewGame();
 	/** Hotbar 1/2 ("primary"/"secondary"; the hotbar model says "sidearm" for 2). */
 	void ToggleDraw(const FString& Slot);
 	void CycleOrToggleWeapon();
@@ -139,7 +161,7 @@ public:
 
 	/** QA: counters and the last hit. */
 	int32 ShotsFired = 0, Hits = 0, Downs = 0, Kills = 0, ExperienceEarned = 0, CriticalHits = 0, WeakPointHits = 0, ExposedHits = 0;
-	int32 Dodges = 0, Shoves = 0, EmpPulses = 0, Snares = 0, Overcharges = 0, ShieldsCast = 0, HotsCast = 0, RepairsCast = 0;
+	int32 Dodges = 0, Shoves = 0, EmpPulses = 0, Snares = 0, Overcharges = 0, ShieldsCast = 0, HotsCast = 0, RepairsCast = 0, NanoCasts = 0;
 	float LastHitDamage = 0.f, LastHitDistance = 0.f, LastCone = 0.f, LastShotTime = -99.f, LastKickDegrees = 0.f, LastSideKick = 0.f;
 	EAshfallThreatTier LastKillTier = EAshfallThreatTier::Normal;
 	FAshfallCombatHit LastHit;
@@ -181,6 +203,18 @@ private:
 	void EnsureHeldWeapons();
 	void SyncPistolMods();
 	FVector MuzzleUnreal() const;
+	FVector NanoEmitterUnreal() const;
+	UAshfallAnchorWristRig* EnsureWristRig() const;
+	static FLinearColor NanoAccentColor(const FString& ProgramId);
+	bool BeginNanoCast(const FString& ProgramId, AAshfallDroid* Target = nullptr);
+	void CompleteNanoCast();
+	void CancelNanoCast();
+	void ExecuteNanoEmp(AAshfallDroid* Target);
+	void ExecuteNanoSnare(AAshfallDroid* Target);
+	void ExecuteNanoOvercharge();
+	void ExecuteNanoShield();
+	void ExecuteNanoHot();
+	void ExecuteNanoRepair();
 	void PlayShot();
 	void ApplyView(float Dt);
 	USoundBase* Pick(const TArray<USoundBase*>& Clips, int32& Last) const;
@@ -207,11 +241,18 @@ private:
 	bool bHasPistol = false, bArmed = false, bAiming = false, bIncomingRanged = false, bIncomingEnvironmental = false, bBand2Warned = false, bFirePrev = false, bCyclePrev = false;
 	TWeakObjectPtr<AAshfallDroid> PrimaryTarget;
 	TWeakObjectPtr<AAshfallDroid> SecondaryTarget;
+	TWeakObjectPtr<AAshfallDroid> PendingCastTarget;
+	TWeakObjectPtr<AAshfallDroid> RemoteControlledDroid;
+	TWeakObjectPtr<class AAshfallReconDrone> ReconDrone;
+	FAshfallNanoCastState NanoCast;
 	bool bDodgePrev = false, bShovePrev = false, bEmpPrev = false, bSnarePrev = false, bOverchargePrev = false, bWeaponKeyPrev = false, bWeaponHoldHolstered = false;
+	bool bHijackPrev = false, bDronePrev = false, bSabotagePrev = false;
 	bool bSelfTargeted = false, bShieldEffectApplied = false;
 	float WeaponKeyHoldSeconds = 0.f;
+	float HijackReadyAt = -99.f, DroneReadyAt = -99.f;
 	FString ActiveSlotValue = TEXT("secondary");
-	float Nano = 100.f, OverclockUntil = -1.f, OverclockBonus = 0.f, NextFire = 0.f, EmptyNotice = 0.f, JamNotice = 0.f, LastNanoCastTime = -99.f;
+	static constexpr float LatticeNanoMax = 100.f;
+	float WeaponNano = 100.f, LatticeNano = 100.f, OverclockUntil = -1.f, OverclockBonus = 0.f, NextFire = 0.f, EmptyNotice = 0.f, JamNotice = 0.f, LastNanoCastTime = -99.f;
 	float ShoveReadyAt = -99.f, EmpReadyAt = -99.f, SnareReadyAt = -99.f, OverchargeReadyAt = -99.f, CombatOverchargeUntil = -99.f;
 	float ShieldReadyAt = -99.f, ShieldUntil = -99.f, HotReadyAt = -99.f, HotUntil = -99.f, NextHotTickAt = -99.f, RepairReadyAt = -99.f;
 	FAshfallDodgeState Dodge;

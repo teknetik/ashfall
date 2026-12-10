@@ -2,6 +2,8 @@
 
 #include "Assembly/AshfallBenchHooks.h"
 #include "Audio/AshfallAudioSubsystem.h"
+#include "Camera/AshfallCinematicSubsystem.h"
+#include "Combat/AshfallPlayerCombat.h"
 #include "Components/AudioComponent.h"
 #include "Core/AshfallUnitySpace.h"
 #include "Interact/AshfallInteractHooks.h"
@@ -251,7 +253,19 @@ bool UAshfallSessionSubsystem::Tick(float DeltaSeconds)
 			ActiveWorld = World;
 			const APlayerController* PC = World->GetFirstPlayerController();
 			const AAshfallCharacter* Char = PC ? Cast<AAshfallCharacter>(PC->GetPawn()) : nullptr;
-			if (Char) PlayerUnity = FAshfallUnitySpace::PositionToUnity(Char->GetFeetLocation());
+			if (Char)
+			{
+				PlayerUnity = FAshfallUnitySpace::PositionToUnity(Char->GetFeetLocation());
+				if (!UGameplayStatics::IsGamePaused(World) && Char->HasActorBegunPlay() && Char->GetAttachParentActor() == nullptr)
+				{
+					const UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(World);
+					const UAshfallCinematicSubsystem* Cine = UAshfallCinematicSubsystem::Get(World);
+					if ((!Combat || Combat->IsAlive()) && (!Cine || !Cine->IsActive()))
+					{
+						Core.UpdateLivePlayerPose(PlayerUnity.GetValue(), Char->GetViewYaw(), Char->GetViewPitch());
+					}
+				}
+			}
 		}
 	}
 	Core.Tick(DeltaSeconds, bPlaying, bPlayerRunning, bPlayerOutside, PlayerUnity);
@@ -810,6 +824,57 @@ bool UAshfallSessionSubsystem::SellAllSalvage(FName ItemId)
 	return SellSalvage(ItemId, Core.Shop().Quantity(ItemId));
 }
 
+bool UAshfallSessionSubsystem::SellAllItem(FName ItemId)
+{
+	if (Modal != EAshfallModal::Shop)
+	{
+		return false;
+	}
+	const FAshfallShopProfile& Profile = GetActiveShopProfile();
+	const FString Vendor = GetVendorName();
+	FAshfallShopModel& Shop = Core.Shop();
+	const FAshfallItemSpec* Spec = Shop.Spec(ItemId);
+	if (!Spec)
+	{
+		Notify(TEXT("That item is not available."), Vendor);
+		OnTradeFinished.Broadcast(false);
+		return false;
+	}
+	if (Core.Locks().IsLocked(ItemId))
+	{
+		Notify(FString::Printf(TEXT("%s is locked. Unlock it in your pack (right-click or L) to sell it."), *Spec->Name), Vendor);
+		OnTradeFinished.Broadcast(false);
+		return false;
+	}
+	if (!FAshfallMerchantStock::CanSell(*Spec, Profile))
+	{
+		Notify(FString::Printf(TEXT("%s does not buy %s."), *Vendor, *Spec->Name), Vendor);
+		OnTradeFinished.Broadcast(false);
+		return false;
+	}
+	const int32 Owned = Shop.Quantity(ItemId);
+	if (Owned <= 0)
+	{
+		Notify(FString::Printf(TEXT("You have no %s to sell."), *Spec->Name), Vendor);
+		OnTradeFinished.Broadcast(false);
+		return false;
+	}
+	if (FAshfallShopModel::BuysAsSalvage(Spec))
+	{
+		return SellSalvage(ItemId, Owned);
+	}
+	FString Message;
+	const int32 UnitPrice = FAshfallMerchantStock::Price(*Spec, Profile, true);
+	const bool bOk = Shop.Sell(ItemId, Owned, Message, UnitPrice);
+	if (bOk)
+	{
+		Message += Core.AfterTrade(ItemId, false);
+	}
+	Notify(Message, Vendor);
+	OnTradeFinished.Broadcast(bOk);
+	return bOk;
+}
+
 bool UAshfallSessionSubsystem::Trade(FName ItemId, bool bBuy)
 {
 	if (Modal != EAshfallModal::Shop)
@@ -1180,5 +1245,15 @@ void UAshfallSessionSubsystem::StartNewGame()
 	StopRadioVoice();
 	LastRadioVoiceSequence = 0;
 	Core.NewGame();
+	if (const UGameInstance* GI = GetGameInstance())
+	{
+		if (UWorld* World = GI->GetWorld())
+		{
+			if (UAshfallPlayerCombat* Combat = UAshfallPlayerCombat::Find(World))
+			{
+				Combat->ResetForNewGame();
+			}
+		}
+	}
 	OnChanged.Broadcast();
 }

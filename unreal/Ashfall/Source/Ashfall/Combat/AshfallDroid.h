@@ -75,10 +75,35 @@ public:
 	void ApplySnare(float DurationSeconds, float SpeedScale = 0.35f);
 	bool IsSnared() const;
 	float SnareRemaining() const;
+	float SnareDuration() const { return SnareDurationTotal; }
+	float SnareFraction() const;
 	bool IsStunned() const;
 	float StunRemaining() const;
+	float StunFraction() const;
 	float EffectiveSpeedScale() const;
 	float GetOverheadBarHeightCm() const;
+	float GetAwareness() const { return Awareness; }
+	bool IsHostileState() const { return Hostile() && !bHacked; }
+	bool IsTagged() const { return bTagged; }
+	bool IsOrganic() const { return bOrganic; }
+	bool IsHacked() const { return bHacked; }
+	bool IsRemoteControlled() const { return bRemoteControlled; }
+	float HackRemainingSeconds() const { return bHacked ? HackRemaining : 0.f; }
+	float HackFraction() const { return (bHacked && HackDurationTotal > 0.f) ? FMath::Clamp(HackRemaining / HackDurationTotal, 0.f, 1.f) : 0.f; }
+	float GetRemoteCameraPitch() const { return RemoteCamPitch; }
+	const FVector& GetUnityPos() const { return Pos; }
+	float GetUnityYaw() const { return Yaw; }
+	float GetDisplayArmour() const { return Armour; }
+
+	void Tag(bool bSilent = false);
+	bool StepSpotProgress(float DeltaSeconds, float LockSeconds);
+	void ApplyAcousticLure(const FVector& UnityPoint, float DurationSeconds = 10.f);
+	bool BeginHack(float DurationSeconds, bool bTakeRemoteControl);
+	void ReleaseRemoteControl();
+	void EndHack();
+	void DriveRemoteControl(float Dt, const FVector2D& MoveAxis, const FVector2D& LookDelta, bool bFirePressed, bool bOverloadPressed);
+	void TriggerOverloadDetonate();
+	class UCameraComponent* GetOverrideCamera() const { return OverrideCamera; }
 	/** Parked by its encounter (hidden, no collision, no thinking; state kept). */
 	void SetParked(bool bParked);
 	bool IsParked() const { return bParkedState; }
@@ -120,6 +145,7 @@ private:
 	float Now() const;
 	float SightRadius() const;
 	void RepairStep(float Dt);
+	void StepDetection(float Dt, float RadiusScale = 1.f);
 	void Alert();
 	void Wander(float Dt);
 	void Steer(const FVector& Target, float Speed, float Dt, const FVector* FaceAt = nullptr);
@@ -160,18 +186,25 @@ private:
 	void Footsteps(float Dt);
 	void UpdateLaser(const FVector& From, const FVector& To, float Width);
 	void HideLaser();
+	void EnsureSnareGrid();
+	void UpdateSnareGrid(float Dt, bool bReduced);
 	void Say(USoundBase* Clip, float Volume, bool bEssential);
 	USoundBase* Choose(const TArray<USoundBase*>& Variants, USoundBase* Shared, int32& Last);
 
 	void StopNavMove();
 	void StartStateTreeIfReady();
+	void TickAlliedDroid(float Dt);
+	void UpdateOverrideCameraTransform();
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UAshfallHealthComponent> HealthComp;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Laser;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<class UAshfallPhysicalHitComponent> PhysicalHitComp;
+	UPROPERTY(Transient) TObjectPtr<class UCameraComponent> OverrideCamera;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> GlowMids;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> LaserMid;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> RotorBlurDiscs;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> RotorBlurMid;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> SnareOverlayMid;
+	bool bSnareOverlayApplied = false;
 	UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> Clips;
 	UPROPERTY(Transient) TArray<TObjectPtr<USoundBase>> SoundRefs;
 	float CapsuleHalfHeightCm = 90.f;
@@ -227,8 +260,8 @@ private:
 	EAshfallDroidState State = EAshfallDroidState::Idle;
 	FVector Pos = FVector::ZeroVector, Home = FVector::ZeroVector, Velocity = FVector::ZeroVector, WanderTarget = FVector::ZeroVector;
 	float Yaw = 0.f, HomeYaw = 0.f;
-	float Timer = 0.f, WanderWait = 0.f, Bob = 0.f, Poise = 0.f, WindupNow = .6f, StaggerNow = .25f, EmpUntil = -99.f, EmpStripFraction = 0.f;
-	float SnareUntil = -99.f, SnareSpeedScale = 1.f;
+	float Timer = 0.f, WanderWait = 0.f, Bob = 0.f, Poise = 0.f, Awareness = 0.f, WindupNow = .6f, StaggerNow = .25f, EmpUntil = -99.f, EmpStripFraction = 0.f;
+	float SnareStartedAt = -99.f, SnareUntil = -99.f, SnareDurationTotal = 6.f, SnareSpeedScale = 1.f, StunDurationTotal = 1.8f;
 	float FarClock = 0.f, JoinAt = -1.f, FlankSide = 1.f, StrafeSign = 1.f, StrafeClock = 0.f, PauseFor = 0.f, NextShot = 0.f;
 	float LastStaggerAt = -99.f, Flash = 0.f, RotorSpin = 0.f, GroundY = 0.f, DeadAt = 0.f, LungeReadyAt = -99.f, LungeTravel = 0.f, LungeTravelled = 0.f, LungePose = 0.f;
 	int32 ShotsThisBurst = 0;
@@ -241,5 +274,16 @@ private:
 	FVector VisualOffset = FVector::ZeroVector; FVector VisualEuler = FVector::ZeroVector;
 	TArray<float> RotorAngles;
 	FTransform MeshBase;
+	bool bTagged = false;
+	float SpotProgress = 0.f;
+	bool bHasLure = false;
+	FVector LureUnity = FVector::ZeroVector;
+	float LureTimer = 0.f;
+	bool bHacked = false;
+	bool bRemoteControlled = false;
+	float HackRemaining = 0.f;
+	float HackDurationTotal = 0.f;
+	float RemoteAttackCooldown = 0.f;
+	float RemoteCamPitch = 14.f;
 	static float PackLungeAt;
 };

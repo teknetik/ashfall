@@ -140,6 +140,8 @@ public:
 	bool bSoldScrap = false;
 	bool bLinked = false;
 	static bool IsAtHillTree(const FVector& PlayerFeetCm);
+	static bool IsInInfirmaryClinic(const FVector& PlayerUnity);
+	bool IsInfirmaryClinicActive() const { return bInInfirmaryClinic; }
 	bool MarkHillVisited();
 	TSet<FString> Spoken;
 	FString SelectedDestination;
@@ -206,6 +208,14 @@ public:
 	FString SaveDirectory;
 	FString SavePath() const;
 	bool HasSave() const;
+	bool HasSavedPlayerPose() const { return bHasSavedPlayerPose; }
+	bool IsSavedPlayerPosePending() const { return bSavedPlayerPosePending; }
+	const FVector& SavedPlayerFeetUnity() const { return SavedPlayerFeetUnityValue; }
+	float SavedPlayerYawUnity() const { return SavedPlayerYawUnityValue; }
+	float SavedPlayerPitchUnity() const { return SavedPlayerPitchUnityValue; }
+	void UpdateLivePlayerPose(const FVector& FeetUnity, float YawUnity, float PitchUnity);
+	void MarkSavedPlayerPoseApplied() { bSavedPlayerPosePending = false; }
+	void ClearSavedPlayerPose();
 	FAshfallSaveData Capture() const;
 	/** Restores a parsed save; returns what could not be restored (unknown ids, damaged sections). */
 	TArray<FString> Apply(const FAshfallSaveData& Data);
@@ -321,6 +331,12 @@ private:
 	FString SavedTracked;
 	bool bDirty = false;
 	bool bApplying = false;
+	bool bInInfirmaryClinic = false;
+	bool bHasSavedPlayerPose = false;
+	bool bSavedPlayerPosePending = false;
+	FVector SavedPlayerFeetUnityValue = FVector::ZeroVector;
+	float SavedPlayerYawUnityValue = 0.f;
+	float SavedPlayerPitchUnityValue = 8.f;
 	/** Raw sections this build does not own (map, expedition, vehicles, pip ...), passed through to the next save. */
 	TMap<FString, TSharedPtr<FJsonValue>> Passthrough;
 	TMap<FString, FSaveSection> SaveSections;

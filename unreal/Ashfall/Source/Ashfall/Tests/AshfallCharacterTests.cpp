@@ -8,6 +8,7 @@
 #include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallDataLoader.h"
 #include "Game/AshfallJson.h"
+#include "Game/AshfallSessionCore.h"
 #include "Game/AshfallShopModel.h"
 
 #define ASHFALL_CHARACTER_TEST(Class, Path) \
@@ -883,6 +884,65 @@ ASHFALL_CHARACTER_TEST(FAshfallCharacterExperienceLevels, "Ashfall.Character.Exp
 	TestEqual(TEXT("remainder"), Character.Experience(), 20);
 	TestEqual(TEXT("attribute points"), Character.AttributePoints(), A0 + C.AttributePointsPerLevel);
 	TestEqual(TEXT("skill points"), Character.SkillPoints(), S0 + C.SkillPointsPerLevel);
+	return true;
+}
+
+ASHFALL_CHARACTER_TEST(FAshfallCharacterAnatomicalClusters, "Ashfall.CharacterModification.AnatomicalCoreBoostTuneClustersEnforceBodySlotAndTier")
+{
+	FAshfallCharacterCatalog C;
+	FAshfallCityCatalog City;
+	if (!LoadReal(*this, C, City))
+	{
+		return false;
+	}
+	FAshfallShopModel Pack;
+	Pack.Initialize(City.Items);
+	FAshfallCharacterModel M(C, Pack);
+	FString Why;
+	TestTrue(TEXT("grant items"), Pack.Grant(N(TEXT("shell_hand_mk1")), 1, 0, Why)
+		&& Pack.Grant(N(TEXT("shell_feet_mk1")), 1, 0, Why)
+		&& Pack.Grant(N(TEXT("cluster_pistol_core")), 1, 0, Why)
+		&& Pack.Grant(N(TEXT("cluster_rifle_boost")), 1, 0, Why)
+		&& Pack.Grant(N(TEXT("cluster_recoil_tune")), 1, 0, Why));
+	TestTrue(TEXT("equip hand mk1"), M.TryEquip(N(TEXT("shell_hand_mk1")), TEXT("implant_hand"), Why));
+	TestTrue(TEXT("equip feet mk1"), M.TryEquip(N(TEXT("shell_feet_mk1")), TEXT("implant_feet"), Why));
+	// Wrong slot (hand cluster on feet) fails
+	TestFalse(TEXT("pistol core rejected on feet"), M.TryInstallModification(TEXT("implant_feet"), 0, N(TEXT("cluster_pistol_core")), Why));
+	// Wrong socket tier (core cluster on boost socket 1) fails
+	TestFalse(TEXT("pistol core rejected on boost socket"), M.TryInstallModification(TEXT("implant_hand"), 1, N(TEXT("cluster_pistol_core")), Why));
+	const float PistolBefore = M.Skill(TEXT("pistol"));
+	// Correct anatomical slot + tier succeeds
+	TestTrue(TEXT("pistol core installed in socket 0"), M.TryInstallModification(TEXT("implant_hand"), 0, N(TEXT("cluster_pistol_core")), Why));
+	TestTrue(TEXT("rifle boost installed in socket 1"), M.TryInstallModification(TEXT("implant_hand"), 1, N(TEXT("cluster_rifle_boost")), Why));
+	TestTrue(TEXT("recoil tune installed in socket 2"), M.TryInstallModification(TEXT("implant_hand"), 2, N(TEXT("cluster_recoil_tune")), Why));
+	TestEqual(TEXT("pistol +20"), M.Skill(TEXT("pistol")), PistolBefore + 20.f, 1e-4f);
+	return true;
+}
+
+ASHFALL_CHARACTER_TEST(FAshfallCharacterInfirmaryClinic, "Ashfall.CharacterModification.InfirmaryClinicAllowsMk2ImplantsAndGrantsMedicineBonus")
+{
+	FAshfallSessionCore Core;
+	FString Err;
+	if (!TestTrue(TEXT("load core"), Core.LoadData(FAshfallDataLoader::JsonDirectory(), Err)))
+	{
+		return false;
+	}
+	FAshfallCharacterModel* M = Core.Character();
+	TestNotNull(TEXT("char"), M);
+	FString Why;
+	TestTrue(TEXT("grant mk1 and mk2"), Core.Shop().Grant(N(TEXT("shell_waist_mk1")), 1, 0, Why)
+		&& Core.Shop().Grant(N(TEXT("shell_waist_mk2")), 1, 0, Why));
+	// Mk I equips anywhere
+	TestTrue(TEXT("mk1 equips outside"), M->TryEquip(N(TEXT("shell_waist_mk1")), TEXT("implant_waist"), Why));
+	// Mk II fails outside Infirmary
+	TestFalse(TEXT("mk2 blocked outside"), M->TryEquip(N(TEXT("shell_waist_mk2")), TEXT("implant_waist"), Why));
+	TestTrue(TEXT("outside clinic"), !FAshfallSessionCore::IsInInfirmaryClinic(FVector(0.0, 0.0, 0.0)));
+	TestTrue(TEXT("inside clinic coords"), FAshfallSessionCore::IsInInfirmaryClinic(FVector(39.5, 0.0, -31.5)));
+	// Tick inside Dr. Lee's Infirmary activates clinic +20 Medicine and allows Mk II install
+	Core.Tick(0.1f, true, false, false, FVector(39.5, 0.0, -31.5));
+	TestTrue(TEXT("clinic active"), Core.IsInfirmaryClinicActive());
+	TestTrue(TEXT("medicine boosted"), M->Skill(TEXT("medicine")) >= 20.f);
+	TestTrue(TEXT("mk2 installs inside clinic: ") + Why, M->TryEquip(N(TEXT("shell_waist_mk2")), TEXT("implant_waist"), Why));
 	return true;
 }
 

@@ -14,6 +14,16 @@ class UScrollBox;
 class UTextBlock;
 class UVerticalBox;
 
+UENUM()
+enum class EAshfallFabFilter : uint8
+{
+	All,
+	Components,
+	WeaponsMods,
+	Implants,
+	ArmourGear
+};
+
 UCLASS()
 class ASHFALL_API UAshfallFabricatorWidget : public UAshfallStationWidget
 {
@@ -27,6 +37,7 @@ public:
 	virtual void CloseStation() override;
 	virtual void AppendQaState(const TSharedRef<class FJsonObject>& Out) const override;
 	void SelectRecipe(const FString& RecipeId);
+	void SetFilter(EAshfallFabFilter Next);
 	bool Fabricate();
 	bool CancelCraft();
 	bool TogglePin();
@@ -44,12 +55,16 @@ protected:
 private:
 	void RebuildList();
 	void RebuildDetail();
+	static bool MatchesFilter(EAshfallFabFilter Filter, uint8 GroupVal);
 	FString Status(const struct FAshfallCraftRecipe& Recipe, FString& OutIcon, FLinearColor& OutTone) const;
 
 	FString Selected;
 	FString ListSignature;
+	EAshfallFabFilter ActiveFilter = EAshfallFabFilter::All;
 	bool bWasWorking = false;
 	FDelegateHandle FinishedHandle;
+	UPROPERTY(Transient) TObjectPtr<class UHorizontalBox> FilterBar;
+	UPROPERTY(Transient) TMap<EAshfallFabFilter, TObjectPtr<UAshfallButton>> FilterButtons;
 	UPROPERTY(Transient) TObjectPtr<UScrollBox> List;
 	UPROPERTY(Transient) TObjectPtr<UVerticalBox> Detail;
 	UPROPERTY(Transient) TObjectPtr<UVerticalBox> Facts;

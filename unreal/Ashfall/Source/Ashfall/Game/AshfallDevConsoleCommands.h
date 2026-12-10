@@ -22,4 +22,8 @@ struct ASHFALL_API FAshfallDevConsoleCommands
 	static bool ExecClouds(UWorld* World, const TArray<FString>& Args, FString& OutMessage);
 	static bool ExecRain(UWorld* World, const TArray<FString>& Args, FString& OutMessage);
 	static bool ExecWind(UWorld* World, const TArray<FString>& Args, FString& OutMessage);
+	static bool ExecGod(UWorld* World, const TArray<FString>& Args, FString& OutMessage);
+	static bool ExecGhost(UWorld* World, const TArray<FString>& Args, FString& OutMessage);
+	static bool ExecWalk(UWorld* World, const TArray<FString>& Args, FString& OutMessage);
+	static bool ExecUnstuck(UWorld* World, const TArray<FString>& Args, FString& OutMessage);
 };

@@ -24,7 +24,9 @@ enum class EAshfallRecipeGroup : uint8
 	WeaponMod,
 	Armour,
 	Gear,
-	ArmourMod
+	ArmourMod,
+	Vehicle,
+	Implant
 };
 
 ASHFALL_API const TCHAR* LexToString(EAshfallRecipeGroup Group);

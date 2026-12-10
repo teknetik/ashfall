@@ -1,7 +1,10 @@
 #include "UI/Anchor/AshfallAnchorDeviceApps.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Combat/AshfallCombatRules.h"
+#include "Combat/AshfallDroid.h"
 #include "Components/CanvasPanel.h"
+#include "EngineUtils.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/EditableText.h"
 #include "Components/ScrollBox.h"
@@ -577,6 +580,25 @@ void UAshfallAnchorMapApp::Paint(AshfallDraw::FCtx& C, FVector2f Size) const
 		AshfallDraw::Diamond(C, V, 16.f, AmberText(), false, 2.f, true);
 		AshfallDraw::Diamond(C, V, 6.f, AmberText(), true);
 		AshfallDraw::Text(C, TargetLabel, Lab, V + FVector2f(12.f, 6.f), AmberText());
+	}
+	if (UWorld* W = GetWorld())
+	{
+		const FSlateFontInfo TagFont = FontPx(EFace::CapsMedium, 10.f, 0.2f);
+		for (TActorIterator<AAshfallDroid> It(W); It; ++It)
+		{
+			const AAshfallDroid* Droid = *It;
+			if (!Droid || !Droid->IsAliveDroid() || (!Droid->IsTagged() && !Droid->IsHacked())) continue;
+			const FVector& PosU = Droid->GetUnityPos();
+			const FVector2f V = ToView(FVector2f(PosU.X, PosU.Z));
+			if (V.X < -16.f || V.Y < -16.f || V.X > Size.X + 16.f || V.Y > Size.Y + 16.f) continue;
+			const FLinearColor Col = Droid->IsHacked() ? Mint() : (Droid->ThreatLevel >= 3 ? Red() : AmberText());
+			AshfallDraw::FillPoly(C, { V + FVector2f(0.f, -6.5f), V + FVector2f(5.5f, 4.5f), V + FVector2f(-5.5f, 4.5f) }, Col);
+			if (Scale >= 1.5f)
+			{
+				const FString TagTxt = Droid->IsHacked() ? FString(TEXT("ALLY")) : FString::Printf(TEXT("LV%d"), Droid->ThreatLevel);
+				AshfallDraw::Text(C, TagTxt, TagFont, V + FVector2f(7.f, -5.f), Col);
+			}
+		}
 	}
 	FVector PackUnity = FVector::ZeroVector;
 	if (FAshfallInteractHooks::PackLocationUnity(GetWorld(), PackUnity))

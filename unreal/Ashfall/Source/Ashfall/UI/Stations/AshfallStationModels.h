@@ -12,6 +12,7 @@
 
 class FAshfallShopModel;
 class FAshfallCharacterModel;
+class FAshfallLatticeModel;
 class FAshfallAssemblySession;
 class FAshfallCraftingModel;
 class FAshfallFieldOrders;
@@ -39,6 +40,39 @@ namespace AshfallStations
 		float Fill = 0.f;
 	};
 	ASHFALL_API TArray<FStatBar> CounterBars(const FAshfallItemSpec& Item, const FAshfallConsumableSpec* Consumable, int32 Quantity, bool bSelling);
+
+	struct FShopDetailRow
+	{
+		FString Label;
+		FString Value;
+		bool bAccent = false;
+	};
+
+	struct FShopCompareRow
+	{
+		FString Label;
+		FString CurrentValue;
+		FString CandidateValue;
+		FString DeltaText;
+		/** +1 better, -1 worse, 0 neutral. */
+		int32 Direction = 0;
+	};
+
+	struct FShopItemDetail
+	{
+		TArray<FShopDetailRow> InfoRows;
+		FString CompareHeading;
+		FString EquippedName;
+		bool bSameAsEquipped = false;
+		TArray<FShopCompareRow> CompareRows;
+	};
+
+	ASHFALL_API FShopItemDetail BuildShopItemDetail(
+		const FAshfallItemSpec& Item,
+		const FAshfallCharacterModel* Character,
+		const FAshfallShopModel* Pack,
+		const FAshfallLatticeModel* Lattice,
+		bool bSelling);
 
 	/** The field pack readout (Unity TradeStationKit.PackReadout): 10 / 40 SLOTS, 19.7 / 30 kg + meter, 44.0 / 30 kg OVER. */
 	struct FPackReadout

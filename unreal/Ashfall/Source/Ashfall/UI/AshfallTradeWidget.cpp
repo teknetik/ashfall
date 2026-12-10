@@ -269,8 +269,16 @@ void UAshfallTradeWidget::NativeOnInitialized()
 	LeftSlot->SetPadding(FMargin(0.f, 0.f, 22.f, 0.f));
 	USizeBox* DetailSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	DetailSize->SetWidthOverride(AshfallTrade::DetailW);
+	UScrollBox* DetailScroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
+	DetailScroll->SetScrollBarVisibility(ESlateVisibility::Visible);
+	DetailScroll->SetScrollbarThickness(FVector2D(3.0, 3.0));
+	DetailScroll->SetScrollbarPadding(FMargin(4.f, 0.f, 0.f, 0.f));
+	DetailScroll->SetAlwaysShowScrollbar(false);
+	DetailScroll->SetWidgetBarStyle(Bar);
+	DetailScroll->SetConsumeMouseWheel(EConsumeMouseWheel::Always);
 	Detail = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	DetailSize->SetContent(Detail);
+	DetailScroll->AddChild(Detail);
+	DetailSize->SetContent(DetailScroll);
 	Body->AddChildToHorizontalBox(DetailSize)->SetPadding(FMargin(0.f, 12.f, 0.f, 0.f));
 	UVerticalBoxSlot* BodySlot = Column->AddChildToVerticalBox(Body);
 	BodySlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
@@ -311,7 +319,7 @@ void UAshfallTradeWidget::NativeOnInitialized()
 	PackText = MakeText(FString(), Font(T::Data), White());
 	PackText->SetVisibility(ESlateVisibility::Collapsed);
 	Footer->AddChildToHorizontalBox(PackText);
-	Footer->AddChildToHorizontalBox(MakeHints({ { TEXT("↑ ↓"), TEXT("Item") }, { TEXT("Tab"), TEXT("Select") }, { TEXT("Enter"), TEXT("Confirm") }, { TEXT("T"), TEXT("Sell") } }, false))->SetVerticalAlignment(VAlign_Center);
+	Footer->AddChildToHorizontalBox(MakeHints({ { TEXT("↑ ↓"), TEXT("Item") }, { TEXT("Enter"), TEXT("Confirm") }, { TEXT("T"), TEXT("Sell") }, { TEXT("Y"), TEXT("Sell all") } }, false))->SetVerticalAlignment(VAlign_Center);
 	USizeBox* FooterSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	FooterSize->SetHeightOverride(38.f);
 	FooterSize->SetContent(Footer);
@@ -730,6 +738,50 @@ void UAshfallTradeWidget::RebuildDetail()
 	Fact(TEXT("Stack limit"), Item->MaxStack > 0 ? FString::FromInt(Item->MaxStack) : FString(TEXT("No item limit")), White());
 	Fact(TEXT("Buy price"), FString::Printf(TEXT("%d cr"), FAshfallMerchantStock::Price(*Item, Profile, false)), AmberText());
 	Fact(TEXT("Sell value"), FString::Printf(TEXT("%d cr"), FAshfallMerchantStock::Price(*Item, Profile, true)), AmberText());
+
+	const AshfallStations::FShopItemDetail DetailModel = AshfallStations::BuildShopItemDetail(
+		*Item, Session->GetCore().Character(), &Pack, Session->GetCore().Device(), bSelling);
+	for (const AshfallStations::FShopDetailRow& Info : DetailModel.InfoRows)
+	{
+		Fact(Info.Label, Info.Value, Info.bAccent ? CyanBright() : White());
+	}
+
+	if (!DetailModel.CompareRows.IsEmpty())
+	{
+		UVerticalBox* CmpBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		UHorizontalBox* CmpHead = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+		CmpHead->AddChildToHorizontalBox(MakeText(DetailModel.CompareHeading, FontPx(EFace::CapsSemiBold, 10.f, 0.8f), Cyan()))->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		if (DetailModel.bSameAsEquipped)
+		{
+			CmpHead->AddChildToHorizontalBox(MakeText(TEXT("EQUIPPED"), FontPx(EFace::CapsSemiBold, 10.f, 0.5f), Mint()));
+		}
+		else if (!DetailModel.EquippedName.IsEmpty())
+		{
+			CmpHead->AddChildToHorizontalBox(MakeText(FString::Printf(TEXT("Current: %s"), *DetailModel.EquippedName), FontPx(EFace::TextRegular, 10.f), WhiteDim()));
+		}
+		CmpBox->AddChildToVerticalBox(CmpHead)->SetPadding(FMargin(0.f, 0.f, 0.f, 6.f));
+
+		for (const AshfallStations::FShopCompareRow& Cmp : DetailModel.CompareRows)
+		{
+			UHorizontalBox* CmpRow = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+			CmpRow->AddChildToHorizontalBox(MakeText(Cmp.Label, FontPx(EFace::TextRegular, 11.f), WhiteDim()))->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+			CmpRow->AddChildToHorizontalBox(MakeText(FString::Printf(TEXT("%s → %s"), *Cmp.CurrentValue, *Cmp.CandidateValue), Font(T::Data), White()))->SetPadding(FMargin(0.f, 0.f, 8.f, 0.f));
+			const FLinearColor DeltaCol = Cmp.Direction > 0 ? Mint() : (Cmp.Direction < 0 ? AmberText() : WhiteDim());
+			CmpRow->AddChildToHorizontalBox(MakeText(Cmp.DeltaText, Font(T::Data), DeltaCol));
+			CmpBox->AddChildToVerticalBox(CmpRow)->SetPadding(FMargin(0.f, 2.f, 0.f, 2.f));
+		}
+
+		UOverlay* CmpCard = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
+		CmpCard->AddChildToOverlay(MakePaint(FVector2D(10.0, 10.0), [](AshfallDraw::FCtx& C, FVector2f S)
+		{
+			AshfallDraw::CutFrame(C, FVector2f::ZeroVector, S, FVector4f(0.f, 0.f, 6.f, 0.f), WithAlpha(BgCell(), 0.78f), CyanDim(), 1.f);
+		}))->SetHorizontalAlignment(HAlign_Fill);
+		UOverlaySlot* CmpSlot = CmpCard->AddChildToOverlay(CmpBox);
+		CmpSlot->SetPadding(FMargin(10.f, 8.f, 10.f, 8.f));
+		CmpSlot->SetHorizontalAlignment(HAlign_Fill);
+		Detail->AddChildToVerticalBox(CmpCard)->SetPadding(FMargin(0.f, 8.f, 0.f, 2.f));
+	}
+
 	UTextBlock* Description = MakeText(Item->Description, Font(T::Body), WhiteDim(), true);
 	Detail->AddChildToVerticalBox(Description)->SetPadding(FMargin(0.f, 10.f, 0.f, 10.f));
 
@@ -766,7 +818,7 @@ void UAshfallTradeWidget::RebuildDetail()
 	ActionButton->SetIsEnabled(Reason.IsEmpty());
 	Detail->AddChildToVerticalBox(ActionButton);
 	NameForQa(ActionButton, TEXT("merchant-action"));
-	if (bSelling && Owned > 1 && FAshfallShopModel::BuysAsSalvage(Item))
+	if (bSelling && Owned > 1 && Reason.IsEmpty())
 	{
 		const FName Id = Item->Id;
 		UAshfallButton* All = MakeTextButton(FString::Printf(TEXT("Sell all · %d %s %d cr"), Owned, AshfallTrade::Times, Price), Font(T::Body), EAshfallLook::StationChip,
@@ -776,10 +828,10 @@ void UAshfallTradeWidget::RebuildDetail()
 				{
 					if (UAshfallSessionSubsystem* S = Self->GetSession())
 					{
-						S->SellAllSalvage(Id);
+						S->SellAllItem(Id);
 					}
 				}
-			}, FVector2D(AshfallTrade::DetailW, 30.0));
+			}, FVector2D(AshfallTrade::DetailW, 30.0), FString(), TEXT("Y"));
 		Detail->AddChildToVerticalBox(All)->SetPadding(FMargin(0.f, 6.f, 0.f, 0.f));
 		NameForQa(All, TEXT("merchant-action-all"));
 	}
@@ -852,16 +904,23 @@ FReply UAshfallTradeWidget::NativeOnKeyDown(const FGeometry& InGeometry, const F
 	const TSharedPtr<SWidget> Focused = FSlateApplication::IsInitialized() ? FSlateApplication::Get().GetKeyboardFocusedWidget() : nullptr;
 	const bool bTyping = (SearchBox && SearchBox->HasKeyboardFocus())
 		|| (Focused.IsValid() && (Focused->GetType() == FName(TEXT("SEditableText")) || Focused->GetType() == FName(TEXT("SMultiLineEditableText"))));
+	if (Key == EKeys::Y && !bTyping && !InKeyEvent.IsControlDown() && !InKeyEvent.IsAltDown() && !bShelf && bSelling && !Selected.IsNone())
+	{
+		if (UAshfallSessionSubsystem* Session = GetSession())
+		{
+			Session->SellAllItem(Selected);
+		}
+		return FReply::Handled();
+	}
 	if (Key == EKeys::T && !bTyping && !InKeyEvent.IsControlDown() && !InKeyEvent.IsAltDown() && !bShelf && bSelling && !Selected.IsNone())
 	{
 		if (InKeyEvent.IsShiftDown())
 		{
 			if (UAshfallSessionSubsystem* Session = GetSession())
 			{
-				const FAshfallItemSpec* Item = Session->GetShop().Spec(Selected);
-				if (Session->GetShop().Quantity(Selected) > 1 && FAshfallShopModel::BuysAsSalvage(Item))
+				if (Session->GetShop().Quantity(Selected) > 1)
 				{
-					Session->SellAllSalvage(Selected);
+					Session->SellAllItem(Selected);
 					return FReply::Handled();
 				}
 			}

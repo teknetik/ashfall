@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Dr. Lee's holographic comms portrait via fal.ai (flux/dev).
+"""Generate Dr. Lee's holographic comms portrait via fal.ai (google/nano-banana-3).
 
 Reads FAL_KEY from the repository .env file or environment, generates a high-craft
 character portrait into unreal/Ashfall/SourceArt/UI/Portraits/T_Portrait_DrLee.png,
@@ -55,22 +55,33 @@ def resolve_fal_key() -> str:
 def generate_portrait(
     prompt: str,
     out_path: Path,
-    model: str = "fal-ai/flux/dev",
+    model: str = "google/nano-banana-3",
     seed: int = 42071,
     size: int = 1024,
 ) -> dict:
     key = resolve_fal_key()
     url = f"https://fal.run/{model}"
-    payload = {
-        "prompt": prompt,
-        "image_size": {"width": size, "height": size},
-        "num_inference_steps": 28,
-        "guidance_scale": 3.5,
-        "num_images": 1,
-        "output_format": "png",
-        "enable_safety_checker": True,
-        "seed": seed,
-    }
+    if "nano-banana" in model:
+        res_tier = "4K" if size >= 4096 else ("2K" if size >= 2048 else "1K")
+        payload = {
+            "prompt": prompt,
+            "aspect_ratio": "1:1",
+            "resolution": res_tier,
+            "num_images": 1,
+            "output_format": "png",
+            "seed": seed,
+        }
+    else:
+        payload = {
+            "prompt": prompt,
+            "image_size": {"width": size, "height": size},
+            "num_inference_steps": 28,
+            "guidance_scale": 3.5,
+            "num_images": 1,
+            "output_format": "png",
+            "enable_safety_checker": True,
+            "seed": seed,
+        }
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -115,7 +126,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--prompt", default=DEFAULT_PROMPT)
-    ap.add_argument("--model", default="fal-ai/flux/dev")
+    ap.add_argument("--model", default="google/nano-banana-3")
     ap.add_argument("--seed", type=int, default=42071)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()

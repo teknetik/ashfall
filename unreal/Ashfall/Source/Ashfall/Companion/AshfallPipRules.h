@@ -9,7 +9,7 @@
 #include "HAL/CriticalSection.h"
 #include "Misc/ScopeLock.h"
 
-enum class EAshfallPipOrder : uint8 { Assist, Stay, Guard, Attack };
+enum class EAshfallPipOrder : uint8 { Assist, Stay, Guard, Attack, Sabotage };
 
 ASHFALL_API const TCHAR* AshfallPipOrderName(EAshfallPipOrder Order);
 

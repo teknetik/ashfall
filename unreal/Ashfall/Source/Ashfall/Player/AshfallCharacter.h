@@ -46,6 +46,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Movement")
 	float RunSpeed = 600.f;
 
+	/** Developer ghost/noclip flight speed (cm/s). */
+	static constexpr float DefaultGhostSpeed = 900.f;
+	static constexpr float DefaultGhostFastSpeed = 2400.f;
+	static constexpr float MinGhostSpeed = 200.f;
+	static constexpr float MaxGhostSpeed = 4000.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Movement")
+	float GhostSpeed = DefaultGhostSpeed;
+
+	/** Developer ghost/noclip sprint flight speed while Shift is held (cm/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Movement")
+	float GhostFastSpeed = DefaultGhostFastSpeed;
+
 	/** PlayerMotor.gravity 22 m/s^2; applied as a GravityScale against the world gravity. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Movement")
 	float Gravity = 2200.f;
@@ -278,6 +291,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Ashfall")
 	bool IsSprinting() const;
 
+	UFUNCTION(BlueprintPure, Category = "Ashfall")
+	bool IsCrouching() const { return bCrouching; }
+
 	/** Bottom of the capsule, cm. */
 	UFUNCTION(BlueprintPure, Category = "Ashfall")
 	FVector GetFeetLocation() const;
@@ -289,6 +305,36 @@ public:
 	/** Unity PlayerMotor.ReturnToGate: back to the spawn point. */
 	UFUNCTION(BlueprintCallable, Category = "Ashfall")
 	void ReturnToSpawn();
+
+	UFUNCTION(BlueprintPure, Category = "Ashfall|Dev")
+	bool IsGodMode() const { return bGodMode; }
+
+	UFUNCTION(BlueprintCallable, Category = "Ashfall|Dev")
+	void SetGodMode(bool bEnable);
+
+	UFUNCTION(BlueprintPure, Category = "Ashfall|Dev")
+	bool IsGhostMode() const { return bGhostMode; }
+
+	UFUNCTION(BlueprintCallable, Category = "Ashfall|Dev")
+	void SetGhostMode(bool bEnable);
+
+	UFUNCTION(BlueprintPure, Category = "Ashfall|Dev")
+	float GetFlySpeedCms() const { return GhostSpeed; }
+
+	UFUNCTION(BlueprintCallable, Category = "Ashfall|Dev")
+	void SetFlySpeedCms(float SpeedCms);
+
+	UFUNCTION(BlueprintPure, Category = "Ashfall|Dev")
+	bool IsDevHidePlayer() const { return bDevHidePlayer; }
+
+	UFUNCTION(BlueprintCallable, Category = "Ashfall|Dev")
+	void SetDevHidePlayer(bool bHide);
+
+	/** Moves the player onto the nearest walkable non-overlapping ground spot around their position (or spawn if trapped). */
+	UFUNCTION(BlueprintCallable, Category = "Ashfall|Dev")
+	bool TryUnstuck(FString& OutMessage);
+
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
 	UFUNCTION(BlueprintPure, Category = "Ashfall|Camera")
 	float GetViewYaw() const { return ViewYaw; }
@@ -430,9 +476,14 @@ private:
 	FVector2D PendingLook = FVector2D::ZeroVector;
 	float PendingZoom = 0.f;
 	bool bRunHeld = false;
+	bool bCrouching = false;
 	bool bInputBlocked = false;
+	bool bGodMode = false;
+	bool bGhostMode = false;
+	bool bDevHidePlayer = false;
 	bool bUseFallbackAnimation = false;
 	bool bBodyHidden = false;
+	bool bBodyCastHiddenShadow = true;
 
 	float ViewYaw = -90.f;
 	float ViewPitch = 17.f;
@@ -442,7 +493,7 @@ private:
 	float ConfinedBoom = 0.f;
 	float CameraDistance = 420.f;
 	bool bCombatAiming = false, bCombatArmed = false, bCombatDodging = false;
-	float AimBlend = 0.f, KineticFov = 0.f;
+	float AimBlend = 0.f, KineticFov = 0.f, CrouchCameraBlend = 0.f;
 	float AimBoom = 210.f, AimShoulder = 55.f, AimVerticalFieldOfView = 48.f, AimBlendSpeed = 10.f, SprintFovKick = 3.5f, DodgeFovKick = 5.5f;
 	bool bHasCinematicMoveTarget = false;
 	FVector CinematicMoveTargetUe = FVector::ZeroVector;

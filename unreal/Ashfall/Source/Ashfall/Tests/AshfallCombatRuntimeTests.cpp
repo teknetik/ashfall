@@ -148,7 +148,7 @@ ASHFALL_COMBAT_RUNTIME_TEST(FAshfallCombatRuntime_Data, "Ashfall.Combat.Runtime.
 	FAshfallCombatData::Reload();
 	const FAshfallCombatData& D = FAshfallCombatData::Get();
 	TestTrue(TEXT("no load error: ") + D.Error, D.Error.IsEmpty());
-	TestEqual(TEXT("encounters"), D.WorldArray(TEXT("encounters")).Num(), 26);
+	TestEqual(TEXT("encounters"), D.WorldArray(TEXT("encounters")).Num(), 27);
 	TestEqual(TEXT("salvage nodes"), D.WorldArray(TEXT("salvageNodes")).Num(), 42);
 	TestEqual(TEXT("range targets"), D.WorldArray(TEXT("rangeTargets")).Num(), 3);
 	TestEqual(TEXT("waystations"), D.WorldArray(TEXT("waystations")).Num(), 1);

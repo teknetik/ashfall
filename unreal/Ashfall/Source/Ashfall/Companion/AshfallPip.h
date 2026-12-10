@@ -114,6 +114,12 @@ public:
 	static TArray<FString> RadialNames();
 	/** C# PipRadialMenu.Commit: 0 Assist, 1 Stay, 2 Guard (at GuardPoint), 3 Attack (the aimed threat), 4 Recall, 5 Ideas, 6 Mount/Dismount Mule. */
 	void CommitCommand(int32 Selection, const TOptional<FVector>& GuardPoint = TOptional<FVector>(), const FString& Enemy = FString());
+	bool CommitStealthSabotage(const FVector& TargetUnity, FString& OutMessage);
+	bool DetonateBreachCharge(FString& OutMessage);
+	bool IsStealthSabotaging() const { return bStealthSabotage; }
+	bool IsChargeArmed() const { return bChargeArmed; }
+	float ChargeFuseSeconds() const { return bChargeArmed ? ChargeFuseRemaining : 0.f; }
+	FVector ArmedChargeUnity() const { return ChargePosUnity; }
 	bool IsMountedOn(const AAshfallVehicle* Vehicle) const;
 	bool TryMountOnVehicle(AAshfallVehicle* Vehicle, FString& OutMessage);
 	bool TryUnmountFromVehicle(FString& OutMessage);
@@ -213,4 +219,10 @@ private:
 	TWeakObjectPtr<AAshfallVehicle> MountedVehicle;
 	FString PendingMountedVehicleId;
 	bool bMountedOnHardpoint = false;
+	bool bStealthSabotage = false;
+	FVector SabotageTargetUnity = FVector::ZeroVector;
+	bool bChargeArmed = false;
+	FVector ChargePosUnity = FVector::ZeroVector;
+	float ChargeFuseRemaining = 0.f;
+	float ChargePulseTimer = 0.f;
 };

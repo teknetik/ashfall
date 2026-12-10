@@ -599,9 +599,11 @@ void AAshfallAnchorPreviewActor::SyncEquipment(const FAshfallCharacterModel* Ch,
 		: TEXT("/Game/Ashfall/Characters/Garments/SK_Cloth_WardGuardVest.SK_Cloth_WardGuardVest");
 	ShowSk(ChestComp, ChestMesh, bHasChest);
 
-	// Cargo rig packs (non-MH packs use SK_Cloth_WardCargoRig; standard backpacks are handled by Wardrobe DA_Cloth_MH_Backpack).
+	// Backpack visual is synced by Wardrobe->SyncFromCharacterModel(*Ch, true) using distinct per-pack DataAssets;
+	// keep CargoPackComp only as a fallback if Wardrobe has no item in EAshfallClothingSlot::Backpack.
 	const FName BackEq = Ch->Equipped(TEXT("storage"));
-	const bool bCargoPack = BackEq == TEXT("frame_pack") || BackEq == TEXT("porter_carrier") || BackEq == TEXT("courier_cargo_rig");
+	const bool bWardrobeHasPack = Wardrobe && Wardrobe->GetEquippedItem(EAshfallClothingSlot::BackGear) != nullptr;
+	const bool bCargoPack = !bWardrobeHasPack && (BackEq == TEXT("frame_pack") || BackEq == TEXT("porter_carrier") || BackEq == TEXT("courier_cargo_rig"));
 	ShowSk(CargoPackComp, TEXT("/Game/Ashfall/Characters/Garments/SK_Cloth_WardCargoRig.SK_Cloth_WardCargoRig"), bCargoPack);
 	if (!BackEq.IsNone() && !bCargoPack)
 	{

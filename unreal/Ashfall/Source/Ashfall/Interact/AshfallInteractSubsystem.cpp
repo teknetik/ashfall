@@ -536,13 +536,13 @@ void UAshfallInteractSubsystem::Cue(const TCHAR* Name) const
 }
 
 // ---------------------------------------------------------------------------------------------------- travel and wake
-void UAshfallInteractSubsystem::WakeAt(const FVector& UnityFeet, float UnityYaw)
+void UAshfallInteractSubsystem::WakeAt(const FVector& UnityFeet, float UnityYaw, float UnityPitch)
 {
 	AAshfallCharacter* P = Player();
 	if (!P) return;
 	P->TeleportFeetTo(FAshfallUnitySpace::PositionToUnreal(UnityFeet));
 	P->SetActorRotation(FRotator(0.f, FAshfallUnitySpace::YawToUnreal(UnityYaw), 0.f));
-	P->SetViewAngles(UnityYaw, 8.f);
+	P->SetViewAngles(UnityYaw, UnityPitch);
 	++Wakes;
 }
 
@@ -657,7 +657,15 @@ void UAshfallInteractSubsystem::ApplyContinueWake()
 	AAshfallCharacter* P = Player();
 	if (!S || !P || !S->GetCore().bStarted || !P->HasActorBegunPlay()) return;
 	bWakeChecked = true;
-	const FAshfallSessionCore& Core = S->GetCore();
+	FAshfallSessionCore& Core = S->GetCore();
+	if (Core.HasSavedPlayerPose())
+	{
+		WakeAt(Core.SavedPlayerFeetUnity(), Core.SavedPlayerYawUnity(), Core.SavedPlayerPitchUnity());
+		Core.MarkSavedPlayerPoseApplied();
+		LastWake = TEXT("continue: exit");
+		return;
+	}
+	Core.MarkSavedPlayerPoseApplied();
 	// WardSaveGame.Continue: the last unlocked terminal first, else the bunk once leased and rested. A new game has neither.
 	const FString TerminalId = AshfallLatticeTerminal::ResolveWakeTerminalId(Core.LastTerminalId, Core.UnlockedTerminals);
 	if (AAshfallLatticeTerminal* T = TerminalId.IsEmpty() ? nullptr : AAshfallLatticeTerminal::FindById(GetWorld(), TerminalId))

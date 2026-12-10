@@ -61,8 +61,13 @@ bool FAshfallUiStationSessionMagazine::RunTest(const FString& Parameters)
 	TestFalse(TEXT("a counter without a shelf"), Core.BuyMagazine(Mag, General, TEXT("Mira"), Message));
 	TestEqualSensitive(TEXT("no shelf"), Message, FString(TEXT("Mira has no magazine shelf.")));
 	FString Why;
+	// Field Supply magazines are priced 3x (mag_packcraft_12 = 54 cr, mag_nanoweave_monthly = 120 cr); ensure enough credits for the issue under test while staying below the dearer issue.
+	if (Core.Shop().GetCredits() < Spec->BuyPrice)
+	{
+		TestTrue(TEXT("grant magazine fare"), Core.Shop().Grant(NAME_None, 0, Spec->BuyPrice - Core.Shop().GetCredits() + 5, Why));
+	}
 	const int32 Before = Core.Shop().GetCredits();
-	TestTrue(TEXT("affordable at the start"), Before >= Spec->BuyPrice);
+	TestTrue(TEXT("affordable for test"), Before >= Spec->BuyPrice);
 	const int32 Taught = Core.Crafting()->MagazineRecipes(Mag).Num();
 	TestTrue(TEXT("downloads"), Core.BuyMagazine(Mag, Supply, TEXT("Tamsin"), Message));
 	TestEqual(TEXT("costs its price"), Core.Shop().GetCredits(), Before - Spec->BuyPrice);

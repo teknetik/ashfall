@@ -23,13 +23,15 @@ const TCHAR* LexToString(EAshfallRecipeGroup Group)
 	case EAshfallRecipeGroup::Armour: return TEXT("Armour");
 	case EAshfallRecipeGroup::Gear: return TEXT("Gear");
 	case EAshfallRecipeGroup::ArmourMod: return TEXT("ArmourMod");
+	case EAshfallRecipeGroup::Vehicle: return TEXT("Vehicle");
+	case EAshfallRecipeGroup::Implant: return TEXT("Implant");
 	}
 	return TEXT("Component");
 }
 
 static EAshfallRecipeGroup ParseGroup(const FString& Text)
 {
-	for (uint8 Index = 0; Index <= uint8(EAshfallRecipeGroup::ArmourMod); ++Index)
+	for (uint8 Index = 0; Index <= uint8(EAshfallRecipeGroup::Implant); ++Index)
 	{
 		if (Text.Equals(LexToString(EAshfallRecipeGroup(Index)), ESearchCase::CaseSensitive))
 		{
@@ -37,7 +39,7 @@ static EAshfallRecipeGroup ParseGroup(const FString& Text)
 		}
 	}
 	// Unity also serializes enums as their numbers.
-	return Text.IsNumeric() ? EAshfallRecipeGroup(FMath::Clamp(FCString::Atoi(*Text), 0, int32(EAshfallRecipeGroup::ArmourMod))) : EAshfallRecipeGroup::Component;
+	return Text.IsNumeric() ? EAshfallRecipeGroup(FMath::Clamp(FCString::Atoi(*Text), 0, int32(EAshfallRecipeGroup::Implant))) : EAshfallRecipeGroup::Component;
 }
 
 // ---- Weapon stats --------------------------------------------------------------------------------------------------
@@ -95,7 +97,8 @@ void FAshfallWeaponStats::Set(int32 Index, float Value)
 FAshfallWeaponStats FAshfallWeaponStats::ScrapPistol()
 {
 	FAshfallWeaponStats S;
-	S.Damage = 34; S.FireInterval = .28f; S.Range = 30; S.Recoil = 38; S.NanoMax = 100; S.NanoPerShot = 9; S.NanoRegen = 30; S.AimAssist = 3.5f; S.Spread = 4;
+	S.Damage = 34; S.FireInterval = .28f; S.Range = 40; S.Recoil = 22; S.NanoMax = 100; S.NanoPerShot = 9; S.NanoRegen = 30; S.AimAssist = 3.5f;
+	S.Accuracy = 22; S.Spread = 1.8f; S.Sway = .35f; S.SideKick = .28f; S.Recovery = .26f; S.ScatterGrowth = .14f;
 	return S;
 }
 
@@ -334,7 +337,7 @@ bool FAshfallCraftingCatalog::Parse(const FString& JsonText, FAshfallCraftingCat
 		R.Group = ParseGroup(GetString(Row, TEXT("group")));
 		if (const TSharedPtr<FJsonValue> GroupValue = Row->TryGetField(TEXT("group")); GroupValue.IsValid() && GroupValue->Type == EJson::Number)
 		{
-			R.Group = EAshfallRecipeGroup(FMath::Clamp(int32(GroupValue->AsNumber()), 0, int32(EAshfallRecipeGroup::ArmourMod)));
+			R.Group = EAshfallRecipeGroup(FMath::Clamp(int32(GroupValue->AsNumber()), 0, int32(EAshfallRecipeGroup::Implant)));
 		}
 		R.LockedHint = GetString(Row, TEXT("lockedHint"));
 		R.CraftSeconds = float(GetNumber(Row, TEXT("craftSeconds")));

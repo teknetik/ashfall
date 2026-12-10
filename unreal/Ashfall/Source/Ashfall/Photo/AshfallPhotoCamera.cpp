@@ -353,16 +353,19 @@ void AAshfallPhotoCamera::Fly(float Dt)
 		Vertical = QaVertical;
 		QaSeconds -= Dt;
 	}
-	const float Speed = AshfallPhotoFlight::Speed(MoveSpeed, bFast, bSlow, FastMultiplier, SlowMultiplier);
+	const bool bDevFly = Player && Player->IsGhostMode();
+	const float BaseSpeed = bDevFly ? (Player->GetFlySpeedCms() / 100.f) : MoveSpeed;
+	const float Speed = AshfallPhotoFlight::Speed(BaseSpeed, bFast, bSlow, FastMultiplier, SlowMultiplier);
 	FVector Position = GetActorLocation();
 	if (bOrbitMode)
 	{
 		const FVector Anchor = Player ? Player->GetFeetLocation() + FVector(0, 0, 150) : StartLocation;
-		OrbitDistance = FMath::Clamp(OrbitDistance - float(Move.Y) * Speed * 100.f * Dt, 120.f, MaxDistance * 100.f);
+		const float MaxOrbitDist = bDevFly ? 50000.f : MaxDistance * 100.f;
+		OrbitDistance = FMath::Clamp(OrbitDistance - float(Move.Y) * Speed * 100.f * Dt, 120.f, MaxOrbitDist);
 		Yaw += float(Move.X) * 65.f * Dt;
 		Pitch = FMath::Clamp(Pitch - Vertical * 45.f * Dt, -85.f, 85.f);
 		const FVector Desired = Anchor - FRotator(Pitch, Yaw, 0.f).Vector() * OrbitDistance;
-		Position = Sweep(Anchor, Desired);
+		Position = bDevFly ? Desired : Sweep(Anchor, Desired);
 	}
 	else
 	{
@@ -375,8 +378,15 @@ void AAshfallPhotoCamera::Fly(float Dt)
 		const FVector Step = Dir * (Speed * 100.f * FMath::Max(0.f, Dt));
 		if (Step.SizeSquared() > 1e-6)
 		{
-			const FVector Anchor = Player ? Player->GetFeetLocation() + FVector(0, 0, 150) : StartLocation;
-			Position = Sweep(Position, AshfallPhotoFlight::ClampToAnchor(Anchor, Position + Step, MaxDistance * 100.f));
+			if (bDevFly)
+			{
+				Position += Step;
+			}
+			else
+			{
+				const FVector Anchor = Player ? Player->GetFeetLocation() + FVector(0, 0, 150) : StartLocation;
+				Position = Sweep(Position, AshfallPhotoFlight::ClampToAnchor(Anchor, Position + Step, MaxDistance * 100.f));
+			}
 		}
 	}
 	const float Roll = Widget.IsValid() ? Widget->Controls.Roll : 0.f;

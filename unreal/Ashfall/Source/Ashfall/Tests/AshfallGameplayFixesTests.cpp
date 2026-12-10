@@ -4,18 +4,24 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Combat/AshfallCombatRules.h"
 #include "Combat/AshfallHealthComponent.h"
 #include "Combat/AshfallPlayerCombat.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallDataLoader.h"
+#include "Game/AshfallJson.h"
 #include "Game/AshfallMerchantStock.h"
+#include "Game/AshfallSessionCore.h"
 #include "Game/AshfallSessionSubsystem.h"
 #include "Game/AshfallShopModel.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
 #include "Misc/Paths.h"
+#include "Save/AshfallSaveFile.h"
+#include "UI/Stations/AshfallStationModels.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallGameplayScrapAndProfessionPricingTest, "Ashfall.Shop.ScrapPricesAndProfessionPricing", AshfallTests::Flags)
 bool FAshfallGameplayScrapAndProfessionPricingTest::RunTest(const FString& Parameters)
@@ -203,6 +209,175 @@ bool FAshfallGameplayPersistentSaveMigrationTest::RunTest(const FString& Paramet
 	TestTrue(TEXT("newer persistent save preserved"), MigratedText.Contains(TEXT("\"credits\":999")));
 
 	IFileManager::Get().DeleteDirectory(*Root, false, true);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallSavePlayerExitPoseTest, "Ashfall.Save.PlayerExitPoseRoundTripAndPendingGuard", AshfallTests::Flags)
+bool FAshfallSavePlayerExitPoseTest::RunTest(const FString& Parameters)
+{
+	const FString SaveDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("AshfallTests"), FGuid::NewGuid().ToString());
+	const FString DataDir = FPaths::GetPath(AshfallTests::PortData(TEXT("city_catalog.json")));
+
+	{
+		TUniquePtr<FAshfallSessionCore> CoreA = MakeUnique<FAshfallSessionCore>();
+		FString Err;
+		if (!TestTrue(TEXT("data loads A"), CoreA->LoadData(DataDir, Err))) return false;
+		CoreA->SaveDirectory = SaveDir;
+		CoreA->NewGame();
+		CoreA->UpdateLivePlayerPose(FVector(-142.5, 1.25, -18.75), 137.5f, -6.25f);
+		TestTrue(TEXT("saved pose marked present"), CoreA->HasSavedPlayerPose());
+		TestTrue(TEXT("save writes cleanly"), CoreA->SaveNow(TEXT("quit")));
+	}
+
+	{
+		TUniquePtr<FAshfallSessionCore> CoreB = MakeUnique<FAshfallSessionCore>();
+		FString Err;
+		if (!TestTrue(TEXT("data loads B"), CoreB->LoadData(DataDir, Err))) return false;
+		CoreB->SaveDirectory = SaveDir;
+		TestTrue(TEXT("continue succeeds"), CoreB->Continue());
+		TestTrue(TEXT("continued session has saved exit pose"), CoreB->HasSavedPlayerPose());
+		TestTrue(TEXT("saved pose is pending application"), CoreB->IsSavedPlayerPosePending());
+		TestTrue(TEXT("saved position matches"), CoreB->SavedPlayerFeetUnity().Equals(FVector(-142.5, 1.25, -18.75), 1e-3));
+		TestTrue(TEXT("saved yaw matches"), FMath::IsNearlyEqual(CoreB->SavedPlayerYawUnity(), 137.5f, 1e-3f));
+		TestTrue(TEXT("saved pitch matches"), FMath::IsNearlyEqual(CoreB->SavedPlayerPitchUnity(), -6.25f, 1e-3f));
+
+		// Pending guard prevents title-menu/pre-wake ticks from clobbering the exit pose
+		CoreB->UpdateLivePlayerPose(FVector(0.0, 0.0, 0.0), 0.f, 8.f);
+		TestTrue(TEXT("pending guard preserves exit pose"), CoreB->SavedPlayerFeetUnity().Equals(FVector(-142.5, 1.25, -18.75), 1e-3));
+
+		CoreB->MarkSavedPlayerPoseApplied();
+		TestFalse(TEXT("applied clears pending"), CoreB->IsSavedPlayerPosePending());
+		CoreB->UpdateLivePlayerPose(FVector(-50.0, 0.5, 12.0), 45.f, 2.f);
+		TestTrue(TEXT("live pose updates once applied"), CoreB->SavedPlayerFeetUnity().Equals(FVector(-50.0, 0.5, 12.0), 1e-3));
+
+		CoreB->ClearSavedPlayerPose();
+		TestFalse(TEXT("clear removes saved pose"), CoreB->HasSavedPlayerPose());
+	}
+
+	IFileManager::Get().DeleteDirectory(*SaveDir, false, true);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallSeparatePistolAndLatticeNanoTest, "Ashfall.Combat.SeparatePistolAndLatticeNano", AshfallTests::Flags)
+bool FAshfallSeparatePistolAndLatticeNanoTest::RunTest(const FString& Parameters)
+{
+	// Post-cast pause blocks Lattice regen for NanoCastRegenDelay (4.0s)
+	TestEqual(TEXT("lattice regen paused immediately after cast"),
+		UAshfallPlayerCombat::ComputeLatticeNanoRegenRate(2.f, 1.f, false, 0.f), 0.f);
+	// Baseline Lattice regen is slow (0.5x nanoRegeneration stat -> 1/s at default stat 2, vs 30/s weapon regen)
+	const float SlowRate = UAshfallPlayerCombat::ComputeLatticeNanoRegenRate(2.f, FAshfallCombatVerbs::NanoCastRegenDelay + 0.5f, false, 0.f);
+	TestTrue(FString::Printf(TEXT("lattice regen rate %.2f/s is much slower than pistol 30/s"), SlowRate), SlowRate > 0.4f && SlowRate <= 2.f);
+	// Overclock (nano surge pack) boosts Lattice regen substantially
+	const float SurgeRate = UAshfallPlayerCombat::ComputeLatticeNanoRegenRate(2.f, 0.5f, true, 0.5f);
+	TestTrue(TEXT("overclock boosts lattice regen above 10/s"), SurgeRate > 10.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallFieldSupply3xAndDetailsTest, "Ashfall.Shop.FieldSupply3xPricingAndComparisonDetails", AshfallTests::Flags)
+bool FAshfallFieldSupply3xAndDetailsTest::RunTest(const FString& Parameters)
+{
+	TUniquePtr<FAshfallSessionCore> Core = MakeUnique<FAshfallSessionCore>();
+	FString Err;
+	if (!TestTrue(TEXT("session loads"), Core->LoadData(FPaths::GetPath(AshfallTests::PortData(TEXT("city_catalog.json"))), Err))) return false;
+	Core->NewSession(1729);
+
+	// Verify 3x Field Supply prices
+	TestEqual(TEXT("field_backpack is 3x (72)"), Core->Shop().Spec(TEXT("field_backpack"))->BuyPrice, 72);
+	TestEqual(TEXT("frame_pack is 3x (192)"), Core->Shop().Spec(TEXT("frame_pack"))->BuyPrice, 192);
+	TestEqual(TEXT("warden_patrol_pack is 3x (360)"), Core->Shop().Spec(TEXT("warden_patrol_pack"))->BuyPrice, 360);
+	TestEqual(TEXT("optic_suite_mk1 is 3x (195)"), Core->Shop().Spec(TEXT("optic_suite_mk1"))->BuyPrice, 195);
+	TestEqual(TEXT("medkit is 3x (27)"), Core->Shop().Spec(TEXT("medkit"))->BuyPrice, 27);
+	TestEqual(TEXT("nano_cell is 3x (18)"), Core->Shop().Spec(TEXT("nano_cell"))->BuyPrice, 18);
+
+	// Implant shows its exact slot
+	const FAshfallItemSpec* Optic = Core->Shop().Spec(TEXT("optic_suite_mk1"));
+	if (TestNotNull(TEXT("optic_suite_mk1 exists"), Optic))
+	{
+		const AshfallStations::FShopItemDetail D = AshfallStations::BuildShopItemDetail(*Optic, Core->Character(), &Core->Shop(), Core->Device(), false);
+		const bool bHasEyeSlot = D.InfoRows.ContainsByPredicate([](const AshfallStations::FShopDetailRow& R)
+		{
+			return R.Label == TEXT("Slot") && R.Value.Contains(TEXT("Eye"));
+		});
+		TestTrue(TEXT("optic_suite_mk1 detail reports Eye implant slot"), bHasEyeSlot);
+	}
+
+	// Mk II shell reports Dr. Lee's Nano-Infirmary and Cluster reports anatomical slot + Core tier
+	if (const FAshfallItemSpec* HandMk2 = Core->Shop().Spec(TEXT("shell_hand_mk2")); TestNotNull(TEXT("shell_hand_mk2 exists"), HandMk2))
+	{
+		const AshfallStations::FShopItemDetail D = AshfallStations::BuildShopItemDetail(*HandMk2, Core->Character(), &Core->Shop(), Core->Device(), false);
+		TestTrue(TEXT("shell_hand_mk2 reports Dr. Lee clinic"), D.InfoRows.ContainsByPredicate([](const AshfallStations::FShopDetailRow& R)
+		{
+			return R.Label == TEXT("Install") && R.Value.Contains(TEXT("Infirmary"));
+		}));
+	}
+	if (const FAshfallItemSpec* PistolCore = Core->Shop().Spec(TEXT("cluster_pistol_core")); TestNotNull(TEXT("cluster_pistol_core exists"), PistolCore))
+	{
+		const AshfallStations::FShopItemDetail D = AshfallStations::BuildShopItemDetail(*PistolCore, Core->Character(), &Core->Shop(), Core->Device(), false);
+		TestTrue(TEXT("cluster_pistol_core reports Hand slot"), D.InfoRows.ContainsByPredicate([](const AshfallStations::FShopDetailRow& R)
+		{
+			return R.Label == TEXT("Fits slot") && R.Value.Contains(TEXT("Hand"));
+		}));
+		TestTrue(TEXT("cluster_pistol_core reports Core (Shining) socket"), D.InfoRows.ContainsByPredicate([](const AshfallStations::FShopDetailRow& R)
+		{
+			return R.Label == TEXT("Socket type") && R.Value.Contains(TEXT("Core (Shining)"));
+		}));
+	}
+
+	// Backpack shows carry capacity, slots, and current vs candidate upgrade comparison against equipped field_backpack
+	const FAshfallItemSpec* Frame = Core->Shop().Spec(TEXT("frame_pack"));
+	if (TestNotNull(TEXT("frame_pack exists"), Frame))
+	{
+		const AshfallStations::FShopItemDetail D = AshfallStations::BuildShopItemDetail(*Frame, Core->Character(), &Core->Shop(), Core->Device(), false);
+		TestEqual(TEXT("currently equipped pack shown"), D.EquippedName, FString(TEXT("Field Backpack")));
+		TestFalse(TEXT("frame_pack is not currently equipped"), D.bSameAsEquipped);
+		const bool bHasCapacityCompare = D.CompareRows.ContainsByPredicate([](const AshfallStations::FShopCompareRow& C)
+		{
+			return C.Label == TEXT("Pack capacity") && C.CurrentValue == TEXT("25 kg") && C.CandidateValue == TEXT("38 kg") && C.Direction > 0;
+		});
+		const bool bHasSlotsCompare = D.CompareRows.ContainsByPredicate([](const AshfallStations::FShopCompareRow& C)
+		{
+			return C.Label == TEXT("Pack slots") && C.CurrentValue == TEXT("40") && C.CandidateValue == TEXT("46") && C.Direction > 0;
+		});
+		TestTrue(TEXT("frame_pack compares pack capacity 25 kg -> 38 kg"), bHasCapacityCompare);
+		TestTrue(TEXT("frame_pack compares pack slots 40 -> 46"), bHasSlotsCompare);
+	}
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshfallCinderlineDoubledEnemiesTest, "Ashfall.World.CinderlineDoubledDroidsAndDrones", AshfallTests::Flags)
+bool FAshfallCinderlineDoubledEnemiesTest::RunTest(const FString& Parameters)
+{
+	TSharedPtr<FJsonObject> CombatRoot, BermsRoot;
+	FString Err;
+	if (!TestTrue(TEXT("Combat/world.json loads"), AshfallJson::LoadObjectFile(AshfallTests::PortData(TEXT("Combat/world.json")), CombatRoot, Err))) return false;
+	if (!TestTrue(TEXT("Interact/berms_world.json loads"), AshfallJson::LoadObjectFile(AshfallTests::PortData(TEXT("Interact/berms_world.json")), BermsRoot, Err))) return false;
+
+	int32 Droids = 0, Drones = 0;
+	for (const TSharedPtr<FJsonObject>& Enc : AshfallJson::GetObjectArray(CombatRoot, TEXT("encounters")))
+	{
+		const FString Id = AshfallJson::GetString(Enc, TEXT("id"));
+		if (!Id.Contains(TEXT("The Cinderline"))) continue;
+		for (const TSharedPtr<FJsonObject>& Sp : AshfallJson::GetObjectArray(Enc, TEXT("spawns")))
+		{
+			const FString Droid = AshfallJson::GetString(Sp, TEXT("droid"));
+			if (Droid.Contains(TEXT("Drone"))) ++Drones;
+			else if (Droid.Contains(TEXT("Droid"))) ++Droids;
+		}
+	}
+	TestTrue(FString::Printf(TEXT("Cinderline has >= 6 droids (got %d)"), Droids), Droids >= 6);
+	TestTrue(FString::Printf(TEXT("Cinderline has >= 4 drones (got %d)"), Drones), Drones >= 4);
+
+	bool bZoneHasPatrol = false;
+	for (const TSharedPtr<FJsonObject>& Zone : AshfallJson::GetObjectArray(BermsRoot, TEXT("burnZones")))
+	{
+		if (AshfallJson::GetString(Zone, TEXT("id")) == TEXT("cinderline"))
+		{
+			bZoneHasPatrol = AshfallJson::GetStringArray(Zone, TEXT("encounters")).Contains(
+				TEXT("Outer Berms/Burn zones/The Cinderline/Threats/Encounter \u00b7 Cinderline perimeter patrol"));
+		}
+	}
+	TestTrue(TEXT("berms_world cinderline references perimeter patrol encounter"), bZoneHasPatrol);
 	return true;
 }
 

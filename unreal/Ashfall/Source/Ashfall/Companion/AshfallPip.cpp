@@ -2,6 +2,10 @@
 
 #include "AI/AshfallCrowdAIController.h"
 #include "AI/AshfallStateTreeTasks.h"
+#include "Combat/AshfallCombatFx.h"
+#include "Combat/AshfallCombatRules.h"
+#include "Combat/AshfallDroid.h"
+#include "Combat/AshfallHealthComponent.h"
 #include "Companion/AshfallPipBrainClient.h"
 
 #include "Components/AudioComponent.h"
@@ -12,9 +16,11 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/World.h"
+#include "Game/AshfallCharacterModel.h"
 #include "Game/AshfallDataLoader.h"
 #include "Game/AshfallJson.h"
 #include "Game/AshfallLatticeModel.h"
+#include "Game/AshfallShopModel.h"
 #include "Weather/AshfallWeatherModel.h"
 #include "Game/AshfallQuestJournal.h"
 #include "Game/AshfallSessionCore.h"
@@ -222,7 +228,7 @@ bool AAshfallPip::Working() const
 	return Available() && S && !S->IsModalOpen();
 }
 
-TArray<FString> AAshfallPip::RadialNames() { return { TEXT("Assist"), TEXT("Stay"), TEXT("Guard"), TEXT("Attack"), TEXT("Recall"), TEXT("Any ideas?"), TEXT("Mount / Dismount Mule") }; }
+TArray<FString> AAshfallPip::RadialNames() { return { TEXT("Assist"), TEXT("Stay"), TEXT("Guard"), TEXT("Attack"), TEXT("Recall"), TEXT("Any ideas?"), TEXT("Mount / Dismount Mule"), TEXT("Stealth Bomb") }; }
 
 void AAshfallPip::OnConstruction(const FTransform& Transform)
 {
@@ -540,7 +546,7 @@ namespace
 {
 	const TCHAR* OrderName(EAshfallPipOrder O)
 	{
-		switch (O) { case EAshfallPipOrder::Stay: return TEXT("Stay"); case EAshfallPipOrder::Guard: return TEXT("Guard"); case EAshfallPipOrder::Attack: return TEXT("Attack"); default: return TEXT("Assist"); }
+		switch (O) { case EAshfallPipOrder::Stay: return TEXT("Stay"); case EAshfallPipOrder::Guard: return TEXT("Guard"); case EAshfallPipOrder::Attack: return TEXT("Attack"); case EAshfallPipOrder::Sabotage: return TEXT("Sabotage"); default: return TEXT("Assist"); }
 	}
 }
 
@@ -606,77 +612,184 @@ bool AAshfallPip::TryUnmountFromVehicle(FString& OutMessage)
 void AAshfallPip::CommitCommand(int32 Selection, const TOptional<FVector>& GuardPoint, const FString& EnemyName)
 {
 	const FVector Here = FAshfallUnitySpace::PositionToUnity(GetFeetLocation());
-	FString Group;
-	switch (Selection)
+	const FString Group = [&]()
 	{
-	case 0: Group = CompanionValue.Command(CanCommand(), EAshfallPipOrder::Assist, Here); break;
-	case 1: Group = CompanionValue.Command(CanCommand(), EAshfallPipOrder::Stay, Here); break;
-	case 2: Group = CompanionValue.Command(CanCommand(), EAshfallPipOrder::Guard, GuardPoint.Get(Here)); break;
-	case 3: Group = CompanionValue.Command(CanCommand(), EAshfallPipOrder::Attack, Here, EnemyName, !EnemyName.IsEmpty()); break;
-	case 4: Group = CompanionValue.Recall(CanCommand()); break;
-	case 5:
-		if (CanCommand())
+		switch (Selection)
 		{
-			CompanionValue.Bump();
-			const FAshfallSessionCore* C = Core();
-			const FAshfallMission* T = C && C->Journal() ? C->Journal()->Tracked() : nullptr;
-			const bool bLead = T && T->IsActive() && !T->Objective.IsEmpty() && !T->Id.StartsWith(TEXT("robot:pip:"));
-			if (!bLead) Group = TEXT("nothing");
-			else
-			{
-				// C# Think: the live helper chooses among real observations only; any failure falls back to LocalHint.
-				if (!Brain.IsValid() && FAshfallPipBrainClient::Enabled()) Brain = MakeShared<FAshfallPipBrainClient>();
-				TArray<FAshfallPipObservation> Choices;
-				FAshfallPipObservation& O = Choices.AddDefaulted_GetRef();
-				O.Id = T->Id; O.Action = TEXT("inspect"); O.Mission = T->Id; O.Objective = T->Objective;
-				O.Facts = FString::Printf(TEXT("Tracked mission %s. Current objective: %s"), *T->Title, *T->Objective);
-				const int32 Asked = CompanionValue.Revision();
-				TWeakObjectPtr<AAshfallPip> Self(this);
-				const bool bStarted = Brain.IsValid() && Brain->Decide(OrderName(CompanionValue.Order()), true, Choices,
-					[Self, Choices, Asked](TOptional<FAshfallPipBrainAnswer> Answer)
-					{
-						AAshfallPip* P = Self.Get();
-						if (!P || P->CompanionValue.Revision() != Asked) return;
-						int32 Index = INDEX_NONE;
-						if (Answer.IsSet() && AshfallPipPolicy::ValidAnswer(&Answer.GetValue(), Choices, Index)) P->SayText(Answer->Text, nullptr);
-						else P->LocalHint();
-					});
-				if (!bStarted) LocalHint();
-			}
+		case 0: bStealthSabotage = false; return CompanionValue.Command(CanCommand(), EAshfallPipOrder::Assist, Here);
+		case 1: bStealthSabotage = false; return CompanionValue.Command(CanCommand(), EAshfallPipOrder::Stay, Here);
+		case 2: bStealthSabotage = false; return CompanionValue.Command(CanCommand(), EAshfallPipOrder::Guard, GuardPoint.Get(Here));
+		case 3: bStealthSabotage = false; return CompanionValue.Command(CanCommand(), EAshfallPipOrder::Attack, Here, EnemyName, !EnemyName.IsEmpty());
+		case 4: bStealthSabotage = false; return CompanionValue.Recall(CanCommand());
+		default: return FString();
 		}
-		break;
-	case 6:
-		if (CanCommand())
+	}();
+	if (Selection == 5 && CanCommand())
+	{
+		CompanionValue.Bump();
+		const FAshfallSessionCore* C = Core();
+		const FAshfallMission* T = C && C->Journal() ? C->Journal()->Tracked() : nullptr;
+		const bool bLead = T && T->IsActive() && !T->Objective.IsEmpty() && !T->Id.StartsWith(TEXT("robot:pip:"));
+		if (!bLead) Say(TEXT("nothing"), true);
+		else
 		{
-			FString Msg;
-			if (bMountedOnHardpoint)
-			{
-				TryUnmountFromVehicle(Msg);
-			}
-			else
-			{
-				AAshfallVehicle* Best = nullptr;
-				float BestDist = 1200.f;
-				const FVector RefLoc = Player() ? Player()->GetFeetLocation() : GetFeetLocation();
-				for (const TCHAR* Id : { TEXT("personal_mule"), TEXT("yard_mule") })
+			if (!Brain.IsValid() && FAshfallPipBrainClient::Enabled()) Brain = MakeShared<FAshfallPipBrainClient>();
+			TArray<FAshfallPipObservation> Choices;
+			FAshfallPipObservation& O = Choices.AddDefaulted_GetRef();
+			O.Id = T->Id; O.Action = TEXT("inspect"); O.Mission = T->Id; O.Objective = T->Objective;
+			O.Facts = FString::Printf(TEXT("Tracked mission %s. Current objective: %s"), *T->Title, *T->Objective);
+			const int32 Asked = CompanionValue.Revision();
+			TWeakObjectPtr<AAshfallPip> Self(this);
+			const bool bStarted = Brain.IsValid() && Brain->Decide(OrderName(CompanionValue.Order()), true, Choices,
+				[Self, Choices, Asked](TOptional<FAshfallPipBrainAnswer> Answer)
 				{
-					AAshfallVehicle* Cand = AAshfallVehicle::FindById(GetWorld(), Id);
-					if (Cand && Cand->Model().IsOwned() && Cand->Model().HasPipBracket())
-					{
-						const float D = FVector::Dist(RefLoc, Cand->OriginTransform().GetLocation());
-						if (D <= BestDist) { BestDist = D; Best = Cand; }
-					}
-				}
-				if (Best) TryMountOnVehicle(Best, Msg);
-				else Msg = TEXT("No owned Mule with a Pip docking bracket within 12 m.");
-			}
-			if (FAshfallSessionCore* C = Core(); C && !Msg.IsEmpty()) C->Notify(Msg, TEXT("Pip"));
+					AAshfallPip* P = Self.Get();
+					if (!P || P->CompanionValue.Revision() != Asked) return;
+					int32 Index = INDEX_NONE;
+					if (Answer.IsSet() && AshfallPipPolicy::ValidAnswer(&Answer.GetValue(), Choices, Index)) P->SayText(Answer->Text, nullptr);
+					else P->LocalHint();
+				});
+			if (!bStarted) LocalHint();
 		}
-		break;
-	default: break;
+	}
+	else if (Selection == 6 && CanCommand())
+	{
+		FString Msg;
+		if (bMountedOnHardpoint)
+		{
+			TryUnmountFromVehicle(Msg);
+		}
+		else
+		{
+			AAshfallVehicle* Best = nullptr;
+			float BestDist = 1200.f;
+			const FVector RefLoc = Player() ? Player()->GetFeetLocation() : GetFeetLocation();
+			for (const TCHAR* Id : { TEXT("personal_mule"), TEXT("yard_mule") })
+			{
+				AAshfallVehicle* Cand = AAshfallVehicle::FindById(GetWorld(), Id);
+				if (Cand && Cand->Model().IsOwned() && Cand->Model().HasPipBracket())
+				{
+					const float D = FVector::Dist(RefLoc, Cand->OriginTransform().GetLocation());
+					if (D <= BestDist) { BestDist = D; Best = Cand; }
+				}
+			}
+			if (Best) TryMountOnVehicle(Best, Msg);
+			else Msg = TEXT("No owned Mule with a Pip docking bracket within 12 m.");
+		}
+		if (FAshfallSessionCore* C = Core(); C && !Msg.IsEmpty()) C->Notify(Msg, TEXT("Pip"));
+	}
+	else if (Selection == 7 && CanCommand())
+	{
+		FString Msg;
+		if (IsChargeArmed())
+		{
+			DetonateBreachCharge(Msg);
+		}
+		else if (GuardPoint.IsSet())
+		{
+			CommitStealthSabotage(GuardPoint.GetValue(), Msg);
+		}
+		else if (const AAshfallCharacter* P = Player())
+		{
+			const APlayerController* PC = Cast<APlayerController>(P->GetController());
+			const FVector CamLoc = (PC && PC->PlayerCameraManager) ? PC->PlayerCameraManager->GetCameraLocation() : (P->GetActorLocation() + FVector(0.0, 0.0, 65.0));
+			const FVector CamDir = (PC && PC->PlayerCameraManager) ? PC->PlayerCameraManager->GetCameraRotation().Vector() : P->GetActorForwardVector();
+			const FVector End = CamLoc + CamDir * (FAshfallTacticalRules::SabotageMaxRangeM * 100.f);
+			FHitResult Hit;
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(AshfallPipRadialBomb), false, P);
+			const FVector TargetUe = GetWorld()->LineTraceSingleByChannel(Hit, CamLoc, End, ECC_Visibility, Params) ? Hit.ImpactPoint : End;
+			CommitStealthSabotage(FAshfallUnitySpace::PositionToUnity(TargetUe), Msg);
+		}
 	}
 	if (!Group.IsEmpty()) Say(Group, true);
 	if (FAshfallSessionCore* C = Core()) C->SaveNow(TEXT("Pip command"));
+}
+
+bool AAshfallPip::CommitStealthSabotage(const FVector& TargetUnity, FString& OutMessage)
+{
+	if (!CanCommand())
+	{
+		OutMessage = TEXT("Pip cannot take field orders right now.");
+		return false;
+	}
+	FAshfallSessionCore* C = Core();
+	if (!C || !C->IsReady())
+	{
+		OutMessage = TEXT("Session not ready.");
+		return false;
+	}
+	if (C->Shop().Quantity(FName(TEXT("pip_breach_charge"))) < 1)
+	{
+		OutMessage = TEXT("Need a Pip Breach Charge in your pack (craft at Salvage Workbench).");
+		return false;
+	}
+	FString IgnoredReason;
+	if (!C->Shop().TryApply({ { FName(TEXT("pip_breach_charge")), -1 } }, 0, IgnoredReason))
+	{
+		OutMessage = TEXT("Could not equip breach charge.");
+		return false;
+	}
+	if (bMountedOnHardpoint)
+	{
+		FString Ignored;
+		TryUnmountFromVehicle(Ignored);
+	}
+	bStealthSabotage = true;
+	SabotageTargetUnity = TargetUnity;
+	Enemy.Reset();
+	const FString Group = CompanionValue.Command(true, EAshfallPipOrder::Sabotage, TargetUnity);
+	if (!Group.IsEmpty()) Say(Group, true);
+	OutMessage = TEXT("Pip slipping in quietly to plant a breach charge...");
+	C->Notify(OutMessage, TEXT("Pip"));
+	return true;
+}
+
+bool AAshfallPip::DetonateBreachCharge(FString& OutMessage)
+{
+	if (!bChargeArmed)
+	{
+		OutMessage = TEXT("No armed breach charge.");
+		return false;
+	}
+	bChargeArmed = false;
+	ChargeFuseRemaining = 0.f;
+	const FAshfallSessionCore* C = Core();
+	const float EngSkill = (C && C->Character()) ? C->Character()->Stat(TEXT("engineering")) : 30.f;
+	const float BaseDmg = FAshfallTacticalRules::SabotageDamage(EngSkill);
+	const FVector BlastUe = FAshfallUnitySpace::PositionToUnreal(ChargePosUnity) + FVector(0.0, 0.0, 60.0);
+	AAshfallCombatFx::Sparks(GetWorld(), BlastUe, FVector::UpVector, FLinearColor(4.5f, 1.8f, 0.45f), 28);
+	AAshfallCombatFx::Flash(GetWorld(), BlastUe, FLinearColor(4.0f, 1.5f, 0.35f), 120.f, .45f);
+	int32 Hits = 0;
+	for (AAshfallDroid* Droid : AAshfallDroid::ActiveIn(GetWorld()))
+	{
+		if (!Droid || !Droid->IsAliveDroid()) continue;
+		const float DistM = FVector::Dist2D(
+			FVector(ChargePosUnity.X, ChargePosUnity.Z, 0.0),
+			FVector(Droid->GetUnityPos().X, Droid->GetUnityPos().Z, 0.0));
+		if (DistM <= FAshfallTacticalRules::SabotageBlastRadiusM)
+		{
+			const float Falloff = 1.f - 0.45f * (DistM / FAshfallTacticalRules::SabotageBlastRadiusM);
+			if (UAshfallHealthComponent* H = Droid->GetHealth())
+			{
+				Droid->MarkCriticalHit();
+				H->Damage(BaseDmg * Falloff, Droid->WeakPointCentre());
+				Droid->ClearCriticalMark();
+			}
+			if (Droid->IsAliveDroid())
+			{
+				Droid->ApplyEmp(FAshfallTacticalRules::SabotageStunSeconds, 0.35f, 4.f);
+			}
+			++Hits;
+		}
+	}
+	OutMessage = Hits > 0
+		? FString::Printf(TEXT("Breach charge detonated — %d %s caught in the blast!"), Hits, Hits == 1 ? TEXT("threat") : TEXT("threats"))
+		: TEXT("Breach charge detonated.");
+	if (FAshfallSessionCore* MutableCore = Core())
+	{
+		MutableCore->Notify(OutMessage, TEXT("Pip"));
+	}
+	return true;
 }
 
 void AAshfallPip::LocalHint()
@@ -779,15 +892,62 @@ void AAshfallPip::EvaluateStateTreeSensors(float Dt)
 		if (bRide) Say(TEXT("dock"), true);
 		bWasRiding = bRide;
 	}
+	if (bChargeArmed)
+	{
+		ChargeFuseRemaining -= Dt;
+		ChargePulseTimer -= Dt;
+		if (ChargePulseTimer <= 0.f)
+		{
+			ChargePulseTimer = 0.6f;
+			const FVector BeaconUe = FAshfallUnitySpace::PositionToUnreal(ChargePosUnity) + FVector(0.0, 0.0, 35.0);
+			AAshfallCombatFx::Sparks(GetWorld(), BeaconUe, FVector::UpVector, FLinearColor(3.6f, 1.4f, 0.25f), 5);
+		}
+		if (ChargeFuseRemaining <= 0.f)
+		{
+			FString Ignored;
+			DetonateBreachCharge(Ignored);
+		}
+	}
 	if (!bLinked || bLegacyRide) return;
 	if (!bWasAvailable) { bWasAvailable = true; }
-	if (Now >= NextSense) { NextSense = Now + .2f; SenseThreats(); }
-	CheckLoreObservation(Now);
-	if (Enemy && Pulse && Now >= NextPulse && FVector::Dist(FAshfallUnitySpace::PositionToUnity(GetFeetLocation()), Enemy->Position) <= PulseRange)
+	if (bStealthSabotage)
 	{
-		NextPulse = Now + PulseCooldown;
-		++Pulses;
-		Pulse(*Enemy, PulseDamage, StunSeconds);
+		const FVector HereU = FAshfallUnitySpace::PositionToUnity(GetFeetLocation());
+		if (FVector::Dist2D(FVector(HereU.X, HereU.Z, 0.0), FVector(SabotageTargetUnity.X, SabotageTargetUnity.Z, 0.0)) <= 1.8f)
+		{
+			bStealthSabotage = false;
+			bChargeArmed = true;
+			ChargePosUnity = SabotageTargetUnity;
+			ChargeFuseRemaining = FAshfallTacticalRules::SabotageFuseSeconds;
+			ChargePulseTimer = 0.f;
+			CompanionValue.Recall(true);
+			AAshfallCombatFx::Sparks(GetWorld(), FAshfallUnitySpace::PositionToUnreal(ChargePosUnity) + FVector(0.0, 0.0, 35.0), FVector::UpVector, FLinearColor(3.5f, 1.5f, 0.3f), 8);
+			C->Notify(FString::Printf(TEXT("Breach charge armed (%.1fs) — Pip pulling back! Press B to detonate early."), FAshfallTacticalRules::SabotageFuseSeconds), TEXT("Pip"));
+		}
+	}
+	else
+	{
+		if (Now >= NextSense)
+		{
+			NextSense = Now + .2f;
+			SenseThreats();
+			const FVector HereU = FAshfallUnitySpace::PositionToUnity(GetFeetLocation());
+			for (AAshfallDroid* Droid : AAshfallDroid::ActiveIn(GetWorld()))
+			{
+				if (Droid && Droid->IsAliveDroid() && !Droid->IsTagged()
+					&& FVector::Dist2D(FVector(HereU.X, HereU.Z, 0.0), FVector(Droid->GetUnityPos().X, Droid->GetUnityPos().Z, 0.0)) <= 20.f)
+				{
+					Droid->Tag(true);
+				}
+			}
+		}
+		CheckLoreObservation(Now);
+		if (Enemy && Pulse && Now >= NextPulse && FVector::Dist(FAshfallUnitySpace::PositionToUnity(GetFeetLocation()), Enemy->Position) <= PulseRange)
+		{
+			NextPulse = Now + PulseCooldown;
+			++Pulses;
+			Pulse(*Enemy, PulseDamage, StunSeconds);
+		}
 	}
 }
 
@@ -868,6 +1028,7 @@ void AAshfallPip::Walk(float Dt)
 	const bool bFollowSlot = !(CompanionValue.HasEnemy() && Enemy)
 		&& CompanionValue.Order() != EAshfallPipOrder::Stay
 		&& CompanionValue.Order() != EAshfallPipOrder::Guard
+		&& CompanionValue.Order() != EAshfallPipOrder::Sabotage
 		&& !CompanionValue.InspectPoint.IsSet();
 	if (!bFollowSlot)
 	{

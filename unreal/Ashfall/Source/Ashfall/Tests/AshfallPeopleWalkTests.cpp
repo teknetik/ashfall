@@ -301,4 +301,77 @@ ASHFALL_PEOPLE_TEST(FAshfallPlayerBumpReactionTest, "Ashfall.People.PlayerBumpAn
 	return true;
 }
 
+ASHFALL_PEOPLE_TEST(FAshfallWardRobotsAnimBlueprintBypassTest, "Ashfall.People.WardRobotsAnimBlueprintBypass")
+{
+	TestEqual(TEXT("ward_bot_roller bypasses human ABP"),
+		AAshfallPerson::ResolveFamilyAnimBlueprintPath(TEXT("ward_bot_roller"), nullptr), FString());
+	TestEqual(TEXT("ward_bot_steward bypasses human ABP"),
+		AAshfallPerson::ResolveFamilyAnimBlueprintPath(TEXT("ward_bot_steward"), nullptr), FString());
+	TestEqual(TEXT("ward_bot_loader bypasses human ABP"),
+		AAshfallPerson::ResolveFamilyAnimBlueprintPath(TEXT("ward_bot_loader"), nullptr), FString());
+
+	TestTrue(TEXT("mira resolves meshy_hero ABP"),
+		AAshfallPerson::ResolveFamilyAnimBlueprintPath(TEXT("mira"), nullptr).Contains(TEXT("ABP_AshfallPerson_meshy_hero")));
+	TestTrue(TEXT("colonist resolves default ABP"),
+		AAshfallPerson::ResolveFamilyAnimBlueprintPath(TEXT("colonist"), nullptr).Contains(TEXT("ABP_AshfallPerson")));
+	TestTrue(TEXT("rodin_nadje resolves rodin ABP"),
+		AAshfallPerson::ResolveFamilyAnimBlueprintPath(TEXT("rodin_nadje"), nullptr).Contains(TEXT("ABP_AshfallPerson_rodin_hyper3d")));
+	return true;
+}
+
+ASHFALL_PEOPLE_TEST(FAshfallWardRobotsCatalogAndBarksTest, "Ashfall.People.WardRobotsCatalogAndBarks")
+{
+	TSharedPtr<FJsonObject> Root;
+	FString Error;
+	if (!AshfallJson::LoadObjectFile(AshfallTests::PortData(TEXT("People/people.json")), Root, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	const TArray<TSharedPtr<FJsonValue>>* People = nullptr;
+	if (!Root->TryGetArrayField(TEXT("people"), People))
+	{
+		AddError(TEXT("people array missing"));
+		return false;
+	}
+
+	const TArray<FString> ExpectedBots = {
+		TEXT("ward_bot_roller_01"), TEXT("ward_bot_roller_02"),
+		TEXT("ward_bot_steward_01"), TEXT("ward_bot_steward_02"),
+		TEXT("ward_bot_loader_01"), TEXT("ward_bot_loader_02")
+	};
+	int32 FoundBots = 0;
+	for (const TSharedPtr<FJsonValue>& Val : *People)
+	{
+		const TSharedPtr<FJsonObject> Obj = Val->AsObject();
+		if (!Obj) { continue; }
+		const FString Id = Obj->GetStringField(TEXT("id"));
+		if (!ExpectedBots.Contains(Id)) { continue; }
+		++FoundBots;
+		const TSharedPtr<FJsonObject>* Routine = nullptr;
+		const TSharedPtr<FJsonObject>* Barker = nullptr;
+		TestTrue(Id + TEXT(" has routine"), Obj->TryGetObjectField(TEXT("routine"), Routine));
+		TestTrue(Id + TEXT(" has barker"), Obj->TryGetObjectField(TEXT("barker"), Barker));
+		TestEqual(Id + TEXT(" variant is original"), Obj->GetStringField(TEXT("variant")), FString(TEXT("original")));
+	}
+	TestEqual(TEXT("all 6 loyal Ward robots present in people.json"), FoundBots, ExpectedBots.Num());
+
+	for (const TCHAR* SetName : { TEXT("barks_ward_bot_roller.json"), TEXT("barks_ward_bot_steward.json"), TEXT("barks_ward_bot_loader.json") })
+	{
+		FAshfallBarkSet Set;
+		FString BarkErr;
+		const FString Path = FPaths::ProjectContentDir() / TEXT("Ashfall/Data/Json") / SetName;
+		TestTrue(FString(SetName) + TEXT(" loads cleanly"), FAshfallBarkSet::Load(Path, Set, BarkErr));
+		TestTrue(FString(SetName) + TEXT(" has Passing"), Set.Has(EAshfallBarkTrigger::Passing));
+		TestTrue(FString(SetName) + TEXT(" has Weapon"), Set.Has(EAshfallBarkTrigger::Weapon));
+		TestTrue(FString(SetName) + TEXT(" has Bump"), Set.Has(EAshfallBarkTrigger::Bump));
+		for (const FAshfallBarkLine& L : Set.Lines)
+		{
+			TestFalse(FString(SetName) + TEXT(" caption free of '['"), L.Text.Contains(TEXT("[")));
+			TestFalse(FString(SetName) + TEXT(" caption free of ']'"), L.Text.Contains(TEXT("]")));
+		}
+	}
+	return true;
+}
+
 #endif

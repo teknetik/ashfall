@@ -22,7 +22,7 @@ struct ASHFALL_API FAshfallWeaponBallistics
 {
 	static constexpr float EffectiveFraction = .6f;
 	static constexpr float FalloffFloor = .35f;
-	static constexpr float AimSpreadScale = .5f, HipSpreadScale = 1.f, MovingSpreadScale = 1.6f;
+	static constexpr float AimSpreadScale = .5f, HipSpreadScale = 1.f, MovingSpreadScale = 1.18f;
 	static constexpr float MovingSpeed = .6f;
 	static constexpr float SkillAccuracyPerPoint = .25f;
 	static constexpr float MinArmourFraction = .2f;
@@ -88,7 +88,7 @@ struct ASHFALL_API FAshfallPlayerDamage
 // ------------------------------------------------------------------------------------------------ WeaponFeel
 struct ASHFALL_API FAshfallWeaponFeel
 {
-	static constexpr float HalfLife = .35f, MaxHeat = 1.5f, TremorFrom = 1.f;
+	static constexpr float HalfLife = .22f, MaxHeat = .55f, TremorFrom = 1.f;
 	static float Decay(float Heat, float Seconds);
 	static float HeatAfterShot(float Heat, float SinceLast, float Growth);
 	static float ScatterScale(float Heat);
@@ -180,6 +180,11 @@ struct ASHFALL_API FAshfallCombatVerbs
 	static constexpr float ShieldNanoCost = 30.f, ShieldCooldown = 8.f, ShieldDuration = 30.f, ShieldArmourBonus = 25.f, ShieldPhysicalResistBonus = .15f;
 	static constexpr float HotNanoCost = 28.f, HotCooldown = 10.f, HotDuration = 12.f, HotTickInterval = 2.f, HotHealPerTick = 9.f;
 	static constexpr float RepairNanoCost = 35.f, RepairCooldown = 12.f, RepairHealAmount = 35.f;
+	static constexpr float SnareCastSeconds = 0.35f, EmpCastSeconds = 0.50f, OverchargeCastSeconds = 0.30f;
+	static constexpr float ShieldCastSeconds = 0.45f, HotCastSeconds = 0.40f, RepairCastSeconds = 0.60f, MinNanoCastSeconds = 0.15f;
+
+	/** Returns the warmup cast duration in seconds for a Lattice nano program, scaled by CpuSpeed. */
+	static float NanoCastSeconds(const FString& ProgramId, float CpuSpeed = 1.f);
 
 	/** Unity space: MoveInput x = right, y = forward. */
 	static FVector DodgeDirection(const FVector2D& MoveInput, const FVector& ViewForward);
@@ -204,6 +209,25 @@ public:
 private:
 	float ActiveUntilValue = -99.f, InvulnerableUntilValue = -99.f, ReadyAtValue = -99.f;
 	FVector DirectionValue = FVector::ZeroVector;
+};
+
+/** Pure warmup cast state machine for Lattice nano programs. */
+struct ASHFALL_API FAshfallNanoCastState
+{
+	FString ProgramId;
+	float StartTime = -99.f;
+	float Duration = 0.f;
+	float EndTime = -99.f;
+
+	void Start(const FString& InProgramId, float Now, float InDuration);
+	void Reset();
+	bool Active() const { return !ProgramId.IsEmpty(); }
+	bool IsCasting(float Now) const { return Active() && Now < EndTime; }
+	bool IsReadyToComplete(float Now) const { return Active() && Now >= EndTime; }
+	float Progress(float Now) const;
+	float Remaining(float Now) const { return Active() ? FMath::Max(0.f, EndTime - Now) : 0.f; }
+	float TotalDuration() const { return Duration; }
+	const FString& CurrentProgram() const { return ProgramId; }
 };
 
 // ------------------------------------------------------------------------------------------------ Health
@@ -250,11 +274,18 @@ enum class EAshfallEnemyCon : uint8 { Grey, Green, Orange, Red };
 
 struct ASHFALL_API FAshfallDroidRules
 {
+	static constexpr float SightFovHalfAngle = 65.f;
+	static constexpr float RearProximityRadius = 5.5f;
+	static constexpr float CrouchSightScale = .65f;
+	static constexpr float StealthSkillMaxReduction = .35f;
+
 	static float MitigatedDamage(float Incoming, float Armour, float Penetration, float MinFraction);
 	static bool StaggerReady(float Now, float LastStagger, float Immunity, float CriticalImmunity, bool bCritical);
 	static bool LungeReaches(const FVector& Droid, const FVector& DashDir, const FVector& Player, float Radius, float Angle);
 	static bool LungeReady(float Now, float ReadyAt, float PackAt, float Spacing, float Distance, float MinRange, float MaxRange);
 	static float WeatherSightScale(float Visibility, float Floor);
+	static float EffectiveSightRadius(float BaseSightRadius, bool bCrouching, float StealthSkill);
+	static float DetectionRate(float Distance, float EffectiveSightRadius, float AngleDegrees, float RearRadius = RearProximityRadius, float FovHalfAngle = SightFovHalfAngle);
 	static bool IsSlam(int32 Strike, int32 Every);
 	static bool Staggers(float PoiseAfterHit, float Threshold);
 };
@@ -332,6 +363,23 @@ struct ASHFALL_API FAshfallSalvageCacheRules
 {
 	/** C# SalvageCache.EvictionOrder: indices to retire so at most Keep remain (non-rare first, oldest first). */
 	static TArray<int32> EvictionOrder(const TArray<TPair<float, bool>>& Caches, int32 Keep);
+};
+
+struct ASHFALL_API FAshfallTacticalRules
+{
+	static constexpr float SpotLockSeconds = 0.45f, FootSpotRangeM = 75.f, SensorSpotRangeM = 110.f, DroneSpotRangeM = 140.f;
+	static constexpr float FootSpotCos = 0.985f, DroneSpotCos = 0.90f;
+	static constexpr float HijackRangeBaseM = 28.f, HijackRangePerNano = 0.30f, HijackDurationBaseS = 22.f, HijackDurationPerNano = 0.35f;
+	static constexpr float HijackCost = 28.f, HijackCooldown = 25.f, HijackOverloadRadiusM = 6.5f, HijackOverloadDamage = 175.f;
+	static constexpr float SabotageMaxRangeM = 45.f, SabotageFuseSeconds = 3.5f, SabotageBlastRadiusM = 7.5f, SabotageBaseDamage = 185.f, SabotageEngDamagePerPoint = 0.015f, SabotageStunSeconds = 2.5f;
+	static constexpr float DroneMaxRangeM = 160.f, DroneMaxAltitudeM = 45.f, DroneSpeedMps = 14.f, DroneBoostScale = 1.65f;
+	static constexpr float LureRadiusM = 18.f, LureDurationSeconds = 10.f;
+
+	static bool CanHijack(bool bOrganic, int32 Level, bool bAlive);
+	static float HijackRange(float NanoSkill);
+	static float HijackDuration(float NanoSkill, bool bUnalerted, int32 Level);
+	static float SabotageDamage(float EngineeringSkill);
+	static float SpotRange(bool bInDrone, bool bHasThreatSensor);
 };
 
 // ------------------------------------------------------------------------------------------------ CombatAudio

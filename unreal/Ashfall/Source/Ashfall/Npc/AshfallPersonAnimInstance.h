@@ -492,6 +492,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ashfall|Expressive")
 	float ExpressiveShoulderShrug = 0.f;
 
+	/** Preserves ExpressiveArmWeights.X during locomotion/airborne ticks for 3P left-arm nano casts. */
+	UPROPERTY(Transient)
+	bool bPreserveLeftArmExpressive = false;
+
 	void ApplyExpressivePose(const FAshfallExpressivePoseOutput& Pose);
 	void ClearExpressivePose();
 

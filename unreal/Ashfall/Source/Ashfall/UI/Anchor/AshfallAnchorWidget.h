@@ -73,10 +73,9 @@ private:
 	void RefreshHints();
 	UAshfallAnchorApp* AppWidget(EAshfallAnchorApp App) const;
 
-	// Input in play (Tab, J, hotbar 7-0): the controller maps only Escape and 1-6.
+	// Input in play (I, J, Tab, hotbar 7-0): the controller maps only Escape and 1-6.
 	void BindPlayInput();
 	void UnbindPlayInput();
-	void OnTabAction(const FInputActionValue& V);
 	void OnInventoryAction(const FInputActionValue& V);
 	void OnJournalAction(const FInputActionValue& V);
 	void OnCommsAction(const FInputActionValue& V);
@@ -102,7 +101,6 @@ private:
 
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> PlayContext;
 	UPROPERTY(Transient) TObjectPtr<UEnhancedInputComponent> PlayInput;
-	UPROPERTY(Transient) TObjectPtr<UInputAction> TabAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> InventoryAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> JournalAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> CommsAction;

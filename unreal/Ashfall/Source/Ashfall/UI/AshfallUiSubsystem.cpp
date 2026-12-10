@@ -71,6 +71,19 @@ namespace
 				Sub->ToggleDeveloperMenu();
 				return true;
 			}
+			if (Key == EKeys::F7 && !InKeyEvent.IsControlDown() && !InKeyEvent.IsAltDown() && !InKeyEvent.IsShiftDown())
+			{
+				if (TSharedPtr<SWidget> Focused = SlateApp.GetKeyboardFocusedWidget())
+				{
+					const FName FocusedType = Focused->GetType();
+					if (FocusedType == TEXT("SEditableText") || FocusedType == TEXT("SMultiLineEditableText"))
+					{
+						return false;
+					}
+				}
+				Sub->ToggleDevHudHidden();
+				return true;
+			}
 			if (Key != EKeys::F8)
 			{
 				return false;
@@ -568,7 +581,7 @@ void UAshfallUiSubsystem::StartGame(bool bContinue)
 		{
 			SessionSubsystem->ContinueGame();
 		}
-		else if (System->bHasSave)
+		else
 		{
 			SessionSubsystem->StartNewGame();
 		}
@@ -655,7 +668,16 @@ void UAshfallUiSubsystem::HandleCaption(const FString& Speaker, const FString& T
 void UAshfallUiSubsystem::UpdateHudLayout()
 {
 	RefreshDiegeticHudState();
-	if (!Hud || !Session.IsValid())
+	if (!Hud)
+	{
+		return;
+	}
+	if (bDevHideHud)
+	{
+		Hud->SetLayout(EAshfallHudLayout::Hidden);
+		return;
+	}
+	if (!Session.IsValid())
 	{
 		return;
 	}
@@ -768,6 +790,36 @@ void UAshfallUiSubsystem::ToggleDeveloperMenu()
 	}
 }
 
+void UAshfallUiSubsystem::SetDevHudHidden(bool bHidden)
+{
+	bDevHideHud = bHidden;
+	UpdateHudLayout();
+}
+
+void UAshfallUiSubsystem::ToggleDevHudHidden()
+{
+	SetDevHudHidden(!bDevHideHud);
+}
+
+bool UAshfallUiSubsystem::OpenPhotoModeFromDeveloper()
+{
+	if (!Stations || !Session.IsValid() || !Session->GetCore().bStarted)
+	{
+		return false;
+	}
+	if (Session->GetModal() == EAshfallModal::Paused)
+	{
+		Session->CloseModal();
+	}
+	else if (System && System->GetPage() == EAshfallSystemPage::Developer)
+	{
+		System->Open(EAshfallSystemPage::None);
+		ApplyInputBlock();
+		UpdateHudLayout();
+	}
+	return Stations->OpenPhoto();
+}
+
 bool UAshfallUiSubsystem::ToggleLatticeComms()
 {
 	UAshfallSessionSubsystem* S = Session.Get();
@@ -863,7 +915,7 @@ void UAshfallUiSubsystem::RefreshDiegeticHudState()
 		return;
 	}
 	const float EffectiveIntensity = ComputeEffectiveDiegeticIntensity(
-		bDiegeticHudEnabled,
+		bDiegeticHudEnabled && !bDevHideHud,
 		DiegeticHudIntensity,
 		IsStartMenuOpen(),
 		FAshfallSettings::Get().bReducedMotion);
@@ -893,7 +945,7 @@ float UAshfallUiSubsystem::GetEffectiveDiegeticHudIntensity() const
 		return DiegeticHudPanel->GetConfig().Intensity;
 	}
 	return ComputeEffectiveDiegeticIntensity(
-		bDiegeticHudEnabled,
+		bDiegeticHudEnabled && !bDevHideHud,
 		DiegeticHudIntensity,
 		IsStartMenuOpen(),
 		FAshfallSettings::Get().bReducedMotion);
@@ -905,7 +957,7 @@ void UAshfallUiSubsystem::TriggerDiegeticGlitch(float Amount, float DurationSeco
 	{
 		return;
 	}
-	if (!bDiegeticHudEnabled || FAshfallSettings::Get().bReducedMotion || IsStartMenuOpen())
+	if (!bDiegeticHudEnabled || bDevHideHud || FAshfallSettings::Get().bReducedMotion || IsStartMenuOpen())
 	{
 		DiegeticHudPanel->SetGlitchPulse(0.f, 0.f);
 		return;
